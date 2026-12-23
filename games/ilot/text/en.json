@@ -13,6 +13,7 @@
     "kit.new_over": "A new game?",
     "kit.new_over.line": "It will take the place of the saved game.",
     "kit.unreadable": "The saved game cannot be read. Nothing was erased.",
+    "kit.older": "The saved game comes from an older version of the game: it cannot be continued.",
     "kit.newer": "The saved game comes from a newer version of the game.",
     "kit.saved": "Game saved",
     "kit.save_failed": "The game could not be saved.",

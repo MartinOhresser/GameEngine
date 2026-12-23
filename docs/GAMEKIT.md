@@ -93,7 +93,7 @@ L'entité répond au tag `kept_coins`, et son nombre est `rules.Number.value` : 
 | Action | Qui la lève | Effet |
 | --- | --- | --- |
 | `save_found` | ce qui garde la partie, à l'ouverture du titre | « Continuer » apparaît, déjà choisi ; sans elle, il n'y est pas |
-| `save_unreadable`, `save_newer` | le même, à l'ouverture ou si la lecture échoue | une phrase sous les boutons ; « Continuer » s'en va et l'écran se rallume |
+| `save_unreadable`, `save_older`, `save_newer` | le même, à l'ouverture ou si la lecture échoue | une phrase sous les boutons ; « Continuer » s'en va et l'écran se rallume |
 | `load_game` | « Continuer », une fois l'écran noir | la partie est relue, sa scène avec : le kit n'en change pas |
 | `new_game` | « Nouvelle partie » | la scène du départ ; une confirmation la précède dès qu'il y a un fichier, même illisible |
 | `game_saved`, `save_failed` | ce qui garde la partie, en jeu | les mots de `save_sign` |

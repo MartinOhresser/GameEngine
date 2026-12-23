@@ -287,7 +287,8 @@ class Kit:
         a single button, Play. more adds buttons (words, action) before Quit. The game draws what
         is behind, and gives kit.on_title() to its own words that a page must hide.
         saved, in place of resume: what keeps the game keeps all of it, and is spoken to by actions. It raises
-        save_found (Continue is there only then), save_unreadable or save_newer (said under the buttons);
+        save_found (Continue is there only then), save_unreadable, save_older or save_newer (said under the
+        buttons);
         Continue raises load_game, once the screen is dark."""
         theme = self.theme
         keys = self.level_keys() + self.keys
@@ -359,7 +360,7 @@ class Kit:
             self.thing("has_save", {"tag.Tag": {"tag": "has_save"}, "toggle.Toggle": {
                 "turn_on": "save_found", "off": "save_lost"}}),
             self.thing("has_file", {"tag.Tag": {"tag": "has_file"}, "toggle.Toggle": {"turn_on": "file_found"}}),
-            leads("save_unreadable", "save_lost"), leads("save_newer", "save_lost"),
+            leads("save_unreadable", "save_lost"), leads("save_older", "save_lost"), leads("save_newer", "save_lost"),
             leads("save_found", "file_found"), leads("save_lost", "file_found"),
             # The screen darkens, then the game is read; it lights up again if that fails.
             leads("continue_game", "load_game", delay=ticks),
@@ -369,11 +370,11 @@ class Kit:
                 **curtain, "start": "continue_game", "t1": max(ticks - 1, 1), "v1": 255}}),
                self.thing("load_lights_up", {"tween2d.Track": {
                    **curtain, "start": "load_failed", "v0": 255, "t1": ticks}})] if theme.fade else [])]
-        for order, says in enumerate(("save_unreadable", "save_newer")):
+        for order, says in enumerate(("save_unreadable", "save_older", "save_newer")):
             page = shown(says, also="options", also_inverse=True)
             parts += [self.thing(says, {"tag.Tag": {"tag": says}, "toggle.Toggle": {
                 "turn_on": says, "off": "ask_new_game"}}),
-                self.label(f"{says}_words", ("kit.unreadable", "kit.newer")[order], theme.menu_at, -left,
+                self.label(f"{says}_words", ("kit.unreadable", "kit.older", "kit.newer")[order], theme.menu_at, -left,
                            below + theme.row_text * 1.2, theme.row_text, (0 if left else 0.5, 0.5), extra=page)]
         return parts + self._confirms("has_file", "kit.new_over", "kit.new_over.line")
 

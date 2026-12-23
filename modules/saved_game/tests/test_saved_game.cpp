@@ -25,27 +25,28 @@ constexpr std::uint32_t save_now = 0;
 constexpr std::uint32_t load_now = 1;
 constexpr std::uint32_t saved = 2;
 constexpr std::uint32_t failed = 3;
-constexpr std::uint32_t found = 4;
+constexpr std::uint32_t save_found = 4;
 constexpr std::uint32_t unreadable = 5;
 constexpr std::uint32_t newer = 6;
 constexpr std::uint32_t walk = 7;
 constexpr std::uint32_t back = 8;
+constexpr std::uint32_t older = 9;
 
 std::unique_ptr<App> make_app() {
     auto app = std::make_unique<App>();
     saved_game::install(*app);
     CHECK(app->module_problems().empty());
     app->world().insert_resource(
-        ge::app::ActionNames{{"save_now", "load_now", "saved", "failed", "found", "unreadable",
-                              "newer", "walk", "back"}});
+        ge::app::ActionNames{{"save_now", "load_now", "saved", "failed", "save_found", "unreadable",
+                              "newer", "walk", "back", "older"}});
     return app;
 }
 
 /// The title of a game: it looks for the saved game.
 std::unique_ptr<App> at_the_title() {
     auto app = make_app();
-    static_cast<void>(
-        app->world().spawn_with(saved_game::Load{load_now, found, unreadable, newer, false}));
+    static_cast<void>(app->world().spawn_with(
+        saved_game::Load{load_now, save_found, unreadable, newer, older, false}));
     return app;
 }
 
@@ -104,7 +105,7 @@ TEST_CASE("saved_game: a play is saved, found at the title and taken up") {
     CHECK(!tick(*title, store).has_value());
     CHECK(!tick(*title, store).has_value());
     title->run_frames(1);
-    CHECK(pressed(*title, "found"));
+    CHECK(pressed(*title, "save_found"));
     press(*title, "load_now");
     const auto copy = tick(*title, store);
     const auto next = at_the_title();
@@ -125,7 +126,7 @@ TEST_CASE("saved_game: without a saved game nothing is said") {
     const auto title = at_the_title();
     for (int i = 0; i < 4; i += 1) {
         CHECK(!tick(*title, store).has_value());
-        CHECK(!pressed(*title, "found"));
+        CHECK(!pressed(*title, "save_found"));
         CHECK(!pressed(*title, "unreadable"));
     }
     press(*title, "load_now");
@@ -186,9 +187,55 @@ TEST_CASE("saved_game: a damaged one, a newer one, and the one before to fall ba
     store.kept = {damaged};
     CHECK(said(store, "unreadable"));
     store.kept = {damaged, good};
-    CHECK(said(store, "found"));
+    CHECK(said(store, "save_found"));
     store.kept = {from_later, good};
     CHECK(said(store, "newer"));
+}
+
+TEST_CASE("saved_game: a play of another edition of the game is refused, and said") {
+    const auto keep = [](std::uint32_t edition) {
+        ge::app::MemoryStore memory;
+        const auto played = make_app();
+        played->world().resource<ge::app::SavedGame>()->edition = edition;
+        play_and_save(*played, memory, 3);
+        return memory.read().front();
+    };
+    const auto says = [](std::vector<std::vector<std::byte>> kept, std::uint32_t edition,
+                         const std::string& action, bool has_words = true) {
+        Stubborn store;
+        store.kept = std::move(kept);
+        const auto title = at_the_title();
+        title->world().resource<ge::app::SavedGame>()->edition = edition;
+        if (!has_words) {
+            title->world().each<saved_game::Load>(
+                [](ge::ecs::Entity, saved_game::Load& load) { load.older = 0xFFFFFFFFU; });
+        }
+        static_cast<void>(tick(*title, store));
+        title->run_frames(2);
+        const bool said = pressed(*title, action);
+        press(*title, "load_now");
+        return said && tick(*title, store).has_value() == (action == "save_found");
+    };
+    CHECK(says({keep(2U)}, 2U, "save_found"));
+    CHECK(says({keep(0U)}, 2U, "older"));
+    CHECK(says({keep(1U)}, 2U, "older"));
+    CHECK(says({keep(1U)}, 2U, "unreadable", false)); // the game has no word for it
+    CHECK(says({keep(3U), keep(2U)}, 2U, "newer"));
+    CHECK(says({keep(1U), keep(2U)}, 2U, "save_found"));
+    CHECK(says({keep(3U)}, 0U, "save_found")); // this game takes them all
+    std::vector<std::byte> damaged = keep(2U);
+    damaged.resize(damaged.size() / 2U);
+    CHECK(says({damaged}, 2U, "unreadable"));
+    // What is taken up is the copy alone, that a play can go on from.
+    ge::app::MemoryStore memory;
+    memory.write(keep(2U));
+    const auto title = at_the_title();
+    title->world().resource<ge::app::SavedGame>()->edition = 2U;
+    press(*title, "load_now");
+    const auto copy = tick(*title, memory);
+    const auto next = make_app();
+    REQUIRE((copy.has_value() && ge::app::take_up(*next, *title, *copy)));
+    CHECK(next->world().count<saved_game::Save>() == 1U);
 }
 
 TEST_CASE("saved_game: a copy that cannot be taken up leaves the play as it is") {

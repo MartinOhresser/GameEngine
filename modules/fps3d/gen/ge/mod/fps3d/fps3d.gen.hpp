@@ -102,7 +102,7 @@ struct Walk {
     [[nodiscard]] friend bool operator==(const Walk&, const Walk&) = default;
 };
 
-/// Leads the entity's Walk to a place instead of the actions, which it no longer hears: straight to the entity that answers to target (a tag.Tag; the oldest when several do), at the Walk's speed, or its run_speed with run. It stops stop world units from it (measured along the ground, from the middle of one to the middle of the other), is then arrived, and raises arrived_action; it sets off again when the target is more than slack further than that. While on is off, or nothing answers to target, it stands still. It finds no way around: it slides along what stops it, so give it a clear way, or places to go to one after the other. A walk down a beach, a companion who follows, a guide, a creature that comes closer. A body that shows where it goes is turned by something else (animation3d.Heading).
+/// Leads the entity's Walk to a place instead of the actions, which it no longer hears: straight to the entity that answers to target (a tag.Tag; the oldest when several do), at the Walk's speed, or its run_speed with run. It stops stop world units from it (measured along the ground, from the middle of one to the middle of the other), is then arrived, and raises arrived_action; it sets off again when the target is more than slack further than that. While on is off, or nothing answers to target, it stands still. It finds no way around: it slides along what stops it, so give it a clear way, or places to go to one after the other. With patience (seconds; 0: it never does), it gives up once it has got nowhere for that long (less than a fifth of the way its pace would take it: it pushes, or creeps along a wall): it stands, gave_up is true and gave_up_action is raised, until the target moves more than slack. stuck (for how long it has got nowhere) and mark_x, mark_z (where it was then; once it gave up, where the target was) are the module's own state. A walk down a beach, a companion who follows, a guide, a creature that comes closer. A body that shows where it goes is turned by something else (animation3d.Heading).
 struct WalkTo {
     std::uint32_t target = 4294967295U;
     bool on = true;
@@ -110,7 +110,13 @@ struct WalkTo {
     float slack = 0.5F;
     bool run = false;
     std::uint32_t arrived_action = 4294967295U;
+    float patience = 0.0F;
+    std::uint32_t gave_up_action = 4294967295U;
     bool arrived = false;
+    bool gave_up = false;
+    float stuck = 0.0F;
+    float mark_x = 0.0F;
+    float mark_z = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(target);
@@ -119,7 +125,13 @@ struct WalkTo {
         hasher.add(slack);
         hasher.add(run);
         hasher.add(arrived_action);
+        hasher.add(patience);
+        hasher.add(gave_up_action);
         hasher.add(arrived);
+        hasher.add(gave_up);
+        hasher.add(stuck);
+        hasher.add(mark_x);
+        hasher.add(mark_z);
     }
 
     [[nodiscard]] friend bool operator==(const WalkTo&, const WalkTo&) = default;

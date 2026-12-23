@@ -31,12 +31,13 @@ struct Save {
     [[nodiscard]] friend bool operator==(const Save&, const Save&) = default;
 };
 
-/// On its first tick, looks for a saved game and presses found when it can be taken up, unreadable when it is damaged or too old, newer when a newer version of the game wrote it; nothing when there is none. When the action named by action is pressed, the saved game replaces the play, scene included: what this scene was to do next is gone, so fade to black before. When it cannot be read after all, unreadable or newer is pressed and the play goes on. looked is where it stands: put it back to false to look again.
+/// On its first tick, looks for a saved game and presses found when it can be taken up, unreadable when it is damaged, older when the version of the game that wrote it is too old to go on with (save_edition of the manifest; left out: unreadable is pressed), newer when a newer one wrote it; nothing when there is none. When the action named by action is pressed, the saved game replaces the play, scene included: what this scene was to do next is gone, so fade to black before. When it cannot be read after all, one of these is pressed and the play goes on. looked is where it stands: put it back to false to look again.
 struct Load {
     std::uint32_t action = 4294967295U;
     std::uint32_t found = 4294967295U;
     std::uint32_t unreadable = 4294967295U;
     std::uint32_t newer = 4294967295U;
+    std::uint32_t older = 4294967295U;
     bool looked = false;
 
     void hash(::ge::Hasher& hasher) const {
@@ -44,6 +45,7 @@ struct Load {
         hasher.add(found);
         hasher.add(unreadable);
         hasher.add(newer);
+        hasher.add(older);
         hasher.add(looked);
     }
 
