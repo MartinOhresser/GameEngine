@@ -6,7 +6,7 @@ Le déroulé de la partie, âge par âge (ébauche 1 du 21 décembre 2026, revue
 
 | Âge | Nom | Titre du joueur | Habitants | Durée | Ce qui change tout |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Le naufrage | Naufragé | 1 → 3 | 45 min | survivre, découvrir les gestes, confier les premières tâches, réparer la première épave |
+| 0 | Le naufrage | Naufragé | 1 → 3 | 1 h 30 | survivre, découvrir les gestes, confier les premières tâches, réparer la première épave |
 | 1 | La pierre | Chef de famille | 3 → 40 | 1 h 30 | attribuer un rôle à quelqu'un (délégation 2) |
 | 2 | Le fer | Chef de village | 40 → 200 | 2 h | ateliers et contremaîtres (délégation 3) |
 | 3 | L'argent et l'or | Maire | 200 → 1 200 | 2 h 30 | la monnaie, les salaires, le marché, l'export, la police et la garde |
@@ -42,7 +42,7 @@ La partie est découpée en trois actes, et chacun est un jeu complet qu'on peut
 
 | Acte | Âges | Durée | Ce qu'il raconte | Sa fin |
 | --- | --- | --- | --- | --- |
-| **I — L'île** | 0 à 3 | 6 h environ | du naufrage à la monnaie : survivre, fonder, organiser, échanger | le grand navire d'exploration et l'entrée au classement mondial |
+| **I — L'île** | 0 à 3 | 7 h 30 environ | du naufrage à la monnaie : survivre, fonder, organiser, échanger | le grand navire d'exploration et l'entrée au classement mondial |
 | **II — La mer** | 4 et 5 | 6 h | les navigateurs et la vapeur : gouverner, commercer, industrialiser | l'exposition universelle |
 | **III — Le monde** | 6 à 8 | 6 h | l'électricité, le numérique, le sommet | la première fortune du monde, l'épilogue |
 

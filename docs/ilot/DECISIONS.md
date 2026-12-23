@@ -103,7 +103,7 @@ Conséquences, réglées par défaut :
 
 - **Le cercle de pierres, le phare et l'arsenal ne sont plus des œuvres de fin d'âge.** Leurs modèles existent : le phare reste un point de vue, l'arsenal sert à la défense, et le cercle de pierres devient facultatif. Les textes de l'âge 1 (`words_age1.py`) qui parlent du cercle et des douze personnes sont à reprendre avant de construire cet âge.
 - **La troisième personne est Basile**, venu sur le deuxième radeau, comme l'écrivent déjà les textes de l'âge 1.
-- **La durée de l'âge 0** reste à 45 minutes dans le tableau. Elle sera mesurée avec un joueur : le contenu a plus que doublé.
+- **L'âge 0 vise 1 h 30** au lieu de 45 minutes (Martin), puisque son contenu a plus que doublé. La durée sera mesurée avec un joueur.
 - **Les quantités de l'âge 0** sont proposées dans AGES.md. Celles des autres âges se fixeront quand on les construira.
 
 À trancher par Martin, plus tard : les attaques contre l'île se jouent-elles à la première personne, ou se règlent-elles comme les autres crises ?
