@@ -53,7 +53,7 @@ struct Worker {
     [[nodiscard]] friend bool operator==(const Worker&, const Worker&) = default;
 };
 
-/// A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive "jobs.Workplace.effort"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. While the number of the field halt on this entity is halt_at or more, it is closed too: a workshop short of its materials or full of what it makes (halt production.Producer.blocked, halt_at 2). A transform2d.Disabled workplace is closed and its workers leave.
+/// A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive "jobs.Workplace.effort"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. While the number of the field halt on this entity is halt_at or more, it is closed too: a workshop short of its materials or full of what it makes (halt production.Producer.blocked, halt_at 2). A transform2d.Disabled workplace is closed and its workers leave. With bring above 0, its workers take what it makes to the stocks themselves: give it its own reserve.Reserve (what is made goes there); once that stock holds bring (or is full), a worker at work takes up to its capacity to the stock that wants it (Demand, highest priority then nearest) and comes back, keeping its slot; the workplace is closed while no stock has room, so work stops when the stores are full. A load is finished before anything else: if the worker is given other work meanwhile it delivers first, and if its destination is gone it takes the load to another stock that wants it, or puts it back. Make bring a whole number of batches. A worker whose trade no longer is the one wanted leaves.
 struct Workplace {
     std::uint32_t trade = 4294967295U;
     std::uint32_t slots = 1U;
@@ -71,6 +71,7 @@ struct Workplace {
     bool unpaid = false;
     std::uint32_t halt = 4294967295U;
     float halt_at = 1.0F;
+    float bring = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(trade);
@@ -89,6 +90,7 @@ struct Workplace {
         hasher.add(unpaid);
         hasher.add(halt);
         hasher.add(halt_at);
+        hasher.add(bring);
     }
 
     [[nodiscard]] friend bool operator==(const Workplace&, const Workplace&) = default;
@@ -113,7 +115,7 @@ struct Hand {
     [[nodiscard]] friend bool operator==(const Hand&, const Hand&) = default;
 };
 
-/// Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). shown counts them, and free is how many free workers are within reach now (someone to show).
+/// Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). With reassigns, a worker at work (or on its way) somewhere else can be shown too and changes work (someone who carries finishes first). shown counts them, and free is how many workers who can be shown are within reach now.
 struct Teacher {
     std::uint32_t action = 4294967295U;
     float reach = 6.0F;
@@ -121,6 +123,7 @@ struct Teacher {
     std::uint32_t refused = 4294967295U;
     std::uint32_t shown = 0U;
     std::uint32_t free = 0U;
+    bool reassigns = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -129,6 +132,7 @@ struct Teacher {
         hasher.add(refused);
         hasher.add(shown);
         hasher.add(free);
+        hasher.add(reassigns);
     }
 
     [[nodiscard]] friend bool operator==(const Teacher&, const Teacher&) = default;
@@ -190,7 +194,7 @@ struct Demand {
 /// Runs in FixedUpdate.
 void assign(::ge::ecs::World& world);
 
-/// Counts the effort of every Workplace this tick (its workers at work, its leads, the overseers near, the hands that work there), opens the workplaces that were taught, pays the wages, makes the workers more skilled, and moves the goods of the workers who carry them when they reach a stock.
+/// Counts the effort of every Workplace this tick (its workers at work, its leads, the overseers near, the hands that work there), opens the workplaces that were taught, pays the wages, makes the workers more skilled, and moves the goods of the workers who carry them when they reach a stock, and sends off those who bring what their workplace made.
 /// Runs in FixedUpdate.
 void work(::ge::ecs::World& world);
 

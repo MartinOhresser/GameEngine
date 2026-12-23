@@ -16,6 +16,7 @@
     { "action": "run",
       "sources": { "key:left_shift": 1, "key:right_shift": 1, "pad:left_stick": 1 } },
     { "action": "jump", "sources": { "key:space": 1, "pad:south": 1 } },
+    { "action": "show", "sources": { "key:e": 1, "pad:west": 1 } },
     { "action": "menu", "sources": { "key:escape": 1, "pad:start": 1 } },
   ],
 }

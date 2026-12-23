@@ -1,0 +1,22 @@
+// While Maelle chops, the player steps aside to the water and shows the fishing: she leaves
+// the logs and brings fish.
+{
+  "schema_version": 1,
+  "name": "another_chore_is_shown",
+  "scene": "chores",
+  "ticks": 2100,
+  "inputs": [
+    { "tick": 5, "action": "show", "value": 1 },
+    { "tick": 6, "action": "show", "value": 0 },
+    { "tick": 20, "action": "move_x", "value": -1 },
+    { "tick": 115, "action": "move_x", "value": 0 },
+    { "tick": 150, "action": "show", "value": 1 },
+    { "tick": 151, "action": "show", "value": 0 },
+  ],
+  "expect": [
+    { "at": 140, "check": "helper.jobs.Worker.trade == 0" },
+    { "at": 180, "check": "helper.jobs.Worker.trade == 1" },
+    "fish_store.reserve.Reserve.amount == 4",
+    "wood_store.reserve.Reserve.amount == 0",
+  ],
+}
