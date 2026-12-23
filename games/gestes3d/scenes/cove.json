@@ -64,8 +64,8 @@
     {
       "name": "shore",
       "components": {
-        "transform3d.Position": {"x": 0, "y": 0, "z": 40},
-        "terrain3d.Shape": {"length_x": 120, "length_z": 76, "height": 5.2, "flat": 0.35}
+        "transform3d.Position": {"x": 0, "y": 0, "z": 44},
+        "terrain3d.Shape": {"length_x": 120, "length_z": 88, "height": 6.2, "flat": 0.5}
       }
     },
     {
@@ -90,11 +90,11 @@
       "name": "player",
       "components": {
         "tag.Tag": {"tag": "player"},
-        "transform3d.Position": {"x": 0, "y": 1.6, "z": 12},
+        "transform3d.Position": {"x": 0, "y": 3.2, "z": 17},
         "transform3d.Velocity": {},
         "collision3d.Capsule": {"radius": 0.35, "height": 1.75},
         "collision3d.Contacts": {},
-        "fps3d.Look": {"yaw": 0, "pitch": -10},
+        "fps3d.Look": {"yaw": 0, "pitch": -15},
         "fps3d.Walk": {"min_ground": -0.9},
         "ride3d.Rider": {
           "board": "board",
@@ -114,8 +114,8 @@
       "name": "eye",
       "components": {
         "tag.Tag": {"tag": "eye"},
-        "transform3d.Position": {"x": 0, "y": 2.3, "z": 12},
-        "transform3d.Rotation": {"yaw": 0, "pitch": -10},
+        "transform3d.Position": {"x": 0, "y": 3.9000000000000004, "z": 17},
+        "transform3d.Rotation": {"yaw": 0, "pitch": -15},
         "camera3d.Camera": {"fov": 62},
         "fps3d.Eye": {"body": "player"},
         "interact3d.Aim": {"range": 6, "use": "use", "assist": 8}
@@ -125,7 +125,7 @@
       "name": "raft",
       "components": {
         "tag.Tag": {"tag": "raft"},
-        "transform3d.Position": {"x": -2, "y": 0, "z": -34},
+        "transform3d.Position": {"x": -2, "y": 0, "z": -24},
         "transform3d.Rotation": {"yaw": 20},
         "water3d.Floats": {"offset": -0.12},
         "water3d.Foam": {"width": 2.3, "depth": 2.6, "reach": 0.4},
@@ -618,7 +618,7 @@
     {
       "name": "boat",
       "prefab": "boat",
-      "components": {"transform3d.Position": {"x": 0, "y": 0, "z": 2}}
+      "components": {"transform3d.Position": {"x": 0, "y": 0, "z": 7.5}}
     },
     {"name": "guest", "prefab": "guest"}
   ]

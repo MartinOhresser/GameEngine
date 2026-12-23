@@ -37,7 +37,7 @@
     "fish.rouget": "Rouget, {value} g",
     "fish.maquereau": "Maquereau, {value} g",
     "do.board": "E : monter",
-    "do.invite": "E : inviter",
+    "do.invite": "E : faire monter ou descendre",
     "do.land": "R : débarquer",
     "help.ashore": "ZQSD : marcher   Souris : regarder   E : monter dans la barque",
     "help.rowing": "ZQSD : ramer et virer   Clic au début du coup : en rythme   E : inviter   R : débarquer",

@@ -73,7 +73,7 @@
           "onto": "oar_right",
           "low": -1,
           "high": 1,
-          "out_low": 34,
+          "out_low": 14,
           "out_high": -34
         }
       }
@@ -111,7 +111,7 @@
           "onto": "oar_left",
           "low": -1,
           "high": 1,
-          "out_low": 146,
+          "out_low": 166,
           "out_high": 214
         }
       }

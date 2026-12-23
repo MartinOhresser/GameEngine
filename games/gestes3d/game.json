@@ -207,6 +207,7 @@
     "scenarios/a_wreck_is_taken_apart.json",
     "scenarios/it_gets_away.json",
     "scenarios/nothing_to_build_with.json",
+    "scenarios/someone_is_fetched_from_a_raft.json",
     "scenarios/struck_too_soon.json",
     "scenarios/the_line_is_brought_home.json",
     "scenarios/the_line_snaps.json",

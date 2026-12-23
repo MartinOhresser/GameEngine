@@ -903,6 +903,7 @@ def touch():
 ROWLOCK = (0.738, 0.741, 0.14)
 BOAT_HELD = {"min": 1, "max": 1}
 UNDER = 0.26  # how deep its keel is
+SHORT = 14  # degrees of the sweep towards the bow: more, and the hands leave the view between strokes
 
 
 def cove():
@@ -919,7 +920,7 @@ def cove():
         ("sand", {"terrain3d.Layer": {"order": 0, "red": SAND[0], "green": SAND[1], "blue": SAND[2],
                                       "red2": 214, "green2": 188, "blue2": 138, "patch": 6,
                                       "share": 0.4, "vary": 0.1}}),
-        shape("shore", (0, 0, 40), (120, 76), 5.2, 0.35),
+        shape("shore", (0, 0, 44), (120, 88), 6.2, 0.5),
         ("sea", {"transform3d.Position": {},
                  "water3d.Water": {"swell": 0.3, "length": 16, "yaw": 170, "clarity": 7}}),
         ("rock", {"transform3d.Position": xyz(5.5, -0.6, -14), "mesh3d.Sphere": {"radius": 1.8},
@@ -942,7 +943,7 @@ def boat():
                 "bind.ShownWhen": dict(BOAT_HELD, source="ride3d.Seat.taken", **{"from": "boat"})}),
             # The blade goes from the bow to the stern in the water, and comes back over it.
             (tag + "_sweeps", bind("boat3d.Oars." + field, "transform3d.Attach.yaw", "boat", tag,
-                                   low=-1, high=1, out_low=34 if side > 0 else 146,
+                                   low=-1, high=1, out_low=SHORT if side > 0 else 180 - SHORT,
                                    out_high=-34 if side > 0 else 214)),
             (tag + "_dips", bind("boat3d.Oars.%s_dip" % field, "transform3d.Attach.roll", "boat", tag,
                                  out_low=3, out_high=-20)),
@@ -1039,7 +1040,7 @@ def aboard():
 
 def on_the_water():
     """The scene of the cove."""
-    look = dict(player(0, 1.6, 12, 0, -10))
+    look = dict(player(0, 3.2, 17, 0, -15))
     look["player"]["fps3d.Walk"] = {"min_ground": -0.9}
     look["player"]["ride3d.Rider"] = {
         "board": "board", "leave": "home", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
@@ -1047,9 +1048,9 @@ def on_the_water():
     look["eye"]["interact3d.Aim"] = {"range": 6, "use": "use", "assist": 8}
     parts = [(name, part) for name, part in touch()
              if not name.startswith(("touch_tool", "touch_plan", "touch_turn"))]
-    out = named(cove() + list(look.items()) + raft(-2, -34) + aboard() + parts
+    out = named(cove() + list(look.items()) + raft(-2, -24) + aboard() + parts
                 + touch_button("touch_e", "use", -300, -210, 90, "touch.e"))
-    out += [{"name": "boat", "prefab": "boat", "components": {"transform3d.Position": xyz(0, 0, 2)}},
+    out += [{"name": "boat", "prefab": "boat", "components": {"transform3d.Position": xyz(0, 0, 7.5)}},
             {"name": "guest", "prefab": "guest"}]
     write("scenes/cove.json", {"schema_version": 1, "name": "cove", "entities": out})
     return out
@@ -1149,7 +1150,7 @@ TEXTS = {
         "hud.basket": "Prises : {value}", "hud.wood": "Bois : {value}", "hud.stone": "Pierre : {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Dorade, {value} g",
         "fish.rouget": "Rouget, {value} g", "fish.maquereau": "Maquereau, {value} g",
-        "do.board": "E : monter", "do.invite": "E : inviter", "do.land": "R : débarquer",
+        "do.board": "E : monter", "do.invite": "E : faire monter ou descendre", "do.land": "R : débarquer",
         "help.ashore": "ZQSD : marcher   Souris : regarder   E : monter dans la barque",
         "help.rowing": "ZQSD : ramer et virer   Clic au début du coup : en rythme   E : inviter   R : débarquer",
         "say.aground": "La barque touche le fond.", "say.too_far": "Le courant ramène vers la crique.",
@@ -1176,7 +1177,7 @@ TEXTS = {
         "hud.basket": "Catches: {value}", "hud.wood": "Wood: {value}", "hud.stone": "Stone: {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Sea bream, {value} g",
         "fish.rouget": "Red mullet, {value} g", "fish.maquereau": "Mackerel, {value} g",
-        "do.board": "E: get in", "do.invite": "E: invite", "do.land": "R: get off",
+        "do.board": "E: get in", "do.invite": "E: get in or out", "do.land": "R: get off",
         "help.ashore": "WASD: walk   Mouse: look   E: get in the boat",
         "help.rowing": "WASD: row and turn   Click as a stroke starts: in rhythm   E: invite   R: get off",
         "say.aground": "The boat touches the bottom.", "say.too_far": "The current takes you back to the cove.",

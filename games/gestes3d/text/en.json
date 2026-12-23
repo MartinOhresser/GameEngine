@@ -37,7 +37,7 @@
     "fish.rouget": "Red mullet, {value} g",
     "fish.maquereau": "Mackerel, {value} g",
     "do.board": "E: get in",
-    "do.invite": "E: invite",
+    "do.invite": "E: get in or out",
     "do.land": "R: get off",
     "help.ashore": "WASD: walk   Mouse: look   E: get in the boat",
     "help.rowing": "WASD: row and turn   Click as a stroke starts: in rhythm   E: invite   R: get off",

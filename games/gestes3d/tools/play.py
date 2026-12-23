@@ -545,14 +545,14 @@ def cabin_on_a_phone(gerun):
 
 HULL = ["boat.transform3d.Position.x", "boat.transform3d.Position.z", "boat.transform3d.Rotation.yaw",
         "boat.boat3d.Hull.speed"]
-RAFT = (-2, -34)
+RAFT = (-2, -24)
 SEATED, ASHORE = 2, 0
 
 
 def on_board(player, tick=5):
     """Walks to the boat and gets in; the tick the player is seated."""
     player.do(tick, "move_y", -1)
-    near = player.first("board.interact3d.Usable.aimed?", lambda v: v == 1, tick, 400)
+    near = player.first("eye.interact3d.Aim.has_target?", lambda v: v == 1, tick, 400)
     player.do(near, "move_y", 0)
     tap(player, near + 10, "use")
     return player.first("player.ride3d.Rider.stage", lambda v: v == SEATED, near + 10, 120)
@@ -580,12 +580,12 @@ def someone_fetched(gerun):
     seated = on_board(player)
     there = row_to(player, seated + 20, RAFT, 5.2)
     tap(player, there + 90, "use")
-    taken = player.first("guest.ride3d.Rider.stage", lambda v: v == SEATED, there + 92, 200)
-    back = row_to(player, taken + 30, (0, 12), 9.6)
+    taken = player.first("raft.ride3d.Seat.taken?", lambda v: v == 0, there + 90, 200)
+    back = row_to(player, taken + 30, (0, 14), 6.2)
     tap(player, back + 120, "use")
     tap(player, back + 200, "home")
     player.expect = [{"at": seated, "check": "boat.ride3d.Seat.taken == true"},
-                     {"at": back, "check": "bench.ride3d.Seat.taken == true"},
+                     {"at": back, "check": "raft.ride3d.Seat.taken == false"},
                      "guest.ride3d.Rider.stage == 0", "player.ride3d.Rider.stage == 0",
                      "boat.ride3d.Seat.taken == false", "boat.boat3d.Oars.manned == false",
                      "player.transform3d.Position.z > 3", "guest.transform3d.Position.z > 3"]
