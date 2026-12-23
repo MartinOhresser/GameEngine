@@ -346,6 +346,12 @@ Vec3 rgb_of_bytes(const std::array<std::uint8_t, 4>& color) {
            255.0F;
 }
 
+/// A linear colour (glTF's factors, the mean of a texture) as the world computes with it: itself
+/// for the film image, the screen colour it stands for without.
+Vec3 from_linear(Vec3 color, bool film) {
+    return film ? color : app::srgb_from_linear(color);
+}
+
 /// The triangles of one copy of a model, in the colours of its materials, lit at their corners.
 void paint_model(const Painter& painter, const app::ModelCommand& command,
                  const ModelAsset& asset) {
@@ -359,9 +365,8 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
         const Vec3 average = part.material < asset.mean_colors.size()
                                  ? asset.mean_colors[part.material]
                                  : Vec3{1.0F, 1.0F, 1.0F};
-        // The averages and glTF's factors are linear: without the film image, screen colours.
-        const Vec3 base = film ? average : app::srgb_from_linear(average);
-        const Vec3 emissive = film ? material.emissive : app::srgb_from_linear(material.emissive);
+        const Vec3 base = from_linear(average, film);
+        const Vec3 emissive = from_linear(material.emissive, film);
         for (std::uint32_t first = part.first; first + 2U < part.first + part.count; first += 3U) {
             std::array<Vec3, 3> world{};
             std::array<const app::ModelVertex*, 3> corner{};
