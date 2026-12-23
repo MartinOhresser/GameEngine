@@ -53,6 +53,17 @@ double rounded(const Bind& bind, double value) {
     return step > 0.0 ? std::round(value / step) * step : value;
 }
 
+/// Whether the target of a Bind that holds has come to its end.
+bool held(const Bind& bind, const app::FieldEntry& target, const ecs::World& world,
+          ecs::Entity onto) {
+    if (!bind.holds || target.component->read == nullptr) {
+        return false;
+    }
+    const auto now = target.component->read(world, onto, target.field);
+    const double end = rounded(bind, static_cast<double>(bind.out_high));
+    return now && app::scalar_as<double>(*now) == end;
+}
+
 bool between(double number, float min, float max) {
     return number >= static_cast<double>(min) && number <= static_cast<double>(max);
 }
@@ -99,6 +110,9 @@ void follow(ecs::World& world) {
             const double as_is = rounded(bind, bind.absolute ? std::abs(number) : number);
             static_cast<void>(
                 target->component->write(world, onto, target->field, app::Scalar{as_is}));
+            return;
+        }
+        if (held(bind, *target, world, onto)) {
             return;
         }
         const auto raw = static_cast<float>(number);

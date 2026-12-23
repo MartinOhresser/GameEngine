@@ -78,13 +78,14 @@ struct Ramp {
     [[nodiscard]] friend bool operator==(const Ramp&, const Ramp&) = default;
 };
 
-/// The colour of the entity's shapes: red, green and blue from 0 to 255. glow makes them give off light in that colour whatever lights them (0: none, 1: their full colour, more: brighter than it; a ball of light, an ember, a crystal). With lit false they show their colour as it is, neither shaded by the sun nor lit by the lights (a sky dome, a flat sign); the fog still covers them.
+/// The colour of the entity's shapes: red, green and blue from 0 to 255. glow makes them give off light in that colour whatever lights them (0: none, 1: their full colour, more: brighter than it; a ball of light, an ember, a crystal). With lit false they show their colour as it is, neither shaded by the sun nor lit by the lights (a sky dome, a flat sign); the fog still covers them. alpha, from 0 (unseen) to 255 (solid), lets what is behind show through on a graphics card: a window, shallow water, a ghost.
 struct Material {
     std::uint32_t red = 200U;
     std::uint32_t green = 200U;
     std::uint32_t blue = 200U;
     float glow = 0.0F;
     bool lit = true;
+    std::uint32_t alpha = 255U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(red);
@@ -92,6 +93,7 @@ struct Material {
         hasher.add(blue);
         hasher.add(glow);
         hasher.add(lit);
+        hasher.add(alpha);
     }
 
     [[nodiscard]] friend bool operator==(const Material&, const Material&) = default;

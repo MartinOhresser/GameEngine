@@ -857,6 +857,9 @@
                   },
                   "rests": {
                     "type": "boolean"
+                  },
+                  "holds": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -6510,6 +6513,11 @@
                   },
                   "lit": {
                     "type": "boolean"
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -6541,6 +6549,12 @@
                     "maximum": 4294967295
                   },
                   "vary": {
+                    "type": "number"
+                  },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "glow": {
                     "type": "number"
                   },
                   "lod": {

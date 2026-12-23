@@ -1,0 +1,56 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "rouget",
+  "components": {
+    "lottery.Lot": {
+      "set": "sea",
+      "weight": 5,
+      "low": 150,
+      "high": 700,
+      "skew": 1.8,
+      "source": "fish",
+      "field": "reserve.Reserve.amount",
+      "give": 1
+    },
+    "tug.Rival": {"strength": 0.32, "yield": 0.5, "wander": 0.2, "stamina": 4}
+  },
+  "parts": [
+    {
+      "name": "label",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.26, "offset_x": 0.0, "offset_y": 0.0},
+        "text2d.Text": {
+          "string": "fish.rouget",
+          "font": "font",
+          "size": 34,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "red": 255,
+          "green": 246,
+          "blue": 222,
+          "alpha": 255
+        },
+        "lottery.Reveal": {"draw": "catcher", "seconds": 2.6},
+        "bind.Bind": {
+          "source": "lottery.Draw.last_amount",
+          "target": "text2d.Text.value",
+          "from": "catcher",
+          "copy": true,
+          "step": 1
+        }
+      }
+    },
+    {
+      "name": "body",
+      "components": {
+        "transform3d.Position": {},
+        "fps3d.Carried": {"eye": "eye", "x": 0, "y": -0.1, "z": 0.75, "yaw": 100},
+        "model3d.Model": {"model": "rouget", "scale": 1.2},
+        "lottery.Reveal": {"draw": "catcher", "seconds": 2.6}
+      }
+    }
+  ]
+}

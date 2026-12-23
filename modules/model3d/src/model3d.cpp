@@ -132,6 +132,7 @@ struct Sender {
         command.transform = place;
         command.tint = 0xFFFFFFFFU;
         command.hidden = 0U;
+        command.glow = 0.0F;
         renderer->draw_model(command);
     }
 };
@@ -168,6 +169,9 @@ void draw(ecs::World& world) {
                                               transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
             command.hidden = hidden_of(world, entity);
+            command.opacity = std::clamp(model.opacity, 0.0F, 1.0F);
+            command.glow = std::max(model.glow, 0.0F);
+            command.shadow = model.opacity >= 1.0F;
             sender.send(entity, command);
         });
     // What is held in view: placed in the eye's frame, where the camera was last drawn from.
@@ -186,6 +190,9 @@ void draw(ecs::World& world) {
                                              transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
             command.hidden = hidden_of(world, entity);
+            command.opacity = std::clamp(model.opacity, 0.0F, 1.0F);
+            command.glow = std::max(model.glow, 0.0F);
+            command.shadow = model.opacity >= 1.0F;
             command.in_view = true;
             command.view_fov = std::max(held.fov, 0.0F);
             sender.send(entity, command);

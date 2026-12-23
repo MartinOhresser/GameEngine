@@ -1,0 +1,42 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "gulls",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tween2d.Track": {
+      "field": "transform3d.Rotation.yaw",
+      "smooth": false,
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 2600,
+      "v1": 360,
+      "loop": true
+    }
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.0, "y": 17, "z": 26.0, "around": false, "yaw": 90.0},
+        "model3d.Model": {"model": "mouette_vol", "scale": 1.3}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 14.862, "y": 21, "z": 27.205, "around": false, "yaw": 118.6},
+        "model3d.Model": {"model": "mouette_vol", "scale": 1.3}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 14.86, "y": 24, "z": -16.223, "around": false, "yaw": 227.5},
+        "model3d.Model": {"model": "mouette_vol", "scale": 1.3}
+      }
+    }
+  ]
+}
