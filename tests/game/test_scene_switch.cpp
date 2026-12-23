@@ -157,6 +157,25 @@ TEST_CASE("scenes: a pressed action takes the game to another scene, keeping wha
     CHECK(score->x == 7.0F);
 }
 
+TEST_CASE("scenes: a new scene, the first one too, is ready after its first ticks") {
+    const auto loaded = load(sample());
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    CHECK(!app.scene_ready()); // no system has run on what the scene holds
+    app.run_frames(1);
+    CHECK(!app.scene_ready());
+    app.run_frames(1);
+    CHECK(app.scene_ready());
+
+    app.world().resource<ge::app::LiveInput>()->set("start", 1.0F);
+    app.run_frames(1);
+    REQUIRE(scene_of(app) == 1U);
+    CHECK(!app.scene_ready());
+    app.run_frames(2);
+    CHECK(app.scene_ready());
+}
+
 TEST_CASE("scenes: touching a door and a timer also change the scene") {
     const auto loaded = load(sample());
     REQUIRE(loaded.ok());

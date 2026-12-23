@@ -387,6 +387,27 @@ std::vector<std::string> leaving_sources(const InputMap& map, const LoopOptions&
     return sources;
 }
 
+/// Shows the picture of the frame. A scene that has not run its first ticks keeps the previous
+/// one on the screen (see `App::scene_ready`): the loop then sleeps until the next tick, so that
+/// it does not spin without the screen to wait for.
+void show_frame(app::App& app, Backend& backend, const LoopOptions& options) {
+    app::Renderer& renderer = app.world().resource<app::RenderBackend>()->renderer();
+    if (app.scene_ready()) {
+        if (options.before_draw) {
+            options.before_draw(app);
+        }
+        renderer.end_frame();
+        return;
+    }
+    renderer.drop_frame();
+    if (const auto* time = app.world().resource<app::Time>(); time != nullptr) {
+        const float seconds = (1.0F - time->alpha) * time->fixed_delta /
+                              static_cast<float>(std::max<std::uint32_t>(time->speed, 1U));
+        backend.wait(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::duration<float>(seconds)));
+    }
+}
+
 } // namespace
 
 LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
@@ -432,10 +453,7 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         const Clock::time_point before = Clock::now();
         app.advance(now - last);
         const Clock::time_point simulated = Clock::now();
-        if (options.before_draw) {
-            options.before_draw(app);
-        }
-        app.world().resource<app::RenderBackend>()->renderer().end_frame();
+        show_frame(app, backend, options);
         if (options.stats != nullptr) {
             times.add(*options.stats, options.stats_every, before, simulated);
         }

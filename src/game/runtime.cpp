@@ -558,6 +558,7 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
         return result;
     }
     SetupResult scene = spawn_scene(app, game, manifest.start_scene);
+    app.begin_scene();
     for (std::size_t i = 0; i < game.scenes.size(); ++i) {
         if (game.scenes[i].name == manifest.start_scene) {
             app.world().insert_resource(app::CurrentScene{static_cast<std::uint32_t>(i)});
