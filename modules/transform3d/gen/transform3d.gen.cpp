@@ -569,17 +569,58 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
+void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    ToPlane component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "scale") {
+            component.scale = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const ToPlane* component = world.get<ToPlane>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "scale") {
+        return ::ge::app::Scalar{static_cast<double>(component->scale)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    ToPlane* component = world.get<ToPlane>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "scale") {
+        component->scale = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 1> component_8_fields{{{"scale", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"ToPlane", false, component_8_fields, insert_component_8, read_component_8, write_component_8}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform3d.Velocity", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Position"};
 constexpr std::array<std::string_view, 3> system_1_reads{"transform3d.Attach", "transform2d.Owner", "transform3d.Rotation"};
 constexpr std::array<std::string_view, 2> system_1_writes{"transform3d.Position", "transform3d.Orientation"};
-constexpr std::array<std::string_view, 3> system_2_reads{"transform3d.Position", "transform3d.Rotation", "transform3d.Orientation"};
-constexpr std::array<std::string_view, 0> system_2_writes{};
-constexpr std::array<std::string_view, 3> system_3_reads{"transform3d.OnPlane", "transform2d.Position", "transform2d.Rotation"};
-constexpr std::array<std::string_view, 2> system_3_writes{"transform3d.Position", "transform3d.Rotation"};
-constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"transform3d.integrate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"transform3d.attach", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"transform3d.remember", ::ge::app::Stage::PreUpdate, system_2_reads, system_2_writes}, {"transform3d.place_on_plane", ::ge::app::Stage::Update, system_3_reads, system_3_writes}}};
+constexpr std::array<std::string_view, 2> system_2_reads{"transform3d.ToPlane", "transform3d.Position"};
+constexpr std::array<std::string_view, 1> system_2_writes{"transform2d.Position"};
+constexpr std::array<std::string_view, 3> system_3_reads{"transform3d.Position", "transform3d.Rotation", "transform3d.Orientation"};
+constexpr std::array<std::string_view, 0> system_3_writes{};
+constexpr std::array<std::string_view, 3> system_4_reads{"transform3d.OnPlane", "transform2d.Position", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 2> system_4_writes{"transform3d.Position", "transform3d.Rotation"};
+constexpr std::array<::ge::app::SystemInfo, 5> systems{{{"transform3d.integrate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"transform3d.attach", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"transform3d.bring_to_plane", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"transform3d.remember", ::ge::app::Stage::PreUpdate, system_3_reads, system_3_writes}, {"transform3d.place_on_plane", ::ge::app::Stage::Update, system_4_reads, system_4_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 1> params{{{"snap_distance", "f32", 0.0, 100000.0}}};
@@ -608,6 +649,7 @@ void install(::ge::app::App& app) {
     app.world().insert_resource(Params{});
     app.add_system(::ge::app::Stage::FixedUpdate, &integrate, "transform3d.integrate");
     app.add_system(::ge::app::Stage::FixedUpdate, &attach, "transform3d.attach", ::ge::app::Order::between({"transform3d.integrate"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &bring_to_plane, "transform3d.bring_to_plane", ::ge::app::Order::between({"transform3d.attach"}, {}));
     app.add_system(::ge::app::Stage::PreUpdate, &remember, "transform3d.remember");
     app.add_system(::ge::app::Stage::Update, &place_on_plane, "transform3d.place_on_plane");
 }
