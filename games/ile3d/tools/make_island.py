@@ -115,8 +115,10 @@ def heights(x, z):
     off = past_reef(x, z)
     sea = ss(-6, -24, d) * ss(-4, -16, off)
     h += sea * (0.6 * fbm(x, z, 26, 61, 2) + 1.1 * ss(0.1, 0.7, fbm(x, z, 34, 62, 2)))
-    # Its crest is just under the water, or just over: a boat stays in, and the sea breaks on it.
-    crest = np.where(d < -14, -0.12 + 0.42 * fbm(x, z, 13, 71, 3), -99)
+    # Its crest is just under the water, or just over: the sea breaks on it, and a boat stays in, even
+    # a raft that goes a hand deep. (It is not to go below that anywhere: a hull finds the gap.)
+    crest = smooth_max(-0.12 + 0.42 * fbm(x, z, 13, 71, 3), np.full_like(x, -0.08), 0.08)
+    crest = np.where(d < -14, crest, -99)
     side = np.clip(np.abs(off) - 3.5, 0, None)
     h = smooth_max(h, crest - 0.32 * side - 0.02 * side * side, 0.35)
     h -= 15 * ss(7, 34, off)
