@@ -387,6 +387,50 @@ TEST_CASE("fps3d: the eye follows the body at its height and its look, and sways
     CHECK(std::abs(where(app, eye).y - where(app, body).y - 0.7F) < 1e-4F);
 }
 
+TEST_CASE("fps3d: a body with no speed of its own is carried, and starts its walk anew after") {
+    ge::app::App app = game();
+    floor(app);
+    box(app, {0.0F, -0.1F, -2.5F}, {4.0F, 0.6F, 3.0F}); // a step up, 0.2 high, 1 ahead
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    const ge::ecs::Entity eye = app.world().spawn();
+    CHECK(app.world().insert(eye, transform3d::Position{}));
+    CHECK(app.world().insert(eye, fps3d::Eye{}));
+    const auto eye_height = [&] { return where(app, eye).y - where(app, body).y; };
+    live(app).set("move_y", -1.0F);
+    for (int i = 0; i < 200 && walk_of(app, body).stepped == 0.0F; ++i) {
+        app.run_frames(1);
+    }
+    // It is seated on the very tick it climbs, its button held and a jump asked for.
+    REQUIRE(walk_of(app, body).stepped > 0.1F);
+    app.world().get<fps3d::Walk>(body)->held = 0.1F;
+    CHECK(app.world().remove<transform3d::Velocity>(body));
+    app.world().get<transform3d::Position>(body)->z -= 1.0F; // carried well onto the step
+    const transform3d::Position seat = where(app, body);
+    const float stride = walk_of(app, body).stride;
+    app.run_frames(90);
+    CHECK(where(app, body).x == seat.x);
+    CHECK(where(app, body).y == seat.y);
+    CHECK(where(app, body).z == seat.z);
+    CHECK(walk_of(app, body).stride == stride); // no step is heard
+    CHECK(!walk_of(app, body).grounded);
+    const auto& view = *app.world().get<fps3d::Eye>(eye);
+    CHECK(view.sway == 0.0F);
+    CHECK(std::abs(eye_height() - view.height) < 1e-3F); // and the step is behind
+    // Up again: it stands there, with neither a jump nor a start.
+    live(app).set("move_y", 0.0F);
+    CHECK(app.world().insert(body, transform3d::Velocity{}));
+    for (int i = 0; i < 30; ++i) {
+        app.run_frames(1);
+        CHECK(std::abs(where(app, body).y - seat.y) < 0.02F);
+        CHECK(std::abs(where(app, body).z - seat.z) < 0.02F);
+    }
+    CHECK(walk_of(app, body).grounded);
+    CHECK(walk_of(app, body).jumps == 0U);
+    live(app).set("move_y", -1.0F);
+    app.run_frames(60);
+    CHECK(walk_of(app, body).stride > stride + 0.5F);
+}
+
 TEST_CASE("fps3d: the pointer is captured while a Look is there and not Disabled") {
     ge::app::App app = game();
     const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
