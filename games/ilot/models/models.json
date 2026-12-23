@@ -2013,7 +2013,7 @@
      "files": [
       {
        "file": "canne_peche_vue.glb",
-       "triangles": 2910
+       "triangles": 2958
       }
      ],
      "min": [
@@ -2022,9 +2022,9 @@
       -0.191
      ],
      "max": [
-      0.25,
+      0.253,
       2.313,
-      0.321
+      0.323
      ],
      "sockets": [
       "bout",
@@ -2077,18 +2077,18 @@
      "files": [
       {
        "file": "hachette_pierre_vue.glb",
-       "triangles": 2310
+       "triangles": 2358
       }
      ],
      "min": [
-      -0.045,
+      -0.049,
       -0.313,
       -0.167
      ],
      "max": [
-      0.266,
+      0.25,
       0.538,
-      0.322
+      0.306
      ],
      "sockets": [
       "grip"
@@ -2140,7 +2140,7 @@
      "files": [
       {
        "file": "maillet_vue.glb",
-       "triangles": 1940
+       "triangles": 1988
       }
      ],
      "min": [
@@ -2149,9 +2149,9 @@
       -0.106
      ],
      "max": [
-      0.252,
+      0.251,
       0.487,
-      0.321
+      0.318
      ],
      "sockets": [
       "grip"
@@ -2172,7 +2172,7 @@
      "files": [
       {
        "file": "poisson_vue.glb",
-       "triangles": 820
+       "triangles": 868
       }
      ],
      "min": [
@@ -2182,7 +2182,7 @@
      ],
      "max": [
       0.241,
-      0.483,
+      0.466,
       0.316
      ],
      "sockets": [
@@ -2483,7 +2483,7 @@
      "files": [
       {
        "file": "rame_vue_g.glb",
-       "triangles": 2092
+       "triangles": 2140
       }
      ],
      "min": [
@@ -2515,7 +2515,7 @@
      "files": [
       {
        "file": "rame_vue_d.glb",
-       "triangles": 2092
+       "triangles": 2140
       }
      ],
      "min": [
@@ -3158,7 +3158,7 @@
      "files": [
       {
        "file": "gourde_vue.glb",
-       "triangles": 1072
+       "triangles": 1120
       }
      ],
      "min": [
@@ -4355,7 +4355,7 @@
      "files": [
       {
        "file": "filet_vue.glb",
-       "triangles": 1940
+       "triangles": 1988
       }
      ],
      "min": [
@@ -4524,7 +4524,7 @@
      "files": [
       {
        "file": "epervier_vue.glb",
-       "triangles": 2810
+       "triangles": 2906
       }
      ],
      "min": [
@@ -4589,7 +4589,7 @@
      "files": [
       {
        "file": "epervier_plein_vue.glb",
-       "triangles": 3432
+       "triangles": 3528
       }
      ],
      "min": [

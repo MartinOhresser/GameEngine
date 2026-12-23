@@ -208,14 +208,16 @@ def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CC
     flesh = []
     palm = pieces.icosphere(1.0, 1).at(T.scale(0.021, 0.05, 0.034))
     flesh.append(palm.at(T.translate(*around(28, grip - 0.004, radius + 0.019)), T.rotate_y(-math.radians(28))))
+    # The fingers close all the way round, their tips coming back towards the viewer; the thumb
+    # crosses over the first one.
     for k in range(4):
         y = grip + 0.03 - k * 0.0215
         thick = 0.0113 - 0.0008 * abs(k - 1)
-        angles = (18, -35, -90, -145, -192 + 12 * k)
-        path = [around(a, y - 0.002 * i, radius + thick * (1.35 if i == 0 else 0.85)) for i, a in enumerate(angles)]
-        flesh.append(pieces.sweep(path, [thick * f for f in (1.1, 1.05, 1.0, 0.92, 0.75)], sides=6))
+        angles = (18, -35, -90, -145, -192, -236 + 8 * k)
+        path = [around(a, y - 0.0016 * i, radius + thick * (1.35 if i == 0 else 0.85)) for i, a in enumerate(angles)]
+        flesh.append(pieces.sweep(path, [thick * f for f in (1.1, 1.05, 1.0, 0.95, 0.88, 0.72)], sides=6))
     thumb = [around(a, grip + dy, radius + r) for a, dy, r in
-             ((35, 0.0, 0.024), (80, 0.026, 0.016), (125, 0.045, 0.011), (162, 0.056, 0.008))]
+             ((35, 0.0, 0.024), (64, 0.022, 0.018), (92, 0.031, 0.0185), (118, 0.027, 0.0175))]
     flesh.append(pieces.sweep(thumb, (0.019, 0.0145, 0.012, 0.0085), sides=6))
     wrist = np.array(around(30, grip - 0.035, radius + 0.022))
     way = np.array(way, dtype=float)
