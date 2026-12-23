@@ -24,6 +24,8 @@ GAME = Path(__file__).resolve().parent.parent
 SIZE = 480.0  # metres a side
 STEP = 3.0  # metres between two numbers of the grids
 CELL = 2.0  # metres a side of the cells of the relief
+# In the lagoon, seen from the beach: where something drifts, about 130 m from the wreck.
+OFFING = (150.0, 44.0)
 
 
 # ---------------------------------------------------------------- noise and shapes
@@ -69,15 +71,25 @@ def smooth_max(a, b, k):
 
 
 # ---------------------------------------------------------------- the island
-def inland(x, z):
-    """How far inside the coast (metres, below 0 in the sea), about."""
+def bulk(x, z):
+    """How far inside the island (metres) as if it had no bay: below 0 off its outline, about."""
     wx = x + 9 * fbm(x, z, 70, 11) + 3 * fbm(x, z, 22, 12)
     wz = z + 9 * fbm(x, z, 70, 21) + 3 * fbm(x, z, 22, 22)
     disc = lambda cx, cz, r: r - np.hypot(wx - cx, wz - cz)
     land = smooth_max(disc(-45, 5, 112), disc(20, -92, 62), 30)
-    land = smooth_max(land, disc(12, 98, 58), 34)
-    bay = disc(118, 4, 92)
+    return smooth_max(land, disc(12, 98, 58), 34), disc(118, 4, 92)
+
+
+def inland(x, z):
+    """How far inside the coast (metres, below 0 in the sea), about."""
+    land, bay = bulk(x, z)
     return -smooth_max(-land, bay, 14)
+
+
+def past_reef(x, z):
+    """How far beyond the crest of the reef (metres, below 0 in the lagoon). It goes all the way
+    around: close to the coast, and far from it to the east, where the bay opens on a wide lagoon."""
+    return -bulk(x, z)[0] - (46 + 56 * ss(20, 110, x) * (1 - 0.65 * ss(80, 170, np.abs(z))))
 
 
 def heights(x, z):
@@ -99,12 +111,17 @@ def heights(x, z):
     h = shore + dry + hills + rough * (4.2 * fbm(x, z, 38, 31) + 1.2 * fbm(x, z, 12, 41))
     # Hardly a ripple on the sand: under a low sun, the least slope of a facet shows.
     h += (0.03 + 0.09 * ss(beach, beach + 8, d)) * fbm(x, z, 9, 51, 2) * ss(-6, 4, d)
-    # The lagoon: a sandy floor with coral heads, a reef that breaks here and there, then the deep.
-    sea = ss(-6, -24, d)
-    h += sea * (0.7 * fbm(x, z, 26, 61) + 1.3 * ss(0.35, 0.8, fbm(x, z, 11, 62)))
-    reef = np.exp(-(((d + 74) / 8) ** 2)) * ss(-0.35, 0.15, fbm(x, z, 60, 71))
-    h += reef * 3.0
-    h -= 15 * ss(-84, -125, d)
+    # The lagoon: a sandy floor with wide shoals, that the reef closes; beyond, the deep.
+    off = past_reef(x, z)
+    sea = ss(-6, -24, d) * ss(-4, -16, off)
+    h += sea * (0.6 * fbm(x, z, 26, 61, 2) + 1.1 * ss(0.1, 0.7, fbm(x, z, 34, 62, 2)))
+    # Its crest is just under the water, or just over: a boat stays in, and the sea breaks on it.
+    crest = np.where(d < -14, -0.12 + 0.42 * fbm(x, z, 13, 71, 3), -99)
+    side = np.clip(np.abs(off) - 3.5, 0, None)
+    h = smooth_max(h, crest - 0.32 * side - 0.02 * side * side, 0.35)
+    h -= 15 * ss(7, 34, off)
+    # Out of sight at the edge of the relief, where the water has no bottom any more.
+    h -= 24 * ss(14, 46, off)
     return h
 
 
@@ -154,7 +171,8 @@ def layer(order, first, second=None, **more):
 LAYERS = [
     # The floor of the lagoon, then the deep.
     layer(0, 0xD9C79C, 0xC4B184, share=0.5, patch=9, vary=0.05, smooth=1),
-    layer(1, 0x6F7F6A, 0x4F6F66, to=-0.9, slope_from=17, share=0.5, patch=5, smooth=1),
+    # Under the lagoon: pale sand, and meadows of weed.
+    layer(1, 0xE6D8AE, 0x4E6B48, to=-1.3, ragged=0.5, share=0.36, patch=13, vary=0.05, smooth=1),
     layer(2, 0x9A9A80, to=-7, ragged=1.5, smooth=1),
     # The beach: dark where the waves wet it, damp above, then dry. Neighbours hardly differ, and
     # shine alike: a line would show between them.
@@ -193,17 +211,18 @@ def standing(model):
     return {"radius": found[0], "height": found[1]} if found else {}
 
 
-def sow(tag, choices, **fields):
+def sow(tag, choices, solid=True, **fields):
     """A Scatter over the whole island, unless told otherwise, and its choices: {model: weight}. Those
-    that stand in the way (STANDING) stop the bodies."""
+    that stand in the way (STANDING) stop the bodies, if they are `solid`."""
+    size = standing if solid else lambda model: {}
     x, z = fields.pop("at", (0, 0))
     scatter = {"width": SIZE, "depth": SIZE} | fields
     return [
         {"name": tag, "components": {
             "transform3d.Position": {"x": round(x, 2), "z": round(z, 2)},
             "tag.Tag": {"tag": tag}, "scatter3d.Scatter": scatter,
-            **({"collision3d.Solid": {}} if any(standing(model) for model in choices) else {})}},
-        *({"components": {"scatter3d.Choice": {"scatter": tag, "model": model, "weight": weight} | standing(model)}}
+            **({"collision3d.Solid": {}} if any(size(model) for model in choices) else {})}},
+        *({"components": {"scatter3d.Choice": {"scatter": tag, "model": model, "weight": weight} | size(model)}}
           for model, weight in choices.items())]
 
 
@@ -243,6 +262,14 @@ def nature():
                              "rocher_grand_b": 0.2, "rocher_grand_c": 0.2},
              **{"from": -1.0}, to=0.25, spacing=2.6, jitter=1, clump=13, clump_share=0.3, scale_low=0.4,
              scale_high=1.0, offset=-0.12, red=118, green=106, blue=108, lean=0.8, vary=0.8, reach=260, lod=40, seed=41),
+        # The floor of the lagoon, seen through the water: heads of coral, and weed.
+        *sow("coral", {"rocher_a": 2, "rocher_b": 2, "rocher_c": 2, "rocher_d": 2, "rocher_grand_b": 0.5,
+                       "rocher_grand_c": 0.5}, solid=False, **{"from": -4.2}, to=-1.6, spacing=2.4, jitter=1,
+             clump=17, clump_share=0.3, scale_low=0.6, scale_high=1.5, offset=-0.15, red=190, green=138, blue=120,
+             lean=0.8, vary=0.8, reach=150, lod=40, seed=45),
+        *sow("weed", {"fougere_a": 1, "fougere_b": 1, "herbe_dune_a": 1}, solid=False, **{"from": -4.2}, to=-1.8,
+             spacing=1.9, jitter=1, clump=15, clump_share=0.3, scale_low=0.8, scale_high=1.7, red=130, green=150,
+             blue=90, vary=0.6, reach=70, lod=20, seed=46),
         *sow("hill_rocks", {"rocher_grand_a": 1, "rocher_grand_b": 1, "rocher_grand_c": 1}, **{"from": 5}, slope_from=30,
              spacing=9, jitter=1, density=0.4, scale_low=0.9, scale_high=2.4, offset=-0.3, lean=0.7, red=150, green=140, blue=136, vary=0.6, lod=50,
              seed=43),
@@ -559,11 +586,13 @@ def scene():
         *nature(),
         *camp(start),
         *ambiance(hearth(start), (coast(start[1] - 18), start[1] - 18), (start[0] - 60, start[1] - 18)),
-        # A stand-in for the sea.
+        # The sea, whose swell comes in from the south, to the beach.
         {"name": "sea", "components": {
-            "transform3d.Position": {"y": -0.5},
-            "mesh3d.Box": {"width": 6000, "height": 1, "depth": 6000},
-            "mesh3d.Material": {"red": 58, "green": 142, "blue": 150}}},
+            "transform3d.Position": {},
+            "water3d.Water": {"swell": 0.35, "length": 16, "yaw": 15, "clarity": 8, "foam": 0.45}}},
+        # Marks the place; a game puts there what is to be reached by boat.
+        {"name": "offing", "components": {
+            "transform3d.Position": {"x": OFFING[0], "z": OFFING[1]}, "tag.Tag": {"tag": "offing"}}},
         *player(start),
     ]
     write_scene("beach", entities)

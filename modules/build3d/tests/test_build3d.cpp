@@ -6,7 +6,9 @@
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
+#include "ge/mod/terrain3d/terrain3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -24,6 +26,7 @@ namespace build3d = ge::mod::build3d;
 namespace collision3d = ge::mod::collision3d;
 namespace reserve = ge::mod::reserve;
 namespace tag = ge::mod::tag;
+namespace terrain3d = ge::mod::terrain3d;
 namespace transform2d = ge::mod::transform2d;
 namespace transform3d = ge::mod::transform3d;
 
@@ -48,6 +51,7 @@ struct Scene {
         tag::install(app);
         transform2d::install(app);
         transform3d::install(app);
+        terrain3d::install(app);
         reserve::install(app);
         collision3d::install(app);
         build3d::install(app);
@@ -312,6 +316,116 @@ TEST_CASE("build3d: it may not stand over a hole, on a steep place, in a wall or
     world.get<transform3d::Position>(body)->x = -1.4F;
     scene.run(1);
     CHECK(scene.builder().why == 0U);
+}
+
+TEST_CASE("build3d: on a relief it looks at the ground all over, and stands where it is told") {
+    Scene scene;
+    auto& world = scene.app.world();
+    // The flat ground is a relief now, with a hump that no corner of the plan is on.
+    CHECK(world.despawn(scene.ground));
+    const ge::ecs::Entity hills = world.spawn();
+    terrain3d::Terrain terrain;
+    terrain.width = 40.0F;
+    terrain.depth = 40.0F;
+    terrain.cell = 0.25F;
+    CHECK(world.insert(hills, transform3d::Position{}));
+    CHECK(world.insert(hills, terrain));
+    CHECK(world.insert(hills, collision3d::Solid{}));
+    const ge::ecs::Entity hump = world.spawn();
+    terrain3d::Shape mound;
+    mound.length_x = 1.0F;
+    mound.length_z = 1.0F;
+    mound.height = 0.6F;
+    mound.flat = 0.6F;
+    CHECK(world.insert(hump, transform3d::Position{0.5F, 0.0F, -3.5F}));
+    CHECK(world.insert(hump, mound));
+    // Pointed at a fixed place, whatever the ground does under the eye.
+    scene.builder().on_grid = true;
+    scene.builder().grid = 4.0F;
+    scene.tap("open");
+    CHECK(near(scene.builder().z, -4.0F));
+    CHECK(scene.builder().why == 2U);
+
+    auto& plan = *world.get<build3d::Plan>(scene.plan);
+    plan.uneven = 0.7F;
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+    CHECK(near(scene.builder().y, 0.0F));
+    plan.stand = 1.0F;
+    scene.run(1);
+    CHECK(near(scene.builder().y, 0.6F));
+    plan.stand = 0.5F;
+    scene.run(1);
+    CHECK(near(scene.builder().y, 0.3F));
+
+    // On a floor over the relief, only what comes out of it counts.
+    const ge::ecs::Entity deck = scene.box({0.0F, 0.75F, -4.0F}, {6.0F, 0.1F, 4.0F});
+    plan.uneven = 0.1F;
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+    CHECK(near(scene.builder().y, 0.8F));
+    world.get<terrain3d::Shape>(hump)->height = 1.4F;
+    scene.run(1);
+    CHECK(scene.builder().why == 2U);
+    CHECK(world.despawn(deck));
+
+    // A cliff under a corner is uneven, not a hole.
+    world.get<terrain3d::Shape>(hump)->height = 9.0F;
+    world.get<transform3d::Position>(hump)->x = 1.0F;
+    world.get<transform3d::Position>(hump)->z = -5.0F;
+    scene.run(1);
+    CHECK(scene.builder().why == 2U);
+}
+
+TEST_CASE("build3d: what is placed on a slope may level the ground at its own height") {
+    Scene scene;
+    auto& world = scene.app.world();
+    CHECK(world.despawn(scene.ground));
+    const ge::ecs::Entity hills = world.spawn();
+    terrain3d::Terrain terrain;
+    terrain.width = 40.0F;
+    terrain.depth = 40.0F;
+    terrain.cell = 0.5F;
+    CHECK(world.insert(hills, transform3d::Position{}));
+    CHECK(world.insert(hills, terrain));
+    CHECK(world.insert(hills, collision3d::Solid{}));
+    // A dune whose side goes up to the left.
+    const ge::ecs::Entity dune = world.spawn();
+    terrain3d::Shape side;
+    side.length_x = 16.0F;
+    side.length_z = 40.0F;
+    side.height = 2.0F;
+    side.flat = 0.0F;
+    CHECK(world.insert(dune, transform3d::Position{-6.0F, 0.0F, -4.0F}));
+    CHECK(world.insert(dune, side));
+    auto& plan = *world.get<build3d::Plan>(scene.plan);
+    plan.uneven = 1.0F;
+    plan.stand = 0.5F;
+    scene.tap("open");
+    const build3d::Builder builder = scene.builder();
+    CHECK(builder.why == 0U);
+    const auto ground = [&](float dx) {
+        return transform3d::ground_height(world, builder.x + dx, builder.z).value_or(-1.0F);
+    };
+    CHECK(ground(-1.0F) > builder.y + 0.1F);
+    CHECK(ground(1.0F) < builder.y - 0.1F);
+
+    const ge::ecs::Entity built = world.spawn();
+    CHECK(world.insert(built, transform3d::Position{builder.x, builder.y, builder.z}));
+    CHECK(world.insert(built, transform3d::Rotation{builder.yaw, 0.0F, 0.0F}));
+    terrain3d::Shape level;
+    level.mode = 3;
+    level.length_x = 5.0F;
+    level.length_z = 5.0F;
+    level.height = 0.0F;
+    level.flat = 0.7F;
+    level.square = true;
+    level.order = 1;
+    level.from_self = true;
+    CHECK(world.insert(built, level));
+    scene.run(2);
+    CHECK(near(ground(-1.0F), builder.y));
+    CHECK(near(ground(1.0F), builder.y));
 }
 
 TEST_CASE("build3d: it keeps clear of the other sites, near what it needs, while some are left") {

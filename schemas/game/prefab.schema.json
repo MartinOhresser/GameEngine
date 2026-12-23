@@ -976,6 +976,9 @@
             "uneven": {
               "type": "number"
             },
+            "stand": {
+              "type": "number"
+            },
             "gap": {
               "type": "number"
             },
@@ -11146,6 +11149,9 @@
               "type": "integer",
               "minimum": -2147483648,
               "maximum": 2147483647
+            },
+            "from_self": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -12857,6 +12863,132 @@
           },
           "additionalProperties": false
         },
+        "water3d.Water": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "red2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "clarity": {
+              "type": "number"
+            },
+            "swell": {
+              "type": "number"
+            },
+            "length": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "chop": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "ripple": {
+              "type": "number"
+            },
+            "roughness": {
+              "type": "number"
+            },
+            "foam": {
+              "type": "number"
+            },
+            "time": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Foam": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "round": {
+              "type": "boolean"
+            },
+            "reach": {
+              "type": "number"
+            },
+            "strength": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Floats": {
+          "type": "object",
+          "properties": {
+            "offset": {
+              "type": "number"
+            },
+            "draft": {
+              "type": "number"
+            },
+            "span": {
+              "type": "number"
+            },
+            "lean": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "waves.WaveGroup": {
           "type": "object",
           "properties": {
@@ -14096,6 +14228,9 @@
                     "type": "number"
                   },
                   "uneven": {
+                    "type": "number"
+                  },
+                  "stand": {
                     "type": "number"
                   },
                   "gap": {
@@ -24268,6 +24403,9 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  },
+                  "from_self": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -25975,6 +26113,132 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Water": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "clarity": {
+                    "type": "number"
+                  },
+                  "swell": {
+                    "type": "number"
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "chop": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "ripple": {
+                    "type": "number"
+                  },
+                  "roughness": {
+                    "type": "number"
+                  },
+                  "foam": {
+                    "type": "number"
+                  },
+                  "time": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Foam": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "boolean"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "strength": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Floats": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "number"
+                  },
+                  "draft": {
+                    "type": "number"
+                  },
+                  "span": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

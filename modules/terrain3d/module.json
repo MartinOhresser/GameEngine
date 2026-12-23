@@ -29,7 +29,7 @@
     },
     {
       "name": "Shape",
-      "description": "Changes the relief around the entity's transform3d.Position (its x and z; turned by the yaw of its transform3d.Rotation): an ellipse, or a rectangle with square, length_x by length_z from edge to edge, whose middle part flat (0 to 1) has the whole effect and which fades to nothing at its edge. mode 0 adds height to the ground (below 0: digs); mode 1 raises it to height where it is lower (a mound, a dike); mode 2 lowers it to height where it is higher (a pit, a channel, a pass); mode 3 brings it to height from above and below (a terrace, a building plot, a road bed). For the modes 1 to 3 height is counted from the Terrain's Position. Shapes apply by order, the smallest first, the oldest first when equal; a Shape that is transform2d.Disabled has no effect. Added, moved or removed while the game runs, they change the ground at once.",
+      "description": "Changes the relief around the entity's transform3d.Position (its x and z; turned by the yaw of its transform3d.Rotation, or else of its transform3d.Orientation: a part of something turned): an ellipse, or a rectangle with square, length_x by length_z from edge to edge, whose middle part flat (0 to 1) has the whole effect and which fades to nothing at its edge. mode 0 adds height to the ground (below 0: digs); mode 1 raises it to height where it is lower (a mound, a dike); mode 2 lowers it to height where it is higher (a pit, a channel, a pass); mode 3 brings it to height from above and below (a terrace, a building plot, a road bed). For the modes 1 to 3 height is counted from the Terrain's Position. With from_self it is counted from the entity's own Position instead: what is placed on a slope makes a flat place there, at its own height. Shapes apply by order, the smallest first, the oldest first when equal; a Shape that is transform2d.Disabled has no effect. Added, moved or removed while the game runs, they change the ground at once.",
       "replicable": false,
       "fields": [
         { "name": "mode", "type": "u32", "default": 0 },
@@ -38,7 +38,8 @@
         { "name": "height", "type": "f32", "default": 5 },
         { "name": "flat", "type": "f32", "default": 0 },
         { "name": "square", "type": "bool", "default": false },
-        { "name": "order", "type": "i32", "default": 0 }
+        { "name": "order", "type": "i32", "default": 0 },
+        { "name": "from_self", "type": "bool", "default": false }
       ]
     },
     {
@@ -67,7 +68,7 @@
     },
     {
       "name": "OnGround",
-      "description": "Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.",
+      "description": "Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. A part (transform3d.Attach) keeps the x and z its owner gives it, and lies on the ground there: the logs of a trunk that fell across a slope. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.",
       "replicable": false,
       "fields": [
         { "name": "offset", "type": "f32", "default": 0 },
@@ -89,7 +90,7 @@
       "stage": "FixedUpdate",
       "reads": ["OnGround", "transform3d.Rotation"],
       "writes": ["transform3d.Position", "transform3d.Orientation"],
-      "after": ["raise_ground", "transform3d.integrate"]
+      "after": ["raise_ground", "transform3d.integrate", "transform3d.attach"]
     },
     {
       "name": "draw",

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "gestes3d",
   "title": "Gestes",
-  "description": "What a first-person player does with their hands, to try and to test: on a jetty, a line is thrown, a bite is felt and answered, and what bit is brought in without breaking the line; on the beach, trees are felled, rocks split and a wreck taken apart, with the tool that suits; and a cabin is planned, placed, built stage by stage, then turned into a house.",
+  "description": "What a first-person player does with their hands, to try and to test: on a jetty, a line is thrown, a bite is felt and answered, and what bit is brought in without breaking the line; on the beach, trees are felled, rocks split and a wreck taken apart, with the tool that suits; and a cabin is planned, placed, built stage by stage, then turned into a house, on flat ground or on the side of a hill.",
   "modules": [
     "transform2d",
     "transform3d",
@@ -28,6 +28,7 @@
     "strike3d",
     "reserve",
     "build3d",
+    "terrain3d",
     "debug_draw",
     "sprite2d",
     "text2d",
@@ -141,12 +142,13 @@
     "prefabs/plan_fire.json",
     "prefabs/plan_rack.json"
   ],
-  "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json"],
+  "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json"],
   "scenarios": [
     "scenarios/a_bite_is_missed.json",
     "scenarios/a_blow_at_nothing.json",
     "scenarios/a_cabin_becomes_a_house.json",
     "scenarios/a_cabin_is_built.json",
+    "scenarios/a_cabin_is_built_on_a_slope.json",
     "scenarios/a_cabin_is_started_on_a_phone.json",
     "scenarios/a_cabin_is_taken_down.json",
     "scenarios/a_catch.json",

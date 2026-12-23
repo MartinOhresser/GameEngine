@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "a_cabin_is_started_on_a_phone",
   "scene": "yard",
-  "ticks": 582,
+  "ticks": 583,
   "long": true,
   "screen": {"width": 2400, "height": 1080},
   "inputs": [
@@ -16,11 +16,11 @@
     {"tick": 25, "action": "touch_down", "value": 1},
     {"tick": 30, "action": "touch_down", "value": 0},
     {"tick": 31, "action": "move_y", "value": -1},
-    {"tick": 82, "action": "move_y", "value": 0},
-    {"tick": 92, "action": "touch_x", "value": 1470},
-    {"tick": 92, "action": "touch_y", "value": 580},
-    {"tick": 92, "action": "touch_down", "value": 1},
-    {"tick": 572, "action": "touch_down", "value": 0}
+    {"tick": 83, "action": "move_y", "value": 0},
+    {"tick": 93, "action": "touch_x", "value": 1470},
+    {"tick": 93, "action": "touch_y", "value": 580},
+    {"tick": 93, "action": "touch_down", "value": 1},
+    {"tick": 573, "action": "touch_down", "value": 0}
   ],
   "expect": [
     "planner.build3d.Builder.placed == 1",
