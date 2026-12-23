@@ -279,7 +279,7 @@ TEST_CASE("ride3d: getting on and off takes its time, on a seat that moves") {
 TEST_CASE("ride3d: seated, a walker does not walk, fall or jump, but still sees") {
     Scene scene;
     CHECK(scene.app.world().insert(scene.body, fps3d::Walk{}));
-    fps3d::Look& look = scene.give_look();
+    const fps3d::Look& look = scene.give_look();
     const ge::ecs::Entity eye = scene.app.world().spawn();
     CHECK(scene.app.world().insert(eye, transform3d::Position{}));
     CHECK(scene.app.world().insert(eye, fps3d::Eye{}));

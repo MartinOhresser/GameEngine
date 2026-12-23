@@ -12,7 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 
-from soundkit import Bank, boats as b, gestures as g, listen, nature as n  # noqa: E402
+from soundkit import Bank, boats as b, crafts as c, gestures as g, listen, nature as n  # noqa: E402
 
 
 def places(bank):
@@ -96,6 +96,30 @@ def boat(bank):
     bank.loop("sail", b.cloth, -31, flat=True)
 
 
+def hamlet(bank):
+    """The age of stone."""
+    bank.takes("flint", c.flint, 4, -24)
+    bank.takes("dig", c.dig, 4, -25)
+    bank.takes("plant", c.plant, 3, -28)
+    bank.takes("pour", c.pour, 2, -29)
+    bank.takes("clay", c.clay, 4, -26)
+    bank.takes("pot", c.pot, 3, -26)
+    bank.loop("kiln", c.kiln, -31, flat=True)
+    bank.loop("embers", c.embers, -36, flat=True)
+    bank.takes("net_throw", c.net_throw, 3, -24)
+    bank.takes("net_haul", c.net_haul, 3, -26)
+    bank.takes("goat", c.goat, 5, -27)
+    bank.takes("kid", c.goat, 3, -29, small=1.0)
+    bank.takes("gate", c.gate, 2, -26)
+    bank.takes("post", c.post_driven, 4, -23)
+    bank.takes("step_earth", c.step_earth, 5, -32)
+    bank.takes("basket", c.basket, 3, -28)
+    bank.takes("grind", c.grind, 3, -29)
+    bank.takes("stone_drag", c.stone_drag, 3, -23)
+    bank.one("stone_stands", c.stone_stands, -20)
+    bank.loop("hamlet", c.hamlet, -38)
+
+
 GROUPS = {
     "Ambiances": [
         ("surf", "Vagues sur la plage"), ("surf_storm", "Vagues de tempête"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
@@ -122,6 +146,15 @@ GROUPS = {
         ("cast", "Lancer la ligne"), ("plop", "Le bouchon se pose"), ("bite", "Ça mord"),
         ("reel", "Mouliner"), ("strain", "La ligne tire"), ("catch", "La prise"),
         ("line_snap", "La ligne casse"), ("splash", "Plonger")],
+    "Le hameau (âge 1)": [
+        ("flint", "Tailler la pierre"), ("dig", "Bêcher"), ("plant", "Planter"), ("pour", "Arroser"),
+        ("clay", "Pétrir l'argile"), ("pot", "Poser une poterie"), ("kiln", "Le four d'argile"),
+        ("embers", "Braises du fumoir"), ("net_throw", "Lancer le filet"),
+        ("net_haul", "Remonter le filet"), ("goat", "Chèvre"), ("kid", "Chevreau"),
+        ("gate", "La barrière de l'enclos"), ("post", "Enfoncer un pieu du ponton"),
+        ("step_earth", "Pas sur le chemin"), ("basket", "Porter un panier"),
+        ("grind", "Piler des herbes"), ("stone_drag", "Tirer une grande pierre"),
+        ("stone_stands", "La pierre se dresse"), ("hamlet", "Le hameau au loin")],
     "La barque et le radeau": [
         ("oar_in", "La rame entre dans l'eau"), ("oar_pull", "La rame tire"),
         ("boat_creak", "Le bois grince"), ("hull_laps", "Clapot contre la coque"),
@@ -156,6 +189,18 @@ SCENES = {
         ("oar_in", 1, walk(1, 7, 3.2)), ("oar_pull", 1, walk(1.2, 7, 3.2)),
         ("boat_creak", 1, [3.6, 13.2, 19.6]), ("gull", 0.6, [7]), ("sail", 0.6, None),
         ("sail_flap", 1, [15, 19.5])],
+    "Le hameau au travail": [
+        ("hamlet", 1, None), ("leaves", 0.6, None), ("sea_far", 0.7, None), ("birds", 0.7, None),
+        ("step_earth", 1, walk(0.5, 6)), ("dig", 1, [4.5, 6.2, 7.9]), ("plant", 1, [9.4]),
+        ("pour", 1, [10.8]), ("goat", 1, [3.6, 13.6]), ("kid", 1, [14.8]), ("gate", 1, [15.6]),
+        ("flint", 1, [17.6, 18.5, 19.4, 20.3]), ("basket", 1, [21.6])],
+    "Le ponton et le filet": [
+        ("lapping", 1, None), ("sea_far", 1, None), ("post", 1, [1, 2.8, 4.6, 6.4]),
+        ("step_wood", 1, walk(8.2, 6)), ("net_throw", 1, [12]), ("net_haul", 1, [16, 18.4]),
+        ("basket", 1, [21])],
+    "Le four, puis le cercle de pierres": [
+        ("kiln", 1, None), ("wind", 0.5, None), ("clay", 1, [1, 2.3, 3.6, 4.9]), ("pot", 1, [6.8, 8]),
+        ("grind", 1, [9.6]), ("stone_drag", 1, [12.5, 15.4]), ("stone_stands", 1, [19])],
     "La nuit au coin du feu": [
         ("fire", 1, None), ("crickets", 1, None), ("sea_far", 1, None),
         ("bird_night", 1, [5, 14]), ("ignite", 1, [0.5]), ("page", 1, [9, 11.5]),
@@ -178,7 +223,7 @@ def main():
             print(f"{name:<36} peak {peak:6.1f} dB, {loud:6.1f} LUFS")
         return
     bank = Bank(directory, seed=21)
-    for make in (places, steps, tools, things, fishing, boat):
+    for make in (places, steps, tools, things, fishing, boat, hamlet):
         make(bank)
     bank.write(only=sys.argv[1:])
     bank.report()
