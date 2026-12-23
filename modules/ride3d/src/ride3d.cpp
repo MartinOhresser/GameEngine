@@ -239,6 +239,8 @@ struct Tick {
     std::vector<ecs::Entity> held;  ///< No longer move by themselves.
     std::vector<ecs::Entity> freed; ///< Move by themselves again.
     std::vector<ecs::Entity> unturned;
+    std::vector<ecs::Entity> carried; ///< Now on something that takes them along.
+    std::vector<ecs::Entity> landed;  ///< On their feet since the tick before.
 };
 
 void put(transform3d::Position& position, Vec3 at) {
@@ -282,6 +284,7 @@ void take(ecs::World& world, ecs::Entity entity, Rider& rider, const Place& plac
     rider.from_x = from.x;
     rider.from_y = from.y;
     rider.from_z = from.z;
+    tick.carried.push_back(entity);
     if (world.has<transform3d::Velocity>(entity)) {
         rider.moved = true;
         tick.held.push_back(entity);
@@ -451,6 +454,8 @@ void ride(ecs::World& world) {
                     rider.spent = rider.move_time;
                 }
             }
+            // One tick late, once the parts attached to it are off too.
+            const bool landed = rider.stage == afoot && world.has<transform3d::Riding>(entity);
             if (!world.has<transform2d::Disabled>(entity)) {
                 obey(world, entity, rider, transform3d::vec(position), tick);
             }
@@ -458,6 +463,8 @@ void ride(ecs::World& world) {
                 carry(world, entity, rider, position, tick);
             } else if (rider.stage == getting_off) {
                 set_down(world, entity, rider, position, tick);
+            } else if (landed) {
+                tick.landed.push_back(entity);
             }
         });
     for (const ecs::Entity entity : tick.held) {
@@ -465,6 +472,12 @@ void ride(ecs::World& world) {
     }
     for (const ecs::Entity entity : tick.freed) {
         static_cast<void>(world.insert(entity, transform3d::Velocity{}));
+    }
+    for (const ecs::Entity entity : tick.carried) {
+        static_cast<void>(world.insert(entity, transform3d::Riding{}));
+    }
+    for (const ecs::Entity entity : tick.landed) {
+        static_cast<void>(world.remove<transform3d::Riding>(entity));
     }
     for (const ecs::Entity entity : tick.unturned) {
         static_cast<void>(world.insert(entity, transform3d::Rotation{}));

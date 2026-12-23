@@ -165,6 +165,13 @@ struct OnPlane {
     [[nodiscard]] friend bool operator==(const OnPlane&, const OnPlane&) = default;
 };
 
+/// The entity is on something that takes it along (a boat, a cart, a lift): where it goes is not where it steps. What carries it adds this and removes it (ride3d does). What watches an entity go takes it, and the parts attached to it, for standing still (animation3d: it neither walks nor turns towards where it goes).
+struct Riding {
+    void hash(::ge::Hasher& /*hasher*/) const {}
+
+    [[nodiscard]] friend bool operator==(const Riding&, const Riding&) = default;
+};
+
 /// Moves every entity that has a Velocity by velocity times the tick duration (times the transform2d.WorldSpeed).
 /// Runs in FixedUpdate.
 void integrate(::ge::ecs::World& world);

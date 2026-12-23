@@ -233,14 +233,16 @@ void measure(const Stage& stage, Animator& animator, Actor& actor) {
     if (!place) {
         return;
     }
-    if (animator.known) {
+    const bool riding = is_riding(*stage.world, actor.entity);
+    if (animator.known && !riding) {
         const float dx = place->x - animator.last_x;
         const float dz = place->z - animator.last_z;
         actor.distance = std::sqrt((dx * dx) + (dz * dz));
     }
     animator.last_x = place->x;
     animator.last_z = place->z;
-    animator.known = true;
+    // Where it is put down is not a step either.
+    animator.known = !riding;
     if (stage.delta > 0.0F) {
         const float speed = actor.distance / stage.delta;
         animator.moving += (speed - animator.moving) * std::min(stage.delta / settling, 1.0F);

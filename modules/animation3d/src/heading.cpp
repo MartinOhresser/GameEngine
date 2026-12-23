@@ -83,8 +83,9 @@ void head(ecs::World& world) {
         if (!place || world.has<transform2d::Disabled>(entity)) {
             return;
         }
-        const float dx = heading.known ? place->x - heading.last_x : 0.0F;
-        const float dz = heading.known ? place->z - heading.last_z : 0.0F;
+        const bool goes = heading.known && !is_riding(world, entity);
+        const float dx = goes ? place->x - heading.last_x : 0.0F;
+        const float dz = goes ? place->z - heading.last_z : 0.0F;
         heading.last_x = place->x;
         heading.last_z = place->z;
         std::optional<float> wish = wished(world, entity, dx, dz, least);

@@ -12394,6 +12394,11 @@
           },
           "additionalProperties": false
         },
+        "transform3d.Riding": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "tug.Tug": {
           "type": "object",
           "properties": {
@@ -26122,6 +26127,11 @@
                     "type": "boolean"
                   }
                 },
+                "additionalProperties": false
+              },
+              "transform3d.Riding": {
+                "type": "object",
+                "properties": {},
                 "additionalProperties": false
               },
               "tug.Tug": {

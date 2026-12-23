@@ -88,6 +88,7 @@ Un fichier peut porter des **animations** de ses nœuds (marcher, frapper, s'ouv
 - Le passage d'une animation à l'autre est un fondu (`fade`). Une animation qui avance (le fichier dit sa vitesse, ou `stride`) suit la distance parcourue : les pieds ne glissent pas, même quand on ralentit.
 - `hold` met un modèle à un point d'accroche `socket_<nom>` le temps de l'animation. `action` lève une action au moment du coup. `undo` joue l'animation à l'envers avant de la quitter (se relever). `scatter` décale les copies d'une foule.
 - `Heading` tourne l'entité vers là où elle va, ou vers qui s'approche (`toward`), et dit s'il est proche (`near`).
+- Sur ce qui le transporte (une barque, une charrette), un personnage ne marche pas : `ride3d` lui donne `transform3d.Riding`, `Animator.moving` reste à 0, pour ses pièces aussi, et `Heading` ne le tourne plus vers la route. Il garde l'orientation de sa place, ou se tourne vers `toward` si le jeu le demande (il faut alors `ride3d.Rider.turned`).
 - Un jeu peut aussi se passer d'`animation3d` et écrire lui-même `model3d.Pose` (une animation, un moment) et `model3d.Held` (une chose tenue).
 
 Les personnes qui vont d'un endroit à l'autre et y font quelque chose suivent un chemin de `path2d` : `Waypoint.wait` les y arrête, `Waypoint.mark` dit ce qu'elles y font. `games/personnages3d` montre le tout : une place où vingt personnes marchent, travaillent, pêchent, s'assoient et saluent, et les mêmes à cent et à trois cents.
