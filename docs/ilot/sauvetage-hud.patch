@@ -1,0 +1,50 @@
+--- a/games/ilot/tools/hud.py
++++ b/games/ilot/tools/hud.py
+@@ -5,7 +5,7 @@
+ import os
+ 
+ import hands
+-import words
++import words_sea as words
+ from gamekit import Kit, Theme
+ from gamekit.hud import NUMBER, Hud
+ from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
+@@ -34,8 +34,7 @@
+     "wood": [("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
+     "cabin": [("place", "planner", "build3d.Builder.placed", 1), ("build", "carrier", "build3d.Bringer.share", 1)],
+     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
+-    "maelle": [("talk",)],
+-    "boat": [("plank", "plank", AMOUNT, 6), ("rope", "rope", AMOUNT, 1), ("mend",)],
++    **words.GOALS,
+     "beacon": [("beacon_wood", "wood", AMOUNT, 8), ("beacon_place", "has_beacon", ON, 1),
+                ("beacon_light",)],
+ }
+@@ -74,8 +73,12 @@
+         *[entity(f"starts_{thought}", {"dialogue.Start": {"action": action, "talk": thought, "on": "thoughts",
+                                                           "once": True, "busy": 2}})
+           for action, thought in words.THOUGHTS.items()],
++        # What is said while one rows home: each waits for the one before.
++        *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
++                                                       "busy": 1}}) for action, said in words.CHATTER.items()],
+         entity("hush", {"dialogue.Line": {"talk": "hush", "text": "hud.space", "hold": 0.02}}),
+-        entity("starts_hush", {"dialogue.Start": {"action": "talk", "talk": "hush", "on": "thoughts", "busy": 2}}),
++        *[entity(f"hush_{said}", {"dialogue.Start": {"action": action, "talk": "hush", "on": "thoughts", "busy": 2}})
++          for action, said in words.MEETINGS.items()],
+     ]
+ 
+ 
+@@ -83,11 +86,12 @@
+     """Maelle: at the pace of the player, who chooses what to ask her."""
+     return [*hud.talk(advance="talk_on", opened="hold_still", closed="talked", speed=42), *hud.speakers(words.SPEAKERS),
+             *hud.leans_in(hands.FOV, 46, "talk", "talked"),
+-            entity("starts_maelle", {"dialogue.Start": {"action": "talk", "talk": "maelle", "on": "talk"}})]
++            *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "talk"}})
++              for action, said in words.MEETINGS.items()]]
+ 
+ 
+ # What the hands do for the first time: from then on, how to do it is no longer said.
+-LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed"}
++LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm"}
+ 
+ 
+ def helps():
