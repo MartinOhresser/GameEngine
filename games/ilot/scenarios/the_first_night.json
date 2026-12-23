@@ -4,6 +4,7 @@
   "schema_version": 1,
   "name": "the_first_night",
   "ticks": 4504,
+  "long": true,
   "inputs": [
     {"tick": 60, "action": "accept", "value": 1},
     {"tick": 62, "action": "accept", "value": 0},
