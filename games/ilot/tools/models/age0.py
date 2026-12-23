@@ -11,7 +11,7 @@ import numpy as np
 
 from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CHAUME_TOIT, COQUILLE,
                     COQUILLE_ROSE, CORDE, ECORCE, FER, FEUILLAGE, FEUILLAGE_SOMBRE, FLAMME, FLAMME_COEUR, FOUGERE,
-                    GALET, HERBE, MEMBRURE, NACRE, NOIX, NOIX_VERTE, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
+                    GALET, HERBE, M, MEMBRURE, NACRE, NOIX, NOIX_VERTE, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
                     Material, Mesh, Model, T, fish, kit, lin, merge, noise, palm_crown, palm_trunk, pieces,
                     plank_wall, thatch_roof)
@@ -135,14 +135,27 @@ def rocher_grand(v):
 
 @kit.model("galets", variants=3, tags=TAGS + ("pierre",))
 def galets(v):
-    """A few smooth pebbles."""
+    """A scatter of fine gravel, no stone of it 4 cm across: scenery one does not think of taking
+    (what is picked up is 'caillou')."""
     g = v.gen
     stones = []
-    for k in range(int(g.integers(3, 7))):
-        s = g.uniform((0.08, 0.04, 0.06), (0.22, 0.1, 0.16))
-        stones.append(pieces.rock(s, g, points=12, flat=0.35).at(
+    for _ in range(int(g.integers(14, 22))):
+        s = g.uniform((0.016, 0.01, 0.014), (0.036, 0.018, 0.028))
+        stones.append(pieces.rock(s, g, points=7, flat=0.35).at(
             T.translate(g.uniform(-0.25, 0.25), 0, g.uniform(-0.25, 0.25)), T.rotate_y(g.uniform(0, TAU))).shaded(g, 0.2))
     return Model("galets").add(merge(*stones), GALET)
+
+
+CAILLOU = M("caillou", 0xEDE5D3, 0.85)
+
+
+@kit.model("caillou", variants=3, tags=TAGS + ("pierre", "ressource"))
+def caillou(v):
+    """A pale stone of the size of a fist, the one that is picked up."""
+    g = v.gen
+    size = g.uniform((0.13, 0.09, 0.1), (0.16, 0.11, 0.13))
+    stone = pieces.rock(size, g, points=16, flat=0.25).at(T.rotate_y(g.uniform(0, TAU)))
+    return Model("caillou").add(stone.shaded(g, 0.12), CAILLOU)
 
 
 @kit.model("bois_flotte", variants=4, lods=2, ground=0.04, tags=TAGS + ("ressource",))
@@ -1200,3 +1213,91 @@ def barque_epave_planche(v):
         m.add(pieces.beam((x, 0.02, 0.05), (x + 0.02, 0.13, 0.05), 0.014, sides=5), ROUILLE)
         m.add(pieces.cylinder(0.018, 0.008, 6).moved(x + 0.02, 0.128, 0.05), ROUILLE)
     return m.rest()
+
+
+# ---------------------------------------------------------------------- the young coconut palm
+# The one that the hatchet fells: half as tall as the great ones, a thin pale trunk and four fronds,
+# so that one tells them apart from afar. The same numbers draw its three states.
+STIPE_JEUNE = M("stipe_jeune", 0xBCA580, 0.9)
+PALME_JEUNE = M("palme_jeune", 0x8DBF48, 0.75, double_sided=True, tint=True, through=0.35)
+YOUNG_SEED = sum((i + 1) * ord(c) for i, c in enumerate("jeune_cocotier"))
+YOUNG_HEIGHT, YOUNG_RADIUS, NOTCH = 3.7, 0.095, 1.1
+
+
+def young_coconut(v, name: str, half: float = 0.0, depth: float = 0.0, chips: int = 0) -> Model:
+    g = v.gen
+    trunk, top, _ = palm_trunk(g, YOUNG_HEIGHT, lean=0.22, radius=YOUNG_RADIUS, sides=v.sides(8),
+                               segments=v.detail(18, 12, 8))
+    green, _ = palm_crown(g, top, count=4, length=2.1, segments=v.detail(10, 7, 5), dead=0, droop=0.34)
+    m = Model(name)
+    if half > 0.0:
+        left, cuts = notched(trunk, NOTCH, half, depth)
+        solid = weld(merge(left, *cuts))
+        solid.closed = trunk.closed
+        m.add(Mesh(solid.vertices, solid.faces[:len(left.faces)], solid.colors[:len(left.faces)]), STIPE_JEUNE)
+        m.add(Mesh(solid.vertices, solid.faces[len(left.faces):], solid.colors[len(left.faces):]), CUT_WOOD)
+    else:
+        m.add(trunk, STIPE_JEUNE)
+    m.add(green, PALME_JEUNE)
+    m.add(pieces.cone(0.11, 0.42, v.sides(7)).shaded(g, 0.1), PALME_JEUNE, T.translate(*(top - (0, 0.24, 0))))
+    for _ in range(v.detail(chips, chips // 2, 0)):
+        d, a = g.uniform(0.3, 0.65), g.uniform(-1.3, 1.3)
+        chip = pieces.box(g.uniform(0.05, 0.1), 0.018, g.uniform(0.025, 0.04), bevel=0.005)
+        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(d * math.sin(a), 0, d * math.cos(a)), T.rotate_y(g.uniform(0, TAU)))
+    return m
+
+
+@kit.model("jeune_cocotier", lods=3, seed=YOUNG_SEED, tags=TAGS + ("plante",))
+def jeune_cocotier(v):
+    """The young palm that is felled: 4.5 m, a thin pale trunk, four fronds. Three states with the
+    same origin and shape: this one, 'jeune_cocotier_entaille_a' and '_b'; the notch is on +z, 1.1 m
+    up."""
+    return young_coconut(v, "jeune_cocotier")
+
+
+@kit.model("jeune_cocotier_entaille_a", lods=3, seed=YOUNG_SEED, tags=TAGS + ("plante",))
+def jeune_cocotier_entaille_a(v):
+    """The young palm after the first blows."""
+    return young_coconut(v, "jeune_cocotier_entaille_a", 0.07, 0.6, 5)
+
+
+@kit.model("jeune_cocotier_entaille_b", lods=3, seed=YOUNG_SEED, tags=TAGS + ("plante",))
+def jeune_cocotier_entaille_b(v):
+    """The young palm about to fall."""
+    return young_coconut(v, "jeune_cocotier_entaille_b", 0.14, 1.3, 10)
+
+
+@kit.model("jeune_cocotier_souche", lods=2, tags=TAGS + ("plante",))
+def jeune_cocotier_souche(v):
+    """What is left of the young palm: its foot, 45 cm high, the pale cut and a few chips."""
+    g = v.gen
+    sides = v.sides(8)
+    r = YOUNG_RADIUS
+    foot = pieces.lathe([(r * 1.7, 0.0), (r * 1.3, 0.1), (r * 1.1, 0.22), (r, 0.44), (r * 0.96, 0.45)], sides)
+    foot = foot.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.09) % 2 == 0 else (0.8,) * 3).shaded(g, 0.1)
+    m = Model("jeune_cocotier_souche").add(foot, STIPE_JEUNE)
+    for mesh, mat in cut_face(r * 0.93, sides):
+        m.add(mesh, mat, T.translate(0, 0.45, 0))
+    for _ in range(v.detail(7, 3)):
+        a, d = g.uniform(0, TAU), g.uniform(0.22, 0.5)
+        chip = pieces.box(g.uniform(0.05, 0.1), 0.018, g.uniform(0.025, 0.045), bevel=0.005)
+        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(d * math.cos(a), 0, d * math.sin(a)), T.rotate_y(g.uniform(0, TAU)))
+    return m
+
+
+@kit.model("jeune_cocotier_rondin", variants=2, ground=None, tags=TAGS + ("ressource",))
+def jeune_cocotier_rondin(v):
+    """A log of the young palm, 1.1 m along y and centred on its middle (as 'rondin', thinner and
+    paler)."""
+    g = v.gen
+    sides, n, length = v.sides(8), 6, 1.1
+    r = YOUNG_RADIUS * (1.02 - 0.1 * v.index)
+    path = np.stack((np.zeros(n + 1), np.linspace(-length / 2, length / 2, n + 1), np.zeros(n + 1)), axis=1)
+    radii = r * np.where(np.arange(n + 1) % 2 == 0, 1.05, 0.95)
+    log = pieces.sweep(path, radii, sides=sides)
+    log = log.painted(lambda c, n_: (1, 1, 1) if int((c[1] + 2) / (length / n)) % 2 == 0 else (0.8,) * 3).shaded(g, 0.1)
+    m = Model("jeune_cocotier_rondin").add(log, STIPE_JEUNE)
+    for mesh, mat in cut_face(r * 0.93, sides):
+        m.add(mesh, mat, T.translate(0, length / 2, 0))
+        m.add(mesh, mat, T.translate(0, -length / 2, 0), T.rotate_x(math.pi))
+    return m

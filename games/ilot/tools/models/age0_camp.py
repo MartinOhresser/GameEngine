@@ -883,3 +883,107 @@ def crabe(v):
         for child in m.root.children:
             child.matrix = T.scale(scale) @ child.matrix
     return m
+
+
+# ---------------------------------------------------------------------- the spit over the fire
+SPIT_HEIGHT, SPIT_PLACES = 0.915, (-0.25, 0.25)
+POISSON_GRILLE = M("poisson_grille", 0xFFFFFF, 0.55)
+NAGEOIRE_GRILLEE = M("nageoire_grillee", 0xFFFFFF, 0.6, double_sided=True)
+OEIL_CUIT = M("oeil_cuit", 0xE8E2D4, 0.6)
+# the skin of a cooked fish: (back, belly, dark bars of the grill, shading)
+COOKED = {"doree": (0xC9822C, 0xFFD070, 5.0, 0.08), "brulee": (0x171010, 0x3A261B, 0.0, 0.3)}
+
+
+@kit.model("broche", ground=0.05, tags=TAGS + ("camp",))
+def broche(v):
+    """Two forked sticks and a branch across them, over the fire (same origin as 'feu_de_camp'), with
+    two places for fish: sockets 'poisson_1' and 'poisson_2', on the branch."""
+    g = v.gen
+    m = Model("broche")
+    wood = []
+    for side in (-1, 1):
+        x = 0.86 * side
+        fork = np.array((x, SPIT_HEIGHT - 0.06, 0.0))
+        wood.append(pieces.sweep([(x + 0.07 * side, 0.0, g.uniform(-0.02, 0.02)), (x + 0.02 * side, 0.45, 0), fork],
+                                 (0.034, 0.028, 0.027), sides=v.sides(7)))
+        for prong in (-1, 1):
+            wood.append(pieces.sweep([fork - (0, 0.02, 0), fork + (0, 0.07, 0.04 * prong), fork + (0.01 * side, 0.17, 0.085 * prong)],
+                                     (0.022, 0.017, 0.009), sides=v.sides(6)))
+    m.add(merge(*wood).shaded(g, 0.15), POTEAU)
+    spit = pieces.sweep([(-1.0, SPIT_HEIGHT + 0.004, 0.006), (-0.45, SPIT_HEIGHT - 0.006, -0.004), (0.1, SPIT_HEIGHT, 0.004),
+                         (0.6, SPIT_HEIGHT - 0.004, -0.003), (0.98, SPIT_HEIGHT + 0.006, 0.0)],
+                        (0.015, 0.017, 0.017, 0.016, 0.012), sides=v.sides(6))
+    m.add(spit.painted((1.35, 1.25, 1.1)).shaded(g, 0.12), BOIS_FLOTTE)
+    for number, x in enumerate(SPIT_PLACES, 1):
+        m.socket(f"poisson_{number}", T.translate(x, SPIT_HEIGHT, 0))
+    return m
+
+
+def spit_fish(v, name: str, cooked: str | None) -> Model:
+    """A dorade to thread on the spit: along x, belly down, its origin where the branch goes through."""
+    g = v.gen
+    length, height, width, profile, back, belly, extra = FISH["dorade"]
+    looks, shade = dict(extra), 0.0
+    if cooked:
+        back, belly, looks["stripes"], shade = COOKED[cooked]
+    catch = fish(g, length, height, width, PROFILES[profile], (lin(back), lin(belly)), **looks)
+    low, high = catch.bounds()
+    place = T.compose(T.rotate_y(math.pi / 2), T.translate(0, -(low[1] + high[1]) / 2, 0))
+    m = Model(name)
+    for mesh, mat in catch.root.parts:
+        if cooked:
+            mat = {"ecaille": POISSON_GRILLE, "nageoire": NAGEOIRE_GRILLEE, "oeil": OEIL_CUIT}.get(mat.name, mat)
+            if mat is not OEIL_CUIT:
+                mesh = mesh.shaded(g, shade)
+        m.add(mesh, mat, place)
+    return m
+
+
+@kit.model("dorade_broche_crue", ground=None, tags=TAGS + ("poisson",))
+def dorade_broche_crue(v):
+    """A raw dorade on the spit (its origin is on the branch; head towards +x)."""
+    return spit_fish(v, "dorade_broche_crue", None)
+
+
+@kit.model("dorade_broche_doree", ground=None, tags=TAGS + ("poisson",))
+def dorade_broche_doree(v):
+    """The same, golden with the marks of the fire: ready."""
+    return spit_fish(v, "dorade_broche_doree", "doree")
+
+
+@kit.model("dorade_broche_brulee", ground=None, tags=TAGS + ("poisson",))
+def dorade_broche_brulee(v):
+    """The same, burnt."""
+    return spit_fish(v, "dorade_broche_brulee", "brulee")
+
+
+# ---------------------------------------------------------------------- what one carried
+SAC = M("sac_rouge", 0xD24A30, 0.85)
+SAC_COUVERTURE = M("sac_couverture", 0x2E6E9E, 0.9)
+
+
+@kit.model("sac_affaires", tags=TAGS + ("camp",))
+def sac_affaires(v):
+    """The bag of materials left where one fainted: a full red sack tied at the neck with a blue roll
+    against it, 60 cm high, to be found from afar on the sand as in the grass."""
+    g = v.gen
+    m = Model("sac_affaires")
+    sides = v.sides(12)
+    sack = pieces.lathe([(0.0, 0.0), (0.2, 0.0), (0.285, 0.09), (0.29, 0.2), (0.235, 0.34), (0.13, 0.43), (0.065, 0.47),
+                         (0.075, 0.5), (0.13, 0.57), (0.06, 0.575), (0.0, 0.55)], sides)
+    points = sack.vertices.copy()
+    angle = np.arctan2(points[:, 2], points[:, 0])
+    folds = 1.0 + 0.07 * np.sin(3 * angle + 11 * points[:, 1]) + 0.04 * np.sin(5 * angle - 7 * points[:, 1])
+    points[:, 0] *= folds
+    points[:, 2] *= folds * 0.9
+    sack.vertices = points
+    m.add(sack.shaded(g, 0.1), SAC)
+    cord = [pieces.torus(0.074, 0.016, sides, v.sides(5)).moved(0, y, 0) for y in (0.462, 0.49)]
+    cord.append(pieces.sweep([(0.04, 0.47, 0.07), (0.1, 0.4, 0.16), (0.11, 0.3, 0.235)], (0.012, 0.012, 0.016),
+                             sides=v.sides(5)))
+    m.add(merge(*cord).shaded(g, 0.12), CORDE)
+    roll = T.compose(T.translate(0.02, 0.092, 0.33), T.rotate_y(0.18), T.rotate_z(math.pi / 2))
+    m.add(pieces.cylinder(0.092, 0.56, sides).at(T.translate(0, -0.28, 0)).shaded(g, 0.08), SAC_COUVERTURE, roll)
+    straps = [pieces.torus(0.094, 0.013, sides, v.sides(4)).moved(0, y, 0) for y in (-0.16, 0.16)]
+    m.add(merge(*straps).shaded(g, 0.1), CUIR, roll)
+    return m
