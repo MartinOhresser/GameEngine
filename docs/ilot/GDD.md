@@ -15,7 +15,7 @@
 
 Naufragé sur une île minuscule, on pêche pour survivre ; de geste en geste, puis de recrue en recrue, on y bâtit une civilisation entière, de l'âge de pierre à l'ère numérique, jusqu'à devenir la plus grande fortune du monde, **sans jamais quitter l'île**.
 
-On commence avec ses mains : on pêche, on coupe, on porte, on construit. On finit avec sa tête : on embauche, on organise, on légifère, on investit. Le titre du joueur suit ce glissement : naufragé, chef de famille, chef de village, maire, gouverneur, roi, empereur (ou premier consul), président, magnat (détail dans [AGES.md](AGES.md)).
+On commence avec ses mains : on pêche, on coupe, on porte, on construit. On finit avec sa tête : on embauche, on organise, on légifère, on investit. Le titre du joueur suit ce glissement : naufragé, chef de famille, chef de village, maire, roi, empereur, président, magnat (détail dans [AGES.md](AGES.md)).
 
 ## 2. Les piliers
 
@@ -77,7 +77,7 @@ C'est le cœur du jeu. Chaque activité (pêche, bois, pierre, cuisine, charpent
 
 - **D'où ils viennent.** Aux âges 0 et 1, chaque épave réparée ramène des rescapés (un pêcheur, une herboriste, un vieux marin…). Ensuite, l'île attire selon sa prospérité et sa beauté, et il y a des naissances. Plus tard viennent des immigrants, des ingénieurs, des banquiers et des touristes.
 - **Qui ils sont.** Chacun a un nom, un visage, un métier, des compétences, des besoins, une humeur et des liens avec les autres (famille, amitiés, rivalités). Une poignée de personnages ont une histoire qui court sur toute la partie. Exemples : Maëlle, la première rescapée, qui deviendra la conseillère du joueur ; le vieux Joss, marin, qui sait réparer les coques ; l'ingénieure Ada, à l'âge industriel ; un rival venu du continent à l'âge moderne.
-- **Combien ils sont.** Environ 300 habitants au plus vivent un par un : ils ont un nom, on les voit et on leur parle. Au-delà, la ville est faite de **quartiers simulés en bloc** : un nombre d'habitants, des besoins, une production et une valeur foncière, avec des passants dessinés autour du joueur pour donner vie aux rues. Le compteur peut afficher 20 000 habitants sans que le moteur suive 20 000 entités, ce qui garde le jeu fluide sur téléphone.
+- **Combien ils sont.** Environ 300 habitants au plus vivent un par un : ils ont un nom, on les voit et on leur parle. Au-delà, la ville est faite de **quartiers simulés en bloc** : un nombre d'habitants, des besoins, une production et une valeur foncière, avec des passants dessinés autour du joueur pour donner vie aux rues. Le compteur peut afficher 5 000 000 d'habitants (l'île agrandie et les îles reliées) sans que le moteur suive 5 000 000 d'entités, ce qui garde le jeu fluide sur téléphone.
 - **Ce qu'ils veulent.** Les besoins forment une pyramide qui monte avec les âges : manger et s'abriter, puis le confort (meubles, eau courante), puis la sécurité et la santé, puis la culture (taverne, théâtre, école), puis le luxe et le prestige. Un habitant heureux travaille mieux, reste et attire d'autres habitants. Un habitant malheureux ralentit, puis part par le prochain bateau. On ne perd jamais la partie, mais on avance moins vite.
 - **Leur vie.** Un emploi du temps (travail, repas, repos, fête), des trajets visibles sur l'île, et des conversations où l'on apprend des demandes, des idées de bâtiments ou des rumeurs du monde. Des fêtes de saison rythment l'année.
 
