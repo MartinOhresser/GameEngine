@@ -342,7 +342,7 @@ def cabin():
     ready = ("step_night", False, "fire_fed")
     return site("cabin", (5.2, 5.4), 3.4, 5, [{"wood": 3}, {"wood": 4}, {"wood": 3, "leaf": 4}], [
         *stakes(2.3, 2.2), modelled("floor", "cabane_a", 1, 1), modelled("frame", "cabane_b", 2, 2),
-        modelled("house", "cabane_c", 3), *floor, *walls,
+        modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *walls,
         entity("sleep", part, {
             "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "sleep", "range": 4.5}}, while_on(*ready)),

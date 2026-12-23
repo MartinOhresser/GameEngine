@@ -95,6 +95,17 @@
       }
     },
     {
+      "name": "bed",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.33, "y": 0.68, "z": -0.45},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "lit_palmes"}
+      }
+    },
+    {
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": 0.3, "z": 0},
