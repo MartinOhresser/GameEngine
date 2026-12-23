@@ -2,6 +2,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/clock/clock.gen.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
@@ -305,4 +306,151 @@ TEST_CASE("jobs: a halted workplace takes nobody and lets its workers go") {
     colony.app.run_frames(5);
     CHECK(!colony.where(near_hut).open);
     CHECK(colony.who(anna).place == far_hut.to_link());
+}
+
+TEST_CASE("jobs: a worker brings what its workplace made, until no stock has room") {
+    Colony colony;
+    const auto store = colony.stock(2.0F, fish, 0.0F, 5.0F);
+    CHECK(colony.app.world().insert(store, jobs::Demand{}));
+    const auto spot = colony.workplace(10.0F, fishing);
+    reserve::Reserve pile;
+    pile.kind = fish;
+    pile.amount = 0.0F;
+    pile.max = 10.0F;
+    CHECK(colony.app.world().insert(spot, pile));
+    colony.where(spot).bring = 3.0F;
+    const auto anna = colony.worker(9.0F, fishing);
+    colony.app.run_frames(60);
+    CHECK(colony.who(anna).state == 2U);
+
+    colony.app.world().get<reserve::Reserve>(spot)->amount = 3.0F;
+    colony.app.run_frames(1);
+    CHECK(colony.who(anna).state == 4U);
+    CHECK(near(colony.who(anna).carry, 3.0F));
+    CHECK(near(colony.amount(spot), 0.0F));
+    CHECK(colony.where(spot).taken == 1U); // the slot is kept while it is away
+    colony.app.run_frames(200);
+    CHECK(near(colony.amount(store), 3.0F));
+    CHECK(colony.who(anna).state == 2U); // back at work
+    CHECK(colony.who(anna).place == spot.to_link());
+
+    colony.app.world().get<reserve::Reserve>(spot)->amount = 4.0F;
+    colony.app.run_frames(200);
+    CHECK(near(colony.amount(store), 5.0F)); // only what fits
+    CHECK(near(colony.amount(spot), 2.0F));
+    CHECK(!colony.where(spot).open);
+    CHECK(colony.who(anna).state == 0U);
+
+    colony.app.world().get<reserve::Reserve>(store)->amount = 0.0F;
+    colony.app.run_frames(60);
+    CHECK(colony.where(spot).open);
+    CHECK(colony.who(anna).place == spot.to_link());
+}
+
+TEST_CASE("jobs: a worker whose trade changes leaves its work and takes another") {
+    Colony colony;
+    const auto wood = colony.workplace(2.0F, woodcutting);
+    const auto water = colony.workplace(8.0F, fishing);
+    const auto anna = colony.worker(1.0F, woodcutting);
+    colony.app.run_frames(60);
+    CHECK(colony.who(anna).state == 2U);
+    colony.app.world().get<jobs::Worker>(anna)->trade = fishing;
+    colony.app.run_frames(2);
+    CHECK(colony.where(wood).taken == 0U);
+    CHECK(colony.who(anna).place == water.to_link());
+}
+
+TEST_CASE("jobs: with reassigns, showing gives someone busy another work") {
+    Colony colony;
+    colony.workplace(2.0F, woodcutting);
+    const auto water = colony.workplace(4.0F, fishing);
+    const auto anna = colony.worker(1.0F, woodcutting);
+    const auto player = colony.app.world().spawn();
+    CHECK(colony.app.world().insert(player, transform2d::Position{3.0F, 2.0F}));
+    jobs::Teacher teacher;
+    teacher.action = 1U;
+    teacher.refused = 3U;
+    CHECK(colony.app.world().insert(player, teacher));
+    colony.app.run_frames(60);
+    CHECK(colony.who(anna).state == 2U);
+    colony.hold("show", true);
+    colony.app.run_frames(2);
+    CHECK(colony.app.world().resource<ge::app::Actions>()->pressed("nobody"));
+    CHECK(colony.who(anna).trade == woodcutting);
+
+    colony.hold("show", false);
+    colony.app.run_frames(1);
+    colony.app.world().get<jobs::Teacher>(player)->reassigns = true;
+    colony.hold("show", true);
+    colony.app.run_frames(2);
+    CHECK(colony.who(anna).trade == fishing);
+    CHECK(colony.who(anna).place == water.to_link());
+}
+
+namespace {
+
+/// Someone who fishes at a place and brings the fish to a store, caught on the way there.
+struct Trip {
+    ge::ecs::Entity store;
+    ge::ecs::Entity spot;
+    ge::ecs::Entity anna;
+
+    explicit Trip(Colony& colony)
+        : store(colony.stock(2.0F, fish, 0.0F, 20.0F)), spot(colony.workplace(10.0F, fishing)),
+          anna(colony.worker(10.0F, fishing)) {
+        CHECK(colony.app.world().insert(store, jobs::Demand{}));
+        reserve::Reserve pile;
+        pile.kind = fish;
+        pile.amount = 3.0F;
+        pile.max = 10.0F;
+        CHECK(colony.app.world().insert(spot, pile));
+        colony.where(spot).bring = 3.0F;
+        colony.app.run_frames(10);
+        CHECK(colony.who(anna).state == 4U);
+        CHECK(near(colony.who(anna).carry, 3.0F));
+    }
+};
+
+} // namespace
+
+TEST_CASE("jobs: given other work while carrying, a worker delivers first") {
+    Colony colony;
+    const Trip trip(colony);
+    const auto wood = colony.workplace(6.0F, woodcutting);
+    colony.app.world().get<jobs::Worker>(trip.anna)->trade = woodcutting;
+    colony.app.run_frames(2);
+    CHECK(colony.who(trip.anna).state == 4U);
+    CHECK(colony.where(trip.spot).taken == 0U); // its slot is free for another
+    colony.app.run_frames(200);
+    CHECK(near(colony.amount(trip.store), 3.0F));
+    CHECK(near(colony.amount(trip.spot), 0.0F));
+    CHECK(colony.who(trip.anna).place == wood.to_link());
+}
+
+TEST_CASE("jobs: a store taken away on the way loses nothing of what is brought") {
+    Colony colony;
+    const Trip trip(colony);
+    const auto other = colony.stock(15.0F, fish, 0.0F);
+    CHECK(colony.app.world().insert(other, jobs::Demand{}));
+    CHECK(colony.app.world().despawn(trip.store));
+    colony.app.run_frames(2);
+    CHECK(colony.who(trip.anna).target == other.to_link());
+    colony.app.world().remove<jobs::Demand>(other);
+    colony.app.run_frames(2);
+    CHECK(colony.who(trip.anna).carry == 0.0F);
+    CHECK(near(colony.amount(trip.spot), 3.0F)); // back where it was made
+}
+
+TEST_CASE("jobs: a trip is the same once the game is taken up again") {
+    Colony whole;
+    const Trip trip(whole);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole.app);
+    CHECK(copy.ok());
+    Colony again;
+    CHECK(ge::app::restore_snapshot(again.app, copy.bytes).ok());
+    whole.app.run_frames(300);
+    again.app.run_frames(300);
+    CHECK(near(again.amount(trip.store), 3.0F));
+    CHECK(again.who(trip.anna).state == 2U);
+    CHECK(again.app.world().fingerprint() == whole.app.world().fingerprint());
 }

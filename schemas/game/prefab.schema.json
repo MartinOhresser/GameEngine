@@ -5222,6 +5222,9 @@
             },
             "halt_at": {
               "type": "number"
+            },
+            "bring": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -5280,6 +5283,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "reassigns": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -19266,6 +19272,9 @@
                   },
                   "halt_at": {
                     "type": "number"
+                  },
+                  "bring": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -19324,6 +19333,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "reassigns": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

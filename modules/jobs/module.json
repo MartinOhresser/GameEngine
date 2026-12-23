@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "jobs",
   "version": "0.1.0",
-  "description": "Work done by others: workers who choose a workplace that wants their trade, walk there (nav2d) in their working hours (clock), work with their skill, which grows as they practise, and carry goods from the stocks that have too much to the ones that want them. What a workplace makes of the work is said by another module (a production.Producer reads its effort; a building site, a research). Also the hand of the one who plays: working with one's own hands, showing a worker how it is done (none can do a new kind of work before it was done by hand), the eye of the one in charge that makes people work better, the team leader, the wages. The workers of a colony, a town, an ant hill, a farm, a space station, a company.",
+  "description": "Work done by others: workers who choose a workplace that wants their trade, walk there (nav2d) in their working hours (clock), work with their skill, which grows as they practise, and carry goods from the stocks that have too much to the ones that want them, or bring back what they made. What a workplace makes of the work is said by another module (a production.Producer reads its effort; a building site, a research). Also the hand of the one who plays: working with one's own hands, showing a worker how it is done (none can do a new kind of work before it was done by hand), the eye of the one in charge that makes people work better, the team leader, the wages. The workers of a colony, a town, an ant hill, a farm, a space station, a company.",
   "depends": ["transform2d", "grid2d", "nav2d", "clock", "reserve"],
   "components": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "name": "Workplace",
-      "description": "A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive \"jobs.Workplace.effort\"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. While the number of the field halt on this entity is halt_at or more, it is closed too: a workshop short of its materials or full of what it makes (halt production.Producer.blocked, halt_at 2). A transform2d.Disabled workplace is closed and its workers leave.",
+      "description": "A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive \"jobs.Workplace.effort\"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. While the number of the field halt on this entity is halt_at or more, it is closed too: a workshop short of its materials or full of what it makes (halt production.Producer.blocked, halt_at 2). A transform2d.Disabled workplace is closed and its workers leave. With bring above 0, its workers take what it makes to the stocks themselves: give it its own reserve.Reserve (what is made goes there); once that stock holds bring (or is full), a worker at work takes up to its capacity to the stock that wants it (Demand, highest priority then nearest) and comes back, keeping its slot; the workplace is closed while no stock has room, so work stops when the stores are full. A load is finished before anything else: if the worker is given other work meanwhile it delivers first, and if its destination is gone it takes the load to another stock that wants it, or puts it back. Make bring a whole number of batches. A worker whose trade no longer is the one wanted leaves.",
       "replicable": true,
       "fields": [
         { "name": "trade", "type": "u32", "ref": "trade", "default": 4294967295 },
@@ -49,7 +49,8 @@
         { "name": "open", "type": "bool", "default": false },
         { "name": "unpaid", "type": "bool", "default": false },
         { "name": "halt", "type": "u32", "ref": "field", "default": 4294967295 },
-        { "name": "halt_at", "type": "f32", "default": 1 }
+        { "name": "halt_at", "type": "f32", "default": 1 },
+        { "name": "bring", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -66,7 +67,7 @@
     },
     {
       "name": "Teacher",
-      "description": "Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). shown counts them, and free is how many free workers are within reach now (someone to show).",
+      "description": "Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). With reassigns, a worker at work (or on its way) somewhere else can be shown too and changes work (someone who carries finishes first). shown counts them, and free is how many workers who can be shown are within reach now.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
@@ -74,7 +75,8 @@
         { "name": "done", "type": "u32", "ref": "action", "default": 4294967295 },
         { "name": "refused", "type": "u32", "ref": "action", "default": 4294967295 },
         { "name": "shown", "type": "u32", "default": 0 },
-        { "name": "free", "type": "u32", "default": 0 }
+        { "name": "free", "type": "u32", "default": 0 },
+        { "name": "reassigns", "type": "bool", "default": false }
       ]
     },
     {
@@ -124,10 +126,10 @@
     },
     {
       "name": "work",
-      "description": "Counts the effort of every Workplace this tick (its workers at work, its leads, the overseers near, the hands that work there), opens the workplaces that were taught, pays the wages, makes the workers more skilled, and moves the goods of the workers who carry them when they reach a stock.",
+      "description": "Counts the effort of every Workplace this tick (its workers at work, its leads, the overseers near, the hands that work there), opens the workplaces that were taught, pays the wages, makes the workers more skilled, and moves the goods of the workers who carry them when they reach a stock, and sends off those who bring what their workplace made.",
       "stage": "FixedUpdate",
-      "reads": ["clock.Clock", "Lead", "Overseer", "Hand", "nav2d.Walker", "transform2d.Disabled"],
-      "writes": ["Worker", "Workplace", "Hand", "reserve.Reserve", "nav2d.Walker"],
+      "reads": ["clock.Clock", "Lead", "Overseer", "Hand", "Supply", "nav2d.Walker", "transform2d.Disabled", "transform2d.Owner"],
+      "writes": ["Worker", "Workplace", "Hand", "Demand", "reserve.Reserve", "nav2d.Walker"],
       "after": ["assign", "nav2d.walk"]
     }
   ]
