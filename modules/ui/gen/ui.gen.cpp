@@ -1206,9 +1206,11 @@ constexpr std::array<std::string_view, 6> system_5_reads{"ui.StackItem", "ui.Fra
 constexpr std::array<std::string_view, 3> system_5_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
 constexpr std::array<std::string_view, 6> system_6_reads{"ui.Frame", "ui.StackItem", "sprite2d.Sprite", "tag.Tag", "text2d.Text", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 3> system_6_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 5> system_7_reads{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Menu", "ui.Button"};
-constexpr std::array<std::string_view, 0> system_7_writes{};
-constexpr std::array<::ge::app::SystemInfo, 8> systems{{{"ui.wheel", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"ui.fill", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"ui.menu", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"ui.pager", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"ui.gain", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"ui.stack", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"ui.frame", ::ge::app::Stage::PostUpdate, system_6_reads, system_6_writes}, {"ui.select", ::ge::app::Stage::FixedUpdate, system_7_reads, system_7_writes}}};
+constexpr std::array<std::string_view, 1> system_7_reads{"ui.StackItem"};
+constexpr std::array<std::string_view, 3> system_7_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
+constexpr std::array<std::string_view, 5> system_8_reads{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Menu", "ui.Button"};
+constexpr std::array<std::string_view, 0> system_8_writes{};
+constexpr std::array<::ge::app::SystemInfo, 9> systems{{{"ui.wheel", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"ui.fill", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"ui.menu", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"ui.pager", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"ui.gain", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"ui.stack", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"ui.frame", ::ge::app::Stage::PostUpdate, system_6_reads, system_6_writes}, {"ui.put_back", ::ge::app::Stage::PostUpdate, system_7_reads, system_7_writes}, {"ui.select", ::ge::app::Stage::FixedUpdate, system_8_reads, system_8_writes}}};
 
 constexpr std::array<std::string_view, 4> depends{"transform2d", "sprite2d", "text2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -1229,6 +1231,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &gain, "ui.gain", ::ge::app::Order::between({}, {"ui.stack"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &stack, "ui.stack", ::ge::app::Order::between({"transform2d.anchor", "ui.pager"}, {}).while_paused());
     app.add_system(::ge::app::Stage::PostUpdate, &frame, "ui.frame", ::ge::app::Order::between({}, {"sprite2d.draw", "text2d.draw"}));
+    app.add_system(::ge::app::Stage::PostUpdate, &put_back, "ui.put_back", ::ge::app::Order::between({"ui.frame", "sprite2d.draw", "text2d.draw"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &select, "ui.select", ::ge::app::Order::between({"ui.menu"}, {}).while_paused());
 }
 

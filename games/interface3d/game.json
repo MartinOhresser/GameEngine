@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "interface3d",
   "title": "Interface 3D",
-  "description": "A morning and a night on a beach in the first person, to look at an interface that stays out of the way: what is aimed at, what is carried and just gained, what there is to do, the hour, a notebook of things to build, thoughts, and talks with answers. The reference of tools/gamekit/hud.py, of dialogue and of ui.Stack.",
+  "description": "A test bench, not a story (the game is games/ilot): a morning and a night on a beach in the first person, to look at an interface that stays out of the way: what is aimed at, what is carried and just gained, what there is to do, the hour, a notebook of things to build, thoughts, and talks with answers. The reference of tools/gamekit/hud.py, of dialogue and of ui.Stack.",
   "window": {
     "width": 1280,
     "height": 720,

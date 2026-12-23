@@ -2,7 +2,7 @@
 
 Ce qu'un jeu montre par-dessus son monde : ce qu'on vise, ce qu'on porte, ce qu'on vient de gagner, ce qu'il y a à faire, l'heure, un carnet, ce que les gens disent. Discret : une chose n'est là que lorsqu'elle sert, et sa boîte a la largeur de ses mots, dans toutes les langues. Pensé pour une vue à la première personne ; presque tout sert ailleurs.
 
-Comme le reste de [`tools/gamekit`](GAMEKIT.md), c'est un script Python qui écrit des entités en JSON et des images. [`games/interface3d`](../games/interface3d) est le modèle à copier : un matin clair et une nuit sur une plage.
+Comme le reste de [`tools/gamekit`](GAMEKIT.md), c'est un script Python qui écrit des entités en JSON et des images. [`games/interface3d`](../games/interface3d) est le modèle à copier : un matin clair et une nuit sur une plage. C'est un banc d'essai : l'histoire, les missions et les textes du jeu sont ceux de `games/ilot`.
 
 ```python
 from gamekit import Kit, Theme
@@ -40,6 +40,10 @@ kit.save_game(manifeste, {"plage": scene}, {"fr": {**Hud.WORDS["fr"], **mots}},
 Un menu ne doit pas s'ouvrir par-dessus des boîtes vides : `hud.away()` puis `hud.put_away(entités)` rangent l'interface pendant la pause du kit et à la fin d'un chapitre. `hud.lines(dialogues)` et `hud.speakers(couleurs)` font les répliques à partir de tables (`games/ilot/tools/words.py`).
 
 `Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.
+
+## La mise en page et la simulation
+
+`ui.stack` range tout à chaque tick. Au moment de dessiner, `ui.frame` range une seconde fois, pour que des mots écrits depuis aient tout de suite leur place et leur boîte ; puis `ui.put_back` rend aux entités leurs positions du tick. L'état simulé ne dépend donc pas du nombre d'images affichées : deux machines qui n'affichent pas au même rythme gardent le même.
 
 ## Trois pièges
 
