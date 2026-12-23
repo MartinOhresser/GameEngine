@@ -54,6 +54,19 @@ THOUGHTS = {
 }
 # action: what is said on the way back
 CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "home_sand"}
+# action that opens a talk held with her, the player still: the raft reached (E), then the sand under both feet
+MEETINGS = {"talk": "raft", "maelle_lands": "landing"}
+
+# step: its lines, in the shape of hud.py: (line, tag, field, how many, the flag that keeps it ticked), or a line that is
+# only said. sign_seen, aboard, raft_reached and maelle_aboard are flags (toggle.Toggle) of the story.
+ON, AMOUNT = "toggle.Toggle.on", "reserve.Reserve.amount"
+GOALS = {
+    "sign": [("look", "sign_seen", ON, 1)],
+    "boat": [("plank", "plank", AMOUNT, 6, "has_planks"), ("rope", "rope", AMOUNT, 1, "has_rope_wreck"), ("mend",)],
+    "sail": [("board", "aboard", ON, 1)],
+    "raft": [("row", "raft_reached", ON, 1), ("talk",)],
+    "home": [("aboard", "maelle_aboard", ON, 1), ("row",)],
+}
 
 _WORDS = {
     # --- the castaway
@@ -140,6 +153,8 @@ WORDS = {language: {key: pair[number] for key, pair in KEPT.items()} for number,
 
 
 if __name__ == "__main__":
-    wrong = words.problems(TALKS, {**THOUGHTS, **CHATTER}, KEPT)
+    wrong = words.problems(TALKS, {**THOUGHTS, **CHATTER, **MEETINGS}, KEPT)
+    wrong += [f"goal.{step}{line} has no words" for step, lines in GOALS.items()
+              for line in ("", *(f".{name}" for name, *_ in lines)) if f"goal.{step}{line}" not in KEPT]
     print("\n".join(wrong) or f"ok: {len(KEPT)} texts in 2 languages, {len(TALKS)} talks")
     sys.exit(bool(wrong))

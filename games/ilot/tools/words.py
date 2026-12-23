@@ -27,11 +27,19 @@ def _thought(name, lines):
     return [(None, f"think.{name}.{number + 1}") for number in range(lines)], []
 
 
+def _until(done):
+    """For a line that says what to do: it is passed over once the toggle tagged done is on, for those who were
+    faster than the words."""
+    return {"dialogue.Condition": {"source": done, "field": "toggle.Toggle.on", "min": 0, "max": 0}}
+
+
 # A thought of each step (think_<step>) as it begins, and some that wait for something to happen.
 TALKS = {
     **{f"think_{name}": _thought(name, lines) for name, lines in (
-        ("wake", 3), ("axe", 2), ("fire", 2), ("rod", 3), ("fish", 2), ("wood", 2), ("cabin", 2), ("night", 2),
+        ("wake", 3), ("axe", 2), ("fish", 2), ("wood", 2), ("cabin", 2), ("night", 2),
         ("maelle", 2), ("boat", 2), ("beacon", 2), ("end", 2), ("coconut", 1), ("escaped", 1), ("wreck", 1))},
+    "think_fire": ([(None, "think.fire.1"), (None, "think.fire.2", _until("fire_lit"))], []),
+    "think_rod": ([(None, "think.rod.1"), (None, "think.rod.2"), (None, "think.rod.3", _until("has_rope"))], []),
     # Every way through it ends with the plan for the day: the story goes on when the talk closes.
     "maelle": ([("maelle", "maelle.real", WORRIED), ("me", "me.sand"), ("maelle", "maelle.name", GLAD), ("maelle", "maelle.reef", WORRIED, ASK)],
                []),
@@ -73,19 +81,19 @@ _WORDS = {
     "think.fish.2": ("Je crois que c'est ça, la pêche.", "I believe that is what fishing is."),
     "think.wood.1": ("Le meilleur repas de l'île. Il y avait peu de concurrence.",
                      "The best meal on the island. There was little competition."),
-    "think.wood.2": ("Il me faut un toit. Les jeunes palmiers feront l'affaire.",
-                     "I need a roof. The young palms will do."),
+    "think.wood.2": ("Un toit, maintenant. Les jeunes palmiers feront l'affaire.",
+                     "Now, a roof. The young palms will do."),
     "think.cabin.1": ("Le carnet du bord ! À peine mouillé.", "The ship's notebook! Hardly wet."),
     "think.cabin.2": ("Page un : un palais. Non. Une cabane.", "Page one: a palace. No. A cabin."),
-    "think.night.1": ("Elle tient debout. Je n'ose pas claquer la porte.",
-                      "It stands. I dare not slam the door."),
+    "think.night.1": ("Elle penche un peu. Je n'ose pas claquer la porte.",
+                      "It leans a little. I dare not slam the door."),
     "think.night.2": ("La nuit vient. Si le feu tient, je tiens aussi.",
                       "Night is coming. If the fire holds, so do I."),
     "think.maelle.1": ("J'ai rêvé que quelqu'un appelait.", "I dreamt that someone was calling."),
     "think.maelle.2": ("Je ne rêve plus, et ça appelle encore.", "I am awake now, and they still are."),
     "think.boat.1": ("Quelqu'un. Il y a quelqu'un sur mon île.", "Someone. There is someone on my island."),
     "think.boat.2": ("Notre île. Il va falloir s'y faire.", "Our island. That will take some getting used to."),
-    "think.beacon.1": ("Elle flotte. Personne ne respire.", "It floats. Nobody breathe."),
+    "think.beacon.1": ("Elle a de nouveau un fond. Personne ne respire.", "It has a bottom again. Nobody breathe."),
     "think.beacon.2": ("Et maintenant, le plus grand feu de ma vie.", "And now, the biggest fire of my life."),
     "think.end.1": ("Une lumière, là-bas. Elle répond.", "A light, out there. It answers."),
     "think.end.2": ("Il va nous falloir plus de poisson.", "We are going to need more fish."),
@@ -173,13 +181,13 @@ _WORDS = {
     "say.lacking": ("Il n'y en a plus.", "None left."),
     "say.nothing_left": ("Il manque de quoi bâtir.", "Not enough to build with."),
     "say.snapped": ("Le fil a cassé.", "The line snapped."), "say.escaped": ("Il s'est échappé.", "It got away."),
-    "say.scared": ("Trop tôt…", "Too soon…"), "say.dry": ("Vise l'eau.", "Aim at the water."),
+    "say.scared": ("Trop tôt…", "Too soon…"), "say.dry": ("Il faut viser l'eau.", "Aim at the water."),
     "say.coconut": ("Fraîche et sucrée.", "Cool and sweet."), "say.axe_made": ("Hachette de pierre", "Stone hatchet"),
     "say.rod_made": ("Canne à pêche", "Fishing rod"), "say.lit": ("Le feu a pris", "The fire has caught"),
     "say.built": ("La cabane est debout", "The cabin stands"), "say.fed_up": ("Ça va mieux.", "That is better."),
-    "say.boat_built": ("La barque flotte", "The boat floats"),
+    "say.boat_built": ("La barque est réparée", "The boat is mended"),
     "hud.missing": ("Il manque encore : {value}", "Still missing: {value}"),
-    "hud.strike": ("Frappe pour assembler", "Strike to put it together"),
+    "hud.strike": ("Frapper pour assembler", "Strike to put it together"),
     "why.ground": ("Pas de sol ici.", "No ground here."), "why.uneven": ("Trop en pente.", "Too steep."),
     "why.room": ("Il n'y a pas la place.", "There is no room."),
     "why.neighbour": ("Trop près d'un autre bâtiment.", "Too close to another building."),
