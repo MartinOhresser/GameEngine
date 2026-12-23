@@ -696,6 +696,47 @@
           },
           "additionalProperties": false
         },
+        "bind.ShownWhen": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_min": {
+              "type": "number"
+            },
+            "also_max": {
+              "type": "number"
+            },
+            "cycle": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "blend.Blend": {
           "type": "object",
           "properties": {
@@ -933,6 +974,9 @@
               "type": "number"
             },
             "uneven": {
+              "type": "number"
+            },
+            "stand": {
               "type": "number"
             },
             "gap": {
@@ -11105,6 +11149,9 @@
               "type": "integer",
               "minimum": -2147483648,
               "maximum": 2147483647
+            },
+            "from_self": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -11355,6 +11402,11 @@
             },
             "wrap": {
               "type": "number"
+            },
+            "shadow": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -11406,6 +11458,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "while_paused": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -12504,6 +12559,165 @@
             },
             "pressed": {
               "type": "boolean"
+            },
+            "pivot_x": {
+              "type": "number"
+            },
+            "pivot_y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ui.Stack": {
+          "type": "object",
+          "properties": {
+            "vertical": {
+              "type": "boolean"
+            },
+            "gap": {
+              "type": "number"
+            },
+            "align": {
+              "type": "number"
+            },
+            "pivot_x": {
+              "type": "number"
+            },
+            "pivot_y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ui.StackItem": {
+          "type": "object",
+          "properties": {
+            "stack": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ui.Frame": {
+          "type": "object",
+          "properties": {
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "corner": {
+              "type": "number"
+            },
+            "margin": {
+              "type": "number"
+            },
+            "pad_x": {
+              "type": "number"
+            },
+            "pad_y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "alpha": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "screen": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ui.Gain": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hold": {
+              "type": "number"
+            },
+            "fade": {
+              "type": "number"
+            },
+            "alpha": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "losses": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "last": {
+              "type": "number"
+            },
+            "clock": {
+              "type": "number"
+            },
+            "seen": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -12645,6 +12859,132 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Water": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "red2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "land_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "clarity": {
+              "type": "number"
+            },
+            "swell": {
+              "type": "number"
+            },
+            "length": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "chop": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "ripple": {
+              "type": "number"
+            },
+            "roughness": {
+              "type": "number"
+            },
+            "foam": {
+              "type": "number"
+            },
+            "time": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Foam": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "round": {
+              "type": "boolean"
+            },
+            "reach": {
+              "type": "number"
+            },
+            "strength": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Floats": {
+          "type": "object",
+          "properties": {
+            "offset": {
+              "type": "number"
+            },
+            "draft": {
+              "type": "number"
+            },
+            "span": {
+              "type": "number"
+            },
+            "lean": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -13610,6 +13950,47 @@
                 },
                 "additionalProperties": false
               },
+              "bind.ShownWhen": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "also": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also_min": {
+                    "type": "number"
+                  },
+                  "also_max": {
+                    "type": "number"
+                  },
+                  "cycle": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "blend.Blend": {
                 "type": "object",
                 "properties": {
@@ -13847,6 +14228,9 @@
                     "type": "number"
                   },
                   "uneven": {
+                    "type": "number"
+                  },
+                  "stand": {
                     "type": "number"
                   },
                   "gap": {
@@ -24019,6 +24403,9 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  },
+                  "from_self": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -24269,6 +24656,11 @@
                   },
                   "wrap": {
                     "type": "number"
+                  },
+                  "shadow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -24320,6 +24712,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "while_paused": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -25418,6 +25813,165 @@
                   },
                   "pressed": {
                     "type": "boolean"
+                  },
+                  "pivot_x": {
+                    "type": "number"
+                  },
+                  "pivot_y": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ui.Stack": {
+                "type": "object",
+                "properties": {
+                  "vertical": {
+                    "type": "boolean"
+                  },
+                  "gap": {
+                    "type": "number"
+                  },
+                  "align": {
+                    "type": "number"
+                  },
+                  "pivot_x": {
+                    "type": "number"
+                  },
+                  "pivot_y": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ui.StackItem": {
+                "type": "object",
+                "properties": {
+                  "stack": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ui.Frame": {
+                "type": "object",
+                "properties": {
+                  "atlas": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "corner": {
+                    "type": "number"
+                  },
+                  "margin": {
+                    "type": "number"
+                  },
+                  "pad_x": {
+                    "type": "number"
+                  },
+                  "pad_y": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "screen": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ui.Gain": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hold": {
+                    "type": "number"
+                  },
+                  "fade": {
+                    "type": "number"
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "losses": {
+                    "type": "boolean"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "last": {
+                    "type": "number"
+                  },
+                  "clock": {
+                    "type": "number"
+                  },
+                  "seen": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -25559,6 +26113,132 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Water": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "clarity": {
+                    "type": "number"
+                  },
+                  "swell": {
+                    "type": "number"
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "chop": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "ripple": {
+                    "type": "number"
+                  },
+                  "roughness": {
+                    "type": "number"
+                  },
+                  "foam": {
+                    "type": "number"
+                  },
+                  "time": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Foam": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "boolean"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "strength": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Floats": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "number"
+                  },
+                  "draft": {
+                    "type": "number"
+                  },
+                  "span": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

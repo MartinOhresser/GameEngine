@@ -11,7 +11,7 @@
 
 namespace ge::mod::text2d {
 
-/// Shows the game's text named by string, in the font named by font (an atlas that has "glyphs"). size is the height of a line in world units, 0 meaning the font's own cell height; a font whose atlas has "advances" gives each letter its own width; spacing adds room between letters and line_spacing between lines. pivot_x and pivot_y say which point of the text sits on the entity's Position: 0 is the left or top edge, 0.5 the middle, 1 the right or bottom edge. Where the text contains {value}, the number in value is written (whole numbers without decimals); where it contains {grouped}, the same number is written whole, rounded, its thousands set apart by a space (12 345 678: a stock or a score that gets very big); where it contains {clock}, value is written as a time in seconds, minutes and seconds (95 is 1:35). red, green, blue and alpha (0 to 255) tint the letters. With screen, the Position and the size are pixels of the window and the camera does not apply, for an interface. With wrap above 0, a line wider than that (world units, or pixels with screen) is cut between two words into as many lines as it takes (not at a space that does not break): a text that fits its box in every language. With letters 0 or more, only that many of its first letters are drawn (newlines not counted), each in its place: a text written letter by letter as a tween raises it; negative, all of it. Without in_pause, it is not drawn while the game is paused (a hint of play under a pause menu). Text is drawn over the sprites, in the order of the entities.
+/// Shows the game's text named by string, in the font named by font (an atlas that has "glyphs"). size is the height of a line in world units, 0 meaning the font's own cell height; a font whose atlas has "advances" gives each letter its own width; spacing adds room between letters and line_spacing between lines. pivot_x and pivot_y say which point of the text sits on the entity's Position: 0 is the left or top edge, 0.5 the middle, 1 the right or bottom edge. Where the text contains {value}, the number in value is written (whole numbers without decimals); where it contains {grouped}, the same number is written whole, rounded, its thousands set apart by a space (12 345 678: a stock or a score that gets very big); where it contains {clock}, value is written as a time in seconds, minutes and seconds (95 is 1:35); where it contains {day}, {hour} or {minute}, value is a number of hours counted from the first midnight, of which that part is written (30.5: day 2, hour 6, minute 30, the minute with two digits). red, green, blue and alpha (0 to 255) tint the letters; shadow (0 to 255: how dark) draws them a first time in black, a little lower, so that they read on a bright picture as on a dark one. With screen, the Position and the size are pixels of the window and the camera does not apply, for an interface. With wrap above 0, a line wider than that (world units, or pixels with screen) is cut between two words into as many lines as it takes (not at a space that does not break): a text that fits its box in every language. With letters 0 or more, only that many of its first letters are drawn (newlines not counted), each in its place: a text written letter by letter as a tween raises it; negative, all of it. Without in_pause, it is not drawn while the game is paused (a hint of play under a pause menu). Text is drawn over the sprites, in the order of the entities.
 struct Text {
     std::uint32_t string = 0U;
     std::uint32_t font = 0U;
@@ -29,6 +29,7 @@ struct Text {
     float letters = -1.0F;
     bool in_pause = true;
     float wrap = 0.0F;
+    std::uint32_t shadow = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(string);
@@ -47,6 +48,7 @@ struct Text {
         hasher.add(letters);
         hasher.add(in_pause);
         hasher.add(wrap);
+        hasher.add(shadow);
     }
 
     [[nodiscard]] friend bool operator==(const Text&, const Text&) = default;

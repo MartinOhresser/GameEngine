@@ -433,7 +433,7 @@ constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"group", "u32
 
 constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"TouchButton", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"TouchStick", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"TouchDrag", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"TouchKnob", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
-constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_0_reads{"transform2d.Position", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 6> system_0_writes{"touch_controls.TouchButton", "touch_controls.TouchStick", "touch_controls.TouchDrag", "touch_controls.TouchKnob", "transform2d.Position", "sprite2d.Sprite"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"touch_controls.follow_fingers", ::ge::app::Stage::PreUpdate, system_0_reads, system_0_writes}}};
 

@@ -183,7 +183,9 @@ float4 main(Input input) : SV_Target0
     // The clouds near the horizon are too fine for the small waves: they would draw rings.
     float3 mirrored = lerp(clear_sky, clouded, 0.7 * smoothstep(0.1, 0.6, way.y));
     float2 shore = land_mirrored(world, way);
-    float3 lit_land = land.rgb * (ambient_sky.rgb + sun_color.rgb * sun_direction.w * 0.35);
+    // The side of the land that is seen faces the water: dark against a sun that is behind it.
+    float facing = saturate(dot(normalize(float3(-way.x, 0.6, -way.z)), -sun_direction.xyz));
+    float3 lit_land = land.rgb * (ambient_sky.rgb * 0.8 + sun_color.rgb * sun_direction.w * facing * 0.5);
     mirrored = lerp(mirrored, fogged(lit_land, world + way * shore.y), shore.x * 0.85);
 
     // Its own light, and how much of the ground comes through.

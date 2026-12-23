@@ -5,10 +5,10 @@
   "scene": "jetty",
   "ticks": 80,
   "inputs": [
-    {"tick": 5, "action": "next_tool", "value": 1},
-    {"tick": 8, "action": "next_tool", "value": 0},
-    {"tick": 20, "action": "use", "value": 1},
-    {"tick": 23, "action": "use", "value": 0}
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 20, "action": "act", "value": 1},
+    {"tick": 23, "action": "act", "value": 0}
   ],
   "expect": [
     "arm.strike3d.Swing.blows == 1",

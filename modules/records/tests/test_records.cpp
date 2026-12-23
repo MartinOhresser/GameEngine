@@ -5,7 +5,9 @@
 #include "ge/app/save.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/mod/records/records.gen.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
+#include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/ui/ui.gen.hpp"
 
@@ -28,10 +30,10 @@ constexpr std::uint32_t player_tag = 2U;
 /// A game whose "score" is the `value` of a ui.Bar (any number of the game would do).
 ge::app::App game() {
     ge::app::App app;
-    // ui's own dependencies (drawing) are not needed to follow a number: the app lists them
-    // among its module problems, which this test does not care about.
-    // transform2d places the window-anchored entities that ui lays out after.
+    // ui and what it depends on: its systems have their place before the drawing ones.
     transform2d::install(app);
+    ge::mod::sprite2d::install(app);
+    ge::mod::text2d::install(app);
     tag::install(app);
     ui::install(app);
     records::install(app);

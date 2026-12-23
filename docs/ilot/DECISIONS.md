@@ -42,3 +42,35 @@ Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape
 | 10 | La branche | **tout passe par des PR vers `dev`**, avec la CI normale : les modules du moteur, et le jeu étape par étape (le jeu n'est que du JSON, des scripts et des modèles, et sa CI est courte) | une branche longue demanderait de l'exclure de `ci.yml` comme `complete-universe` ; décision technique du 21 décembre 2026, qui remplace la branche longue `ilot` proposée d'abord |
 | 11 | La gestion en vue FPS | **toujours en vue FPS**, avec des points de vue gagnés à chaque âge (colline, tour, phare, ballon, dirigeable, hélicoptère, drone) pour planifier d'en haut | garde l'immersion, tout en rendant la gestion d'une ville possible |
 | 12 | Ton | **doux, un peu d'humour** (dans les journaux, les rivaux, les habitants), jamais cynique | va avec la contemplation |
+
+## Récit et interface de l'âge 0 (22 décembre 2026, proposés par la session ilot-recit)
+
+Choix pris par défaut, conformes au GDD ; Martin peut en changer un à tout moment.
+
+- **Le naufragé, c'est celui qui joue** : ni nom, ni visage, et aucune réplique ne dit si c'est un homme ou une femme. Ses pensées passent en bas de l'écran, une phrase à la fois, sans arrêter le jeu.
+- **Maëlle est charpentière de marine**, et c'est elle qui avait construit l'épave. Elle vouvoie, elle pince sans rire. Elle a ramé toute la nuit vers le feu du joueur : c'est lui qui l'a sauvée sans le savoir.
+- **On lui pose les questions qu'on veut**, dans l'ordre qu'on veut ; toutes les conversations finissent sur le projet du jour (la barque, puis le grand feu). Aucune réponse n'est mauvaise.
+- **Rien à l'écran qui ne serve** : pas de barre de vie, pas de boussole ni de carte à l'âge 0 ; une jauge n'apparaît que lorsqu'elle baisse.
+- Les textes sont dans `games/ilot/tools/words.py`, en français et en anglais. Une réplique tient en 78 lettres au plus (le script le vérifie).
+
+### Maëlle sauvée en mer (23 décembre 2026, décidé par Martin)
+
+Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène reste dans `words.py` pour la démo 3 ; la nouvelle est dans `games/ilot/tools/words_sea.py`, de même forme : le jeu change de fichier, pas de code. Choix pris par défaut :
+
+- **Le signe au large est le fanion jaune du radeau**, vu le matin après la première nuit. Il donne ensuite le cap, et la toile qui claque s'entend avant d'arriver.
+- **Maëlle dérive depuis la tempête** ; elle a vu le feu de la veille et a ramé vers lui avec une planche. Elle reconnaît la barque : elle l'a construite, comme l'épave.
+- **Les questions restent libres**, et toutes les conversations finissent sur « Montez ». Rien ne presse et rien ne se rate.
+- **En ramant, on ne choisit rien** : les pensées et les répliques du retour passent seules, avec le nom de qui parle.
+- **Les objectifs ne disent pas où aller** : ils nomment ce qu'on voit (le point jaune, le radeau, la plage).
+
+### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
+
+Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.
+
+- **Douze personnes, toutes présentées** : le joueur et Maëlle ; Basile, venu sur le deuxième radeau ; Joss et ses deux matelots muets ; Salomé, herboriste, et Pim ; Anouk, Tiago, la grand-mère et la petite sœur.
+- **Basile tenait les comptes d'un navire.** Il ne sait rien faire de ses mains : c'est à lui qu'on montre le premier geste. C'est aussi lui qui compte les vivres et la valeur des réserves dans le carnet, et il pourra tenir la banque à l'âge 3.
+- **Pim attend ses parents**, qui sont sur la troisième épave. Les trois épaves racontent donc une seule histoire. Aucune réplique ne dit si Pim est un garçon ou une fille.
+- **Tiago est boulanger** : il attend le blé, qui arrive à l'âge 2.
+- **On devient Chef de village par un vote**, le soir du cercle de pierres. Le joueur n'a rien demandé.
+- **Rien ne se perd** : une colline mal replantée glisse et le dit, personne ne meurt et personne ne part fâché.
+- **Laissé de côté** : tout ce qui dépend de la place des huttes, que Martin doit trancher, et le temps accéléré, dont la commande n'est pas choisie.

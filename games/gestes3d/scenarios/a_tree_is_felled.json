@@ -7,16 +7,16 @@
   "inputs": [
     {"tick": 5, "action": "take_axe", "value": 1},
     {"tick": 8, "action": "take_axe", "value": 0},
-    {"tick": 20, "action": "use", "value": 1},
-    {"tick": 23, "action": "use", "value": 0},
-    {"tick": 56, "action": "use", "value": 1},
-    {"tick": 59, "action": "use", "value": 0},
-    {"tick": 92, "action": "use", "value": 1},
-    {"tick": 95, "action": "use", "value": 0},
-    {"tick": 128, "action": "use", "value": 1},
-    {"tick": 131, "action": "use", "value": 0},
-    {"tick": 164, "action": "use", "value": 1},
-    {"tick": 167, "action": "use", "value": 0}
+    {"tick": 20, "action": "act", "value": 1},
+    {"tick": 23, "action": "act", "value": 0},
+    {"tick": 56, "action": "act", "value": 1},
+    {"tick": 59, "action": "act", "value": 0},
+    {"tick": 92, "action": "act", "value": 1},
+    {"tick": 95, "action": "act", "value": 0},
+    {"tick": 128, "action": "act", "value": 1},
+    {"tick": 131, "action": "act", "value": 0},
+    {"tick": 164, "action": "act", "value": 1},
+    {"tick": 167, "action": "act", "value": 0}
   ],
   "expect": [
     {"at": 18, "check": "hands.phase.Phase.current == 2"},

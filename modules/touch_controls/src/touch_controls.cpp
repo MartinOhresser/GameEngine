@@ -72,20 +72,21 @@ bool inside(const Finger& finger, const transform2d::Position& at, float half_wi
     return std::abs(finger.x - at.x) <= half_width && std::abs(finger.y - at.y) <= half_height;
 }
 
-/// Calls `visit(finger, position, half_width, half_height)` on the buttons, then the sticks.
+/// Calls `visit(entity, finger, position, half_width, half_height)` on the buttons, the sticks,
+/// then the drags.
 template <typename Visit>
 void each_control(ecs::World& world, Visit visit) {
     world.each<TouchButton, const transform2d::Position>(
-        [&](ecs::Entity, TouchButton& button, const transform2d::Position& at) {
-            visit(button.finger, at, button.width / 2.0F, button.height / 2.0F);
+        [&](ecs::Entity entity, TouchButton& button, const transform2d::Position& at) {
+            visit(entity, button.finger, at, button.width / 2.0F, button.height / 2.0F);
         });
     world.each<TouchStick, const transform2d::Position>(
-        [&](ecs::Entity, TouchStick& stick, const transform2d::Position& at) {
-            visit(stick.finger, at, stick.zone, stick.zone);
+        [&](ecs::Entity entity, TouchStick& stick, const transform2d::Position& at) {
+            visit(entity, stick.finger, at, stick.zone, stick.zone);
         });
     world.each<TouchDrag, const transform2d::Position>(
-        [&](ecs::Entity, TouchDrag& drag, const transform2d::Position& at) {
-            visit(drag.finger, at, drag.width / 2.0F, drag.height / 2.0F);
+        [&](ecs::Entity entity, TouchDrag& drag, const transform2d::Position& at) {
+            visit(entity, drag.finger, at, drag.width / 2.0F, drag.height / 2.0F);
         });
 }
 
@@ -108,21 +109,27 @@ bool controls_shown(ecs::World& world, const std::vector<Finger>& fingers) {
     return seen->seen || (host != nullptr && host->mobile);
 }
 
-/// Controls whose finger lifted let go; a free finger on a free control takes it.
+/// Controls whose finger lifted, or that are hidden, let go; a free finger on a free control that
+/// is not hidden takes it.
 void assign_fingers(ecs::World& world, const std::vector<Finger>& fingers) {
     std::vector<bool> taken(finger_count, false);
-    each_control(world, [&](std::uint32_t& finger, const transform2d::Position&, float, float) {
+    each_control(world, [&](ecs::Entity entity, std::uint32_t& finger, const transform2d::Position&,
+                            float, float) {
         if (finger == 0) {
             return;
         }
-        if (finger > finger_count || !fingers[finger - 1].down) {
+        if (finger > finger_count || !fingers[finger - 1].down ||
+            world.has<transform2d::Hidden>(entity)) {
             finger = 0;
         } else {
             taken[finger - 1] = true;
         }
     });
-    each_control(world, [&](std::uint32_t& finger, const transform2d::Position& at,
-                            float half_width, float half_height) {
+    each_control(world, [&](ecs::Entity entity, std::uint32_t& finger,
+                            const transform2d::Position& at, float half_width, float half_height) {
+        if (world.has<transform2d::Hidden>(entity)) {
+            return;
+        }
         for (std::size_t i = 0; finger == 0 && i < finger_count; ++i) {
             if (!taken[i] && fingers[i].down && inside(fingers[i], at, half_width, half_height)) {
                 finger = static_cast<std::uint32_t>(i + 1);

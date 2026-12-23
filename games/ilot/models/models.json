@@ -2778,6 +2778,1103 @@
    ]
   },
   {
+   "name": "fumoir",
+   "about": "The smokehouse: a small plank house on stones under thatch, its door ajar on the fish hanging\n    over the embers (node 'lumiere'), a louvre for the smoke on the ridge, a rack of smoked fish\n    and firewood outside. Sockets 'porte' and 'fumee'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fumoir.glb",
+       "triangles": 10690
+      },
+      {
+       "file": "fumoir.lod1.glb",
+       "triangles": 5726
+      }
+     ],
+     "min": [
+      -1.873,
+      -0.03,
+      -1.47
+     ],
+     "max": [
+      2.32,
+      3.177,
+      1.723
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "four_argile",
+   "about": "The clay oven: a dome on a ring of stones, its arched mouth to +z with the embers inside\n    (node 'lumiere'), a chimney stub at the back, firewood, the baker's peel and pots drying on a\n    plank. Sockets 'porte' and 'fumee'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "four_argile.glb",
+       "triangles": 3442
+      },
+      {
+       "file": "four_argile.lod1.glb",
+       "triangles": 2910
+      }
+     ],
+     "min": [
+      -1.813,
+      -0.04,
+      -1.078
+     ],
+     "max": [
+      1.76,
+      1.64,
+      1.15
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poterie",
+   "about": "Fired clay, alone: a jar with its lid, a two-handled pot, a stack of bowls and a cup.",
+   "tags": [
+    "age1",
+    "decor",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poterie_a.glb",
+       "triangles": 396
+      }
+     ],
+     "min": [
+      -0.193,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.193,
+      0.55,
+      0.19
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "poterie_b.glb",
+       "triangles": 414
+      }
+     ],
+     "min": [
+      -0.201,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.201,
+      0.28,
+      0.191
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "poterie_c.glb",
+       "triangles": 424
+      }
+     ],
+     "min": [
+      -0.149,
+      0.0,
+      -0.151
+     ],
+     "max": [
+      0.3,
+      0.161,
+      0.151
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "potager_a",
+   "about": "The garden just sown: ridged soil in a frame of logs, bare bean stakes and the first sprouts.\n    Same origin and footprint as potager.",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "potager_a.glb",
+       "triangles": 1668
+      }
+     ],
+     "min": [
+      -1.7,
+      -0.02,
+      -1.338
+     ],
+     "max": [
+      2.064,
+      1.255,
+      1.345
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "potager_b",
+   "about": "The garden growing: beans half way up, young cabbages and carrots, the first pumpkins. Same\n    origin and footprint as potager.",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "potager_b.glb",
+       "triangles": 3458
+      }
+     ],
+     "min": [
+      -1.7,
+      -0.02,
+      -1.338
+     ],
+     "max": [
+      2.064,
+      1.257,
+      1.345
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "potager",
+   "about": "The garden ready to pick: beans, cabbages, carrots, pumpkins, a watering jar. Socket\n    'travail' in front.",
+   "tags": [
+    "age1",
+    "batiment",
+    "champ"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "potager.glb",
+       "triangles": 5598
+      }
+     ],
+     "min": [
+      -1.7,
+      -0.02,
+      -1.338
+     ],
+     "max": [
+      2.064,
+      1.253,
+      1.345
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chevre",
+   "about": "A goat of the hill standing, head up: brown with a pale belly, or cream with brown patches.",
+   "tags": [
+    "age1",
+    "animal"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chevre_a.glb",
+       "triangles": 544
+      }
+     ],
+     "min": [
+      -0.221,
+      0.0,
+      -0.408
+     ],
+     "max": [
+      0.235,
+      0.877,
+      0.593
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "chevre_b.glb",
+       "triangles": 544
+      }
+     ],
+     "min": [
+      -0.222,
+      0.0,
+      -0.407
+     ],
+     "max": [
+      0.231,
+      0.877,
+      0.588
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "chevre_broute",
+   "about": "The same two goats grazing, head down.",
+   "tags": [
+    "age1",
+    "animal"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chevre_broute_a.glb",
+       "triangles": 544
+      }
+     ],
+     "min": [
+      -0.221,
+      0.0,
+      -0.408
+     ],
+     "max": [
+      0.235,
+      0.684,
+      0.64
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "chevre_broute_b.glb",
+       "triangles": 544
+      }
+     ],
+     "min": [
+      -0.221,
+      0.0,
+      -0.408
+     ],
+     "max": [
+      0.235,
+      0.684,
+      0.64
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "enclos",
+   "about": "The goat pen: a fence of posts and crooked rails, its gate open to +z, a lean-to thatched\n    with palms, a water trough and a heap of grass. Sockets 'porte' and 'chevre_1' to 'chevre_3'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "elevage"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "enclos.glb",
+       "triangles": 9696
+      },
+      {
+       "file": "enclos.lod1.glb",
+       "triangles": 1876
+      }
+     ],
+     "min": [
+      -2.822,
+      -0.04,
+      -2.216
+     ],
+     "max": [
+      2.678,
+      1.834,
+      3.269
+     ],
+     "sockets": [
+      "chevre_1",
+      "chevre_2",
+      "chevre_3",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chemin",
+   "about": "Two metres of the first path, along z: trodden earth with flat stones and tufts at its edges.\n    Put them end to end.",
+   "tags": [
+    "age1",
+    "decor",
+    "sol"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chemin_a.glb",
+       "triangles": 381
+      }
+     ],
+     "min": [
+      -0.71,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      0.729,
+      0.187,
+      1.0
+     ],
+     "sockets": [
+      "arriere",
+      "avant"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "chemin_b.glb",
+       "triangles": 389
+      }
+     ],
+     "min": [
+      -0.689,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      0.75,
+      0.188,
+      1.024
+     ],
+     "sockets": [
+      "arriere",
+      "avant"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "chemin_c.glb",
+       "triangles": 389
+      }
+     ],
+     "min": [
+      -0.668,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      0.747,
+      0.185,
+      1.0
+     ],
+     "sockets": [
+      "arriere",
+      "avant"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epave_nord_1",
+   "about": "The first wreck of the north coast: a fishing boat holed on both sides, its mast broken.\n    Draw the node 'degats' until it is repaired, then 'reparation'. Socket 'chantier' beside it.",
+   "tags": [
+    "age1",
+    "epave",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_nord_1.glb",
+       "triangles": 6448
+      },
+      {
+       "file": "epave_nord_1.lod1.glb",
+       "triangles": 2782
+      }
+     ],
+     "min": [
+      -1.662,
+      -0.2,
+      -3.319
+     ],
+     "max": [
+      2.517,
+      3.453,
+      3.385
+     ],
+     "sockets": [
+      "chantier"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epave_nord_2",
+   "about": "The second wreck: a trading boat with a cabin aft, lying well over, her bow opened. Nodes and\n    socket as epave_nord_1.",
+   "tags": [
+    "age1",
+    "epave",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_nord_2.glb",
+       "triangles": 6912
+      },
+      {
+       "file": "epave_nord_2.lod1.glb",
+       "triangles": 2910
+      }
+     ],
+     "min": [
+      -2.138,
+      -0.2,
+      -4.211
+     ],
+     "max": [
+      3.087,
+      4.187,
+      4.312
+     ],
+     "sockets": [
+      "chantier"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epave_nord_3",
+   "about": "The third wreck: a small open longboat, half its planks gone. Nodes and socket as\n    epave_nord_1.",
+   "tags": [
+    "age1",
+    "epave",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_nord_3.glb",
+       "triangles": 6692
+      },
+      {
+       "file": "epave_nord_3.lod1.glb",
+       "triangles": 2598
+      }
+     ],
+     "min": [
+      -1.425,
+      -0.2,
+      -2.514
+     ],
+     "max": [
+      2.042,
+      2.541,
+      2.561
+     ],
+     "sockets": [
+      "chantier"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grand_arbre",
+   "about": "The great tree of the lookout: a buttressed trunk, heavy limbs, layered crowns, and a railed\n    plank platform six metres up, open to +z, with a ladder and a rope. Sockets 'echelle' (the foot\n    of the ladder) and 'vue' (where one stands on the platform).",
+   "tags": [
+    "age1",
+    "batiment",
+    "point_de_vue"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "grand_arbre.glb",
+       "triangles": 8580
+      },
+      {
+       "file": "grand_arbre.lod1.glb",
+       "triangles": 4608
+      }
+     ],
+     "min": [
+      -5.686,
+      -0.28,
+      -5.155
+     ],
+     "max": [
+      6.272,
+      13.107,
+      5.629
+     ],
+     "sockets": [
+      "echelle",
+      "vue"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cercle_pierres_a",
+   "about": "The stone circle being raised: the four season stones and one more stand, the others lie on\n    rollers by their holes. Same origin as cercle_pierres.",
+   "tags": [
+    "age1",
+    "monument",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cercle_pierres_a.glb",
+       "triangles": 2320
+      },
+      {
+       "file": "cercle_pierres_a.lod1.glb",
+       "triangles": 1868
+      }
+     ],
+     "min": [
+      -4.437,
+      -0.03,
+      -4.433
+     ],
+     "max": [
+      4.432,
+      2.378,
+      4.467
+     ],
+     "sockets": [
+      "saison_1",
+      "saison_2",
+      "saison_3",
+      "saison_4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cercle_pierres",
+   "about": "The stone circle of the hill, the calendar of the seasons: twelve stones, the four of the\n    seasons taller and marked in ochre, a gnomon on the middle stone. Sockets 'saison_1' to\n    'saison_4'.",
+   "tags": [
+    "age1",
+    "monument"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cercle_pierres.glb",
+       "triangles": 2684
+      },
+      {
+       "file": "cercle_pierres.lod1.glb",
+       "triangles": 1984
+      }
+     ],
+     "min": [
+      -4.079,
+      -0.03,
+      -4.137
+     ],
+     "max": [
+      4.089,
+      2.38,
+      4.087
+     ],
+     "sockets": [
+      "saison_1",
+      "saison_2",
+      "saison_3",
+      "saison_4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "filon",
+   "about": "A rock face with a vein of ore across it, rust and glinting, a few broken pieces at its foot.\n    Stand it against the cliff.",
+   "tags": [
+    "age1",
+    "ressource",
+    "pierre_a_minerai"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "filon_a.glb",
+       "triangles": 916
+      },
+      {
+       "file": "filon_a.lod1.glb",
+       "triangles": 506
+      }
+     ],
+     "min": [
+      -1.026,
+      -0.15,
+      -0.82
+     ],
+     "max": [
+      1.073,
+      1.983,
+      0.924
+     ],
+     "sockets": [
+      "travail"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "filon_b.glb",
+       "triangles": 916
+      },
+      {
+       "file": "filon_b.lod1.glb",
+       "triangles": 506
+      }
+     ],
+     "min": [
+      -1.16,
+      -0.15,
+      -0.882
+     ],
+     "max": [
+      1.09,
+      1.871,
+      0.896
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pierre_taillee",
+   "about": "A stack of stones squared with the stone axe, with their chips.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pierre_taillee_a.glb",
+       "triangles": 314
+      }
+     ],
+     "min": [
+      -0.617,
+      0.0,
+      -0.154
+     ],
+     "max": [
+      0.553,
+      0.36,
+      0.355
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "pierre_taillee_b.glb",
+       "triangles": 360
+      }
+     ],
+     "min": [
+      -0.583,
+      0.0,
+      -0.156
+     ],
+     "max": [
+      0.635,
+      0.531,
+      0.327
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "argile",
+   "about": "Clay dug from the bank: wet lumps in a heap, a digging stick.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "argile_a.glb",
+       "triangles": 584
+      }
+     ],
+     "min": [
+      -0.362,
+      0.0,
+      -0.338
+     ],
+     "max": [
+      0.349,
+      0.601,
+      0.315
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "argile_b.glb",
+       "triangles": 584
+      }
+     ],
+     "min": [
+      -0.381,
+      0.0,
+      -0.345
+     ],
+     "max": [
+      0.347,
+      0.601,
+      0.315
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "fruits",
+   "about": "A shallow basket of the island's fruit: bananas, mangoes, figs.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fruits_a.glb",
+       "triangles": 1006
+      }
+     ],
+     "min": [
+      -0.328,
+      0.0,
+      -0.328
+     ],
+     "max": [
+      0.328,
+      0.224,
+      0.328
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "fruits_b.glb",
+       "triangles": 1006
+      }
+     ],
+     "min": [
+      -0.328,
+      0.0,
+      -0.328
+     ],
+     "max": [
+      0.328,
+      0.224,
+      0.328
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "legumes",
+   "about": "A shallow basket of the garden's vegetables: cabbage, carrots, a small pumpkin.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "legumes_a.glb",
+       "triangles": 1100
+      }
+     ],
+     "min": [
+      -0.328,
+      0.0,
+      -0.328
+     ],
+     "max": [
+      0.328,
+      0.282,
+      0.328
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "legumes_b.glb",
+       "triangles": 1100
+      }
+     ],
+     "min": [
+      -0.328,
+      0.0,
+      -0.328
+     ],
+     "max": [
+      0.328,
+      0.282,
+      0.328
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "herbes",
+   "about": "Healing herbs tied in bunches and laid on a flat stone, some in flower.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "herbes_a.glb",
+       "triangles": 1304
+      }
+     ],
+     "min": [
+      -0.329,
+      0.0,
+      -0.212
+     ],
+     "max": [
+      0.308,
+      0.137,
+      0.232
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "herbes_b.glb",
+       "triangles": 1304
+      }
+     ],
+     "min": [
+      -0.324,
+      0.0,
+      -0.169
+     ],
+     "max": [
+      0.303,
+      0.138,
+      0.234
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "cuir",
+   "about": "A goat hide laced on a frame of poles to dry.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cuir.glb",
+       "triangles": 244
+      }
+     ],
+     "min": [
+      -0.65,
+      0.0,
+      -0.576
+     ],
+     "max": [
+      0.65,
+      1.366,
+      0.038
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "filet",
+   "about": "The hand net for the lagoon, lying on the sand.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "filet.glb",
+       "triangles": 1460
+      }
+     ],
+     "min": [
+      -0.318,
+      0.0,
+      -1.16
+     ],
+     "max": [
+      0.318,
+      0.398,
+      0.9
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "filet_vue",
+   "about": "The hand net held out: the handle from the right hand (socket 'grip') to the hoop ahead.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "filet_vue.glb",
+       "triangles": 1940
+      }
+     ],
+     "min": [
+      -0.604,
+      -0.115,
+      -1.66
+     ],
+     "max": [
+      0.321,
+      0.616,
+      0.448
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "filets_sechage",
+   "about": "A long net hung to dry between poles, its corks on top and its stone weights below.",
+   "tags": [
+    "age1",
+    "camp",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "filets_sechage.glb",
+       "triangles": 2812
+      },
+      {
+       "file": "filets_sechage.lod1.glb",
+       "triangles": 1660
+      }
+     ],
+     "min": [
+      -1.603,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      1.603,
+      1.553,
+      0.099
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "maison_1",
    "about": "Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door\n    towards +z. Fits the footprint of maison_2, which replaces it on the same plot.",
    "tags": [

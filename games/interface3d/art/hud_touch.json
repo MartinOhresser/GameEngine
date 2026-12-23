@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_touch",
+  "image": "hud_touch.png",
+  "cell_width": 160,
+  "cell_height": 160,
+  "filter": "linear"
+}

@@ -126,6 +126,7 @@
           "turns",
           "tween2d",
           "ui",
+          "water3d",
           "waves",
           "wind2d",
           "wind3d"
@@ -698,6 +699,11 @@
           "additionalProperties": false
         },
         "ui": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "water3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

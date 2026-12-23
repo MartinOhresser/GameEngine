@@ -12,8 +12,8 @@
     {"tick": 252, "action": "move_x", "value": 0},
     {"tick": 262, "action": "move_y", "value": -1},
     {"tick": 274, "action": "move_y", "value": 0},
-    {"tick": 282, "action": "use", "value": 1},
-    {"tick": 362, "action": "use", "value": 0}
+    {"tick": 282, "action": "act", "value": 1},
+    {"tick": 362, "action": "act", "value": 0}
   ],
   "expect": ["plank_1 gone", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
 }
