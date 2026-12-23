@@ -120,6 +120,8 @@ TEST_CASE("determinism: frame timing does not change the simulation") {
     CHECK(steady.world().fingerprint() == bursty.world().fingerprint());
 }
 
+// The test stops at a failed REQUIRE, which the check cannot see.
+// NOLINTBEGIN(bugprone-unchecked-optional-access)
 TEST_CASE("determinism: a copy of the world equals the original, then they part ways") {
     App app;
     build_simulation(app, 11);
@@ -141,3 +143,4 @@ TEST_CASE("determinism: a copy of the world equals the original, then they part 
     replay.run_frames(50);
     CHECK(replay.world().fingerprint() == snapshot->fingerprint());
 }
+// NOLINTEND(bugprone-unchecked-optional-access)

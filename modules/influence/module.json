@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "influence",
+  "version": "0.1.0",
+  "description": "Values spread over the ground: maps laid on the cells of a grid2d.Grid, made of sources that give (or take) a value around them, less and less far away, and of maps mixed from other maps. What a place is worth (near the water, the market, the trees, far from the noise of a forge), pollution, noise, danger, the warmth of a fire, the smell that leads animals, the territory of a team. Entities read the map under them into one of their numbers, and the header ge/mod/influence/map.hpp lets other modules (and a drawing in colours) read it.",
+  "depends": ["transform2d", "grid2d"],
+  "components": [
+    {
+      "name": "Layer",
+      "description": "A map (an item of the game's layer list) on the cells of the board grid. Every cell starts at base, gets what the Sources of the layer give, then the Mixes into it, and is kept between low and high. It is worked out again every every ticks (and on its first tick). mean, least and most are its average over the board and its smallest and biggest values, for the rules and the interface to read.",
+      "replicable": true,
+      "fields": [
+        { "name": "layer", "type": "u32", "ref": "layer", "default": 0 },
+        { "name": "grid", "type": "u32", "ref": "grid", "default": 0 },
+        { "name": "every", "type": "u32", "default": 60 },
+        { "name": "base", "type": "f32", "default": 0 },
+        { "name": "low", "type": "f32", "default": -1000000 },
+        { "name": "high", "type": "f32", "default": 1000000 },
+        { "name": "mean", "type": "f32", "default": 0 },
+        { "name": "least", "type": "f32", "default": 0 },
+        { "name": "most", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Source",
+      "description": "Gives value (negative: takes) to the cells of the map layer whose centre is within radius units of the entity's transform2d.Position: all of it at the entity, and falloff less of it at radius (1: nothing left at the edge, 0: the same everywhere within it). A well, a tree, a road, a forge (negative), a monument. A transform2d.Disabled source gives nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "layer", "type": "u32", "ref": "layer", "default": 0 },
+        { "name": "value", "type": "f32", "default": 1 },
+        { "name": "radius", "type": "f32", "default": 5 },
+        { "name": "falloff", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Mix",
+      "description": "Adds weight times the map from to the map layer (both on the same board), cell by cell, once the Sources of both are counted: a value of the land made of access, services, calm, beauty and view, each with its weight. The mixes are made in the order of the layer list: a map mixed into another must come before it.",
+      "replicable": true,
+      "fields": [
+        { "name": "layer", "type": "u32", "ref": "layer", "default": 0 },
+        { "name": "from", "type": "u32", "ref": "layer", "default": 0 },
+        { "name": "weight", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Sample",
+      "description": "Reads the map layer at the entity's transform2d.Position (its cell; off the board, the nearest cell): value takes it, and the number field of this entity (\"module.Component.field\"; none: only value) becomes value times scale plus add. What a plot is worth, how pleasant a house is.",
+      "replicable": true,
+      "fields": [
+        { "name": "layer", "type": "u32", "ref": "layer", "default": 0 },
+        { "name": "field", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "scale", "type": "f32", "default": 1 },
+        { "name": "add", "type": "f32", "default": 0 },
+        { "name": "value", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "spread",
+      "description": "Works out again the maps whose time has come, from their Sources and Mixes, then gives every Sample the value under it.",
+      "stage": "FixedUpdate",
+      "reads": ["Source", "Mix", "grid2d.Grid", "transform2d.Position", "transform2d.Disabled"],
+      "writes": ["Layer", "Sample"]
+    }
+  ]
+}
