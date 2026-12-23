@@ -1,6 +1,7 @@
 // A square where people go about their day, seen in first person: the reference of animation3d
 // (animations of 3D models chosen by what each one does) and of a crowd of moving models. The
 // scenes are written by tools/make_scene.py; crowd_100 and crowd_300 are there to measure.
+// The scene chores is a yard where E hands the nearest work to Maelle (module jobs).
 {
   "schema_version": 1,
   "name": "personnages3d",
@@ -10,12 +11,18 @@
   "simulation": { "tick_rate": 60, "seed": 1 },
   "modules": [
     "transform2d", "transform3d", "tag", "health", "path2d", "mesh3d", "model3d", "animation3d",
-    "camera3d", "light3d", "postfx", "collision3d", "fps3d", "toggle",
+    "camera3d", "light3d", "postfx", "collision3d", "fps3d", "toggle", "camera2d", "grid2d", "nav2d", "clock",
+    "reserve", "jobs", "production",
   ],
   "lists": {
-    "action": ["move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu"],
-    "tag": ["player", "paused"],
-    "animation_set": ["villager", "child", "carrier"],
+    "action": ["move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu",
+               "show"],
+    "tag": ["player", "paused", "logs"],
+    "animation_set": ["villager", "child", "carrier", "helper"],
+    "grid": ["yard"],
+    "resource": ["wood", "fish"],
+    "trade": ["wood", "fish"],
+    "recipe": ["chop", "fish"],
     "model_part": ["allume", "eteint", "lumieres"],
     "path": [
       "day_1", "day_2", "day_3", "day_4", "day_5", "day_6", "day_7", "day_8", "day_9", "day_10",
@@ -40,11 +47,13 @@
     "models/buisson_a.glb", "models/charrette_a.glb", "models/table_a.glb"
   ],
   "input": "input.json",
-  "scenes": ["scenes/square.json", "scenes/crowd_100.json", "scenes/crowd_300.json"],
+  "scenes": ["scenes/square.json", "scenes/crowd_100.json", "scenes/crowd_300.json", "scenes/chores.json"],
   "scenarios": [
     "scenarios/people_go_about_their_day.json",
     "scenarios/they_wave_when_you_come.json",
     "scenarios/a_crowd_of_a_hundred.json",
+    "scenarios/a_chore_is_brought_back.json",
+    "scenarios/another_chore_is_shown.json",
   ],
   "start_scene": "square",
 }

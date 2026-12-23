@@ -365,6 +365,108 @@ def place():
     return out
 
 
+def chores():
+    """A yard where work is handed to someone: E shows the nearest one, the logs or the water;
+    she goes there round the wall, works, and brings what she got to its store, in her arms."""
+    world = next(item for item in place() if item["name"] == "world")
+    moving, state = "animation3d.Animator.moving", "jobs.Worker.state"
+    trade = "jobs.Worker.trade"
+    hand = {"socket": "main_droite", "grip": "grip"}
+    clips_of = [
+        ("stand", {"animation": "repos", "fade": 0.3}),
+        ("walk", {"animation": "marche", "priority": 2, "field": moving, "min": 0.25}),
+        ("chop", {"animation": "frapper", "priority": 3, "field": state, "min": 2, "max": 2,
+                  "and_field": trade, "and_min": 0, "and_max": 0, "hold": "hachette_pierre",
+                  **hand}),
+        ("fish", {"animation": "pecher", "priority": 3, "field": state, "min": 2, "max": 2,
+                  "and_field": trade, "and_min": 1, "and_max": 1, "hold": "canne_peche",
+                  **hand}),
+        ("carry", {"animation": "porter", "priority": 4, "field": "jobs.Worker.carry",
+                   "min": 0.01, "hold": "panier_a", "socket": "charge"}),
+    ]
+    out = [
+        world,
+        entity("player",
+               tag__Tag={"tag": "player"},
+               transform3d__Position={"x": 7.0, "y": 1.05, "z": -2.0},
+               transform3d__Velocity={},
+               transform3d__ToPlane={},
+               transform2d__Position={"x": 7.0, "y": -2.0},
+               collision3d__Capsule={"radius": 0.35, "height": 1.8},
+               collision3d__Contacts={}, fps3d__Look={"yaw": 90},
+               fps3d__Walk={"speed": 2.6, "run_speed": 5},
+               jobs__Teacher={"action": "show", "reach": 12, "reassigns": True}),
+        entity("eye",
+               transform3d__Position={"x": 7.0, "y": 1.75, "z": -2.0},
+               camera3d__Camera={"fov": 62, "near_clip": 0.05, "far_clip": 200},
+               fps3d__Eye={"body": "player"}),
+        entity("ground",
+               transform3d__Position={"x": 0.0, "y": -0.5, "z": 0.0},
+               collision3d__Box={"width": 60.0, "height": 1.0, "depth": 60.0},
+               collision3d__Solid={"friction": 0.0}),
+        entity("grass",
+               transform3d__Position={"x": 0.0, "y": -0.5, "z": 0.0},
+               mesh3d__Box={"width": 60.0, "height": 1.0, "depth": 60.0},
+               mesh3d__Material={"red": 112, "green": 128, "blue": 74}),
+        # A board of 17 by 11 cells of one unit, centred: column x + 8, row y + 5.
+        entity("yard",
+               transform2d__Position={"x": 0.0, "y": 0.0},
+               grid2d__Grid={"id": "yard", "columns": 17, "rows": 11,
+                             "cell_width": 1, "cell_height": 1}),
+        entity("wall",
+               nav2d__Region={"grid": "yard", "col": 8, "row": 2, "columns": 1, "rows": 7,
+                              "cost": 0},
+               transform3d__Position={"x": 0.0, "y": 0.4, "z": 0.0},
+               mesh3d__Box={"width": 0.8, "height": 0.8, "depth": 7.0},
+               mesh3d__Material={"red": 150, "green": 138, "blue": 118}),
+        entity("pond",
+               transform3d__Position={"x": 6.6, "y": 0.0, "z": 3.0},
+               mesh3d__Cylinder={"radius": 1.2, "height": 0.08},
+               mesh3d__Material={"red": 58, "green": 118, "blue": 132}),
+        prop("cart", "charrette_a", -6.8, 0.0, 90),
+    ]
+    # The props stand beside the places, where she does not: who is sent to a place stands on it.
+    # The stores come before the places of work: the first stock of a kind is everyone's.
+    for name, kind, x, z in (("wood_store", "wood", -3.0, -2.0), ("fish_store", "fish", -3.0, 2.0)):
+        out.append(entity(name,
+                          transform2d__Position={"x": x, "y": z},
+                          reserve__Reserve={"kind": kind, "amount": 0, "max": 4},
+                          jobs__Demand={}))
+        out.append(prop(f"{kind}_basket", "panier_a", x - 0.65, z))
+    logs = entity("wood_spot",
+                  transform2d__Position={"x": 5.0, "y": -3.0},
+                  reserve__Reserve={"kind": "wood", "amount": 0, "max": 2},
+                  jobs__Workplace={"trade": "wood", "reach": 1, "bring": 2},
+                  production__Producer={"recipe": "chop", "drive": "jobs.Workplace.effort"})
+    # The driftwood lies across, in front of who chops; she turns to it when she stands there.
+    wood = prop("driftwood", "bois_flotte_a", 5.85, -3.0, 90)
+    wood["components"]["tag.Tag"] = {"tag": "logs"}
+    out.append(wood)
+    water = entity("fish_spot",
+                   transform2d__Position={"x": 5.0, "y": 3.0},
+                   reserve__Reserve={"kind": "fish", "amount": 0, "max": 2},
+                   jobs__Workplace={"trade": "fish", "reach": 1, "bring": 2},
+                   production__Producer={"recipe": "fish", "drive": "jobs.Workplace.effort"})
+    out += [logs, water]
+    for recipe, work in (("chop", 1.0), ("fish", 1.5)):
+        kind = "wood" if recipe == "chop" else "fish"
+        out.append(entity(f"{recipe}_recipe", production__Recipe={"recipe": recipe, "work": work}))
+        out.append(entity(f"{recipe}_gives", production__Ingredient={
+            "recipe": recipe, "kind": kind, "amount": 1, "makes": True}))
+    out += [{"name": f"helper_{name}", "components": {"animation3d.Clip": {"set": "helper", **clip}}}
+            for name, clip in clips_of]
+    out.append(entity("helper",
+                      transform2d__Position={"x": 3.0, "y": 0.0},
+                      transform2d__Rotation={},
+                      transform3d__OnPlane={"height": 0.0, "turn": False},
+                      nav2d__Walker={"grid": "yard", "speed": 1.4},
+                      jobs__Worker={"skill": 0.75, "capacity": 2},
+                      model3d__Model={"model": "maelle"},
+                      animation3d__Animator={"set": "helper"},
+                      animation3d__Heading={"turn": 420, "toward": "logs", "within": 1.5}))
+    return out
+
+
 def written(name, about, entities):
     lines = ",\n".join("    " + json.dumps(item, ensure_ascii=False) for item in entities)
     return ("// Generated by tools/make_scene.py: edit the script.\n"
@@ -382,9 +484,10 @@ def main():
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
     stale = []
-    for name, count, about in SCENES:
-        crowd = people(count, 7)
-        text = written(name, about, [*place(), *clips(), greeter(), *crowd])
+    texts = [(name, written(name, about, [*place(), *clips(), greeter(), *people(count, 7)]))
+             for name, count, about in SCENES]
+    texts.append(("chores", written("chores", "A yard where work is handed to someone.", chores())))
+    for name, text in texts:
         path = GAME / "scenes" / f"{name}.json"
         if check and (not path.exists() or path.read_text(encoding="utf-8") != text):
             stale.append(str(path))

@@ -160,10 +160,56 @@ bool halted(const ecs::World& world, ecs::Entity entity, const Workplace& place)
     return value && app::scalar_as<float>(*value) >= place.halt_at;
 }
 
-/// Whether workers may come: shown how, switched on and not halted.
-bool may_come(const ecs::World& world, ecs::Entity entity, const Workplace& place) {
+/// What a demand still wants, beyond what it has and what is on its way.
+float room_of(const Demand& demand, const reserve::Reserve& stock) {
+    const float want = demand.want > 0.0F ? std::min(demand.want, stock.max) : stock.max;
+    return want - stock.amount - demand.coming;
+}
+
+/// A stock that wants goods a worker brings.
+struct Outlet {
+    ecs::Entity entity;
+    Point at;
+    float room = 0.0F;
+    std::int32_t priority = 0;
+};
+
+/// Where to bring a kind of goods from a place: the Demand of highest priority, then the
+/// nearest, of the entities other than the one they come from.
+std::optional<Outlet> outlet_for(ecs::World& world, ecs::Entity from, Point here,
+                                 std::uint32_t kind) {
+    std::optional<Outlet> best;
+    world.each<const Demand, const reserve::Reserve>([&](ecs::Entity entity, const Demand& demand,
+                                                         const reserve::Reserve& stock) {
+        const std::optional<Point> at = place_of(world, entity);
+        const float room = room_of(demand, stock);
+        if (entity == from || stock.kind != kind || !at || room <= 0.0F) {
+            return;
+        }
+        const bool better =
+            !best || demand.priority > best->priority ||
+            (demand.priority == best->priority && distance(here, *at) < distance(here, best->at));
+        if (better) {
+            best = Outlet{entity, *at, room, demand.priority};
+        }
+    });
+    return best;
+}
+
+/// Whether what the workers of a workplace bring has somewhere to go (see Workplace.bring).
+bool has_outlet(ecs::World& world, ecs::Entity entity, const Workplace& place) {
+    if (place.bring <= 0.0F) {
+        return true;
+    }
+    const auto* stock = world.get<reserve::Reserve>(entity);
+    return stock == nullptr || outlet_for(world, entity, {}, stock->kind).has_value();
+}
+
+/// Whether workers may come: shown how, switched on, not halted, and not making what no
+/// stock wants any more.
+bool may_come(ecs::World& world, ecs::Entity entity, const Workplace& place) {
     return place.taught >= place.teach && !world.has<transform2d::Disabled>(entity) &&
-           !halted(world, entity, place);
+           !halted(world, entity, place) && has_outlet(world, entity, place);
 }
 
 std::vector<Site> sites_of(ecs::World& world) {
@@ -205,6 +251,11 @@ struct Stocks {
     std::vector<Stock> demands;
 };
 
+/// Whether a worker is taking to a stock what its own workplace made.
+bool brings_back(const Worker& worker) {
+    return worker.state == delivering && !worker.hauls;
+}
+
 /// Counts what one worker takes and promises, freeing it when its place is gone or closed or
 /// when its hours are over.
 void count_worker(ecs::World& world, std::vector<Site>& sites, float hour, ecs::Entity entity,
@@ -220,12 +271,19 @@ void count_worker(ecs::World& world, std::vector<Site>& sites, float hour, ecs::
     }
     if (works) {
         Site* site = site_by_link(sites, worker.place);
-        if (site == nullptr || !site->place->open || world.has<transform2d::Disabled>(entity)) {
+        if (site == nullptr || !site->place->open || !accepts(*site->place, worker) ||
+            world.has<transform2d::Disabled>(entity)) {
             worker.state = free_state;
             worker.place = 0U;
             return;
         }
         site->place->taken += 1U;
+    }
+    if (brings_back(worker)) {
+        if (Site* site = site_by_link(sites, worker.place);
+            site != nullptr && accepts(*site->place, worker)) {
+            site->place->taken += 1U;
+        }
     }
     if (worker.state == fetching) {
         if (auto* supply = world.get<Supply>(ecs::Entity::from_link(worker.place));
@@ -267,8 +325,7 @@ Stocks stocks_of(ecs::World& world) {
     world.each<const Demand, const reserve::Reserve>(
         [&](ecs::Entity entity, const Demand& demand, const reserve::Reserve& stock) {
             const std::optional<Point> at = place_of(world, entity);
-            const float want = demand.want > 0.0F ? std::min(demand.want, stock.max) : stock.max;
-            const float wanted = want - stock.amount - demand.coming;
+            const float wanted = room_of(demand, stock);
             if (at && wanted > 0.0F) {
                 stocks.demands.push_back(
                     {entity, *at, stock.kind, stock.amount, wanted, demand.priority});
@@ -346,19 +403,29 @@ bool take_load(ecs::World& world, ecs::Entity entity, Worker& worker, Point from
     return true;
 }
 
-/// The free worker nearest to a point within reach, and how many there are.
+/// The workers who can be shown, within reach of a point: the nearest, and how many.
 struct Pupils {
     ecs::Entity nearest;
     std::uint32_t count = 0;
 };
 
-Pupils pupils_near(ecs::World& world, Point from, float reach) {
+/// Whether a worker can be shown the work of a site (none: any): a free one, and with
+/// reassigns one who works at another place.
+bool can_be_shown(const Worker& worker, bool reassigns, const Site* site) {
+    if (worker.state == free_state) {
+        return true;
+    }
+    const bool works = worker.state == going || worker.state == at_work;
+    return reassigns && works && (site == nullptr || worker.place != site->entity.to_link());
+}
+
+Pupils pupils_near(ecs::World& world, Point from, const Teacher& teacher, const Site* site) {
     Pupils found;
     float nearest = 0.0F;
     world.each<const Worker, const transform2d::Position>(
         [&](ecs::Entity entity, const Worker& worker, const transform2d::Position& at) {
             const float far = distance(from, {at.x, at.y});
-            if (worker.state != free_state || far > reach ||
+            if (!can_be_shown(worker, teacher.reassigns, site) || far > teacher.reach ||
                 world.has<transform2d::Disabled>(entity)) {
                 return;
             }
@@ -371,23 +438,29 @@ Pupils pupils_near(ecs::World& world, Point from, float reach) {
     return found;
 }
 
+/// The open workplace with a free slot nearest to a point within reach.
+Site* open_site_near(std::vector<Site>& sites, Point from, float reach) {
+    Site* site = nullptr;
+    for (Site& candidate : sites) {
+        const Workplace& place = *candidate.place;
+        const float far = distance(from, candidate.at);
+        if (place.open && !place.unpaid && place.taken < place.slots && far <= reach &&
+            (site == nullptr || far < distance(from, site->at))) {
+            site = &candidate;
+        }
+    }
+    return site;
+}
+
 void teach(ecs::World& world, std::vector<Site>& sites) {
     world.each<Teacher, const transform2d::Position>(
         [&](ecs::Entity, Teacher& teacher, const transform2d::Position& position) {
             const Point from{position.x, position.y};
-            const Pupils pupils = pupils_near(world, from, teacher.reach);
+            Site* site = open_site_near(sites, from, teacher.reach);
+            const Pupils pupils = pupils_near(world, from, teacher, site);
             teacher.free = pupils.count;
             if (!pressed(world, teacher.action)) {
                 return;
-            }
-            Site* site = nullptr;
-            for (Site& candidate : sites) {
-                const Workplace& place = *candidate.place;
-                const float far = distance(from, candidate.at);
-                if (place.open && !place.unpaid && place.taken < place.slots &&
-                    far <= teacher.reach && (site == nullptr || far < distance(from, site->at))) {
-                    site = &candidate;
-                }
             }
             const ecs::Entity pupil = pupils.nearest;
             if (site == nullptr || pupil.is_null()) {
@@ -463,6 +536,41 @@ void bonuses(ecs::World& world, std::vector<Site>& sites) {
         });
 }
 
+/// Takes a load from the stock of the workplace to the stock that wants it, once it holds
+/// what the workplace brings. False when there is nothing to bring yet, or nowhere to.
+bool bring(ecs::World& world, ecs::Entity entity, Worker& worker, const Site& site) {
+    const auto* stock = world.get<reserve::Reserve>(site.entity);
+    if (site.place->bring <= 0.0F || stock == nullptr) {
+        return false;
+    }
+    const auto* supply = world.get<Supply>(site.entity);
+    const float kept = std::max(supply != nullptr ? supply->keep : 0.0F, stock->floor);
+    const float promised = supply != nullptr ? supply->promised : 0.0F;
+    const float held = stock->amount - kept - promised;
+    // a stock too small for what is asked is brought when it is full
+    const float enough = std::min(site.place->bring, stock->max - kept);
+    if (held <= 0.0F || held < enough - 0.001F) {
+        return false;
+    }
+    const std::uint32_t kind = stock->kind;
+    const std::optional<Outlet> to = outlet_for(world, site.entity, site.at, kind);
+    if (!to) {
+        return false;
+    }
+    const float load = std::min({worker.capacity, held, to->room});
+    const float taken = reserve::drain(world, kind, load, site.entity);
+    if (taken <= 0.0F) {
+        return false;
+    }
+    worker.state = delivering;
+    worker.target = to->entity.to_link();
+    worker.carry_kind = kind;
+    worker.carry = taken;
+    world.get<Demand>(to->entity)->coming += taken;
+    send(world, entity, to->at);
+    return true;
+}
+
 /// One tick of a worker who works (or is on its way to work).
 void labour(ecs::World& world, ecs::Entity entity, Worker& worker, std::vector<Site>& sites,
             const Hours& hours) {
@@ -480,6 +588,9 @@ void labour(ecs::World& world, ecs::Entity entity, Worker& worker, std::vector<S
             return;
         }
         worker.state = at_work;
+    }
+    if (bring(world, entity, worker, *site)) {
+        return;
     }
     if (place.wage > 0.0F &&
         !reserve::spend(world, place.wage_kind, place.wage * hours.per_tick, site->entity)) {
@@ -500,15 +611,64 @@ bool arrived(const ecs::World& world, ecs::Entity entity) {
     return walker == nullptr || walker->state == walker_arrived || walker->state == walker_no_way;
 }
 
+/// The stock a load was going to is gone. A hauler loses the load; one who brings what its own
+/// workplace made takes it to another stock that wants it, else puts it back where it was made.
+void stranded(ecs::World& world, ecs::Entity entity, Worker& worker) {
+    const ecs::Entity post = ecs::Entity::from_link(worker.place);
+    if (brings_back(worker)) {
+        const std::optional<Point> at = place_of(world, entity);
+        const std::optional<Outlet> other =
+            at ? outlet_for(world, post, *at, worker.carry_kind) : std::nullopt;
+        if (other) {
+            worker.target = other->entity.to_link();
+            world.get<Demand>(other->entity)->coming += worker.carry;
+            send(world, entity, other->at);
+            return;
+        }
+        if (world.has<reserve::Reserve>(post)) {
+            static_cast<void>(reserve::give(world, worker.carry_kind, worker.carry, post));
+        }
+    }
+    worker.state = free_state;
+    worker.carry = 0.0F;
+}
+
+/// Puts a load down where it was carried. One who brought what its own workplace made leaves
+/// there what does not fit, and goes back to it if the work is still its own.
+void unload(ecs::World& world, ecs::Entity entity, Worker& worker, std::vector<Site>& sites) {
+    const ecs::Entity demand = ecs::Entity::from_link(worker.target);
+    const float taken = reserve::give(world, worker.carry_kind, worker.carry, demand);
+    const Site* back = nullptr;
+    if (brings_back(worker)) {
+        const ecs::Entity post = ecs::Entity::from_link(worker.place);
+        if (world.has<reserve::Reserve>(post)) {
+            static_cast<void>(reserve::give(world, worker.carry_kind, worker.carry - taken, post));
+        }
+        back = site_by_link(sites, worker.place);
+        if (back != nullptr && !accepts(*back->place, worker)) {
+            back = nullptr;
+        }
+    }
+    worker.carry = 0.0F;
+    worker.state = back != nullptr ? going : free_state;
+    if (back != nullptr) {
+        send(world, entity, back->at);
+    }
+}
+
 /// One tick of a worker who carries goods.
-void haul(ecs::World& world, ecs::Entity entity, Worker& worker) {
+void haul(ecs::World& world, ecs::Entity entity, Worker& worker, std::vector<Site>& sites) {
     const ecs::Entity supply = ecs::Entity::from_link(worker.place);
     const ecs::Entity demand = ecs::Entity::from_link(worker.target);
     const bool supply_there = world.is_alive(supply) && world.has<Supply>(supply);
     const bool demand_there = world.is_alive(demand) && world.has<Demand>(demand);
-    if (!demand_there || (worker.state == fetching && !supply_there)) {
+    if (worker.state == fetching && (!demand_there || !supply_there)) {
         worker.state = free_state;
         worker.carry = 0.0F;
+        return;
+    }
+    if (!demand_there) {
+        stranded(world, entity, worker);
         return;
     }
     if (!arrived(world, entity)) {
@@ -531,9 +691,7 @@ void haul(ecs::World& world, ecs::Entity entity, Worker& worker) {
         }
         return;
     }
-    static_cast<void>(reserve::give(world, worker.carry_kind, worker.carry, demand));
-    worker.carry = 0.0F;
-    worker.state = free_state;
+    unload(world, entity, worker, sites);
 }
 
 void hands(ecs::World& world, std::vector<Site>& sites, const Hours& hours) {
@@ -579,7 +737,7 @@ void work(ecs::World& world) {
         if (worker.state == going || worker.state == at_work) {
             labour(world, entity, worker, sites, hours);
         } else if (worker.state == fetching || worker.state == delivering) {
-            haul(world, entity, worker);
+            haul(world, entity, worker, sites);
         }
     });
     for (const Site& site : sites) {
