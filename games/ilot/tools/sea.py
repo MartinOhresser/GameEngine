@@ -11,12 +11,14 @@ import hands
 import maelle
 from kit import (bind, entity, goes, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 
-RAFT = isle.OFFING
+# On the way from the beach to OFFING, before the gap in the reef: alone on the horizon, and half a minute from the shore.
+RAFT = (104.0, 37.0)
 ON, X = "toggle.Toggle.on", "transform3d.Position.x"
-GAZE = (-118, -90)      # the way to the raft from anywhere on the beach, degrees
+GAZE = (-120, -84)      # the way to the raft from anywhere on the beach, degrees
 CLOSER = 28             # the angle of view the eyes narrow to, on the yellow dot
 SLIDES = 4.2            # metres, from where the boat is mended to where it floats
-HALF_WAY, HOME = 105, 70  # the x of the middle of the lagoon, and the one under which the shore is near
+HEARD = 50               # the x from which the canvas of the raft is heard
+HALF_WAY, HOME = 78, 58  # the x of the middle of the lagoon, and the one under which the shore is near
 REACHED = 7.5           # metres from the raft: near enough to talk, and to step across
 TO_BEACH = 90           # the yaw of who looks from the sea to the beach
 
@@ -37,9 +39,10 @@ def boat():
     del root["bind.Bind"]  # its oars follow `rows`: they rest while someone talks
     root |= there_while("boat_ready")
     root["boat3d.Hull"].update(aground_action="aground")
-    root["boat3d.Oars"].update(stroke_action="stroke", beat_action="in_time")
+    root["boat3d.Oars"].update(stroke_action="stroke", beat_action="in_time", force=1.5, twist=68)
+    root["water3d.Wake"]["full_speed"] = 3.5
     # The lagoon that is seen from the beach: past it, a current brings the boat back.
-    root["boat3d.Within"] = {"x": 60, "z": 15, "radius": 110, "soft": 12, "limit_action": "turned_back"}
+    root["boat3d.Within"] = {"x": 55, "z": 18, "radius": 88, "soft": 12, "limit_action": "turned_back"}
     parts = []
     for one in made["parts"]:
         its = one["components"]
@@ -178,7 +181,7 @@ def crossing():
     """The words of words_sea.ON_THE_WAY, and those of the way back, each at its place."""
     combo = "boat3d.Oars.combo"
     return [
-        entity(None, watch("boat", X, "canvas_heard", HALF_WAY), during("raft")),
+        entity(None, watch("boat", X, "canvas_heard", HEARD), during("raft")),
         entity(None, watch("boat", combo, "in_rhythm", 3)),
         entity(None, press("aground", "touched_bottom"), during("raft")),
         entity(None, watch("boat", X, "home_half", -1e6, HALF_WAY), during("home", "maelle_aboard")),
