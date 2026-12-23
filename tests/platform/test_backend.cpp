@@ -2,6 +2,7 @@
 #include "ge/app/host.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/action_control/action_control.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
