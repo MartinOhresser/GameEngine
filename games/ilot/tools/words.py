@@ -178,7 +178,7 @@ _WORDS = {
     "say.rod_made": ("Canne à pêche", "Fishing rod"), "say.lit": ("Le feu a pris", "The fire has caught"),
     "say.built": ("La cabane est debout", "The cabin stands"), "say.fed_up": ("Ça va mieux.", "That is better."),
     "say.boat_built": ("La barque flotte", "The boat floats"),
-    "hud.missing": ("Bois ou palmes à apporter : {value}", "Wood or leaves to bring: {value}"),
+    "hud.missing": ("Il manque encore : {value}", "Still missing: {value}"),
     "hud.strike": ("Frappe pour assembler", "Strike to put it together"),
     "why.ground": ("Pas de sol ici.", "No ground here."), "why.uneven": ("Trop en pente.", "Too steep."),
     "why.room": ("Il n'y a pas la place.", "There is no room."),
