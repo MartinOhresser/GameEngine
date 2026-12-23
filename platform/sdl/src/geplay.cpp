@@ -25,7 +25,7 @@ constexpr const char* usage_text =
     "\n"
     "Usage: geplay GAME.json [--frames N] [--size WxH] [--window WxH] [--headless]\n"
     "                        [--screenshot FILE.bmp] [--save FILE] [--stats] [--no-vsync]\n"
-    "                        [--scenario NAME] [--shots N]\n"
+    "                        [--scene NAME] [--scenario NAME] [--shots N]\n"
     "\n"
     "Keys and buttons act on the game through the game's input file. The\n"
     "game's sounds are the .wav files of its sounds/ directory. The window\n"
@@ -37,6 +37,7 @@ constexpr const char* usage_text =
     "What the game keeps between two runs (high scores) is read from and written\n"
     "to FILE; by default a file in your application-data folder, except with\n"
     "--headless, which keeps nothing unless --save is given.\n"
+    "--scene starts in that scene of the game instead of its first one (to try a level).\n"
     "--scenario plays one of the game's scenarios (its scene and its scripted inputs) to see\n"
     "it happen; --shots N, with --screenshot FILE.bmp, also saves a frame every N ticks, as\n"
     "FILE_<tick>.bmp.\n"
@@ -57,6 +58,7 @@ struct Arguments {
     std::string screenshot;
     std::string save; ///< Empty: the application-data folder (a window) or nothing (headless).
     std::string scenario;
+    std::string scene;
     std::uint64_t shots = 0; ///< With a screenshot: a frame every that many ticks, 0 none.
 };
 
@@ -93,6 +95,13 @@ std::string parse_size(const std::string& option, const std::string& text, int& 
     return {};
 }
 
+/// An option whose value is kept as it is written.
+void take_text(const std::vector<std::string>& args, std::size_t& i, const std::string& what,
+               std::string& out, std::string& error) {
+    const std::string* text = value_of(args, i, what, error);
+    out = text != nullptr ? *text : out;
+}
+
 /// An option that takes a value: false when `arg` is not one, else the error (or empty) is in
 /// `error`.
 bool parse_valued(const std::vector<std::string>& args, std::size_t& i, Arguments& out,
@@ -109,17 +118,16 @@ bool parse_valued(const std::vector<std::string>& args, std::size_t& i, Argument
                            : parse_size(arg, *text, out.width, out.height);
         }
     } else if (arg == "--screenshot") {
-        const std::string* text = value_of(args, i, "a file name", error);
-        out.screenshot = text != nullptr ? *text : out.screenshot;
+        take_text(args, i, "a file name", out.screenshot, error);
     } else if (arg == "--scenario") {
-        const std::string* text = value_of(args, i, "a scenario name", error);
-        out.scenario = text != nullptr ? *text : out.scenario;
+        take_text(args, i, "a scenario name", out.scenario, error);
+    } else if (arg == "--scene") {
+        take_text(args, i, "a scene name", out.scene, error);
     } else if (arg == "--shots") {
         const std::string* text = value_of(args, i, "a number", error);
         error = text != nullptr ? parse_frames(*text, out.shots) : error;
     } else if (arg == "--save") {
-        const std::string* text = value_of(args, i, "a file name", error);
-        out.save = text != nullptr ? *text : out.save;
+        take_text(args, i, "a file name", out.save, error);
     } else {
         return false;
     }
@@ -222,6 +230,7 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
         return exit_invalid;
     }
     play.scenario = arguments.scenario;
+    play.scene = arguments.scene;
     if (arguments.shots > 0) {
         const std::string& shot = arguments.screenshot;
         const std::string stem = shot.ends_with(".bmp") ? shot.substr(0, shot.size() - 4) : shot;

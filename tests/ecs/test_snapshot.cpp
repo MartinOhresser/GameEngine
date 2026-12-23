@@ -36,6 +36,8 @@ struct MoveOnly {
 
 } // namespace
 
+// The test stops at a failed REQUIRE, which the check cannot see.
+// NOLINTBEGIN(bugprone-unchecked-optional-access)
 TEST_CASE("snapshot: a clone equals the original and is independent") {
     World world;
     const Entity a = world.spawn_with(Position{1, 2}, Health{10});
@@ -84,6 +86,7 @@ TEST_CASE("snapshot: move-only resources are left out of the copy") {
     REQUIRE(copy->resource<Health>() != nullptr);
     CHECK(copy->resource<Health>()->points == 3);
 }
+// NOLINTEND(bugprone-unchecked-optional-access)
 
 TEST_CASE("fingerprint: sensitive to entities, components and resources") {
     World a;

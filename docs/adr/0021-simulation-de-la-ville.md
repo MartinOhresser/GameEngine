@@ -105,6 +105,10 @@ Quand le joueur sera en 3D et que l'île aura du relief, un `nav3d` (feuille de 
 - `Estate` : un patrimoine (le joueur, un rival) : la trésorerie (la `Reserve` de `cash_kind`), la valeur des biens et des stocks, le total, et `place`, son rang parmi les patrimoines (le classement des fortunes).
 - `Tally` : le total d'une catégorie pour un propriétaire : la part de chaque voie de la fortune, que lisent l'épilogue et le robot.
 
+#### `goals` : des personnages qui décident seuls (ajouté avec le robot)
+
+- `Seeker` suit des `Goal` : chacun est voulu tant qu'un nombre du jeu le dit (un stock bas, un chantier pas fini), et le plus pressant l'emporte. Le personnage y va (`nav2d.Walker`), puis tient ou presse une action. Utile à tout villageois, garde ou animal ; dans Îlot, c'est la tête du robot.
+
 ### 3. Ce que le jeu met en données
 
 Les règles d'Îlot sont des entités, pas du code :
@@ -142,11 +146,11 @@ Les règles d'Îlot sont des entités, pas du code :
 
 ### 6. Le robot
 
-`games/ilot/tools/robot.py` joue les âges 0 à 3 dans le moteur, sans fenêtre, comme `rallumer_la_nuit/tools/balance.py` : il copie le jeu dans `build/`, y ajoute une scène où un joueur automatique (des règles du jeu : aller au lieu de travail le plus urgent, tenir le geste, montrer, bâtir dès que possible, accélérer quand des habitants travaillent) joue à la place du joueur, lance un long scénario avec `gerun --test`, et lit dans ses vérifications le `real_seconds` de chaque passage d'âge, le moment où le joueur cesse d'être nécessaire à la nourriture de l'île, et le `Tally` de chaque voie.
+`games/ilot/tools/robot.py` joue les âges 0 à 3 dans le moteur, sans fenêtre, comme `rallumer_la_nuit/tools/balance.py` : il copie le jeu dans `build/`, donne au joueur une tête (`goals.Seeker` et des `Goal` : ramasser ce qui manque, bâtir dès que les matériaux sont là, faire le premier geste, montrer ; accélérer quand il n'a rien à faire) qui joue à sa place, lance un long scénario avec `gerun --test`, et lit dans ses vérifications le `real_seconds` de chaque passage d'âge, le moment où le joueur cesse d'être nécessaire à la nourriture de l'île, et le `Tally` de chaque voie.
 
 ## Conséquences
 
-- Sept modules génériques s'ajoutent (`clock`, `nav2d`, `jobs`, `production`, `population`, `influence`, `ownership`) et un champ du cœur (`Time::speed`). Aucun ne dépend d'un autre plus que nécessaire : `production` lit l'effort par un champ nommé, pas par un appel à `jobs` ; `ownership` lit la valeur foncière par ce qu'un `Sample` a écrit.
+- Huit modules génériques s'ajoutent (`clock`, `nav2d`, `jobs`, `production`, `population`, `influence`, `ownership`, `goals`) et un champ du cœur (`Time::speed`). Aucun ne dépend d'un autre plus que nécessaire : `production` lit l'effort par un champ nommé, pas par un appel à `jobs` ; `ownership` lit la valeur foncière par ce qu'un `Sample` a écrit.
 - Un autre jeu de gestion (une colonie sur Mars, une ferme, une base sous-marine) s'assemble avec les mêmes modules et ses propres listes.
 - La simulation reste testable sans fenêtre, tick pour tick, à toute vitesse.
 - Ce que cette ADR ne fait pas : le marché à prix changeants et la bourse (`market`, feuille de route T8), les dialogues (T9), la construction en vue FPS (`build3d`, T6), le relief (`terrain3d`). Le prototype s'en passe : prix fixes, pose sur une case par `economy.Placer`, plan plat.
