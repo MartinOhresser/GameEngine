@@ -16,6 +16,8 @@ import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod"]
+# Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
+gestures.ROD["y"] = -0.42
 
 
 def player(start, yaw):
@@ -56,12 +58,12 @@ def hatchet():
                                "glance_action": "glanced", "miss_action": "missed"}}),
         entity("axe", tag("axe"), held("axe"), {
             "model3d.Model": {"model": "hachette_pierre_vue", "scale": 0.67},
-            "model3d.InView": {"x": 0.295, "y": -0.386, "z": -0.695, "yaw": 10, "pitch": -5, "roll": -1,
+            "model3d.InView": {"x": 0.295, "y": -0.336, "z": -0.695, "yaw": 10, "pitch": -5, "roll": -1,
                                "fov": HAND_FOV},
             "tween2d.Settle": {"field": "model3d.InView.fov", "toward": HAND_FOV, "rate": 0.16}}),
         *[entity(f"axe_{field}", bind(arm, f"model3d.InView.{field}", "arm", "axe", low=-0.6, out_low=wound,
                                       out_high=struck))
-          for field, wound, struck in (("x", 0.34, 0.22), ("y", -0.42, -0.33), ("yaw", 2, 24), ("pitch", 22, -50),
+          for field, wound, struck in (("x", 0.34, 0.22), ("y", -0.366, -0.286), ("yaw", 2, 24), ("pitch", 22, -50),
                                        ("roll", -12, 18))],
         entity("axe_dip", bind("fps3d.Eye.step_dip", "model3d.InView.z", "eye", "axe", out_low=-0.695,
                                out_high=-0.735)),
