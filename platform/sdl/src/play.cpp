@@ -134,6 +134,17 @@ void fill_save(app::App& app, const game::ScenarioData* scenario) {
     }
 }
 
+/// What the scenario presses, tick after tick (nothing without one).
+void script_inputs(app::App& app, const game::ScenarioData* scenario) {
+    auto* script = app.world().resource<app::ScriptedInput>();
+    if (script == nullptr || scenario == nullptr) {
+        return;
+    }
+    for (const auto& input : scenario->inputs) {
+        script->add(input.tick, input.action, input.value);
+    }
+}
+
 } // namespace
 
 std::pair<int, int> window_size_of(const game::LoadedGame& loaded, const PlayOptions& options) {
@@ -205,12 +216,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     if (!setup.ok()) {
         return result;
     }
-    if (auto* script = app.world().resource<app::ScriptedInput>();
-        script != nullptr && scenario != nullptr) {
-        for (const auto& input : scenario->inputs) {
-            script->add(input.tick, input.action, input.value);
-        }
-    }
+    script_inputs(app, scenario);
     if (auto* host = app.world().resource<app::HostInfo>(); host != nullptr) {
         host->mobile = options.mobile;
     }

@@ -142,11 +142,11 @@ TEST_CASE("runner: the parts of a game's scenarios share them out") {
 }
 
 TEST_CASE("runner: --play obeys what it reads, one answer a command") {
-    std::istringstream said("see ship.transform2d.Position.x\nset move_x 1\n"
+    std::stringbuf said("see ship.transform2d.Position.x\nset move_x 1\n"
                             "run 2 ship.transform2d.Velocity.x\nrun 28\n\n"
                             "see ship.transform2d.Velocity.x nobody.transform2d.Position.x\r\n"
                             "dance\nset move_x\nrun\nsee ship\n");
-    std::streambuf* before = std::cin.rdbuf(said.rdbuf());
+    std::streambuf* before = std::cin.rdbuf(&said);
     const Run run = gerun({pilot, "--play"});
     std::cin.rdbuf(before);
     CHECK(run.code == 0);
