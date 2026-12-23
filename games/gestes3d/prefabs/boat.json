@@ -22,7 +22,7 @@
       "step": 0.5,
       "life": 5,
       "grow": 0.18,
-      "strength": 1,
+      "strength": 0.8,
       "full_speed": 2.6,
       "offset_z": 1.7,
       "touch": 0.5

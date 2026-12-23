@@ -965,7 +965,7 @@ def boat():
         # Its outline at the waterline: dry, so that the sea is not drawn on its planks.
         "water3d.Foam": {"width": 0.94, "depth": 3.96, "front": 0, "back": 0.52, "dry": True,
                          "reach": 0.28, "strength": 0.75},
-        "water3d.Wake": {"width": 0.6, "step": 0.5, "life": 5, "grow": 0.18, "strength": 1,
+        "water3d.Wake": {"width": 0.6, "step": 0.5, "life": 5, "grow": 0.18, "strength": 0.8,
                          "full_speed": 2.6, "offset_z": 1.7, "touch": 0.5},
         "boat3d.Hull": {"length": 3.9, "width": 1.6, "aground_action": "aground",
                         "bump_action": "bump"},
