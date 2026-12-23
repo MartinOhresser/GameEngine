@@ -303,6 +303,8 @@ Un jeu dont la logique reste en 2D (`transform2d.Position`, `grid2d`, `path2d`, 
 
 Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le pointeur (`pointer_x`, `pointer_y` par défaut) à travers la caméra jusqu'au plan de hauteur `height`. Il écrit le point touché dans `x`, `y`, en unités du plan 2D (`scale`, le même que `OnPlane`), et `hit` dit si le sol est touché. Avec `ground_x` et `ground_y`, il le donne aussi à deux actions du jeu, que lit par exemple un `grid2d.GridCursor` (`pointer_x`, `pointer_y`) à la place du pointeur de l'écran.
 
+Dans l'autre sens, `transform3d.ToPlane` met sur le plan 2D une entité qui vit en 3D (le joueur à la première personne, un objet porté par la physique) : à chaque tick, les `x` et `z` de sa `transform3d.Position`, divisés par `scale` (le même que `OnPlane`), deviennent sa `transform2d.Position`. Les modules qui travaillent sur le plan voient alors où elle est : qui est près de qui, ce qu'un regard surveille, une carte. La position 3D commande : un `OnPlane` posé sur la même entité est ignoré.
+
 ## Pas encore
 
 Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes à peau (`skins`), textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.

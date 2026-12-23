@@ -74,6 +74,29 @@ TEST_CASE("transform3d: an entity of the 2D plane stands on the 3D ground") {
     CHECK(near(app.world().get<transform3d::Position>(entity)->x, 0.0F));
 }
 
+TEST_CASE("transform3d: an entity that lives in 3D is seen on the 2D plane") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{2.0F, 7.0F, -3.0F}));
+    CHECK(app.world().insert(entity, transform3d::Velocity{60.0F, 0.0F, 0.0F}));
+    CHECK(app.world().insert(entity, transform3d::ToPlane{0.01F}));
+    // An OnPlane on the same entity does not move it back.
+    CHECK(app.world().insert(entity, transform3d::OnPlane{}));
+    app.run_frames(1);
+    const auto* flat = app.world().get<transform2d::Position>(entity);
+    REQUIRE(flat != nullptr);
+    CHECK(near(flat->x, 300.0F)); // moved by 1 unit in the tick, then 100 times bigger
+    CHECK(near(flat->y, -300.0F));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(entity)->x, 400.0F));
+    CHECK(near(app.world().get<transform3d::Position>(entity)->x, 4.0F));
+    CHECK(near(app.world().get<transform3d::Position>(entity)->y, 7.0F));
+    // A scale of 0 does nothing.
+    app.world().get<transform3d::ToPlane>(entity)->scale = 0.0F;
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(entity)->x, 400.0F));
+}
+
 TEST_CASE("transform3d: drawn between two ticks when drawn in real time") {
     ge::app::App app = game();
     const ge::ecs::Entity entity = app.world().spawn();
