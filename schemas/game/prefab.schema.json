@@ -198,6 +198,162 @@
           },
           "additionalProperties": false
         },
+        "animation3d.Animator": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speed": {
+              "type": "number"
+            },
+            "moving": {
+              "type": "number"
+            },
+            "acted": {
+              "type": "boolean"
+            },
+            "clip": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "undoing": {
+              "type": "boolean"
+            },
+            "last_x": {
+              "type": "number"
+            },
+            "last_z": {
+              "type": "number"
+            },
+            "known": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "animation3d.Clip": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "animation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "absolute": {
+              "type": "boolean"
+            },
+            "and_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "and_min": {
+              "type": "number"
+            },
+            "and_max": {
+              "type": "number"
+            },
+            "fade": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "stride": {
+              "type": "number"
+            },
+            "once": {
+              "type": "boolean"
+            },
+            "undo": {
+              "type": "boolean"
+            },
+            "scatter": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action_at": {
+              "type": "number"
+            },
+            "hold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "socket": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "grip": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "animation3d.Heading": {
+          "type": "object",
+          "properties": {
+            "turn": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "toward": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "within": {
+              "type": "number"
+            },
+            "near": {
+              "type": "boolean"
+            },
+            "last_x": {
+              "type": "number"
+            },
+            "last_z": {
+              "type": "number"
+            },
+            "known": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "area2d.Area": {
           "type": "object",
           "properties": {
@@ -6365,6 +6521,9 @@
             },
             "vary": {
               "type": "number"
+            },
+            "lod": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -6416,6 +6575,67 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "model3d.Pose": {
+          "type": "object",
+          "properties": {
+            "animation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "time": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "before": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "before_time": {
+              "type": "number"
+            },
+            "before_step": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            },
+            "share_step": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "model3d.Held": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "socket": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "grip": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "scale": {
+              "type": "number"
+            },
+            "shown": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -7165,6 +7385,14 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "wait": {
+              "type": "number"
+            },
+            "mark": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -7199,6 +7427,20 @@
               "maximum": 2147483647
             },
             "reached_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "loop": {
+              "type": "boolean"
+            },
+            "turn": {
+              "type": "boolean"
+            },
+            "waiting": {
+              "type": "number"
+            },
+            "mark": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -13308,6 +13550,72 @@
             },
             "strength": {
               "type": "number"
+            },
+            "life": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "age": {
+              "type": "number"
+            },
+            "front": {
+              "type": "number"
+            },
+            "back": {
+              "type": "number"
+            },
+            "dry": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Wake": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "life": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "strength": {
+              "type": "number"
+            },
+            "full_speed": {
+              "type": "number"
+            },
+            "touch": {
+              "type": "number"
+            },
+            "offset_x": {
+              "type": "number"
+            },
+            "offset_y": {
+              "type": "number"
+            },
+            "offset_z": {
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "since": {
+              "type": "number"
+            },
+            "wet": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -13789,6 +14097,162 @@
                   },
                   "start_y": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "animation3d.Animator": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "moving": {
+                    "type": "number"
+                  },
+                  "acted": {
+                    "type": "boolean"
+                  },
+                  "clip": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "undoing": {
+                    "type": "boolean"
+                  },
+                  "last_x": {
+                    "type": "number"
+                  },
+                  "last_z": {
+                    "type": "number"
+                  },
+                  "known": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "animation3d.Clip": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "animation": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "absolute": {
+                    "type": "boolean"
+                  },
+                  "and_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "and_min": {
+                    "type": "number"
+                  },
+                  "and_max": {
+                    "type": "number"
+                  },
+                  "fade": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "stride": {
+                    "type": "number"
+                  },
+                  "once": {
+                    "type": "boolean"
+                  },
+                  "undo": {
+                    "type": "boolean"
+                  },
+                  "scatter": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action_at": {
+                    "type": "number"
+                  },
+                  "hold": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "socket": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "grip": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "animation3d.Heading": {
+                "type": "object",
+                "properties": {
+                  "turn": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "toward": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "within": {
+                    "type": "number"
+                  },
+                  "near": {
+                    "type": "boolean"
+                  },
+                  "last_x": {
+                    "type": "number"
+                  },
+                  "last_z": {
+                    "type": "number"
+                  },
+                  "known": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -19960,6 +20424,9 @@
                   },
                   "vary": {
                     "type": "number"
+                  },
+                  "lod": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -20011,6 +20478,67 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "model3d.Pose": {
+                "type": "object",
+                "properties": {
+                  "animation": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "time": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "before": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "before_time": {
+                    "type": "number"
+                  },
+                  "before_step": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "share_step": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "model3d.Held": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "socket": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "grip": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "scale": {
+                    "type": "number"
+                  },
+                  "shown": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -20760,6 +21288,14 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "wait": {
+                    "type": "number"
+                  },
+                  "mark": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -20794,6 +21330,20 @@
                     "maximum": 2147483647
                   },
                   "reached_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "loop": {
+                    "type": "boolean"
+                  },
+                  "turn": {
+                    "type": "boolean"
+                  },
+                  "waiting": {
+                    "type": "number"
+                  },
+                  "mark": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -26903,6 +27453,72 @@
                   },
                   "strength": {
                     "type": "number"
+                  },
+                  "life": {
+                    "type": "number"
+                  },
+                  "grow": {
+                    "type": "number"
+                  },
+                  "age": {
+                    "type": "number"
+                  },
+                  "front": {
+                    "type": "number"
+                  },
+                  "back": {
+                    "type": "number"
+                  },
+                  "dry": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Wake": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "life": {
+                    "type": "number"
+                  },
+                  "grow": {
+                    "type": "number"
+                  },
+                  "strength": {
+                    "type": "number"
+                  },
+                  "full_speed": {
+                    "type": "number"
+                  },
+                  "touch": {
+                    "type": "number"
+                  },
+                  "offset_x": {
+                    "type": "number"
+                  },
+                  "offset_y": {
+                    "type": "number"
+                  },
+                  "offset_z": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "since": {
+                    "type": "number"
+                  },
+                  "wet": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

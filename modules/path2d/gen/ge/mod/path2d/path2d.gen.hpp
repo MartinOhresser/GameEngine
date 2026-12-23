@@ -11,20 +11,24 @@
 
 namespace ge::mod::path2d {
 
-/// A point of a path: the entity's Position is where it is, path says which path it belongs to (an item of the game's "path" list) and index the order along that path (0 is the first point). The points of a path need not be in the scene in order.
+/// A point of a path: the entity's Position is where it is, path says which path it belongs to (an item of the game's "path" list) and index the order along that path (0 is the first point). The points of a path need not be in the scene in order. A follower that reaches it stays there wait seconds and shows mark meanwhile (a number for what it does there: 1 to sit, 2 to work); when the waypoint has a transform2d.Rotation, a follower that turns looks that way while it waits.
 struct Waypoint {
     std::uint32_t path = 0U;
     std::uint32_t index = 0U;
+    float wait = 0.0F;
+    std::uint32_t mark = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(path);
         hasher.add(index);
+        hasher.add(wait);
+        hasher.add(mark);
     }
 
     [[nodiscard]] friend bool operator==(const Waypoint&, const Waypoint&) = default;
 };
 
-/// The entity walks along the waypoints of its path, in the order of their index, at speed units per second (times the game's speed_scale and its own SpeedScale). index is the waypoint it is going to (it starts at the first point, which may be where it was created) and progress the distance walked so far (what "the one furthest along" is measured with). When it has passed the last waypoint it raises reached_action (none: no action), adds a Damage of end_damage to the entity tagged end_target (none: nobody) and is destroyed. Without waypoints it stays where it is.
+/// The entity walks along the waypoints of its path, in the order of their index, at speed units per second (times the game's speed_scale and its own SpeedScale). index is the waypoint it is going to (it starts at the first point, which may be where it was created) and progress the distance walked so far (what "the one furthest along" is measured with). When it has passed the last waypoint it raises reached_action (none: no action), adds a Damage of end_damage to the entity tagged end_target (none: nobody) and is destroyed; with loop it goes back to the first one instead, over and over (a patrol, a round, someone's day). With turn, its transform2d.Rotation (if it has one) turns to where it goes. waiting is how many seconds it still stays at a waypoint, and mark the mark of that waypoint (0 on the way). Without waypoints it stays where it is.
 struct PathFollower {
     std::uint32_t path = 0U;
     float speed = 60.0F;
@@ -33,6 +37,10 @@ struct PathFollower {
     std::uint32_t end_target = 4294967295U;
     std::int32_t end_damage = 1;
     std::uint32_t reached_action = 4294967295U;
+    bool loop = false;
+    bool turn = false;
+    float waiting = 0.0F;
+    std::uint32_t mark = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(path);
@@ -42,12 +50,16 @@ struct PathFollower {
         hasher.add(end_target);
         hasher.add(end_damage);
         hasher.add(reached_action);
+        hasher.add(loop);
+        hasher.add(turn);
+        hasher.add(waiting);
+        hasher.add(mark);
     }
 
     [[nodiscard]] friend bool operator==(const PathFollower&, const PathFollower&) = default;
 };
 
-/// Moves every PathFollower along its path; the ones that reach the end hurt their end target, raise their action and are destroyed.
+/// Moves every PathFollower along its path, or lets it wait at the waypoint it reached; the ones that reach the end hurt their end target, raise their action and are destroyed.
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
 

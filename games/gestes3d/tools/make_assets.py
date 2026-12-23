@@ -938,7 +938,17 @@ def boat():
     def oar(side, model, field):
         tag = "oar_" + field
         return [
+            # The blade is 1.5 along the oar: it leaves a ring, and splashes as it goes in.
             part(tag, (side * ROWLOCK[0], ROWLOCK[1], ROWLOCK[2]), 0 if side > 0 else 180, **{
+                "water3d.Wake": {"width": 0.35, "step": 0.25, "life": 2.2, "grow": 0.15,
+                                 "strength": 0.75, "full_speed": 1.2, "offset_x": 1.5,
+                                 "touch": 0.02},
+                "particles3d.Emitter": dict(
+                    {"rate": 0, "burst": 14, "action": "stroke", "lifetime": 0.55,
+                     "lifetime_spread": 0.4, "speed": 1.6, "speed_spread": 0.6, "pitch": 75,
+                     "spread": 70, "gravity": 7, "size": 0.05, "end_size": 0.03, "area_z": 0.3,
+                     "offset_x": 1.5}, red=235, green=245, blue=248, end_red=235, end_green=245,
+                    end_blue=248),
                 "tag.Tag": {"tag": tag}, "model3d.Model": {"model": model},
                 "bind.ShownWhen": dict(BOAT_HELD, source="ride3d.Seat.taken", **{"from": "boat"})}),
             # The blade goes from the bow to the stern in the water, and comes back over it.
@@ -952,7 +962,11 @@ def boat():
         "tag.Tag": {"tag": "boat"},
         "transform3d.Position": {}, "transform3d.Rotation": {}, "transform3d.Velocity": {},
         "water3d.Floats": {"offset": -UNDER, "span": 2.6, "lean": 0.8},
-        "water3d.Foam": {"width": 1.5, "depth": 3.8, "round": True, "reach": 0.35, "strength": 0.6},
+        # Its outline at the waterline: dry, so that the sea is not drawn on its planks.
+        "water3d.Foam": {"width": 0.94, "depth": 3.96, "front": 0, "back": 0.52, "dry": True,
+                         "reach": 0.28, "strength": 0.75},
+        "water3d.Wake": {"width": 0.6, "step": 0.5, "life": 5, "grow": 0.18, "strength": 1,
+                         "full_speed": 2.6, "offset_z": 1.7, "touch": 0.5},
         "boat3d.Hull": {"length": 3.9, "width": 1.6, "aground_action": "aground",
                         "bump_action": "bump"},
         "boat3d.Oars": {"action": "act", "manned": False, "stroke_action": "stroke",
@@ -1233,7 +1247,7 @@ ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "n
 MODULES = ["transform2d", "transform3d", "tag", "collision3d", "ride3d", "fps3d", "camera3d", "light3d",
            "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
            "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "terrain3d", "debug_draw", "sprite2d", "text2d",
-           "touch_controls", "interact3d", "water3d", "boat3d"]
+           "touch_controls", "interact3d", "water3d", "boat3d", "wind3d", "particles3d"]
 
 
 def named(entities):

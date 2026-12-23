@@ -247,6 +247,18 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.reach = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "strength") {
             component.strength = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "life") {
+            component.life = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "grow") {
+            component.grow = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "age") {
+            component.age = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "front") {
+            component.front = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "back") {
+            component.back = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "dry") {
+            component.dry = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -272,6 +284,24 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "strength") {
         return ::ge::app::Scalar{static_cast<double>(component->strength)};
+    }
+    if (field == "life") {
+        return ::ge::app::Scalar{static_cast<double>(component->life)};
+    }
+    if (field == "grow") {
+        return ::ge::app::Scalar{static_cast<double>(component->grow)};
+    }
+    if (field == "age") {
+        return ::ge::app::Scalar{static_cast<double>(component->age)};
+    }
+    if (field == "front") {
+        return ::ge::app::Scalar{static_cast<double>(component->front)};
+    }
+    if (field == "back") {
+        return ::ge::app::Scalar{static_cast<double>(component->back)};
+    }
+    if (field == "dry") {
+        return ::ge::app::Scalar{static_cast<bool>(component->dry)};
     }
     return std::nullopt;
 }
@@ -303,12 +333,192 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->strength = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "life") {
+        component->life = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "grow") {
+        component->grow = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "age") {
+        component->age = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "front") {
+        component->front = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "back") {
+        component->back = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "dry") {
+        component->dry = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"width", "f32", "", false}, {"depth", "f32", "", false}, {"round", "bool", "", false}, {"reach", "f32", "", false}, {"strength", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"width", "f32", "", false}, {"depth", "f32", "", false}, {"round", "bool", "", false}, {"reach", "f32", "", false}, {"strength", "f32", "", false}, {"life", "f32", "", false}, {"grow", "f32", "", false}, {"age", "f32", "", false}, {"front", "f32", "", false}, {"back", "f32", "", false}, {"dry", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Wake component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "width") {
+            component.width = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "step") {
+            component.step = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "life") {
+            component.life = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "grow") {
+            component.grow = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "strength") {
+            component.strength = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "full_speed") {
+            component.full_speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "touch") {
+            component.touch = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "offset_x") {
+            component.offset_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "offset_y") {
+            component.offset_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "offset_z") {
+            component.offset_z = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "x") {
+            component.x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "z") {
+            component.z = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "since") {
+            component.since = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "wet") {
+            component.wet = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Wake* component = world.get<Wake>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "width") {
+        return ::ge::app::Scalar{static_cast<double>(component->width)};
+    }
+    if (field == "step") {
+        return ::ge::app::Scalar{static_cast<double>(component->step)};
+    }
+    if (field == "life") {
+        return ::ge::app::Scalar{static_cast<double>(component->life)};
+    }
+    if (field == "grow") {
+        return ::ge::app::Scalar{static_cast<double>(component->grow)};
+    }
+    if (field == "strength") {
+        return ::ge::app::Scalar{static_cast<double>(component->strength)};
+    }
+    if (field == "full_speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->full_speed)};
+    }
+    if (field == "touch") {
+        return ::ge::app::Scalar{static_cast<double>(component->touch)};
+    }
+    if (field == "offset_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->offset_x)};
+    }
+    if (field == "offset_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->offset_y)};
+    }
+    if (field == "offset_z") {
+        return ::ge::app::Scalar{static_cast<double>(component->offset_z)};
+    }
+    if (field == "x") {
+        return ::ge::app::Scalar{static_cast<double>(component->x)};
+    }
+    if (field == "z") {
+        return ::ge::app::Scalar{static_cast<double>(component->z)};
+    }
+    if (field == "since") {
+        return ::ge::app::Scalar{static_cast<double>(component->since)};
+    }
+    if (field == "wet") {
+        return ::ge::app::Scalar{static_cast<bool>(component->wet)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Wake* component = world.get<Wake>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "width") {
+        component->width = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "step") {
+        component->step = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "life") {
+        component->life = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "grow") {
+        component->grow = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "strength") {
+        component->strength = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "full_speed") {
+        component->full_speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "touch") {
+        component->touch = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "offset_x") {
+        component->offset_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "offset_y") {
+        component->offset_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "offset_z") {
+        component->offset_z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "x") {
+        component->x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "z") {
+        component->z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "since") {
+        component->since = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "wet") {
+        component->wet = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 14> component_2_fields{{{"width", "f32", "", false}, {"step", "f32", "", false}, {"life", "f32", "", false}, {"grow", "f32", "", false}, {"strength", "f32", "", false}, {"full_speed", "f32", "", false}, {"touch", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"offset_z", "f32", "", false}, {"x", "f32", "", false}, {"z", "f32", "", false}, {"since", "f32", "", false}, {"wet", "bool", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Floats component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -325,7 +535,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Floats* component = world.get<Floats>(entity);
     if (component == nullptr) {
@@ -346,7 +556,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Floats* component = world.get<Floats>(entity);
@@ -372,15 +582,17 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"offset", "f32", "", false}, {"draft", "f32", "", false}, {"span", "f32", "", false}, {"lean", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_3_fields{{{"offset", "f32", "", false}, {"draft", "f32", "", false}, {"span", "f32", "", false}, {"lean", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Water", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Foam", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Floats", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Water", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Foam", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Wake", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Floats", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"water3d.Floats", "transform3d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 3> system_0_writes{"water3d.Water", "transform3d.Position", "transform3d.Orientation"};
-constexpr std::array<std::string_view, 5> system_1_reads{"water3d.Water", "water3d.Foam", "transform3d.Position", "transform2d.Hidden", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"water3d.bob", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"water3d.draw", ::ge::app::Stage::PostUpdate, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 2> system_1_reads{"water3d.Water", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 4> system_1_writes{"water3d.Foam", "water3d.Wake", "transform3d.Position", "transform3d.Rotation"};
+constexpr std::array<std::string_view, 5> system_2_reads{"water3d.Water", "water3d.Foam", "transform3d.Position", "transform2d.Hidden", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 0> system_2_writes{};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"water3d.bob", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"water3d.trail", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"water3d.draw", ::ge::app::Stage::PostUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -395,6 +607,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &bob, "water3d.bob", ::ge::app::Order::between({"transform3d.integrate"}, {"transform3d.attach"}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &trail, "water3d.trail", ::ge::app::Order::between({"water3d.bob", "transform3d.attach"}, {}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "water3d.draw");
 }
 

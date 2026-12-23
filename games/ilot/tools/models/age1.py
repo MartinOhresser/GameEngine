@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from age0 import PROFILES, barrel, flame, put
+from age0 import FISH, PROFILES, barrel, flame, put
 from age0_camp import LIEGE, lashing
 from common import (ALGUE, BRAISE, BUCHE, CENDRE, CHAUME, CHAUME_PALME, CHAUME_TOIT, CORDE, ECORCE, FEUILLAGE,
                     FEUILLAGE_SOMBRE, FLAMME, HERBE, M, MEMBRURE, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
@@ -1062,3 +1062,223 @@ def filets_sechage(v):
                for k in range(1, 10)]
     m.add(merge(*weights), PIERRE)
     return m.rest()
+
+
+# ---------------------------------------------------------------------- the cast net
+PLOMB = M("plomb", 0x77726C, 0.55, 0.25)
+MAILLE = M("maille", 0xD2C296, 0.95, double_sided=True)     # knotted cord seen as flat ribbons
+
+
+def cord(a, b, width: float, normal=(0.0, 1.0, 0.0)) -> Mesh:
+    """A cord as a flat ribbon from a to b, lying across normal: two triangles."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    side = np.cross(b - a, np.asarray(normal, dtype=float))
+    length = np.linalg.norm(side)
+    side = side / length * width / 2 if length > 1e-9 else np.array((width / 2, 0.0, 0.0))
+    return Mesh(np.array((a - side, b - side, b + side, a + side)), [(0, 1, 2, 3)], closed=False)
+
+
+def lattice(point, spokes: int, rings: int, width: float, outwards=None) -> Mesh:
+    """Diamond meshes over the surface point(angle, t), t from 0 at the middle to 1 at the rim.
+    outwards(p) gives the normal of the surface at p (upwards by default)."""
+    grid = [[point((i + 0.5 * (j % 2)) * TAU / spokes, 0.06 + 0.94 * j / rings) for i in range(spokes)]
+            for j in range(rings + 1)]
+    cords = []
+    for j in range(rings):
+        for i in range(spokes):
+            for k in (i, i - 1 if j % 2 == 0 else i + 1):
+                a, b = grid[j][i], grid[j + 1][k % spokes]
+                cords.append(cord(a, b, width, outwards((a + b) / 2) if outwards else (0.0, 1.0, 0.0)))
+    return merge(*cords)
+
+
+def leads(g, points, size: float = 0.034) -> list:
+    """The lead weights of the rim."""
+    beads = [pieces.icosphere(size, 0).at(T.translate(*p), T.scale(1, 0.75, 1)).shaded(g, 0.2) for p in points]
+    return [(merge(*beads), PLOMB)]
+
+
+def spread_net(v, name: str, radius: float, rise: float, sink: float, wave: float) -> Model:
+    """The cast net open in a round: rise lifts its middle (in the air), sink lowers its rim (in
+    the water)."""
+    g = v.gen
+    m = Model(name)
+
+    def point(a, t):
+        r = radius * t * (1 + 0.045 * math.sin(7 * a + 1.3) * t)
+        y = rise * (1 - t ** 2.2) - sink * t ** 3 + wave * math.sin(5 * a + 9 * t) * t + 0.012
+        return np.array((r * math.cos(a), y, r * math.sin(a)))
+
+    m.add(lattice(point, v.detail(30, 18), v.detail(8, 5), v.detail(0.032, 0.046)), MAILLE)
+    around = [point(k * TAU / 42, 1.0) for k in range(42)]
+    rim = pieces.sweep(around + around[:1], 0.022, sides=4, caps=False)
+    rim.closed = False
+    m.add(rim, CORDE)
+    put(m, leads(g, around[::2], 0.048))
+    m.add(pieces.icosphere(0.07, 1).moved(0, rise + 0.02, 0).shaded(g, 0.15), CORDE)
+    m.socket("corde", T.translate(0, rise + 0.05, 0))
+    return m
+
+
+@kit.model("epervier_ouvert", lods=2, ground=0.05, tags=TAGS + ("outil", "peche"))
+def epervier_ouvert(v):
+    """The cast net in flight, open in a round with its weights at the rim, its middle above. Its
+    origin is the middle of the round, at the height of the rim. Socket 'corde' on top."""
+    return spread_net(v, "epervier_ouvert", 1.7, 0.6, 0.0, 0.02)
+
+
+@kit.model("epervier_pose", lods=2, ground=0.2, tags=TAGS + ("outil", "peche"))
+def epervier_pose(v):
+    """The cast net just fallen on the water (at y = 0), flat, its rim going under. Socket
+    'corde' at its middle."""
+    return spread_net(v, "epervier_pose", 1.85, 0.05, 0.02, 0.012)
+
+
+def bunched(g, m, top, bottom: float, belly: float, strands: int = 16) -> None:
+    """The net gathered and hanging: folds from top down to loops at bottom, weights at their ends."""
+    top = np.asarray(top, dtype=float)
+    folds, ends = [], []
+    for k in range(strands):
+        a = k * TAU / strands + g.uniform(-0.15, 0.15)
+        out = belly * g.uniform(0.7, 1.15)
+        drop = bottom * g.uniform(0.82, 1.05)
+        path = [top + (0.012 * math.cos(a), 0, 0.012 * math.sin(a)),
+                top + (out * 0.55 * math.cos(a), -drop * 0.35, out * 0.4 * math.sin(a)),
+                top + (out * math.cos(a), -drop * 0.72, out * 0.7 * math.sin(a)),
+                top + (out * 0.75 * math.cos(a + 0.25), -drop, out * 0.5 * math.sin(a + 0.25))]
+        folds.append(pieces.sweep(path, 0.0065, sides=3, caps=False))
+        ends.append(path)
+    for first, second in zip(ends, ends[1:] + ends[:1]):
+        for i in (1, 2):
+            folds.append(pieces.sweep([first[i], (first[i + 1] + second[i + 1]) / 2 if i < 2 else second[i + 1]], 0.0045,
+                                      sides=3, caps=False))
+            folds.append(pieces.sweep([second[i], (first[i + 1] + second[i + 1]) / 2 if i < 2 else first[i + 1]], 0.0045,
+                                      sides=3, caps=False))
+    mesh = merge(*folds)
+    mesh.closed = False
+    m.add(mesh, FILET)
+    put(m, leads(g, [path[-1] for path in ends], 0.021))
+
+
+def two_hands(g, node, right, left, radius: float, way=(0.34, -0.78, 0.52)) -> None:
+    """The player's hands, each closed around something upright at right and at left; way: where
+    the right forearm goes (the left one is its mirror)."""
+    put(node, hand(g, radius, 0.0, way=way), T.translate(*right))
+    mirrored = [(mesh.transformed(T.scale(-1, 1, 1)), mat) for mesh, mat in hand(g, radius, 0.0, way=way)]
+    put(node, mirrored, T.translate(*left))
+
+
+@kit.model("epervier", ground=0.05, tags=TAGS + ("outil", "peche"))
+def epervier(v):
+    """The cast net laid by, in a round heap on the sand, its line coiled beside it."""
+    g = v.gen
+    m = Model("epervier")
+    heap = []
+    for k in range(5):
+        r = 0.34 - 0.055 * k
+
+        def point(a, t, k=k, r=r):
+            wobble = 1 + 0.16 * math.sin(3 * a + k * 1.9)
+            return np.array((r * t * wobble * math.cos(a) + 0.03 * math.sin(k * 2.3), 0.015 + 0.03 * k + 0.035 * (1 - t * t),
+                             r * t * wobble * math.sin(a) + 0.03 * math.cos(k * 1.7)))
+
+        heap.append(lattice(point, 14, 3, 0.014))
+    m.add(merge(*heap), MAILLE)
+    put(m, leads(g, [np.array((0.33 * math.cos(a) * g.uniform(0.85, 1.1), 0.028, 0.33 * math.sin(a) * g.uniform(0.85, 1.1)))
+                     for a in np.arange(16) * TAU / 16]))
+    coil = [pieces.torus(0.12 - 0.012 * k, 0.014, 14, 4).moved(0.5, 0.014 + 0.022 * k, 0.08) for k in range(3)]
+    coil.append(pieces.sweep([(0.39, 0.02, 0.08), (0.2, 0.09, 0.04), (0.02, 0.19, 0.0)], 0.014, sides=4))
+    m.add(merge(*coil).shaded(g, 0.1), CORDE)
+    return m.rest()
+
+
+@kit.model("epervier_vue", ground=None, tags=TAGS + ("outil", "vue_fps", "peche"))
+def epervier_vue(v):
+    """The cast net rolled, ready to throw: its neck in the right hand (socket 'grip'), a fold of
+    the rim in the left."""
+    g = v.gen
+    m = Model("epervier_vue")
+    tool = m.child("outil")
+    right, left = np.array((0.14, 0.0, 0.0)), np.array((-0.2, -0.1, -0.02))
+    bunched(g, tool, right + (0, 0.07, 0), 0.52, 0.19)
+    tool.add(pieces.cylinder(0.03, 0.14, 8).moved(*(right - (0, 0.07, 0))).shaded(g, 0.2), FILET)
+    sag = pieces.sweep(pieces.curve([right + (-0.02, -0.33, 0.02), (-0.02, -0.42, 0.01), left - (0, 0.12, 0), left + (0, 0.07, 0)], 6),
+                       0.008, sides=5)
+    tool.add(sag.shaded(g, 0.1), CORDE)
+    bunched(g, tool, left + (0, 0.03, 0), 0.2, 0.06, 8)
+    loop = pieces.sweep(pieces.curve([right + (0, 0.07, 0), right + (0.07, 0.13, 0.03), right + (0.16, -0.05, 0.12),
+                                      right + (0.2, -0.45, 0.25)], 6), 0.007, sides=4)
+    tool.add(loop.shaded(g, 0.1), CORDE)
+    two_hands(g, m.child("main"), right, left, 0.03)
+    m.socket("grip", T.translate(*right))
+    return m
+
+
+def catch_of_fish(g, m, centre, spread, count: int, hang: float = 0.0, big: float = 1.0) -> None:
+    """Fish of the lagoon piled around centre; hang tips them head down as in a lifted net."""
+    kinds = (("sardine", 0.2), ("maquereau", 0.3), ("dorade", 0.32), ("rouget", 0.26), ("perroquet", 0.3))
+    for k in range(count):
+        name, length = kinds[k % len(kinds)]
+        length *= big
+        _, height, width, profile, back, belly, _ = FISH[name]
+        scale = length / FISH[name][0]
+        one = fish(g, length, height * scale, width * scale, PROFILES[profile], (lin(back), lin(belly)), sections=5, sides=6)
+        at = np.asarray(centre, dtype=float) + g.uniform(-1, 1, 3) * spread
+        turn = T.compose(T.translate(*at), T.rotate_y(g.uniform(0, TAU)), T.rotate_x(hang * g.uniform(0.5, 1.2)),
+                         T.rotate_z(math.pi / 2 * g.uniform(0.6, 1.0) * (1 if k % 2 else -1)),
+                         T.translate(0, -height * scale / 2, 0))
+        put(m, [(mesh.transformed(turn), mat) for mesh, mat in one.root.parts])
+
+
+@kit.model("epervier_plein", ground=0.08, tags=TAGS + ("outil", "peche"))
+def epervier_plein(v):
+    """The cast net drawn up full on the sand: fish under the meshes, the line leading away to +z.
+    Socket 'corde' where one takes it."""
+    g = v.gen
+    m = Model("epervier_plein")
+    size = np.array((0.62, 0.3, 0.5))
+
+    def point(a, t):
+        flat = math.sin(t * math.pi / 2)
+        y = size[1] * math.cos(t * math.pi / 2) ** 0.6 + 0.012
+        pinch = 1.0 - 0.55 * max(0.0, math.sin(a)) ** 6 * (1 - t)
+        return np.array((size[0] * flat * pinch * math.cos(a), y, size[2] * flat * math.sin(a)))
+
+    m.add(lattice(point, 20, 5, 0.014, lambda p: p / size ** 2), MAILLE)
+    put(m, leads(g, [point(k * TAU / 22, 1.0) + (0, 0.02, 0) for k in range(22)]))
+    catch_of_fish(g, m, (0.0, 0.11, 0.0), (0.34, 0.05, 0.26), 8, big=1.3)
+    line = pieces.sweep(pieces.curve([point(math.pi / 2, 0.15), (0.03, 0.2, 0.55), (-0.05, 0.02, 0.85), (0.06, 0.015, 1.3)], 8),
+                        0.015, sides=5)
+    m.add(line.shaded(g, 0.1), CORDE)
+    m.socket("corde", T.translate(0.06, 0.02, 1.3))
+    return m.rest()
+
+
+@kit.model("epervier_plein_vue", ground=None, tags=TAGS + ("outil", "vue_fps", "peche"))
+def epervier_plein_vue(v):
+    """The full net held up in both hands, the fish bulging at its bottom (socket 'grip' at its
+    neck)."""
+    g = v.gen
+    m = Model("epervier_plein_vue")
+    tool = m.child("outil")
+    deep, wide, apart = 0.56, 0.27, 0.19
+
+    def point(a, t):
+        # t goes from the bottom of the bag (0) to the hands (1), where it is stretched flat.
+        r = wide * math.sin(math.pi * min(1.0, 0.14 + 0.62 * t)) ** 0.7 * (1 - t ** 3) + apart * t ** 3 + 0.01
+        return np.array((r * math.cos(a), -deep * (1 - t) ** 1.1, r * (0.75 * (1 - t) + 0.08) * math.sin(a)))
+
+    tool.add(lattice(point, 20, 6, 0.01, lambda p: np.array((p[0], 0.0, p[2] * 3))), MAILLE)
+    rim = pieces.sweep([point(k * TAU / 18, 1.0) for k in range(19)], 0.011, sides=4, caps=False)
+    rim.closed = False
+    tool.add(rim, CORDE)
+    catch_of_fish(g, tool, (0.0, -deep * 0.66, 0.0), (0.12, 0.08, 0.07), 6, hang=1.1)
+    put(tool, leads(g, [np.array((0.17 * math.cos(a), -deep * g.uniform(0.94, 1.04), 0.13 * math.sin(a)))
+                        for a in np.arange(9) * TAU / 9], 0.022))
+    for x in (-apart, apart):
+        tool.add(pieces.cylinder(0.024, 0.13, 8).moved(x, -0.06, 0).shaded(g, 0.15), FILET)
+    tool.add(pieces.sweep(pieces.curve([(apart, 0.06, 0), (apart + 0.1, 0.12, 0.04), (apart + 0.16, -0.15, 0.16),
+                                        (apart + 0.2, -0.55, 0.3)], 6), 0.008, sides=4).shaded(g, 0.1), CORDE)
+    two_hands(g, m.child("main"), (apart, 0.0, 0.0), (-apart, 0.0, 0.0), 0.028, way=(0.7, -0.55, 0.45))
+    m.socket("grip", T.identity())
+    return m
