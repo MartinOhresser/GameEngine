@@ -501,10 +501,11 @@ def the_play_goes_on_at_sea(gerun):
     p = skips_to(Player(gerun, "the_play_goes_on_at_sea", "Saved half way home, taken up aboard, and brought in."),
                  "boat", "axe_made")
     rescues(mends(p)).wait(200)
-    rows(p, 100, 36, 4).wait(30)
+    rows(p, 100, 36, 4)
+    p.until("boat.boat3d.Hull.speed", lambda speed: abs(speed) < 0.15)  # it glides on for a while
     before = p.see(*HULL)
     after = comes_back(leaves(p)).see(*HULL)
-    if math.dist(before, after) > 1.5:
+    if math.dist(before, after) > 0.5:
         p.fail(f"left at {before}, back at {after}")
     p.then("walker.ride3d.Rider.stage == 2").then("maelle.ride3d.Rider.stage == 2").then("boat.boat3d.Oars.manned == true")
     return rows_home(p).written()

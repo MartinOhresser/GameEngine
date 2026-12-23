@@ -857,6 +857,8 @@
     "scenarios/the_first_palm.json",
     "scenarios/the_line_on_the_sand.json",
     "scenarios/the_play_goes_on.json",
+    "scenarios/the_play_goes_on_at_sea.json",
+    "scenarios/the_rescue.json",
     "scenarios/the_whole_age.json"
   ],
   "start_scene": "title",
