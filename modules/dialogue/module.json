@@ -100,7 +100,7 @@
     },
     {
       "name": "Speaker",
-      "description": "Who speaks: id is an item of the game's \"speaker\" list, name one of its texts, red, green and blue the colour of the name (0 to 255), face the cell of their picture. voice (an action; none: silent) is raised every every letters written of what they say (spaces not counted): a sound.Sound with a few variants makes the murmur of their voice.",
+      "description": "Who speaks: id is an item of the game's \"speaker\" list, name one of its texts, red, green and blue the colour of the name (0 to 255), face the cell of their picture (none: no picture). voice (an action; none: silent) is raised every every letters written of what they say (spaces not counted): a sound.Sound with a few variants makes the murmur of their voice.",
       "replicable": true,
       "fields": [
         { "name": "id", "type": "u32", "default": 0, "ref": "speaker" },
@@ -108,7 +108,7 @@
         { "name": "red", "type": "u32", "default": 255 },
         { "name": "green", "type": "u32", "default": 255 },
         { "name": "blue", "type": "u32", "default": 255 },
-        { "name": "face", "type": "u32", "default": 0 },
+        { "name": "face", "type": "u32", "default": 4294967295 },
         { "name": "voice", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "every", "type": "u32", "default": 3 }
       ]
@@ -131,7 +131,7 @@
     },
     {
       "name": "SpeakerFace",
-      "description": "The sprite2d.Sprite of the entity shows the picture of who says the line; it is transform2d.Hidden when nobody does.",
+      "description": "The sprite2d.Sprite of the entity shows the picture of who says the line; it is transform2d.Hidden when nobody does, or when they have none.",
       "replicable": false,
       "fields": [
         { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" }

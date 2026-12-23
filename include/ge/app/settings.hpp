@@ -102,6 +102,9 @@ inline constexpr std::string_view vsync = "vsync";
 /// The most frames drawn in a second; 0 (or nothing): no limit. The simulation does not change:
 /// it always runs at the game's tick rate.
 inline constexpr std::string_view frame_rate = "frame_rate";
+/// How large the interface is shown, in hundredths (from 50 to 200, 100 by default), in a game
+/// whose drawing area follows the screen (`window.adapt` of the manifest).
+inline constexpr std::string_view interface_size = "interface_size";
 /// How fine the 3D picture is (ADR 0018): 0 no shadows and no glow, 1 light shadows, 2 sharp
 /// shadows (the default on a computer), 3 the finest; a phone starts at 1.
 inline constexpr std::string_view graphics_quality = "graphics_quality";

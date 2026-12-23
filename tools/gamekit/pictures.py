@@ -71,6 +71,58 @@ class Picture:
             self.data[to:to + other.width * 4] = other.data[start:start + other.width * 4]
         return self
 
+    @classmethod
+    def load(cls, path):
+        """A picture from a PNG of 8 bits, red, green, blue and alpha, in one pass: what the scripts here write."""
+        with open(path, "rb") as source:
+            read = source.read()
+        packed, at, width, height = b"", 8, 0, 0
+        while at < len(read):
+            length, kind = struct.unpack(">I4s", read[at:at + 8])
+            body = read[at + 8:at + 8 + length]
+            if kind == b"IHDR":
+                width, height, *form = struct.unpack(">IIBBBBB", body)
+                if form != [8, 6, 0, 0, 0]:
+                    raise ValueError(f"{path}: 8 bits, red, green, blue and alpha, not interlaced, please")
+            elif kind == b"IDAT":
+                packed += body
+            at += 12 + length
+        made, raw, row = cls(width, height), zlib.decompress(packed), width * 4
+        above = bytearray(row)
+        for y in range(height):
+            way, line = raw[y * (row + 1)], bytearray(raw[y * (row + 1) + 1:(y + 1) * (row + 1)])
+            if way:
+                for i in range(row):
+                    left, up = line[i - 4] if i > 3 else 0, above[i]
+                    if way == 1:
+                        guess = left
+                    elif way == 2:
+                        guess = up
+                    elif way == 3:
+                        guess = (left + up) // 2
+                    else:
+                        corner = above[i - 4] if i > 3 else 0
+                        far = abs(up - corner), abs(left - corner), abs(left + up - 2 * corner)
+                        guess = left if far[0] <= far[1] and far[0] <= far[2] else up if far[1] <= far[2] else corner
+                    line[i] = (line[i] + guess) & 255
+            made.data[y * row:(y + 1) * row] = line
+            above = line
+        return made
+
+    def smaller(self, times):
+        """The picture a whole number of times smaller, each point the mean of those it covers."""
+        made = Picture(self.width // times, self.height // times)
+        for y in range(made.height):
+            for x in range(made.width):
+                points = [self.data[at:at + 4] for row in range(times) for at in range(
+                    ((y * times + row) * self.width + x * times) * 4,
+                    ((y * times + row) * self.width + (x + 1) * times) * 4, 4)]
+                solid = sum(point[3] for point in points)
+                to = (y * made.width + x) * 4
+                made.data[to:to + 4] = bytes([*(round(sum(p[i] * p[3] for p in points) / solid) if solid else 0
+                                                for i in range(3)), round(solid / len(points))])
+        return made
+
     def save(self, path):
         row = self.width * 4
         raw = b"".join(b"\0" + bytes(self.data[y * row:(y + 1) * row])

@@ -20,6 +20,7 @@ struct Input
     float4 turn1 : TEXCOORD9;
     float4 turn2 : TEXCOORD10;
     float4 tint : TEXCOORD11;
+    float4 light : TEXCOORD12; // rgb: light given off; w: opacity
 };
 
 struct Output
@@ -30,6 +31,7 @@ struct Output
     float2 uv : TEXCOORD2;
     float4 color : TEXCOORD3;
     float3 tint : TEXCOORD4;
+    float4 light : TEXCOORD5;
 };
 
 Output main(Input input)
@@ -44,6 +46,7 @@ Output main(Input input)
     output.uv = input.uv;
     output.color = input.color;
     output.tint = input.tint.rgb;
+    output.light = input.light;
     output.clip = mul(view_projection, float4(world, 1.0));
     return output;
 }

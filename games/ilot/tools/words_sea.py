@@ -1,0 +1,145 @@
+"""What games/ilot says once Maelle is saved at sea, instead of coming to the beach: the sign out at sea, the boat of
+the wreck that is mended, the way there, the raft, and the way back. The rest is that of words.py, and so is the
+shape: a game that takes this one in place of the other has the same SPEAKERS, FACES, TALKS, THOUGHTS and WORDS.
+
+    python3 games/ilot/tools/words_sea.py      checks them
+
+The steps, between the first night and the great fire: sign, boat, sail, raft, home. Beside the begin_<step> of each,
+the story raises the actions of ON_THE_WAY. The talk "raft" is the meeting (Hud.talk); those of CHATTER go by while one
+rows home (on "thoughts" too, with busy 1: each waits its turn), and "landing" is said with both feet on the sand,
+at maelle_lands (Hud.talk). The talk "raft" closed, she waits for maelle_boards."""
+
+import sys
+
+import words
+from words import FACES, GLAD, ONCE, SPEAKERS, WORRIED, _thought  # noqa: F401 (what a game reads here as in words.py)
+
+LEFT = ("maelle", "maelle_", "think_maelle")    # the talks of the beach, that this story does without
+ASK = {"line": {"to": "raft_ask"}}
+GOES = {"line": {"hold": 2.6}}      # it goes on by itself: both hands are on the oars
+
+TALKS = {
+    **{name: talk for name, talk in words.TALKS.items() if not name.startswith(LEFT)},
+    **{f"think_{name}": _thought(name, lines) for name, lines in (
+        ("sign", 2), ("boat", 2), ("sail", 2), ("raft", 2), ("beacon", 2), ("canvas", 1), ("rhythm", 1),
+        ("current", 1), ("aground", 1), ("someone", 1))},
+    # --- the meeting. Every way through it ends with her bag: the story goes on when the talk closes.
+    "raft": ([("maelle", "raft.row", GLAD), ("me", "me.half"), ("maelle", "raft.hull", WORRIED), ("me", "me.bottom"),
+              ("maelle", "raft.name", GLAD, ASK)], []),
+    "raft_ask": ([("maelle", "raft.ask")], [
+        ("ask.since", "raft_since", ONCE), ("ask.others", "raft_others", ONCE), ("ask.come", "raft_leaves")]),
+    "raft_since": ([("maelle", "raft.since_1"), ("maelle", "raft.since_2", ASK)], []),
+    "raft_others": ([("maelle", "raft.others_1", WORRIED), ("maelle", "raft.others_2", ASK)], []),
+    "raft_leaves": ([("maelle", "raft.bag", GLAD), ("maelle", "raft.tilts")], []),
+    # --- on the way back
+    "home_smoke": ([("maelle", "home.smoke", GOES), ("me", "me.cabin", GOES)], []),
+    "home_fish": ([("maelle", "home.fish", GOES), ("me", "me.stories", GOES)], []),
+    "home_sand": ([("maelle", "home.sand", WORRIED, GOES)], []),
+    "landing": ([("maelle", "home.land", GLAD), ("maelle", "home.fire"), ("me", "me.fires")], []),
+    # What she answers when one comes back to her while the great fire is being made.
+    "maelle_beacon": words.TALKS["maelle_beacon"],
+}
+
+# action the story raises on the water: the thought it wakes, once
+ON_THE_WAY = {
+    "canvas_heard": "think_canvas",         # half way: the canvas of the raft claps in the wind
+    "in_rhythm": "think_rhythm",            # three strokes in time
+    "turned_back": "think_current",         # the current of the edge of the lagoon
+    "touched_bottom": "think_aground",
+    "maelle_sees": "think_someone",         # near enough to see who is on it (maelle.py raises it, as she rises)
+}
+THOUGHTS = {
+    **{action: thought for action, thought in words.THOUGHTS.items() if thought != "think_maelle"},
+    **{f"begin_{step}": f"think_{step}" for step in ("sign", "boat", "sail", "raft", "beacon")}, **ON_THE_WAY,
+}
+# action: what is said on the way back
+CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "home_sand"}
+
+_WORDS = {
+    # --- the castaway
+    "think.sign.1": ("Un point jaune, au large. Hier, il n'y était pas.",
+                     "A yellow dot, out at sea. It was not there yesterday."),
+    "think.sign.2": ("Les mouettes ne hissent pas de drapeau.", "Seagulls do not fly flags."),
+    "think.boat.1": ("Quelqu'un attend, là-bas. Et je ne sais pas marcher sur l'eau.",
+                     "Someone is waiting out there. And I cannot walk on water."),
+    "think.boat.2": ("La barque de l'épave ! Il lui manque le fond. Elle a du caractère.",
+                     "The wreck's boat! It has no bottom, but it has character."),
+    "think.sail.1": ("Elle flotte. Personne ne respire.", "It floats. Nobody breathe."),
+    "think.sail.2": ("J'ai déjà fait naufrage une fois. Je connais les erreurs.",
+                     "I have been shipwrecked once already. I know the mistakes."),
+    "think.raft.1": ("Tirer. Souffler. Tirer. Ne pas penser au fond.",
+                     "Pull. Breathe. Pull. Do not think about the bottom."),
+    "think.raft.2": ("Vue d'ici, ma cabane a presque l'air droite.", "From here, my cabin almost looks straight."),
+    "think.canvas.1": ("Une toile claque, par là. Je suis sur la bonne route.",
+                       "Canvas, clapping, over there. I am on the right track."),
+    "think.rhythm.1": ("J'ai trouvé le rythme. Mes mains ont trouvé des ampoules.",
+                       "I have found the rhythm. My hands have found blisters."),
+    "think.current.1": ("Le courant me ramène. Il a raison, c'est assez loin.",
+                        "The current brings me back. It is right, this is far enough."),
+    "think.aground.1": ("Ça racle. Pardon, la coque.", "That scraped. Sorry, hull."),
+    "think.someone.1": ("Quelqu'un. Un vrai quelqu'un.", "Someone. A real someone."),
+    "think.beacon.1": ("Nous voilà deux. Il va falloir un deuxième bol.",
+                       "There are two of us now. We need a second bowl."),
+    "think.beacon.2": words._WORDS["think.beacon.2"],
+    # --- the raft
+    "raft.row": ("Vous ramez très mal. Surtout, n'arrêtez pas.", "You row very badly. Please do not stop."),
+    "me.half": ("C'est ma première barque. Enfin, une moitié de barque.",
+                "It is my first boat. Well, half a boat."),
+    "raft.hull": ("Cette coque… Je la connais. C'est moi qui l'ai construite.", "That hull… I know it. I built it."),
+    "me.bottom": ("J'ai changé le fond. Et un peu les côtés.", "I changed the bottom. And some of the sides."),
+    "raft.name": ("Ça se voit. Maëlle, charpentière de marine.", "It shows. Maëlle, shipwright."),
+    "raft.ask": ("Demandez toujours. Mon radeau ne va nulle part.", "Go on, ask. My raft is going nowhere."),
+    "ask.since": ("Vous êtes là depuis longtemps ?", "Have you been here long?"),
+    "ask.others": words._WORDS["ask.others"],
+    "ask.come": ("Montez. J'ai un feu, et presque une porte.", "Come aboard. I have a fire, and nearly a door."),
+    "raft.since_1": ("Depuis la tempête. J'ai compté deux nuits et une mouette.",
+                     "Since the storm. I counted two nights and one seagull."),
+    "raft.since_2": ("Hier soir, j'ai vu votre feu. J'ai ramé vers lui avec une planche.",
+                     "Last night I saw your fire. I rowed to it with a plank."),
+    "raft.others_1": words._WORDS["maelle.others_1"],
+    "raft.others_2": words._WORDS["maelle.others_2"],
+    "raft.bag": ("Un instant. Je prends mon sac, mon bol et ma dignité.",
+                 "One moment. My bag, my bowl and my dignity."),
+    "raft.tilts": ("Ne bougez plus. Cette barque penche quand on la vexe.",
+                   "Keep still. This boat leans when it is upset."),
+    # --- the way back
+    "home.smoke": ("La fumée, là-bas. C'est chez vous ?", "That smoke over there. Is that your place?"),
+    "me.cabin": ("C'est une cabane. En général, elle tient debout.", "It is a cabin. As a rule, it stands."),
+    "home.fish": ("Et vous avez du poisson ?", "And do you have fish?"),
+    "me.stories": ("J'ai surtout des histoires de poisson.", "Mostly, I have stories about fish."),
+    "home.sand": ("Doucement. Le sable, c'est dur, vu du dessous.", "Gently. Sand is hard, seen from below."),
+    "home.land": ("De la terre. Elle ne bouge pas. C'est très bien fait.", "Land. It does not move. Very well made."),
+    "home.fire": words._WORDS["maelle.plan_2"],
+    "me.fires": words._WORDS["me.plan"],
+    # --- what there is to do
+    "goal.sign": ("Un signe au large", "A sign out at sea"),
+    "goal.sign.look": ("Regarder le point jaune, depuis la plage", "Look at the yellow dot, from the beach"),
+    "goal.boat": ("La barque de l'épave", "The wreck's boat"),
+    "goal.sail": ("Prendre la mer", "Put to sea"),
+    "goal.sail.board": ("Monter dans la barque", "Climb into the boat"),
+    "goal.raft": ("Le fanion jaune", "The yellow pennant"),
+    "goal.raft.row": ("Ramer jusqu'au radeau", "Row to the raft"),
+    "goal.raft.talk": ("Parler à l'inconnue", "Talk to the stranger"),
+    "goal.home": ("Ramener Maëlle", "Bring Maëlle home"),
+    "goal.home.aboard": ("La faire monter dans la barque", "Help her into the boat"),
+    "goal.home.row": ("Ramer jusqu'à la plage", "Row to the beach"),
+    # --- what the hands can do, and what just happened
+    "do.board": ("Monter dans la barque", "Climb into the boat"),
+    "do.welcome": ("Faire monter Maëlle", "Help Maëlle aboard"),
+    "do.ashore": ("Débarquer", "Go ashore"),
+    "say.deep": ("Trop profond pour descendre.", "Too deep to get out."),
+    "say.rescued": ("Maëlle est sauvée", "Maëlle is safe"),
+    "help.boat": ("Z ou W : ramer     Q et D : tourner     Clic gauche : coup appuyé     R : débarquer",
+                  "W: row     A and D: turn     Left click: strong stroke     R: go ashore"),
+}
+
+GONE = ("think.maelle.", "maelle.", "me.sand", "me.plan", "ask.trade", "ask.boat", "goal.maelle")
+KEPT = {**{key: pair for key, pair in words._WORDS.items() if not key.startswith(GONE) or key == "maelle.beacon"},
+        **_WORDS}
+WORDS = {language: {key: pair[number] for key, pair in KEPT.items()} for number, language in enumerate(("fr", "en"))}
+
+
+if __name__ == "__main__":
+    wrong = words.problems(TALKS, {**THOUGHTS, **CHATTER}, KEPT)
+    print("\n".join(wrong) or f"ok: {len(KEPT)} texts in 2 languages, {len(TALKS)} talks")
+    sys.exit(bool(wrong))

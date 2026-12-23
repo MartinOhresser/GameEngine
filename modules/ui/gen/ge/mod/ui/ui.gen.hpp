@@ -67,7 +67,7 @@ struct Menu {
     [[nodiscard]] friend bool operator==(const Menu&, const Menu&) = default;
 };
 
-/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.
+/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). (pivot_x and pivot_y put another point of it on the Position, as for a Sprite). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.
 struct Button {
     std::uint32_t menu = 0U;
     std::uint32_t order = 0U;
@@ -80,6 +80,8 @@ struct Button {
     std::uint32_t disabled_frame = 0U;
     bool focused = false;
     bool pressed = false;
+    float pivot_x = 0.5F;
+    float pivot_y = 0.5F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(menu);
@@ -93,9 +95,117 @@ struct Button {
         hasher.add(disabled_frame);
         hasher.add(focused);
         hasher.add(pressed);
+        hasher.add(pivot_x);
+        hasher.add(pivot_y);
     }
 
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;
+};
+
+/// Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words, a text or a Sprite with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.
+struct Stack {
+    bool vertical = false;
+    float gap = 8.0F;
+    float align = 0.5F;
+    float pivot_x = 0.5F;
+    float pivot_y = 0.5F;
+    float width = 0.0F;
+    float height = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(vertical);
+        hasher.add(gap);
+        hasher.add(align);
+        hasher.add(pivot_x);
+        hasher.add(pivot_y);
+        hasher.add(width);
+        hasher.add(height);
+    }
+
+    [[nodiscard]] friend bool operator==(const Stack&, const Stack&) = default;
+};
+
+/// A thing of the Stack of the entity tagged stack, number order in it. The module writes its transform2d.Position. Its size is that of its Text, of its Stack or of its Sprite (its width and height), with the room of its Frame; width and height, above 0, say it instead (columns that line up, whatever is written in them; a gap). A ui.Button on it takes that size too.
+struct StackItem {
+    std::uint32_t stack = 0U;
+    std::uint32_t order = 0U;
+    float width = 0.0F;
+    float height = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(stack);
+        hasher.add(order);
+        hasher.add(width);
+        hasher.add(height);
+    }
+
+    [[nodiscard]] friend bool operator==(const StackItem&, const StackItem&) = default;
+};
+
+/// Draws a box around the Text or the Stack of the entity, pad_x and pad_y away from it and at least width by height (alone, just that big), from nine cells of an atlas that follow each other: the corners keep their shape, corner units on a side, the edges and the middle are stretched. A pill, a panel, a bubble, a key of a keyboard. frame is the number of the box in the atlas (0: cells 0 to 8, 1: 9 to 17); a ui.Button of the entity sets it to its normal, focus or disabled frame. The picture goes past the box by margin on every side (its shadow). red, green, blue and alpha tint it, and it is as clear as the Text of the entity is; layer is that of the sprites, and with screen (the default) all is in pixels of the window. It is not drawn around a text or a Stack that shows nothing.
+struct Frame {
+    std::uint32_t atlas = 0U;
+    std::uint32_t frame = 0U;
+    float corner = 16.0F;
+    float margin = 0.0F;
+    float pad_x = 12.0F;
+    float pad_y = 8.0F;
+    float width = 0.0F;
+    float height = 0.0F;
+    std::int32_t layer = 0;
+    std::uint32_t red = 255U;
+    std::uint32_t green = 255U;
+    std::uint32_t blue = 255U;
+    std::uint32_t alpha = 255U;
+    bool screen = true;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(atlas);
+        hasher.add(frame);
+        hasher.add(corner);
+        hasher.add(margin);
+        hasher.add(pad_x);
+        hasher.add(pad_y);
+        hasher.add(width);
+        hasher.add(height);
+        hasher.add(layer);
+        hasher.add(red);
+        hasher.add(green);
+        hasher.add(blue);
+        hasher.add(alpha);
+        hasher.add(screen);
+    }
+
+    [[nodiscard]] friend bool operator==(const Frame&, const Frame&) = default;
+};
+
+/// Shows for a moment that a number has grown: the number field of the entity that answers to source (a tag.Tag; this entity when none): "+3 wood" as it is picked up. The entity's Text shows in its {value} how much it grew since it came up (gains that follow each other add up), and its Text, its Sprite and its Frame, those it has, are at alpha for hold seconds after the last one, then go out in fade seconds; they are clear the rest of the time. In a Stack, a few of them make a list where only what was just gained takes room, and the picture beside the words has the same Gain. With losses it tells of a number that falls too (a negative value). What there is as the scene starts is not a gain. amount, last, clock and seen are its state.
+struct Gain {
+    std::uint32_t source = 4294967295U;
+    std::uint32_t field = 4294967295U;
+    float hold = 1.8F;
+    float fade = 0.5F;
+    std::uint32_t alpha = 255U;
+    bool losses = false;
+    double amount = 0.0;
+    double last = 0.0;
+    float clock = 0.0F;
+    bool seen = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(source);
+        hasher.add(field);
+        hasher.add(hold);
+        hasher.add(fade);
+        hasher.add(alpha);
+        hasher.add(losses);
+        hasher.add(amount);
+        hasher.add(last);
+        hasher.add(clock);
+        hasher.add(seen);
+    }
+
+    [[nodiscard]] friend bool operator==(const Gain&, const Gain&) = default;
 };
 
 /// A ring of choices that opens while an action is held: a weapon wheel, a ring of spells, of orders, of emotes. Holding action delay seconds opens it (unless blocked, which the game or another module sets to keep it shut during that hold: it is cleared when the action is let go); while it is open the game runs at slow of its speed (transform2d speed_scale), and the direction of the pointer (the actions pointer_x and pointer_y) from where it was when it opened, x and y, chooses one of count choices laid around a circle, the first at the top, clockwise: choice is its number, or none (4294967295) within dead pixels of the middle. Letting the action go closes it. The module keeps open, choice, x, y, held (seconds the action has been held) and restore (the speed to go back to). Another module (loadout) or a rule reads the choice; entities with a bind.Bind can draw the ring.
@@ -203,6 +313,22 @@ void menu(::ge::ecs::World& world);
 /// Turns the pages of every Pager and gives each Row and RowButton its item, switching off the buttons that have none.
 /// Runs in FixedUpdate, even while paused.
 void pager(::ge::ecs::World& world);
+
+/// Watches the number of every Gain and shows what it gained.
+/// Runs in FixedUpdate.
+void gain(::ge::ecs::World& world);
+
+/// Measures the things of every Stack and gives each its place.
+/// Runs in FixedUpdate, even while paused.
+void stack(::ge::ecs::World& world);
+
+/// Puts the box of every Frame among the sprites, on its layer (sprite2d draws them), once the Stacks are laid out again: words written since the last tick have their room and their box at once, for this image only (put_back). Presentation only.
+/// Runs in PostUpdate.
+void frame(::ge::ecs::World& world);
+
+/// Gives the Stacks and their things the layout of the last tick again, once the image is drawn: what is simulated never depends on how often it is drawn.
+/// Runs in PostUpdate.
+void put_back(::ge::ecs::World& world);
 
 /// Makes the item of the focused Row (or RowButton) the selected item of its list.
 /// Runs in FixedUpdate, even while paused.

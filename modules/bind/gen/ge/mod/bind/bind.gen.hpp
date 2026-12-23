@@ -52,9 +52,40 @@ struct Bind {
     [[nodiscard]] friend bool operator==(const Bind&, const Bind&) = default;
 };
 
+/// The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. With cycle above 0 the number goes round: 30 is 6 for a cycle of 24, and from 19 to 30 is the evening, the night and the morning of every day. With also, a second number must be from also_min to also_max too, that of the entity also_from: the page 2, while the book is open. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.
+struct ShownWhen {
+    std::uint32_t source = 4294967295U;
+    std::uint32_t from = 4294967295U;
+    float min = 1.0F;
+    float max = 1e+09F;
+    std::uint32_t also = 4294967295U;
+    std::uint32_t also_from = 4294967295U;
+    float also_min = 1.0F;
+    float also_max = 1e+09F;
+    float cycle = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(source);
+        hasher.add(from);
+        hasher.add(min);
+        hasher.add(max);
+        hasher.add(also);
+        hasher.add(also_from);
+        hasher.add(also_min);
+        hasher.add(also_max);
+        hasher.add(cycle);
+    }
+
+    [[nodiscard]] friend bool operator==(const ShownWhen&, const ShownWhen&) = default;
+};
+
 /// Writes the target of every Bind from its source.
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
+
+/// Shows and hides every entity that has a ShownWhen.
+/// Runs in FixedUpdate, even while paused.
+void show(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

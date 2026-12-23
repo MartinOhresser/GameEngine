@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/app/model.hpp"
+#include "ge/app/water.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
 
@@ -269,12 +270,16 @@ struct MeshCommand {
     Shape3D shape = Shape3D::Box;
     /// Where the unit shape goes in the world: scaled, turned and moved (column-major).
     Mat4 model;
-    std::uint32_t color = 0xFFFFFFFFU; ///< 0xRRGGBBAA; the alpha is not used yet.
+    /// 0xRRGGBBAA; the alpha is its opacity: below 255 the shape is blended after what is solid,
+    /// seen through (smoke, a force field).
+    std::uint32_t color = 0xFFFFFFFFU;
     /// Light the shape gives off whatever lights it (0xRRGGBBAA, the alpha unused; black: none):
     /// an ember, a lamp, a ball of light.
     std::uint32_t glow = 0x000000FFU;
     /// Lit by the sun, the sky and the lights. Off, it shows its colour as it is (still fogged).
     bool lit = true;
+    /// Whether it casts the sun's shadow (ADR 0018).
+    bool shadow = true;
 
     friend bool operator==(const MeshCommand&, const MeshCommand&) = default;
 };
@@ -294,6 +299,14 @@ struct ModelCommand {
     float view_fov = 0.0F;
     /// The parts not drawn: bit `i` hides what the game's "model_part" name `i` marks.
     std::uint64_t hidden = 0;
+    /// Below 1 the copy is blended after what is solid, the farthest first, hiding nothing behind
+    /// it for the depth test (soft smoke, a ghost); at 0 it is not drawn.
+    float opacity = 1.0F;
+    /// Light the copy gives off, its tint times this, whatever lights it; above 1 it blooms (an
+    /// ember, a firefly).
+    float glow = 0.0F;
+    /// Whether it casts the sun's shadow (ADR 0018): false for a particle.
+    bool shadow = true;
 
     friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
 };
@@ -476,6 +489,8 @@ public:
 
     /// Draws a copy of a model in 3D this frame (ADR 0017), with the shapes of `draw_mesh`.
     virtual void draw_model(const ModelCommand& /*model*/) {}
+    /// Water on the 3D world of this frame, drawn after what is solid (ADR 0018).
+    virtual void draw_water(const WaterCommand& /*water*/) {}
 
     /// Sets the 3D view of this frame. A frame with no call keeps the default `View3D`.
     virtual void set_view3d(const View3D& /*view*/) {}
@@ -515,6 +530,7 @@ public:
         return true;
     }
     void draw_model(const ModelCommand& model) override { model_draws_.push_back(model); }
+    void draw_water(const WaterCommand& water) override { water_draws_.push_back(water); }
     void set_view3d(const View3D& view) override { view3d_ = view; }
     void set_scene3d(const Scene3D& scene) override { scene3d_ = scene; }
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
@@ -577,6 +593,9 @@ public:
     [[nodiscard]] const std::vector<ModelCommand>& model_draws() const noexcept {
         return model_draws_;
     }
+    [[nodiscard]] const std::vector<WaterCommand>& water_draws() const noexcept {
+        return water_draws_;
+    }
     /// The last 3D view set, or nothing if none was.
     [[nodiscard]] const std::optional<View3D>& view3d() const noexcept { return view3d_; }
     /// The last 3D scene set, or nothing if none was.
@@ -585,6 +604,7 @@ public:
         commands_.clear();
         meshes_.clear();
         model_draws_.clear();
+        water_draws_.clear();
     }
 
 private:
@@ -600,6 +620,7 @@ private:
     std::vector<MeshCommand> meshes_;
     std::map<int, std::shared_ptr<const ModelData>> models_;
     std::vector<ModelCommand> model_draws_;
+    std::vector<WaterCommand> water_draws_;
     std::optional<View3D> view3d_;
     std::optional<Scene3D> scene3d_;
 };
