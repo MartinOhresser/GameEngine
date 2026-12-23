@@ -11,7 +11,7 @@ Where the huts stand is not decided: no word says who chooses it."""
 import sys
 
 import words
-from words import FACES, GLAD, ONCE, WORRIED, _thought  # noqa: F401 (what a game reads here as in words.py)
+from words import FACES, GLAD, ONCE, WORRIED, _asked, _thought  # noqa: F401 (what a game reads here as in words.py)
 
 STEPS = ("basile", "show", "huts", "net", "smoke", "joss", "salome", "garden", "goats", "oven", "forest", "family",
          "tree", "season", "ore", "circle", "village")
@@ -42,7 +42,7 @@ TALKS = {
     # --- Basile, off the second raft
     "basile": ([("basile", "basile.count"), ("me", "me.three"), ("basile", "basile.name"),
                 ("basile", "basile.hands", _asks("basile_ask"))], []),
-    "basile_ask": ([("basile", "basile.ask")], [
+    "basile_ask": (_asked("basile", "basile"), [
         ("ask.basile_skill", "basile_skill", ONCE), ("ask.basile_sea", "basile_sea", ONCE),
         ("ask.basile_come", "basile_come")]),
     "basile_skill": ([("basile", "basile.skill_1"), ("basile", "basile.skill_2", _asks("basile_ask"))], []),
@@ -50,7 +50,7 @@ TALKS = {
     "basile_come": ([("basile", "basile.how_many"), ("me", "me.about"), ("basile", "basile.about")], []),
     # --- the first wreck: Joss, and two sailors who say nothing
     "joss": ([("joss", "joss.late"), ("me", "me.smoked"), ("joss", "joss.name", _asks("joss_ask"))], []),
-    "joss_ask": ([("joss", "joss.ask")], [
+    "joss_ask": (_asked("joss", "joss"), [
         ("ask.joss_wrecks", "joss_wrecks", ONCE), ("ask.joss_hull", "joss_hull", ONCE), ("ask.joss_come", "joss_come")]),
     "joss_wrecks": ([("joss", "joss.wrecks_1"), ("joss", "joss.wrecks_2", _asks("joss_ask"))], []),
     "joss_hull": ([("joss", "joss.hull_1"), ("joss", "joss.hull_2", _asks("joss_ask"))], []),
@@ -58,7 +58,7 @@ TALKS = {
     # --- the second one: Salome, and Pim
     "salome": ([("salome", "salome.hush"), ("pim", "pim.sleeps"), ("me", "me.not_asleep"),
                 ("salome", "salome.name", _asks("salome_ask"))], []),
-    "salome_ask": ([("salome", "salome.ask")], [
+    "salome_ask": (_asked("salome", "salome"), [
         ("ask.salome_child", "salome_child", ONCE), ("ask.salome_cures", "salome_cures", ONCE),
         ("ask.salome_come", "salome_come")]),
     "salome_child": ([("salome", "salome.child_1"), ("salome", "salome.child_2", _asks("salome_ask"))], []),
@@ -189,6 +189,7 @@ _WORDS = {
     "basile.hands": ("Je sais tout compter, et rien faire de mes dix doigts.",
                      "I can count anything, and do nothing with my ten fingers."),
     "basile.ask": ("Vous avez une question. Peut-être deux.", "You have a question. Possibly two."),
+    "basile.more": ("C'est noté. Ensuite ?", "Noted. Next?"),
     "ask.basile_skill": ("Rien du tout, vraiment ?", "Nothing at all, really?"),
     "ask.basile_sea": ("Qu'avez-vous vu, en mer ?", "What did you see, out at sea?"),
     "ask.basile_come": ("Venez, il y a du poisson.", "Come, there is fish."),
@@ -215,6 +216,7 @@ _WORDS = {
     "joss.name": ("Alors gardez vos bottes. Joss, marin. Cinquante ans de mer.",
                   "Then keep your boots. Joss, sailor. Fifty years at sea."),
     "joss.ask": ("Allez-y. À mon âge, on aime qu'on demande.", "Go on. At my age, one likes to be asked."),
+    "joss.more": ("Et avec ça ?", "What else?"),
     "ask.joss_wrecks": ("C'est votre premier naufrage ?", "Is this your first shipwreck?"),
     "ask.joss_hull": ("Vous savez réparer une coque ?", "Can you mend a hull?"),
     "ask.joss_come": ("Venez au chaud, tous les trois.", "Come and get warm, all three of you."),
@@ -242,6 +244,7 @@ _WORDS = {
     "salome.name": ("Salomé, herboriste. J'ai sauvé mes graines avant mes chaussures.",
                     "Salomé, herbalist. I saved my seeds before my shoes."),
     "salome.ask": ("Que voulez-vous savoir ? Tout bas.", "What would you like to know? Quietly."),
+    "salome.more": ("Oui ? Toujours tout bas.", "Yes? Still quietly."),
     "ask.salome_child": ("C'est votre enfant ?", "Is this your child?"),
     "ask.salome_cures": ("Qu'est-ce que vous soignez ?", "What do you treat?"),
     "ask.salome_come": ("Il y a de la place chez nous.", "There is room at our place."),

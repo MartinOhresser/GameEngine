@@ -164,8 +164,11 @@ static const float pi = 3.14159265;
 // `world`, where it faces `n`: the sky and the ground around, the sun where nothing shades it, the
 // point lights, and a rim along its outline. Diffuse light is in the units of the basic shapes
 // (mesh.frag.hlsl): colour times light. Specular light follows GGX (Trowbridge-Reitz),
-// Smith-Schlick and Schlick's Fresnel, as glTF's metal-roughness model asks.
-float3 surface_light(float3 albedo, float metallic, float roughness, float3 n, float3 world)
+// Smith-Schlick and Schlick's Fresnel, as glTF's metal-roughness model asks. A thin or leafy
+// matter lets `through` of the sun reach what it does not light: leaves, which shade each other,
+// glow against the sun instead of turning black.
+float3 surface_light(float3 albedo, float metallic, float roughness, float3 n, float3 world,
+                     float through)
 {
     float3 v = normalize(eye.xyz - world);
     float ndv = max(dot(n, v), 0.0001);
@@ -185,7 +188,9 @@ float3 surface_light(float3 albedo, float metallic, float roughness, float3 n, f
     // The sun.
     float3 l = -sun_direction.xyz;
     float ndl = saturate(dot(n, l));
+    float seen = 0.0; // how much of the sun reaches it
     if (ndl > 0.0) {
+        seen = sun_visibility(world, n);
         float3 h = normalize(l + v);
         float ndh = saturate(dot(n, h));
         float d = ndh * ndh * (a2 - 1.0) + 1.0;
@@ -194,8 +199,11 @@ float3 surface_light(float3 albedo, float metallic, float roughness, float3 n, f
         float3 fresnel = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(v, h)), 5.0);
         float3 specular = distribution * geometry * fresnel / max(4.0 * ndl * ndv, 0.0001);
         color += (diffuse * (1.0 - fresnel) + specular * pi) * sun_color.rgb * sun_direction.w * ndl *
-                 sun_visibility(world, n);
+                 seen;
     }
+    // Still more on the faces turned away from the sun, so that the facets stay told apart.
+    color += diffuse * sun_color.rgb * sun_direction.w * through * (1.0 - ndl * seen) *
+             (0.6 + 0.4 * abs(dot(n, l)));
 
     // The point lights.
     int count = (int)fog.w;

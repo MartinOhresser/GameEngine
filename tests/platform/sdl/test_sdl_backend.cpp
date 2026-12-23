@@ -367,6 +367,70 @@ TEST_CASE("sdl: without a window, 3D shapes are projected by the processor, unde
     CHECK(!close_colors(shaded, 0x203040FFU, 8));
 }
 
+TEST_CASE("sdl: a moved copy of a model glows by its vertices and lets the sun through") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    // One green triangle on one node, facing the eye, in two matters: leafy and thick.
+    const auto triangle = [](float through) {
+        ge::app::ModelData data;
+        for (const ge::Vec3 at : {ge::Vec3{-1.0F, -1.0F, 0.0F}, ge::Vec3{1.0F, -1.0F, 0.0F},
+                                  ge::Vec3{0.0F, 1.0F, 0.0F}}) {
+            ge::app::ModelVertex vertex;
+            vertex.position = at;
+            vertex.normal = {0.0F, 0.0F, 1.0F};
+            vertex.color = {0U, 255U, 0U, 255U};
+            data.vertices.push_back(vertex);
+        }
+        data.indices = {0U, 1U, 2U};
+        ge::app::ModelPart part;
+        part.count = 3U;
+        data.parts.push_back(part);
+        ge::app::ModelMaterial material;
+        material.through = through;
+        data.materials.push_back(material);
+        data.nodes.emplace_back();
+        data.low = {-1.0F, -1.0F, 0.0F};
+        data.high = {1.0F, 1.0F, 0.0F};
+        return std::make_shared<const ge::app::ModelData>(std::move(data));
+    };
+    std::string error;
+    REQUIRE(renderer->load_model(0, triangle(1.0F), error));
+    REQUIRE(renderer->load_model(1, triangle(0.0F), error));
+    ge::app::Scene3D scene; // the sun alone, coming from behind the triangle
+    scene.sky_top = 0x000000FFU;
+    scene.sky_horizon = 0x000000FFU;
+    scene.sky_bottom = 0x000000FFU;
+    scene.ambient_sky = 0x000000FFU;
+    scene.ambient_ground = 0x000000FFU;
+    scene.sun_direction = {0.0F, 0.0F, 1.0F};
+    scene.sun_color = 0xFFFFFFFFU;
+    scene.sun_intensity = 1.0F;
+    scene.rim = 0.0F;
+    ge::app::View3D view;
+    view.eye = {0.0F, 0.0F, 10.0F};
+    const std::vector<ge::Mat4> pose = {ge::Mat4::translation({1.5F, 0.0F, 0.0F})};
+    // How many pixels of the frame are green, on the right half, for a copy of `model`.
+    const auto green = [&](int model, float glow) {
+        renderer->set_scene3d(scene);
+        renderer->set_view3d(view);
+        ge::app::ModelCommand copy;
+        copy.model = model;
+        copy.glow = glow;
+        renderer->draw_posed_model(copy, pose);
+        renderer->end_frame();
+        int count = 0;
+        for (int x = 400; x < 800; ++x) {
+            const std::uint32_t pixel = backend->last_frame().at(x, 300);
+            count += ((pixel >> 16U) & 0xFFU) > 100U && (pixel >> 24U) < 40U ? 1 : 0;
+        }
+        return count;
+    };
+    CHECK(green(1, 0.0F) == 0); // thick, the sun behind: black
+    CHECK(green(0, 0.0F) > 20); // leafy: the sun comes through
+    CHECK(green(1, 1.0F) > 20); // the glow takes the colour of the vertices
+}
+
 TEST_CASE("sdl: what is seen through is blended over what is behind, water as well") {
     auto backend = open(true);
     REQUIRE(backend != nullptr);
@@ -616,6 +680,26 @@ TEST_CASE("sdl: a frame is drawn, captured and saved") {
     fs::remove(path, ignored);
     CHECK(!backend->save_frame_bmp("/nonexistent-dir/frame.bmp", error));
     CHECK(error.find("cannot write") != std::string::npos);
+}
+
+TEST_CASE("sdl: only the frames that are kept are read back") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    backend->keep_frames(false);
+    renderer->draw({"square", 100.0F, 50.0F, 20.0F, 0xFF8000FFU});
+    renderer->end_frame();
+    CHECK(backend->frames_presented() == 1U);
+    CHECK(backend->last_frame().pixels.empty());
+
+    backend->keep_frames(true);
+    renderer->draw({"square", 100.0F, 50.0F, 20.0F, 0xFF8000FFU});
+    renderer->end_frame();
+    CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
+
+    backend->keep_frames(false);
+    renderer->end_frame(); // an empty frame, not read back
+    CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
 }
 
 namespace {

@@ -42,6 +42,10 @@ struct PlayOptions {
     /// Called after every frame, once it is drawn (a caller that captures frames). Nothing when
     /// empty.
     std::function<void(app::App&)> after_frame;
+    /// Called once the ticks of a frame have run, before it is drawn (LoopOptions::before_draw).
+    std::function<void(app::App&)> before_draw;
+    /// Called once the run is over, the game still there, after what it saves is written.
+    std::function<void(app::App&)> at_end;
     /// Where to write how long frames take (LoopOptions::stats); nowhere when null.
     std::ostream* stats = nullptr;
     /// Raw sources that leave the game for the host (the way back to a launcher): Escape, the
