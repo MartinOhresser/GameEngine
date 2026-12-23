@@ -144,6 +144,32 @@ std::pair<int, int> window_size_of(const game::LoadedGame& loaded, const PlayOpt
     return {width, height};
 }
 
+/// Makes `game` start in `scene`, through the copy `started`; false when it has no such scene.
+bool start_in(const std::string& scene, const game::Game*& game, game::Game& started) {
+    if (game->find_scene(scene) == nullptr) {
+        return false;
+    }
+    if (game != &started) {
+        started = *game;
+    }
+    started.manifest.start_scene = scene;
+    game = &started;
+    return true;
+}
+
+/// Loads the atlases and the models of a game; false, with their problems written, when one fails.
+bool load_pictures(Backend& backend, const game::LoadedGame& loaded,
+                   const std::string& manifest_path, std::ostream& err) {
+    std::vector<std::string> problems = game::load_atlases(loaded.game, *backend.renderer());
+    for (std::string& problem : game::load_models(loaded.game, *backend.renderer())) {
+        problems.push_back(std::move(problem));
+    }
+    for (const std::string& problem : problems) {
+        err << manifest_path << ": " << problem << '\n';
+    }
+    return problems.empty();
+}
+
 PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const std::string& manifest_path, std::span<const game::ModuleEntry> modules,
                        const PlayOptions& options, std::ostream& err) {
@@ -167,6 +193,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
             started.manifest.start_scene = scenario->scene;
         }
         game = &started;
+    }
+    if (!options.scene.empty() && !start_in(options.scene, game, started)) {
+        err << manifest_path << ": no scene is named \"" << options.scene << "\"\n";
+        return result;
     }
     const game::SetupResult setup = game::setup_game(app, *game, modules);
     for (const std::string& problem : setup.problems) {
@@ -206,14 +236,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     }
     load_sounds(backend, manifest_path, err);
     warn_if_nothing_draws(loaded, manifest_path, err);
-    std::vector<std::string> atlas_problems = game::load_atlases(loaded.game, *backend.renderer());
-    for (std::string& problem : game::load_models(loaded.game, *backend.renderer())) {
-        atlas_problems.push_back(std::move(problem));
-    }
-    for (const std::string& problem : atlas_problems) {
-        err << manifest_path << ": " << problem << '\n';
-    }
-    if (!atlas_problems.empty()) {
+    if (!load_pictures(backend, loaded, manifest_path, err)) {
         return result;
     }
 

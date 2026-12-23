@@ -299,6 +299,8 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.vary = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "roughness") {
             component.roughness = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "smooth") {
+            component.smooth = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -357,6 +359,9 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "roughness") {
         return ::ge::app::Scalar{static_cast<double>(component->roughness)};
+    }
+    if (field == "smooth") {
+        return ::ge::app::Scalar{static_cast<double>(component->smooth)};
     }
     return std::nullopt;
 }
@@ -432,10 +437,14 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->roughness = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "smooth") {
+        component->smooth = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 16> component_2_fields{{{"order", "i32", "", false}, {"from", "f32", "", false}, {"to", "f32", "", false}, {"slope_from", "f32", "", false}, {"slope_to", "f32", "", false}, {"ragged", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"red2", "u32", "", false}, {"green2", "u32", "", false}, {"blue2", "u32", "", false}, {"patch", "f32", "", false}, {"share", "f32", "", false}, {"vary", "f32", "", false}, {"roughness", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 17> component_2_fields{{{"order", "i32", "", false}, {"from", "f32", "", false}, {"to", "f32", "", false}, {"slope_from", "f32", "", false}, {"slope_to", "f32", "", false}, {"ragged", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"red2", "u32", "", false}, {"green2", "u32", "", false}, {"blue2", "u32", "", false}, {"patch", "f32", "", false}, {"share", "f32", "", false}, {"vary", "f32", "", false}, {"roughness", "f32", "", false}, {"smooth", "f32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

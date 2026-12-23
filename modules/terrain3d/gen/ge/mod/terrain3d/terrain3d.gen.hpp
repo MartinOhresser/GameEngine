@@ -71,7 +71,7 @@ struct Shape {
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
 };
 
-/// What the ground is made of where it is from to to high (counted from the Terrain's Position) and climbs by slope_from to slope_to degrees: each facet takes the last Layer, by order, that takes it (without any, a plain green). Its colour is red, green, blue (0 to 255), or red2, green2, blue2 in patches about patch units wide over a share share of it, each facet up to vary (0 to 1) lighter or darker than its neighbours. ragged moves its limits up and down by that many units, along a noise, so that they do not follow a level line. roughness (0 to 1) is how dull it is: 1 as dry earth, 0.2 as wet sand or ice that shines.
+/// What the ground is made of where it is from to to high (counted from the Terrain's Position) and climbs by slope_from to slope_to degrees: each facet takes the last Layer, by order, that takes it (without any, a plain green). Its colour is red, green, blue (0 to 255), or red2, green2, blue2 in patches about patch units wide over a share share of it, each facet up to vary (0 to 1) lighter or darker than its neighbours. ragged moves its limits up and down by that many units, along a noise, so that they do not follow a level line. roughness (0 to 1) is how dull it is: 1 as dry earth, 0.2 as wet sand or ice that shines. smooth (0 to 1) hides its facets: at 1 the light and the colours run from one to the next without an edge, and fade into the other smooth Layers around it (sand, snow, a lawn); at 0 each facet shows (rock, a rough hill).
 struct Layer {
     std::int32_t order = 0;
     float from = -100000.0F;
@@ -89,6 +89,7 @@ struct Layer {
     float share = 0.0F;
     float vary = 0.05F;
     float roughness = 0.95F;
+    float smooth = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(order);
@@ -107,6 +108,7 @@ struct Layer {
         hasher.add(share);
         hasher.add(vary);
         hasher.add(roughness);
+        hasher.add(smooth);
     }
 
     [[nodiscard]] friend bool operator==(const Layer&, const Layer&) = default;

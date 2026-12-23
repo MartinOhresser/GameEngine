@@ -253,6 +253,10 @@ public:
                                     share(app::setting::volume_music),
                                     share(app::setting::volume_effects));
         }
+        if (settings->has(app::setting::graphics_quality)) {
+            backend.set_graphics_quality(static_cast<int>(std::clamp<std::int64_t>(
+                settings->get_int(app::setting::graphics_quality, 2), 0, 3)));
+        }
         const bool shows = settings->has(app::setting::display_mode) ||
                            settings->has(app::setting::display_size) ||
                            settings->has(app::setting::vsync);

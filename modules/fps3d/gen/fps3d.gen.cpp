@@ -193,6 +193,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.buffer = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "step_height") {
             component.step_height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "min_ground") {
+            component.min_ground = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "grounded") {
             component.grounded = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "air_time") {
@@ -261,6 +263,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "step_height") {
         return ::ge::app::Scalar{static_cast<double>(component->step_height)};
+    }
+    if (field == "min_ground") {
+        return ::ge::app::Scalar{static_cast<double>(component->min_ground)};
     }
     if (field == "grounded") {
         return ::ge::app::Scalar{static_cast<bool>(component->grounded)};
@@ -352,6 +357,10 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->step_height = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "min_ground") {
+        component->min_ground = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "grounded") {
         component->grounded = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -387,7 +396,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 22> component_1_fields{{{"move_x", "u32", "action", false}, {"move_y", "u32", "action", false}, {"run", "u32", "action", false}, {"jump", "u32", "action", false}, {"speed", "f32", "", false}, {"run_speed", "f32", "", false}, {"acceleration", "f32", "", false}, {"braking", "f32", "", false}, {"air", "f32", "", false}, {"gravity", "f32", "", false}, {"jump_height", "f32", "", false}, {"coyote", "f32", "", false}, {"buffer", "f32", "", false}, {"step_height", "f32", "", false}, {"grounded", "bool", "", false}, {"air_time", "f32", "", false}, {"jumps", "u32", "", false}, {"stride", "f32", "", false}, {"stepped", "f32", "", false}, {"wish_x", "f32", "", false}, {"wish_z", "f32", "", false}, {"held", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 23> component_1_fields{{{"move_x", "u32", "action", false}, {"move_y", "u32", "action", false}, {"run", "u32", "action", false}, {"jump", "u32", "action", false}, {"speed", "f32", "", false}, {"run_speed", "f32", "", false}, {"acceleration", "f32", "", false}, {"braking", "f32", "", false}, {"air", "f32", "", false}, {"gravity", "f32", "", false}, {"jump_height", "f32", "", false}, {"coyote", "f32", "", false}, {"buffer", "f32", "", false}, {"step_height", "f32", "", false}, {"min_ground", "f32", "", false}, {"grounded", "bool", "", false}, {"air_time", "f32", "", false}, {"jumps", "u32", "", false}, {"stride", "f32", "", false}, {"stepped", "f32", "", false}, {"wish_x", "f32", "", false}, {"wish_z", "f32", "", false}, {"held", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -409,6 +418,10 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.offset = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "phase") {
             component.phase = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "step_side") {
+            component.step_side = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "step_dip") {
+            component.step_dip = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -443,6 +456,12 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "phase") {
         return ::ge::app::Scalar{static_cast<double>(component->phase)};
+    }
+    if (field == "step_side") {
+        return ::ge::app::Scalar{static_cast<double>(component->step_side)};
+    }
+    if (field == "step_dip") {
+        return ::ge::app::Scalar{static_cast<double>(component->step_dip)};
     }
     return std::nullopt;
 }
@@ -486,10 +505,18 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->phase = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "step_side") {
+        component->step_side = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "step_dip") {
+        component->step_dip = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_2_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}, {"step_side", "f32", "", false}, {"step_dip", "f32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

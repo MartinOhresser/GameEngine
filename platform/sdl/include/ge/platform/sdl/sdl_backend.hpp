@@ -87,6 +87,7 @@ public:
     bool use_3d(bool on) override;
     bool load_sound(const std::string& name, const std::string& path, std::string& error) override;
     bool apply_display(const DisplaySettings& display) override;
+    void set_graphics_quality(int level) override;
     [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override;
     void wait(std::chrono::nanoseconds duration) override;
     void capture_pointer(bool on) override;
