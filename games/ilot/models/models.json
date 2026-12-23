@@ -7826,6 +7826,86 @@
      ]
     }
    ]
+  },
+  {
+   "name": "matelot",
+   "about": "The sailor who comes with Joss: a navy headscarf, canvas trousers, barefoot.",
+   "tags": [
+    "age1",
+    "habitant"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "matelot.glb",
+       "triangles": 4116
+      }
+     ],
+     "min": [
+      -0.317,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.317,
+      1.806,
+      0.177
+     ],
+     "sockets": [
+      "charge",
+      "main_droite",
+      "main_gauche",
+      "tete"
+     ],
+     "animations": [
+      {
+       "name": "repos",
+       "duration": 4.0,
+       "loop": true
+      },
+      {
+       "name": "marche",
+       "duration": 1.0,
+       "loop": true,
+       "speed": 1.25
+      },
+      {
+       "name": "course",
+       "duration": 0.64,
+       "loop": true,
+       "speed": 3.4
+      },
+      {
+       "name": "porter",
+       "duration": 1.1,
+       "loop": true,
+       "speed": 0.95
+      },
+      {
+       "name": "frapper",
+       "duration": 1.2,
+       "loop": true,
+       "hit": 0.72
+      },
+      {
+       "name": "pecher",
+       "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "saluer",
+       "duration": 1.6,
+       "loop": true
+      },
+      {
+       "name": "asseoir",
+       "duration": 1.5,
+       "loop": false
+      }
+     ]
+    }
+   ]
   }
  ]
 }

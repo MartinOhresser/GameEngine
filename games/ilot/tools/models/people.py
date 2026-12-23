@@ -391,3 +391,13 @@ def maelle(v):
 def joss(v):
     """Joss, the old sailor who knows how to mend hulls: grey beard, a woollen cap."""
     return person(v.gen, JOSS, scale=1.02)
+
+
+MATELOT = dict(skin=4, hair=0, style="queue", top=0x8FA8B4, low=0xC2B090, skirt=False, hat="foulard", beard=False,
+               bare=True, scarf=0x243A66)
+
+
+@kit.model("matelot", tags=("age1", "habitant"))
+def matelot(v):
+    """The sailor who comes with Joss: a navy headscarf, canvas trousers, barefoot."""
+    return person(v.gen, MATELOT, scale=1.0)

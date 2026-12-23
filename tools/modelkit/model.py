@@ -35,6 +35,7 @@ class Material:
     double_sided: bool = False
     alpha_cutoff: float | None = None  # MASK when set
     tint: bool = False                 # extras.tint: the engine may recolour it (variants)
+    through: float = 0.0               # light let through (leaves, cloth): diffuse transmission
 
     def base(self) -> tuple[float, float, float, float]:
         c = srgb(self.color)
