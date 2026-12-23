@@ -7,7 +7,8 @@ shape: a game that takes this one in place of the other has the same SPEAKERS, F
 The steps, between the first night and the great fire: sign, boat, sail, raft, home. Beside the begin_<step> of each,
 the story raises the actions of ON_THE_WAY. The talk "raft" is the meeting (Hud.talk); those of CHATTER go by while one
 rows home (on "thoughts" too, with busy 1: each waits its turn), and "landing" is said with both feet on the sand,
-at maelle_lands (Hud.talk). The talk "raft" closed, she waits for maelle_boards."""
+at maelle_lands (Hud.talk). The talk "raft" closed, the story raises maelle_comes; she raises
+maelle_boards once she is seated, and maelle_lands with both feet on the sand."""
 
 import sys
 
@@ -58,13 +59,13 @@ CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "h
 # action that opens a talk held with her, the player still: the raft reached (E), then the sand under both feet
 MEETINGS = {"talk": "raft", "maelle_lands": "landing"}
 
-# step: its lines, in the shape of hud.py: (line, tag, field, how many, the flag that keeps it ticked), or a line that is
+# step: its lines, in the shape of hud.py: (line, tag, field, how many), or a line that is
 # only said. sign_seen, aboard, raft_reached, maelle_aboard and landed (on at maelle_lands) are flags (toggle.Toggle) of
 # the story.
 ON, AMOUNT = "toggle.Toggle.on", "reserve.Reserve.amount"
 GOALS = {
     "sign": [("look", "sign_seen", ON, 1)],
-    "boat": [("plank", "plank", AMOUNT, 6, "has_planks"), ("rope", "rope", AMOUNT, 1, "has_rope_wreck"), ("mend",)],
+    "boat": [("plank", "plank", AMOUNT, 6), ("rope", "rope", AMOUNT, 1), ("mend",)],
     "sail": [("board", "aboard", ON, 1)],
     "raft": [("row", "raft_reached", ON, 1), ("talk",)],
     "home": [("aboard", "maelle_aboard", ON, 1), ("row",)],

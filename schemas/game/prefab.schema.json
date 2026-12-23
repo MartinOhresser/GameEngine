@@ -7275,6 +7275,9 @@
             "wander": {
               "type": "number"
             },
+            "gather": {
+              "type": "number"
+            },
             "lands": {
               "type": "boolean"
             },
@@ -7353,6 +7356,12 @@
             "glow_end": {
               "type": "number"
             },
+            "opacity": {
+              "type": "number"
+            },
+            "opacity_end": {
+              "type": "number"
+            },
             "blink": {
               "type": "number"
             },
@@ -7371,6 +7380,9 @@
             },
             "stretch": {
               "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
             },
             "max": {
               "type": "integer",
@@ -12601,6 +12613,15 @@
         "transform3d.Riding": {
           "type": "object",
           "properties": {},
+          "additionalProperties": false
+        },
+        "transform3d.ToPlane": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "number"
+            }
+          },
           "additionalProperties": false
         },
         "tug.Tug": {
@@ -21214,6 +21235,9 @@
                   "wander": {
                     "type": "number"
                   },
+                  "gather": {
+                    "type": "number"
+                  },
                   "lands": {
                     "type": "boolean"
                   },
@@ -21292,6 +21316,12 @@
                   "glow_end": {
                     "type": "number"
                   },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "opacity_end": {
+                    "type": "number"
+                  },
                   "blink": {
                     "type": "number"
                   },
@@ -21310,6 +21340,9 @@
                   },
                   "stretch": {
                     "type": "number"
+                  },
+                  "shadow": {
+                    "type": "boolean"
                   },
                   "max": {
                     "type": "integer",
@@ -26540,6 +26573,15 @@
               "transform3d.Riding": {
                 "type": "object",
                 "properties": {},
+                "additionalProperties": false
+              },
+              "transform3d.ToPlane": {
+                "type": "object",
+                "properties": {
+                  "scale": {
+                    "type": "number"
+                  }
+                },
                 "additionalProperties": false
               },
               "tug.Tug": {

@@ -557,14 +557,18 @@ class Kit:
 
     # --- during a game -------------------------------------------------------------------------
 
-    def pause(self, restart=None, levels=None, title="title", touch=True):
+    def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title")):
         """The pause, on Escape, P, Start or a button in the corner (touch), with the options.
-        restart is the scene to start again, levels the one where a level is chosen."""
+        restart is the scene to start again, levels the one where a level is chosen.
+        leaves is, for a game that saves as one goes back to the title, the action of that button (it saves) and
+        the one that leaves once it is done: neither may be to_title when the game has a chapter_end, or what was
+        saved while leaving would leave again as it is taken up."""
+        pressed, left = leaves
         buttons = [("kit.resume", "resume")]
         buttons += [("kit.restart", "restart")] if restart else []
         buttons += [("kit.options", "open_options")]
         buttons += [("kit.levels", "to_levels")] if levels else []
-        buttons += [("kit.to_title", "to_title")] if title else []
+        buttons += [("kit.to_title", pressed)] if title else []
         page = shown("pause", also="options", also_inverse=True)
         theme = self.theme
         step = theme.button[1] + theme.button_gap
@@ -581,7 +585,7 @@ class Kit:
             self.heading("pause_title", "kit.pause", (0.5, 0.5), dy - tall / 2 -
                          theme.heading_size * 0.75, page),
             self._controller("pause"), *self.column("pause", buttons, (0.5, 0.5), dy, page)]
-        made += self._ways_out("pause", restart, levels, title)
+        made += self._ways_out("pause", restart, levels, title, left)
         made += self.options(pauses=True)
         made += self._click_sounds("pause", [a for _, a in buttons], active("pause"))
         if self.sounds:
@@ -602,10 +606,10 @@ class Kit:
             "group": menu, "use_pointer": True, "pointer_x": "pointer_x",
             "pointer_y": "pointer_y", "click": "menu_click", "focused": 99}})
 
-    def _ways_out(self, page, restart, levels, title):
+    def _ways_out(self, page, restart, levels, title, left="to_title"):
         ways = {"restart": restart, "to_levels": levels}
         made = self.go(page, {a: s for a, s in ways.items() if s}, fade=False)
-        return made + (self.go(page, {"to_title": title}, fade=False, fresh=True) if title else [])
+        return made + (self.go(page, {left: title}, fade=False, fresh=True) if title else [])
 
     def level_end(self, level=None, restart=None, following=None, levels=None, title="title",
                   win="win", lose="lose", stars=None, delay=40, saves=True):

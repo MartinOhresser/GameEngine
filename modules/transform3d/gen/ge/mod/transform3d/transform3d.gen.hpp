@@ -172,6 +172,17 @@ struct Riding {
     [[nodiscard]] friend bool operator==(const Riding&, const Riding&) = default;
 };
 
+/// The other way round from OnPlane: an entity that lives in 3D (the player of a first-person game, something carried by water or physics) and that the 2D plane has to see (modules that work there: who is near whom, what an eye watches, a map). Each tick the x and z of its transform3d.Position, divided by scale, become its transform2d.Position, which is added if it has none; scale is the same number as the OnPlane entities around it, and 0 does nothing. The 3D Position leads: an OnPlane on the same entity is ignored. What moves it later in the tick is seen on the next one.
+struct ToPlane {
+    float scale = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(scale);
+    }
+
+    [[nodiscard]] friend bool operator==(const ToPlane&, const ToPlane&) = default;
+};
+
 /// Moves every entity that has a Velocity by velocity times the tick duration (times the transform2d.WorldSpeed).
 /// Runs in FixedUpdate.
 void integrate(::ge::ecs::World& world);
@@ -179,6 +190,10 @@ void integrate(::ge::ecs::World& world);
 /// Puts every Attach where it belongs on its Owner, turned with it.
 /// Runs in FixedUpdate.
 void attach(::ge::ecs::World& world);
+
+/// Gives every ToPlane entity the 2D Position under its 3D one.
+/// Runs in FixedUpdate.
+void bring_to_plane(::ge::ecs::World& world);
 
 /// When the game is drawn in real time, keeps where every entity was and how it was turned at the last two ticks, so that the drawing modules place things between them (ge/mod/transform3d/drawn.hpp). Presentation only: nothing in the simulation reads it, and it does nothing in tests and scenarios.
 /// Runs in PreUpdate.
