@@ -414,8 +414,9 @@ void paint_water(const Painter& painter, const app::WaterCommand& water) {
     const float step_x = half_x * 2.0F / static_cast<float>(cells);
     const float step_z = half_z * 2.0F / static_cast<float>(cells);
     for (int cell = 0; cell < cells * cells; cell += 1) {
+        const int row = cell / cells;
         const Vec3 corner{left + (static_cast<float>(cell % cells) * step_x), water.center.y,
-                          back + (static_cast<float>(cell / cells) * step_z)};
+                          back + (static_cast<float>(row) * step_z)};
         const Vec3 middle = corner + Vec3{step_x * 0.5F, 0.0F, step_z * 0.5F};
         const std::optional<float> ground =
             water.ground != nullptr ? water.ground->height(middle.x, middle.z) : std::nullopt;
@@ -1122,59 +1123,89 @@ bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
     return made_all;
 }
 
-std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
-    batches_.clear();
-    blended_.clear();
-    // What is seen through, shapes and copies together: the world's then what is held in view,
-    // each the farthest first.
-    struct Far {
-        bool in_view = false;
-        float distance = 0.0F;
-        const app::MeshCommand* mesh = nullptr;
-        const app::ModelCommand* copy = nullptr;
-    };
-    std::vector<Far> through;
-    const auto distance = [&frame](const Mat4& place) {
-        return length(Vec3{place.at(0, 3), place.at(1, 3), place.at(2, 3)} - frame.view.eye);
-    };
-    if (frame.meshes != nullptr) {
-        for (const app::MeshCommand& mesh : *frame.meshes) {
-            const std::uint32_t alpha = mesh.color & 0xFFU;
-            if (alpha > 0U && alpha < 0xFFU) {
-                through.push_back({false, distance(mesh.model), &mesh, nullptr});
-            }
-        }
-    }
-    // The solid copies, model after model, each model's in the order they were asked for; what is
-    // held in view after the world, by angle of view.
+namespace {
+
+/// A shape or a copy of a model seen through, and how far from the eye it is.
+struct Far {
+    bool in_view = false;
+    float distance = 0.0F;
+    const app::MeshCommand* mesh = nullptr;
+    const app::ModelCommand* copy = nullptr;
+};
+
+/// What a frame draws, in the order it is drawn.
+struct Sorted {
+    /// The solid copies, model after model, each model's in the order they were asked for; what
+    /// is held in view after the world, by angle of view.
     std::vector<const app::ModelCommand*> solid;
-    if (frame.models != nullptr && frame.assets != nullptr) {
-        for (const app::ModelCommand& drawn : *frame.models) {
-            const auto index = static_cast<std::size_t>(drawn.model);
-            if (drawn.model < 0 || index >= frame.assets->size() ||
-                (*frame.assets)[index].data == nullptr || drawn.opacity <= 0.0F) {
-                continue;
-            }
-            if (drawn.opacity < 1.0F) {
-                through.push_back({drawn.in_view, distance(drawn.transform), nullptr, &drawn});
-            } else {
-                solid.push_back(&drawn);
-            }
+    /// What is seen through, shapes and copies together: the world's then what is held in view,
+    /// each the farthest first.
+    std::vector<Far> through;
+};
+
+float distance_of(const Mat4& place, const Frame3D& frame) {
+    return length(Vec3{place.at(0, 3), place.at(1, 3), place.at(2, 3)} - frame.view.eye);
+}
+
+/// The shapes partly seen through: the alpha of their colour is below the whole and above none.
+void sort_meshes(const Frame3D& frame, Sorted& sorted) {
+    if (frame.meshes == nullptr) {
+        return;
+    }
+    for (const app::MeshCommand& mesh : *frame.meshes) {
+        const std::uint32_t alpha = mesh.color & 0xFFU;
+        if (alpha > 0U && alpha < 0xFFU) {
+            sorted.through.push_back({false, distance_of(mesh.model, frame), &mesh, nullptr});
         }
     }
+}
+
+/// The copies that can be drawn, solid or seen through.
+void sort_models(const Frame3D& frame, Sorted& sorted) {
+    if (frame.models == nullptr || frame.assets == nullptr) {
+        return;
+    }
+    for (const app::ModelCommand& drawn : *frame.models) {
+        const auto index = static_cast<std::size_t>(drawn.model);
+        if (drawn.model < 0 || index >= frame.assets->size() ||
+            (*frame.assets)[index].data == nullptr || drawn.opacity <= 0.0F) {
+            continue;
+        }
+        if (drawn.opacity < 1.0F) {
+            sorted.through.push_back(
+                {drawn.in_view, distance_of(drawn.transform, frame), nullptr, &drawn});
+        } else {
+            sorted.solid.push_back(&drawn);
+        }
+    }
+}
+
+Sorted sorted_of(const Frame3D& frame) {
+    Sorted sorted;
+    sort_meshes(frame, sorted);
+    sort_models(frame, sorted);
     const auto key = [](const app::ModelCommand* drawn) {
         return std::tuple{drawn->in_view, drawn->in_view ? drawn->view_fov : 0.0F, drawn->model,
                           drawn->hidden, drawn->shadow};
     };
-    std::ranges::stable_sort(solid, [&key](const app::ModelCommand* a, const app::ModelCommand* b) {
-        return key(a) < key(b);
-    });
-    std::ranges::stable_sort(through, [](const Far& a, const Far& b) {
+    std::ranges::stable_sort(
+        sorted.solid,
+        [&key](const app::ModelCommand* a, const app::ModelCommand* b) { return key(a) < key(b); });
+    std::ranges::stable_sort(sorted.through, [](const Far& a, const Far& b) {
         return a.in_view != b.in_view ? b.in_view : a.distance > b.distance;
     });
+    return sorted;
+}
+
+} // namespace
+
+std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
+    batches_.clear();
+    blended_.clear();
+    const Sorted sorted = sorted_of(frame);
 
     std::vector<Instance> copies;
-    copies.reserve(solid.size() + through.size());
+    copies.reserve(sorted.solid.size() + sorted.through.size());
     // Adds a copy to the last batch when it can be drawn with it, else to a new one.
     const auto add = [this, &copies](const app::ModelCommand& drawn, bool blended, bool joins) {
         const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
@@ -1189,12 +1220,12 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
         }
         copies.push_back(instance_of(drawn, film_));
     };
-    for (const app::ModelCommand* drawn : solid) {
+    for (const app::ModelCommand* drawn : sorted.solid) {
         add(*drawn, false, true);
     }
     // Copies that follow each other in the order of distance are still drawn together.
     bool after_copy = false;
-    for (const Far& seen : through) {
+    for (const Far& seen : sorted.through) {
         if (seen.mesh != nullptr) {
             blended_.push_back({seen.mesh, 0U, false});
             after_copy = false;
