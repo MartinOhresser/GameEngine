@@ -367,6 +367,34 @@ TEST_CASE("terrain3d: Layers colour the facets by height and slope, one material
     CHECK(most > 200U);
 }
 
+TEST_CASE("terrain3d: a smooth Layer has no edge between its facets") {
+    ge::app::App app = game();
+    const Picture picture;
+    app.world().insert_resource(ge::app::RenderBackend{picture.recorder});
+    terrain3d::Terrain terrain = flat();
+    terrain.tile = 64U;
+    terrain.noise = 2.0F;
+    terrain.noise_scale = 8.0F;
+    add_terrain(app, terrain);
+    terrain3d::Layer sand;
+    sand.vary = 0.4F;
+    sand.smooth = 1.0F;
+    CHECK(app.world().insert(app.world().spawn(), sand));
+    app.run_frames(1);
+    const ge::app::ModelData& piece = picture.piece(0U);
+    // Two facets that share a corner have the same normal and the same colour there.
+    const auto same_corner = [](const ge::app::ModelVertex& a, const ge::app::ModelVertex& b) {
+        return !(a.position == b.position) ||
+               (near(a.normal.x, b.normal.x) && near(a.normal.z, b.normal.z) && a.color == b.color);
+    };
+    CHECK(std::ranges::all_of(piece.vertices, [&](const ge::app::ModelVertex& vertex) {
+        return same_corner(piece.vertices[200], vertex) &&
+               same_corner(piece.vertices[3001], vertex);
+    }));
+    CHECK(!(piece.vertices[200].color == piece.vertices[3001].color));
+    CHECK(piece.vertices[200].normal.y > 0.5F);
+}
+
 TEST_CASE("terrain3d: only the pieces that a change touches are made again") {
     ge::app::App app = game();
     const Picture picture;

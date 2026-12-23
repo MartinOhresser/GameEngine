@@ -1253,11 +1253,11 @@
      "files": [
       {
        "file": "barque.glb",
-       "triangles": 4086
+       "triangles": 4310
       },
       {
        "file": "barque.lod1.glb",
-       "triangles": 2574
+       "triangles": 2638
       }
      ],
      "min": [
@@ -1271,7 +1271,12 @@
       2.053
      ],
      "sockets": [
-      "rameur"
+      "dame_d",
+      "dame_g",
+      "passager",
+      "passager_arriere",
+      "rameur",
+      "rameur_avant"
      ]
     }
    ]
@@ -1289,11 +1294,11 @@
      "files": [
       {
        "file": "barque_a.glb",
-       "triangles": 4044
+       "triangles": 4268
       },
       {
        "file": "barque_a.lod1.glb",
-       "triangles": 2100
+       "triangles": 2164
       }
      ],
      "min": [
@@ -1323,11 +1328,11 @@
      "files": [
       {
        "file": "barque_b.glb",
-       "triangles": 4544
+       "triangles": 4768
       },
       {
        "file": "barque_b.lod1.glb",
-       "triangles": 2456
+       "triangles": 2520
       }
      ],
      "min": [
@@ -1701,8 +1706,8 @@
    ]
   },
   {
-   "name": "palmier_entaille",
-   "about": "palmier_a with the hatchet's pale notch at 0.9 m, on the +z side: swap one for the other.",
+   "name": "palmier_entaille_a",
+   "about": "palmier_a after the first blows: a shallow V cut 1.2 m up on +z. Same origin and shape.",
    "tags": [
     "age0",
     "plante"
@@ -1711,16 +1716,53 @@
     {
      "files": [
       {
-       "file": "palmier_entaille.glb",
-       "triangles": 2166
+       "file": "palmier_entaille_a.glb",
+       "triangles": 1780
       },
       {
-       "file": "palmier_entaille.lod1.glb",
-       "triangles": 1024
+       "file": "palmier_entaille_a.lod1.glb",
+       "triangles": 764
       },
       {
-       "file": "palmier_entaille.lod2.glb",
-       "triangles": 570
+       "file": "palmier_entaille_a.lod2.glb",
+       "triangles": 392
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_entaille_b",
+   "about": "palmier_a about to fall: the V cut 1.2 m up on +z goes past the heart. Same origin and shape.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_entaille_b.glb",
+       "triangles": 2090
+      },
+      {
+       "file": "palmier_entaille_b.lod1.glb",
+       "triangles": 944
+      },
+      {
+       "file": "palmier_entaille_b.lod2.glb",
+       "triangles": 396
       }
      ],
      "min": [
@@ -2295,8 +2337,107 @@
    ]
   },
   {
+   "name": "rame",
+   "about": "An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the\n    blade towards +x. socket_grip is the handle.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame.glb",
+       "triangles": 1612
+      },
+      {
+       "file": "rame.lod1.glb",
+       "triangles": 1612
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.078,
+      -0.04
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.04
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_g",
+   "about": "The port oar with the player's left hand: nodes 'outil' and 'main'. Put it on socket_dame_g.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_g.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.432
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.043
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_d",
+   "about": "The starboard oar with the player's right hand: nodes 'outil' and 'main'. Put it on\n    socket_dame_d, whose half turn points the blade out.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_d.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.043
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.432
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "radeau",
-   "about": "A raft of lashed logs with a rag on a pole, adrift: how Maelle comes to the island.",
+   "about": "Maelle's raft of lashed logs, adrift: a rag and a long pennant on its pole, to be seen from far,\n    and what she saved. socket_passager is where she sits.",
    "tags": [
     "age0",
     "bateau"
@@ -2306,11 +2447,11 @@
      "files": [
       {
        "file": "radeau.glb",
-       "triangles": 2126
+       "triangles": 2916
       },
       {
        "file": "radeau.lod1.glb",
-       "triangles": 1718
+       "triangles": 2508
       }
      ],
      "min": [
@@ -2319,12 +2460,13 @@
       -1.403
      ],
      "max": [
-      1.08,
-      2.154,
+      1.35,
+      2.751,
       1.305
      ],
      "sockets": [
       "flottaison",
+      "naufrage",
       "passager"
      ]
     }

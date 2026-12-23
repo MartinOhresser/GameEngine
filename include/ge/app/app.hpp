@@ -196,9 +196,11 @@ public:
     /// fixed ticks as fit, then `Update` and `PostUpdate` once. At most
     /// `max_catch_up_ticks` ticks run per frame; time beyond that is dropped
     /// so a slow frame cannot snowball. The first call also runs `Startup`.
+    /// When the game runs faster (`Time::speed`), `real_delta` counts that many
+    /// times, and so does the most ticks a frame.
     void advance(std::chrono::nanoseconds real_delta);
 
-    /// Runs one frame with exactly one fixed tick.
+    /// Runs one frame with exactly one fixed tick, whatever `Time::speed` says.
     void update();
 
     /// What changes the scene when a system leaves a `SceneRequest`: it is
@@ -226,6 +228,7 @@ public:
 
 private:
     void run_startup_once();
+    void run_frame(std::uint64_t elapsed_ns, std::uint64_t simulated_ns, std::uint32_t most_ticks);
     void apply_scene_request();
     void apply_spawn_requests();
     void begin_tick_input();

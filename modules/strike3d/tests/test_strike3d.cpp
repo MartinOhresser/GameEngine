@@ -363,7 +363,7 @@ TEST_CASE("strike3d: a thing that is turned tips over away from the blow all the
             CHECK(world.insert(part, attached));
             CHECK(world.insert(part, transform3d::Position{}));
         }
-        CHECK(world.insert(trunk, strike3d::Topple{80.0F, 0.0F}));
+        CHECK(world.insert(trunk, strike3d::Topple{90.0F, 0.0F}));
         CHECK(world.insert(top, strike3d::Topple{10.0F, 0.0F}));
         scene.run(2);
         const transform3d::Position trunk_before = *world.get<transform3d::Position>(trunk);
@@ -372,12 +372,14 @@ TEST_CASE("strike3d: a thing that is turned tips over away from the blow all the
         scene.sturdy().fall = 0.5F;
         scene.tap(60);
         CHECK(scene.sturdy().broken);
-        // The blow goes towards -Z: so does the fall, not at all sideways.
+        // The blow goes towards -Z: both lie right along it from the foot, whichever side they
+        // leant to on their slope.
+        const auto& foot = *world.get<transform3d::Position>(scene.thing);
         const auto& trunk_at = *world.get<transform3d::Position>(trunk);
         const auto& top_at = *world.get<transform3d::Position>(top);
-        CHECK(std::abs(trunk_at.x - trunk_before.x) < 1e-3F);
+        CHECK(std::abs(trunk_at.x - foot.x) < 1e-3F);
         CHECK(trunk_at.z < trunk_before.z - 1.5F);
-        CHECK(std::abs(top_at.x - top_before.x) < 1e-3F);
+        CHECK(std::abs(top_at.x - foot.x) < 1e-3F);
         CHECK(top_at.z < top_before.z - 3.0F);
     }
 }

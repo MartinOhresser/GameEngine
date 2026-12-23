@@ -6,6 +6,8 @@
 // (`paint_3d`), which works wherever SDL_Renderer does (WebAssembly, software rendering, tests).
 
 #include "ge/app/render.hpp"
+#include "ge/app/shadow_cascades.hpp"
+#include "ge/app/tone.hpp"
 #include "ge/core/math3d.hpp"
 
 #include <SDL3/SDL.h>
@@ -52,18 +54,22 @@ using ModelAssets = std::vector<ModelAsset>;
 /// A colour 0xRRGGBBAA as red, green and blue from 0 to 1.
 [[nodiscard]] Vec3 rgb_of(std::uint32_t color) noexcept;
 
-/// The colour of the sky looking along `direction`.
-[[nodiscard]] Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept;
+/// A colour of the data (0xRRGGBBAA) as the world computes with it: an amount of light for the
+/// film image (app::ScreenEffects::film), the screen colour itself without.
+[[nodiscard]] Vec3 light_of(std::uint32_t color, bool film) noexcept;
+
+/// The light of the sky looking along `direction`.
+[[nodiscard]] Vec3 sky_color(const app::Scene3D& scene, Vec3 direction, bool film) noexcept;
 
 /// The colour of a point `world` of a surface of colour `color` (red, green, blue from 0 to 1)
 /// that faces `normal` there, seen from `eye`: lit by the scene when `lit`, glowing by `glow`,
 /// fogged; what the shaders compute for each pixel.
 [[nodiscard]] Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 world,
-                         Vec3 normal, Vec3 eye) noexcept;
+                         Vec3 normal, Vec3 eye, bool film) noexcept;
 
 /// The same for a point of a basic shape.
 [[nodiscard]] Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world,
-                         Vec3 normal, Vec3 eye) noexcept;
+                         Vec3 normal, Vec3 eye, bool film) noexcept;
 
 /// What a frame draws in 3D.
 struct Frame3D {
@@ -72,6 +78,8 @@ struct Frame3D {
     const ModelAssets* assets = nullptr;
     app::View3D view;
     app::Scene3D scene;
+    app::ScreenEffects effects; ///< Its exposure, grade and glow (ADR 0018).
+    int quality = 2;            ///< `app::setting::graphics_quality`.
 };
 
 /// Paints the sky, the shapes and the models with SDL_RenderGeometry into the renderer's current
@@ -116,6 +124,19 @@ private:
     /// Sends to the graphics card what this frame needs and does not have yet (the models it
     /// draws) and the places of their copies; false when it could not.
     bool upload(SDL_GPUCommandBuffer* command, const Frame3D& frame);
+    /// The shadow maps (render3d_shadows.cpp): their pipelines, the atlas of the size the
+    /// quality asks for, and the pass that draws the casters into it.
+    bool make_shadow_pipelines(std::string& error);
+    bool make_shadow_atlas(int resolution);
+    void draw_shadows(SDL_GPUCommandBuffer* command, const Frame3D& frame,
+                      const std::vector<app::ShadowCascade>& cascades);
+    /// The finished picture (render3d_image.cpp): the glow out of the scene's light, then the
+    /// film curve and the grade into the picture the renderer shows.
+    bool make_image_pipelines(std::string& error);
+    bool make_bloom_targets(int width, int height);
+    void release_bloom_targets();
+    void draw_bloom(SDL_GPUCommandBuffer* command, const app::ScreenEffects& effects);
+    void draw_final(SDL_GPUCommandBuffer* command, const app::ScreenEffects& effects, float bloom);
     /// Draws the copies of this frame, the world's then what is held in view, on a picture
     /// `width` by `height`.
     void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
@@ -149,6 +170,14 @@ private:
     [[nodiscard]] std::vector<Instance> gather(const Frame3D& frame);
     /// Makes room on the GPU for `count` copies.
     [[nodiscard]] bool reserve_instances(std::size_t count);
+    /// The casters of a cascade, seen from the sun (render3d_shadows.cpp).
+    void draw_shape_shadows(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                            const Frame3D& frame, const Mat4& light);
+    void draw_model_shadows(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                            const Mat4& light);
+    /// The texture of a model's picture, white for none.
+    [[nodiscard]] SDL_GPUTexture* texture_of(const GpuModel& model, int picture) const noexcept;
+
     void release_model(GpuModel& model);
     bool make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass* copy,
                     std::vector<SDL_GPUTransferBuffer*>& transfers);
@@ -168,12 +197,25 @@ private:
     SDL_GPUTransferBuffer* instance_transfer_ = nullptr;
     std::uint32_t instance_capacity_ = 0;                   ///< In copies.
     std::vector<SDL_GPUTransferBuffer*> pending_transfers_; ///< Released once the frame is sent.
-    /// The scene of the frame being drawn, as the shaders read it (render3d.cpp).
-    std::array<float, 120> scene_{};
+    SDL_GPUGraphicsPipeline* shadow_mesh_ = nullptr;
+    SDL_GPUGraphicsPipeline* shadow_model_ = nullptr;
+    SDL_GPUSampler* shadow_sampler_ = nullptr; ///< Compares depths, smoothly.
+    SDL_GPUTexture* shadow_atlas_ = nullptr;   ///< The cascades, side by side.
+    int shadow_resolution_ = 0;                ///< Of each cascade's map.
+    SDL_GPUTextureFormat shadow_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
+    SDL_GPUGraphicsPipeline* bloom_down_ = nullptr;
+    SDL_GPUGraphicsPipeline* bloom_up_ = nullptr;
+    SDL_GPUGraphicsPipeline* final_pipeline_ = nullptr;
+    SDL_GPUSampler* clamp_sampler_ = nullptr; ///< For whole pictures.
+    SDL_GPUTexture* black_ = nullptr;         ///< The glow of a picture without one.
+    std::vector<SDL_GPUTexture*> bloom_;      ///< Smaller and smaller, from half the size.
+    /// The frame as scene.hlsli reads it (`SceneUniforms`), for the models.
+    std::array<float, 212> scene_{};
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUSampleCount samples_ = SDL_GPU_SAMPLECOUNT_1;
-    SDL_GPUTexture* color_ = nullptr;   ///< What is drawn, many samples a pixel.
-    SDL_GPUTexture* picture_ = nullptr; ///< One sample a pixel: what the renderer shows.
+    SDL_GPUTexture* color_ = nullptr;   ///< The light drawn, many samples a pixel.
+    SDL_GPUTexture* light_ = nullptr;   ///< The light of the scene, one sample a pixel.
+    SDL_GPUTexture* picture_ = nullptr; ///< The finished picture: what the renderer shows.
     SDL_GPUTexture* depth_ = nullptr;
     SDL_Texture* texture_ = nullptr; ///< `picture_` as a texture of the renderer.
     int width_ = 0;

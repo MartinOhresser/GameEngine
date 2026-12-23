@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "locale": "fr",
+  "entries": {
+    "ile.wood": "Bois : {value}",
+    "ile.dot": "·"
+  }
+}

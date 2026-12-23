@@ -387,11 +387,18 @@ void App::run_startup_once() {
 }
 
 void App::advance(std::chrono::nanoseconds real_delta) {
-    run_startup_once();
-
     const std::uint64_t elapsed_ns =
         real_delta.count() > 0 ? static_cast<std::uint64_t>(real_delta.count()) : 0;
-    accumulator_ns_ += elapsed_ns;
+    const Time* time = world_.resource<Time>();
+    const std::uint32_t speed = time != nullptr ? std::max<std::uint32_t>(time->speed, 1U) : 1U;
+    run_frame(elapsed_ns, elapsed_ns * speed, max_catch_up_ticks_ * speed);
+}
+
+void App::run_frame(std::uint64_t elapsed_ns, std::uint64_t simulated_ns,
+                    std::uint32_t most_ticks) {
+    run_startup_once();
+
+    accumulator_ns_ += simulated_ns;
     if (Time* time = world_.resource<Time>(); time != nullptr) {
         time->frame_delta = static_cast<float>(elapsed_ns) * 1e-9F;
     }
@@ -399,7 +406,7 @@ void App::advance(std::chrono::nanoseconds real_delta) {
     run_stage(Stage::PreUpdate);
 
     std::uint32_t ticks_run = 0;
-    while (accumulator_ns_ >= step_ns_ && ticks_run < max_catch_up_ticks_) {
+    while (accumulator_ns_ >= step_ns_ && ticks_run < most_ticks) {
         begin_tick_input();
         run_stage(Stage::FixedUpdate);
         accumulator_ns_ -= step_ns_;
@@ -424,7 +431,7 @@ void App::advance(std::chrono::nanoseconds real_delta) {
 }
 
 void App::update() {
-    advance(std::chrono::nanoseconds(static_cast<std::int64_t>(step_ns_)));
+    run_frame(step_ns_, step_ns_, 1U);
 }
 
 void App::run_frames(std::uint32_t frames) {
