@@ -73,9 +73,10 @@ Fields fields_of(const ecs::World& world, const app::FieldTable* table, ecs::Ent
     }
     for (const std::string_view name : names) {
         const std::optional<std::uint32_t> field = index_of(*table, name);
-        const auto value =
-            field ? app::number_in(world, table, entity, *field) : std::optional<double>();
-        if (value) {
+        if (!field) {
+            continue;
+        }
+        if (const auto value = app::number_in(world, table, entity, *field); value) {
             found.emplace_back(*field, *value);
         }
     }
