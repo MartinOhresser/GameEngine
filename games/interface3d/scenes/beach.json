@@ -1986,7 +1986,8 @@
         },
         "toggle.Toggle": {
           "action": "pause",
-          "off": "resume"
+          "off": "resume",
+          "while_paused": true
         },
         "toggle.ActiveBy": {
           "toggle": "options",
