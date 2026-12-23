@@ -385,20 +385,34 @@ void wear(ecs::World& world) {
     }
 }
 
+namespace {
+
+/// `yaw`, a direction of the world, as an entity that leans in the frame of `base` has it. The axis
+/// it tips around is what is carried over: it holds when `base` already leans that way itself.
+float yaw_within(Quat base, float yaw) {
+    const float angle = radians(yaw);
+    const Vec3 right = rotate(conjugate(base), {std::cos(angle), 0.0F, -std::sin(angle)});
+    return degrees(std::atan2(-right.z, right.x));
+}
+
+} // namespace
+
 void topple(ecs::World& world) {
-    world.each<const Topple, transform3d::Attach>(
-        [&](ecs::Entity entity, const Topple& part, transform3d::Attach& attached) {
-            const ecs::Entity holder = sturdy_of(world, entity);
-            if (holder.is_null()) {
-                return;
-            }
-            const Sturdy& sturdy = *world.get<Sturdy>(holder);
-            // There and back twice while the blow is felt, less and less.
-            constexpr float turns = 4.0F * std::numbers::pi_v<float>;
-            const float tremble = sturdy.shake * std::sin((1.0F - sturdy.shake) * turns);
-            attached.lean = (part.angle * sturdy.falling * sturdy.falling) + (part.give * tremble);
-            attached.lean_yaw = sturdy.away;
-        });
+    world.each<const Topple, transform3d::Attach>([&](ecs::Entity entity, const Topple& part,
+                                                      transform3d::Attach& attached) {
+        const ecs::Entity holder = sturdy_of(world, entity);
+        if (holder.is_null()) {
+            return;
+        }
+        const Sturdy& sturdy = *world.get<Sturdy>(holder);
+        // There and back twice while the blow is felt, less and less.
+        constexpr float turns = 4.0F * std::numbers::pi_v<float>;
+        const float tremble = sturdy.shake * std::sin((1.0F - sturdy.shake) * turns);
+        attached.lean = (part.angle * sturdy.falling * sturdy.falling) + (part.give * tremble);
+        // An Attach leans in the frame of what the part belongs to, which may be turned.
+        attached.lean_yaw =
+            yaw_within(transform3d::orientation_of(world, owner_of(world, entity)), sturdy.away);
+    });
 }
 
 void stage(ecs::World& world) {

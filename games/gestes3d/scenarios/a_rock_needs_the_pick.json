@@ -12,12 +12,12 @@
     {"tick": 174, "action": "move_x", "value": 0},
     {"tick": 184, "action": "turn_y", "value": 1},
     {"tick": 196, "action": "turn_y", "value": 0},
-    {"tick": 206, "action": "use", "value": 1},
-    {"tick": 209, "action": "use", "value": 0},
+    {"tick": 206, "action": "act", "value": 1},
+    {"tick": 209, "action": "act", "value": 0},
     {"tick": 256, "action": "take_pick", "value": 1},
     {"tick": 259, "action": "take_pick", "value": 0},
-    {"tick": 276, "action": "use", "value": 1},
-    {"tick": 436, "action": "use", "value": 0}
+    {"tick": 276, "action": "act", "value": 1},
+    {"tick": 436, "action": "act", "value": 0}
   ],
   "expect": [
     {"at": 246, "check": "rock_1.strike3d.Sturdy.taken == 0"},

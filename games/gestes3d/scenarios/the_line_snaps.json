@@ -6,10 +6,10 @@
   "ticks": 803,
   "long": true,
   "inputs": [
-    {"tick": 20, "action": "use", "value": 1},
-    {"tick": 65, "action": "use", "value": 0},
-    {"tick": 546, "action": "use", "value": 1},
-    {"tick": 663, "action": "use", "value": 0}
+    {"tick": 20, "action": "act", "value": 1},
+    {"tick": 65, "action": "act", "value": 0},
+    {"tick": 546, "action": "act", "value": 1},
+    {"tick": 663, "action": "act", "value": 0}
   ],
   "expect": [
     "catcher.tug.Tug.breaks == 1",

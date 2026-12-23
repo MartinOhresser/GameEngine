@@ -2,25 +2,25 @@
 
 Ce que le joueur fait de ses mains, en vue à la première personne ([docs/RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne)) : lancer, attendre, ferrer, ramener ; frapper en rythme avec le bon outil ; choisir un plan, le poser, le bâtir. Chaque geste est un assemblage de petits modules sans mot de jeu : une attente avec une touche à saisir sert aussi bien à un tir de réflexe, une tension à tenir à une corde qu'on tire à deux.
 
-Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
+Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`), et le flanc d'une colline (`hill`). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
 
 ```bash
 ./build/platform/platform/sdl/geplay games/gestes3d/game.json     # y jouer
 ./build/dev/runner/gerun games/gestes3d/game.json --test          # ses scénarios, réussis et ratés
 ```
 
-Clic gauche, E ou la gâchette droite : le geste (tenir, lâcher, appuyer). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la canne, la hache, la pioche, le marteau. B : les plans. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
+Les commandes sont celles d'Îlot. Clic gauche ou la gâchette droite : le geste de l'outil (tenir, lâcher, appuyer), et poser un plan. E ou le bouton ouest : utiliser ce qu'on a devant soi (ici, agrandir une cabane finie). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la hachette, la canne, la pioche, le marteau. B : les plans ; flèches gauche et droite, qui ne font donc pas marcher (ou Tab, ou la croix) : le plan d'avant ou d'après. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
 
 ## La pêche
 
 | Moment | Module | Ce que fait le jeu |
 | --- | --- | --- |
-| Charger le lancer | `gesture.Charge` | tant que `use` est tenue, `load` monte de 0 à 1 en `full` secondes ; lâchée, elle lève `cast` et garde sa force dans `power` |
+| Charger le lancer | `gesture.Charge` | tant que `act` est tenue, `load` monte de 0 à 1 en `full` secondes ; lâchée, elle lève `cast` et garde sa force dans `power` |
 | Lancer | `launch3d.Thrown` | le flotteur part de la main (`from`) vers où l'œil regarde (`aim`), entre `min_speed` et `max_speed` selon `power` ; il s'arrête sur l'eau (`surface`, lève `splash`) ou par terre (`dry`) |
 | Ce qui mord | `lottery.Draw` | au `splash`, tire un des `Lot` du groupe : chacun a un poids, des conditions (`Need`), une taille au hasard |
 | Attendre, sentir | `reaction.Cue` | une attente au hasard (`wait_min` à `wait_max`), de fausses touches (`feints`, action `nibble`), puis la vraie (`bite`) |
 | Ferrer | `reaction.Cue` | appuyer pendant `window` secondes lève `hooked` ; trop tôt (`early_action`) ou trop tard (`late_action`), c'est raté, et avec `again` une autre touche viendra |
-| Ramener | `tug.Tug` | tenir `use` tend le fil, lâcher le détend ; la tension doit rester dans une bande qui bouge |
+| Ramener | `tug.Tug` | tenir `act` tend le fil, lâcher le détend ; la tension doit rester dans une bande qui bouge |
 | Le fil et la canne | `cord3d.Cord` | une corde qui pend entre deux entités, se tend et se pose sur l'eau (`floor`) ; la canne en est une aussi, qui plie |
 | La prise | `lottery.Draw`, `lottery.Reveal` | `caught` compte la prise dans le panier et montre le poisson et son poids quelques secondes |
 
@@ -117,6 +117,16 @@ Le module `build3d` tient tout le chantier, du plan à la version suivante. Il n
 | Démonter | `Bringer.demolish` | le chantier s'en va et rend `refund` de ce qu'on y a mis |
 
 Un chantier est un préfab : sa racine porte `Site`, une boîte `collision3d.Sensor` autour de lui (on l'atteint, on la traverse), un `strike3d.Sturdy` de résistance 0 (il ne casse jamais) et son `Yield` ; ses parties portent les `Supply` et les `InStage`, posées par `transform3d.Attach`. La cabane de `gestes3d` a les trois étapes de `cabane_a`, `cabane_b` et `cabane_c` : une fois les modèles 3D lus par le moteur, chaque étape devient une seule partie avec son modèle.
+
+**Bâtir sur un relief** (`terrain3d.Terrain` avec `collision3d.Solid` ; scène `hill`). Le terrain sous un plan est regardé partout, et pas seulement aux coins : une bosse au milieu compte. `Plan.uneven` dit la dénivelée acceptée, et `Plan.stand` à quelle hauteur on pose :
+
+| `stand` | Où l'on pose | Ce qu'il faut au bâtiment |
+| --- | --- | --- |
+| 0 (défaut) | au point le plus bas | rien, si le sol peut dépasser un peu du plancher |
+| 1 | au point le plus haut | des pieux ou une base qui descendent d'au moins `uneven` |
+| 0,5 | à mi-hauteur | un sol aplani : ce qu'on ôte d'un côté comble l'autre |
+
+Pour aplanir, une partie du chantier porte un `terrain3d.Shape` avec `mode` 3, `height` 0 et `from_self` (la hauteur est alors celle du chantier, tourné comme lui). Avec un `InStage`, le terrassement ne se fait qu'au début des travaux ; démonter le chantier rend son sol à la colline. Dans `gestes3d`, c'est `earthworks()`.
 
 Le même bouton pose, apporte et frappe. Seul le marteau bâtit : la hache et la pioche ont un `Edge` de force 0 contre la matière `frame`.
 

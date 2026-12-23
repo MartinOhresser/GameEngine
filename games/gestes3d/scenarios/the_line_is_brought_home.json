@@ -6,8 +6,8 @@
   "ticks": 372,
   "long": true,
   "inputs": [
-    {"tick": 20, "action": "use", "value": 1},
-    {"tick": 90, "action": "use", "value": 0},
+    {"tick": 20, "action": "act", "value": 1},
+    {"tick": 90, "action": "act", "value": 0},
     {"tick": 202, "action": "home", "value": 1},
     {"tick": 206, "action": "home", "value": 0}
   ],
