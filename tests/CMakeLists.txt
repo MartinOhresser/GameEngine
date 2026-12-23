@@ -6,6 +6,7 @@ add_executable(
   core/test_math3d.cpp
   core/test_path.cpp
   core/test_random.cpp
+  core/test_swell.cpp
   core/test_version.cpp
   game/test_atlas.cpp
   game/test_game.cpp
