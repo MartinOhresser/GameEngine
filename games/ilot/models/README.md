@@ -33,6 +33,11 @@ Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée 
 | `pecher` | 3,6 s | boucle | canne en main droite, à deux mains |
 | `saluer` | 1,6 s | boucle | bras droit |
 | `asseoir` | 1,5 s | une fois | finit assis par terre ; à rejouer à l'envers pour se relever |
+| `epuise` | 5,2 s | boucle | assis par terre, effondré, la tête qui dodeline |
+| `redresser` | 3,0 s | une fois | part de `epuise` : lève la tête, une main en visière, puis se met debout, bras levés |
+| `appeler` | 1,3 s | boucle | grands signes des deux bras, à voir de loin |
+| `embarquer` | 2,8 s | une fois | debout, enjambe un bord, finit assis sur un banc |
+| `assis` | 4,4 s | boucle | sur un banc dont le dessus est à 0,37 m des pieds, mains sur les genoux |
 
 Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 

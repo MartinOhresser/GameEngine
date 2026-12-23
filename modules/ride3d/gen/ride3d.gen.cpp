@@ -397,7 +397,7 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Seat", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Seat>}, {"Rider", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Rider>}}};
 
 constexpr std::array<std::string_view, 13> system_0_reads{"ride3d.Seat", "ride3d.Rider", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform2d.Owner", "transform2d.Disabled", "transform2d.Hidden", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation"};
-constexpr std::array<std::string_view, 6> system_0_writes{"ride3d.Seat", "ride3d.Rider", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Velocity"};
+constexpr std::array<std::string_view, 7> system_0_writes{"ride3d.Seat", "ride3d.Rider", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Velocity", "transform3d.Riding"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"ride3d.ride", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 4> depends{"collision3d", "tag", "transform2d", "transform3d"};

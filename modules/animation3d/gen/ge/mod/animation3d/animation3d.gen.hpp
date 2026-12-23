@@ -12,7 +12,7 @@
 
 namespace ge::mod::animation3d {
 
-/// Plays, on the entity's model3d.Model, the Clip of set (an item of the game's "animation_set" list) that its state asks for (see Clip), by its model3d.Pose, which it is given if it has none. speed multiplies the pace of the clips that do not follow the ground. moving is how fast the entity goes along the ground, in units a second, however it is moved (a velocity, a path, a character walked by the player): a number for the Clips to look at (field "animation3d.Animator.moving"). acted is on for the tick when the clip reaches its moment (see Clip.action_at). clip (which Clip plays, by its place among them), undoing (it is played backwards before it is left), last_x, last_z and known are its memory. A transform2d.Disabled entity stays on its moment.
+/// Plays, on the entity's model3d.Model, the Clip of set (an item of the game's "animation_set" list) that its state asks for (see Clip), by its model3d.Pose, which it is given if it has none. speed multiplies the pace of the clips that do not follow the ground. moving is how fast the entity goes along the ground, in units a second, however it is moved (a velocity, a path, a character walked by the player; 0 while it is transform3d.Riding): a number for the Clips to look at (field "animation3d.Animator.moving"). acted is on for the tick when the clip reaches its moment (see Clip.action_at). clip (which Clip plays, by its place among them), undoing (it is played backwards before it is left), last_x, last_z and known are its memory. A transform2d.Disabled entity stays on its moment.
 struct Animator {
     std::uint32_t set = 0U;
     float speed = 1.0F;
@@ -90,7 +90,7 @@ struct Clip {
     [[nodiscard]] friend bool operator==(const Clip&, const Clip&) = default;
 };
 
-/// Turns the entity (the yaw of its transform3d.Rotation, given if it has none) towards where it goes, by at most turn degrees a second; when it stops it keeps looking that way. An entity of the 2D plane that has a transform2d.Rotation looks where that one says (its transform3d.OnPlane then needs turn off). A model faces +Z; yaw is added for one that faces another way. toward names a tag: while the oldest entity with that tag is within units away, near is on, and an entity that stands still turns to it (someone who greets whoever comes, a guard, a flower). last_x, last_z and known are its memory.
+/// Turns the entity (the yaw of its transform3d.Rotation, given if it has none) towards where it goes, by at most turn degrees a second; when it stops it keeps looking that way. An entity of the 2D plane that has a transform2d.Rotation looks where that one says (its transform3d.OnPlane then needs turn off). A model faces +Z; yaw is added for one that faces another way. toward names a tag: while the oldest entity with that tag is within units away, near is on, and an entity that stands still turns to it (someone who greets whoever comes, a guard, a flower). One that is transform3d.Riding stands still: it stays as what carries it turns it, unless it turns to someone. last_x, last_z and known are its memory.
 struct Heading {
     float turn = 540.0F;
     float yaw = 0.0F;

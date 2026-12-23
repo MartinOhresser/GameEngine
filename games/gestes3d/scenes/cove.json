@@ -132,8 +132,179 @@
         "model3d.Model": {"model": "radeau"},
         "collision3d.Box": {"width": 2.2, "height": 0.6, "depth": 2.6},
         "collision3d.Solid": {},
-        "ride3d.Seat": {"x": 0.2, "y": 0.29, "z": 0.1, "yaw": 180}
+        "ride3d.Seat": {"x": 0.2, "y": 0.6499999999999999, "z": 0.1, "yaw": 180}
       }
+    },
+    {
+      "name": "clip_adrift_epuise",
+      "components": {"animation3d.Clip": {"set": "adrift", "animation": "epuise"}}
+    },
+    {
+      "name": "clip_rises_redresser",
+      "components": {"animation3d.Clip": {"set": "rises", "animation": "redresser", "fade": 0.25}}
+    },
+    {
+      "name": "clip_calls_appeler",
+      "components": {"animation3d.Clip": {"set": "calls", "animation": "appeler", "fade": 0.25}}
+    },
+    {
+      "name": "clip_boards_embarquer",
+      "components": {"animation3d.Clip": {"set": "boards", "animation": "embarquer", "fade": 0.3}}
+    },
+    {
+      "name": "clip_rides_assis",
+      "components": {"animation3d.Clip": {"set": "rides", "animation": "assis", "fade": 0.4}}
+    },
+    {
+      "name": "clip_ashore_repos",
+      "components": {"animation3d.Clip": {"set": "ashore", "animation": "repos", "fade": 0.5}}
+    },
+    {
+      "name": "clip_ashore_marche",
+      "components": {
+        "animation3d.Clip": {
+          "set": "ashore",
+          "animation": "marche",
+          "priority": 1,
+          "field": "animation3d.Animator.moving",
+          "min": 0.25
+        }
+      }
+    },
+    {
+      "name": "guest_looks",
+      "components": {
+        "rules.Watch": {
+          "source": "guest",
+          "own": false,
+          "min": 1,
+          "once": true,
+          "field": "animation3d.Heading.near",
+          "action": "guest_seen"
+        }
+      }
+    },
+    {
+      "name": "guest_rises",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_seen",
+          "source": "guest_drawn",
+          "field": "animation3d.Animator.set",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "guest_is_up",
+      "components": {"rules.Press": {"start": "guest_seen", "action": "guest_calls", "ticks": 1, "delay": 175}}
+    },
+    {
+      "name": "guest_calls",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_calls",
+          "source": "guest_drawn",
+          "field": "animation3d.Animator.set",
+          "value": 2
+        }
+      }
+    },
+    {
+      "name": "guest_boards",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_on",
+          "source": "guest_drawn",
+          "field": "animation3d.Animator.set",
+          "value": 3
+        }
+      }
+    },
+    {
+      "name": "guest_is_down",
+      "components": {"rules.Press": {"start": "guest_on", "action": "guest_sits", "ticks": 1, "delay": 165}}
+    },
+    {
+      "name": "guest_rides",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_sits",
+          "source": "guest_drawn",
+          "field": "animation3d.Animator.set",
+          "value": 4
+        }
+      }
+    },
+    {
+      "name": "guest_held",
+      "components": {
+        "rules.OnAction": {"action": "guest_on", "source": "guest", "field": "animation3d.Heading.turn", "value": 0}
+      }
+    },
+    {
+      "name": "guest_ashore",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_off",
+          "source": "guest_drawn",
+          "field": "animation3d.Animator.set",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "guest_turns",
+      "components": {
+        "rules.OnAction": {
+          "action": "guest_off",
+          "source": "guest",
+          "field": "animation3d.Heading.turn",
+          "value": 110
+        }
+      }
+    },
+    {
+      "name": "guest_goes",
+      "components": {
+        "bind.Bind": {
+          "source": "transform3d.Position.z",
+          "target": "fps3d.WalkTo.on",
+          "from": "guest",
+          "onto": "guest",
+          "low": 3,
+          "high": 4,
+          "step": 1
+        }
+      }
+    },
+    {
+      "name": "guest_mood",
+      "components": {
+        "rules.Number": {},
+        "bind.Bind": {
+          "source": "animation3d.Animator.set",
+          "target": "rules.Number.value",
+          "from": "guest_drawn",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "guest_pace",
+      "components": {
+        "rules.Number": {},
+        "bind.Bind": {
+          "source": "animation3d.Animator.moving",
+          "target": "rules.Number.value",
+          "from": "guest_drawn",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "guest_spot",
+      "components": {"tag.Tag": {"tag": "guest_spot"}, "transform3d.Position": {"x": 3.5, "y": 0, "z": 19}}
     },
     {
       "name": "prompt",
@@ -620,6 +791,10 @@
       "prefab": "boat",
       "components": {"transform3d.Position": {"x": 0, "y": 0, "z": 7.5}}
     },
-    {"name": "guest", "prefab": "guest"}
+    {
+      "name": "guest",
+      "prefab": "guest",
+      "components": {"transform3d.Position": {"x": -2, "y": 1, "z": -24}}
+    }
   ]
 }

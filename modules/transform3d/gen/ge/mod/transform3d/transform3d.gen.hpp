@@ -169,6 +169,13 @@ struct OnPlane {
     [[nodiscard]] friend bool operator==(const OnPlane&, const OnPlane&) = default;
 };
 
+/// The entity is on something that takes it along (a boat, a cart, a lift): where it goes is not where it steps. What carries it adds this and removes it (ride3d does). What watches an entity go takes it, and the parts attached to it, for standing still (animation3d: it neither walks nor turns towards where it goes).
+struct Riding {
+    void hash(::ge::Hasher& /*hasher*/) const {}
+
+    [[nodiscard]] friend bool operator==(const Riding&, const Riding&) = default;
+};
+
 /// The other way round from OnPlane: an entity that lives in 3D (the player of a first-person game, something carried by water or physics) and that the 2D plane has to see (modules that work there: who is near whom, what an eye watches, a map). Each tick the x and z of its transform3d.Position, divided by scale, become its transform2d.Position, which is added if it has none; scale is the same number as the OnPlane entities around it, and 0 does nothing. The 3D Position leads: an OnPlane on the same entity is ignored. What moves it later in the tick is seen on the next one.
 struct ToPlane {
     float scale = 1.0F;

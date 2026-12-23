@@ -15,6 +15,7 @@
     "light3d",
     "mesh3d",
     "model3d",
+    "animation3d",
     "cord3d",
     "gesture",
     "bind",
@@ -86,7 +87,10 @@
       "too_far",
       "no_ground",
       "guest_on",
-      "guest_off"
+      "guest_off",
+      "guest_seen",
+      "guest_calls",
+      "guest_sits"
     ],
     "tag": [
       "reef_water",
@@ -130,6 +134,7 @@
       "touch_plan",
       "touch_turn",
       "raft",
+      "guest_spot",
       "say_beat",
       "say_aground",
       "say_too_far",
@@ -142,13 +147,15 @@
       "board",
       "oar_right",
       "oar_left",
-      "guest"
+      "guest",
+      "guest_drawn"
     ],
     "lottery": ["sea"],
     "phase": ["rod", "line_out", "axe", "pick", "hammer", "plan"],
     "material": ["wood", "stone", "frame"],
     "resource": ["wood", "stone"],
     "group": ["walk"],
+    "animation_set": ["adrift", "rises", "calls", "boards", "rides", "ashore"],
     "model_part": ["rames_rangees"]
   },
   "atlases": ["art/font.json", "art/ui.json"],
@@ -159,7 +166,8 @@
     "models/barque.glb",
     "models/rame_vue_g.glb",
     "models/rame_vue_d.glb",
-    "models/radeau.glb"
+    "models/radeau.glb",
+    "models/maelle.glb"
   ],
   "prefabs": [
     "prefabs/sardine.json",

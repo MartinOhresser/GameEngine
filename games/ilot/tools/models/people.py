@@ -10,7 +10,9 @@ and its animations, computed here. See docs/adr/0020-modeles-generes.md.
 
 A person faces +z: their right (bras_d, jambe_d) is towards -x. Every model carries the animations:
 repos, marche, course, porter, frapper, pecher, saluer (loops) and asseoir (once, ends seated on the
-ground)."""
+ground); epuise (loop, slumped on the ground), redresser (once, from there to standing, eyes far off),
+appeler (loop, both arms waved overhead), embarquer (once, over a side and down on a bench) and assis
+(loop, on a bench)."""
 
 from __future__ import annotations
 
@@ -366,6 +368,61 @@ def animate(m: Model, scale: float) -> None:
               "avant_bras_g": (-34, 0, -16), "avant_bras_d": (-34, 0, 16)}
     times, poses = keyed(1.5, [(0.0, stand), (0.65, crouch), (1.5, seated)], 24)
     add_clip(m, scale, "asseoir", times, poses, loop=False)
+
+    # Slumped on the ground, arms over the knees: only the breath, and the head that nods now and then.
+    slumped = {**seated, "torse": (34, 0, 3), "tete": (30, 0, 4), "bras_g": (-74, 0, 4), "bras_d": (-72, 0, -6),
+               "avant_bras_g": (-16, 0, -22), "avant_bras_d": (-14, 0, 24)}
+    times, phases = cycle(5.2, 20)
+    poses = [{**slumped, "torse": (34 - 3.2 * math.sin(2 * p), 0, 3), "tete": (30 + 4 * math.sin(p) + 1.5 * math.sin(2 * p), 0, 4),
+              "bras_g": (-74 + 2.6 * math.sin(2 * p), 0, 4), "bras_d": (-72 + 2.6 * math.sin(2 * p), 0, -6)}
+             for p in phases]
+    add_clip(m, scale, "epuise", times, poses)
+
+    # The head comes up first, then the body: something was seen far away.
+    noticed = {**seated, "torse": (18, 0, 0), "tete": (-14, 0, 0), "bras_g": (-60, 0, 6), "bras_d": (-60, 0, -6)}
+    shaded = {**noticed, "torse": (8, 0, 0), "tete": (-8, 0, 0), "bras_d": (-112, 0, -34), "avant_bras_d": (-104, 0, 38)}
+    apart = {"jambe_g": (-6, 0, 9), "tibia_g": (10, 0, 0), "pied_g": (-4, 0, -9), "jambe_d": (-6, 0, -9),
+             "tibia_d": (10, 0, 0), "pied_d": (-4, 0, 9)}
+    up = {**apart, "torse": (-3, 0, 0), "tete": (-4, 0, 0), "bras_g": (-20, 0, 150), "bras_d": (-20, 0, -150),
+          "avant_bras_g": (0, 0, 14), "avant_bras_d": (0, 0, -14)}
+    times, poses = keyed(3.0, [(0.0, slumped), (0.6, noticed), (1.1, shaded), (1.7, shaded), (2.25, crouch), (3.0, up)], 40)
+    add_clip(m, scale, "redresser", times, poses, loop=False)
+
+    # Both arms crossed and opened overhead, the whole body in it.
+    times, phases = cycle(1.3, 24)
+    poses = []
+    for p in phases:
+        wide = math.cos(p)                     # 1 open, -1 crossed
+        bend = 8 + 7 * math.sin(p) ** 2
+        poses.append({"torse": (-4 + 2 * wide, 0, 3 * math.sin(p)), "tete": (-5, 0, -2 * math.sin(p)),
+                      "bras_g": (-20, 0, 152 - 20 * wide), "bras_d": (-20, 0, -152 + 20 * wide),
+                      "avant_bras_g": (0, 0, 14 - 26 * wide), "avant_bras_d": (0, 0, -14 + 26 * wide),
+                      "jambe_g": (-bend * 0.6, 0, 9), "tibia_g": (bend, 0, 0), "pied_g": (-bend * 0.4, 0, -9),
+                      "jambe_d": (-bend * 0.6, 0, -9), "tibia_d": (bend, 0, 0), "pied_d": (-bend * 0.4, 0, 9)})
+    add_clip(m, scale, "appeler", times, poses)
+
+    # On a low bench (its top 0.37 m over the feet), hands on the knees.
+    bench = {"torse": (7, 0, 0), "tete": (-4, 0, 0), "jambe_g": (-92, 0, 7), "tibia_g": (88, 0, 0),
+             "jambe_d": (-92, 0, -7), "tibia_d": (88, 0, 0), "bras_g": (-24, 0, 9), "bras_d": (-24, 0, -9),
+             "avant_bras_g": (-36, 0, -12), "avant_bras_d": (-36, 0, 12)}
+    # One leg over the side, then the other, a hand out for balance, then down.
+    over = {"torse": (16, 0, 0), "tete": (4, 0, 0), "jambe_d": (-96, 0, -8), "tibia_d": (84, 0, 0),
+            "jambe_g": (4, 0, 2), "tibia_g": (4, 0, 0), "bras_g": (-30, 0, 48), "avant_bras_g": (-14, 0, 0),
+            "bras_d": (-50, 0, -20), "avant_bras_d": (-24, 0, 0)}
+    inside = {"torse": (22, 0, 0), "tete": (2, 0, 0), "jambe_d": (-38, 0, -4), "tibia_d": (40, 0, 0),
+              "jambe_g": (18, 0, 4), "tibia_g": (24, 0, 0), "bras_g": (-26, 0, 52), "avant_bras_g": (-16, 0, 0),
+              "bras_d": (-40, 0, -34), "avant_bras_d": (-20, 0, 0)}
+    follow = {"torse": (18, 0, 0), "tete": (2, 0, 0), "jambe_d": (4, 0, -3), "tibia_d": (14, 0, 0),
+              "jambe_g": (-80, 0, 8), "tibia_g": (92, 0, 0), "bras_g": (-22, 0, 40), "avant_bras_g": (-20, 0, 0),
+              "bras_d": (-30, 0, -44), "avant_bras_d": (-16, 0, 0)}
+    settling = {**bench, "torse": (30, 0, 0), "tete": (-8, 0, 0), "bras_g": (-40, 0, 22), "bras_d": (-40, 0, -22)}
+    times, poses = keyed(2.8, [(0.0, stand), (0.6, over), (1.05, inside), (1.6, follow), (2.2, settling), (2.8, bench)], 40)
+    add_clip(m, scale, "embarquer", times, poses, loop=False)
+
+    times, phases = cycle(4.4, 16)
+    poses = [{**bench, "torse": (7 + 1.4 * math.sin(2 * p), 1.5 * math.sin(p), 0),
+              "tete": (-4 - 1.2 * math.sin(2 * p), 9 * math.sin(p), 0)} for p in phases]
+    add_clip(m, scale, "assis", times, poses)
 
 
 # ---------------------------------------------------------------------- the islanders

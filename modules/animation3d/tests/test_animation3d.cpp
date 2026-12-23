@@ -302,6 +302,38 @@ TEST_CASE("animation3d: a Heading looks where it goes, by its turn, and keeps lo
     CHECK(near(scene.app.world().get<transform3d::Rotation>(entity)->yaw, 90.0F));
 }
 
+TEST_CASE("animation3d: one that is carried neither walks nor turns to where it goes") {
+    Scene scene;
+    scene.add(Scene::plain(swing));
+    scene.add(scene.from_speed(walk, 0.1F, 1));
+    auto& world = scene.app.world();
+    const Entity body = scene.actor(2.0F);
+    CHECK(world.insert(body, animation3d::Heading{}));
+    CHECK(world.insert(body, transform3d::Rotation{30.0F}));
+    CHECK(world.insert(body, transform3d::Riding{}));
+    const Entity part = scene.actor();
+    CHECK(world.insert(part, transform3d::Attach{}));
+    CHECK(world.insert(part, transform2d::Owner{body.to_link()}));
+    const auto moving = [&](Entity entity) {
+        return world.get<animation3d::Animator>(entity)->moving;
+    };
+    scene.tick(60);
+    CHECK(world.get<transform3d::Position>(part)->x > 1.5F);
+    CHECK(moving(body) == 0.0F && moving(part) == 0.0F);
+    CHECK(scene.pose(body).animation == swing && scene.pose(part).animation == swing);
+    CHECK(near(world.get<transform3d::Rotation>(body)->yaw, 30.0F));
+    // Put down further on, it did not walk there; then it goes by itself.
+    world.get<transform3d::Position>(body)->x += 5.0F;
+    world.get<transform3d::Velocity>(body)->x = 0.0F;
+    CHECK(world.remove<transform3d::Riding>(body));
+    scene.tick(1);
+    CHECK(moving(body) == 0.0F);
+    world.get<transform3d::Velocity>(body)->x = 2.0F;
+    scene.tick(60);
+    CHECK(moving(body) > 1.5F && moving(part) > 1.5F);
+    CHECK(near(world.get<transform3d::Rotation>(body)->yaw, 90.0F));
+}
+
 TEST_CASE("animation3d: one that stands turns to who comes near, one of the plane where it says") {
     Scene scene;
     const Entity visitor = scene.app.world().spawn();

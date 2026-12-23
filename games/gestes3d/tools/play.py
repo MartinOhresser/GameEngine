@@ -596,13 +596,19 @@ def someone_fetched(gerun):
     player = Player(gerun, "someone_is_fetched_from_a_raft", scene="cove")
     seated = on_board(player)
     there = row_to(player, seated + 20, RAFT, 5.2)
-    look_at(player, there + 80, "guest", 0.7)
+    look_at(player, there + 80, "guest", 0)
     tap(player, there + 90, "use")
     taken = player.first("raft.ride3d.Seat.taken?", lambda v: v == 0, there + 90, 200)
     back = row_to(player, taken + 30, (0, 14), 6.2)
     tap(player, back + 120, "use")
     tap(player, back + 200, "home")
     player.expect = [{"at": seated, "check": "boat.ride3d.Seat.taken == true"},
+                     {"at": seated, "check": "guest_mood.rules.Number.value == 0"},
+                     {"at": there, "check": "guest_mood.rules.Number.value == 2"},
+                     # Taken along at the pace of the oars, she sits still.
+                     {"at": back - 60, "check": "guest_mood.rules.Number.value == 4"},
+                     {"at": back - 60, "check": "guest_pace.rules.Number.value == 0"},
+                     "guest_mood.rules.Number.value == 5",
                      {"at": back, "check": "raft.ride3d.Seat.taken == false"},
                      "guest.ride3d.Rider.stage == 0", "player.ride3d.Rider.stage == 0",
                      "boat.ride3d.Seat.taken == false", "boat.boat3d.Oars.manned == false",

@@ -431,6 +431,65 @@ TEST_CASE("fps3d: a body with no speed of its own is carried, and starts its wal
     CHECK(walk_of(app, body).stride > stride + 0.5F);
 }
 
+TEST_CASE("fps3d: a body led somewhere walks there, whatever the keys, and says when it arrives") {
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"there"}});
+    floor(app);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.world().get<fps3d::Walk>(body)->speed = 1.5F;
+    const ge::ecs::Entity place = app.world().spawn();
+    CHECK(app.world().insert(place, transform3d::Position{3.0F, 5.0F, 4.0F}));
+    CHECK(app.world().insert(place, tag::Tag{7U}));
+    fps3d::WalkTo goal;
+    goal.target = 7U;
+    goal.on = false;
+    goal.arrived_action = 0U;
+    CHECK(app.world().insert(body, goal));
+    const auto away = [&] {
+        return std::hypot(where(app, body).x - where(app, place).x,
+                          where(app, body).z - where(app, place).z);
+    };
+    const auto& led = *app.world().get<fps3d::WalkTo>(body);
+    int arrivals = 0;
+    const auto run = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            app.run_frames(1);
+            arrivals += app.world().resource<ge::app::Actions>()->pressed("there") ? 1 : 0;
+        }
+    };
+    // Off: neither its goal nor the keys move it, and it does not jump.
+    live(app).set("move_y", -1.0F);
+    live(app).set("jump", 1.0F);
+    run(60);
+    CHECK(std::abs(away() - 5.0F) < 0.01F);
+    CHECK(walk_of(app, body).jumps == 0U);
+    // On: 4 units to go at 1.5 a second, straight, whatever the height of the place.
+    app.world().get<fps3d::WalkTo>(body)->on = true;
+    run(120);
+    CHECK(std::abs(away() - 2.0F) < 0.15F);
+    CHECK(std::abs((where(app, body).x * 4.0F) - (where(app, body).z * 3.0F)) < 0.01F);
+    CHECK(!led.arrived);
+    run(120);
+    CHECK(led.arrived);
+    CHECK(std::abs(away() - 1.0F) < 0.06F);
+    CHECK(arrivals == 1);
+    // It lets the place go a little further, then follows, and arrives again.
+    app.world().get<transform3d::Position>(place)->z += 0.3F;
+    const float stood = where(app, body).z;
+    run(60);
+    CHECK(std::abs(where(app, body).z - stood) < 0.01F);
+    app.world().get<transform3d::Position>(place)->z += 1.0F;
+    run(120);
+    CHECK(where(app, body).z > stood + 0.5F);
+    CHECK(led.arrived);
+    CHECK(arrivals == 2);
+    // Nothing answers to the name any more: it stands.
+    CHECK(app.world().despawn(place));
+    run(30);
+    CHECK(!led.arrived);
+    CHECK(arrivals == 2);
+}
+
 TEST_CASE("fps3d: the eye of a carried body takes its heave gently, and nothing else late") {
     ge::app::App app = game();
     floor(app);

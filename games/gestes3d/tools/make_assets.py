@@ -992,32 +992,84 @@ def boat():
     ] + oar(1, "rame_vue_d", "right") + oar(-1, "rame_vue_g", "left")))
 
 
+# How she who is fetched holds herself: one set of clips each, in the order of the animation_set list.
+MOODS = ["adrift", "rises", "calls", "boards", "rides", "ashore"]
+TALL = 1.7
+ONTO_BENCH = 0.36  # from her feet to the top of the bench she sits on
+TURNS = 110  # degrees a second
+
+
 def guest():
-    """Someone on a raft, who comes aboard when asked, and gets off on the beach when asked."""
-    skin, cloth = (236, 190, 156), (196, 84, 66)
-
-    def drawn(name, y, shape, color):
-        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, y, 0), "mesh3d.Material": material(color), **shape})
-
+    """Someone on a raft: slumped, then up and waving when the boat comes near; she comes aboard when
+    asked, and gets off on the beach when asked, where she walks to her spot (guest_spot)."""
     def ask(name, prompt, radius, source, who):
-        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.65, 0),
-                       "collision3d.Capsule": {"radius": radius, "height": 1.3},
+        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0, 0),
+                       "collision3d.Capsule": {"radius": radius, "height": TALL + 0.1},
                        "interact3d.Usable": {"prompt": prompt, "action": "invite", "range": 5},
                        "bind.ShownWhen": {"source": source, "from": who, "min": 1, "max": 1}})
+    # Her body looks to its -Z, as the player's; its Position is its middle. The model, at its feet,
+    # looks to its +Z.
     return prefab("guest", {
         "tag.Tag": {"tag": "guest"}, "transform3d.Position": {}, "transform3d.Rotation": {},
+        "transform3d.Velocity": {}, "collision3d.Capsule": {"radius": 0.3, "height": TALL},
+        "collision3d.Contacts": {},
+        "fps3d.Walk": {"speed": 1.4, "acceleration": 5, "braking": 8, "jump_height": 0},
+        "fps3d.WalkTo": {"target": "guest_spot", "on": False, "stop": 0.3},
         "ride3d.Rider": {"board": "invite", "leave": "invite", "seat": "bench", "starts_on": "raft",
-                         "range": 6, "sit": -0.36, "drop": 1.4, "step_out": 2.6,
+                         "range": 6, "sit": round(TALL / 2 - ONTO_BENCH, 3), "drop": 1.6,
+                         "step_out": 2.6, "turned": "transform3d.Rotation.yaw",
                          "seated_action": "guest_on",
                          "left_action": "guest_off", "refused_action": "no_ground"},
+        "animation3d.Heading": {"turn": TURNS, "yaw": 180, "toward": "player", "within": 22},
     }, named([
-        # What is looked at to ask, only when it can be done: around the chest, a shape being
-        # centred on its Position. Where both could be, the first, wider, is met before the other.
-        ask("guest_up", "do.guest_up", 0.4, "ride3d.Seat.taken", "raft"),
-        ask("guest_down", "do.guest_down", 0.35, "ride3d.Rider.can_leave", "guest"),
-        drawn("guest_body", 0.42, {"mesh3d.Cylinder": {"radius": 0.24, "height": 0.84}}, cloth),
-        drawn("guest_head", 0.98, {"mesh3d.Sphere": {"radius": 0.17}}, skin),
+        ("guest_drawn", {"tag.Tag": {"tag": "guest_drawn"}, "transform3d.Position": {},
+                         "transform3d.Attach": dict(xyz(0, -TALL / 2, 0), yaw=180),
+                         "model3d.Model": {"model": "maelle"},
+                         "animation3d.Animator": {"set": MOODS[0]}}),
+        # What is looked at to ask, only when it can be done: around her, and wider than she is.
+        # Where both could be, the first is met before the other.
+        ask("guest_up", "do.guest_up", 0.42, "ride3d.Seat.taken", "raft"),
+        ask("guest_down", "do.guest_down", 0.38, "ride3d.Rider.can_leave", "guest"),
     ]))
+
+
+def moods():
+    """What takes her from one mood to the next."""
+    def clip(mood, animation, **more):
+        return ("clip_%s_%s" % (mood, animation),
+                {"animation3d.Clip": dict({"set": mood, "animation": animation}, **more)})
+
+    def sets(name, action, field, value, onto):
+        return (name, {"rules.OnAction": {"action": action, "source": onto, "field": field, "value": value}})
+
+    def becomes(mood, action):
+        return sets("guest_" + mood, action, "animation3d.Animator.set", MOODS.index(mood), "guest_drawn")
+    return [
+        clip("adrift", "epuise"), clip("rises", "redresser", fade=0.25), clip("calls", "appeler", fade=0.25),
+        clip("boards", "embarquer", fade=0.3), clip("rides", "assis", fade=0.4),
+        clip("ashore", "repos", fade=0.5),
+        clip("ashore", "marche", priority=1, field="animation3d.Animator.moving", min=0.25),
+        ("guest_looks", {"rules.Watch": {"source": "guest", "own": False, "min": 1, "once": True,
+                                         "field": "animation3d.Heading.near", "action": "guest_seen"}}),
+        # Up in 3 seconds, on the bench in 2.8. Called aboard before she is up, she does not call out.
+        becomes("rises", "guest_seen"), ("guest_is_up", press("guest_seen", "guest_calls", 175)),
+        becomes("calls", "guest_calls"),
+        becomes("boards", "guest_on"), ("guest_is_down", press("guest_on", "guest_sits", 165)),
+        becomes("rides", "guest_sits"),
+        # On the bench she stays as it turns her.
+        sets("guest_held", "guest_on", "animation3d.Heading.turn", 0, "guest"),
+        becomes("ashore", "guest_off"),
+        sets("guest_turns", "guest_off", "animation3d.Heading.turn", TURNS, "guest"),
+        # On the beach side only: put back on the raft, she stays there.
+        ("guest_goes", bind("transform3d.Position.z", "fps3d.WalkTo.on", "guest", "guest", low=3, high=4,
+                            step=1)),
+        # Her mood and her pace, for the scenarios: they do not see the parts of a prefab.
+        ("guest_mood", dict({"rules.Number": {}}, **bind("animation3d.Animator.set", "rules.Number.value",
+                                                        "guest_drawn", copy=True))),
+        ("guest_pace", dict({"rules.Number": {}}, **bind("animation3d.Animator.moving", "rules.Number.value",
+                                                        "guest_drawn", copy=True))),
+        ("guest_spot", {"tag.Tag": {"tag": "guest_spot"}, "transform3d.Position": xyz(3.5, 0, 19)}),
+    ]
 
 
 def raft(x, z):
@@ -1027,7 +1079,7 @@ def raft(x, z):
                   "water3d.Foam": {"width": 2.3, "depth": 2.6, "reach": 0.4},
                   "model3d.Model": {"model": "radeau"},
                   "collision3d.Box": {"width": 2.2, "height": 0.6, "depth": 2.6},
-                  "collision3d.Solid": {}, "ride3d.Seat": {"x": 0.2, "y": 0.29, "z": 0.1, "yaw": 180}}),
+                  "collision3d.Solid": {}, "ride3d.Seat": {"x": 0.2, "y": 0.29 + ONTO_BENCH, "z": 0.1, "yaw": 180}}),
     ]
 
 
@@ -1072,10 +1124,11 @@ def on_the_water():
     look["eye"]["interact3d.Aim"] = {"range": 6, "use": "use", "assist": 8}
     parts = [(name, part) for name, part in touch()
              if not name.startswith(("touch_tool", "touch_plan", "touch_turn"))]
-    out = named(cove() + list(look.items()) + raft(-2, -24) + aboard() + parts
+    out = named(cove() + list(look.items()) + raft(-2, -24) + moods() + aboard() + parts
                 + touch_button("touch_e", "use", -300, -210, 90, "touch.e"))
     out += [{"name": "boat", "prefab": "boat", "components": {"transform3d.Position": xyz(0, 0, 7.5)}},
-            {"name": "guest", "prefab": "guest"}]
+            # At the raft from the start, or she would see the player close by before she is on it.
+            {"name": "guest", "prefab": "guest", "components": {"transform3d.Position": xyz(-2, 1, -24)}}]
     write("scenes/cove.json", {"schema_version": 1, "name": "cove", "entities": out})
     return out
 
@@ -1242,10 +1295,11 @@ ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "n
            "caught", "snapped", "escaped", "surge", "struck", "glanced", "missed", "chop", "timber",
            "felled", "chip", "split", "board_off", "placed", "refused", "brought", "empty",
            "demolished", "supplied", "stage_done", "built", "knock", "board", "invite", "stroke",
-           "in_time", "aground", "bump", "too_far", "no_ground", "guest_on", "guest_off"]
+           "in_time", "aground", "bump", "too_far", "no_ground", "guest_on", "guest_off", "guest_seen",
+           "guest_calls", "guest_sits"]
 
 MODULES = ["transform2d", "transform3d", "tag", "collision3d", "ride3d", "fps3d", "camera3d", "light3d",
-           "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
+           "mesh3d", "model3d", "animation3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
            "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "terrain3d", "debug_draw", "sprite2d", "text2d",
            "touch_controls", "interact3d", "water3d", "boat3d", "wind3d", "particles3d"]
 
@@ -1317,11 +1371,12 @@ def main():
         "lists": {"action": ACTIONS, "tag": tags(jetty + beach + yard + slope + sea, prefabs), "lottery": ["sea"],
                   "phase": ["rod", "line_out", "axe", "pick", "hammer", "plan"],
                   "material": ["wood", "stone", "frame"], "resource": ["wood", "stone"],
-                  "group": ["walk"], "model_part": ["rames_rangees"]},
+                  "group": ["walk"], "animation_set": MOODS, "model_part": ["rames_rangees"]},
         "atlases": ["art/font.json", "art/ui.json"],
         "strings": ["text/fr.json", "text/en.json"],
         "models": ["models/hatchet.glb", "models/rod_handle.glb", "models/barque.glb",
-                   "models/rame_vue_g.glb", "models/rame_vue_d.glb", "models/radeau.glb"],
+                   "models/rame_vue_g.glb", "models/rame_vue_d.glb", "models/radeau.glb",
+                   "models/maelle.glb"],
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
         "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json",
                    "scenes/cove.json"],
