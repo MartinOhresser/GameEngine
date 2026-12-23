@@ -13,6 +13,7 @@ WRECK_YAW = 30
 LOADS, PLANKS = 9, 6                # the wreck gives its planks in so many times, so many each time
 ROPES = (2, 4, 6, 7, 8)             # the loads that bring a rope too
 FINDS = {2: "found_bowl", 5: "found_letter"}
+CABIN_PLANKS = 24                   # what her cabin takes
 BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 HER_SIDE = 4.6                      # metres from the middle of her cabin to where she looks at it, on the side of the sea
 
@@ -124,10 +125,11 @@ def everything(wreck_at, mark):
         flag("has_cabin_two", "cabin_two_built"), flag("cabin_two_told", "she_thanked"),
         # Each work has its word as it begins, whichever comes first.
         entity(None, press("begin_settle", "salvage_near", 660)),
-        entity(None, press("salvage_near", "begin_salvage"), while_on("wreck_told", True)),
+        entity(None, press("salvage_near", "begin_salvage"), while_on("wreck_told", True, "held_still", True)),
         entity(None, press("load_2", "begin_cabin_two", 260)),
-        # Her cabin is placed: she comes to see, and stands on the side of the sea.
-        entity(None, press("begin_settle", "opens_book")),
+        # The notebook is spoken of once there are planks enough. Her cabin is placed: she comes to see, and stands on
+        # the side of the sea.
+        entity(None, press(f"load_{math.ceil(CABIN_PLANKS / PLANKS)}", "opens_book")),
         entity(None, press("placed", "cabin_two_placed"), during()),
         entity(None, press("stage_done", "cabin_two_half"), during()),
         entity(None, on("cabin_two_placed", "maelle_spot", x, 0, **{"from": "planner", "from_field": "build3d.Builder.x"})),

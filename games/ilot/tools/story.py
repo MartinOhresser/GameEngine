@@ -374,8 +374,9 @@ def cabin():
 
 def cabin_two():
     """The same for Maelle, of planks, that the wreck gives."""
+    third = settle.CABIN_PLANKS // 3
     return site("cabin_two", (5.2, 5.4), 3.4, 6, [
-        {"plank": 8, "wood": 4}, {"plank": 8, "wood": 4, "rope": 1}, {"plank": 8, "leaf": 6, "rope": 1}],
+        {"plank": third, "wood": 4}, {"plank": third, "wood": 4, "rope": 1}, {"plank": third, "leaf": 6, "rope": 1}],
         cabin_parts("cabin_two"), "cabin_two_built")
 
 
@@ -538,7 +539,11 @@ def thread():
         flag("wood_ready", "enough_wood"), entity(None, watch("wood", AMOUNT, "enough_wood", 10), during("wood")),
         entity(None, watch("leaf", AMOUNT, "done_wood", 4), while_on("step_wood", False, "wood_ready")),
         # The notebook, whenever there is something to place from it.
-        flag("may_plan", "opens_book", "placed"), entity(None, press("begin_cabin", "opens_book")),
+        flag("book_due", "opens_book", "placed"), flag("may_plan", "shows_book", "hides_book"),
+        *[entity(None, press(start, end)) for start, end in (
+            ("opens_book", "shows_book"), ("placed", "hides_book"), ("hold_still", "hides_book"))],
+        entity(None, press("let_go", "shows_book"), while_on("book_due")),
+        entity(None, press("begin_cabin", "opens_book")),
         entity(None, press("logs_ready", "opens_book")),
         flag("has_cabin", "cabin_built"), entity(None, press("cabin_built", "done_cabin", 90)),
         flag("has_beacon", "beacon_built"),

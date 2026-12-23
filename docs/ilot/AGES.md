@@ -73,11 +73,13 @@ Pour tester et équilibrer, chaque âge a une **scène de départ** : une île d
 
   | Construction | Ressources |
   | --- | --- |
+  | abri de palmes | 4 bois, 6 palmes |
   | cabane du joueur | 10 bois, 4 palmes |
+  | barque réparée | 12 planches, 1 corde |
   | cabane de Maëlle | 24 planches, 8 bois, 6 palmes, 2 cordes |
   | séchoir à poisson | 6 bois, 2 cordes |
   | récupérateur de pluie | 4 planches, 1 toile, 1 corde |
-  | réserves d'une semaine | 14 poissons séchés, 14 mesures d'eau, 14 bois |
+  | réserves d'une semaine | 10 poissons séchés, 8 noix de coco, 14 mesures d'eau, 14 bois |
   | grand feu | 20 bois |
   | maison en pierre | 60 pierres, 20 planches, 12 bois, 8 palmes |
 
