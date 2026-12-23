@@ -1,0 +1,30 @@
+// Hunger runs out after five seconds: the wood and the fish carried stay in a bag where one
+// fell, and one wakes by the fire, half fed. The bag is taken back. The hut is built, and the
+// next time it is in the hut that one wakes; the bag holds the things again.
+{
+  "schema_version": 1,
+  "name": "things_wait_where_one_fell",
+  "scene": "faint",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 420, "action": "take", "value": 1 },
+    { "tick": 421, "action": "take", "value": 0 },
+    { "tick": 430, "action": "build", "value": 1 },
+    { "tick": 431, "action": "build", "value": 0 },
+  ],
+  "expect": [
+    { "at": 280, "check": "wood.reserve.Reserve.amount == 3" },
+    { "at": 360, "check": "wood.reserve.Reserve.amount == 0" },
+    { "at": 360, "check": "fish.reserve.Reserve.amount == 0" },
+    { "at": 360, "check": "bag.reserve.Stash.held == 5" },
+    { "at": 360, "check": "bag.transform3d.Position.z == 2" },
+    { "at": 360, "check": "sleeper.transform3d.Position.x == -4" },
+    { "at": 360, "check": "hunger.reserve.Reserve.amount > 30" },
+    { "at": 425, "check": "wood.reserve.Reserve.amount == 3" },
+    { "at": 425, "check": "bag.reserve.Stash.held == 0" },
+    "sleeper.transform3d.Position.x == 4",
+    "bag.transform3d.Position.x == -4",
+    "bag.reserve.Stash.held == 5",
+    "wood.reserve.Reserve.amount == 0",
+  ],
+}

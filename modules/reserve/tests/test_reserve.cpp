@@ -302,3 +302,75 @@ TEST_CASE("reserve: a Purchase is paid for, costs more each time, and ends at it
     CHECK(bought->cost == 0.0F);
     CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 450.0F));
 }
+
+namespace {
+
+/// A stock of a kind that belongs to owner.
+ge::ecs::Entity owned(ge::app::App& app, ge::ecs::Entity owner, const reserve::Reserve& made) {
+    const ge::ecs::Entity entity = stock(app, made);
+    CHECK(app.world().insert(entity, transform2d::Owner{owner.to_link()}));
+    return entity;
+}
+
+/// Raises the action of this number for one tick.
+void raise(ge::app::App& app, const char* action) {
+    app.world().resource<ge::app::Actions>()->raise(action);
+    app.run_frames(2);
+}
+
+float amount_of(const ge::app::App& app, ge::ecs::Entity entity) {
+    return app.world().get<reserve::Reserve>(entity)->amount;
+}
+
+} // namespace
+
+TEST_CASE("reserve: a Stash takes what is carried, serves nobody and gives it all back") {
+    ge::app::App app = game();
+    app.world().resource<ge::app::ActionNames>()->names = {"put", "take", "stowed", "taken"};
+    const ge::ecs::Entity bag = app.world().spawn();
+    CHECK(app.world().insert(bag, reserve::Stash{0U, 1U, 2U, 3U}));
+    // Made before the shared stock: what it holds must not become the shared one for all that.
+    const ge::ecs::Entity kept = owned(app, bag, reserve::Reserve{water, 0.0F, 100.0F});
+    const ge::ecs::Entity carried = stock(app, reserve::Reserve{water, 7.0F, 10.0F});
+    const ge::ecs::Entity tool = stock(app, reserve::Reserve{stone, 3.0F, 10.0F}); // no room for it
+    CHECK(reserve::stock_of(app.world(), water) == app.world().get<reserve::Reserve>(carried));
+
+    raise(app, "put");
+    CHECK(amount_of(app, carried) == 0.0F);
+    CHECK(amount_of(app, kept) == 7.0F);
+    CHECK(amount_of(app, tool) == 3.0F);
+    CHECK(app.world().get<reserve::Stash>(bag)->held == 7.0F);
+    // What is gathered next goes to the carried stock, and is added on the next put.
+    CHECK(reserve::give(app.world(), water, 5.0F) == 5.0F);
+    CHECK(amount_of(app, kept) == 7.0F);
+    raise(app, "put");
+    CHECK(amount_of(app, kept) == 12.0F);
+
+    // Taking back: what does not fit stays, and it was not gathered a second time.
+    const float gained = app.world().get<reserve::Reserve>(carried)->gained;
+    raise(app, "take");
+    CHECK(amount_of(app, carried) == 10.0F);
+    CHECK(amount_of(app, kept) == 2.0F);
+    CHECK(app.world().get<reserve::Stash>(bag)->held == 2.0F);
+    CHECK(app.world().get<reserve::Reserve>(carried)->gained == gained);
+}
+
+TEST_CASE("reserve: a Stash takes from the stocks of its owner, and a Disabled one does nothing") {
+    ge::app::App app = game();
+    app.world().resource<ge::app::ActionNames>()->names = {"put", "take"};
+    const ge::ecs::Entity hero = app.world().spawn();
+    const ge::ecs::Entity bag = app.world().spawn();
+    CHECK(app.world().insert(bag, reserve::Stash{0U, 1U}));
+    CHECK(app.world().insert(bag, transform2d::Owner{hero.to_link()}));
+    const ge::ecs::Entity shared = stock(app, reserve::Reserve{water, 9.0F, 10.0F});
+    const ge::ecs::Entity his = owned(app, hero, reserve::Reserve{water, 4.0F, 10.0F});
+    const ge::ecs::Entity kept = owned(app, bag, reserve::Reserve{water, 0.0F, 100.0F});
+    CHECK(app.world().insert(bag, transform2d::Disabled{}));
+    raise(app, "put");
+    CHECK(amount_of(app, kept) == 0.0F);
+    CHECK(app.world().remove<transform2d::Disabled>(bag));
+    raise(app, "put");
+    CHECK(amount_of(app, kept) == 4.0F);
+    CHECK(amount_of(app, his) == 0.0F);
+    CHECK(amount_of(app, shared) == 9.0F);
+}

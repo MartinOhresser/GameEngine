@@ -5,7 +5,9 @@
 #include "ge/core/state.hpp"
 #include "ge/mod/checkpoint/checkpoint.gen.hpp"
 #include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -133,7 +135,69 @@ std::optional<double> watched(ecs::World& world, const Checkpoint& checkpoint,
     return number(world, source, table.entries[checkpoint.watch]);
 }
 
+/// The open Spot with the highest rank; among equals the first made. Null when none is open.
+ecs::Entity best_spot(ecs::World& world) {
+    ecs::Entity best;
+    std::int32_t rank = 0;
+    world.each<const Spot>([&](ecs::Entity entity, const Spot& spot) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        if (best.is_null() || spot.rank > rank ||
+            (spot.rank == rank && entity.to_link() < best.to_link())) {
+            best = entity;
+            rank = spot.rank;
+        }
+    });
+    return best;
+}
+
+/// Copies the numbers the Return names from the Spot to the one brought back.
+void bring(ecs::World& world, const app::FieldTable& table, const Return& back, ecs::Entity from,
+           ecs::Entity to) {
+    for (const std::uint32_t field : std::array{back.x, back.y, back.z}) {
+        if (field >= table.entries.size()) {
+            continue;
+        }
+        const app::FieldEntry& entry = table.entries[field];
+        const std::optional<double> value = number(world, from, entry);
+        if (value && entry.component->write != nullptr) {
+            static_cast<void>(entry.component->write(world, to, entry.field, app::Scalar{*value}));
+        }
+    }
+}
+
 } // namespace
+
+void send(ecs::World& world) {
+    const auto* table = world.resource<app::FieldTable>();
+    auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    if (table == nullptr || actions == nullptr || names == nullptr) {
+        return;
+    }
+    // (Writing a field may move an entity to another archetype: the Returns are listed first.)
+    std::vector<ecs::Entity> returns;
+    world.each<const Return>([&](ecs::Entity entity, const Return& back) {
+        if (pressed(world, back.action) && !world.has<transform2d::Disabled>(entity)) {
+            returns.push_back(entity);
+        }
+    });
+    for (const ecs::Entity entity : returns) {
+        Return& back = *world.get<Return>(entity);
+        const ecs::Entity spot = best_spot(world);
+        const ecs::Entity who = back.source == none ? entity : tag::find(world, back.source);
+        if (spot.is_null() || who.is_null()) {
+            continue;
+        }
+        back.rank = world.get<Spot>(spot)->rank;
+        const std::uint32_t done = back.done_action;
+        bring(world, *table, back, spot, who);
+        if (done < names->names.size()) {
+            actions->raise(names->names[done]);
+        }
+    }
+}
 
 void keep_state(app::App& app) {
     app.keep_state<Kept>();
