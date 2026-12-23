@@ -301,25 +301,40 @@ void step_off(ecs::World& world, Rider& rider, Vec3 at, Vec3 spot) {
     rider.to_z = spot.z;
 }
 
+/// Takes the nearest free Seat it can; whether there was one.
+bool board(ecs::World& world, ecs::Entity entity, Rider& rider, Vec3 at, Tick& tick) {
+    const std::optional<Place> seat = free_seat(world, rider.seat, at, rider.range);
+    if (seat.has_value()) {
+        take(world, entity, rider, *seat, at, tick);
+        tick.out.raise(rider.seated_action);
+    }
+    return seat.has_value();
+}
+
+/// Gets off onto the ground if there is some; whether there was.
+bool leave(ecs::World& world, ecs::Entity entity, Rider& rider, Vec3 at, Tick& tick) {
+    const std::optional<Place> seat = place_of(world, ecs::Entity::from_link(rider.on));
+    const std::optional<Vec3> spot =
+        seat.has_value() ? Landing(world, entity, rider, *seat).find(facing(world, entity, rider))
+                         : std::nullopt;
+    if (spot.has_value()) {
+        step_off(world, rider, at, *spot);
+        tick.out.raise(rider.left_action);
+    }
+    return spot.has_value();
+}
+
 /// What the player asks of a rider: to get on, or off.
 void obey(ecs::World& world, ecs::Entity entity, Rider& rider, Vec3 at, Tick& tick) {
     const bool riding = rider.stage == aboard;
-    if (riding && tick.out.pressed(rider.leave)) {
-        const std::optional<Place> seat = place_of(world, ecs::Entity::from_link(rider.on));
-        const std::optional<Vec3> spot =
-            seat.has_value()
-                ? Landing(world, entity, rider, *seat).find(facing(world, entity, rider))
-                : std::nullopt;
-        if (spot.has_value()) {
-            step_off(world, rider, at, *spot);
-        }
-        tick.out.raise(spot.has_value() ? rider.left_action : rider.refused_action);
-    } else if ((riding || rider.stage == afoot) && tick.out.pressed(rider.board)) {
-        const std::optional<Place> seat = free_seat(world, rider.seat, at, rider.range);
-        if (seat.has_value()) {
-            take(world, entity, rider, *seat, at, tick);
-        }
-        tick.out.raise(seat.has_value() ? rider.seated_action : rider.refused_action);
+    const bool on = (riding || rider.stage == afoot) && tick.out.pressed(rider.board);
+    const bool off = riding && tick.out.pressed(rider.leave);
+    if ((on && board(world, entity, rider, at, tick)) ||
+        (off && leave(world, entity, rider, at, tick))) {
+        return;
+    }
+    if (on || off) {
+        tick.out.raise(rider.refused_action);
     }
 }
 

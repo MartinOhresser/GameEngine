@@ -333,6 +333,7 @@ TEST_CASE("ride3d: a passenger that starts on one seat is taken onto another, wi
     rider.starts_on = 2;
     rider.seat = bench_tag;
     rider.board = 5;
+    rider.leave = 5; // one action for both: another seat first, then the ground
     rider.sit = -0.36F;
     rider.range = 5.0F;
     CHECK(world.insert(guest, rider));
@@ -348,8 +349,6 @@ TEST_CASE("ride3d: a passenger that starts on one seat is taken onto another, wi
     scene.of<transform3d::Rotation>(scene.cart).yaw = 90.0F;
     scene.run(2);
     CHECK(near(where.x, 1.5F) && near(where.z, 0.0F));
-    // One action for both gets it off when it is on.
-    scene.of<ride3d::Rider>(guest).leave = 5;
     scene.tap("call");
     CHECK(!scene.of<ride3d::Rider>(guest).seated && scene.rider().seated);
     CHECK(near(where.y, 0.0F));
