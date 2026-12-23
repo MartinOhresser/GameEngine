@@ -259,7 +259,7 @@ public:
     /// Becomes the world that `next` is a copy of: its entities, components and saved resources
     /// replace those of this one. A saved resource `next` does not have starts again; those that
     /// are not saved are forgotten or kept, as they say (`AfterLoad`).
-    void become(World&& next) {
+    void become(World next) {
         GE_ASSERT(iterating_ == 0);
         allocator_ = std::move(next.allocator_);
         storages_ = std::move(next.storages_);

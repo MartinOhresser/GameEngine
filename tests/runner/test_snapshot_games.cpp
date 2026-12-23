@@ -25,7 +25,7 @@ constexpr std::size_t header_size = 28U;
 constexpr std::size_t checksum_at = 20U;
 
 std::optional<std::string> read_file(const std::string& path) {
-    std::ifstream file(path, std::ios::binary);
+    const std::ifstream file(path, std::ios::binary);
     if (!file) {
         return std::nullopt;
     }
@@ -89,6 +89,19 @@ void damage(const std::string& name) {
 }
 
 } // namespace
+
+TEST_CASE("snapshot: the generated code of every module lets a copy find its components") {
+    for (const ge::game::ModuleEntry& entry : ge::runner::linked_modules()) {
+        const ge::app::ModuleInfo& module = entry.info();
+        for (const ge::app::ComponentInfo& component : module.components) {
+            const bool complete = component.entities != nullptr && component.insert != nullptr &&
+                                  (component.fields.empty() || component.read != nullptr);
+            // Code written by an older generator: run `gectl generate`.
+            CHECK((complete ? std::string{}
+                            : std::string(module.name) + "." + std::string(component.name)) == "");
+        }
+    }
+}
 
 TEST_CASE("snapshot: damaged copies of real games are refused or read, never worse") {
     damage("prisme");      // the cells of a terrain
