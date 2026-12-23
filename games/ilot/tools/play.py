@@ -39,11 +39,16 @@ def ground(x, z, rows=[]):
             (rows[j + 1][i] * (1 - u) + rows[j + 1][i + 1] * u) * v)
 
 
+# The CI replays on five machines the scenarios that are not `long`, most of them in a debug build, where
+# this island takes about a fifteenth of a second a tick. Longer than this, one is for this computer alone.
+SHORT = 1500  # ticks
+
+
 class Player:
     """The game, played live by gerun --play: what is done is kept for the scenario. now is the tick reached."""
 
-    def __init__(self, gerun, name, comment, long=False):
-        self.gerun, self.name, self.comment, self.long = str(Path(gerun).resolve()), name, comment, long
+    def __init__(self, gerun, name, comment):
+        self.gerun, self.name, self.comment = str(Path(gerun).resolve()), name, comment
         self.now, self.inputs, self.expect = 0, [], []
         self.places = {one["name"]: one["components"]["transform3d.Position"]
                        for one in uncommented(GAME / "scenes" / "age_0.json")["entities"]
@@ -176,7 +181,7 @@ class Player:
 
     def written(self):
         made = {"schema_version": 1, "name": self.name, "ticks": self.now + 1}
-        if self.long:
+        if self.now + 1 > SHORT:
             made["long"] = True
         made.update(inputs=self.inputs, expect=self.expect)
         self.live.stdin.close()
@@ -569,7 +574,7 @@ def settling_in(p):
 
 def the_settling_in(gerun):
     """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
-    p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.", long=True)
+    p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.")
     return settles(too_soon(rows_home(rescues(skips_to(p, "sail"))))).written()
 
 
@@ -623,7 +628,7 @@ def the_first_noon(gerun):
 
 
 def the_whole_age(gerun):
-    p = Player(gerun, "the_whole_age", "The first age, from the wreck to the end, as a player in a hurry.", long=True)
+    p = Player(gerun, "the_whole_age", "The first age, from the wreck to the end, as a player in a hurry.")
     for part in WHOLE:
         part(p)
         print(f"  {p.now} ticks, {p.now / 3600:.1f} min", flush=True)
