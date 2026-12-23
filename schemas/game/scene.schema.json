@@ -944,6 +944,9 @@
                   "uneven": {
                     "type": "number"
                   },
+                  "stand": {
+                    "type": "number"
+                  },
                   "gap": {
                     "type": "number"
                   },
@@ -11114,6 +11117,9 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  },
+                  "from_self": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
