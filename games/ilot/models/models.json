@@ -7162,6 +7162,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7232,6 +7257,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7302,6 +7352,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7372,6 +7447,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7442,6 +7542,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7512,6 +7637,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     }
@@ -7592,6 +7742,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     },
@@ -7662,6 +7837,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     }
@@ -7742,6 +7942,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     }
@@ -7822,6 +8047,31 @@
        "name": "asseoir",
        "duration": 1.5,
        "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
       }
      ]
     }
