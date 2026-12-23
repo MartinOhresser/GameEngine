@@ -1269,14 +1269,14 @@ def epervier_plein_vue(v):
         return np.array((r * math.cos(a), -deep * (1 - t) ** 1.1, r * (0.75 * (1 - t) + 0.08) * math.sin(a)))
 
     tool.add(lattice(point, 20, 6, 0.01, lambda p: np.array((p[0], 0.0, p[2] * 3))), MAILLE)
-    rim = pieces.sweep([point(k * TAU / 18, 1.0) for k in range(19)], 0.011, sides=4, caps=False)
+    rim = pieces.sweep([point(k * TAU / 16, 1.0) for k in range(17)], 0.011, sides=4, caps=False)
     rim.closed = False
     tool.add(rim, CORDE)
     catch_of_fish(g, tool, (0.0, -deep * 0.66, 0.0), (0.12, 0.08, 0.07), 6, hang=1.1)
     put(tool, leads(g, [np.array((0.17 * math.cos(a), -deep * g.uniform(0.94, 1.04), 0.13 * math.sin(a)))
                         for a in np.arange(9) * TAU / 9], 0.022))
     for x in (-apart, apart):
-        tool.add(pieces.cylinder(0.024, 0.13, 8).moved(x, -0.06, 0).shaded(g, 0.15), FILET)
+        tool.add(pieces.cylinder(0.024, 0.13, 6).moved(x, -0.06, 0).shaded(g, 0.15), FILET)
     tool.add(pieces.sweep(pieces.curve([(apart, 0.06, 0), (apart + 0.1, 0.12, 0.04), (apart + 0.16, -0.15, 0.16),
                                         (apart + 0.2, -0.55, 0.3)], 6), 0.008, sides=4).shaded(g, 0.1), CORDE)
     two_hands(g, m.child("main"), (apart, 0.0, 0.0), (-apart, 0.0, 0.0), 0.028, way=(0.7, -0.55, 0.45))
