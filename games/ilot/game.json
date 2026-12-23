@@ -671,8 +671,7 @@
       "maelle_beacon",
       "hush"
     ],
-    "speaker": ["maelle", "me"],
-    "model_animation": ["asseoir", "saluer", "repos", "marche"]
+    "speaker": ["maelle", "me"]
   },
   "prefabs": [
     "prefabs/young_palm.json",
