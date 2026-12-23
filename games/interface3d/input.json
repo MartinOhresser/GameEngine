@@ -80,21 +80,20 @@
       "action": "book",
       "sources": {
         "key:b": 1,
-        "pad:north": 1
+        "pad:dpad_up": 1
       }
     },
     {
       "action": "build",
       "sources": {
-        "key:f": 1,
-        "pad:west": 1
+        "mouse:left": 1,
+        "pad:right_trigger": 1
       }
     },
     {
       "action": "page_before",
       "sources": {
         "key:left": 1,
-        "key:1": 1,
         "pad:dpad_left": 1
       }
     },
@@ -102,7 +101,6 @@
       "action": "page_after",
       "sources": {
         "key:right": 1,
-        "key:2": 1,
         "pad:dpad_right": 1
       }
     },

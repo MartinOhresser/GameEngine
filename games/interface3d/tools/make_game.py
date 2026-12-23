@@ -390,9 +390,9 @@ KEYS = {
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1},
     "talk_on": {"key:e": 1, "key:space": 1, "key:return": 1, "mouse:left": 1, "pad:south": 1, "pad:west": 1},
-    "book": {"key:b": 1, "pad:north": 1}, "build": {"key:f": 1, "pad:west": 1},
-    "page_before": {"key:left": 1, "key:1": 1, "pad:dpad_left": 1},
-    "page_after": {"key:right": 1, "key:2": 1, "pad:dpad_right": 1},
+    "book": {"key:b": 1, "pad:dpad_up": 1}, "build": {"mouse:left": 1, "pad:right_trigger": 1},
+    "page_before": {"key:left": 1, "pad:dpad_left": 1},
+    "page_after": {"key:right": 1, "pad:dpad_right": 1},
 }
 
 
@@ -556,7 +556,7 @@ def main():
     hud.save_art()
     kit.save_game({
         "schema_version": 1, "name": "interface3d", "title": "Interface 3D",
-        "description": "A morning and a night on a beach in the first person, to look at an interface that stays out "
+        "description": "A test bench, not a story (the game is games/ilot): a morning and a night on a beach in the first person, to look at an interface that stays out "
                        "of the way: what is aimed at, what is carried and just gained, what there is to do, the hour, "
                        "a notebook of things to build, thoughts, and talks with answers. The reference of "
                        "tools/gamekit/hud.py, of dialogue and of ui.Stack.",

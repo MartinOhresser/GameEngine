@@ -2,7 +2,7 @@
 
 Ce qu'un jeu montre par-dessus son monde : ce qu'on vise, ce qu'on porte, ce qu'on vient de gagner, ce qu'il y a à faire, l'heure, un carnet, ce que les gens disent. Discret : une chose n'est là que lorsqu'elle sert, et sa boîte a la largeur de ses mots, dans toutes les langues. Pensé pour une vue à la première personne ; presque tout sert ailleurs.
 
-Comme le reste de [`tools/gamekit`](GAMEKIT.md), c'est un script Python qui écrit des entités en JSON et des images. [`games/interface3d`](../games/interface3d) est le modèle à copier : un matin clair et une nuit sur une plage.
+Comme le reste de [`tools/gamekit`](GAMEKIT.md), c'est un script Python qui écrit des entités en JSON et des images. [`games/interface3d`](../games/interface3d) est le modèle à copier : un matin clair et une nuit sur une plage. C'est un banc d'essai : l'histoire, les missions et les textes du jeu sont ceux de `games/ilot`.
 
 ```python
 from gamekit import Kit, Theme
