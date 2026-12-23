@@ -8580,6 +8580,72 @@
           },
           "additionalProperties": false
         },
+        "renew.Spot": {
+          "type": "object",
+          "properties": {
+            "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "after": {
+              "type": "number"
+            },
+            "after_high": {
+              "type": "number"
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "away": {
+              "type": "number"
+            },
+            "on_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "back_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "at_start": {
+              "type": "boolean"
+            },
+            "spent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "spent_at": {
+              "type": "number"
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "thing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wait": {
+              "type": "number"
+            },
+            "called": {
+              "type": "boolean"
+            },
+            "taken": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "reserve.Reserve": {
           "type": "object",
           "properties": {
@@ -22617,6 +22683,72 @@
                     "type": "boolean"
                   },
                   "forget": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "renew.Spot": {
+                "type": "object",
+                "properties": {
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "after": {
+                    "type": "number"
+                  },
+                  "after_high": {
+                    "type": "number"
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "away": {
+                    "type": "number"
+                  },
+                  "on_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "back_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "at_start": {
+                    "type": "boolean"
+                  },
+                  "spent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "spent_at": {
+                    "type": "number"
+                  },
+                  "state": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "thing": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "wait": {
+                    "type": "number"
+                  },
+                  "called": {
+                    "type": "boolean"
+                  },
+                  "taken": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

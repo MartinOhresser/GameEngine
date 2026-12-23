@@ -15,5 +15,5 @@
     {"tick": 282, "action": "act", "value": 1},
     {"tick": 362, "action": "act", "value": 0}
   ],
-  "expect": ["plank_1 gone", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
+  "expect": ["tide_board.renew.Spot.taken == 1", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
 }
