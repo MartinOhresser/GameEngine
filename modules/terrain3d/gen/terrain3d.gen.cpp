@@ -188,6 +188,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.square = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "order") {
             component.order = ::ge::app::scalar_as<std::int32_t>(field.value);
+        } else if (field.name == "from_self") {
+            component.from_self = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -219,6 +221,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "order") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->order)};
+    }
+    if (field == "from_self") {
+        return ::ge::app::Scalar{static_cast<bool>(component->from_self)};
     }
     return std::nullopt;
 }
@@ -258,10 +263,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->order = ::ge::app::scalar_as<std::int32_t>(value);
         return true;
     }
+    if (field == "from_self") {
+        component->from_self = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"mode", "u32", "", false}, {"length_x", "f32", "", false}, {"length_z", "f32", "", false}, {"height", "f32", "", false}, {"flat", "f32", "", false}, {"square", "bool", "", false}, {"order", "i32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"mode", "u32", "", false}, {"length_x", "f32", "", false}, {"length_z", "f32", "", false}, {"height", "f32", "", false}, {"flat", "f32", "", false}, {"square", "bool", "", false}, {"order", "i32", "", false}, {"from_self", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

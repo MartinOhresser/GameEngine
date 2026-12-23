@@ -173,6 +173,37 @@ TEST_CASE("terrain3d: a turned Shape turns with the yaw of its entity") {
     CHECK(near(height(app, 0.0F, 8.0F), 3.0F));
 }
 
+TEST_CASE("terrain3d: a Shape may count its height from itself, and turns with what holds it") {
+    ge::app::App app = game();
+    add_terrain(app, flat(), {0.0F, 1.0F, 0.0F});
+    terrain3d::Shape terrace;
+    terrace.mode = 3U;
+    terrace.length_x = 20.0F;
+    terrace.length_z = 4.0F;
+    terrace.height = -0.5F;
+    terrace.flat = 0.9F;
+    terrace.square = true;
+    const ge::ecs::Entity placed = add_shape(app, terrace, {0.0F, 4.0F, 0.0F});
+    app.run_frames(1);
+    CHECK(near(height(app, 8.0F, 0.0F), 0.5F)); // from the Terrain, at 1
+    app.world().get<terrain3d::Shape>(placed)->from_self = true;
+    app.run_frames(1);
+    CHECK(near(height(app, 8.0F, 0.0F), 3.5F));
+    app.world().get<transform3d::Position>(placed)->y = 5.0F;
+    app.run_frames(1);
+    CHECK(near(height(app, 8.0F, 0.0F), 4.5F));
+
+    // A part has no Rotation of its own: its Attach gives it an Orientation.
+    const ge::ecs::Entity whole = app.world().spawn();
+    CHECK(app.world().insert(whole, transform3d::Position{0.0F, 5.0F, 0.0F}));
+    CHECK(app.world().insert(whole, transform3d::Rotation{90.0F, 0.0F, 0.0F}));
+    CHECK(app.world().insert(placed, transform2d::Owner{whole.to_link()}));
+    CHECK(app.world().insert(placed, transform3d::Attach{}));
+    app.run_frames(2);
+    CHECK(near(height(app, 8.0F, 0.0F), 1.0F));
+    CHECK(near(height(app, 0.0F, 8.0F), 4.5F));
+}
+
 TEST_CASE("terrain3d: the ground changes when a Shape comes, sleeps or goes") {
     ge::app::App app = game();
     add_terrain(app, flat());

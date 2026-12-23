@@ -1084,7 +1084,7 @@
       "name": "caster",
       "components": {
         "tag.Tag": {"tag": "caster"},
-        "gesture.Charge": {"action": "use", "full": 1.1, "min": 0.08, "released": "cast"},
+        "gesture.Charge": {"action": "act", "full": 1.1, "min": 0.08, "released": "cast"},
         "phase.ActiveIn": {"phases": ["rod"]}
       }
     },
@@ -1195,7 +1195,7 @@
         "reaction.Cue": {
           "start": "interest",
           "stop": "home",
-          "press": "use",
+          "press": "act",
           "wait_min": 2.5,
           "wait_max": 7,
           "window": 0.8,
@@ -1209,7 +1209,7 @@
         "tug.Tug": {
           "start": "hooked",
           "stop": "home",
-          "pull": "use",
+          "pull": "act",
           "rival": "catcher",
           "link": "lottery.Draw.drawn",
           "won_action": "caught",
@@ -1346,7 +1346,7 @@
         "transform3d.Position": {},
         "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
         "strike3d.Swing": {
-          "action": "use",
+          "action": "act",
           "tool": "edge",
           "windup": 0.6,
           "hit_action": "struck",
@@ -1753,24 +1753,24 @@
       }
     },
     {
-      "name": "take_rod",
-      "components": {
-        "phase.Transition": {
-          "action": "take_rod",
-          "from": ["rod", "axe", "pick", "hammer"],
-          "from_any": false,
-          "to": "rod"
-        }
-      }
-    },
-    {
       "name": "take_axe",
       "components": {
         "phase.Transition": {
           "action": "take_axe",
-          "from": ["rod", "axe", "pick", "hammer"],
+          "from": ["axe", "rod", "pick", "hammer"],
           "from_any": false,
           "to": "axe"
+        }
+      }
+    },
+    {
+      "name": "take_rod",
+      "components": {
+        "phase.Transition": {
+          "action": "take_rod",
+          "from": ["axe", "rod", "pick", "hammer"],
+          "from_any": false,
+          "to": "rod"
         }
       }
     },
@@ -1779,7 +1779,7 @@
       "components": {
         "phase.Transition": {
           "action": "take_pick",
-          "from": ["rod", "axe", "pick", "hammer"],
+          "from": ["axe", "rod", "pick", "hammer"],
           "from_any": false,
           "to": "pick"
         }
@@ -1790,22 +1790,22 @@
       "components": {
         "phase.Transition": {
           "action": "take_hammer",
-          "from": ["rod", "axe", "pick", "hammer"],
+          "from": ["axe", "rod", "pick", "hammer"],
           "from_any": false,
           "to": "hammer"
         }
       }
     },
     {
-      "name": "next_after_rod",
+      "name": "next_after_axe",
       "components": {
-        "phase.Transition": {"action": "next_tool", "from": ["rod"], "from_any": false, "to": "axe"}
+        "phase.Transition": {"action": "next_tool", "from": ["axe"], "from_any": false, "to": "rod"}
       }
     },
     {
-      "name": "next_after_axe",
+      "name": "next_after_rod",
       "components": {
-        "phase.Transition": {"action": "next_tool", "from": ["axe"], "from_any": false, "to": "pick"}
+        "phase.Transition": {"action": "next_tool", "from": ["rod"], "from_any": false, "to": "pick"}
       }
     },
     {
@@ -1817,7 +1817,7 @@
     {
       "name": "next_after_hammer",
       "components": {
-        "phase.Transition": {"action": "next_tool", "from": ["hammer"], "from_any": false, "to": "rod"}
+        "phase.Transition": {"action": "next_tool", "from": ["hammer"], "from_any": false, "to": "axe"}
       }
     },
     {
@@ -1828,8 +1828,9 @@
         "build3d.Builder": {
           "open": true,
           "keep_open": true,
-          "next": "next_tool",
-          "place": "use",
+          "next": "page_next",
+          "previous": "page_back",
+          "place": "act",
           "turn_left": "turn_plan",
           "turn_right": "turn_back",
           "grid_action": "to_grid",
@@ -1850,10 +1851,10 @@
         "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
         "tag.Tag": {"tag": "carrier"},
         "build3d.Bringer": {
-          "action": "use",
+          "action": "act",
           "range": 2.6,
           "rest": 0.25,
-          "evolve": "evolve",
+          "evolve": "use",
           "demolish": "demolish",
           "brought_action": "brought",
           "empty_action": "empty",
@@ -2124,11 +2125,15 @@
       }
     },
     {
+      "name": "next_is_a_page",
+      "components": {"rules.Press": {"start": "next_tool", "action": "page_next", "ticks": 1}}
+    },
+    {
       "name": "plan_opens",
       "components": {
         "phase.Transition": {
           "action": "plan",
-          "from": ["rod", "axe", "pick", "hammer"],
+          "from": ["axe", "rod", "pick", "hammer"],
           "from_any": false,
           "to": "plan"
         }
@@ -2789,7 +2794,7 @@
         "transform2d.Anchor": {"anchor_x": 1, "anchor_y": 1, "offset_x": -130, "offset_y": -140},
         "tag.Tag": {"tag": "touch_use"},
         "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "width": 150, "height": 150, "screen": true, "layer": 20},
-        "touch_controls.TouchButton": {"action": "use", "width": 150, "height": 150, "opacity": 110}
+        "touch_controls.TouchButton": {"action": "act", "width": 150, "height": 150, "opacity": 110}
       }
     },
     {
