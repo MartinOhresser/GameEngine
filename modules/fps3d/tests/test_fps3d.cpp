@@ -433,7 +433,7 @@ TEST_CASE("fps3d: a body with no speed of its own is carried, and starts its wal
 
 TEST_CASE("fps3d: a body led somewhere walks there, whatever the keys, and says when it arrives") {
     ge::app::App app = game();
-    app.world().set_resource(ge::app::ActionNames{{"there"}});
+    app.world().insert_resource(ge::app::ActionNames{{"there"}});
     floor(app);
     const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
     app.world().get<fps3d::Walk>(body)->speed = 1.5F;
