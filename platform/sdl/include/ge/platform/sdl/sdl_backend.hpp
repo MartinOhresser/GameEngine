@@ -131,7 +131,12 @@ public:
     /// The name of the SDL render driver in use ("direct3d11", "gpu", "software"...).
     [[nodiscard]] std::string render_driver() const;
 
-    /// The last presented frame; empty unless `WindowOptions::capture` is set.
+    /// With `WindowOptions::capture`: whether the frames presented from now on are read back
+    /// (they are at first). Reading a frame back slows it down, so a caller that keeps only
+    /// some of them turns this off for the others.
+    void keep_frames(bool on);
+
+    /// The last frame read back; empty unless `WindowOptions::capture` is set.
     [[nodiscard]] const Frame& last_frame() const noexcept;
 
     /// Writes the last presented frame as a .bmp file. False, with `error`

@@ -233,6 +233,27 @@ def clearing(at, radius, **more):
                            "scatter3d.Clearing": {"radius": radius} | more}}
 
 
+def inside_the_reef(apart=10.0):
+    """Discs, [((x, z), radius)], that cover the island and its shore and stay `apart` metres from the reef."""
+    along = np.arange(-SIZE / 2, SIZE / 2 + 1, 6.0)
+    x, z = np.meshgrid(along, along)
+    shore = inland(x, z) > -4
+    crest = np.abs(past_reef(x, z)) < 3
+    cx, cz = x[crest], z[crest]
+    room = np.array([[np.hypot(cx - a, cz - b).min() - apart for a in along] for b in along])
+    room[past_reef(x, z) > -apart] = 0
+    discs = []
+    while shore.any():
+        left = [(shore & (np.hypot(x - x[i], z - z[i]) < room[i])).sum() if room[i] > 0 else 0
+                for i in np.ndindex(x.shape)]
+        best = np.unravel_index(int(np.argmax(left)), x.shape)
+        if max(left) == 0:
+            break
+        discs.append(((float(x[best]), float(z[best])), round(float(room[best]), 1)))
+        shore &= np.hypot(x - x[best], z - z[best]) >= room[best]
+    return discs
+
+
 def nature():
     """What grows and what lies there, by rules."""
     return [
@@ -264,6 +285,14 @@ def nature():
                              "rocher_grand_b": 0.2, "rocher_grand_c": 0.2},
              **{"from": -1.0}, to=0.25, spacing=2.6, jitter=1, clump=13, clump_share=0.3, scale_low=0.4,
              scale_high=1.0, offset=-0.12, red=118, green=106, blue=108, lean=0.8, vary=0.8, reach=260, lod=40, seed=41),
+        # The reef: heads of rock that stand out of the surf, for one to see from afar where the lagoon ends.
+        *sow("reef", {"rocher_a": 2, "rocher_b": 2, "rocher_c": 2, "rocher_d": 2, "rocher_grand_a": 1,
+                      "rocher_grand_b": 1, "rocher_grand_c": 1},
+             **{"from": -0.3}, to=0.8, spacing=2.3, jitter=1, clump=11, clump_share=0.36, scale_low=0.6,
+             scale_high=1.3, offset=-0.2, red=205, green=186, blue=178, lean=0.5, vary=0.8, lod=60, seed=47),
+        *[clearing(at, radius, scatter="reef") for at, radius in inside_the_reef()],
+        # A gap behind OFFING: seen from the beach, what floats there stands alone on the horizon.
+        clearing((OFFING[0] + 32, OFFING[1] + 5), 26, scatter="reef"),
         # The floor of the lagoon, seen through the water: heads of coral, and weed.
         *sow("coral", {"rocher_a": 2, "rocher_b": 2, "rocher_c": 2, "rocher_d": 2, "rocher_grand_b": 0.5,
                        "rocher_grand_c": 0.5}, solid=False, **{"from": -4.2}, to=-1.6, spacing=2.4, jitter=1,

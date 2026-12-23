@@ -6,7 +6,7 @@ What is written (the contract shared with the engine's loader, ADR 0020):
   and TEXCOORD_0 only when a piece asks for them;
 - one glTF mesh per node, one primitive per material;
 - pbrMetallicRoughness factors, emissiveFactor, KHR_materials_emissive_strength above 1,
-  alphaMode OPAQUE or MASK, doubleSided;
+  alphaMode OPAQUE or MASK, doubleSided, KHR_materials_diffuse_transmission;
 - nodes with translation, rotation and scale; sockets are nodes named socket_<name>, without mesh.
 """
 
@@ -111,6 +111,9 @@ def _material_json(m: Material) -> dict:
         out["emissiveFactor"] = [round(v, 6) for v in glow]
         if m.emissive_strength > 1.0:
             out["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": float(m.emissive_strength)}}
+    if m.through > 0.0:
+        out.setdefault("extensions", {})["KHR_materials_diffuse_transmission"] = {
+            "diffuseTransmissionFactor": round(float(m.through), 4)}
     if m.alpha_cutoff is not None:
         out["alphaMode"] = "MASK"
         out["alphaCutoff"] = float(m.alpha_cutoff)
@@ -218,8 +221,13 @@ def to_glb(model: Model) -> bytes:
         gltf["accessors"] = w.accessors
         gltf["bufferViews"] = w.views
         gltf["buffers"] = [{"byteLength": len(w.bin)}]
+    used = []
     if any(m.emissive is not None and m.emissive_strength > 1.0 for m in materials):
-        gltf["extensionsUsed"] = ["KHR_materials_emissive_strength"]
+        used.append("KHR_materials_emissive_strength")
+    if any(m.through > 0.0 for m in materials):
+        used.append("KHR_materials_diffuse_transmission")
+    if used:
+        gltf["extensionsUsed"] = used
     text = json.dumps(gltf, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     text += b" " * (-len(text) % 4)
     body = bytes(w.bin) + b"\0" * (-len(w.bin) % 4)
