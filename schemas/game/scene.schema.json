@@ -985,6 +985,9 @@
                   "uneven": {
                     "type": "number"
                   },
+                  "stand": {
+                    "type": "number"
+                  },
                   "gap": {
                     "type": "number"
                   },
@@ -8279,6 +8282,143 @@
                 },
                 "additionalProperties": false
               },
+              "ride3d.Seat": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "taken": {
+                    "type": "boolean"
+                  },
+                  "rider": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ride3d.Rider": {
+                "type": "object",
+                "properties": {
+                  "board": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leave": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seat": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "starts_on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "range": {
+                    "type": "number"
+                  },
+                  "sit": {
+                    "type": "number"
+                  },
+                  "move_time": {
+                    "type": "number"
+                  },
+                  "turned": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "face": {
+                    "type": "boolean"
+                  },
+                  "step_out": {
+                    "type": "number"
+                  },
+                  "drop": {
+                    "type": "number"
+                  },
+                  "rise": {
+                    "type": "number"
+                  },
+                  "seated_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "left_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seated": {
+                    "type": "boolean"
+                  },
+                  "can_leave": {
+                    "type": "boolean"
+                  },
+                  "stage": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "begun": {
+                    "type": "boolean"
+                  },
+                  "moved": {
+                    "type": "boolean"
+                  },
+                  "spent": {
+                    "type": "number"
+                  },
+                  "last_yaw": {
+                    "type": "number"
+                  },
+                  "from_x": {
+                    "type": "number"
+                  },
+                  "from_y": {
+                    "type": "number"
+                  },
+                  "from_z": {
+                    "type": "number"
+                  },
+                  "to_x": {
+                    "type": "number"
+                  },
+                  "to_y": {
+                    "type": "number"
+                  },
+                  "to_z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "rigid2d.Rigid": {
                 "type": "object",
                 "properties": {
@@ -11155,6 +11295,9 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  },
+                  "from_self": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -12871,6 +13014,132 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Water": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "land_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "clarity": {
+                    "type": "number"
+                  },
+                  "swell": {
+                    "type": "number"
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "chop": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "ripple": {
+                    "type": "number"
+                  },
+                  "roughness": {
+                    "type": "number"
+                  },
+                  "foam": {
+                    "type": "number"
+                  },
+                  "time": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Foam": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "round": {
+                    "type": "boolean"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "strength": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Floats": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "number"
+                  },
+                  "draft": {
+                    "type": "number"
+                  },
+                  "span": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

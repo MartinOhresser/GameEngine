@@ -74,7 +74,7 @@ struct Builder {
     [[nodiscard]] friend bool operator==(const Builder&, const Builder&) = default;
 };
 
-/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most (it stands at the lowest corner), with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
+/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
 struct Plan {
     float order = 0.0F;
     std::uint32_t prefab = 0U;
@@ -82,6 +82,7 @@ struct Plan {
     float depth = 4.0F;
     float height = 3.0F;
     float uneven = 0.4F;
+    float stand = 0.0F;
     float gap = 0.5F;
     std::uint32_t near = 4294967295U;
     float near_range = 10.0F;
@@ -96,6 +97,7 @@ struct Plan {
         hasher.add(depth);
         hasher.add(height);
         hasher.add(uneven);
+        hasher.add(stand);
         hasher.add(gap);
         hasher.add(near);
         hasher.add(near_range);

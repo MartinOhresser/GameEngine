@@ -48,7 +48,7 @@ struct Terrain {
     [[nodiscard]] friend bool operator==(const Terrain&, const Terrain&) = default;
 };
 
-/// Changes the relief around the entity's transform3d.Position (its x and z; turned by the yaw of its transform3d.Rotation): an ellipse, or a rectangle with square, length_x by length_z from edge to edge, whose middle part flat (0 to 1) has the whole effect and which fades to nothing at its edge. mode 0 adds height to the ground (below 0: digs); mode 1 raises it to height where it is lower (a mound, a dike); mode 2 lowers it to height where it is higher (a pit, a channel, a pass); mode 3 brings it to height from above and below (a terrace, a building plot, a road bed). For the modes 1 to 3 height is counted from the Terrain's Position. Shapes apply by order, the smallest first, the oldest first when equal; a Shape that is transform2d.Disabled has no effect. Added, moved or removed while the game runs, they change the ground at once.
+/// Changes the relief around the entity's transform3d.Position (its x and z; turned by the yaw of its transform3d.Rotation, or else of its transform3d.Orientation: a part of something turned): an ellipse, or a rectangle with square, length_x by length_z from edge to edge, whose middle part flat (0 to 1) has the whole effect and which fades to nothing at its edge. mode 0 adds height to the ground (below 0: digs); mode 1 raises it to height where it is lower (a mound, a dike); mode 2 lowers it to height where it is higher (a pit, a channel, a pass); mode 3 brings it to height from above and below (a terrace, a building plot, a road bed). For the modes 1 to 3 height is counted from the Terrain's Position. With from_self it is counted from the entity's own Position instead: what is placed on a slope makes a flat place there, at its own height. Shapes apply by order, the smallest first, the oldest first when equal; a Shape that is transform2d.Disabled has no effect. Added, moved or removed while the game runs, they change the ground at once.
 struct Shape {
     std::uint32_t mode = 0U;
     float length_x = 20.0F;
@@ -57,6 +57,7 @@ struct Shape {
     float flat = 0.0F;
     bool square = false;
     std::int32_t order = 0;
+    bool from_self = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(mode);
@@ -66,6 +67,7 @@ struct Shape {
         hasher.add(flat);
         hasher.add(square);
         hasher.add(order);
+        hasher.add(from_self);
     }
 
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
@@ -114,7 +116,7 @@ struct Layer {
     [[nodiscard]] friend bool operator==(const Layer&, const Layer&) = default;
 };
 
-/// Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.
+/// Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. A part (transform3d.Attach) keeps the x and z its owner gives it, and lies on the ground there: the logs of a trunk that fell across a slope. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.
 struct OnGround {
     float offset = 0.0F;
     float lean = 0.0F;

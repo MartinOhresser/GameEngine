@@ -62,3 +62,15 @@ Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène rest
 - **Les questions restent libres**, et toutes les conversations finissent sur « Montez ». Rien ne presse et rien ne se rate.
 - **En ramant, on ne choisit rien** : les pensées et les répliques du retour passent seules, avec le nom de qui parle.
 - **Les objectifs ne disent pas où aller** : ils nomment ce qu'on voit (le point jaune, le radeau, la plage).
+
+### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
+
+Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.
+
+- **Douze personnes, toutes présentées** : le joueur et Maëlle ; Basile, venu sur le deuxième radeau ; Joss et ses deux matelots muets ; Salomé, herboriste, et Pim ; Anouk, Tiago, la grand-mère et la petite sœur.
+- **Basile tenait les comptes d'un navire.** Il ne sait rien faire de ses mains : c'est à lui qu'on montre le premier geste. C'est aussi lui qui compte les vivres et la valeur des réserves dans le carnet, et il pourra tenir la banque à l'âge 3.
+- **Pim attend ses parents**, qui sont sur la troisième épave. Les trois épaves racontent donc une seule histoire. Aucune réplique ne dit si Pim est un garçon ou une fille.
+- **Tiago est boulanger** : il attend le blé, qui arrive à l'âge 2.
+- **On devient Chef de village par un vote**, le soir du cercle de pierres. Le joueur n'a rien demandé.
+- **Rien ne se perd** : une colline mal replantée glisse et le dit, personne ne meurt et personne ne part fâché.
+- **Laissé de côté** : tout ce qui dépend de la place des huttes, que Martin doit trancher, et le temps accéléré, dont la commande n'est pas choisie.

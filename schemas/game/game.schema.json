@@ -96,6 +96,7 @@
           "reaction",
           "records",
           "reserve",
+          "ride3d",
           "rigid2d",
           "rigid3d",
           "rules",
@@ -126,6 +127,7 @@
           "turns",
           "tween2d",
           "ui",
+          "water3d",
           "waves",
           "wind2d",
           "wind3d"
@@ -535,6 +537,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "ride3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "rigid2d": {
           "type": "object",
           "properties": {},
@@ -698,6 +705,11 @@
           "additionalProperties": false
         },
         "ui": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "water3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

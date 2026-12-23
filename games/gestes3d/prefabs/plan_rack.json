@@ -11,7 +11,8 @@
       "height": 1.8,
       "uneven": 0.35,
       "near": "shore",
-      "near_range": 4
+      "near_range": 4,
+      "stand": 0.5
     }
   },
   "parts": [

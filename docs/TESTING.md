@@ -68,6 +68,18 @@ Comparaisons : `==`, `!=`, `<`, `<=`, `>`, `>=`. Un champ booléen se compare à
 
 Les entités citées sont celles **nommées dans les scènes du jeu** ; la vérification les cherche dans la scène où le jeu se trouve alors (« n'existe plus » si elle n'y est pas), ce qui permet de suivre un changement de scène. `gectl validate` signale une entité, un composant ou un champ inconnu, avec « vouliez-vous dire … ? », avant même de lancer quoi que ce soit.
 
+### Écrire un scénario en jouant : `gerun --play`
+
+Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible à écrire tick par tick. `gerun JEU.json --play` laisse un autre programme jouer : il lit une commande par ligne sur l'entrée standard et répond une ligne, sans jamais relancer le jeu.
+
+| Commande | Effet |
+| --- | --- |
+| `set ACTION VALEUR` | donne cette valeur à l'action dès le prochain tick |
+| `run N [CHAMP…]` | joue N ticks ; avec des champs (`entite.module.Composant.champ`), une ligne par tick |
+| `see CHAMP…` | les valeurs de ces champs, maintenant (`none` si l'entité n'est plus là) |
+
+Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Un robot peut ainsi regarder, marcher, viser, puis écrire le scénario de ce qu'il a fait.
+
 ### L'empreinte : à manier avec précaution
 
 `fingerprint == …` fige l'état complet du monde : il détecte tout changement de comportement, mais aussi les changements voulus. À réserver aux jeux de référence stables. Elle est calculée sur des flottants : le moteur compile sans multiplication-addition fusionnée pour que le résultat ne dépende pas du compilateur, mais une valeur écrite sur une machine n'est garantie que sur les mêmes outils.

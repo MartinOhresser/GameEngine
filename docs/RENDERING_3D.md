@@ -72,7 +72,7 @@ Le sol d'un monde (une île, des dunes, une montagne, un parcours de golf) est u
 
 1. de `grid`, une [table de nombres](MANIFEST.md#les-tables-de-nombres) calculée par un script du jeu, fois `height` (sans table, un sol plat) ;
 2. d'un bruit tiré de `seed` : `noise` mètres de bosses larges de `noise_scale`, `detail` mètres de petites bosses, qui peuvent ne naître qu'à partir d'une hauteur (`noise_from`, `noise_full` : la plage reste lisse) ;
-3. des `terrain3d.Shape` du monde, des entités qui ajoutent, relèvent, creusent ou aplanissent le sol autour d'elles : une butte, un fossé, une terrasse, l'assiette d'un bâtiment. Elles peuvent apparaître, bouger et disparaître en cours de partie : seuls les morceaux touchés sont refaits.
+3. des `terrain3d.Shape` du monde, des entités qui ajoutent, relèvent, creusent ou aplanissent le sol autour d'elles : une butte, un fossé, une terrasse, l'assiette d'un bâtiment. Avec `from_self`, leur hauteur se compte depuis l'entité elle-même et non depuis le terrain : [ce qu'on pose sur une pente](GESTES.md#bâtir) y fait sa place. Elles peuvent apparaître, bouger et disparaître en cours de partie : seuls les morceaux touchés sont refaits.
 
 Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hauteur et par pente ; la dernière par `order` l'emporte :
 
@@ -111,6 +111,24 @@ Sur le relief :
 - **Un vide** : `scatter3d.Clearing` empêche de pousser dans un disque ou un rectangle : un camp, un chemin, la parcelle d'un bâtiment, même posé en cours de partie.
 
 Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un `radius` et une `height` (le tronc, le corps d'un rocher, à la taille 1) et que le `Scatter` porte aussi `collision3d.Solid` : elles arrêtent alors les corps et les lancers de rayon, qui rendent l'entité du `Scatter`. Seules celles qui sont proches sont regardées : une forêt de milliers de troncs ne coûte presque rien. Pour ce qui se ramasse ou se coupe, `Choice.prefab` crée de vraies entités, une fois, au départ de la scène.
+
+## L'eau
+
+`water3d.Water` met de l'eau autour d'une entité : une mer jusqu'à l'horizon (`width` et `depth` à 0), un lac, un bassin. Sa hauteur au repos est le `y` de sa `transform3d.Position`. La houle est la même pour ce qu'on voit et pour ce qui flotte ([ADR 0022](adr/0022-eau.md)).
+
+```json
+{ "components": { "transform3d.Position": {}, "water3d.Water": { "swell": 0.5, "length": 18, "yaw": 90, "clarity": 6 } } },
+{ "components": { "transform3d.Position": { "x": 40 }, "model3d.Model": { "model": "boat" },
+    "water3d.Floats": { "offset": -0.2, "draft": 0.3, "span": 4, "lean": 0.7 }, "water3d.Foam": { "width": 2, "depth": 5 } } }
+```
+
+- **Les vagues** : hauteur (`swell`), longueur, direction, crêtes (`chop`), vitesse. Elles meurent là où le fond du relief affleure, et s'arrêtent avec la pause.
+- **Flotter** : `water3d.Floats` pose l'entité sur la surface et la penche ; les vagues plus courtes que `span` passent dessous. Sous `draft` d'eau, elle repose sur le fond.
+- **L'écume** : le long du rivage (`foam`), et autour des entités `water3d.Foam` (un rocher, un ponton, une coque), que le relief ne connaît pas.
+- **Pour un module** : `ge/mod/water3d/surface.hpp` donne la hauteur, la profondeur et la normale de l'eau en un point, maintenant ou quelques secondes plus tard (nager, pêcher, ramer).
+
+- **L'aspect** : `clarity` dit jusqu'à quelle épaisseur d'eau on voit le fond, `red`… et `red2`… sont les couleurs de l'eau peu profonde et profonde, `ripple` la force des rides, `roughness` la largeur de la traînée du soleil. Les ombres du soleil et l'image de film s'y appliquent quand la scène les demande.
+- **Sans GPU**, elle est peinte en carrés plats, sans vagues ni reflets. Le relief ne s'y reflète qu'à partir de la qualité 2 (`graphics_quality`).
 
 ## La caméra
 

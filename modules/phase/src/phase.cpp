@@ -39,8 +39,9 @@ void transition(ecs::World& world) {
         return;
     }
     std::optional<std::uint32_t> next;
-    world.each<const Transition>([&](ecs::Entity, const Transition& change) {
-        if (next || change.action >= names->names.size() ||
+    world.each<const Transition>([&](ecs::Entity entity, const Transition& change) {
+        if (next || world.has<transform2d::Disabled>(entity) ||
+            change.action >= names->names.size() ||
             !actions->pressed(names->names[change.action])) {
             return;
         }
