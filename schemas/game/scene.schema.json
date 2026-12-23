@@ -3228,6 +3228,9 @@
                   "step_height": {
                     "type": "number"
                   },
+                  "min_ground": {
+                    "type": "number"
+                  },
                   "grounded": {
                     "type": "boolean"
                   },
@@ -3284,6 +3287,12 @@
                     "type": "number"
                   },
                   "phase": {
+                    "type": "number"
+                  },
+                  "step_side": {
+                    "type": "number"
+                  },
+                  "step_dip": {
                     "type": "number"
                   }
                 },

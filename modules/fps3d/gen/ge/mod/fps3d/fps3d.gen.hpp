@@ -46,7 +46,7 @@ struct Look {
     [[nodiscard]] friend bool operator==(const Look&, const Look&) = default;
 };
 
-/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed.
+/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. It does not walk where the ground under it would be lower than min_ground (a water no deeper than the waist, the edge of a pit) and slides along that limit; no limit by default. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed.
 struct Walk {
     std::uint32_t move_x = 4294967295U;
     std::uint32_t move_y = 4294967295U;
@@ -62,6 +62,7 @@ struct Walk {
     float coyote = 0.12F;
     float buffer = 0.12F;
     float step_height = 0.4F;
+    float min_ground = -1000000.0F;
     bool grounded = false;
     float air_time = 0.0F;
     std::uint32_t jumps = 0U;
@@ -86,6 +87,7 @@ struct Walk {
         hasher.add(coyote);
         hasher.add(buffer);
         hasher.add(step_height);
+        hasher.add(min_ground);
         hasher.add(grounded);
         hasher.add(air_time);
         hasher.add(jumps);
@@ -99,7 +101,7 @@ struct Walk {
     [[nodiscard]] friend bool operator==(const Walk&, const Walk&) = default;
 };
 
-/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset and phase are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, and where it is in its steps).
+/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset, phase, step_side and step_dip are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, where it is in its steps, and the sway of the step itself: step_side from -1, left, to 1, right, and step_dip from 0 to 1, down). The last two move with the walk even with bob 0: bind them to sway what is held in view, a lamp's light or a part of the screen.
 struct Eye {
     std::uint32_t body = 4294967295U;
     float height = 0.7F;
@@ -109,6 +111,8 @@ struct Eye {
     float sway = 0.0F;
     float offset = 0.0F;
     float phase = 0.0F;
+    float step_side = 0.0F;
+    float step_dip = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(body);
@@ -119,6 +123,8 @@ struct Eye {
         hasher.add(sway);
         hasher.add(offset);
         hasher.add(phase);
+        hasher.add(step_side);
+        hasher.add(step_dip);
     }
 
     [[nodiscard]] friend bool operator==(const Eye&, const Eye&) = default;

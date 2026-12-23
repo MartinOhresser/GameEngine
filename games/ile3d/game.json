@@ -4,13 +4,16 @@
   "title": "Île 3D",
   "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, with the jungle, palms, rocks and shells that rules sow on it, a wreck and a camp on its beach, from dawn to night. The reference of terrain3d and scatter3d.",
   "modules": [
-    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "rigid3d",
+    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "strike3d", "bind", "rules", "tween2d", "toggle", "sprite2d", "text2d", "touch_controls",
     "terrain3d", "model3d", "scatter3d",
-    "wind3d", "particles3d", "blend", "tween2d", "sound", "sound3d",
+    "wind3d", "particles3d", "blend", "sound", "sound3d",
   ],
   "simulation": { "tick_rate": 60, "seed": 1 },
-  "window": { "width": 1280, "height": 720 },
+  "window": { "width": 1280, "height": 720, "adapt": true },
   "input": "input.json",
+  "atlases": ["art/font.json"],
+  "strings": ["text/fr.json", "text/en.json"],
+  "locale": "fr",
   "grids": ["grids/heights.json", "grids/forest.json", "grids/palms.json"],
   "models": [
     "models/bush_a.glb",
@@ -30,6 +33,8 @@
     "models/jungle_d.glb",
     "models/jungle_d.lod1.glb",
     "models/jungle_d.lod2.glb",
+    "models/rondin.glb",
+    "models/souche.glb",
     "models/undergrowth_a.glb",
     "models/undergrowth_a.lod1.glb",
     "models/undergrowth_b.glb",
@@ -66,6 +71,7 @@
     "models/ilot/galets_a.glb",
     "models/ilot/galets_b.glb",
     "models/ilot/galets_c.glb",
+    "models/ilot/hachette_pierre_vue.glb",
     "models/ilot/herbe_dune_a.glb",
     "models/ilot/herbe_dune_a.lod1.glb",
     "models/ilot/herbe_dune_b.glb",
@@ -105,11 +111,17 @@
     "models/ilot/rocher_grand_c.glb",
     "models/ilot/rocher_grand_c.lod1.glb"
   ],
-  "lists": { "tag": [
-    "walker", "eye", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
+  "lists": { "material": ["wood"], "action": [
+    "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu", "strike", "hit", "falling", "thud", "taken",
+    "touch_down", "touch_x", "touch_y", "touch_down2", "touch_x2", "touch_y2",
+  ], "tag": [
+    "walker", "eye", "paused", "hand", "palm", "chips", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
     "shells", "flotsam", "day", "fire_light", "fireflies", "crickets",
-  ], "sound": ["surf", "leaves", "crickets", "fire"] },
+  ], "sound": ["surf", "leaves", "crickets", "fire",
+    "axe_1", "axe_2", "axe_3", "axe_4", "take_wood_1", "take_wood_2", "take_wood_3", "tree_falls"] },
+  "prefabs": ["prefabs/fellable_palm.json"],
   "scenes": ["scenes/beach.json"],
-  "scenarios": ["scenarios/a_walk_up_the_beach.json", "scenarios/night_falls.json"],
+  "scenarios": ["scenarios/a_walk_up_the_beach.json", "scenarios/stands_still.json", "scenarios/the_sea_stops_at_the_waist.json", "scenarios/along_the_forest.json", "scenarios/up_the_hill_on_a_slant.json",
+    "scenarios/round_a_trunk.json", "scenarios/night_falls.json", "scenarios/the_hatchet_fells_a_palm.json"],
   "start_scene": "beach",
 }

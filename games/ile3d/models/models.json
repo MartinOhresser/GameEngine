@@ -247,6 +247,58 @@
      "sockets": []
     }
    ]
+  },
+  {
+   "name": "rondin",
+   "about": "A length of palm trunk, along y around its middle, cut at both ends.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin.glb",
+       "triangles": 144
+      }
+     ],
+     "min": [
+      -0.216,
+      -0.659,
+      -0.227
+     ],
+     "max": [
+      0.23,
+      0.659,
+      0.227
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "souche",
+   "about": "What a felled palm leaves: the flared foot of its trunk, its cut face on top.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "souche.glb",
+       "triangles": 106
+      }
+     ],
+     "min": [
+      -0.338,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.36,
+      0.659,
+      0.355
+     ],
+     "sockets": []
+    }
+   ]
   }
  ]
 }
