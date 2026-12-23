@@ -1042,7 +1042,7 @@ def on_the_water():
     look = dict(player(0, 1.6, 12, 0, -10))
     look["player"]["fps3d.Walk"] = {"min_ground": -0.9}
     look["player"]["ride3d.Rider"] = {
-        "board": "board", "leave": "home", "seat": "boat", "range": 5, "sit": 0.1, "move_time": 0.7,
+        "board": "board", "leave": "home", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
         "turned": "fps3d.Look.yaw", "step_out": 3, "drop": 1.5, "refused_action": "no_ground"}
     look["eye"]["interact3d.Aim"] = {"range": 6, "use": "use", "assist": 8}
     parts = [(name, part) for name, part in touch()

@@ -101,7 +101,7 @@
           "leave": "home",
           "seat": "boat",
           "range": 5,
-          "sit": 0.1,
+          "sit": 0.05,
           "move_time": 0.7,
           "turned": "fps3d.Look.yaw",
           "step_out": 3,

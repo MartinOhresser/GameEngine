@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "boat3d",
   "version": "0.1.0",
-  "description": "Going over the water of water3d, the same on every run: a hull glides on along its keel, turns with its way on, runs aground where it is too shallow and is stopped by rocks and piers; oars or a paddle push it stroke by stroke, better in rhythm, or a motor does all along; and a current brings it back into the waters it is meant to stay in. A rowing boat, a raft, a canoe, a launch, a ship. What makes it float and pitch is water3d.Floats, and who sits in it ride3d's business.",
+  "description": "Going over the water of water3d, the same on every run: a hull glides on along its keel, turns with its way on, runs aground where it is too shallow and is stopped by rocks and piers; oars or a paddle push it stroke by stroke, better in rhythm; and a current brings it back into the waters it is meant to stay in. A rowing boat, a raft, a canoe, a ship. What makes it float and pitch is water3d.Floats, and who sits in it ride3d's business.",
   "depends": ["collision3d", "tag", "transform2d", "transform3d", "water3d"],
   "components": [
     {
@@ -67,23 +67,8 @@
       ]
     },
     {
-      "name": "Motor",
-      "description": "What pushes the Hull (the entity's own, or its transform2d.Owner's) without a stop: a motor, a sail before the wind, someone who drags it. move_y up (a negative value) goes ahead, down astern at reverse of the force; move_x turns it (move_x and move_y when they are none), by up to steer degrees a second a second, as long as it has some way on or the motor pushes. force is in world units a second a second: the top speed is force over the Hull's glide. throttle (-1 to 1, the module's own state: a sound, a wake) follows what is asked by response of the way every second at the most. manned is whether someone steers (bind it to a ride3d.Seat.taken): without, it stops.",
-      "replicable": true,
-      "fields": [
-        { "name": "move_x", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "move_y", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "manned", "type": "bool", "default": true },
-        { "name": "force", "type": "f32", "default": 2 },
-        { "name": "reverse", "type": "f32", "default": 0.5 },
-        { "name": "steer", "type": "f32", "default": 60 },
-        { "name": "response", "type": "f32", "default": 1.5 },
-        { "name": "throttle", "type": "f32", "default": 0 }
-      ]
-    },
-    {
       "name": "Within",
-      "description": "Keeps the entity's Hull within radius world units of the entity that answers to the tag source (of the point x, z when there is none), without a wall: past it a current brings it back, growing over soft world units up to force world units a second a second (more than what the oars or the motor give). limit_action is raised as it goes past (a word of warning). outside (0: within, 1: in the full current) is the module's own state.",
+      "description": "Keeps the entity's Hull within radius world units of the entity that answers to the tag source (of the point x, z when there is none), without a wall: past it a current brings it back, growing over soft world units up to force world units a second a second (more than what the oars give). limit_action is raised as it goes past (a word of warning). outside (0: within, 1: in the full current) is the module's own state.",
       "replicable": true,
       "fields": [
         { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
@@ -107,20 +92,12 @@
       "before": ["transform3d.integrate"]
     },
     {
-      "name": "drive",
-      "description": "Pushes the Hulls of the Motors.",
-      "stage": "FixedUpdate",
-      "reads": ["Motor", "Hull", "transform2d.Owner", "transform2d.Disabled"],
-      "writes": ["Motor", "Hull"],
-      "after": ["row"]
-    },
-    {
       "name": "stay",
       "description": "Brings back the Hulls that go out of their waters.",
       "stage": "FixedUpdate",
       "reads": ["Within", "Hull", "tag.Tag", "transform3d.Position"],
       "writes": ["Within", "Hull"],
-      "after": ["drive"]
+      "after": ["row"]
     },
     {
       "name": "sail",

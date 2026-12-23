@@ -237,24 +237,6 @@ void row(ecs::World& world) {
     });
 }
 
-void drive(ecs::World& world) {
-    const Input input = input_of(world);
-    world.each<Motor>([&](ecs::Entity entity, Motor& motor) {
-        const bool on = motor.manned && !world.has<transform2d::Disabled>(entity);
-        const float asked = on ? -input.value(motor.move_y, "move_y") : 0.0F;
-        const float helm = on ? input.value(motor.move_x, "move_x") : 0.0F;
-        motor.throttle = nearer(motor.throttle, asked, std::max(motor.response, 0.0F) * input.step);
-        Hull* hull = hull_of(world, entity);
-        if (hull == nullptr) {
-            return;
-        }
-        hull->push += motor.force * motor.throttle * (motor.throttle < 0.0F ? motor.reverse : 1.0F);
-        // A rudder needs water to run along it, and turns the other way astern.
-        const float way = std::clamp(hull->speed + motor.throttle, -1.0F, 1.0F);
-        hull->twist -= motor.steer * helm * way;
-    });
-}
-
 void stay(ecs::World& world) {
     const Input input = input_of(world);
     const tag::Tagged tagged = tag::tagged(world);
