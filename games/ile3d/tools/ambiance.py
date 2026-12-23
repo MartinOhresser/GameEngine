@@ -131,7 +131,8 @@ def blaze(wide, tall):
                       lifetime=round(0.7 * life, 2), lifetime_spread=round(0.2 * life, 2), speed=round(0.55 * rise, 2),
                       speed_spread=round(0.15 * rise, 2), spread=8, area_x=round(0.55 * wide, 2),
                       area_z=round(0.55 * wide, 2), gather=1.6, size=round(0.26 * tall, 2),
-                      end_size=round(0.1 * tall, 2), stretch=round(0.08 * life, 3), opacity=0.95, opacity_end=0.3, glow=2.6, glow_end=1.6),
+                      end_size=round(0.1 * tall, 2), stretch=round(0.08 * life, 3), opacity=0.95, opacity_end=0.3,
+                      glow=2.6, glow_end=1.6),
         "sparks": part(0.4 * tall, 0xFFD678, 0xD6360A, rate=round(5 + 6 * tall), lifetime=round(1.4 + 0.5 * tall, 2),
                        lifetime_spread=0.8, speed=round(1.1 + 0.6 * tall, 2), speed_spread=0.7, spread=34,
                        area_x=round(0.5 * wide, 2), area_z=round(0.5 * wide, 2), size=0.026, end_size=0.012,
@@ -153,6 +154,13 @@ def fire(at):
           for name, (height, fields) in blaze(0.5, 1.1).items()],
         spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF9444), "flicker": 0.25}, **follows), *keys,
     ]
+
+
+def indoors(tag, radius=6.0):
+    """The daylight that finds its way into a closed room, which the shadows leave almost black: what a light hung in
+    the middle of the room wears, and the keys of its hours, for the scene. By night, a little of the moon."""
+    return by_the_hour(tag, lambda night: {"light3d__PointLight": {
+        **rgb(0x90B0FF if night else 0xFFECD0), "radius": radius, "intensity": 1.0 if night else 1.8}})
 
 
 def fireflies(at):
