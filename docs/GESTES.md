@@ -100,6 +100,23 @@ Le module `ride3d` assoit quelqu'un sur ce qui bouge, le porte et le fait descen
 
 Dans `game.json`, `ride3d` se place avant `fps3d` : l'œil est alors là où est le corps dans le même tick.
 
+## Naviguer
+
+Le module `boat3d` conduit une coque sur l'eau de `water3d` : une barque, un canoë, un radeau, un bateau à moteur. `ride3d` y monte et en descend ; aucun des deux ne connaît l'autre, un `bind.Bind` suffit (`ride3d.Seat.taken` vers `boat3d.Oars.manned`).
+
+- **`Hull`**, la coque : l'inertie (`glide`), la quille qui empêche de déraper (`keel`), la gîte et l'assiette (`heel`, `squat`). `water3d.Floats` la fait monter et tanguer avec les vagues. Elle s'arrête où l'eau est trop peu profonde (`aground_action`), mais peut toujours repartir vers le large ; les solides (rochers, pontons, autres coques) l'arrêtent et la détournent (`bump_action`).
+- **`Oars`**, les rames : tenir la direction suffit, la barque avance coup par coup. Appuyer sur `action` à `beat` seconde près du début d'un coup le renforce, et le suivant davantage, jusqu'à `combo_max` : le geste est facile à tenir et agréable à bien faire. `paddle` fait une pagaie, qui change de côté.
+- **`Motor`**, à la place des rames : une poussée continue.
+- **`Within`**, la zone permise : au-delà, un courant ramène, sans mur ; `limit_action` prévient.
+
+**Montrer les rames** : `left` et `right` vont de -1 (pelles vers l'étrave) à 1 (en fin de coup), `left_dip` et `right_dip` de 0 (hors de l'eau) à 1. Quatre `bind.Bind` les donnent au `yaw` et au `roll` du `transform3d.Attach` de chaque rame, dont l'origine est au tolet. `games/gestes3d/prefabs/boat.json` est l'exemple à copier : modèle retourné (l'étrave des modèles est vers +z, l'avant d'une entité vers -Z), rames rangées cachées quand on rame, deux places.
+
+**Pièges** :
+
+- Un passager ne doit pas être `Solid` : il bloquerait la coque qui le porte.
+- `boat3d` avance avant `transform3d.integrate` ; un module qui pousse la coque (vent, courant) ajoute à `push`, `push_x`, `push_z` ou `twist` avant `boat3d.sail`.
+- C'est la profondeur sous l'eau calme qui arrête la coque, pas la hauteur des vagues.
+
 ## Bâtir
 
 Le module `build3d` tient tout le chantier, du plan à la version suivante. Il ne connaît ni maison ni bois : un campement, une tourelle, un meuble dans une pièce se font de même.

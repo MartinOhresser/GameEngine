@@ -3,12 +3,13 @@
   "schema_version": 1,
   "name": "gestes3d",
   "title": "Gestes",
-  "description": "What a first-person player does with their hands, to try and to test: on a jetty, a line is thrown, a bite is felt and answered, and what bit is brought in without breaking the line; on the beach, trees are felled, rocks split and a wreck taken apart, with the tool that suits; and a cabin is planned, placed, built stage by stage, then turned into a house, on flat ground or on the side of a hill.",
+  "description": "What a first-person player does with their hands, to try and to test: on a jetty, a line is thrown, a bite is felt and answered, and what bit is brought in without breaking the line; on the beach, trees are felled, rocks split and a wreck taken apart, with the tool that suits; and a cabin is planned, placed, built stage by stage, then turned into a house, on flat ground or on the side of a hill; and a boat is rowed across a cove to fetch someone.",
   "modules": [
     "transform2d",
     "transform3d",
     "tag",
     "collision3d",
+    "ride3d",
     "fps3d",
     "camera3d",
     "light3d",
@@ -32,7 +33,10 @@
     "debug_draw",
     "sprite2d",
     "text2d",
-    "touch_controls"
+    "touch_controls",
+    "interact3d",
+    "water3d",
+    "boat3d"
   ],
   "simulation": {"tick_rate": 60, "seed": 4},
   "window": {"width": 1280, "height": 720, "adapt": true},
@@ -70,7 +74,17 @@
       "supplied",
       "stage_done",
       "built",
-      "knock"
+      "knock",
+      "board",
+      "invite",
+      "stroke",
+      "in_time",
+      "aground",
+      "bump",
+      "too_far",
+      "no_ground",
+      "guest_on",
+      "guest_off"
     ],
     "tag": [
       "reef_water",
@@ -112,17 +126,39 @@
       "touch_home",
       "touch_tool",
       "touch_plan",
-      "touch_turn"
+      "touch_turn",
+      "raft",
+      "say_beat",
+      "say_aground",
+      "say_too_far",
+      "say_no_ground",
+      "say_guest_on",
+      "say_guest_off",
+      "touch_e",
+      "boat",
+      "bench",
+      "board",
+      "oar_right",
+      "oar_left",
+      "guest"
     ],
     "lottery": ["sea"],
     "phase": ["rod", "line_out", "axe", "pick", "hammer", "plan"],
     "material": ["wood", "stone", "frame"],
     "resource": ["wood", "stone"],
-    "group": ["walk"]
+    "group": ["walk"],
+    "model_part": ["rames_rangees"]
   },
   "atlases": ["art/font.json", "art/ui.json"],
   "strings": ["text/fr.json", "text/en.json"],
-  "models": ["models/hatchet.glb", "models/rod_handle.glb"],
+  "models": [
+    "models/hatchet.glb",
+    "models/rod_handle.glb",
+    "models/barque.glb",
+    "models/rame_vue_g.glb",
+    "models/rame_vue_d.glb",
+    "models/radeau.glb"
+  ],
   "prefabs": [
     "prefabs/sardine.json",
     "prefabs/dorade.json",
@@ -140,9 +176,17 @@
     "prefabs/rack.json",
     "prefabs/plan_cabin.json",
     "prefabs/plan_fire.json",
-    "prefabs/plan_rack.json"
+    "prefabs/plan_rack.json",
+    "prefabs/boat.json",
+    "prefabs/guest.json"
   ],
-  "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json"],
+  "scenes": [
+    "scenes/jetty.json",
+    "scenes/beach.json",
+    "scenes/yard.json",
+    "scenes/hill.json",
+    "scenes/cove.json"
+  ],
   "scenarios": [
     "scenarios/a_bite_is_missed.json",
     "scenarios/a_blow_at_nothing.json",

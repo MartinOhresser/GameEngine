@@ -9,6 +9,7 @@ start with one more input, and keeps the result as a scenario. Run it again afte
 the rules, then run make_assets.py, which lists the scenarios in the manifest.
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -540,7 +541,58 @@ def cabin_on_a_phone(gerun):
                              "brings and strikes.")
 
 
-PLAYED = [built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
+# ---------------------------------------------------------------------------------------- the boat
+
+HULL = ["boat.transform3d.Position.x", "boat.transform3d.Position.z", "boat.transform3d.Rotation.yaw",
+        "boat.boat3d.Hull.speed"]
+RAFT = (-2, -34)
+SEATED, ASHORE = 2, 0
+
+
+def on_board(player, tick=5):
+    """Walks to the boat and gets in; the tick the player is seated."""
+    player.do(tick, "move_y", -1)
+    near = player.first("board.interact3d.Usable.aimed?", lambda v: v == 1, tick, 400)
+    player.do(near, "move_y", 0)
+    tap(player, near + 10, "use")
+    return player.first("player.ride3d.Rider.stage", lambda v: v == SEATED, near + 10, 120)
+
+
+def row_to(player, tick, target, within, step=40):
+    """Rows to a point, a look at the heading every step ticks; the tick it is that near."""
+    player.do(tick, "move_y", -1)
+    for now in range(tick + 1, tick + 6000, step):
+        x, z, yaw, _ = (v[now] for v in player.see(HULL, now, now).values())
+        away = (target[0] - x, target[1] - z)
+        if math.hypot(*away) < within:
+            player.do(now, "move_x", 0)
+            player.do(now, "move_y", 0)
+            return now
+        aside = (math.degrees(math.atan2(-away[0], -away[1])) - yaw + 180) % 360 - 180
+        player.do(now, "move_x", round(max(-1.0, min(1.0, -aside / 25)), 2) if abs(aside) > 4 else 0)
+        # A sharp turn is made on the spot.
+        player.do(now, "move_y", 0 if abs(aside) > 60 else -1)
+    return sys.exit("%s: never within %s of %s" % (player.name, within, target))
+
+
+def someone_fetched(gerun):
+    player = Player(gerun, "someone_is_fetched_from_a_raft", scene="cove")
+    seated = on_board(player)
+    there = row_to(player, seated + 20, RAFT, 5.2)
+    tap(player, there + 90, "use")
+    taken = player.first("guest.ride3d.Rider.stage", lambda v: v == SEATED, there + 92, 200)
+    back = row_to(player, taken + 30, (0, 12), 9.6)
+    tap(player, back + 120, "use")
+    tap(player, back + 200, "home")
+    player.expect = [{"at": seated, "check": "boat.ride3d.Seat.taken == true"},
+                     {"at": back, "check": "bench.ride3d.Seat.taken == true"},
+                     "guest.ride3d.Rider.stage == 0", "player.ride3d.Rider.stage == 0",
+                     "boat.ride3d.Seat.taken == false", "boat.boat3d.Oars.manned == false",
+                     "player.transform3d.Position.z > 3", "guest.transform3d.Position.z > 3"]
+    player.keep(back + 290, "Out to the raft, someone comes aboard, and both get off on the beach.")
+
+
+PLAYED = [someone_fetched, built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
           brought_home, on_dry_land,
           tree_felled, tree_by_holding, rock_and_tool, wreck_apart, blow_at_nothing,
           one_tool_at_a_time, tree_on_a_phone,
