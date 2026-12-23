@@ -42,11 +42,13 @@ struct Particle {
     float spin = 0.0F; ///< Radians a second.
     float age = 0.0F;
     float life = 1.0F;
-    float phase = 0.0F; ///< Where its sway and its blinking start.
-    float size = 1.0F;  ///< Times the emitter's.
-    float shade = 1.0F; ///< Times the emitter's colour.
-    float floor = 0.0F; ///< The height it lies down at.
-    bool down = false;  ///< It lies there.
+    float phase = 0.0F;    ///< Where its sway and its blinking start.
+    float size = 1.0F;     ///< Times the emitter's.
+    float shade = 1.0F;    ///< Times the emitter's colour.
+    float floor = 0.0F;    ///< The height it lies down at.
+    float middle_x = 0.0F; ///< Where the upright line it is drawn to stands.
+    float middle_z = 0.0F;
+    bool down = false; ///< It lies there.
 };
 
 /// A small generator of its own (splitmix64), so particles never touch the game's Random.
@@ -146,6 +148,8 @@ void let_out(Cloud& cloud) {
     p.before_angle = p.angle;
     p.spin = radians(chances.signed_unit() * e.spin);
     p.floor = cloud.at.position.y + e.floor;
+    p.middle_x = cloud.at.position.x;
+    p.middle_z = cloud.at.position.z;
     cloud.particles.push_back(p);
 }
 
@@ -238,6 +242,11 @@ void move_one(const Emitter& e, Particle& p, const Air& air) {
             push;
     }
     p.at += p.speed * air.step;
+    if (e.gather != 0.0F) {
+        const float share = std::min(e.gather * air.step, 1.0F);
+        p.at.x += (p.middle_x - p.at.x) * share;
+        p.at.z += (p.middle_z - p.at.z) * share;
+    }
     p.angle += p.spin * air.step;
     if (e.lands && p.at.y <= p.floor && p.speed.y <= 0.0F) {
         p.at.y = p.floor;
@@ -300,11 +309,12 @@ float between(std::uint32_t from, std::uint32_t to, float t) {
 }
 
 /// A colour (0 to 255 a channel) times `factor`, as 0xRRGGBBAA.
-std::uint32_t packed(Vec3 color, float factor) {
+std::uint32_t packed(Vec3 color, float factor, float opacity = 1.0F) {
     const auto channel = [factor](float value) {
         return static_cast<std::uint32_t>(std::lround(std::clamp(value * factor, 0.0F, 255.0F)));
     };
-    return (channel(color.x) << 24U) | (channel(color.y) << 16U) | (channel(color.z) << 8U) | 0xFFU;
+    return (channel(color.x) << 24U) | (channel(color.y) << 16U) | (channel(color.z) << 8U) |
+           static_cast<std::uint32_t>(std::lround(opacity * 255.0F));
 }
 
 /// Turns what points up (+Y) towards `way`.
@@ -339,6 +349,7 @@ Vec3 like(Shape shape) {
     case Shape::Cube:
     case Shape::Ball:
     case Shape::Puff:
+    case Shape::Flame:
         break;
     }
     return {1.0F, 1.0F, 1.0F};
@@ -353,31 +364,38 @@ void draw_one(const Frame& frame, const Emitter& e, const Particle& p) {
         size *= lit;
         glow *= lit;
     }
-    if (size <= 1e-4F) {
+    const float opacity = std::clamp(e.opacity + ((e.opacity_end - e.opacity) * t), 0.0F, 1.0F);
+    if (size <= 1e-4F || opacity < 0.004F) {
         return;
     }
     const auto shape = static_cast<Shape>(std::min(e.shape, shape_count - 1U));
     Vec3 scale{size, size, size};
     Quat turned;
-    if (const float speed = length(p.speed); e.stretch > 0.0F && speed > 1e-3F) {
+    const bool flame = shape == Shape::Flame && e.model == none;
+    const float turn = p.before_angle + ((p.angle - p.before_angle) * frame.alpha);
+    if (const float speed = length(p.speed); (flame || e.stretch > 0.0F) && speed > 1e-3F) {
         turned = upright_to(p.speed);
-        scale.y += e.stretch * speed;
+        scale.y += std::max(e.stretch, 0.0F) * speed;
+        if (flame) { // (it turns about its own length)
+            turned = turned * Quat::axis_angle({0.0F, 1.0F, 0.0F}, turn);
+        }
     } else if (shape != Shape::Puff || e.model != none) { // (a puff keeps its light from above)
-        turned =
-            Quat::axis_angle(p.axis, p.before_angle + ((p.angle - p.before_angle) * frame.alpha));
+        turned = Quat::axis_angle(p.axis, turn);
     }
     const Vec3 at = lerp(p.before, p.at, frame.alpha);
     const Vec3 color{between(e.red, e.end_red, t), between(e.green, e.end_green, t),
                      between(e.blue, e.end_blue, t)};
     const int model = e.model != none ? static_cast<int>(e.model)
                                       : frame.shapes->models.at(static_cast<std::size_t>(shape));
-    // What glows in its own colour is a basic shape: a model's light is that of its materials.
-    if (model < 0 || (glow > 0.0F && e.model == none)) {
+    // What glows is a basic shape, whose own light can be all that is seen of it; past 1, a copy,
+    // whose light goes beyond white and blooms.
+    if (model < 0 || (glow > 0.0F && glow <= 1.0F && e.model == none && !flame)) {
         app::MeshCommand mesh;
         mesh.shape = basic(shape);
         mesh.model = Mat4::compose(at, turned, scaled(scale, like(shape)));
         // (At a glow of 1 its own light is all its colour: what lights it adds nothing.)
-        mesh.color = packed(color, p.shade * std::clamp(1.0F - glow, 0.0F, 1.0F));
+        mesh.color = packed(color, p.shade * std::clamp(1.0F - glow, 0.0F, 1.0F), opacity);
+        mesh.shadow = e.shadow;
         mesh.glow = packed(color, p.shade * std::max(glow, 0.0F));
         frame.renderer->draw_mesh(mesh);
         return;
@@ -386,6 +404,9 @@ void draw_one(const Frame& frame, const Emitter& e, const Particle& p) {
     copy.model = model;
     copy.transform = Mat4::compose(at, turned, scale);
     copy.tint = packed(color, p.shade);
+    copy.opacity = opacity;
+    copy.glow = std::max(glow, 0.0F);
+    copy.shadow = e.shadow;
     frame.renderer->draw_model(copy);
 }
 
