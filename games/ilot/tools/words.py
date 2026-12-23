@@ -44,7 +44,7 @@ TALKS = {
     **{f"think_{name}": _thought(name, lines) for name, lines in (
         ("wake", 3), ("axe", 2), ("fish", 2), ("wood", 2), ("cabin", 2), ("night", 2),
         ("maelle", 2), ("boat", 2), ("beacon", 2), ("end", 2), ("coconut", 1), ("escaped", 1), ("wreck", 1))},
-    "think_fire": ([(None, "think.fire.1"), (None, "think.fire.2", _until("fire_lit"))], []),
+    "think_fire": ([(None, "think.fire.2", _until("fire_lit")), (None, "think.fire.1")], []),
     "think_rod": ([(None, "think.rod.1"), (None, "think.rod.2"), (None, "think.rod.3", _until("has_rope"))], []),
     # Every way through it ends with the plan for the day: the story goes on when the talk closes.
     "maelle": ([("maelle", "maelle.real", WORRIED), ("me", "me.sand"), ("maelle", "maelle.name", GLAD), ("maelle", "maelle.reef", WORRIED, ASK)],
@@ -70,9 +70,9 @@ THOUGHTS = {
 _WORDS = {
     # --- the castaway
     "think.wake.1": ("Aïe. Bon. Je respire.", "Ow. Right. I am breathing."),
-    "think.wake.2": ("Le bateau, lui, a eu moins de chance.", "The ship was less lucky."),
-    "think.wake.3": ("Pour une hachette, il me faut un bâton et deux pierres.",
+    "think.wake.2": ("Pour une hachette, il me faut un bâton et deux pierres.",
                      "For a hatchet, I need a stick and two stones."),
+    "think.wake.3": ("Le bateau, lui, a eu moins de chance que moi.", "The ship was less lucky than me."),
     "think.axe.1": ("Cette pierre plate ferait un bon établi.", "That flat stone would make a good workbench."),
     "think.axe.2": ("Je n'ai jamais taillé un caillou. Il n'a pas à le savoir.",
                     "I have never carved a stone. It does not need to know."),

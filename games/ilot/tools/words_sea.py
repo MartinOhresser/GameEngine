@@ -26,7 +26,7 @@ TALKS = {
         ("sign", 2), ("boat", 2), ("sail", 2), ("raft", 2), ("beacon", 2), ("canvas", 1), ("rhythm", 1),
         ("current", 1), ("aground", 1), ("someone", 1))},
     # --- the meeting. Every way through it ends with her bag: the story goes on when the talk closes.
-    "raft": ([("maelle", "raft.row", GLAD), ("me", "me.half"), ("maelle", "raft.hull", WORRIED), ("me", "me.bottom"),
+    "raft": ([("maelle", "raft.row", GLAD), ("me", "me.half"), ("maelle", "raft.hull", GLAD), ("me", "me.bottom"),
               ("maelle", "raft.name", GLAD, ASK)], []),
     "raft_ask": (_asked("maelle", "raft"), [
         ("ask.since", "raft_since", ONCE), ("ask.others", "raft_others", ONCE), ("ask.come", "raft_leaves")]),
