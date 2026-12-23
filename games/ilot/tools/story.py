@@ -109,7 +109,7 @@ def washed_up(start):
     return [
         *[found(f"driftwood_{i + 1}", f"bois_flotte_{'abcd'[i % 4]}", "wood", at, scale=1.05, yaw=47 * i, radius=0.8)
           for i, at in enumerate(wood)],
-        *[found(f"stone_{i + 1}", f"galets_{'abc'[i % 3]}", "stone", at, scale=1.5, yaw=80 * i)
+        *[found(f"stone_{i + 1}", f"caillou_{'abc'[i % 3]}", "stone", at, scale=1.7, yaw=80 * i)
           for i, at in enumerate(stones)],
         *[found(f"coconut_{i + 1}", f"noix_de_coco_{'abc'[i % 3]}", "coconut", at, scale=1.2, yaw=60 * i, radius=0.5)
           for i, at in enumerate(nuts)],
