@@ -116,7 +116,7 @@ struct Layer {
     [[nodiscard]] friend bool operator==(const Layer&, const Layer&) = default;
 };
 
-/// Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.
+/// Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. A part (transform3d.Attach) keeps the x and z its owner gives it, and lies on the ground there: the logs of a trunk that fell across a slope. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.
 struct OnGround {
     float offset = 0.0F;
     float lean = 0.0F;
