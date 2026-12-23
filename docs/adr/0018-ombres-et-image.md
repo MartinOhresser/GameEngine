@@ -72,6 +72,13 @@ Le repli (`SDL_RenderGeometry`) n'a ni ombre ni bloom flottant : il applique l'�
 
 `light3d.Sky` gagne `clouds` (part du ciel couverte, 0 par défaut), `cloud_red/green/blue`, `cloud_scale` et `cloud_speed`. Le shader du ciel les dessine sans texture : un bruit en cinq couches, posé sur un plafond plat (donc étiré en bancs près de l'horizon), éclairé du côté du soleil, qu'ils voilent en passant devant. La dérive suit le temps simulé (les captures sont reproductibles). La fonction `clouded_sky` est dans `scene.hlsli`, pour que l'eau puisse les refléter. Le repli sans GPU ne les dessine pas.
 
+### La passe transparente et l'eau
+
+- `app::ModelCommand` gagne `opacity` (1), `glow` (0 : teinte × `glow` ajoutée à la lumière émise, en linéaire, au-delà de 1 le halo s'en empare) et `shadow` (vrai). `app::MeshCommand` gagne `shadow`, et l'alpha de sa couleur devient son opacité.
+- L'ordre d'une image : le ciel, les formes et les modèles opaques, **l'eau**, ce qui est transparent (du plus loin au plus proche, mélangé, profondeur lue mais pas écrite), puis ce qui est tenu en vue (ses opaques, puis ses transparents). Les copies transparentes d'un modèle qui se suivent dans cet ordre restent dessinées en une fois.
+- L'ombre ne suit que `shadow` : une particule le met à faux ; une opacité de 0 ne dessine rien et ne projette rien.
+- **L'eau** : `app::WaterCommand` (`ge/app/water.hpp`), `Renderer::draw_water`. Le dessin (`render3d_water.cpp`, shaders `water.*`) et ses choix sont ceux du module d'eau. Le repli sans GPU peint des carrés plats, dont la couleur et l'opacité suivent la profondeur.
+
 ## Comparaison avec les images de concept
 
 Faite le 22 décembre 2026 avec la scène de l'île (`games/ile3d`, côté « monde ») comparée à `ilot-1-naufrage.jpg`, captures GPU D3D12.

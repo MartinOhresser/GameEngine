@@ -87,11 +87,16 @@ float3 clouded_sky(float3 sky, float3 direction, out float covered)
     float edge = 0.78 - 0.55 * cover;
     float thick = smoothstep(edge, edge + 0.25, cloud_layers(at));
     covered = thick * smoothstep(0.0, 0.14, direction.y);
-    // Brighter and warmer towards the sun, a little darker where thick.
+    // Warm underneath, where the low sun and the horizon light them, cool where the top of the
+    // sky does: warmer low in the sky and towards the sun, darker where thick.
     float2 sunward = -sun_direction.xz * 0.25;
     float shade = smoothstep(edge, edge + 0.4, cloud_layers(at + sunward));
     float towards = saturate(dot(direction, -sun_direction.xyz));
-    float3 lit = cloud_color.rgb * (0.95 - 0.35 * shade) +
+    float low = 1.0 - saturate(direction.y * 2.5);
+    float warmth = saturate((1.0 - shade) * (0.3 + 0.7 * low) + pow(towards, 4.0) * 0.5);
+    float3 warm = lerp(sky_horizon.rgb, sun_color.rgb, 0.5) * 1.25;
+    float3 cool = lerp(sky_top.rgb, float3(1.0, 1.0, 1.0), 0.3) * 0.85;
+    float3 lit = cloud_color.rgb * lerp(cool, warm, warmth) +
                  sun_color.rgb * (pow(towards, 6.0) * 0.6 * (1.0 - 0.5 * thick));
     return lerp(sky, lit, covered * 0.92);
 }

@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
-from soundkit import RATE, Bank, dsp, gestures, listen, measure, nature, wav  # noqa: E402
+from soundkit import RATE, Bank, boats, dsp, gestures, listen, measure, nature, wav  # noqa: E402
 
 
 def sine(pitch, time=1.0, loud=0.5):
@@ -59,7 +59,8 @@ class Sounds(unittest.TestCase):
                               (nature.crickets, {"time": 4}), (nature.rain, {"time": 4}),
                               (nature.brook, {"time": 4}), (nature.lapping, {"time": 4, "laps": 3}),
                               (nature.birds, {"time": 6, "calls": 3}), (gestures.reel, {}),
-                              (gestures.strain, {})):
+                              (gestures.strain, {}), (boats.hull_laps, {"time": 4, "laps": 3}),
+                              (boats.cloth, {"time": 4})):
             with self.subTest(make.__name__):
                 made = make(rng, **numbers)
                 self.assertTrue(np.isfinite(made).all())
@@ -73,7 +74,9 @@ class Sounds(unittest.TestCase):
                      gestures.hammer, gestures.tree_falls, gestures.stone_breaks, gestures.take,
                      gestures.pluck, gestures.put_down, gestures.page, gestures.drink,
                      gestures.eat, gestures.ignite, gestures.quench, gestures.cast,
-                     gestures.splash, gestures.bite, gestures.snap, gestures.catch, gestures.swim):
+                     gestures.splash, gestures.bite, gestures.snap, gestures.catch, gestures.swim,
+                     boats.oar_in, boats.oar_pull, boats.creak, boats.nail, boats.beached,
+                     boats.flap):
             with self.subTest(make.__name__):
                 made = dsp.trimmed(make(rng))
                 self.assertTrue(np.isfinite(made).all())

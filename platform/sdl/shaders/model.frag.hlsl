@@ -25,6 +25,7 @@ struct Input
     float2 uv : TEXCOORD2;
     float4 color : TEXCOORD3;
     float3 tint : TEXCOORD4;
+    float4 light : TEXCOORD5;
     bool front : SV_IsFrontFace;
 };
 
@@ -53,6 +54,6 @@ float4 main(Input input) : SV_Target0
     if (emissive.w > 0.5) {
         color = surface_light(albedo.rgb, metallic, roughness, n, input.world);
     }
-    color += emissive.rgb;
-    return written(fogged(color, input.world), 1.0);
+    color += emissive.rgb + input.light.rgb;
+    return written(fogged(color, input.world), input.light.a);
 }
