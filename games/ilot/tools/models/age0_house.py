@@ -9,7 +9,7 @@ import numpy as np
 
 from age0 import put
 from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
-                    POTEAU, TAU, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
+                    POTEAU, TAU, Mesh, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
 
 TAGS = ("age0",)
 
@@ -34,6 +34,120 @@ def stone(g, u0, u1, y0, y1, w0, w1, jitter: float = 0.022):
     pts = [np.array((u, y, w)) + g.uniform(-jitter, jitter, 3) for u in (u0, u1) for y in (y0, y1) for w in (w0, w1)]
     pts.append(np.array(((u0 + u1) / 2 + g.uniform(-0.05, 0.05), (y0 + y1) / 2 + g.uniform(-0.03, 0.03), w1 + 0.035)))
     return pieces.hull(pts)
+
+
+# ---------------------------------------------------------------------- the rock to break
+# Its two halves part along a leaning plane, whose fresh stone shows as a pale crack.
+PIERRE_VIVE = M("pierre_vive", 0xD9CCB0, 0.85, double_sided=True)
+CRACK_AT = np.array((0.06, 0.42, 0.0))
+CRACK_NORMAL = np.array((1.0, -0.28, 0.2)) / np.linalg.norm((1.0, -0.28, 0.2))
+ROCK_SEED = 41
+
+
+def rock_halves(g, count: int) -> tuple:
+    """The boulder cut in two: (the points of each half, the outline of the cut in order)."""
+    d = g.normal(size=(count, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    # squarer than a ball, 1.25 wide and 0.9 high above the sand, set 0.1 into it
+    pts = np.sign(d) * np.abs(d) ** 0.7 * g.uniform(0.86, 1.0, (count, 1)) * (0.63, 0.58, 0.55) + (0.0, 0.38, 0.0)
+    pts[:, 1] = np.maximum(pts[:, 1], -0.1)
+    side = (pts - CRACK_AT) @ CRACK_NORMAL
+    cuts = [a + (b - a) * (sa / (sa - sb)) for a, sa in zip(pts[side < 0], side[side < 0])
+            for b, sb in zip(pts[side >= 0], side[side >= 0])]
+    # the outline: the outermost cut point in each direction of the plane
+    u = np.cross(CRACK_NORMAL, (0.0, 0.0, 1.0))
+    u /= np.linalg.norm(u)
+    w = np.cross(CRACK_NORMAL, u)
+    centre = np.mean(cuts, axis=0)
+    ring = []
+    for a in np.arange(32) * TAU / 32:
+        way = u * math.cos(a) + w * math.sin(a)
+        ring.append(max(cuts, key=lambda c: float((c - centre) @ way)))
+    outline = [p for k, p in enumerate(ring) if np.linalg.norm(p - ring[k - 1]) > 0.02]
+    halves = [np.concatenate((pts[keep], outline)) for keep in (side < 0, side >= 0)]
+    return halves, outline
+
+
+def face(outline, off) -> Mesh:
+    """The flat face of a cut, moved off it."""
+    centre = np.mean(outline, axis=0)
+    verts = np.array([centre, *outline]) + off
+    n = len(outline)
+    return Mesh(verts, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], closed=False)
+
+
+def vein(g, outline, width: float) -> Mesh:
+    """A jagged pale crack along the outline of the cut, where it stands above the sand."""
+    centre = np.mean(outline, axis=0)
+    verts, faces = [], []
+    for k, b in enumerate(outline):
+        a = outline[k - 1]
+        if max(a[1], b[1]) < 0.04:
+            continue
+        previous = None
+        for i in range(4):
+            t = i / 3
+            p = a * (1 - t) + b * t
+            out = (p - centre) / np.linalg.norm(p - centre)
+            p = p + out * 0.016
+            if 0 < i < 3:
+                p = p + CRACK_NORMAL * g.uniform(-0.04, 0.04)
+            half = CRACK_NORMAL * width * (g.uniform(0.3, 1.0) if 0 < i < 3 else 0.6)
+            verts += [p - half, p + half]
+            if previous is not None:
+                faces.append((previous, previous + 1, len(verts) - 1, len(verts) - 2))
+            previous = len(verts) - 2
+    return Mesh(np.array(verts), faces, closed=False).triangulated()
+
+
+@kit.model("roc", ground=0.12, seed=ROCK_SEED, tags=TAGS + ("ressource",))
+def roc(v):
+    """A rock of the shore to break with the hatchet for its stones, 1.25 m wide and 0.9 m high: a
+    pale crack says so from afar. Three states with the same origin: this one, 'roc_fendu' and
+    'roc_eclats'."""
+    g = v.gen
+    halves, outline = rock_halves(g, 46)
+    m = Model("roc")
+    for points in halves:
+        m.add(pieces.hull(points).shaded(g, 0.16), PIERRE)
+    m.add(vein(g, outline, 0.032), PIERRE_VIVE)
+    front = max(outline, key=lambda p: p[2] + p[1])
+    m.socket("frappe", T.translate(*front))
+    return m
+
+
+@kit.model("roc_fendu", ground=0.16, seed=ROCK_SEED, tags=TAGS + ("ressource",))
+def roc_fendu(v):
+    """The same rock split open: its halves lean apart, their fresh faces showing."""
+    g = v.gen
+    halves, outline = rock_halves(g, 46)
+    m = Model("roc_fendu")
+    for points, side in zip(halves, (-1, 1)):
+        foot = np.array((side * 0.45, -0.08, 0.0))
+        lean = T.compose(T.translate(*foot), T.rotate_z(-side * 0.14), T.translate(*-foot))
+        m.add(pieces.hull(points).shaded(g, 0.16), PIERRE, lean)
+        m.add(face(outline, -side * CRACK_NORMAL * 0.006).shaded(g, 0.12), PIERRE_VIVE, lean)
+    chips = [pieces.rock((0.13, 0.08, 0.11), g, points=9).at(T.translate(x, -0.01, z), T.rotate_y(g.uniform(0, TAU)))
+             for x, z in ((0.04, 0.58), (-0.1, 0.62), (0.16, -0.56))]
+    m.add(merge(*chips).shaded(g, 0.15), PIERRE_VIVE)
+    m.socket("frappe", T.translate(0.08, 0.6, 0.3))
+    return m
+
+
+@kit.model("roc_eclats", ground=0.1, seed=ROCK_SEED, tags=TAGS + ("ressource",))
+def roc_eclats(v):
+    """What is left of the broken rock: low splinters that one steps over."""
+    g = v.gen
+    m = Model("roc_eclats")
+    grey, pale = [], []
+    for k, (x, z, w) in enumerate(((-0.33, -0.1, 0.42), (0.24, 0.08, 0.36), (-0.02, 0.34, 0.24), (0.3, -0.3, 0.22),
+                                   (-0.28, 0.3, 0.17), (0.02, -0.34, 0.18), (0.46, 0.28, 0.12), (-0.5, -0.36, 0.1),
+                                   (0.04, -0.04, 0.14))):
+        piece = pieces.rock((w * 1.25, w * 0.62, w), g, points=10, flat=0.3, sink=0.015)
+        (pale if k % 3 == 2 else grey).append(piece.at(T.translate(x, 0, z), T.rotate_y(g.uniform(0, TAU))))
+    m.add(merge(*grey).shaded(g, 0.18), PIERRE)
+    m.add(merge(*pale).shaded(g, 0.12), PIERRE_VIVE)
+    return m
 
 
 def cut(length: float, openings, y0: float, y1: float) -> list:
