@@ -973,7 +973,7 @@
   },
   {
    "name": "epave",
-   "about": "The ship that brought the player: her stern lies on her side in the sand, the bow torn away;\n    splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,\n    slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her.",
+   "about": "The ship that brought the player: her stern lies on her side in the sand, the bow torn away;\n    splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,\n    slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her. The\n    first of four states, all with the same origin.",
    "tags": [
     "age0",
     "epave"
@@ -1003,6 +1003,105 @@
      "sockets": [
       "carnet"
      ]
+    }
+   ]
+  },
+  {
+   "name": "epave_sans_bordage",
+   "about": "The wreck once her planking is taken off: bare ribs over the deck, the mast still standing.",
+   "tags": [
+    "age0",
+    "epave"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_sans_bordage.glb",
+       "triangles": 12928
+      },
+      {
+       "file": "epave_sans_bordage.lod1.glb",
+       "triangles": 7676
+      }
+     ],
+     "min": [
+      -10.286,
+      -1.0,
+      -6.259
+     ],
+     "max": [
+      10.286,
+      9.89,
+      6.259
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "epave_sans_pont",
+   "about": "The wreck without her decks, mast felled: ribs, keel and stern.",
+   "tags": [
+    "age0",
+    "epave"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_sans_pont.glb",
+       "triangles": 6790
+      },
+      {
+       "file": "epave_sans_pont.lod1.glb",
+       "triangles": 2646
+      }
+     ],
+     "min": [
+      -10.286,
+      -0.356,
+      -6.259
+     ],
+     "max": [
+      10.286,
+      5.777,
+      3.969
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "epave_quille",
+   "about": "What is left in the end: the keel, the stumps of a few ribs, the anchor, chips on the sand.",
+   "tags": [
+    "age0",
+    "epave"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave_quille.glb",
+       "triangles": 4458
+      },
+      {
+       "file": "epave_quille.lod1.glb",
+       "triangles": 1678
+      }
+     ],
+     "min": [
+      -10.286,
+      -0.356,
+      -4.42
+     ],
+     "max": [
+      10.286,
+      3.117,
+      3.747
+     ],
+     "sockets": []
     }
    ]
   },
@@ -2302,7 +2401,7 @@
   },
   {
    "name": "recuperateur_pluie",
-   "about": "A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water.",
+   "about": "A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water\n    (node 'eau': hide it when the barrel is empty).",
    "tags": [
     "age0",
     "camp",
@@ -2772,6 +2871,350 @@
       0.119,
       0.092,
       0.148
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "maison_pierre",
+   "about": "The work that ends age 0: a squat house of dry stone under palm thatch, one door (node\n    'porte', hinged at its left edge), one window, a chimney; one walks in. In four stages: a (the\n    footings, stakes and cords, the stones waiting), b (the walls and lintels), c (gables, chimney\n    and roof timbers), d (finished). Outside 5.0 x 4.0 m, walls 0.36 m, door 1.0 m wide at x -0.65.",
+   "tags": [
+    "age0",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_pierre_a.glb",
+       "triangles": 1296
+      },
+      {
+       "file": "maison_pierre_a.lod1.glb",
+       "triangles": 820
+      }
+     ],
+     "min": [
+      -2.85,
+      -0.041,
+      -2.34
+     ],
+     "max": [
+      4.35,
+      0.602,
+      3.589
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "maison_pierre_b.glb",
+       "triangles": 6792
+      },
+      {
+       "file": "maison_pierre_b.lod1.glb",
+       "triangles": 2268
+      }
+     ],
+     "min": [
+      -2.515,
+      -0.042,
+      -2.015
+     ],
+     "max": [
+      4.147,
+      2.436,
+      2.787
+     ],
+     "sockets": [
+      "foyer"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_pierre_c.glb",
+       "triangles": 8176
+      },
+      {
+       "file": "maison_pierre_c.lod1.glb",
+       "triangles": 3078
+      }
+     ],
+     "min": [
+      -2.75,
+      -0.024,
+      -2.24
+     ],
+     "max": [
+      3.709,
+      4.52,
+      2.84
+     ],
+     "sockets": [
+      "foyer",
+      "fumee"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_pierre_d.glb",
+       "triangles": 15014
+      },
+      {
+       "file": "maison_pierre_d.lod1.glb",
+       "triangles": 5150
+      }
+     ],
+     "min": [
+      -2.944,
+      -0.016,
+      -2.628
+     ],
+     "max": [
+      2.946,
+      4.52,
+      2.636
+     ],
+     "sockets": [
+      "foyer",
+      "fumee",
+      "lanterne",
+      "lit",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "marmite",
+   "about": "An iron pot from the wreck under a tripod of branches, to set where the camp fire is (same\n    origin). Nodes: 'eau' (the water in it) and 'bouillons' (bubbles and steam): neither when\n    empty, the first when full, both when it boils.",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "marmite.glb",
+       "triangles": 1210
+      },
+      {
+       "file": "marmite.lod1.glb",
+       "triangles": 974
+      }
+     ],
+     "min": [
+      -0.735,
+      -0.018,
+      -0.85
+     ],
+     "max": [
+      0.754,
+      1.67,
+      0.463
+     ],
+     "sockets": [
+      "vapeur"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gourde",
+   "about": "A water gourd standing.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "gourde.glb",
+       "triangles": 556
+      }
+     ],
+     "min": [
+      -0.078,
+      0.0,
+      -0.078
+     ],
+     "max": [
+      0.117,
+      0.278,
+      0.078
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "gourde_vue",
+   "about": "The gourd held, seen in first person (nodes 'outil' and 'main').",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "gourde_vue.glb",
+       "triangles": 1072
+      }
+     ],
+     "min": [
+      -0.078,
+      -0.433,
+      -0.076
+     ],
+     "max": [
+      0.258,
+      0.113,
+      0.326
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_pierres",
+   "about": "Stones gathered for building, in three sizes: a (small), b, c (large).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_pierres_a.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -0.398,
+      -0.036,
+      -0.516
+     ],
+     "max": [
+      0.286,
+      0.483,
+      0.385
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_pierres_b.glb",
+       "triangles": 224
+      }
+     ],
+     "min": [
+      -0.624,
+      -0.04,
+      -0.628
+     ],
+     "max": [
+      0.558,
+      0.792,
+      0.671
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_pierres_c.glb",
+       "triangles": 476
+      }
+     ],
+     "min": [
+      -0.808,
+      -0.041,
+      -0.907
+     ],
+     "max": [
+      0.933,
+      0.998,
+      0.819
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_planches",
+   "about": "Planks from the wreck, stacked on two battens, in three sizes: a (small), b, c (large).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_planches_a.glb",
+       "triangles": 244
+      }
+     ],
+     "min": [
+      -1.053,
+      -0.0,
+      -0.42
+     ],
+     "max": [
+      1.029,
+      0.199,
+      0.42
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_planches_b.glb",
+       "triangles": 684
+      }
+     ],
+     "min": [
+      -1.058,
+      -0.0,
+      -0.56
+     ],
+     "max": [
+      1.078,
+      0.327,
+      0.56
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_planches_c.glb",
+       "triangles": 1300
+      }
+     ],
+     "min": [
+      -1.106,
+      -0.0,
+      -0.7
+     ],
+     "max": [
+      1.087,
+      0.455,
+      0.7
      ],
      "sockets": []
     }

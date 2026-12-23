@@ -8,7 +8,8 @@ them with the preview and to measure the drawing.
 Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
 side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
 'oeuvres', the works that end them; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'lagon', 'lancer' and
-'remonter', the cast net; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
+'remonter', the cast net; 'maison', 'macons', 'demontage', 'marmites' and 'gourde', the end of
+age 0; 'feuilles_soir' (both ways) and 'feuilles_midi', the light through the leaves; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 MODELS = ROOT / "games/ilot/models"
-PARTS = ["lumieres", "lumiere", "rames_rangees", "degats", "reparation"]
+PARTS = ["lumieres", "lumiere", "rames_rangees", "degats", "reparation", "eau", "bouillons", "porte"]
 
 # The light of the concept images (the presets of the preview), in the engine's units: three.js
 # divides a light by pi, the engine does not.
@@ -54,7 +55,7 @@ class Showcase:
         self.entities.append({"name": name, "components": components} if name else {"components": components})
 
     def place(self, name: str, x: float, z: float, yaw: float = 0.0, index: int = 0, y: float = 0.0,
-              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "", held: str = "") -> None:
+              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "", held: str | tuple = "") -> None:
         files = self.variant(name, index)["files"]
         file = files[min(lod, len(files) - 1)]["file"]
         self.files.add(file)
@@ -64,7 +65,8 @@ class Showcase:
         if hide:
             components["model3d.Switch"] = {"on": True, "off": hide}
         if held:
-            components["model3d.Switch"] = {"on": False, "part": held}
+            names = (held,) if isinstance(held, str) else held
+            components["model3d.Switch"] = {"on": False, **dict(zip(("part", "part2"), names))}
         if yaw:
             components["transform3d.Rotation"] = {"yaw": yaw}
         self.add(components)
@@ -75,12 +77,12 @@ class Showcase:
         self.add({"light3d.Sky": {**rgb("top_", p["sky"][0]), **rgb("horizon_", p["sky"][1]), "clouds": 0.35},
                   "light3d.Sun": {"yaw": p["yaw"], "elevation": p["elevation"], **rgb("", p["sun"]),
                                   "intensity": p["intensity"], **rgb("ambient_", p["ambient"]),
-                                  **rgb("ground_", p["ground"]), "disc": 1.0},
+                                  **rgb("ground_", p["ground"]), "disc": 1.0, "shadows": True},
                   "light3d.Fog": {**rgb("", p["fog"]), "start": 60, "end": 500, "sky": False}}, "sky")
         self.add({"transform3d.Position": {"x": eye[0], "y": eye[1], "z": eye[2]},
                   "camera3d.Camera": {"fov": fov, "near_clip": 0.1, "far_clip": far},
                   "camera3d.LookAt": {"x": target[0], "y": target[1], "z": target[2]},
-                  "postfx.Effects": {"exposure": p["exposure"], "bloom": 0.35, "bloom_threshold": 0.9,
+                  "postfx.Effects": {"film": True, "exposure": p["exposure"] + 0.25, "bloom": 0.35, "bloom_threshold": 0.9,
                                      "lift_red": 5, "lift_green": 8, "lift_blue": 13, "gain_red": 1.04,
                                      "gain_blue": 0.95, "saturation": 1.08, "contrast": 1.05,
                                      "vignette": 0.18}}, "camera")
@@ -208,6 +210,53 @@ class Showcase:
         self.place("maelle", -0.8, 0.0, 160)
         self.place("joss", 1.6, -0.6, 200)
         self.place("matelot", 2.7, 0.3, 170)
+
+    def home(self) -> None:
+        """The end of age 0: the stone house among what the camp has built."""
+        self.world("soir", (3.2, 1.75, 10.5), (-0.4, 1.3, 0.0), fov=62)
+        self.place("maison_pierre", 0.0, 0.0, index=3, held="eau")
+        self.place("cabane", -7.8, -1.5, 30, index=2)
+        self.place("feu_de_camp", 3.9, 4.2, lit=True)
+        self.place("marmite", 3.9, 4.2)
+        self.place("sechoir_poisson", 6.0, -0.2, -55)
+        self.place("recuperateur_pluie", -4.0, 1.6)
+        self.place("tas_pierres", 4.6, -2.4, index=1)
+        self.place("tas_planches", -2.6, 4.4, 25, index=2)
+        self.place("gourde", 1.55, 2.4, y=0.455)
+        self.place("maelle", -1.7, 3.0, 25)
+
+    def masons(self) -> None:
+        """The four stages of the stone house, and the reserves in their sizes."""
+        self.world("jour", (0.0, 5.5, 15.5), (0.0, 0.6, 0.0), fov=64)
+        for k in range(4):
+            self.place("maison_pierre", -10.5 + 7.0 * k, -1.0, 12, index=k)
+        for k in range(3):
+            self.place("tas_pierres", -7.0 + 2.2 * k, 5.6, index=k)
+            self.place("tas_planches", 2.0 + 2.6 * k, 5.6, 15, index=k)
+
+    def dismantling(self) -> None:
+        """The wreck as it is taken apart."""
+        self.world("jour", (0.0, 19.0, 31.0), (0.0, 0.0, -1.0), fov=60)
+        for name, x, z in (("epave", -11.5, -9.0), ("epave_sans_bordage", 11.5, -9.0),
+                           ("epave_sans_pont", -11.5, 8.0), ("epave_quille", 11.5, 8.0)):
+            self.place(name, x, z)
+
+    def pots(self) -> None:
+        """The pot empty, full and boiling."""
+        self.world("jour", (0.0, 1.75, 3.6), (0.0, 0.55, 0.0), fov=60)
+        for x, hidden in ((-1.9, ("eau", "bouillons")), (0.0, "bouillons"), (1.9, "")):
+            self.place("feu_de_camp", x, 0.0, lit=x > -1.0)
+            self.place("marmite", x, 0.0, held=hidden)
+        self.place("gourde", 0.95, 0.9)
+
+    def leaves(self, light: str, side: float) -> None:
+        """Palms and trees from one side or the other, to judge the light through their leaves."""
+        self.world(light, (0.0, 1.7, 13.0 * side), (0.0, 3.0, 0.0), fov=68)
+        for k, x in enumerate((-7.5, -2.5, 3.0, 8.0)):
+            self.place("palmier", x, -1.5 * (k % 2), index=k)
+        self.place("arbre_plage", -5.0, 1.0)
+        for k, (name, x) in enumerate((("buisson", -1.5), ("fougere", 1.0), ("palmier_jeune", 5.0))):
+            self.place(name, x, 3.0 * side, index=k)
 
     def seat(self, boat: str, z: float = -0.62, at=(0.0, 0.35, 1.6), fov: float = 75) -> None:
         """A rowboat seen by who sits in it, and Maelle's raft ahead."""
@@ -352,6 +401,10 @@ def write(out: Path) -> None:
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
               "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
               "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(), "lagon": lambda s: s.lagoon(), "lancer": lambda s: s.cast(), "remonter": lambda s: s.cast("epervier_plein_vue"),
+              "maison": lambda s: s.home(), "macons": lambda s: s.masons(), "demontage": lambda s: s.dismantling(),
+              "marmites": lambda s: s.pots(), "gourde": lambda s: s.cast("gourde_vue"),
+              "feuilles_soir": lambda s: s.leaves("soir", 1.0), "feuilles_soir_2": lambda s: s.leaves("soir", -1.0),
+              "feuilles_midi": lambda s: s.leaves("jour", 1.0),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()
