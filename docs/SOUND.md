@@ -49,4 +49,4 @@ Jeu de référence : `games/ambiance3d` (ressac, feuilles, grillons, feu, coup d
 
 `tools/soundkit` ([doc](../tools/soundkit/README.md)) fabrique avec numpy des ambiances et des bruits de gestes : la mer, le vent, le feu, les oiseaux, les pas selon le sol, les outils, la pêche. Il les met tous à leur niveau et les écrit en `.wav` compressés (IMA ADPCM), quatre fois plus légers, que le moteur lit comme les autres. `tools/gamekit/sounds.py` reste le plus simple pour les sons de menu et les petits effets : il ne demande pas numpy.
 
-La banque d'Îlot (`games/ilot/sounds`, 130 sons) sert à tout jeu de nature : en copier les fichiers voulus dans `sounds/`.
+La banque d'Îlot (`games/ilot/sounds`, 155 sons) sert à tout jeu de nature : en copier les fichiers voulus dans `sounds/`.

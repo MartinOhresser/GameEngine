@@ -6,7 +6,7 @@
   "modules": [
     "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "strike3d", "bind", "rules", "tween2d", "toggle", "sprite2d", "text2d", "touch_controls",
     "terrain3d", "model3d", "scatter3d", "water3d",
-    "wind3d", "particles3d", "blend", "sound", "sound3d",
+    "wind3d", "particles3d", "blend", "postfx", "sound", "sound3d",
   ],
   "simulation": { "tick_rate": 60, "seed": 1 },
   "window": { "width": 1280, "height": 720, "adapt": true },
