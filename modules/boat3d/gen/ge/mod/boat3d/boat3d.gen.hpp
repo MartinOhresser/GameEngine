@@ -121,7 +121,32 @@ struct Oars {
     [[nodiscard]] friend bool operator==(const Oars&, const Oars&) = default;
 };
 
-/// Keeps the entity's Hull within radius world units of the entity that answers to the tag source (of the point x, z when there is none), without a wall: past it a current brings it back, growing over soft world units up to force world units a second a second (more than what the oars give). limit_action is raised as it goes past (a word of warning). outside (0: within, 1: in the full current) is the module's own state.
+/// What pushes the Hull (the entity's own, or its transform2d.Owner's) without a stop: a motor, a sail before the wind, someone who drags it. move_y up (a negative value) goes ahead, down astern at reverse of the force; move_x turns it (move_x and move_y when they are none), by up to steer degrees a second a second, as long as it has some way on or the motor pushes. force is in world units a second a second: the top speed is force over the Hull's glide. throttle (-1 to 1, the module's own state: a sound, a wake) follows what is asked by response of the way every second at the most. manned is whether someone steers (bind it to a ride3d.Seat.taken): without, it stops.
+struct Motor {
+    std::uint32_t move_x = 4294967295U;
+    std::uint32_t move_y = 4294967295U;
+    bool manned = true;
+    float force = 2.0F;
+    float reverse = 0.5F;
+    float steer = 60.0F;
+    float response = 1.5F;
+    float throttle = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(move_x);
+        hasher.add(move_y);
+        hasher.add(manned);
+        hasher.add(force);
+        hasher.add(reverse);
+        hasher.add(steer);
+        hasher.add(response);
+        hasher.add(throttle);
+    }
+
+    [[nodiscard]] friend bool operator==(const Motor&, const Motor&) = default;
+};
+
+/// Keeps the entity's Hull within radius world units of the entity that answers to the tag source (of the point x, z when there is none), without a wall: past it a current brings it back, growing over soft world units up to force world units a second a second (more than what the oars or the motor give). limit_action is raised as it goes past (a word of warning). outside (0: within, 1: in the full current) is the module's own state.
 struct Within {
     std::uint32_t source = 4294967295U;
     float x = 0.0F;
@@ -149,6 +174,10 @@ struct Within {
 /// Leads the strokes of the Oars, and pushes their Hulls.
 /// Runs in FixedUpdate.
 void row(::ge::ecs::World& world);
+
+/// Pushes the Hulls of the Motors.
+/// Runs in FixedUpdate.
+void drive(::ge::ecs::World& world);
 
 /// Brings back the Hulls that go out of their waters.
 /// Runs in FixedUpdate.

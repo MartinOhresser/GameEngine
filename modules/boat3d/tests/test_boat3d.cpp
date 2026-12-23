@@ -314,21 +314,42 @@ TEST_CASE("boat3d: its own parts do not stop it") {
     CHECK(scene.heard["bump"] == 0);
 }
 
+TEST_CASE("boat3d: a motor on a part reaches its speed, steers with its way on, and stops alone") {
+    Scene scene;
+    auto& world = scene.app.world();
+    const ge::ecs::Entity engine = world.spawn();
+    CHECK(world.insert(engine, transform2d::Owner{scene.boat.to_link()}));
+    CHECK(world.insert(engine, boat3d::Motor{}));
+    scene.hold(0.0F, -1.0F);
+    scene.run(1200);
+    CHECK(std::abs(scene.hull().speed - 5.0F) < 0.1F); // 2 over 0.4
+    CHECK(scene.of<transform3d::Rotation>(scene.boat).pitch > 1.0F);
+    scene.hold(1.0F, -1.0F);
+    scene.run(60);
+    CHECK(scene.yaw() < -10.0F);
+    CHECK(scene.of<transform3d::Rotation>(scene.boat).roll > 0.5F); // out of the turn
+    scene.of<boat3d::Motor>(engine).manned = false;
+    scene.run(1200);
+    CHECK(std::abs(scene.hull().speed) < 0.05F);
+}
+
 TEST_CASE("boat3d: past its limit a current brings it back") {
     Scene scene;
+    CHECK(scene.app.world().insert(scene.boat, boat3d::Motor{}));
     boat3d::Within within;
     within.radius = 30.0F;
     within.soft = 10.0F;
     within.limit_action = 5;
     CHECK(scene.app.world().insert(scene.boat, within));
+    scene.hold(0.0F, -1.0F);
     float furthest = 0.0F;
     for (int i = 0; i < 1800; ++i) {
-        scene.hull().push += 2.0F; // something that pushes it without a stop
         scene.run(1);
         furthest = std::max(furthest, std::hypot(scene.at().x, scene.at().z));
     }
     CHECK(furthest > 30.0F && furthest < 42.0F);
     CHECK(scene.heard["limit"] >= 1 && scene.heard["limit"] < 4);
+    scene.hold(0.0F, 0.0F);
     scene.run(1200);
     CHECK(std::hypot(scene.at().x, scene.at().z) < 31.0F);
 }
@@ -337,10 +358,11 @@ TEST_CASE("boat3d: it rides the waves, and a Disabled one stays where it is") {
     Scene scene;
     scene.app.world().each<water3d::Water>(
         [](ge::ecs::Entity /*entity*/, water3d::Water& water) { water.swell = 0.6F; });
+    CHECK(scene.app.world().insert(scene.boat, boat3d::Motor{}));
+    scene.hold(0.0F, -1.0F);
     float low = 10.0F;
     float high = -10.0F;
     for (int i = 0; i < 600; ++i) {
-        scene.hull().push += 2.0F;
         scene.run(1);
         low = std::min(low, scene.at().y);
         high = std::max(high, scene.at().y);

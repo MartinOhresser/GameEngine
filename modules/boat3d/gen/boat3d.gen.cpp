@@ -490,6 +490,108 @@ constexpr std::array<::ge::app::FieldInfo, 28> component_1_fields{{{"move_x", "u
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Motor component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "move_x") {
+            component.move_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "move_y") {
+            component.move_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "manned") {
+            component.manned = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "force") {
+            component.force = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "reverse") {
+            component.reverse = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "steer") {
+            component.steer = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "response") {
+            component.response = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "throttle") {
+            component.throttle = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Motor* component = world.get<Motor>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "move_x") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->move_x)};
+    }
+    if (field == "move_y") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->move_y)};
+    }
+    if (field == "manned") {
+        return ::ge::app::Scalar{static_cast<bool>(component->manned)};
+    }
+    if (field == "force") {
+        return ::ge::app::Scalar{static_cast<double>(component->force)};
+    }
+    if (field == "reverse") {
+        return ::ge::app::Scalar{static_cast<double>(component->reverse)};
+    }
+    if (field == "steer") {
+        return ::ge::app::Scalar{static_cast<double>(component->steer)};
+    }
+    if (field == "response") {
+        return ::ge::app::Scalar{static_cast<double>(component->response)};
+    }
+    if (field == "throttle") {
+        return ::ge::app::Scalar{static_cast<double>(component->throttle)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Motor* component = world.get<Motor>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "move_x") {
+        component->move_x = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "move_y") {
+        component->move_y = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "manned") {
+        component->manned = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "force") {
+        component->force = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "reverse") {
+        component->reverse = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "steer") {
+        component->steer = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "response") {
+        component->response = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "throttle") {
+        component->throttle = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"move_x", "u32", "action", false}, {"move_y", "u32", "action", false}, {"manned", "bool", "", false}, {"force", "f32", "", false}, {"reverse", "f32", "", false}, {"steer", "f32", "", false}, {"response", "f32", "", false}, {"throttle", "f32", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Within component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "source") {
@@ -513,7 +615,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Within* component = world.get<Within>(entity);
     if (component == nullptr) {
@@ -546,7 +648,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Within* component = world.get<Within>(entity);
@@ -588,17 +690,19 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"source", "u32", "tag", false}, {"x", "f32", "", false}, {"z", "f32", "", false}, {"radius", "f32", "", false}, {"soft", "f32", "", false}, {"force", "f32", "", false}, {"limit_action", "u32", "action", false}, {"outside", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"source", "u32", "tag", false}, {"x", "f32", "", false}, {"z", "f32", "", false}, {"radius", "f32", "", false}, {"soft", "f32", "", false}, {"force", "f32", "", false}, {"limit_action", "u32", "action", false}, {"outside", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Hull", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Oars", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Within", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Hull", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Oars", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Motor", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Within", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"boat3d.Oars", "boat3d.Hull", "transform2d.Owner", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"boat3d.Oars", "boat3d.Hull"};
-constexpr std::array<std::string_view, 4> system_1_reads{"boat3d.Within", "boat3d.Hull", "tag.Tag", "transform3d.Position"};
-constexpr std::array<std::string_view, 2> system_1_writes{"boat3d.Within", "boat3d.Hull"};
-constexpr std::array<std::string_view, 11> system_2_reads{"boat3d.Hull", "water3d.Water", "water3d.Floats", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform2d.Owner", "transform2d.Disabled", "transform2d.Hidden", "transform3d.Position"};
-constexpr std::array<std::string_view, 3> system_2_writes{"boat3d.Hull", "transform3d.Velocity", "transform3d.Rotation"};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"boat3d.row", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"boat3d.stay", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"boat3d.sail", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 4> system_1_reads{"boat3d.Motor", "boat3d.Hull", "transform2d.Owner", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 2> system_1_writes{"boat3d.Motor", "boat3d.Hull"};
+constexpr std::array<std::string_view, 4> system_2_reads{"boat3d.Within", "boat3d.Hull", "tag.Tag", "transform3d.Position"};
+constexpr std::array<std::string_view, 2> system_2_writes{"boat3d.Within", "boat3d.Hull"};
+constexpr std::array<std::string_view, 11> system_3_reads{"boat3d.Hull", "water3d.Water", "water3d.Floats", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform2d.Owner", "transform2d.Disabled", "transform2d.Hidden", "transform3d.Position"};
+constexpr std::array<std::string_view, 3> system_3_writes{"boat3d.Hull", "transform3d.Velocity", "transform3d.Rotation"};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"boat3d.row", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"boat3d.drive", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"boat3d.stay", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"boat3d.sail", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 5> depends{"collision3d", "tag", "transform2d", "transform3d", "water3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -613,7 +717,8 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &row, "boat3d.row", ::ge::app::Order::between({}, {"transform3d.integrate"}));
-    app.add_system(::ge::app::Stage::FixedUpdate, &stay, "boat3d.stay", ::ge::app::Order::between({"boat3d.row"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &drive, "boat3d.drive", ::ge::app::Order::between({"boat3d.row"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &stay, "boat3d.stay", ::ge::app::Order::between({"boat3d.drive"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &sail, "boat3d.sail", ::ge::app::Order::between({"boat3d.stay"}, {"transform3d.integrate"}));
 }
 
