@@ -66,6 +66,13 @@ void add_ground(ge::app::App& app, float height) {
     CHECK(app.world().insert(entity, terrain));
 }
 
+/// The surface over (x, z), that must be there.
+water3d::Surface surface(const ge::app::App& app, float x, float z, double ahead = 0.0) {
+    const std::optional<water3d::Surface> found = water3d::surface_at(app.world(), x, z, ahead);
+    CHECK(found.has_value());
+    return found.value_or(water3d::Surface{-1000.0F, -1000.0F, {}});
+}
+
 float height_of(ge::app::App& app, ge::ecs::Entity entity) {
     return app.world().get<transform3d::Position>(entity)->y;
 }
@@ -79,7 +86,7 @@ TEST_CASE("water3d: still water is at the height of its entity, inside of its ed
     pool.depth = 6.0F;
     pool.swell = 0.0F;
     const ge::ecs::Entity entity = add_water(app, pool, {5.0F, 2.0F, 0.0F});
-    CHECK(near(water3d::surface_at(app.world(), 9.0F, 2.0F)->height, 2.0F));
+    CHECK(near(surface(app, 9.0F, 2.0F).height, 2.0F));
     CHECK(!water3d::surface_at(app.world(), 11.0F, 0.0F).has_value());
     CHECK(!water3d::surface_at(app.world(), 5.0F, 3.5F).has_value());
     CHECK(app.world().insert(entity, transform2d::Disabled{}));
@@ -97,12 +104,11 @@ TEST_CASE("water3d: the highest water counts, and none where the ground is above
     add_water(app, lake, {0.0F, 4.0F, 0.0F});
     add_ground(app, 1.0F);
     app.run_frames(1);
-    const auto up = water3d::surface_at(app.world(), 0.0F, 0.0F);
-    CHECK(up.has_value());
-    CHECK(near(up->height, 4.0F));
-    CHECK(near(up->deep, 3.0F));
+    const water3d::Surface up = surface(app, 0.0F, 0.0F);
+    CHECK(near(up.height, 4.0F));
+    CHECK(near(up.deep, 3.0F));
     CHECK(!water3d::surface_at(app.world(), 20.0F, 0.0F).has_value());
-    CHECK(water3d::surface_at(app.world(), 500.0F, 0.0F)->deep == water3d::Surface::bottomless);
+    CHECK(surface(app, 500.0F, 0.0F).deep == water3d::Surface::bottomless);
 }
 
 TEST_CASE("water3d: waves die away over a shallow ground") {
@@ -115,8 +121,8 @@ TEST_CASE("water3d: waves die away over a shallow ground") {
         app.run_frames(1);
         float high = 0.0F;
         for (int i = -25; i < 25; i += 1) {
-            const auto there = water3d::surface_at(app.world(), static_cast<float>(i), 3.0F);
-            high = std::max(high, std::abs(there->height));
+            const water3d::Surface there = surface(app, static_cast<float>(i), 3.0F);
+            high = std::max(high, std::abs(there.height));
         }
         return high;
     };
@@ -246,12 +252,12 @@ TEST_CASE("water3d: the surface can be asked for ahead of time, and is then wher
     sea.speed = 1.5F;
     add_water(app, sea);
     app.run_frames(10);
-    const auto said = water3d::surface_at(app.world(), 3.0F, 4.0F, 0.5);
-    const auto now = water3d::surface_at(app.world(), 3.0F, 4.0F);
+    const water3d::Surface said = surface(app, 3.0F, 4.0F, 0.5);
+    const water3d::Surface now = surface(app, 3.0F, 4.0F);
     app.run_frames(30);
-    const auto there = water3d::surface_at(app.world(), 3.0F, 4.0F);
-    CHECK(std::abs(said->height - there->height) < 1e-3F);
-    CHECK(std::abs(now->height - there->height) > 0.01F);
+    const water3d::Surface there = surface(app, 3.0F, 4.0F);
+    CHECK(std::abs(said.height - there.height) < 1e-3F);
+    CHECK(std::abs(now.height - there.height) > 0.01F);
 }
 
 TEST_CASE("water3d: what is attached to a hull follows it in the same tick") {
