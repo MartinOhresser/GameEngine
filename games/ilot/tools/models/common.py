@@ -195,9 +195,10 @@ def thatch_roof(gen, width: float, depth: float, height: float, overhang: float 
     return thatch, merge(*poles), merge(*ties)
 
 
-def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CCB0):
+def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CCB0, way=(0.34, -0.78, 0.52)):
     """A right hand closed around a handle of the given radius standing on the y axis, gripping at
-    height grip, with its forearm going down and back to the viewer (+z): [(mesh, material)]."""
+    height grip, with its forearm going way from the wrist (down and back to the viewer, +z):
+    [(mesh, material)]."""
     tone = lin(SKINS[skin])
 
     def around(angle, y, r):
@@ -217,7 +218,7 @@ def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CC
              ((35, 0.0, 0.024), (80, 0.026, 0.016), (125, 0.045, 0.011), (162, 0.056, 0.008))]
     flesh.append(pieces.sweep(thumb, (0.019, 0.0145, 0.012, 0.0085), sides=6))
     wrist = np.array(around(30, grip - 0.035, radius + 0.022))
-    way = np.array((0.34, -0.78, 0.52))
+    way = np.array(way, dtype=float)
     way /= np.linalg.norm(way)
     flesh.append(pieces.sweep([wrist - way * 0.015, wrist + way * 0.07, wrist + way * 0.27],
                               (0.029, 0.031, 0.046), sides=9, scale_xy=(1.0, 0.82)))

@@ -10,10 +10,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Abattre un arbre** : dans `games/ile3d`, quatre coups de hachette abattent le palmier du camp. Le fer atteint le tronc, les copeaux sautent, une entaille grandit, le tronc craque, tombe à l'opposé de qui frappe dans les feuilles puis la poussière, et laisse une souche et trois bûches qu'on ramasse en passant dessus. Tout est en données (`strike3d`, `particles3d`, `sound3d`, `bind`) ; les formes de `particles3d` prennent enfin la couleur de leur émetteur.
+- **L'île à pied** : `games/ile3d` se parcourt à la première personne, la hachette en main, avec six scénarios (plage, pente, forêt, tronc, mer). `fps3d.Walk.min_ground` arrête le marcheur là où le sol descend trop bas, et `fps3d.Eye.step_side` / `step_dip` publient le balancement du pas, qu'un `bind.Bind` applique à ce qui est tenu en main.
 - **Faire parler quelqu'un** ([docs/DIALOGUES.md](docs/DIALOGUES.md), [ADR 0024](docs/adr/0024-dialogues.md)) : nouveau module **`dialogue`** : des répliques qui s'écrivent lettre par lettre, des choix, des conditions et des effets sur n'importe quel champ, un orateur (nom, couleur, visage, voix), des pensées qui passent toutes seules pendant qu'on joue ; clavier, manette, souris et doigt.
   - `text2d` : `Text.wrap`, la largeur à laquelle une ligne se coupe entre deux mots.
-- **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux), des gestes (pas, outils, objets, pêche) et une barque (rames, coque, toile), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
-  - `games/ilot/sounds` : 155 sons pour Îlot (12 Mo), de l'âge 0 à la barque, faits par `games/ilot/tools/make_sounds.py`.
+- **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
+  - `games/ilot/sounds` : 130 sons pour l'âge 0 d'Îlot (10 Mo), faits par `games/ilot/tools/make_sounds.py`.
+- **`sound.OnChange.every`** ([doc](docs/SOUND.md#le-module-sound)) : un son chaque fois qu'un nombre a avancé d'autant (un pas tous les 0,8 m parcourus, le cran d'une roue), une fois par tick au plus.
 - **Les particules 3D** ([doc](docs/RENDERING_3D.md#les-particules-et-le-vent)) : le nouveau module **`particles3d`** (`Emitter` : fumée, étincelles, éclaboussures, copeaux, poussière, lucioles, en continu ou en rafale sur une action ; `Budget`), dessiné par copies instanciées de petites formes ou d'un modèle du jeu, et le nouveau module **`wind3d`** (`Wind` : un vent et ses rafales, qui traversent le monde).
   - Le cœur gagne `ge/app/made_models.hpp` : un module fait ses propres modèles 3D par le code, sans qu'ils se marchent dessus.
   - `games/ambiance3d` les montre : un feu de camp sur une plage.
@@ -43,8 +46,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - `touch_controls.TouchDrag` : une zone qu'un doigt balaie (un mouvement, pour regarder) ou touche brièvement (une action).
   - `collision3d` : l'en-tête `ge/mod/collision3d/query.hpp` : ce qu'une forme posée quelque part toucherait (`overlaps`, `is_free`), et un lancer de rayon contre les boîtes, sphères et capsules (`raycast` : la première forme rencontrée, sa distance, le point et la normale).
 - **Des tests côte à côte** : CTest lance un test par jeu, un gros jeu en plusieurs parts (`gerun --test --part I/N`), et le reste de la suite en huit parts, chacun avec son dossier temporaire ([docs/TESTING.md](docs/TESTING.md)).
+- **Ombres et image finie en 3D** ([ADR 0018](docs/adr/0018-ombres-et-image.md)) : avec `postfx.Effects.film`, la lumière est calculée en linéaire au-delà du blanc puis passe par l'exposition et la courbe ACES ; avec `light3d.Sun.shadows`, le soleil projette des ombres douces en cascades (GPU) ; des nuages dérivent dans le ciel (`light3d.Sky.clouds`) ; le halo (`bloom`) naît de ce qui brille. `postfx.Effects` gagne `film`, `exposure`, `saturation`, `contrast`, `gain_*`, `bloom_threshold`, `bloom_radius` ; `light3d.Sun` gagne `disc` et les réglages d'ombres ; le réglage `graphics_quality` (0 à 3) choisit la finesse. Un jeu qui ne demande ni l'un ni l'autre garde ses couleurs.
 - **Le relief** ([doc](docs/RENDERING_3D.md#le-relief)) : le nouveau module **`terrain3d`** fait le sol d'un monde en facettes, d'une table de hauteurs du jeu, d'un bruit à graine et de formes posées dessus (`Shape` : butte, fosse, terrasse, même en cours de partie), coloré par hauteur et par pente (`Layer`). `games/ile3d` le montre : une île et sa baie.
   - `collision3d` : les corps marchent et roulent sur le relief d'une entité `Solid`. `transform3d` : `OnPlane.ground` pose un objet de la logique 2D sur le relief, et `ge/mod/transform3d/ground.hpp` donne à tout module la hauteur et la normale du sol.
+  - `terrain3d.Layer.smooth` : une matière sans facettes visibles, qui se fond dans ses voisines (sable, neige, gazon).
   - Les **tables de nombres** d'un jeu ([doc](docs/MANIFEST.md#les-tables-de-nombres)) : la clé `grids` du manifeste et la liste `grid`.
   - Cœur : bruit déterministe (`ge/core/noise.hpp`), champ de hauteurs (`ge/core/height_field.hpp`), modèles faits par un module (`ge/app/made_models.hpp`).
 - **La nature semée par règles** ([doc](docs/RENDERING_3D.md#semer-la-nature)) : le nouveau module **`scatter3d`** pose sur le relief des milliers de copies de modèles (hauteur, pente, densité, table du jeu, bosquets, taille et sens variés), toujours les mêmes pour la même graine, allégées au loin ; `Clearing` les écarte d'un camp ou d'un chemin ; `Choice.prefab` en fait de vraies entités.
@@ -55,6 +60,18 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - L'interface `Renderer` gagne `load_model` et `draw_model` ; `stb_image` lit aussi le JPEG.
   - **Un objet tenu en vue** ([doc](docs/RENDERING_3D.md#un-objet-tenu-en-vue)) : `model3d.InView` pose le modèle dans le repère de l'œil (l'outil d'une vue à la première personne), le dessine par-dessus le monde, avec son propre angle de vue.
   - **Des parties de modèle qui se montrent et se cachent** : `model3d.Switch` et la liste `model_part` (fenêtres allumées, flammes) ; un matériau `extras.tint` est le seul que la teinte d'une copie colore.
+- **La simulation d'une ville** ([ADR 0021](docs/adr/0021-simulation-de-la-ville.md)) : huit modules génériques, chacun testé.
+  - **`clock`** : heures, jours, saisons et années ; l'accélération du temps (×2, ×4, ×8) par deux actions.
+  - **`nav2d`** : des marcheurs qui trouvent leur chemin sur une grille (A* sur huit directions, cases coûteuses, routes, obstacles qui changent).
+  - **`jobs`** : métiers, lieux de travail, horaires, porteurs entre stocks, « montrer » un métier, le travail de ses propres mains, l'œil d'un chef et salaires.
+  - **`production`** : des recettes qui changent des stocks en d'autres, au rythme d'un effort lu dans n'importe quel champ.
+  - **`population`** : besoins par paliers, logements, bonheur, arrivées et départs, et des quartiers simulés en bloc au-delà d'un nombre d'habitants.
+  - **`influence`** : des cartes de valeur sur une grille (sources qui s'atténuent, mélanges pondérés), lues par n'importe quel champ.
+  - **`ownership`** : biens, prix, fortunes, classement et part de chaque catégorie de richesse.
+  - **`goals`** : des personnages qui décident seuls (buts voulus selon des nombres du jeu, le plus pressant d'abord) ; un villageois, un animal, ou un robot qui joue une partie pour en mesurer le rythme.
+  - Moteur : `Time::speed`, le jeu fait plusieurs pas fixes par image sans changer les scénarios (`App::update` en fait toujours un).
+  - Un marcheur de `nav2d` piloté par une vitesse (clavier, manette) abandonne son trajet et reste sur les cases franchissables.
+  - `geplay --scene NOM` démarre sur une scène donnée, pour essayer un niveau.
 - **`games/bastion`** ([doc](docs/GAME_BASTION.md)) : un jeu de défense. Un donjon au centre d'une vallée, qui tire et se renforce ; trois routes, des vagues qui viennent de plusieurs portes à la fois ; archers, baliste, catapulte, brasier et ferme ; des ennemis blindés ; titre, pause, fin et sons du kit. La logique est sur un plan, pour être dessinée en volume (2.5D) quand le socle 3D sera là.
   - `waves` : `WaveGroup.from`, un groupe part de l'entité qui porte cette étiquette (une porte, une grotte, un bord de carte).
 - **La 3D** ([ADR 0016](docs/adr/0016-rendu-3d-sdl-gpu.md), [docs/RENDERING_3D.md](docs/RENDERING_3D.md)) : une vraie 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan, Metal), avec un repli processeur pour les captures sans fenêtre et les machines sans GPU ; les jeux 2D ne changent pas.
