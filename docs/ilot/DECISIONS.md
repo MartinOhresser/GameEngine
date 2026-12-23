@@ -80,7 +80,7 @@ Choix pris en l'assemblant dans le jeu (`games/ilot/tools/sea.py`), les plus sim
 
 - **La barque de l'épave est visible dès le premier jour**, crevée, à côté de l'épave ; on ne peut la réparer qu'au deuxième matin. Réparée, elle glisse d'elle-même à l'eau.
 - **Regarder suffit pour le signe** : sur la plage, les yeux tournés vers le radeau une seconde, et la vue se resserre dessus. Pas de touche à trouver.
-- **On rame dans la baie, pas autour de l'île** : le courant ramène à 110 m du milieu de la baie, un peu avant le récif.
+- **On rame dans la baie, pas autour de l'île** : le courant ramène à 88 m du milieu de la baie, bien avant le récif. Le radeau est à une demi-minute de rame (retour de Martin, 23 décembre 2026).
 - **Maëlle descend juste après le joueur**, sans touche en plus, dès qu'il y a du sable à portée. Près du radeau, elle reste à bord.
 - **Elle ne parle qu'une fois montée sur la plage** : elle passe devant le joueur, se retourne, et la conversation s'ouvre. Si quelque chose la bloque, elle parle au bout de dix secondes, là où elle est.
 - **« R : débarquer » ne s'affiche que près de la plage.** Contre le radeau, la touche marche aussi : on peut y poser le pied, et remonter.

@@ -702,7 +702,7 @@ SHELTER = (13.0, 15.5)
 CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
 FOOT = (9.0, 20.5)      # of the way to the spring
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
-RAFT_AT = (150.0, 1.5, 44.0)
+RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
 WHOLE = [gathers, knaps, lights, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns,
          ends]
 
@@ -841,7 +841,7 @@ def the_play_goes_on_at_sea(gerun):
     p = skips_to(Player(gerun, "the_play_goes_on_at_sea", "Saved half way home, taken up aboard, and brought in."),
                  "boat")
     rescues(mends(p)).wait(200)
-    rows(p, 100, 36, 4)
+    rows(p, 66, 32, 4)
     p.until("boat.boat3d.Hull.speed", lambda speed: abs(speed) < 0.15)  # it glides on for a while
     before = p.see(*HULL)
     after = comes_back(leaves(p)).see(*HULL)
