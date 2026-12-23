@@ -50,6 +50,7 @@ class Player:
     def __init__(self, gerun, name, comment):
         self.gerun, self.name, self.comment = str(Path(gerun).resolve()), name, comment
         self.now, self.inputs, self.expect = 0, [], []
+        self.stands = {}    # where what was built stands, by the flag that says it is
         self.places = {one["name"]: one["components"]["transform3d.Position"]
                        for one in uncommented(GAME / "scenes" / "age_0.json")["entities"]
                        if "name" in one and "transform3d.Position" in one.get("components", {})}
@@ -257,8 +258,12 @@ def eats(p):
     p.go(shore["x"] - 1, shore["z"], 0.8)
     p.look(shore["x"] + 12, 0, shore["z"])
     catches(p, 2)
-    p.to("fire", 1.7, 0.4).press("use").reached("fish_fish", 2, "fish").wait(230).look(*fire_over(p)).press("use")
-    return p.on("step_wood", 400)
+    p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30).reached("fish_fish", 2, "fish")
+    x, y, z = fire_over(p)
+    for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is eaten where it hangs
+        p.on(f"done_{one}", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside)
+        p.press("use", 2, 30)
+    return p.on("step_shelter", 400)
 
 
 def fire_over(p):
@@ -299,9 +304,10 @@ def builds(p, x, z, away, built):
     p.go(x + away[0], z + away[1], 0.8).look(x, ground(x, z), z).press("plan", 2, 30)
     before = p.see("planner.build3d.Builder.placed")
     p.press("act", 2, 30)
+    p.stands[built] = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
     if p.see("planner.build3d.Builder.placed") == before:
         p.fail(f"not placed, why {p.see('planner.build3d.Builder.why')}")
-    return raises(p, *p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z"), built)
+    return raises(p, *p.stands[built], built)
 
 
 def raises(p, x, z, built, blows=80):
@@ -316,6 +322,23 @@ def raises(p, x, z, built, blows=80):
         if p.is_on(built):
             return p
     return p.fail(f"{built} never comes")
+
+
+def shelters(p):
+    """The first evening: palms, a roof of their leaves, two logs for the fire, and to bed."""
+    p.on("step_shelter")
+    gathers_wood(p, 4, 6)
+    builds(p, *SHELTER, (1, 5), "has_shelter").on("step_camp")
+    p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30).on("camp_fed")
+    x, z = p.stands["has_shelter"]
+    p.go(x + 0.5, z + 3, 0.8).look(x, ground(x, z) + 0.8, z)
+    return p.press("use").on("step_wood")
+
+
+def cuts(p):
+    """The wood and the leaves of the cabin."""
+    gathers_wood(p.on("step_wood"), 10, 4)
+    return p.on("step_cabin")
 
 
 def houses(p):
@@ -509,11 +532,10 @@ def ends(p):
     return p.then("scene is title")
 
 
+SHELTER = (13.0, 15.5)
 CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
 RAFT_AT = (150.0, 1.5, 44.0)
-WHOLE = [gathers, knaps, lights, makes_rod, eats,
-         lambda p: fells(p, "palm_to_fell_1", "palm_to_fell_2").on("step_cabin"),
-         houses, sleeps, sees, mends, rescues, rows_home, settles, burns, ends]
+WHOLE = [gathers, knaps, lights, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns, ends]
 
 
 def the_first_morning(gerun):
@@ -548,9 +570,9 @@ def the_play_goes_on(gerun):
 def skips_to(p, step):
     """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon"]
+    names = ["wake", "axe", "fire", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon"]
     # These end their step by themselves; the boat has to be there for what comes next.
-    ends = {"axe": "axe_made", "night": "slept", "boat": "boat_built"}
+    ends = {"axe": "axe_made", "camp": "camp_slept", "night": "slept", "boat": "boat_built"}
     for name in names[:names.index(step)]:
         if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
             p.on("step_cabin").on("may_plan").press("placed")
@@ -580,9 +602,24 @@ def the_settling_in(gerun):
 
 def the_first_night(gerun):
     """Palms, the cabin where the player wants it, the fire kept, a night."""
-    p = fells(skips_to(Player(gerun, "the_first_night", "Two palms, a cabin, and the fire kept through the night."), "wood"),
-              "palm_to_fell_1", "palm_to_fell_2").on("step_cabin")
-    return sleeps(houses(p)).written()
+    p = Player(gerun, "the_first_night", "Three palms, a roof of their leaves, and the fire kept through the night.")
+    return shelters(skips_to(p, "shelter")).then("has_shelter.toggle.Toggle.on == true").written()
+
+
+def the_first_cabin(gerun):
+    """The second day: a cabin where the player wants it, the fire kept, a night."""
+    p = Player(gerun, "the_first_cabin", "Two palms, a cabin, and the fire kept through the second night.")
+    return sleeps(houses(cuts(skips_to(p, "wood")))).written()
+
+
+def the_tall_palm(gerun):
+    """A blow on a tall palm: it says why it does not fall, and takes nothing."""
+    p = knaps(gathers(Player(gerun, "the_tall_palm", "A blow on a tall palm, that says it is too big.")))
+    at = p.places["palm_near"]
+    p.press("take_axe").go(at["x"], at["z"], 1.5).look(at["x"], p.height("palm_near") + 0.9, at["z"])
+    before = p.see("arm.strike3d.Swing.hits")
+    strikes(p, 1)
+    return p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("wood.reserve.Reserve.amount == 2").written()
 
 
 def the_great_fire(gerun):
@@ -621,10 +658,10 @@ def the_line_on_the_sand(gerun):
 
 
 def the_first_noon(gerun):
-    p = Player(gerun, "the_first_noon", "A rod, two fish grilled and eaten, and palms that fall.")
-    for part in WHOLE[:6]:
+    p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit and eaten.")
+    for part in WHOLE[:5]:
         part(p)
-    return p.then("wood.reserve.Reserve.amount >= 10").then("step_cabin.toggle.Toggle.on == true").written()
+    return p.then("eaten.rules.Number.value == 2").then("step_shelter.toggle.Toggle.on == true").written()
 
 
 def the_whole_age(gerun):

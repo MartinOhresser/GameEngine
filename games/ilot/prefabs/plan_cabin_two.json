@@ -4,6 +4,7 @@
   "name": "plan_cabin_two",
   "components": {
     "build3d.Plan": {"order": 2, "prefab": "cabin_two", "width": 5.2, "depth": 5.4, "height": 3, "left": 1, "uneven": 0.9},
+    "tag.Tag": {"tag": "plan_cabin_two"},
     "toggle.ActiveBy": {"toggle": "step_settle"}
   },
   "parts": [
@@ -12,7 +13,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 1},
-        "model3d.Model": {"model": "cabane_c", "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "cabane_c", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
       }
     },
     {
@@ -20,7 +21,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 2},
-        "model3d.Model": {"model": "cabane_c", "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "cabane_c", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
       }
     },
     {

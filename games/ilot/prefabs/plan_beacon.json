@@ -4,6 +4,7 @@
   "name": "plan_beacon",
   "components": {
     "build3d.Plan": {"order": 1, "prefab": "beacon", "width": 4.2, "depth": 4.2, "height": 2, "left": 1, "uneven": 0.7},
+    "tag.Tag": {"tag": "plan_beacon"},
     "toggle.ActiveBy": {"toggle": "step_beacon"}
   },
   "parts": [
@@ -12,7 +13,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 1},
-        "model3d.Model": {"model": "grand_feu", "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "grand_feu", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
       }
     },
     {
@@ -20,7 +21,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 2},
-        "model3d.Model": {"model": "grand_feu", "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "grand_feu", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
       }
     },
     {
