@@ -566,7 +566,7 @@ bool is_package_id(std::string_view text) {
     return segments >= 2 && !segment_start;
 }
 
-/// The optional `title`, `version`, `id` and `icon`: how the game presents itself.
+/// The optional `title`, `version`, `save_edition`, `id` and `icon`: how the game presents itself.
 void read_identity(const Context& context, Checker& checker, const json::Value& root,
                    Manifest& manifest) {
     static_cast<void>(checker.text(root, "title", "", false, manifest.title));
@@ -576,6 +576,13 @@ void read_identity(const Context& context, Checker& checker, const json::Value& 
             manifest.version = version;
         } else {
             checker.error("version", "\"" + version + "\" must be three numbers like 1.2.3");
+        }
+    }
+    if (const json::Value* edition = root.find("save_edition"); edition != nullptr) {
+        if (edition->is_int() && edition->as_int() >= 0 && edition->as_int() <= 1'000'000) {
+            manifest.save_edition = static_cast<std::uint32_t>(edition->as_int());
+        } else {
+            checker.error("save_edition", "expected a whole number from 0 to 1000000");
         }
     }
     if (checker.text(root, "id", "", false, manifest.id) && !manifest.id.empty() &&
@@ -611,10 +618,11 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     }
     checker.reject_unknown(
         *object, "",
-        {"$schema",   "schema_version", "name",        "description", "title",   "version",
-         "id",        "icon",           "modules",     "simulation",  "window",  "params",
-         "lists",     "locale",         "strings",     "atlases",     "prefabs", "scenes",
-         "scenarios", "input",          "start_scene", "settings",    "models",  "grids"});
+        {"$schema",     "schema_version", "name",        "description", "title",   "version",
+         "id",          "icon",           "modules",     "simulation",  "window",  "params",
+         "lists",       "locale",         "strings",     "atlases",     "prefabs", "scenes",
+         "scenarios",   "input",          "start_scene", "settings",    "models",  "grids",
+         "save_edition"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {

@@ -160,6 +160,7 @@ Value game_schema(const Catalog& catalog) {
     Value version = type_only("string");
     version.set("pattern", text("^[0-9]+\\.[0-9]+\\.[0-9]+$"));
     properties.set("version", std::move(version));
+    properties.set("save_edition", integer_between(0, 1'000'000));
     Value id = type_only("string");
     id.set("pattern", text("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"));
     properties.set("id", std::move(id));

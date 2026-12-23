@@ -3,6 +3,7 @@
   "schema_version": 1,
   "name": "ilot",
   "title": "Îlot",
+  "save_edition": 1,
   "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, fishes, builds a cabin where they choose, keeps the fire through the night, mends the boat of the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to build her a cabin, then lights a beacon that another raft answers. In first person, made of the engine's gestures and of the island of ile3d.",
   "modules": [
     "transform2d",
@@ -216,6 +217,7 @@
     "action": [
       "save_unreadable",
       "save_lost",
+      "save_older",
       "save_newer",
       "save_found",
       "file_found",
@@ -500,6 +502,7 @@
       "has_file",
       "loading",
       "save_unreadable",
+      "save_older",
       "save_newer",
       "confirm",
       "options",

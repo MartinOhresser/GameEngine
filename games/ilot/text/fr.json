@@ -13,6 +13,7 @@
     "kit.new_over": "Nouvelle partie ?",
     "kit.new_over.line": "Elle prendra la place de la partie sauvegardée.",
     "kit.unreadable": "La sauvegarde est illisible. Rien n'a été effacé.",
+    "kit.older": "La sauvegarde vient d'une ancienne version du jeu : elle ne peut pas être reprise.",
     "kit.newer": "La sauvegarde vient d'une version plus récente du jeu.",
     "kit.saved": "Partie sauvegardée",
     "kit.save_failed": "La partie n'a pas pu être sauvegardée.",

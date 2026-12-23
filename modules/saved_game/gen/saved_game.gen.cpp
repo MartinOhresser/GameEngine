@@ -101,6 +101,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.unreadable = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "newer") {
             component.newer = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "older") {
+            component.older = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "looked") {
             component.looked = ::ge::app::scalar_as<bool>(field.value);
         }
@@ -125,6 +127,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "newer") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->newer)};
+    }
+    if (field == "older") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->older)};
     }
     if (field == "looked") {
         return ::ge::app::Scalar{static_cast<bool>(component->looked)};
@@ -155,6 +160,10 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->newer = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "older") {
+        component->older = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "looked") {
         component->looked = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -162,7 +171,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"action", "u32", "action", false}, {"found", "u32", "action", false}, {"unreadable", "u32", "action", false}, {"newer", "u32", "action", false}, {"looked", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_1_fields{{{"action", "u32", "action", false}, {"found", "u32", "action", false}, {"unreadable", "u32", "action", false}, {"newer", "u32", "action", false}, {"older", "u32", "action", false}, {"looked", "bool", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {

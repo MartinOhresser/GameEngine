@@ -14,6 +14,8 @@ namespace {
 
 using app::SavedGameAnswer;
 
+constexpr std::uint32_t nothing = 0xFFFFFFFFU; ///< An action left out.
+
 /// The actions of the game, by their place in its list; a place left at none names nothing.
 struct Buttons {
     app::Actions* actions;
@@ -50,6 +52,8 @@ void tell(ecs::World& world, const Buttons& buttons, SavedGameAnswer answer) {
             buttons.press(load.found);
         } else if (answer == SavedGameAnswer::Unreadable) {
             buttons.press(load.unreadable);
+        } else if (answer == SavedGameAnswer::Older) {
+            buttons.press(load.older == nothing ? load.unreadable : load.older);
         } else if (answer == SavedGameAnswer::Newer) {
             buttons.press(load.newer);
         }
