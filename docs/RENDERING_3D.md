@@ -1,6 +1,6 @@
 # Dessiner un jeu en 3D
 
-Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne, `interact3d` pour viser et utiliser). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
+Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne, `interact3d` pour viser et utiliser). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le plus simple à lire est `games/roulis`.
 
 ## Le repère
 
@@ -91,7 +91,7 @@ Un fichier peut porter des **animations** de ses nœuds (marcher, frapper, s'ouv
 - Sur ce qui le transporte (une barque, une charrette), un personnage ne marche pas : `ride3d` lui donne `transform3d.Riding`, `Animator.moving` reste à 0, pour ses pièces aussi, et `Heading` ne le tourne plus vers la route. Il garde l'orientation de sa place, ou se tourne vers `toward` si le jeu le demande (il faut alors `ride3d.Rider.turned`).
 - Un jeu peut aussi se passer d'`animation3d` et écrire lui-même `model3d.Pose` (une animation, un moment) et `model3d.Held` (une chose tenue).
 
-Les personnes qui vont d'un endroit à l'autre et y font quelque chose suivent un chemin de `path2d` : `Waypoint.wait` les y arrête, `Waypoint.mark` dit ce qu'elles y font. `games/personnages3d` montre le tout : une place où vingt personnes marchent, travaillent, pêchent, s'assoient et saluent, et les mêmes à cent et à trois cents.
+Les personnes qui vont d'un endroit à l'autre et y font quelque chose suivent un chemin de `path2d` : `Waypoint.wait` les y arrête, `Waypoint.mark` dit ce qu'elles y font.
 
 ## Le relief
 
@@ -194,7 +194,7 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 `wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
 
-Le jeu de référence est `games/ambiance3d`.
+Le jeu de référence est `games/ile3d` (`tools/ambiance.py`).
 
 ## Le ressenti
 
@@ -235,7 +235,7 @@ Le module `blend` fait passer une entité d'un état à un autre quand un nombre
 - D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
 - Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
 
-`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. La lune reste basse sur la mer, pour s'y refléter, et son disque (`disc`) est bien plus faible que celui du soleil : à force égale, il ferait une tache blanche. Une pièce fermée, elle, est presque noire en plein jour, car les ombres n'y laissent que la lumière du ciel : `ambiance.indoors()` y met une `light3d.PointLight` douce qui suit l'heure. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
+`games/ile3d` fait défiler un jour en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. La lune reste basse sur la mer, pour s'y refléter, et son disque (`disc`) est bien plus faible que celui du soleil : à force égale, il ferait une tache blanche. Une pièce fermée, elle, est presque noire en plein jour, car les ombres n'y laissent que la lumière du ciel : `ambiance.indoors()` y met une `light3d.PointLight` douce qui suit l'heure. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
 
 Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi son `bottom_*`, proche du haut du ciel : sans cela, une bande nette apparaît sous l'horizon.
 
@@ -297,7 +297,7 @@ Le module `interact3d` fait viser et utiliser les choses du monde, vues des yeux
 
 Sur un écran tactile, l'action `use` vient d'un toucher bref (`tap` d'un `touch_controls.TouchDrag`) ; `assist` (en degrés) vise ce qui est près du milieu de la vue quand le rayon ne vise rien, et `dwell` utilise une chose regardée assez longtemps, sans bouton. À la manette, `use` est un bouton. Lister `interact3d` après `fps3d` dans le manifeste : l'œil vise d'où il est à ce tick.
 
-`games/promenade3d` montre les deux modules ensemble : une cour à parcourir, un escalier, un muret à sauter, une porte à ouvrir et un objet à prendre, au clavier et à la souris, à la manette ou au doigt.
+`games/ilot` montre les deux modules ensemble, au clavier et à la souris ou à la manette.
 
 ## La 2.5D
 

@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "kit_arrow",
-  "image": "kit_arrow.png",
-  "cell_width": 48,
-  "cell_height": 48,
-  "filter": "linear"
-}

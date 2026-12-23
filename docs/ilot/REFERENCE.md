@@ -3,7 +3,7 @@
 Décidée le 23 décembre 2026. Ce qui suit vaut pour le jeu et pour tous ses bancs d'essai.
 
 1. **Un seul jeu : `games/ilot`** ([GAME_ILOT.md](../GAME_ILOT.md)). C'est le seul qui se montre comme « le jeu ».
-2. `ile3d`, `interface3d`, `gestes3d` et `ambiance3d` sont des **bancs d'essai** de modules. Ils n'inventent ni mission, ni commande, ni style : ils reprennent ce qui suit.
+2. `ile3d` et `gestes3d` sont des **bancs d'essai** de modules, que le lanceur ne montre pas. Ils n'inventent ni mission, ni commande, ni style : ils reprennent ce qui suit.
 3. Une nouveauté n'est finie que **branchée dans `games/ilot`**, pas quand son banc d'essai marche.
 
 ## Commandes

@@ -1,7 +1,7 @@
 """What a game shows over its world while it is played: what is aimed at and what can be done with it, what
 is carried, what was just gained, what there is to do, the time of day, a notebook, what people say. Discreet:
 a thing is there only while it is of use, and as wide as its words, in every language. Made for a view in the
-first person; most of it serves any game. See docs/HUD.md and games/interface3d.
+first person; most of it serves any game. See docs/HUD.md and games/ilot.
 
     hud = Hud(kit)
     scene += hud.device() + hud.aim() + hud.stores(STORES) + hud.gains(STORES) + hud.goals(GOALS)
