@@ -15,6 +15,7 @@ from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, 
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
                     Material, Mesh, Model, T, fish, kit, lin, merge, noise, palm_crown, palm_trunk, pieces,
                     plank_wall, thatch_roof)
+from modelkit import weld
 
 TAGS = ("age0",)
 
@@ -489,7 +490,7 @@ def debris(v):
             p = pieces.plank(g.uniform(1.6, 2.4), 0.26, 0.05, g, wobble=0.05).shaded(g, 0.1)
             m.add(p, PLANCHE if k % 2 else PLANCHE_CLAIRE, T.translate(g.uniform(-0.2, 0.2), 0.05 * (k // 2), (k - 2) * 0.24),
                   T.rotate_y(g.uniform(-0.15, 0.15)))
-        m.add(pieces.torus(0.3, 0.025, 10, 4).at(T.rotate_z(math.pi / 2)).moved(0.4, 0.3, 0), CORDE)
+        m.add(pieces.torus(0.2, 0.025, 10, 4).at(T.rotate_z(0.05)).moved(0.35, 0.17, 0.05), CORDE)
     else:
         coils = [pieces.torus(0.26 - k * 0.012, 0.03, 14, 5).moved(0, 0.03 + k * 0.05, 0) for k in range(5)]
         m.add(merge(*coils).shaded(g, 0.1), CORDE)
@@ -718,32 +719,57 @@ def cabane(v):
 
 
 # ---------------------------------------------------------------------- boats and tools
-@kit.model("barque", lods=2, tags=TAGS + ("bateau",))
-def barque(v):
-    """The rowboat rebuilt from the wreck: overlapping planks with a faded painted strake, a flat
-    stern, ribs and floor boards, three thwarts, rowlocks, two oars shipped across them, a bailing
-    pail and a coil of line; bow at +z."""
+# The planks stove in by the sea: (side, plank from the keel) -> what is left of its length.
+HOLES = {(1, 1): ((-0.5, -0.2), (0.2, 0.5)), (1, 2): ((-0.5, -0.25), (0.17, 0.5)), (1, 3): ((-0.5, -0.04),),
+         (1, 4): ((-0.5, -0.3), (0.31, 0.5)), (-1, 2): ((-0.5, 0.06), (0.3, 0.5)), (-1, 4): ((-0.5, -0.12),)}
+
+
+def patches(kept):
+    """What is missing between the pieces left of a plank."""
+    edges = [-0.5] + [x for piece in kept for x in piece] + [0.5]
+    return [(a, b) for a, b in zip(edges[::2], edges[1::2]) if b - a > 1e-6]
+
+
+def rowboat(v, name: str, stage: int) -> Model:
+    """The rowboat stove in (stage 0), planked again (1) or fitted out (2): the same hull and origin."""
     g = v.gen
     L, B, D = 3.9, 1.5, 0.62
     shape = dict(bow=1.9, stern=0.42, sheer=0.34, bottom=2.0)
     half_beam, gunwale = pieces.hull_shape(L, B, D, **shape)
 
     def on_hull(x, s, inset):
-        return np.array((x, gunwale(x) * abs(s) ** 2.0 + inset * (1 - abs(s) ** 3),
-                         math.copysign(max(half_beam(x) - inset, 0.0) * abs(s), s)))
+        """The point at section position s, inset inwards from the outer skin, square to it."""
+        b, h, u = max(half_beam(x), 0.04), gunwale(x), abs(s)
+        slope = 2.0 * h * u
+        norm = math.hypot(slope, b)
+        return np.array((x, h * u * u + inset * b / norm, math.copysign(max(b * u - inset * slope / norm, 0.0), s)))
+
+    def thwart(x, height):
+        """The half width of a seat at this height: up to the inner face of the planking."""
+        return half_beam(x) * math.sqrt(height / gunwale(x)) - 0.02
 
     edges = (0.0, 0.34, 0.55, 0.72, 0.86, 1.0)
-    low, paint = [], []
+    low, paint, fresh = [], [], []
     for side in (-1, 1):
         for k, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
             s0, s1 = (a, b) if side > 0 else (-b, -a)
-            plank = pieces.strake(L, B, D, s0, s1, -0.5, 0.5, thickness=0.032, stations=v.detail(14, 8), lap=0.022, **shape)
-            k_ = (1.0, 0.86, 1.06, 0.92, 1.0)[k]
-            (paint if k == 4 else low).append(plank.painted((k_, k_, k_)).shaded(g, 0.05))
-    m = Model("barque")
+            kept = HOLES.get((side, k), ((-0.5, 0.5),)) if stage < 2 else ((-0.5, 0.5),)
+            k_ = (1.0, 0.86, 1.06, 0.92, 1.0)[k] * (0.82 if stage == 0 else 1.0)
+            for start, end in kept:
+                broken = dict(splinter=0.07, gen=g) if stage == 0 and end - start < 0.99 else {}
+                plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.032, stations=v.detail(14, 8), lap=0.022,
+                                      **broken, **shape)
+                (paint if k == 4 else low).append(plank.painted((k_, k_, k_)).shaded(g, 0.05))
+            if stage == 1 and (side, k) in HOLES:
+                for start, end in patches(kept):
+                    plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.033, stations=v.detail(8, 4), lap=0.024, **shape)
+                    fresh.append(plank.shaded(g, 0.08))
+    m = Model(name)
     bow = T.rotate_y(-math.pi / 2)
     m.add(merge(*low), PLANCHE, bow)
     m.add(merge(*paint), Material("bande_peinte", 0x3E7E84, roughness=0.65, tint=True), bow)
+    if fresh:
+        m.add(merge(*fresh), PLANCHE_CLAIRE, bow)
     # The flat stern, the keel and the stem.
     stern = [(half_beam(-L / 2) * u, gunwale(-L / 2) * abs(u) ** 2.0) for u in np.linspace(-1, 1, 11)]
     m.add(pieces.section(stern, 0.05).shaded(g, 0.08), PLANCHE_CLAIRE, bow, T.translate(-L / 2 + 0.03, 0, 0))
@@ -754,31 +780,41 @@ def barque(v):
     ribs = []
     for x in np.linspace(-L * 0.4, L * 0.33, v.detail(7, 4)):
         for side in (-1, 1):
-            ribs.append(pieces.sweep([on_hull(x, side * u, 0.05) for u in np.linspace(0.0, 0.97, v.detail(7, 4))], 0.022,
+            reach = 0.52 if stage == 0 and side > 0 and -0.1 < x < 0.5 else 0.95     # a broken rib
+            ribs.append(pieces.sweep([on_hull(x, side * u, 0.042) for u in np.linspace(0.0, reach, v.detail(9, 5))], 0.022,
                                      sides=4, start=0.125))
     m.add(merge(*ribs).shaded(g, 0.1), MEMBRURE, bow)
     boards = [pieces.plank(L * (0.64 - 0.05 * abs(z)), 0.15, 0.022, g, wobble=0.02)
               .moved(-0.12, 0.115 + 0.018 * abs(z), z * 0.165).shaded(g, 0.1) for z in (-1, 0, 1)]
-    m.add(merge(*boards), PLANCHE_CLAIRE, bow)
+    if stage > 0:
+        m.add(merge(*boards), PLANCHE_CLAIRE, bow)
+    else:
+        loose = pieces.plank(1.5, 0.17, 0.03, g, wobble=0.05).shaded(g, 0.12)
+        m.add(loose, PLANCHE, bow, T.translate(-0.15, 0.12, -0.08), T.rotate_y(0.22), T.rotate_z(0.02), T.rotate_x(-0.12))
     # Thwarts, the stern seat and the breast hook.
     seats = []
-    for x, w in ((-0.62, 0.26), (0.28, 0.27), (1.05, 0.2)):
-        b = half_beam(x) - 0.035
+    for x, w in ((-0.62, 0.26), (0.28, 0.27), (1.05, 0.2)) if stage == 2 else ():
+        b = thwart(x, gunwale(x) * 0.66)
         seats.append(pieces.box(w, 0.045, 2 * b, bevel=0.012).moved(x, gunwale(x) * 0.66, 0).shaded(g, 0.09))
-    b = half_beam(-L * 0.45) - 0.03
-    seats.append(pieces.box(0.34, 0.04, 2 * b, bevel=0.01).moved(-L * 0.45, gunwale(-L / 2) * 0.66, 0).shaded(g, 0.09))
+    b = thwart(-L * 0.45, gunwale(-L / 2) * 0.66)
+    if stage == 2:
+        seats.append(pieces.box(0.34, 0.04, 2 * b, bevel=0.01).moved(-L * 0.45, gunwale(-L / 2) * 0.66, 0).shaded(g, 0.09))
     seats.append(pieces.extrude([(L * 0.37, -half_beam(L * 0.37) + 0.02), (L * 0.49, 0.0),
                                  (L * 0.37, half_beam(L * 0.37) - 0.02)], 0.04).moved(0, gunwale(L * 0.43) - 0.06, 0))
     m.add(merge(*seats), PLANCHE_CLAIRE, bow)
     # Gunwales, and the two rowlocks.
     rails = []
     for side in (-1, 1):
-        xs = np.linspace(-L / 2, L / 2, v.detail(18, 9))
-        rails.append(pieces.sweep([(x, gunwale(x) + 0.012, side * max(half_beam(x) - 0.012, 0.0)) for x in xs], 0.042,
-                                  sides=v.sides(6)))
+        spans = ((-0.5, -0.16), (0.27, 0.5)) if stage == 0 and side > 0 else ((-0.5, 0.5),)
+        for start, end in spans:
+            xs = np.linspace(L * start, L * end, v.detail(18, 9))
+            rails.append(pieces.sweep([(x, gunwale(x) + 0.012, side * max(half_beam(x) - 0.012, 0.0)) for x in xs], 0.042,
+                                      sides=v.sides(6)))
     rails.append(pieces.beam((-L / 2, gunwale(-L / 2) + 0.012, -half_beam(-L / 2)),
                              (-L / 2, gunwale(-L / 2) + 0.012, half_beam(-L / 2)), 0.075))
-    m.add(merge(*rails).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    m.add(merge(*rails).shaded(g, 0.08), PLANCHE_CLAIRE if stage == 2 else PLANCHE, bow)
+    if stage < 2:
+        return m.rest()
     locks = []
     for side in (-1, 1):
         z = side * (half_beam(-0.14) - 0.012)
@@ -797,15 +833,45 @@ def barque(v):
         outline = [b + across * 0.025, b + way * 0.14 + across * 0.075, tip + across * 0.062, tip - across * 0.062,
                    b + way * 0.14 - across * 0.075, b - across * 0.025]
         blades.append(pieces.hull([p + (0, dy, 0) for p in outline for dy in (-0.011, 0.011)]))
-    m.add(merge(*oars).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
-    m.add(merge(*blades).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    shipped = m.child("rames_rangees")        # hidden while the oars are out
+    shipped.add(merge(*oars).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    shipped.add(merge(*blades).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
     pail = pieces.lathe([(0.085, 0.0), (0.115, 0.19), (0.1, 0.19), (0.075, 0.03), (0.0, 0.03)], 10)
     m.add(pail.shaded(g, 0.1), PLANCHE_SOMBRE, bow, T.translate(-1.28, 0.13, 0.2))
     m.add(pieces.torus(0.11, 0.008, 10, 4).moved(0, 0.14, 0), FER, bow, T.translate(-1.28, 0.13, 0.2))
     coil = merge(*[pieces.torus(0.15 - k * 0.012, 0.016, 14, 4).moved(1.45, 0.15 + k * 0.026, 0) for k in range(3)])
     m.add(coil, CORDE, bow)
-    m.socket("rameur", bow, T.translate(0.28, gunwale(0.28) * 0.66 + 0.04, 0))
+    # Who sits faces its socket's +z. In model space the bow is +z and starboard (dame_d) -x.
+    for seat, z, yaw in (("rameur", 0.28, math.pi), ("rameur_avant", -0.62, 0.0), ("passager", 1.05, math.pi)):
+        m.socket(seat, T.translate(0, gunwale(z) * 0.66 + 0.035, z), T.rotate_y(yaw))
+    # The stern bench, behind a rower who faces the bow.
+    m.socket("passager_arriere", T.translate(0, gunwale(-L / 2) * 0.66 + 0.02, -L * 0.45))
+    pin = half_beam(-0.14) - 0.012
+    m.socket("dame_g", T.translate(pin, gunwale(-0.14) + 0.075, -0.14))
+    m.socket("dame_d", T.translate(-pin, gunwale(-0.14) + 0.075, -0.14), T.rotate_y(math.pi))
     return m.rest()
+
+
+@kit.model("barque", lods=2, tags=TAGS + ("bateau",))
+def barque(v):
+    """The rowboat rebuilt from the wreck: overlapping planks with a faded painted strake, a flat
+    stern, ribs and floor boards, three thwarts, rowlocks, two oars shipped across them, a bailing
+    pail and a coil of line; bow at +z."""
+    return rowboat(v, "barque", 2)
+
+
+@kit.model("barque_a", lods=2, tags=TAGS + ("bateau", "chantier"))
+def barque_a(v):
+    """The rowboat as found, before the repair: hull stove in, ribs showing, planks missing. Same
+    origin and footprint as barque."""
+    return rowboat(v, "barque_a", 0)
+
+
+@kit.model("barque_b", lods=2, tags=TAGS + ("bateau", "chantier"))
+def barque_b(v):
+    """The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no
+    oars yet. Same origin and footprint as barque."""
+    return rowboat(v, "barque_b", 1)
 
 
 # ---------------------------------------------------------------------- fish
@@ -845,3 +911,199 @@ def _fish_builder(name):
 
 for _name in FISH:
     kit.model(_name, tags=TAGS + ("poisson",))(_fish_builder(_name))
+
+
+# ---------------------------------------------------------------------- felling a palm
+CUT_WOOD = Material("bois_coupe", 0xDDBB84, roughness=0.85)
+CUT_DARK = Material("bois_coupe_coeur", 0x9C7442, roughness=0.9)
+
+
+def cut_face(radius: float, sides: int) -> list:
+    """The fresh end of a sawn log, facing up at y = 0: pale wood with its rings and heart."""
+    return [(pieces.cylinder(radius, 0.012, sides), CUT_WOOD),
+            (merge(pieces.torus(radius * 0.6, 0.006, sides, 4), pieces.torus(radius * 0.3, 0.006, sides, 4)).moved(0, 0.012, 0), CUT_DARK),
+            (pieces.cylinder(radius * 0.09, 0.016, 6), CUT_DARK)]
+
+
+@kit.model("palmier_souche", lods=2, tags=TAGS + ("plante",))
+def palmier_souche(v):
+    """What is left of a felled palm: its flared foot, as wide as palmier_a's, the pale cut, chips."""
+    g = v.gen
+    sides = v.sides(8)
+    foot = pieces.lathe([(0.34, 0.0), (0.29, 0.14), (0.265, 0.26), (0.255, 0.4), (0.245, 0.42)], sides)
+    foot = foot.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.11) % 2 == 0 else (0.78,) * 3).shaded(g, 0.1)
+    m = Model("palmier_souche").add(foot, STIPE)
+    for mesh, mat in cut_face(0.235, sides):
+        m.add(mesh, mat, T.translate(0, 0.42, 0))
+    m.add(pieces.hull([(0.05, 0.43, -0.22), (-0.09, 0.43, -0.2), (-0.02, 0.56, -0.23), (-0.02, 0.43, -0.16)]), CUT_WOOD)
+    for _ in range(v.detail(9, 4)):
+        a, d = g.uniform(0, TAU), g.uniform(0.4, 0.75)
+        chip = pieces.box(g.uniform(0.06, 0.12), 0.022, g.uniform(0.03, 0.055), bevel=0.006)
+        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(d * math.cos(a), 0, d * math.sin(a)), T.rotate_y(g.uniform(0, TAU)))
+    return m
+
+
+@kit.model("palmier_tronc_couche", lods=2, ground=0.05, tags=TAGS + ("plante",))
+def palmier_tronc_couche(v):
+    """The felled trunk lying along x, its cut foot towards -x, the crushed crown at the far end."""
+    g = v.gen
+    length, r0, r1 = 7.2, 0.25, 0.14
+    n = v.detail(24, 10)
+    t = np.linspace(0, 1, n + 1)
+    radii = (r0 + (r1 - r0) * t) * np.where(np.arange(n + 1) % 2 == 0, 1.05, 0.95)
+    path = np.stack((-length / 2 + length * t, radii * 0.95, 0.22 * np.sin(t * math.pi)), axis=1)
+    trunk = pieces.sweep(path, radii, sides=v.sides(8))
+    trunk = trunk.painted(lambda c, n_: (1, 1, 1) if int((c[0] + 10) / (length / n)) % 2 == 0 else (0.78,) * 3).shaded(g, 0.08)
+    trunk = trunk.displaced(lambda p: np.where(p[:, 1:2] < 0, p * (1, 0, 1), p))
+    m = Model("palmier_tronc_couche").add(trunk, STIPE)
+    for mesh, mat in cut_face(r0 * 0.97, v.sides(8)):
+        m.add(mesh, mat, T.translate(-length / 2 - 0.004, r0 * 0.99, path[0][2]), T.rotate_z(math.pi / 2))
+    tip = path[-1]
+    for k in range(v.detail(7, 4)):
+        L = g.uniform(1.4, 2.2)
+        frond = pieces.frond(L, L * 0.3, droop=0.12, segments=v.detail(8, 4), gen=g, rise=0.1, fold=0.2, rachis=0.03)
+        frond = frond.at(T.translate(tip[0] - 0.1, 0.16 + 0.02 * k, tip[2]), T.rotate_y(-1.1 + k * 0.37 + g.uniform(-0.1, 0.1)),
+                         T.rotate_z(g.uniform(-0.06, 0.04)))
+        frond = frond.displaced(lambda p: np.maximum(p, (-99, 0.01, -99)))
+        m.add(frond.shaded(g, 0.15), PALME if k % 3 else PALME_SECHE)
+    return m
+
+
+def clip_face(points: list, keep) -> list:
+    """The part of a polygon where keep(p) >= 0, keep being linear over it (Sutherland-Hodgman)."""
+    out = []
+    for i, a in enumerate(points):
+        b = points[(i + 1) % len(points)]
+        ka, kb = keep(a), keep(b)
+        if ka >= 0:
+            out.append(a)
+        if (ka > 0 > kb) or (ka < 0 < kb):
+            out.append(a + (b - a) * (ka / (ka - kb)))
+    return out
+
+
+def loop_of(edges: list) -> list:
+    """The points of the closed outline made by directed edges; the last edge may be missing."""
+    key = lambda p: tuple(np.round(p, 6))
+    follow = {key(a): (a, b) for a, b in edges}
+    ends = {key(b) for _, b in edges}
+    at = next((k for k in follow if k not in ends), next(iter(follow)))
+    points = []
+    while at in follow:
+        a, b = follow.pop(at)
+        points.append(a)
+        at = key(b)
+        if at not in follow and (not points or at != key(points[0])):
+            points.append(b)
+    return points
+
+
+def notched(trunk: Mesh, height: float, half: float, depth: float) -> tuple:
+    """The trunk with a V cut out of its +z side: the edge of the V at height, depth times the radius
+    into the wood, its mouth 2 * half high. Returns (the trunk left, the two faces of the cut)."""
+    colors = trunk.face_colors()
+    corners = [[trunk.vertices[i] for i in f] for f in trunk.faces]
+    across = [a + (b - a) * ((height - a[1]) / (b[1] - a[1])) for c in corners for a, b in zip(c, c[1:] + c[:1])
+              if (a[1] - height) * (b[1] - height) < 0]
+    front, back = max(p[2] for p in across), min(p[2] for p in across)
+    radius = (front - back) / 2
+    edge = front - radius * depth
+    slope = radius * depth / half
+    verts, faces, tints, outlines = [], [], [], {1: [], -1: []}
+
+    def add(points, tint) -> None:
+        faces.append(tuple(range(len(verts), len(verts) + len(points))))
+        verts.extend(points)
+        tints.append(tint)
+
+    for points, tint in zip(corners, colors):
+        ys = [p[1] for p in points]
+        crosses = min(ys) < height - 1e-9 and max(ys) > height + 1e-9
+        bitten = any(p[2] > edge + slope * abs(p[1] - height) for p in points)
+        if not crosses and not bitten:
+            add(points, tint)
+            continue
+        for side in (1, -1):      # above the edge of the V, then below it
+            part = clip_face(points, lambda p: side * (p[1] - height))
+            if len(part) < 3 or max(side * (p[1] - height) for p in part) < 1e-9:
+                continue
+            keep = lambda p: edge + side * slope * (p[1] - height) - p[2]
+            part = clip_face(part, keep)
+            if len(part) < 3:
+                continue
+            add(part, tint)
+            for a, b in zip(part, part[1:] + part[:1]):
+                if abs(keep(a)) < 1e-9 and abs(keep(b)) < 1e-9 and np.linalg.norm(a - b) > 1e-6:
+                    outlines[side].append((b, a))
+    left = weld(Mesh(np.array(verts), faces, np.array(tints), closed=False))
+    cuts = []
+    for side, tone in ((1, 0.86), (-1, 1.0)):
+        points = loop_of(outlines[side])
+        cuts.append(Mesh(np.array(points), [tuple(range(len(points)))], np.full((1, 3), tone), closed=False))
+    return left, cuts
+
+
+def felling_palm(v, name: str, half: float, depth: float, chips: int) -> Model:
+    """palmier_a with a notch 1.2 m up on +z, and the chips the blows have thrown at its foot."""
+    m = kit.make(kit.entries["palmier"], 0, v.lod)
+    m.root.name = name
+    trunk, material = m.root.parts[0][0], m.root.parts[0][1]
+    left, cuts = notched(trunk, 1.2, half, depth)
+    solid = weld(merge(left, *cuts))
+    solid.closed = trunk.closed
+    m.root.parts[0] = (Mesh(solid.vertices, solid.faces[:len(left.faces)], solid.colors[:len(left.faces)]), material)
+    m.add(Mesh(solid.vertices, solid.faces[len(left.faces):], solid.colors[len(left.faces):]), CUT_WOOD)
+    g = v.gen
+    for _ in range(v.detail(chips, chips // 2, 0)):
+        d, a = g.uniform(0.45, 0.85), g.uniform(-1.3, 1.3)
+        chip = pieces.box(g.uniform(0.06, 0.13), 0.022, g.uniform(0.03, 0.05), bevel=0.006)
+        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(d * math.sin(a), 0, d * math.cos(a)), T.rotate_y(g.uniform(0, TAU)))
+    return m
+
+
+@kit.model("palmier_entaille_a", lods=3, tags=TAGS + ("plante",))
+def palmier_entaille_a(v):
+    """palmier_a after the first blows: a shallow V cut 1.2 m up on +z. Same origin and shape."""
+    return felling_palm(v, "palmier_entaille_a", 0.11, 0.55, 5)
+
+
+@kit.model("palmier_entaille_b", lods=3, tags=TAGS + ("plante",))
+def palmier_entaille_b(v):
+    """palmier_a about to fall: the V cut 1.2 m up on +z goes past the heart. Same origin and shape."""
+    return felling_palm(v, "palmier_entaille_b", 0.22, 1.25, 12)
+
+
+@kit.model("buches", variants=2, lods=2, tags=TAGS + ("ressource",))
+def buches(v):
+    """Logs to pick up: a small stack (a) or a single split log (b), pale at their cut ends."""
+    g = v.gen
+    m = Model("buches")
+    sides = v.sides(8)
+    spots = ((-0.11, 0.09, 0.0), (0.11, 0.09, 0.02), (0.0, 0.27, -0.01)) if v.index == 0 else ((0.0, 0.09, 0.0),)
+    for x, y, z in spots:
+        L, r = g.uniform(0.62, 0.74), g.uniform(0.09, 0.105)
+        turn = T.rotate_y(g.uniform(-0.09, 0.09))
+        bark = pieces.cylinder(r, L, sides, caps=False).painted((1.0, 1.0, 1.0)).shaded(g, 0.2)
+        lie = T.compose(T.translate(x, max(y, r), z), turn, T.rotate_x(math.pi / 2), T.translate(0, -L / 2, 0))
+        m.add(bark, ECORCE, lie)
+        for end, way in ((-L / 2, -math.pi / 2), (L / 2, math.pi / 2)):
+            face = T.compose(T.translate(x, max(y, r), z), turn, T.translate(0, 0, end), T.rotate_x(way))
+            for mesh, mat in cut_face(r * 0.96, sides):
+                m.add(mesh, mat, face)
+    return m.rest()
+
+
+@kit.model("barque_epave_planche", lods=2, tags=TAGS + ("epave", "ressource"))
+def barque_epave_planche(v):
+    """A single plank to tear off the wreck: weathered, its broken end splintered, two rusty nails."""
+    g = v.gen
+    m = Model("barque_epave_planche")
+    board = pieces.plank(1.7, 0.24, 0.05, g, wobble=0.05).shaded(g, 0.14)
+    m.add(board, PLANCHE, T.translate(-0.1, 0, 0))
+    for z, reach in ((-0.07, 0.24), (0.0, 0.1), (0.075, 0.18)):
+        m.add(pieces.hull([(0.73, 0.004, z - 0.045), (0.73, 0.004, z + 0.045), (0.73, 0.046, z - 0.045), (0.73, 0.046, z + 0.045),
+                           (0.75 + reach, 0.02, z)]).shaded(g, 0.1), PLANCHE_CLAIRE)
+    for x in (-0.72, 0.5):
+        m.add(pieces.beam((x, 0.02, 0.05), (x + 0.02, 0.13, 0.05), 0.014, sides=5), ROUILLE)
+        m.add(pieces.cylinder(0.018, 0.008, 6).moved(x + 0.02, 0.128, 0.05), ROUILLE)
+    return m.rest()

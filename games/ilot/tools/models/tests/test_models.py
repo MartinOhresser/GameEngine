@@ -10,16 +10,20 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 import make_models  # noqa: E402,F401  (registers every age)
+import make_portraits  # noqa: E402
 from common import OUT, kit  # noqa: E402
 from modelkit import Glb  # noqa: E402
 
 # Largest triangle count of the first level of detail, by tag (the first one of this table a model has).
 BUDGETS = {"merveille": 45000, "poisson": 600, "monument": 28000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
-           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 13000, "batiment": 17000, "habitant": 6000,
+           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 13000, "vehicule": 13000, "batiment": 17000, "habitant": 6000,
            "ressource": 1500, "place": 5000, "decor": 2500}
 
 
@@ -59,6 +63,12 @@ class ModelsTest(unittest.TestCase):
                 self.assertEqual(len(glb.json["materials"]), 1, model["name"])
                 for socket in ("main_droite", "main_gauche", "charge", "tete"):
                     self.assertIn(socket, variant["sockets"], model["name"])
+
+    def test_portraits_are_up_to_date(self):
+        for mood in make_portraits.MOODS:
+            written = np.asarray(Image.open(OUT / "portraits" / f"maelle_{mood}.png"), dtype=int)
+            drawn = np.asarray(make_portraits.draw(*make_portraits.bust(mood)), dtype=int)
+            self.assertLessEqual(int(np.abs(written - drawn).max()), 2, f"{mood}: run make_portraits.py")
 
     def test_every_model_is_described(self):
         for model in self.manifest["models"]:

@@ -206,3 +206,22 @@ TEST_CASE("bind: with a step, what is written is a whole number of steps") {
     CHECK(app.world().get<transform2d::Velocity>(self)->x == 12.0F);
     CHECK(app.world().get<transform2d::Velocity>(other)->y == 100.0F);
 }
+
+TEST_CASE("bind: one that rests writes nothing while its entity is Disabled") {
+    ge::app::App app = game();
+    const ge::ecs::Entity self = app.world().spawn();
+    CHECK(app.world().insert(self, transform2d::Position{5.0F, 0.0F}));
+    CHECK(app.world().insert(self, transform2d::Velocity{}));
+    CHECK(app.world().insert(self, transform2d::Disabled{}));
+    bind::Bind led;
+    led.source = field_index(app, "transform2d.Position.x");
+    led.target = field_index(app, "transform2d.Velocity.x");
+    led.copy = true;
+    led.rests = true;
+    CHECK(app.world().insert(self, led));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(self)->x == 0.0F);
+    app.world().get<bind::Bind>(self)->rests = false; // by default, it works all the same
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(self)->x == 5.0F);
+}

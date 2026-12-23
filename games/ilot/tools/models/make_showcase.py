@@ -1,0 +1,308 @@
+"""Writes a small game that shows the models of Ilot in the engine (model3d, ADR 0017), to compare
+them with the preview and to measure the drawing.
+
+    python3 games/ilot/tools/models/make_showcase.py          # writes build/vitrine-ilot
+    geplay build/vitrine-ilot/game.json --scenario rue
+    geplay build/vitrine-ilot/game.json --scenario mille --stats --no-vsync
+
+Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
+side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
+'oeuvres', the works that end them; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+MODELS = ROOT / "games/ilot/models"
+PARTS = ["lumieres", "lumiere", "rames_rangees"]
+
+# The light of the concept images (the presets of the preview), in the engine's units: three.js
+# divides a light by pi, the engine does not.
+LIGHTS = {
+    "soir": {"sky": ((96, 138, 190), (232, 186, 150)), "yaw": 320, "elevation": 14, "sun": (255, 184, 119),
+             "intensity": 1.15, "ambient": (118, 136, 162), "ground": (104, 84, 60), "fog": (217, 180, 142),
+             "exposure": 0.55, "earth": (143, 160, 80)},
+    "jour": {"sky": ((110, 156, 212), (214, 212, 208)), "yaw": 320, "elevation": 32, "sun": (255, 222, 188),
+             "intensity": 1.05, "ambient": (136, 154, 180), "ground": (116, 98, 72), "fog": (214, 208, 198),
+             "exposure": 0.52, "earth": (184, 168, 124)},
+}
+
+
+class Showcase:
+    def __init__(self):
+        manifest = json.loads((MODELS / "models.json").read_text(encoding="utf-8"))
+        self.models = {m["name"]: m for m in manifest["models"]}
+        self.files: set[str] = set()
+        self.entities: list = []
+
+    def variant(self, name: str, index: int = 0) -> dict:
+        variants = self.models[name]["variants"]
+        return variants[index % len(variants)]
+
+    def size(self, name: str, index: int = 0):
+        v = self.variant(name, index)
+        return [v["max"][k] - v["min"][k] for k in range(3)]
+
+    def add(self, components: dict, name: str | None = None) -> None:
+        self.entities.append({"name": name, "components": components} if name else {"components": components})
+
+    def place(self, name: str, x: float, z: float, yaw: float = 0.0, index: int = 0, y: float = 0.0,
+              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "") -> None:
+        files = self.variant(name, index)["files"]
+        file = files[min(lod, len(files) - 1)]["file"]
+        self.files.add(file)
+        components = {"transform3d.Position": {"x": round(x, 2), "y": round(y, 2), "z": round(z, 2)},
+                      "model3d.Model": {"model": file.removesuffix(".glb"), "vary": vary},
+                      "model3d.Switch": {"on": lit, "part": PARTS[0], "part2": PARTS[1]}}
+        if hide:
+            components["model3d.Switch"] = {"on": True, "off": hide}
+        if yaw:
+            components["transform3d.Rotation"] = {"yaw": yaw}
+        self.add(components)
+
+    def world(self, light: str, eye, target, fov: float = 60.0, far: float = 900.0) -> None:
+        p = LIGHTS[light]
+        rgb = lambda prefix, c: {f"{prefix}red": c[0], f"{prefix}green": c[1], f"{prefix}blue": c[2]}
+        self.add({"light3d.Sky": {**rgb("top_", p["sky"][0]), **rgb("horizon_", p["sky"][1]), "clouds": 0.35},
+                  "light3d.Sun": {"yaw": p["yaw"], "elevation": p["elevation"], **rgb("", p["sun"]),
+                                  "intensity": p["intensity"], **rgb("ambient_", p["ambient"]),
+                                  **rgb("ground_", p["ground"]), "disc": 1.0},
+                  "light3d.Fog": {**rgb("", p["fog"]), "start": 60, "end": 500, "sky": False}}, "sky")
+        self.add({"transform3d.Position": {"x": eye[0], "y": eye[1], "z": eye[2]},
+                  "camera3d.Camera": {"fov": fov, "near_clip": 0.1, "far_clip": far},
+                  "camera3d.LookAt": {"x": target[0], "y": target[1], "z": target[2]},
+                  "postfx.Effects": {"exposure": p["exposure"], "bloom": 0.35, "bloom_threshold": 0.9,
+                                     "lift_red": 5, "lift_green": 8, "lift_blue": 13, "gain_red": 1.04,
+                                     "gain_blue": 0.95, "saturation": 1.08, "contrast": 1.05,
+                                     "vignette": 0.18}}, "camera")
+        self.add({"transform3d.Position": {"x": 0, "y": -0.52, "z": 0},
+                  "mesh3d.Box": {"width": 900, "height": 1, "depth": 900},
+                  "mesh3d.Material": dict(zip(("red", "green", "blue"), p["earth"]))})
+
+    # ------------------------------------------------------------------ the scenes
+    def street(self, eye=(0.9, 1.7, 3.0), target=(-0.3, 3.2, -18.0), fov: float = 68) -> None:
+        """A street of age 3: houses on both sides, the fountain, the bank at its end."""
+        self.world("soir", eye, target, fov=fov)
+        for k in range(10):  # an 8 m street: a kerb on each outer side
+            for x, yaw in ((-2.0, -90), (2.0, 90)):
+                self.place("rue_pavee", x, 2.0 - 4.0 * k, yaw, index=2, y=-0.02)
+        for row in range(5):  # the square around the fountain
+            for column in range(6):
+                x = -10.0 + 4.0 * column
+                if abs(x) > 4.0 and row < 4:
+                    self.place("rue_pavee", x, -30.0 - 4.0 * row, index=3, y=-0.02)
+        left = [("maison_3", 0), ("taverne", 0), ("maison_3", 2), ("orfevre", 0), ("maison_3", 1)]
+        right = [("maison_3", 1), ("maison_3", 2), ("frappe", 0), ("maison_3", 0), ("entrepot", 0)]
+        for side, row, yaw in ((-1, left, 90), (1, right, -90)):
+            z = 0.0
+            for name, index in row:
+                width, _, depth = self.size(name, index)
+                z -= width / 2
+                self.place(name, side * (4.4 + depth / 2), z, yaw, index, lit=True)
+                if name != "maison_3":
+                    self.add({"transform3d.Position": {"x": side * 3.7, "y": 2.4, "z": round(z, 2)},
+                              "light3d.PointLight": {"radius": 6, "red": 255, "green": 168, "blue": 88,
+                                                     "intensity": 0.9}})
+                z -= width / 2 + 0.25
+        self.place("fontaine", 0.0, -33.0, lit=True)
+        self.place("banque", 0.0, -50.0, lit=True)
+        self.place("mairie", -15.0, -41.0, 35, lit=True)
+        self.place("halle", 15.0, -40.0, -35, lit=True)
+        for k, (x, z, yaw) in enumerate(((-3.0, -28.5, 70), (3.1, -29.5, -70), (-3.6, -37.0, 110), (3.8, -36.0, -110))):
+            self.place("etal", x, z, yaw, index=k)
+        self.place("statue", -5.5, -35.0, 40, lit=True)
+        self.place("charrette", 2.4, -9.0, 12, index=1)
+        for k, (who, x, z, yaw) in enumerate((("habitant", -1.7, -6.5, 150), ("habitant", 0.4, -12.0, 0),
+                                              ("enfant", 1.1, -11.6, -20), ("habitant", -2.6, -17.0, 90),
+                                              ("habitant", 2.2, -30.5, -60), ("maelle", -0.9, -24.0, 20))):
+            self.place(who, x, z, yaw, index=k, y=0.07)
+
+    def navigators(self) -> None:
+        """The square of age 4 before the palace, at eye level."""
+        self.world("jour", (7.0, 1.7, 4.0), (-2.0, 5.0, -24.0), fov=66)
+        for row in range(7):
+            for column in range(6):
+                self.place("rue_pavee", -10.0 + 4.0 * column, 2.0 - 4.0 * row, index=3, y=-0.02)
+        self.place("palais", 0.0, -34.0)
+        for k, (x, z) in enumerate(((-7.0, -9.0), (7.0, -12.0), (-7.0, -17.0), (7.0, -20.0))):
+            self.place("jardin", x, z, index=k)
+        self.place("theatre", -20.0, -16.0, 70)
+        self.place("universite", 21.0, -18.0, -70)
+        self.place("bibliotheque", -22.0, -34.0, 40)
+        self.place("comptoir", 20.0, 0.0, -100)
+        self.place("statue", 0.0, -16.0)
+        self.place("ballon_captif", 17.0, -40.0)
+        for k, (who, x, z, yaw) in enumerate((("habitant", -1.5, -7.0, 20), ("habitant", 2.0, -11.0, 190),
+                                              ("enfant", 2.6, -11.3, 150), ("habitant", -4.0, -14.0, 100),
+                                              ("joss", 4.5, -6.0, -40))):
+            self.place(who, x, z, yaw, index=k, y=0.07)
+
+    def steam(self) -> None:
+        """The station of age 5 with its train, the workers' houses and the steelworks."""
+        self.world("jour", (10.0, 2.2, 15.0), (-3.0, 3.0, 0.0), fov=66)
+        track, rail_top = 4.9, 0.22
+        for k in range(-7, 8):
+            self.place("rail", 4.0 * k, track, 90)
+        engine = 1.0
+        self.place("locomotive", engine, track, 90, y=rail_top)
+        for k, kind in enumerate((0, 1, 2)):
+            self.place("wagon", engine - 5.2 - 4.0 * k, track, 90, index=kind, y=rail_top)
+        self.place("gare", -2.0, 0.0, lit=False)
+        self.place("cite_ouvriere", -20.0, 12.0, 100)
+        self.place("cite_ouvriere", -24.0, -4.0, 80, index=1)
+        self.place("acierie", 17.0, -10.0, -25)
+        self.place("usine_textile", -12.0, -20.0)
+        self.place("mine_charbon", 30.0, 2.0, -60)
+        for x in (-12.0, -2.0, 8.0, 18.0):
+            self.place("reverbere", x, track + 2.6)
+        for x in (11.0, 21.0, 31.0):
+            self.place("telegraphe", x, track - 2.0, 90)
+        for k, (x, z, yaw) in enumerate(((-4.0, 2.4, 0), (-3.2, 2.7, -70), (3.0, 1.6, 30))):
+            self.place("habitant", x, z, yaw, index=k + 2, y=0.42)
+
+    def works(self) -> None:
+        """The works that end ages 4 and 5, the bridges between two dykes, the trawler and the airship."""
+        self.world("jour", (2.0, 5.0, 30.0), (-1.0, 6.0, 0.0), fov=68)
+        self.place("arsenal", -20.0, -6.0, 25)
+        self.place("exposition", 16.0, -18.0, -15)
+        for k, x in enumerate((-12.0, -4.0, 4.0, 12.0)):
+            self.place("pont", x, 13.0)
+        self.place("pont", 20.0, 13.0, index=1)
+        self.place("digue", -20.0, 13.55)
+        self.place("chalutier", -2.0, 20.0, 80, y=-0.9)
+        self.place("dirigeable", -4.0, -6.0, 70, y=13.0)
+        for k, name in enumerate(("toile", "cordages", "livres", "tabac", "sucre", "porcelaine", "cartes", "credits")):
+            self.place(name, -5.6 + 1.6 * k, 24.0)
+
+    def beach(self) -> None:
+        """Age 0 at eye level: the wreck, the camp, the hut being built, the three states of the rowboat."""
+        self.world("jour", (0.0, 1.7, 9.0), (-0.5, 0.9, -3.0), fov=68)
+        self.place("epave", -12.0, -16.0, 55)
+        for k, x in enumerate((3.5, 9.0, 14.5)):
+            self.place("cabane", x, -9.0 - 1.5 * k, -20, index=k)
+        self.place("abri_palmes", -5.0, -6.0, 30)
+        self.place("feu_de_camp", -0.9, 4.9, lit=False)
+        self.place("sechoir_poisson", -5.5, -1.0, 70)
+        for k, name in enumerate(("barque_a", "barque_b", "barque")):
+            self.place(name, -3.2 + 2.4 * k, 2.2, 8)
+        self.place("palmier", 7.5, -2.0, index=0)
+        self.place("palmier_entaille_a", 5.4, 1.6)
+        self.place("palmier_entaille_b", 6.8, 0.2)
+        self.place("palmier_souche", 4.8, 3.6)
+        self.place("palmier_tronc_couche", 3.0, -4.0, 15)
+        self.place("buches", 3.4, 4.4, 20)
+        self.place("buches", 4.6, 5.0, -50, index=1)
+        self.place("barque_epave_planche", -3.6, 4.4, 30)
+        self.place("debris", -5.0, 3.0, index=2)
+        self.place("coffre", -3.4, -3.2, 40)
+        self.place("panier", -2.6, -2.8, index=0)
+        self.place("maelle", -0.8, 0.0, 160)
+        self.place("joss", 1.6, -0.6, 200)
+
+    def seat(self, boat: str, z: float = -0.62, at=(0.0, 0.35, 1.6), fov: float = 75) -> None:
+        """A rowboat seen by who sits in it, and Maelle's raft ahead."""
+        self.world("jour", (0.0, 1.17, z), (at[0], at[1], z + at[2]), fov=fov)
+        oars = boat == "barque"
+        self.place(boat, 0.0, 0.0, 0, hide="rames_rangees" if oars else "")
+        for name, x, turn in (("rame_vue_g", 0.738, -28), ("rame_vue_d", -0.738, 208)) if oars else ():
+            self.place(name, x, -0.14, turn, y=0.696)
+        self.place("radeau", 0.6, 5.2, 25)
+
+    def raft(self) -> None:
+        """Maelle's raft seen from the boat coming alongside."""
+        self.world("jour", (0.0, 1.17, 3.3), (0.0, 0.4, 0.0), fov=65)
+        self.place("radeau", 0.0, 0.0, 25)
+
+    def felling(self) -> None:
+        """The palm and its two notched states, the notch seen nearly in profile."""
+        self.world("jour", (0.0, 1.5, 3.0), (0.0, 1.2, 0.0), fov=55)
+        for k, name in enumerate(("palmier_a", "palmier_entaille_a", "palmier_entaille_b")):
+            x = -1.3 + 1.3 * k
+            turn = math.degrees(math.atan2(-x, 3.0)) - 70       # each one seen from the same side
+            self.place("palmier" if k == 0 else name, x, 0.0, round(turn))
+
+    def hands(self) -> None:
+        """What is held in first person, side by side, close to the eye."""
+        self.world("jour", (0.0, 1.6, 0.0), (0.0, 1.45, -1.0), fov=62)
+        for k, name in enumerate(("canne_peche_vue", "hachette_pierre_vue", "maillet_vue", "poisson_vue")):
+            self.place(name, -0.54 + 0.36 * k, -0.85, y=1.05 if k else 0.8)
+
+    def ages(self) -> None:
+        """One row an age, the oldest in front."""
+        rows = [["cabane", "abri_palmes", "sechoir_poisson", "grand_feu", "barque"],
+                ["maison_1", "ponton", "ponton_bout", "feu_de_camp"],
+                ["maison_2", "forge", "moulin", "phare", "caravelle"],
+                ["maison_3", "orfevre", "taverne", "banque", "mairie", "halle"],
+                ["comptoir", "theatre", "palais", "universite", "galion"],
+                ["gare", "usine_textile", "acierie", "cite_ouvriere", "mine_charbon"]]
+        z = 0.0
+        for row in rows:
+            names = [n for n in row if n in self.models]
+            widths = [self.size(n)[0] for n in names]
+            deep = max(min(self.size(n)[2], 16.0) for n in names)
+            z -= deep / 2 + 3.0
+            x = -(sum(widths) + 3.0 * (len(names) - 1)) / 2
+            for name, width in zip(names, widths):
+                self.place(name, x + width / 2, z, 20, lit=False)
+                x += width + 3.0
+            z -= deep / 2 + 3.0
+        self.world("jour", (34.0, 46.0, 34.0), (0.0, 0.0, z * 0.45), fov=50)
+
+    def town(self, count: int = 120, columns: int = 12, lod: int = 0) -> None:
+        """count buildings of every age in rows, all in front of the camera."""
+        kinds = [(m["name"], i) for m in self.models.values()
+                 if {"batiment", "monument", "merveille"} & set(m["tags"]) and m["name"] not in ("quai", "digue")
+                 for i in range(len(m["variants"]))]
+        spacing, far = 17.0, columns / 12
+        for k in range(count):
+            name, index = kinds[(k * 7) % len(kinds)]
+            row, column = divmod(k, columns)
+            self.place(name, (column - (columns - 1) / 2) * spacing, -row * spacing, 15 * (k % 3 - 1), index,
+                       lit=True, lod=lod, vary=0.3)
+        self.world("soir", (0.0, 70.0 * far, 80.0 * far), (0.0, 0.0, -75.0 * far), fov=62, far=2000)
+
+
+def write(out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "scenes").mkdir(exist_ok=True)
+    (out / "scenarios").mkdir(exist_ok=True)
+    (out / "models").mkdir(exist_ok=True)
+    scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
+              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
+              "cent": lambda s: s.town(),
+              "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
+    files: set[str] = set()
+    for name, build in scenes.items():
+        show = Showcase()
+        build(show)
+        files |= show.files
+        (out / f"scenes/{name}.json").write_text(
+            json.dumps({"schema_version": 1, "name": name, "entities": show.entities}, indent=1), encoding="utf-8")
+        (out / f"scenarios/{name}.json").write_text(
+            json.dumps({"schema_version": 1, "name": name, "scene": name, "ticks": 2,
+                        "expect": ["camera.camera3d.Camera.near_clip < 1"]}), encoding="utf-8")
+    for file in sorted(files):
+        shutil.copyfile(MODELS / file, out / "models" / file)
+    game = {"schema_version": 1, "name": "vitrine_ilot", "title": "Vitrine d'Îlot",
+            "description": "The models of Ilot in the engine: a street, the ages side by side, a hundred buildings.",
+            "window": {"width": 1280, "height": 720}, "simulation": {"tick_rate": 60, "seed": 1},
+            "modules": ["transform2d", "transform3d", "mesh3d", "model3d", "camera3d", "light3d", "postfx"],
+            "lists": {"model_part": PARTS}, "input": "input.json",
+            "models": [f"models/{file}" for file in sorted(files)],
+            "scenes": [f"scenes/{name}.json" for name in scenes],
+            "scenarios": [f"scenarios/{name}.json" for name in scenes], "start_scene": "rue"}
+    (out / "game.json").write_text(json.dumps(game, indent=1, ensure_ascii=False), encoding="utf-8")
+    (out / "input.json").write_text(json.dumps({"schema_version": 1, "bindings": []}), encoding="utf-8")
+    print(f"{out}: {len(files)} models, {len(scenes)} scenes")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=ROOT / "build/vitrine-ilot")
+    write(parser.parse_args().out)

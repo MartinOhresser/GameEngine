@@ -1,0 +1,19 @@
+// Running straight at the palm of the camp (11.4, 20): the trunk turns the walker aside, which
+// goes round it instead of through (straight on, it would be at x 10.2, z 18).
+{
+  "schema_version": 1,
+  "name": "round_a_trunk",
+  "scene": "beach",
+  "ticks": 240,
+  "inputs": [
+    { "tick": 60, "action": "move_x", "value": -0.65 },
+    { "tick": 60, "action": "move_y", "value": -0.76 },
+    { "tick": 60, "action": "run", "value": 1 },
+  ],
+  "expect": [
+    { "at": 240, "check": "walker.transform3d.Position.x > 11.3" },
+    { "at": 240, "check": "walker.transform3d.Position.x < 12.3" },
+    { "at": 240, "check": "walker.transform3d.Position.z > 18.5" },
+    { "at": 240, "check": "walker.transform3d.Position.z < 19.8" },
+  ],
+}

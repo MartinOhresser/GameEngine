@@ -689,6 +689,9 @@
             },
             "step": {
               "type": "number"
+            },
+            "rests": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -2357,6 +2360,379 @@
           },
           "additionalProperties": false
         },
+        "dialogue.Conversation": {
+          "type": "object",
+          "properties": {
+            "advance": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "skip": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speed": {
+              "type": "number"
+            },
+            "breath": {
+              "type": "number"
+            },
+            "in_pause": {
+              "type": "boolean"
+            },
+            "opened": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "closed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "open": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "talk": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speaker": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "letters": {
+              "type": "number"
+            },
+            "rest": {
+              "type": "number"
+            },
+            "waited": {
+              "type": "number"
+            },
+            "choices": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Start": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "talk": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "once": {
+              "type": "boolean"
+            },
+            "busy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "waiting": {
+              "type": "boolean"
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Line": {
+          "type": "object",
+          "properties": {
+            "talk": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speaker": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hold": {
+              "type": "number"
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "once": {
+              "type": "boolean"
+            },
+            "face": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Choice": {
+          "type": "object",
+          "properties": {
+            "talk": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "once": {
+              "type": "boolean"
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Condition": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Effect": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
+            },
+            "add": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Speaker": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "name": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "face": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "voice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "every": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.Said": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.SpeakerName": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.SpeakerFace": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.ChoiceRow": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue.ShownWhile": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "writing": {
+              "type": "boolean"
+            },
+            "waiting": {
+              "type": "boolean"
+            },
+            "choosing": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "economy.Bounty": {
           "type": "object",
           "properties": {
@@ -2843,6 +3219,9 @@
             "step_height": {
               "type": "number"
             },
+            "min_ground": {
+              "type": "number"
+            },
             "grounded": {
               "type": "boolean"
             },
@@ -2899,6 +3278,12 @@
               "type": "number"
             },
             "phase": {
+              "type": "number"
+            },
+            "step_side": {
+              "type": "number"
+            },
+            "step_dip": {
               "type": "number"
             }
           },
@@ -5065,6 +5450,30 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "clouds": {
+              "type": "number"
+            },
+            "cloud_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cloud_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cloud_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cloud_scale": {
+              "type": "number"
+            },
+            "cloud_speed": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -5127,6 +5536,18 @@
               "maximum": 4294967295
             },
             "rim": {
+              "type": "number"
+            },
+            "disc": {
+              "type": "number"
+            },
+            "shadows": {
+              "type": "boolean"
+            },
+            "shadow_distance": {
+              "type": "number"
+            },
+            "shadow_softness": {
               "type": "number"
             }
           },
@@ -6724,29 +7145,6 @@
           },
           "additionalProperties": false
         },
-        "pin3d.Pin": {
-          "type": "object",
-          "properties": {
-            "target": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "height": {
-              "type": "number"
-            },
-            "offset_x": {
-              "type": "number"
-            },
-            "offset_y": {
-              "type": "number"
-            },
-            "range": {
-              "type": "number"
-            }
-          },
-          "additionalProperties": false
-        },
         "plant2d.Plant": {
           "type": "object",
           "properties": {
@@ -7338,6 +7736,33 @@
               "type": "number"
             },
             "paused_blur": {
+              "type": "number"
+            },
+            "film": {
+              "type": "boolean"
+            },
+            "exposure": {
+              "type": "number"
+            },
+            "saturation": {
+              "type": "number"
+            },
+            "contrast": {
+              "type": "number"
+            },
+            "gain_red": {
+              "type": "number"
+            },
+            "gain_green": {
+              "type": "number"
+            },
+            "gain_blue": {
+              "type": "number"
+            },
+            "bloom_threshold": {
+              "type": "number"
+            },
+            "bloom_radius": {
               "type": "number"
             }
           },
@@ -9013,6 +9438,9 @@
               "maximum": 4294967295
             },
             "at": {
+              "type": "number"
+            },
+            "every": {
               "type": "number"
             },
             "crosses": {
@@ -10745,6 +11173,9 @@
             },
             "roughness": {
               "type": "number"
+            },
+            "smooth": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -10922,10 +11353,8 @@
             "in_pause": {
               "type": "boolean"
             },
-            "back": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
+            "wrap": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -13174,6 +13603,9 @@
                   },
                   "step": {
                     "type": "number"
+                  },
+                  "rests": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -14842,6 +15274,379 @@
                 },
                 "additionalProperties": false
               },
+              "dialogue.Conversation": {
+                "type": "object",
+                "properties": {
+                  "advance": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "breath": {
+                    "type": "number"
+                  },
+                  "in_pause": {
+                    "type": "boolean"
+                  },
+                  "opened": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "closed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "open": {
+                    "type": "boolean"
+                  },
+                  "state": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "talk": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speaker": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "letters": {
+                    "type": "number"
+                  },
+                  "rest": {
+                    "type": "number"
+                  },
+                  "waited": {
+                    "type": "number"
+                  },
+                  "choices": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Start": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "talk": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "once": {
+                    "type": "boolean"
+                  },
+                  "busy": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "waiting": {
+                    "type": "boolean"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Line": {
+                "type": "object",
+                "properties": {
+                  "talk": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speaker": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hold": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "once": {
+                    "type": "boolean"
+                  },
+                  "face": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Choice": {
+                "type": "object",
+                "properties": {
+                  "talk": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "once": {
+                    "type": "boolean"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Condition": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Effect": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "add": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Speaker": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "name": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "face": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "voice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "every": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.Said": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.SpeakerName": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.SpeakerFace": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.ChoiceRow": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "dialogue.ShownWhile": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "writing": {
+                    "type": "boolean"
+                  },
+                  "waiting": {
+                    "type": "boolean"
+                  },
+                  "choosing": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "economy.Bounty": {
                 "type": "object",
                 "properties": {
@@ -15328,6 +16133,9 @@
                   "step_height": {
                     "type": "number"
                   },
+                  "min_ground": {
+                    "type": "number"
+                  },
                   "grounded": {
                     "type": "boolean"
                   },
@@ -15384,6 +16192,12 @@
                     "type": "number"
                   },
                   "phase": {
+                    "type": "number"
+                  },
+                  "step_side": {
+                    "type": "number"
+                  },
+                  "step_dip": {
                     "type": "number"
                   }
                 },
@@ -17550,6 +18364,30 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "clouds": {
+                    "type": "number"
+                  },
+                  "cloud_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_scale": {
+                    "type": "number"
+                  },
+                  "cloud_speed": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -17612,6 +18450,18 @@
                     "maximum": 4294967295
                   },
                   "rim": {
+                    "type": "number"
+                  },
+                  "disc": {
+                    "type": "number"
+                  },
+                  "shadows": {
+                    "type": "boolean"
+                  },
+                  "shadow_distance": {
+                    "type": "number"
+                  },
+                  "shadow_softness": {
                     "type": "number"
                   }
                 },
@@ -19209,29 +20059,6 @@
                 },
                 "additionalProperties": false
               },
-              "pin3d.Pin": {
-                "type": "object",
-                "properties": {
-                  "target": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "height": {
-                    "type": "number"
-                  },
-                  "offset_x": {
-                    "type": "number"
-                  },
-                  "offset_y": {
-                    "type": "number"
-                  },
-                  "range": {
-                    "type": "number"
-                  }
-                },
-                "additionalProperties": false
-              },
               "plant2d.Plant": {
                 "type": "object",
                 "properties": {
@@ -19823,6 +20650,33 @@
                     "type": "number"
                   },
                   "paused_blur": {
+                    "type": "number"
+                  },
+                  "film": {
+                    "type": "boolean"
+                  },
+                  "exposure": {
+                    "type": "number"
+                  },
+                  "saturation": {
+                    "type": "number"
+                  },
+                  "contrast": {
+                    "type": "number"
+                  },
+                  "gain_red": {
+                    "type": "number"
+                  },
+                  "gain_green": {
+                    "type": "number"
+                  },
+                  "gain_blue": {
+                    "type": "number"
+                  },
+                  "bloom_threshold": {
+                    "type": "number"
+                  },
+                  "bloom_radius": {
                     "type": "number"
                   }
                 },
@@ -21498,6 +22352,9 @@
                     "maximum": 4294967295
                   },
                   "at": {
+                    "type": "number"
+                  },
+                  "every": {
                     "type": "number"
                   },
                   "crosses": {
@@ -23230,6 +24087,9 @@
                   },
                   "roughness": {
                     "type": "number"
+                  },
+                  "smooth": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -23407,10 +24267,8 @@
                   "in_pause": {
                     "type": "boolean"
                   },
-                  "back": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
+                  "wrap": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

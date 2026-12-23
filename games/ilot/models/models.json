@@ -1062,12 +1062,12 @@
      ],
      "min": [
       -1.154,
-      -0.025,
+      -0.0,
       -0.62
      ],
      "max": [
       1.108,
-      0.625,
+      0.205,
       0.662
      ],
      "sockets": []
@@ -1253,11 +1253,11 @@
      "files": [
       {
        "file": "barque.glb",
-       "triangles": 4086
+       "triangles": 4310
       },
       {
        "file": "barque.lod1.glb",
-       "triangles": 2574
+       "triangles": 2638
       }
      ],
      "min": [
@@ -1271,8 +1271,81 @@
       2.053
      ],
      "sockets": [
-      "rameur"
+      "dame_d",
+      "dame_g",
+      "passager",
+      "passager_arriere",
+      "rameur",
+      "rameur_avant"
      ]
+    }
+   ]
+  },
+  {
+   "name": "barque_a",
+   "about": "The rowboat as found, before the repair: hull stove in, ribs showing, planks missing. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_a.glb",
+       "triangles": 4268
+      },
+      {
+       "file": "barque_a.lod1.glb",
+       "triangles": 2164
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.018
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_b",
+   "about": "The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no\n    oars yet. Same origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_b.glb",
+       "triangles": 4768
+      },
+      {
+       "file": "barque_b.lod1.glb",
+       "triangles": 2520
+      }
+     ],
+     "min": [
+      -0.78,
+      0.0,
+      -1.988
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
     }
    ]
   },
@@ -1567,6 +1640,236 @@
    ]
   },
   {
+   "name": "palmier_souche",
+   "about": "What is left of a felled palm: its flared foot, as wide as palmier_a's, the pale cut, chips.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_souche.glb",
+       "triangles": 652
+      },
+      {
+       "file": "palmier_souche.lod1.glb",
+       "triangles": 372
+      }
+     ],
+     "min": [
+      -0.507,
+      0.0,
+      -0.536
+     ],
+     "max": [
+      0.586,
+      0.56,
+      0.586
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_tronc_couche",
+   "about": "The felled trunk lying along x, its cut foot towards -x, the crushed crown at the far end.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_tronc_couche.glb",
+       "triangles": 1006
+      },
+      {
+       "file": "palmier_tronc_couche.lod1.glb",
+       "triangles": 384
+      }
+     ],
+     "min": [
+      -3.635,
+      0.0,
+      -1.186
+     ],
+     "max": [
+      5.07,
+      0.511,
+      1.367
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_entaille_a",
+   "about": "palmier_a after the first blows: a shallow V cut 1.2 m up on +z. Same origin and shape.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_entaille_a.glb",
+       "triangles": 1780
+      },
+      {
+       "file": "palmier_entaille_a.lod1.glb",
+       "triangles": 764
+      },
+      {
+       "file": "palmier_entaille_a.lod2.glb",
+       "triangles": 392
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_entaille_b",
+   "about": "palmier_a about to fall: the V cut 1.2 m up on +z goes past the heart. Same origin and shape.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_entaille_b.glb",
+       "triangles": 2090
+      },
+      {
+       "file": "palmier_entaille_b.lod1.glb",
+       "triangles": 944
+      },
+      {
+       "file": "palmier_entaille_b.lod2.glb",
+       "triangles": 396
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "buches",
+   "about": "Logs to pick up: a small stack (a) or a single split log (b), pale at their cut ends.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "buches_a.glb",
+       "triangles": 1104
+      },
+      {
+       "file": "buches_a.lod1.glb",
+       "triangles": 852
+      }
+     ],
+     "min": [
+      -0.219,
+      0.0,
+      -0.387
+     ],
+     "max": [
+      0.227,
+      0.368,
+      0.387
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "buches_b.glb",
+       "triangles": 368
+      },
+      {
+       "file": "buches_b.lod1.glb",
+       "triangles": 284
+      }
+     ],
+     "min": [
+      -0.119,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.119,
+      0.192,
+      0.37
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_epave_planche",
+   "about": "A single plank to tear off the wreck: weathered, its broken end splintered, two rusty nails.",
+   "tags": [
+    "age0",
+    "epave",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_epave_planche.glb",
+       "triangles": 134
+      },
+      {
+       "file": "barque_epave_planche.lod1.glb",
+       "triangles": 134
+      }
+     ],
+     "min": [
+      -0.95,
+      0.0,
+      -0.125
+     ],
+     "max": [
+      0.99,
+      0.136,
+      0.12
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "canne_peche",
    "about": "The makeshift fishing rod, to lean on a wall or give to an islander. socket_grip is the hand,\n    socket_bout the tip where the line leaves.",
    "tags": [
@@ -1679,14 +1982,109 @@
       }
      ],
      "min": [
-      -0.071,
+      -0.045,
       -0.313,
-      -0.047
+      -0.167
      ],
      "max": [
       0.266,
       0.538,
       0.322
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet",
+   "about": "The wooden mallet, to build with. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet.glb",
+       "triangles": 1460
+      }
+     ],
+     "min": [
+      -0.102,
+      -0.001,
+      -0.074
+     ],
+     "max": [
+      0.1,
+      0.487,
+      0.074
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet_vue",
+   "about": "The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet_vue.glb",
+       "triangles": 1940
+      }
+     ],
+     "min": [
+      -0.082,
+      -0.333,
+      -0.106
+     ],
+     "max": [
+      0.252,
+      0.487,
+      0.321
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_vue",
+   "about": "A dorade held by the tail in the player's right hand, head down: nodes 'outil' (the fish) and\n    'main'.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_vue.glb",
+       "triangles": 820
+      }
+     ],
+     "min": [
+      -0.098,
+      -0.039,
+      -0.058
+     ],
+     "max": [
+      0.241,
+      0.483,
+      0.316
      ],
      "sockets": [
       "grip"
@@ -1939,8 +2337,107 @@
    ]
   },
   {
+   "name": "rame",
+   "about": "An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the\n    blade towards +x. socket_grip is the handle.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame.glb",
+       "triangles": 1612
+      },
+      {
+       "file": "rame.lod1.glb",
+       "triangles": 1612
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.078,
+      -0.04
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.04
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_g",
+   "about": "The port oar with the player's left hand: nodes 'outil' and 'main'. Put it on socket_dame_g.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_g.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.432
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.043
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_d",
+   "about": "The starboard oar with the player's right hand: nodes 'outil' and 'main'. Put it on\n    socket_dame_d, whose half turn points the blade out.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_d.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.043
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.432
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "radeau",
-   "about": "A raft of lashed logs with a rag on a pole, adrift: how Maelle comes to the island.",
+   "about": "Maelle's raft of lashed logs, adrift: a rag and a long pennant on its pole, to be seen from far,\n    and what she saved. socket_passager is where she sits.",
    "tags": [
     "age0",
     "bateau"
@@ -1950,11 +2447,11 @@
      "files": [
       {
        "file": "radeau.glb",
-       "triangles": 2126
+       "triangles": 2916
       },
       {
        "file": "radeau.lod1.glb",
-       "triangles": 1718
+       "triangles": 2508
       }
      ],
      "min": [
@@ -1963,12 +2460,13 @@
       -1.403
      ],
      "max": [
-      1.08,
-      2.154,
+      1.35,
+      2.751,
       1.305
      ],
      "sockets": [
       "flottaison",
+      "naufrage",
       "passager"
      ]
     }
@@ -3253,7 +3751,7 @@
   },
   {
    "name": "rue_pavee",
-   "about": "A 4 m square of cobbled street with its kerbs along x, to lay end to end.",
+   "about": "A 4 m square of cobbles. Variants a and b have a kerb on both sides (along x): a narrow street,\n    to lay end to end. c has a kerb on its +z side only, for the sides of a wider street; d has none\n    (the middle of a street, a square).",
    "tags": [
     "age3",
     "decor",
@@ -3302,6 +3800,52 @@
      "max": [
       2.0,
       0.14,
+      2.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rue_pavee_c.glb",
+       "triangles": 1892
+      },
+      {
+       "file": "rue_pavee_c.lod1.glb",
+       "triangles": 188
+      }
+     ],
+     "min": [
+      -2.0,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.0,
+      0.14,
+      2.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rue_pavee_d.glb",
+       "triangles": 1788
+      },
+      {
+       "file": "rue_pavee_d.lod1.glb",
+       "triangles": 12
+      }
+     ],
+     "min": [
+      -2.0,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.0,
+      0.09,
       2.0
      ],
      "sockets": []
@@ -4268,6 +4812,338 @@
    ]
   },
   {
+   "name": "pont",
+   "about": "A stone bridge to the islets, 8 m along x, its deck at the height of a dyke's path. a: a span\n    (one arch, half a pier at each end, a lamp), to lay end to end. b: the ramp down to the ground,\n    towards +x.",
+   "tags": [
+    "age4",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pont_a.glb",
+       "triangles": 3998
+      },
+      {
+       "file": "pont_a.lod1.glb",
+       "triangles": 854
+      }
+     ],
+     "min": [
+      -4.0,
+      0.0,
+      -2.3
+     ],
+     "max": [
+      4.0,
+      4.93,
+      2.3
+     ],
+     "sockets": [
+      "chemin"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "pont_b.glb",
+       "triangles": 3408
+      },
+      {
+       "file": "pont_b.lod1.glb",
+       "triangles": 528
+      }
+     ],
+     "min": [
+      -4.021,
+      0.0,
+      -1.6
+     ],
+     "max": [
+      4.021,
+      3.378,
+      1.6
+     ],
+     "sockets": [
+      "chemin",
+      "sol"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arsenal",
+   "about": "The royal arsenal, the work that ends age 4: the long hall of the fleet behind its gate tower,\n    a walled yard with two bastions, the guns, the anchor, the powder and the sheer mast.",
+   "tags": [
+    "age4",
+    "merveille",
+    "monument",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arsenal.glb",
+       "triangles": 38452
+      },
+      {
+       "file": "arsenal.lod1.glb",
+       "triangles": 18676
+      }
+     ],
+     "min": [
+      -11.6,
+      0.0,
+      -7.45
+     ],
+     "max": [
+      11.6,
+      15.225,
+      5.7
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toile",
+   "about": "Bolts of sail cloth.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "toile.glb",
+       "triangles": 1220
+      }
+     ],
+     "min": [
+      -0.595,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.595,
+      0.784,
+      0.45
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "cordages",
+   "about": "Coils of rope.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cordages.glb",
+       "triangles": 962
+      }
+     ],
+     "min": [
+      -0.613,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.637,
+      0.464,
+      0.521
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "livres",
+   "about": "Stacks of books, one open on top.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "livres.glb",
+       "triangles": 744
+      }
+     ],
+     "min": [
+      -0.399,
+      0.0,
+      -0.228
+     ],
+     "max": [
+      0.386,
+      0.437,
+      0.364
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tabac",
+   "about": "Bales of tobacco and leaves drying on their rail.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tabac.glb",
+       "triangles": 320
+      }
+     ],
+     "min": [
+      -0.7,
+      -0.015,
+      -0.36
+     ],
+     "max": [
+      0.7,
+      1.15,
+      0.345
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "sucre",
+   "about": "Sugar loaves in their blue paper, and a sack of sugar.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "sucre.glb",
+       "triangles": 834
+      }
+     ],
+     "min": [
+      -0.475,
+      0.0,
+      -0.275
+     ],
+     "max": [
+      0.552,
+      0.661,
+      0.275
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "porcelaine",
+   "about": "Porcelain from the far trading posts, unpacked from its crate.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "porcelaine.glb",
+       "triangles": 1476
+      }
+     ],
+     "min": [
+      -0.575,
+      0.0,
+      -0.295
+     ],
+     "max": [
+      0.544,
+      0.46,
+      0.305
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "cartes",
+   "about": "Sea charts: one spread out, others rolled, a globe and a compass.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cartes.glb",
+       "triangles": 834
+      }
+     ],
+     "min": [
+      -0.432,
+      -0.0,
+      -0.534
+     ],
+     "max": [
+      0.672,
+      0.363,
+      0.275
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "credits",
+   "about": "The bank's credit: the ledger, bundles of bills of exchange under their seals, the strongbox.",
+   "tags": [
+    "age4",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "credits.glb",
+       "triangles": 434
+      }
+     ],
+     "min": [
+      -0.517,
+      0.0,
+      -0.329
+     ],
+     "max": [
+      0.415,
+      0.33,
+      0.311
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "mine_charbon",
    "about": "The pithead: an iron headframe with its two great wheels (nodes 'roue_a', 'roue_b', around x),\n    the winding house, the coal heaps and a tub on rails.",
    "tags": [
@@ -4476,7 +5352,6 @@
    "about": "A small tank engine, its front towards +z: the green boiler with brass bands, the funnel, the\n    cab, three axles (nodes 'essieu_1..3', around x). Its origin is on top of the rails, under its middle.",
    "tags": [
     "age5",
-    "bateau",
     "vehicule",
     "rail"
    ],
@@ -4515,7 +5390,6 @@
    "about": "What the engine pulls: a coal truck, a flat truck of goods, or a passenger car with its\n    windows. Two axles (nodes 'essieu_1', 'essieu_2').",
    "tags": [
     "age5",
-    "bateau",
     "vehicule",
     "rail"
    ],
@@ -4802,6 +5676,116 @@
       "fil_2",
       "fil_3",
       "fil_4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chalutier",
+   "about": "The steam trawler: black hull, wheelhouse and funnel aft, the winch, the gallows and their\n    otter boards, the nets over the side and the catch in crates. socket_flottaison is the waterline,\n    socket_fumee the funnel.",
+   "tags": [
+    "age5",
+    "bateau"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chalutier.glb",
+       "triangles": 8146
+      },
+      {
+       "file": "chalutier.lod1.glb",
+       "triangles": 6038
+      }
+     ],
+     "min": [
+      -2.394,
+      0.0,
+      -6.81
+     ],
+     "max": [
+      2.12,
+      7.95,
+      6.5
+     ],
+     "sockets": [
+      "barre",
+      "flottaison",
+      "fumee"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dirigeable",
+   "about": "The airship over the island: its long envelope and fins, the gondola with its lit windows, two\n    screws in the nodes 'helice_g' and 'helice_d' (turning around z). The origin is the underside of\n    the gondola: place it in the sky. socket_nacelle is where one stands.",
+   "tags": [
+    "age5",
+    "vehicule",
+    "decor"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dirigeable.glb",
+       "triangles": 3374
+      },
+      {
+       "file": "dirigeable.lod1.glb",
+       "triangles": 2470
+      }
+     ],
+     "min": [
+      -4.2,
+      0.0,
+      -11.0
+     ],
+     "max": [
+      4.2,
+      10.6,
+      11.28
+     ],
+     "sockets": [
+      "nacelle"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "exposition",
+   "about": "The world exhibition of the island, the work that ends age 5: a palace of glass and iron, its\n    long nave and side halls, the great vaulted transept with its fan window over the doors, flags.",
+   "tags": [
+    "age5",
+    "merveille",
+    "monument",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "exposition.glb",
+       "triangles": 28056
+      },
+      {
+       "file": "exposition.lod1.glb",
+       "triangles": 17200
+      }
+     ],
+     "min": [
+      -15.4,
+      0.0,
+      -6.57
+     ],
+     "max": [
+      15.73,
+      15.225,
+      8.62
+     ],
+     "sockets": [
+      "porte"
      ]
     }
    ]

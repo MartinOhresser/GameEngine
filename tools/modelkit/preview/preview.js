@@ -20,9 +20,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const PRESETS = {
   // A readable warm afternoon, for contact sheets.
   planche: {
-    sunElevation: 15, sunTurn: -60, sunColor: 0xffcf9e, sunIntensity: 3.0, exposure: 0.42, turbidity: 4,
-    rayleigh: 2.0, mie: 0.005, mieG: 0.8, hemiSky: 0xa9c0de, hemiGround: 0x8a7050, hemiIntensity: 0.9,
-    env: 0.55, ground: 0xd8c59c, fog: 0xd8c4b4, bloom: 0.25, bloomThreshold: 12,
+    sunElevation: 15, sunTurn: -60, sunColor: 0xffcf9e, sunIntensity: 3.8, exposure: 0.55, turbidity: 4,
+    rayleigh: 2.0, mie: 0.005, mieG: 0.8, hemiSky: 0xc4cede, hemiGround: 0xa08460, hemiIntensity: 1.5,
+    env: 0.55, ground: 0xd8c59c, fog: 0xd8c4b4, bloom: 0.25, bloomThreshold: 6,
   },
   // A warm dawn: the sun just above the horizon, pink haze.
   aube: {
@@ -132,7 +132,11 @@ function makeStage(width, height, preset) {
       if (!envDone) {
         const envScene = new THREE.Scene();
         const skyCopy = new Sky();
-        skyCopy.material = sky.material;
+        // The sky without its sun disc: the sun light already lights the models; its disc baked
+        // into the environment would light them twice and burn out what is white.
+        const around = sky.material.clone();
+        around.uniforms.showSunDisc.value = 0;
+        skyCopy.material = around;
         skyCopy.scale.setScalar(15000);
         envScene.add(skyCopy);
         scene.environment = pmrem.fromScene(envScene).texture;
