@@ -984,6 +984,12 @@ def guest():
 
     def drawn(name, y, shape, color):
         return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, y, 0), "mesh3d.Material": material(color), **shape})
+
+    def ask(name, prompt, radius, source, who):
+        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.65, 0),
+                       "collision3d.Capsule": {"radius": radius, "height": 1.3},
+                       "interact3d.Usable": {"prompt": prompt, "action": "invite", "range": 5},
+                       "bind.ShownWhen": {"source": source, "from": who, "min": 1, "max": 1}})
     return prefab("guest", {
         "tag.Tag": {"tag": "guest"}, "transform3d.Position": {}, "transform3d.Rotation": {},
         "ride3d.Rider": {"board": "invite", "leave": "invite", "seat": "bench", "starts_on": "raft",
@@ -991,10 +997,10 @@ def guest():
                          "seated_action": "guest_on",
                          "left_action": "guest_off", "refused_action": "no_ground"},
     }, named([
-        # What is looked at to ask: around the chest, a shape being centred on its Position.
-        ("guest_ask", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.65, 0),
-                       "collision3d.Capsule": {"radius": 0.4, "height": 1.3},
-                       "interact3d.Usable": {"prompt": "do.invite", "action": "invite", "range": 5}}),
+        # What is looked at to ask, only when it can be done: around the chest, a shape being
+        # centred on its Position. Where both could be, the first, wider, is met before the other.
+        ask("guest_up", "do.guest_up", 0.4, "ride3d.Seat.taken", "raft"),
+        ask("guest_down", "do.guest_down", 0.35, "ride3d.Rider.can_leave", "guest"),
         drawn("guest_body", 0.42, {"mesh3d.Cylinder": {"radius": 0.24, "height": 0.84}}, cloth),
         drawn("guest_head", 0.98, {"mesh3d.Sphere": {"radius": 0.17}}, skin),
     ]))
@@ -1154,9 +1160,9 @@ TEXTS = {
         "hud.basket": "Prises : {value}", "hud.wood": "Bois : {value}", "hud.stone": "Pierre : {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Dorade, {value} g",
         "fish.rouget": "Rouget, {value} g", "fish.maquereau": "Maquereau, {value} g",
-        "do.board": "E : monter", "do.invite": "E : faire monter ou descendre", "do.land": "R : débarquer",
-        "help.ashore": "ZQSD : marcher   Souris : regarder   E : monter dans la barque",
-        "help.rowing": "ZQSD : ramer et virer   Clic au début du coup : en rythme   E : inviter   R : débarquer",
+        "do.board": "E : monter", "do.guest_up": "E : faire monter", "do.guest_down": "E : faire descendre", "do.land": "R : débarquer",
+        "help.ashore": "ZQSD : marcher   Souris : regarder",
+        "help.rowing": "ZQSD : ramer et virer   Clic au début du coup : en rythme",
         "say.aground": "La barque touche le fond.", "say.too_far": "Le courant ramène vers la crique.",
         "say.no_ground": "Pas de sol sûr ici.", "say.guest_on": "Bienvenue à bord.",
         "say.guest_off": "Sur la terre ferme !", "touch.e": "Utiliser",
@@ -1181,9 +1187,9 @@ TEXTS = {
         "hud.basket": "Catches: {value}", "hud.wood": "Wood: {value}", "hud.stone": "Stone: {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Sea bream, {value} g",
         "fish.rouget": "Red mullet, {value} g", "fish.maquereau": "Mackerel, {value} g",
-        "do.board": "E: get in", "do.invite": "E: get in or out", "do.land": "R: get off",
-        "help.ashore": "WASD: walk   Mouse: look   E: get in the boat",
-        "help.rowing": "WASD: row and turn   Click as a stroke starts: in rhythm   E: invite   R: get off",
+        "do.board": "E: get in", "do.guest_up": "E: bring aboard", "do.guest_down": "E: help ashore", "do.land": "R: get off",
+        "help.ashore": "WASD: walk   Mouse: look",
+        "help.rowing": "WASD: row and turn   Click as a stroke starts: in rhythm",
         "say.aground": "The boat touches the bottom.", "say.too_far": "The current takes you back to the cove.",
         "say.no_ground": "No safe ground here.", "say.guest_on": "Welcome aboard.",
         "say.guest_off": "On dry land!", "touch.e": "Use",
