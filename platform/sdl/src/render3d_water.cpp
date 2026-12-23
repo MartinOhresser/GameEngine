@@ -28,7 +28,10 @@ namespace {
 
 /// Half the cells of the grid along a side: it is finest in its middle, under the eye.
 constexpr int half_cells = 120;
-constexpr std::size_t most_foams = 24U;
+constexpr std::size_t most_foams = 48U;
+/// A map serves waters this much higher or lower than when it was made: a tide sends nothing. Not
+/// more, for the halves it is made of to stay exact near the shore.
+constexpr float same_map = 16.0F;
 
 using Four = std::array<float, 4>;
 
@@ -60,7 +63,7 @@ struct WaterLook {
     std::array<Four, most_foams> foam_size{};
 };
 static_assert(sizeof(ShapeUniforms) == 128U && sizeof(WaterView) == 224U &&
-                  sizeof(WaterLook) == 960U,
+                  sizeof(WaterLook) == 1728U,
               "the layouts of water.hlsli, water.vert.hlsl and water.frag.hlsl");
 
 /// A corner of the grid, from -1 to 1, and how wide its cells are there.
@@ -95,7 +98,8 @@ std::uint16_t half_of(float value) {
     return static_cast<std::uint16_t>(sign | std::min(rounded - (112U << 10U), 0x7BFFU));
 }
 
-ShapeUniforms shape_of(const app::WaterCommand& water) {
+/// `level`: how high the water was when the map of its ground was made.
+ShapeUniforms shape_of(const app::WaterCommand& water, float level) {
     ShapeUniforms u;
     std::size_t i = 0;
     for (const Swell::Wave& wave : water.swell.waves()) {
@@ -114,13 +118,13 @@ ShapeUniforms shape_of(const app::WaterCommand& water) {
         const Vec3 first = ground.point(0U, 0U);
         u.bottom = {first.x, first.z, 1.0F / ((columns - 1.0F) * ground.cell()),
                     1.0F / ((rows - 1.0F) * ground.cell())};
-        u.bottom_map = {0.5F / columns, 0.5F / rows, (columns - 1.0F) / columns,
-                        (rows - 1.0F) / rows};
+        u.bottom_map = {(columns - 1.0F) / columns, (rows - 1.0F) / rows, water.center.y - level,
+                        0.0F};
     }
     return u;
 }
 
-WaterView view_of(const app::WaterCommand& water, const WaterFrame& frame) {
+WaterView view_of(const app::WaterCommand& water, float level, const WaterFrame& frame) {
     constexpr float endless = 1.0e6F;
     WaterView u;
     u.view_projection = frame.view_projection;
@@ -129,7 +133,7 @@ WaterView view_of(const app::WaterCommand& water, const WaterFrame& frame) {
     const float along = water.depth > 0.0F ? water.depth * 0.5F : endless;
     u.edges = {water.center.x - across, water.center.z - along, water.center.x + across,
                water.center.z + along};
-    u.shape = shape_of(water);
+    u.shape = shape_of(water, level);
     return u;
 }
 
@@ -149,9 +153,9 @@ std::vector<app::WaterFoam> nearest_foams(const app::WaterCommand& water, Vec3 e
     return foams;
 }
 
-WaterLook look_of(const app::WaterCommand& water, const WaterFrame& frame) {
+WaterLook look_of(const app::WaterCommand& water, float level, const WaterFrame& frame) {
     WaterLook u;
-    u.shape = shape_of(water);
+    u.shape = shape_of(water, level);
     u.shallow = four(light_of(water.shallow, frame.film), water.clarity);
     u.deepest = four(light_of(water.deep, frame.film), water.roughness);
     const bool mirrors = frame.mirror_land && water.ground != nullptr;
@@ -365,7 +369,7 @@ SDL_GPUTexture* WaterDrawer::upload_map(SDL_GPUDevice* device, SDL_GPUCopyPass* 
 
 const WaterDrawer::Map* WaterDrawer::map_of(const app::WaterCommand& water) const noexcept {
     const auto found = std::ranges::find_if(maps_, [&water](const Map& map) {
-        return map.ground == water.ground && map.level == water.center.y;
+        return map.ground == water.ground && std::abs(map.level - water.center.y) <= same_map;
     });
     return found == maps_.end() ? nullptr : &*found;
 }
@@ -445,8 +449,9 @@ void WaterDrawer::draw(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
         const std::array<SDL_GPUTextureSamplerBinding, 2> seen{bottom, frame.shadow};
         SDL_BindGPUVertexSamplers(pass, 0U, &bottom, 1U);
         SDL_BindGPUFragmentSamplers(pass, 0U, seen.data(), 2U);
-        const WaterView view = view_of(water, frame);
-        const WaterLook look = look_of(water, frame);
+        const float level = map == nullptr ? water.center.y : map->level;
+        const WaterView view = view_of(water, level, frame);
+        const WaterLook look = look_of(water, level, frame);
         SDL_PushGPUVertexUniformData(command, 0U, &view, sizeof(view));
         SDL_PushGPUFragmentUniformData(command, 1U, &look, sizeof(look));
         SDL_DrawGPUIndexedPrimitives(pass, index_count_, 1U, 0U, 0, 0U);

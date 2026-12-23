@@ -12967,6 +12967,54 @@
             },
             "strength": {
               "type": "number"
+            },
+            "life": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "age": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "water3d.Wake": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "life": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "strength": {
+              "type": "number"
+            },
+            "full_speed": {
+              "type": "number"
+            },
+            "touch": {
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "since": {
+              "type": "number"
+            },
+            "wet": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -26221,6 +26269,54 @@
                   },
                   "strength": {
                     "type": "number"
+                  },
+                  "life": {
+                    "type": "number"
+                  },
+                  "grow": {
+                    "type": "number"
+                  },
+                  "age": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "water3d.Wake": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "life": {
+                    "type": "number"
+                  },
+                  "grow": {
+                    "type": "number"
+                  },
+                  "strength": {
+                    "type": "number"
+                  },
+                  "full_speed": {
+                    "type": "number"
+                  },
+                  "touch": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "since": {
+                    "type": "number"
+                  },
+                  "wet": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

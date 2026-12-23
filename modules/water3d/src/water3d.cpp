@@ -3,12 +3,14 @@
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 #include "ge/mod/water3d/surface.hpp"
 #include "ge/mod/water3d/water3d.gen.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -48,7 +50,95 @@ std::optional<Afloat> water_under(const ecs::World& world, const std::vector<Bod
                   normalize(Vec3{(left - right) / span, 1.0F, (far_side - near_side) / span})};
 }
 
+/// The foam a Wake leaves where it went in `since` seconds from its last mark to `position`, or
+/// nothing when it is too slow to stir the water.
+std::optional<Foam> foam_of(const Wake& wake, float gone) {
+    const float speed = gone / std::max(wake.since, 1e-3F);
+    const float share = std::min(speed / std::max(wake.full_speed, 1e-3F), 1.0F);
+    Foam foam;
+    foam.width = wake.width;
+    foam.depth = gone * 1.5F; // each covers the end of the one before
+    foam.round = true;
+    foam.reach = std::max(wake.width * 0.5F, 0.15F);
+    foam.strength = wake.strength * share;
+    foam.life = wake.life;
+    foam.grow = wake.grow;
+    if (foam.strength < 0.05F || foam.life <= 0.0F) {
+        return std::nullopt;
+    }
+    return foam;
+}
+
+/// A piece of foam to leave on the water.
+struct Mark {
+    transform3d::Position at;
+    float yaw = 0.0F;
+    Foam foam;
+};
+
+void leave_marks(ecs::World& world, const std::vector<Body>& bodies, float tick) {
+    std::vector<Mark> marks;
+    world.each<Wake, const transform3d::Position>(
+        [&](ecs::Entity entity, Wake& wake, const transform3d::Position& place) {
+            if (world.has<transform2d::Disabled>(entity)) {
+                return;
+            }
+            const Vec3 position = Vec3{place.x, place.y, place.z} +
+                                  rotate(transform3d::orientation_of(world, entity),
+                                         Vec3{wake.offset_x, wake.offset_y, wake.offset_z});
+            const std::optional<Surface> water = surface_of(world, bodies, position.x, position.z);
+            const bool wet = water.has_value() && position.y <= water->height + wake.touch;
+            wake.since += tick;
+            const float dx = position.x - wake.x;
+            const float dz = position.z - wake.z;
+            const float gone = std::sqrt((dx * dx) + (dz * dz));
+            if (wet && wake.wet && gone < std::max(wake.step, 0.05F)) {
+                return;
+            }
+            if (wet && wake.wet) {
+                if (const std::optional<Foam> foam = foam_of(wake, gone); foam.has_value()) {
+                    marks.push_back(
+                        Mark{{position.x - (dx * 0.5F), water->height, position.z - (dz * 0.5F)},
+                             degrees(std::atan2(dx, dz)),
+                             *foam});
+                }
+            }
+            wake.x = position.x;
+            wake.z = position.z;
+            wake.since = 0.0F;
+            wake.wet = wet;
+        });
+    for (const Mark& mark : marks) {
+        const ecs::Entity entity = world.spawn();
+        static_cast<void>(world.insert(entity, mark.at));
+        static_cast<void>(world.insert(entity, transform3d::Rotation{mark.yaw, 0.0F, 0.0F}));
+        static_cast<void>(world.insert(entity, mark.foam));
+    }
+}
+
 } // namespace
+
+void trail(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    const float tick = time == nullptr ? 0.0F : time->fixed_delta;
+    std::vector<ecs::Entity> gone;
+    world.each<Foam>([&](ecs::Entity entity, Foam& foam) {
+        if (foam.life <= 0.0F || world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        foam.age += tick;
+        if (foam.age >= foam.life) {
+            gone.push_back(entity);
+        }
+    });
+    for (const ecs::Entity entity : gone) {
+        static_cast<void>(world.despawn(entity));
+    }
+    const std::vector<Body> bodies = bodies_of(world);
+    if (!bodies.empty()) {
+        leave_marks(world, bodies, tick);
+    }
+}
 
 void bob(ecs::World& world) {
     const auto* time = world.resource<app::Time>();

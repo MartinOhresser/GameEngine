@@ -62,13 +62,16 @@ struct Water {
     [[nodiscard]] friend bool operator==(const Water&, const Water&) = default;
 };
 
-/// The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many.
+/// The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).
 struct Foam {
     float width = 1.0F;
     float depth = 1.0F;
     bool round = false;
     float reach = 0.6F;
     float strength = 1.0F;
+    float life = 0.0F;
+    float grow = 0.0F;
+    float age = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(width);
@@ -76,9 +79,49 @@ struct Foam {
         hasher.add(round);
         hasher.add(reach);
         hasher.add(strength);
+        hasher.add(life);
+        hasher.add(grow);
+        hasher.add(age);
     }
 
     [[nodiscard]] friend bool operator==(const Foam&, const Foam&) = default;
+};
+
+/// Leaves foam on the water behind the entity as it moves: a hull, the blade of an oar, a wader's legs, a fish at the surface. Every step units on its way, it leaves a new entity with a round Foam, width units wide, that spreads by grow units a second and fades in life seconds; the strength of it is whole from full_speed units a second on, and less below. The point that stirs the water is at offset_x, offset_y, offset_z from the entity, turned with it (the blade at the end of an oar), and does only while it is in the water: no higher than touch units above the surface. x, z, since and wet are the module's own state.
+struct Wake {
+    float width = 1.0F;
+    float step = 0.7F;
+    float life = 4.0F;
+    float grow = 0.2F;
+    float strength = 0.7F;
+    float full_speed = 2.0F;
+    float touch = 0.1F;
+    float offset_x = 0.0F;
+    float offset_y = 0.0F;
+    float offset_z = 0.0F;
+    float x = 0.0F;
+    float z = 0.0F;
+    float since = 0.0F;
+    bool wet = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(width);
+        hasher.add(step);
+        hasher.add(life);
+        hasher.add(grow);
+        hasher.add(strength);
+        hasher.add(full_speed);
+        hasher.add(touch);
+        hasher.add(offset_x);
+        hasher.add(offset_y);
+        hasher.add(offset_z);
+        hasher.add(x);
+        hasher.add(z);
+        hasher.add(since);
+        hasher.add(wet);
+    }
+
+    [[nodiscard]] friend bool operator==(const Wake&, const Wake&) = default;
 };
 
 /// Keeps the entity on the water under it: its transform3d.Position goes offset above the surface (below 0: that deep in it) as the waves pass, and stays as it is where there is no water. Where the water is less deep than draft, it rests draft above the ground instead: a boat run aground. It is as large as span units: waves shorter than that go under it without a move. With lean (0 to 1) it leans with them by that share, on top of its transform3d.Rotation (its transform3d.Orientation is then set, or given).
@@ -101,6 +144,10 @@ struct Floats {
 /// Makes the waves of every Water move on by a tick, then puts the Floats entities on them; before what is attached to them follows.
 /// Runs in FixedUpdate.
 void bob(::ge::ecs::World& world);
+
+/// Ages the Foam that has a life, removes it at its end, and leaves the foam of every Wake.
+/// Runs in FixedUpdate.
+void trail(::ge::ecs::World& world);
 
 /// Sends every Water to the renderer, with the Foam shapes and the relief under it. A Water or a Foam that is transform2d.Hidden is not drawn.
 /// Runs in PostUpdate.

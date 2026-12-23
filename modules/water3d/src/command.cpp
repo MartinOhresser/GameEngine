@@ -68,7 +68,8 @@ std::vector<app::WaterFoam> foams_of(const ecs::World& world) {
     std::vector<app::WaterFoam> foams;
     world.each<const Foam, const transform3d::Position>(
         [&](ecs::Entity entity, const Foam& foam, const transform3d::Position& position) {
-            if (foam.strength <= 0.0F || world.has<transform2d::Hidden>(entity) ||
+            const float left = foam.life > 0.0F ? 1.0F - (foam.age / foam.life) : 1.0F;
+            if (foam.strength * left <= 0.0F || world.has<transform2d::Hidden>(entity) ||
                 world.has<transform2d::Disabled>(entity)) {
                 return;
             }
@@ -81,12 +82,13 @@ std::vector<app::WaterFoam> foams_of(const ecs::World& world) {
             app::WaterFoam made;
             made.x = pose.position.x;
             made.z = pose.position.z;
-            made.half_width = std::abs(foam.width * scale.x) * 0.5F;
-            made.half_depth = std::abs(foam.depth * scale.z) * 0.5F;
+            const float spread = std::max(foam.grow * foam.age, 0.0F);
+            made.half_width = (std::abs(foam.width * scale.x) * 0.5F) + spread;
+            made.half_depth = (std::abs(foam.depth * scale.z) * 0.5F) + spread;
             made.cosine = aside.x;
             made.sine = -aside.z;
             made.reach = std::max(foam.reach, 0.0F);
-            made.strength = std::min(foam.strength, 1.0F);
+            made.strength = std::min(foam.strength, 1.0F) * left;
             made.round = foam.round;
             foams.push_back(made);
         });

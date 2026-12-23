@@ -10,7 +10,7 @@
 Texture2D bottom_map : register(t0, space2);
 SamplerState bottom_sampler : register(s0, space2);
 
-static const int most_foams = 24;
+static const int most_foams = 48;
 
 cbuffer Water : register(b1, space3)
 {
