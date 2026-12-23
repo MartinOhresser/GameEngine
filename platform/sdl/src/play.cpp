@@ -349,9 +349,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
             app = std::move(next);
             script_inputs(*app, start.scenario, done);
             backend.audio()->stop_all();
-            // The play is told that it was taken up, and closes the menu it was saved from, before
-            // anything of it is seen.
-            app->run_frames(2);
+            // Before anything of it is seen: the play is told that it was taken up and closes the
+            // menu it was saved from (two ticks), then what stood still during that pause (the
+            // relief, the interface) is made again.
+            app->run_frames(4);
         }
         copy.reset();
         if (options.max_frames != 0) {
