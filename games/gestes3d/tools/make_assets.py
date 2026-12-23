@@ -860,19 +860,21 @@ def words():
       + flash("scared", "scared", (230, 230, 230))
 
 
+def touch_button(name, action, dx, dy, size, string):
+    return [(name, dict(on_screen(1, 1, dx, dy), **{
+        "tag.Tag": {"tag": name},
+        "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "width": size, "height": size,
+                            "screen": True, "layer": 20},
+        "touch_controls.TouchButton": {"action": action, "width": size, "height": size,
+                                       "opacity": 110}})),
+            (name + "_word", dict(
+                on_screen(1, 1, dx, dy), **text(string, 18, (30, 40, 50), 0),
+                **bind("sprite2d.Sprite.alpha", "text2d.Text.alpha", name, high=1,
+                       out_high=230)))]
+
+
 def touch():
     """The controls of a touch screen, seen once a finger is used."""
-    def button(name, action, dx, dy, size, string):
-        return [(name, dict(on_screen(1, 1, dx, dy), **{
-            "tag.Tag": {"tag": name},
-            "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "width": size, "height": size,
-                                "screen": True, "layer": 20},
-            "touch_controls.TouchButton": {"action": action, "width": size, "height": size,
-                                           "opacity": 110}})),
-                (name + "_word", dict(
-                    on_screen(1, 1, dx, dy), **text(string, 18, (30, 40, 50), 0),
-                    **bind("sprite2d.Sprite.alpha", "text2d.Text.alpha", name, high=1,
-                           out_high=230)))]
     return [
         ("stick", dict(on_screen(0, 1, 140, -140), **{
             "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "width": 160, "height": 160,
@@ -887,11 +889,195 @@ def touch():
         ("look_zone", dict(on_screen(0.68, 0.45), **{"touch_controls.TouchDrag": {
             "action_x": "look_x", "action_y": "look_y", "scale": 1.6, "width": 700,
             "height": 640}})),
-    ] + button("touch_use", "act", -130, -140, 150, "touch.use") \
-      + button("touch_home", "home", -300, -90, 90, "touch.home") \
-      + button("touch_tool", "next_tool", -270, -210, 90, "touch.tool") \
-      + button("touch_plan", "plan", -410, -90, 90, "touch.plan") \
-      + button("touch_turn", "turn_plan", -380, -210, 90, "touch.turn")
+    ] + touch_button("touch_use", "act", -130, -140, 150, "touch.use") \
+      + touch_button("touch_home", "home", -300, -90, 90, "touch.home") \
+      + touch_button("touch_tool", "next_tool", -270, -210, 90, "touch.tool") \
+      + touch_button("touch_plan", "plan", -410, -90, 90, "touch.plan") \
+      + touch_button("touch_turn", "turn_plan", -380, -210, 90, "touch.turn")
+
+
+# --------------------------------------------------------------------------------------- the boat
+
+# The rowboat of games/ilot/models: its bow is towards +z, the front of an entity -Z, so it is a part
+# turned half round, and what is told of it here is in the hull's own frame.
+ROWLOCK = (0.738, 0.741, 0.14)
+BOAT_HELD = {"min": 1, "max": 1}
+UNDER = 0.26  # how deep its keel is
+SHORT = 14  # degrees of the sweep towards the bow: more, and the hands leave the view between strokes
+
+
+def cove():
+    """A bay to row across: a beach, a rock, and someone on a raft in the offing."""
+    kept = [(name, parts) for name, parts in world() if name in ("sky", "clock", "reef_water")]
+
+    def shape(name, at, length, height, flat):
+        return (name, {"transform3d.Position": xyz(*at), "terrain3d.Shape": {
+            "length_x": length[0], "length_z": length[1], "height": height, "flat": flat}})
+    return kept + [
+        ("ground", {"transform3d.Position": xyz(0, -3.2, 0), "collision3d.Solid": {},
+                    "terrain3d.Terrain": {"width": 160, "depth": 160, "cell": 1, "detail": 0.1,
+                                          "detail_scale": 6}}),
+        ("sand", {"terrain3d.Layer": {"order": 0, "red": SAND[0], "green": SAND[1], "blue": SAND[2],
+                                      "red2": 214, "green2": 188, "blue2": 138, "patch": 6,
+                                      "share": 0.4, "vary": 0.1}}),
+        shape("shore", (0, 0, 44), (120, 88), 6.2, 0.5),
+        ("sea", {"transform3d.Position": {},
+                 "water3d.Water": {"swell": 0.3, "length": 16, "yaw": 170, "clarity": 7}}),
+        ("rock", {"transform3d.Position": xyz(5.5, -0.6, -14), "mesh3d.Sphere": {"radius": 1.8},
+                  "mesh3d.Material": material((98, 92, 96)), "collision3d.Sphere": {"radius": 1.8},
+                  "collision3d.Solid": {}, "water3d.Foam": {"width": 3.2, "depth": 3.2, "round": True}}),
+    ]
+
+
+def boat():
+    """The rowboat, its two seats, and its oars with the player's hands on them."""
+    def part(name, at, yaw=0, **more):
+        return (name, dict({"transform3d.Position": {},
+                            "transform3d.Attach": dict(xyz(*at), yaw=yaw, around=False)}, **more))
+
+    def oar(side, model, field):
+        tag = "oar_" + field
+        return [
+            # The blade is 1.5 along the oar: it leaves a ring, and splashes as it goes in.
+            part(tag, (side * ROWLOCK[0], ROWLOCK[1], ROWLOCK[2]), 0 if side > 0 else 180, **{
+                "water3d.Wake": {"width": 0.35, "step": 0.25, "life": 2.2, "grow": 0.15,
+                                 "strength": 0.75, "full_speed": 1.2, "offset_x": 1.5,
+                                 "touch": 0.02},
+                "particles3d.Emitter": dict(
+                    {"rate": 0, "burst": 14, "action": "stroke", "lifetime": 0.55,
+                     "lifetime_spread": 0.4, "speed": 1.6, "speed_spread": 0.6, "pitch": 75,
+                     "spread": 70, "gravity": 7, "size": 0.05, "end_size": 0.03, "area_z": 0.3,
+                     "offset_x": 1.5}, red=235, green=245, blue=248, end_red=235, end_green=245,
+                    end_blue=248),
+                "tag.Tag": {"tag": tag}, "model3d.Model": {"model": model},
+                "bind.ShownWhen": dict(BOAT_HELD, source="ride3d.Seat.taken", **{"from": "boat"})}),
+            # The blade goes from the bow to the stern in the water, and comes back over it.
+            (tag + "_sweeps", bind("boat3d.Oars." + field, "transform3d.Attach.yaw", "boat", tag,
+                                   low=-1, high=1, out_low=SHORT if side > 0 else 180 - SHORT,
+                                   out_high=-34 if side > 0 else 214)),
+            (tag + "_dips", bind("boat3d.Oars.%s_dip" % field, "transform3d.Attach.roll", "boat", tag,
+                                 out_low=3, out_high=-20)),
+        ]
+    hull = {
+        "tag.Tag": {"tag": "boat"},
+        "transform3d.Position": {}, "transform3d.Rotation": {}, "transform3d.Velocity": {},
+        "water3d.Floats": {"offset": -UNDER, "span": 2.6, "lean": 0.8},
+        # Its outline at the waterline: dry, so that the sea is not drawn on its planks.
+        "water3d.Foam": {"width": 0.94, "depth": 3.96, "front": 0, "back": 0.52, "dry": True,
+                         "reach": 0.28, "strength": 0.75},
+        "water3d.Wake": {"width": 0.6, "step": 0.5, "life": 5, "grow": 0.18, "strength": 0.8,
+                         "full_speed": 2.6, "offset_z": 1.7, "touch": 0.5},
+        "boat3d.Hull": {"length": 3.9, "width": 1.6, "aground_action": "aground",
+                        "bump_action": "bump"},
+        "boat3d.Oars": {"action": "act", "manned": False, "stroke_action": "stroke",
+                        "beat_action": "in_time"},
+        "boat3d.Within": {"radius": 62, "soft": 12, "limit_action": "too_far"},
+        "ride3d.Seat": {"y": 0.5, "z": 0.62},
+        "collision3d.Box": {"width": 1.4, "height": 0.8, "depth": 3.7}, "collision3d.Solid": {},
+        "bind.Bind": {"source": "ride3d.Seat.taken", "target": "boat3d.Oars.manned", "copy": True},
+    }
+    return prefab("boat", hull, named([
+        part("boat_drawn", (0, 0, 0), 180, **{
+            "model3d.Model": {"model": "barque"},
+            "model3d.Switch": {"off": "rames_rangees"},
+            "bind.Bind": {"source": "ride3d.Seat.taken", "target": "model3d.Switch.on",
+                          "from": "boat", "copy": True}}),
+        part("bench", (0, 0.55, -1.05), 180, **{"tag.Tag": {"tag": "bench"}, "ride3d.Seat": {"y": 0}}),
+        # What is looked at to get on: away once someone is on, or it would hide everything else.
+        part("boat_board", (0, 0.5, 0), **{
+            "tag.Tag": {"tag": "board"},
+            "collision3d.Box": {"width": 1.7, "height": 1.1, "depth": 4.1},
+            "interact3d.Usable": {"prompt": "do.board", "action": "board", "range": 3.2},
+            "bind.ShownWhen": {"source": "ride3d.Seat.taken", "from": "boat", "min": 0, "max": 0}}),
+    ] + oar(1, "rame_vue_d", "right") + oar(-1, "rame_vue_g", "left")))
+
+
+def guest():
+    """Someone on a raft, who comes aboard when asked, and gets off on the beach when asked."""
+    skin, cloth = (236, 190, 156), (196, 84, 66)
+
+    def drawn(name, y, shape, color):
+        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, y, 0), "mesh3d.Material": material(color), **shape})
+
+    def ask(name, prompt, radius, source, who):
+        return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.65, 0),
+                       "collision3d.Capsule": {"radius": radius, "height": 1.3},
+                       "interact3d.Usable": {"prompt": prompt, "action": "invite", "range": 5},
+                       "bind.ShownWhen": {"source": source, "from": who, "min": 1, "max": 1}})
+    return prefab("guest", {
+        "tag.Tag": {"tag": "guest"}, "transform3d.Position": {}, "transform3d.Rotation": {},
+        "ride3d.Rider": {"board": "invite", "leave": "invite", "seat": "bench", "starts_on": "raft",
+                         "range": 6, "sit": -0.36, "drop": 1.4, "step_out": 2.6,
+                         "seated_action": "guest_on",
+                         "left_action": "guest_off", "refused_action": "no_ground"},
+    }, named([
+        # What is looked at to ask, only when it can be done: around the chest, a shape being
+        # centred on its Position. Where both could be, the first, wider, is met before the other.
+        ask("guest_up", "do.guest_up", 0.4, "ride3d.Seat.taken", "raft"),
+        ask("guest_down", "do.guest_down", 0.35, "ride3d.Rider.can_leave", "guest"),
+        drawn("guest_body", 0.42, {"mesh3d.Cylinder": {"radius": 0.24, "height": 0.84}}, cloth),
+        drawn("guest_head", 0.98, {"mesh3d.Sphere": {"radius": 0.17}}, skin),
+    ]))
+
+
+def raft(x, z):
+    return [
+        ("raft", {"tag.Tag": {"tag": "raft"}, "transform3d.Position": xyz(x, 0, z),
+                  "transform3d.Rotation": {"yaw": 20}, "water3d.Floats": {"offset": -0.12},
+                  "water3d.Foam": {"width": 2.3, "depth": 2.6, "reach": 0.4},
+                  "model3d.Model": {"model": "radeau"},
+                  "collision3d.Box": {"width": 2.2, "height": 0.6, "depth": 2.6},
+                  "collision3d.Solid": {}, "ride3d.Seat": {"x": 0.2, "y": 0.29, "z": 0.1, "yaw": 180}}),
+    ]
+
+
+def aboard():
+    """The player on the water: what E does, and how to row."""
+    def says(name, action, color=(232, 238, 244)):
+        return [("say_" + name, dict(on_screen(0.5, 0.36), **text("say." + name, 34, color, 0), **{
+            "tag.Tag": {"tag": "say_" + name}})),
+                (name + "_shows", track("say_" + name, "text2d.Text.alpha", action,
+                                        [(0, 0), (6, 255), (80, 255), (110, 0)]))]
+
+    def help_when(name, low, high):
+        return ("help_" + name, dict(on_screen(0.5, 1, 0, -28), **text("help." + name, 20, alpha=190),
+                                     **{"bind.ShownWhen": {"source": "ride3d.Rider.stage",
+                                                           "from": "player", "min": low,
+                                                           "max": high}}))
+    return [
+        ("prompt", dict(on_screen(0.5, 0.58), **text("do.board", 28, alpha=0),
+                        **{"interact3d.Prompt": {}})),
+        ("help_back", dict(on_screen(0.5, 1, 0, -28), **rect(1130, 34, (16, 26, 34), 120))),
+        help_when("ashore", 0, 0), help_when("rowing", 1, 3),
+        # The way off is told only where there is ground.
+        ("can_land", dict(on_screen(0.5, 0.64), **text("do.land", 24), **{
+            "bind.ShownWhen": {"source": "ride3d.Rider.can_leave", "from": "player"}})),
+        ("say_beat", dict(on_screen(0.5, 0.42), **text("say.combo", 26, (255, 226, 150), 0), **{
+            "tag.Tag": {"tag": "say_beat"}, "bind.Bind": {
+                "source": "boat3d.Oars.combo", "from": "boat", "target": "text2d.Text.value",
+                "copy": True}})),
+        ("beat_shows", bind("boat3d.Oars.combo", "text2d.Text.alpha", "boat", "say_beat", high=2,
+                            out_high=230)),
+    ] + says("aground", "aground") + says("too_far", "too_far") + says("no_ground", "no_ground") \
+      + says("guest_on", "guest_on", (190, 236, 196)) + says("guest_off", "guest_off", (190, 236, 196))
+
+
+def on_the_water():
+    """The scene of the cove."""
+    look = dict(player(0, 3.2, 17, 0, -15))
+    look["player"]["fps3d.Walk"] = {"min_ground": -0.9}
+    look["player"]["ride3d.Rider"] = {
+        "board": "board", "leave": "home", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
+        "turned": "fps3d.Look.yaw", "step_out": 3, "drop": 1.5, "refused_action": "no_ground"}
+    look["eye"]["interact3d.Aim"] = {"range": 6, "use": "use", "assist": 8}
+    parts = [(name, part) for name, part in touch()
+             if not name.startswith(("touch_tool", "touch_plan", "touch_turn"))]
+    out = named(cove() + list(look.items()) + raft(-2, -24) + aboard() + parts
+                + touch_button("touch_e", "use", -300, -210, 90, "touch.e"))
+    out += [{"name": "boat", "prefab": "boat", "components": {"transform3d.Position": xyz(0, 0, 7.5)}},
+            {"name": "guest", "prefab": "guest"}]
+    write("scenes/cove.json", {"schema_version": 1, "name": "cove", "entities": out})
+    return out
 
 
 # ------------------------------------------------------------------------------------ the species
@@ -988,6 +1174,12 @@ TEXTS = {
         "hud.basket": "Prises : {value}", "hud.wood": "Bois : {value}", "hud.stone": "Pierre : {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Dorade, {value} g",
         "fish.rouget": "Rouget, {value} g", "fish.maquereau": "Maquereau, {value} g",
+        "do.board": "E : monter", "do.guest_up": "E : faire monter", "do.guest_down": "E : faire descendre", "do.land": "R : débarquer",
+        "help.ashore": "ZQSD : marcher   Souris : regarder",
+        "help.rowing": "ZQSD : ramer et virer   Clic au début du coup : en rythme",
+        "say.aground": "La barque touche le fond.", "say.too_far": "Le courant ramène vers la crique.",
+        "say.no_ground": "Pas de sol sûr ici.", "say.guest_on": "Bienvenue à bord.",
+        "say.guest_off": "Sur la terre ferme !", "touch.e": "Utiliser",
         "fish.bar": "Bar, {value} g", "fish.merou": "Mérou, {value} g", "fish.thon": "Thon, {value} g",
     },
     "en": {
@@ -1009,6 +1201,12 @@ TEXTS = {
         "hud.basket": "Catches: {value}", "hud.wood": "Wood: {value}", "hud.stone": "Stone: {value}",
         "fish.sardine": "Sardine, {value} g", "fish.dorade": "Sea bream, {value} g",
         "fish.rouget": "Red mullet, {value} g", "fish.maquereau": "Mackerel, {value} g",
+        "do.board": "E: get in", "do.guest_up": "E: bring aboard", "do.guest_down": "E: help ashore", "do.land": "R: get off",
+        "help.ashore": "WASD: walk   Mouse: look",
+        "help.rowing": "WASD: row and turn   Click as a stroke starts: in rhythm",
+        "say.aground": "The boat touches the bottom.", "say.too_far": "The current takes you back to the cove.",
+        "say.no_ground": "No safe ground here.", "say.guest_on": "Welcome aboard.",
+        "say.guest_off": "On dry land!", "touch.e": "Use",
         "fish.bar": "Sea bass, {value} g", "fish.merou": "Grouper, {value} g",
         "fish.thon": "Tuna, {value} g",
     },
@@ -1043,12 +1241,13 @@ BINDINGS = {
 ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "nibble", "hooked", "scared",
            "caught", "snapped", "escaped", "surge", "struck", "glanced", "missed", "chop", "timber",
            "felled", "chip", "split", "board_off", "placed", "refused", "brought", "empty",
-           "demolished", "supplied", "stage_done", "built", "knock"]
+           "demolished", "supplied", "stage_done", "built", "knock", "board", "invite", "stroke",
+           "in_time", "aground", "bump", "too_far", "no_ground", "guest_on", "guest_off"]
 
-MODULES = ["transform2d", "transform3d", "tag", "collision3d", "fps3d", "camera3d", "light3d",
+MODULES = ["transform2d", "transform3d", "tag", "collision3d", "ride3d", "fps3d", "camera3d", "light3d",
            "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
            "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "terrain3d", "debug_draw", "sprite2d", "text2d",
-           "touch_controls"]
+           "touch_controls", "interact3d", "water3d", "boat3d", "wind3d", "particles3d"]
 
 
 def named(entities):
@@ -1073,7 +1272,7 @@ def tags(scene, prefabs):
 
 def main():
     fish = [species(*s) for s in SPECIES]
-    prefabs = fish + [tree(), rock(), plank(), cabin(), house(), fire(), rack()] + PLANS
+    prefabs = fish + [tree(), rock(), plank(), cabin(), house(), fire(), rack()] + PLANS + [boat(), guest()]
     basket = [("basket", dict(on_screen(0, 0, 28, 28), **text("hud.basket", 24, pivot=(0, 0)), **{
         "tag.Tag": {"tag": "basket"}, "rules.Number": {},
         "bind.Bind": {"source": "rules.Number.value", "target": "text2d.Text.value",
@@ -1092,6 +1291,7 @@ def main():
     beach = scene("beach", {}, -6, 1.98, 10.9, 0, -8)
     yard = scene("yard", {"wood": 24, "stone": 12}, -18, 1.98, 17, 0, -8)
     slope = scene("hill", {"wood": 24, "stone": 12}, 0, 2.2, 12, 0, -8, ground=hill)
+    sea = on_the_water()
     for one in prefabs:
         write("prefabs/%s.json" % one["name"], one)
     write("input.json", {"schema_version": 1, "bindings": [
@@ -1109,20 +1309,22 @@ def main():
                        "brought in without breaking the line; on the beach, trees are felled, "
                        "rocks split and a wreck taken apart, with the tool that suits; and a cabin is "
                        "planned, placed, built stage by stage, then turned into a house, on flat ground or on the "
-                       "side of a hill.",
+                       "side of a hill; and a boat is rowed across a cove to fetch someone.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 4},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
-        "lists": {"action": ACTIONS, "tag": tags(jetty + beach + yard + slope, prefabs), "lottery": ["sea"],
+        "lists": {"action": ACTIONS, "tag": tags(jetty + beach + yard + slope + sea, prefabs), "lottery": ["sea"],
                   "phase": ["rod", "line_out", "axe", "pick", "hammer", "plan"],
                   "material": ["wood", "stone", "frame"], "resource": ["wood", "stone"],
-                  "group": ["walk"]},
+                  "group": ["walk"], "model_part": ["rames_rangees"]},
         "atlases": ["art/font.json", "art/ui.json"],
         "strings": ["text/fr.json", "text/en.json"],
-        "models": ["models/hatchet.glb", "models/rod_handle.glb"],
+        "models": ["models/hatchet.glb", "models/rod_handle.glb", "models/barque.glb",
+                   "models/rame_vue_g.glb", "models/rame_vue_d.glb", "models/radeau.glb"],
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
-        "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json"],
+        "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json",
+                   "scenes/cove.json"],
         "scenarios": scenarios,
         "start_scene": "jetty",
     })

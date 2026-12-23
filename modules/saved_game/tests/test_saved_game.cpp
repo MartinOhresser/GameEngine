@@ -20,17 +20,16 @@ namespace {
 namespace saved_game = ge::mod::saved_game;
 using ge::app::App;
 
-enum Action : std::uint32_t {
-    save_now,
-    load_now,
-    saved,
-    failed,
-    found,
-    unreadable,
-    newer,
-    walk,
-    back
-};
+// The actions of the tests, in the order of their names.
+constexpr std::uint32_t save_now = 0;
+constexpr std::uint32_t load_now = 1;
+constexpr std::uint32_t saved = 2;
+constexpr std::uint32_t failed = 3;
+constexpr std::uint32_t found = 4;
+constexpr std::uint32_t unreadable = 5;
+constexpr std::uint32_t newer = 6;
+constexpr std::uint32_t walk = 7;
+constexpr std::uint32_t back = 8;
 
 std::unique_ptr<App> make_app() {
     auto app = std::make_unique<App>();
@@ -108,10 +107,8 @@ TEST_CASE("saved_game: a play is saved, found at the title and taken up") {
     CHECK(pressed(*title, "found"));
     press(*title, "load_now");
     const auto copy = tick(*title, store);
-    REQUIRE(copy.has_value());
-
     const auto next = at_the_title();
-    REQUIRE(ge::app::take_up(*next, *title, *copy));
+    REQUIRE((copy.has_value() && ge::app::take_up(*next, *title, *copy)));
     CHECK(next->tick_count() == then);
     CHECK(next->world().count<saved_game::Load>() == 0U);
     CHECK(next->world().count<saved_game::Save>() == 1U);

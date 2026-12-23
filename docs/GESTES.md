@@ -95,11 +95,28 @@ Le module `ride3d` assoit quelqu'un sur ce qui bouge, le porte et le fait descen
 - **Une place** est un `ride3d.Seat` sur le véhicule. Pour plusieurs places, une pièce par place (`transform3d.Attach`, `transform2d.Owner`), chacune avec son `Seat` et sa `tag.Tag`.
 - **Le joueur** porte un `ride3d.Rider`. `board` est l'action que lève l'`interact3d.Usable` de la coque (« E : Monter »), `leave` celle de la descente. Avec `turned` à `fps3d.Look.yaw`, il regarde librement et tourne avec le véhicule. `fps3d.Walk` s'arrête tout seul : assis, le corps n'a plus de `transform3d.Velocity`, qui lui est rendue à terre.
 - **Un passager** porte le même `Rider`, sans `turned` : il se tourne et penche comme sa place. `starts_on` l'assoit dès le début (un naufragé sur son radeau) ; son `board` le fait passer d'une place à l'autre.
+- **Un personnage repéré à ses pieds** ne porte pas de `Capsule` lui-même, car une forme est centrée sur la `Position` : la mettre, avec son `interact3d.Usable`, sur une pièce à hauteur de poitrine. Plus bas, la coque ou le radeau la cache à qui regarde.
 - **Un personnage dont le modèle regarde vers +Z** (ceux de `tools/modelkit`) s'assoit dos à l'avant de la place, alors que l'avant d'une entité est vers -Z : ajouter 180 au `yaw` du `Seat` qui lui est destiné.
 - **`sit`** est la hauteur de la `Position` au-dessus du siège : positive pour un corps repéré en son milieu, négative pour un personnage repéré à ses pieds.
 - **Descendre** cherche un sol sûr, d'abord là où l'on regarde : pas trop pentu, assez haut (`drop`), avec la place du corps et sans mur entre les deux. En eau profonde le fond est trop bas : on reste, et `refused_action` est levée. `can_leave` sert à n'afficher l'invite que quand on peut descendre.
 
 Dans `game.json`, `ride3d` se place avant `fps3d` : l'œil est alors là où est le corps dans le même tick.
+
+## Naviguer
+
+Le module `boat3d` conduit une coque sur l'eau de `water3d` : une barque, un canoë, un radeau. `ride3d` y monte et en descend ; aucun des deux ne connaît l'autre, un `bind.Bind` suffit (`ride3d.Seat.taken` vers `boat3d.Oars.manned`).
+
+- **`Hull`**, la coque : l'inertie (`glide`), la quille qui empêche de déraper (`keel`), la gîte et l'assiette (`heel`, `squat`). `water3d.Floats` la fait monter et tanguer avec les vagues. Elle s'arrête où l'eau est trop peu profonde (`aground_action`), mais peut toujours repartir vers le large ; les solides (rochers, pontons, autres coques) l'arrêtent et la détournent (`bump_action`).
+- **`Oars`**, les rames : tenir la direction suffit, la barque avance coup par coup. Appuyer sur `action` à `beat` seconde près du début d'un coup le renforce, et le suivant davantage, jusqu'à `combo_max` : le geste est facile à tenir et agréable à bien faire. `paddle` fait une pagaie, qui change de côté.
+- **`Within`**, la zone permise : au-delà, un courant ramène, sans mur ; `limit_action` prévient.
+
+**Montrer les rames** : `left` et `right` vont de -1 (pelles vers l'étrave) à 1 (en fin de coup), `left_dip` et `right_dip` de 0 (hors de l'eau) à 1. Quatre `bind.Bind` les donnent au `yaw` et au `roll` du `transform3d.Attach` de chaque rame, dont l'origine est au tolet. `games/gestes3d/prefabs/boat.json` est l'exemple à copier : modèle retourné (l'étrave des modèles est vers +z, l'avant d'une entité vers -Z), rames rangées cachées quand on rame, deux places.
+
+**Pièges** :
+
+- Un passager ne doit pas être `Solid` : il bloquerait la coque qui le porte.
+- `boat3d` avance avant `transform3d.integrate` ; un module qui pousse la coque (vent, courant) ajoute à `push`, `push_x`, `push_z` ou `twist` avant `boat3d.sail`.
+- C'est la profondeur sous l'eau calme qui arrête la coque, pas la hauteur des vagues.
 
 ## Bâtir
 

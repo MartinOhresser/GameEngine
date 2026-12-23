@@ -44,9 +44,9 @@ TEST_CASE("saved game file: the latest first, then the one before") {
     SavedGameFile store(file.generic_string());
     CHECK(store.read().empty());
     CHECK(!store.written().has_value());
-    for (const unsigned char value : {'a', 'b', 'c'}) {
-        store.write(bytes_of(value));
-    }
+    store.write(bytes_of('a'));
+    store.write(bytes_of('b'));
+    store.write(bytes_of('c'));
     REQUIRE(store.read().size() == 2U);
     CHECK(store.read()[0] == bytes_of('c'));
     CHECK(store.read()[1] == bytes_of('b'));

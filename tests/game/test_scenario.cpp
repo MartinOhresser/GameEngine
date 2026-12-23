@@ -402,8 +402,8 @@ TEST_CASE("scenario: a play is saved, then taken up where it was, and the inputs
     })";
     const auto loaded = load(files);
     REQUIRE(loaded.ok());
-    CHECK(all_failures(ge::game::run_scenario(loaded.game, loaded.game.scenarios[0], linked)) ==
-          "");
+    CHECK(all_failures(ge::game::run_scenario(loaded.game, loaded.game.scenarios[0], linked))
+              .empty());
 }
 
 TEST_CASE("scenario: a game that cannot start fails the scenario") {
