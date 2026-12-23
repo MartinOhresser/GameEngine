@@ -323,14 +323,17 @@ class Hud:
             "t0": 0, "v0": start, "t1": ticks, "v1": end}})
             for action, start, end in ((opened, wide, close), (closed, close, wide))]
 
-    def thoughts(self, tag="thoughts", dy=-122, wrap=760, **conversation):
-        """What the player's own character thinks, low in the view, while the game goes on: a dialogue.Conversation
-        whose lines go by themselves (give them a hold)."""
-        return [self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {"speed": 38, **conversation}}),
-                self.kit.place(f"hud_{tag}", (0.5, 1), 0, dy, {
-                    **self.text("hud.none", self.look.thought, pivot=(0.5, 0.5), wrap=wrap),
-                    **self.frame("pill", (22, 9), alpha=235), "dialogue.Said": {"on": tag},
-                    "dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}})]
+    def thoughts(self, tag="thoughts", dy=-122, wrap=700, **conversation):
+        """What is said while the game goes on, low in the view: what the player's own character thinks, and with a
+        speaker what someone says at the oars, on a walk, over a radio, their name before it. A dialogue.Conversation
+        whose lines go by themselves (give them a hold); a dialogue.Start with busy 1 waits for the one before."""
+        there = {"dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}}
+        row, pill = self.stack("thought", (0.5, 1), 0, dy, (0.5, 0.5), {
+            **self.frame("pill", (22, 9), alpha=235), **there}, gap=12)
+        words = lambda **more: self.text("hud.none", self.look.thought, **more)
+        return [self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {"speed": 38, **conversation}}), pill,
+                self.item(row, 0, words(), {"dialogue.SpeakerName": {"on": tag}}, there),
+                self.item(row, 1, words(wrap=wrap), {"dialogue.Said": {"on": tag}}, there)]
 
     def lines(self, talks, names=None, hold=2.6):
         """The lines and answers of talks, {name: ([(speaker or None for a thought, key of the words, *more)],

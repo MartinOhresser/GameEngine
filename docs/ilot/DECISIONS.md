@@ -52,3 +52,13 @@ Choix pris par défaut, conformes au GDD ; Martin peut en changer un à tout mom
 - **On lui pose les questions qu'on veut**, dans l'ordre qu'on veut ; toutes les conversations finissent sur le projet du jour (la barque, puis le grand feu). Aucune réponse n'est mauvaise.
 - **Rien à l'écran qui ne serve** : pas de barre de vie, pas de boussole ni de carte à l'âge 0 ; une jauge n'apparaît que lorsqu'elle baisse.
 - Les textes sont dans `games/ilot/tools/words.py`, en français et en anglais. Une réplique tient en 78 lettres au plus (le script le vérifie).
+
+### Maëlle sauvée en mer (23 décembre 2026, décidé par Martin)
+
+Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène reste dans `words.py` pour la démo 3 ; la nouvelle est dans `games/ilot/tools/words_sea.py`, de même forme : le jeu change de fichier, pas de code. Choix pris par défaut :
+
+- **Le signe au large est le fanion jaune du radeau**, vu le matin après la première nuit. Il donne ensuite le cap, et la toile qui claque s'entend avant d'arriver.
+- **Maëlle dérive depuis la tempête** ; elle a vu le feu de la veille et a ramé vers lui avec une planche. Elle reconnaît la barque : elle l'a construite, comme l'épave.
+- **Les questions restent libres**, et toutes les conversations finissent sur « Montez ». Rien ne presse et rien ne se rate.
+- **En ramant, on ne choisit rien** : les pensées et les répliques du retour passent seules, avec le nom de qui parle.
+- **Les objectifs ne disent pas où aller** : ils nomment ce qu'on voit (le point jaune, le radeau, la plage).

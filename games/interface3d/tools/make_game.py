@@ -316,7 +316,7 @@ def night():
 def starts(all_of_them):
     """(action, talk, where, more): what makes a talk begin."""
     return [kit.thing(f"starts_{talk}", {"dialogue.Start": {
-        "action": action, "talk": talk, "on": on, "busy": 2 if on == "thoughts" else 0, **more}})
+        "action": action, "talk": talk, "on": on, **({"busy": 2} if on == "thoughts" else {}), **more}})
         for action, talk, on, more in all_of_them]
 
 
@@ -534,12 +534,13 @@ def on_a_phone():
 
 
 SPOKEN = {"beach": ["wakes", "first_wood", "warm", "first_nut", "meeting", "who", "others", "leaves", "again"],
-          "night": ["dark", "by_the_fire", "others", "leaves"]}
+          "night": ["dark", "by_the_fire", "others", "leaves", "hungry"]}
 BEGINS = {
     "beach": [("wakes", "wakes", "thoughts", {"once": True}), ("got_wood", "first_wood", "thoughts", {"once": True}),
               ("got_coconut", "first_nut", "thoughts", {"once": True}), ("lights", "warm", "thoughts", {"once": True}),
               ("meets", "meeting", "talk", {"once": True, "priority": 1}), ("meets", "again", "talk", {})],
-    "night": [("wakes", "dark", "thoughts", {"once": True}), ("meets", "by_the_fire", "talk", {})],
+    "night": [("wakes", "dark", "thoughts", {"once": True}), ("meets", "by_the_fire", "talk", {}),
+              ("feed", "hungry", "thoughts", {"once": True, "busy": 1})],
 }
 
 

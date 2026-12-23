@@ -43,6 +43,7 @@ TALKS = {
     "leaves": ([("maelle", "maelle.thanks", GLAD, needs(NUMBER, "trust", 2)), ("maelle", "maelle.leaves")], []),
     "again": ([("maelle", "maelle.again")], [
         ("ask.who_b", "who", ONCE), ("ask.others_b", "others", ONCE), ("ask.leave_b", "leaves")]),
+    "hungry": ([("maelle", "maelle.hungry", {"line": {"hold": 2.6}})], []),
     "by_the_fire": ([("maelle", "maelle.fire_1", GLAD), ("me", "me.fire")], [("ask.others", "others"), ("ask.leave", "leaves")]),
 }
 
@@ -84,6 +85,7 @@ WORDS = {
         "maelle.others_2": "Avec un feu assez grand, elles nous trouveront.",
         "maelle.thanks": "Vous partagez votre voisin ? Merci.", "maelle.leaves": "Je garde le feu. Dormez, vous penchez.",
         "maelle.again": "Oui ? Je suis toujours là. C'est une île.",
+        "maelle.hungry": "Encore une. Il a faim, lui aussi.",
         "maelle.fire_1": "Vous ronflez comme une corne de brume.", "me.fire": "C'est pour les secours.",
     },
     "en": {
@@ -123,6 +125,7 @@ WORDS = {
         "maelle.thanks": "You share your neighbour? Thank you.",
         "maelle.leaves": "I will watch the fire. Sleep, you are leaning.",
         "maelle.again": "Yes? Still here. It is an island.",
+        "maelle.hungry": "One more. It is hungry, too.",
         "maelle.fire_1": "You snore like a foghorn.", "me.fire": "It is for the rescuers.",
     },
 }
