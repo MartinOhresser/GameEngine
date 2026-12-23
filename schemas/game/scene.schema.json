@@ -11170,6 +11170,9 @@
                   },
                   "roughness": {
                     "type": "number"
+                  },
+                  "smooth": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

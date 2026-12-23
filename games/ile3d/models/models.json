@@ -10,11 +10,11 @@
      "files": [
       {
        "file": "jungle_a.glb",
-       "triangles": 336
+       "triangles": 1080
       },
       {
        "file": "jungle_a.lod1.glb",
-       "triangles": 168
+       "triangles": 232
       },
       {
        "file": "jungle_a.lod2.glb",
@@ -22,14 +22,14 @@
       }
      ],
      "min": [
-      -3.361,
-      -0.357,
-      -3.453
+      -3.074,
+      -0.858,
+      -2.87
      ],
      "max": [
-      3.415,
-      4.392,
-      3.367
+      2.82,
+      4.058,
+      2.761
      ],
      "sockets": []
     },
@@ -37,11 +37,11 @@
      "files": [
       {
        "file": "jungle_b.glb",
-       "triangles": 336
+       "triangles": 1080
       },
       {
        "file": "jungle_b.lod1.glb",
-       "triangles": 168
+       "triangles": 232
       },
       {
        "file": "jungle_b.lod2.glb",
@@ -49,14 +49,14 @@
       }
      ],
      "min": [
-      -3.361,
-      -0.552,
-      -3.511
+      -3.038,
+      -0.838,
+      -2.955
      ],
      "max": [
-      3.103,
-      4.685,
-      3.298
+      2.935,
+      4.334,
+      2.962
      ],
      "sockets": []
     },
@@ -64,11 +64,11 @@
      "files": [
       {
        "file": "jungle_c.glb",
-       "triangles": 336
+       "triangles": 1080
       },
       {
        "file": "jungle_c.lod1.glb",
-       "triangles": 168
+       "triangles": 232
       },
       {
        "file": "jungle_c.lod2.glb",
@@ -76,14 +76,14 @@
       }
      ],
      "min": [
-      -3.164,
-      -0.089,
-      -3.065
+      -3.01,
+      -0.759,
+      -2.939
      ],
      "max": [
-      3.328,
-      4.526,
-      3.514
+      2.947,
+      4.215,
+      2.778
      ],
      "sockets": []
     },
@@ -91,11 +91,11 @@
      "files": [
       {
        "file": "jungle_d.glb",
-       "triangles": 336
+       "triangles": 1080
       },
       {
        "file": "jungle_d.lod1.glb",
-       "triangles": 168
+       "triangles": 232
       },
       {
        "file": "jungle_d.lod2.glb",
@@ -103,14 +103,14 @@
       }
      ],
      "min": [
-      -3.071,
-      -0.372,
-      -3.332
+      -2.867,
+      -0.861,
+      -2.799
      ],
      "max": [
-      3.575,
-      4.583,
-      3.139
+      3.01,
+      4.166,
+      2.833
      ],
      "sockets": []
     }
@@ -178,22 +178,22 @@
      "files": [
       {
        "file": "bush_a.glb",
-       "triangles": 264
+       "triangles": 400
       },
       {
        "file": "bush_a.lod1.glb",
-       "triangles": 84
+       "triangles": 92
       }
      ],
      "min": [
-      -1.017,
-      -0.14,
-      -0.976
+      -0.862,
+      -0.129,
+      -0.903
      ],
      "max": [
-      0.986,
-      1.381,
-      0.998
+      0.933,
+      1.255,
+      0.815
      ],
      "sockets": []
     },
@@ -201,22 +201,22 @@
      "files": [
       {
        "file": "bush_b.glb",
-       "triangles": 264
+       "triangles": 400
       },
       {
        "file": "bush_b.lod1.glb",
-       "triangles": 84
+       "triangles": 92
       }
      ],
      "min": [
-      -1.136,
-      -0.117,
-      -0.996
+      -0.894,
+      -0.111,
+      -0.898
      ],
      "max": [
-      1.023,
-      1.328,
-      0.997
+      0.987,
+      1.238,
+      0.955
      ],
      "sockets": []
     }
