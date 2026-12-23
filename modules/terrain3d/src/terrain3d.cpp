@@ -106,14 +106,16 @@ struct DrawnReliefs {
     void hash(Hasher& /*hasher*/) const noexcept {}
 };
 
-/// Whether a piece has the same corners in both fields.
+/// Whether a piece and what touches it (its soft corners lean with it) are the same in both fields.
 bool same_piece(const HeightField& a, const HeightField& b, const Piece& piece) {
     if (a.columns() != b.columns() || a.rows() != b.rows() || a.cell() != b.cell()) {
         return false;
     }
-    for (std::size_t row = piece.row; row <= piece.row + piece.rows; row += 1U) {
-        for (std::size_t column = piece.column; column <= piece.column + piece.columns;
-             column += 1U) {
+    const std::size_t last_row = std::min(piece.row + piece.rows + 1U, a.rows() - 1U);
+    const std::size_t last_column = std::min(piece.column + piece.columns + 1U, a.columns() - 1U);
+    for (std::size_t row = piece.row == 0U ? 0U : piece.row - 1U; row <= last_row; row += 1U) {
+        for (std::size_t column = piece.column == 0U ? 0U : piece.column - 1U;
+             column <= last_column; column += 1U) {
             if (!(a.point(column, row) == b.point(column, row))) {
                 return false;
             }

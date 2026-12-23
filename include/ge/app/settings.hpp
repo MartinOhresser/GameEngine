@@ -105,6 +105,9 @@ inline constexpr std::string_view frame_rate = "frame_rate";
 /// How large the interface is shown, in hundredths (from 50 to 200, 100 by default), in a game
 /// whose drawing area follows the screen (`window.adapt` of the manifest).
 inline constexpr std::string_view interface_size = "interface_size";
+/// How fine the 3D picture is (ADR 0018): 0 no shadows and no glow, 1 light shadows, 2 sharp
+/// shadows (the default on a computer), 3 the finest; a phone starts at 1.
+inline constexpr std::string_view graphics_quality = "graphics_quality";
 /// Volumes, from 0 (silent) to 100 (full, the default): of everything, of the music, of the
 /// other sounds (`AudioDevice::set_mix`).
 inline constexpr std::string_view volume_master = "volume_master";

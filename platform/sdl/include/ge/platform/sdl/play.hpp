@@ -36,6 +36,9 @@ struct PlayOptions {
     /// scripted inputs at their ticks (the player's own still count). Its checks are not run:
     /// `gerun --test` does that; this is to see it happen. Empty: the game as it starts.
     std::string scenario;
+    /// A scene of the game (its name) to start in instead of the manifest's, to try a level.
+    /// Empty: as the game (or the scenario) says.
+    std::string scene;
     /// Called after every frame, once it is drawn (a caller that captures frames). Nothing when
     /// empty.
     std::function<void(app::App&)> after_frame;

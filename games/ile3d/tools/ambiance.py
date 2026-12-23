@@ -6,14 +6,14 @@ from the points make_island.py gives.
 from __future__ import annotations
 
 import json
+import shutil
 import struct
-import sys
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(GAME.parent.parent / "tools"))
-from gamekit import sounds  # noqa: E402
 
+# Taken from the island's own (games/ilot/tools/make_sounds.py), whose levels are already right
+# together at volume 1.
 SOUNDS = ["surf", "leaves", "crickets", "fire"]
 
 DAY = 14400  # ticks in a day: four minutes
@@ -124,15 +124,15 @@ def heard(at_fire, shore, jungle):
     """The sea along its shore, the leaves and the insects of the jungle, the fire: each fades into
     the next as the player walks."""
     follows, keys = by_the_hour("crickets", lambda night: {
-        "sound__Loop": {"sound": "crickets", "volume": 0.4 * night}})
+        "sound__Loop": {"sound": "crickets", "volume": night}})
 
     def loop(name, at, volume, source, **more):
         return spot("heard_" + name, at, 0.5, sound__Loop={"sound": name, "volume": volume, "fade": 1.5},
                     sound3d__Source=source, **more)
 
     return [
-        loop("surf", shore, 0.9, {"full": 3, "reach": 60, "half_x": 12, "half_z": 120, "width": 0.6}),
-        loop("leaves", jungle, 0.55, {"full": 2, "reach": 45, "half_x": 40, "half_y": 8, "half_z": 120,
+        loop("surf", shore, 1.0, {"full": 3, "reach": 60, "half_x": 12, "half_z": 120, "width": 0.6}),
+        loop("leaves", jungle, 1.0, {"full": 2, "reach": 45, "half_x": 40, "half_y": 8, "half_z": 120,
                                       "width": 0.6}),
         loop("crickets", jungle, 0.0, {"full": 2, "reach": 35, "half_x": 40, "half_y": 8, "half_z": 120,
                                        "width": 0.8}, **follows),
@@ -170,9 +170,9 @@ def burning(path):
 
 
 def make_sounds():
-    bank = sounds.Bank(str(GAME / "sounds"), seed=11)
     for name in SOUNDS:
-        getattr(bank, name)()
+        shutil.copyfile(GAME.parent / "ilot" / "sounds" / f"{name}.wav",
+                        GAME / "sounds" / f"{name}.wav")
 
 
 if __name__ == "__main__":

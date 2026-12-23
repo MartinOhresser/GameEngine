@@ -132,6 +132,10 @@ public:
         return false;
     }
 
+    /// How fine the 3D picture is drawn (`app::setting::graphics_quality`, 0 to 3). A backend
+    /// that draws no 3D ignores it.
+    virtual void set_graphics_quality(int /*level*/) {}
+
     /// Shows the game as the player's options say: full screen, in a window or without border,
     /// at a size, waiting for the screen's refresh or not. A phone always fills its screen.
     /// Backends without a window ignore it and return false.

@@ -738,8 +738,15 @@ def rowboat(v, name: str, stage: int) -> Model:
     half_beam, gunwale = pieces.hull_shape(L, B, D, **shape)
 
     def on_hull(x, s, inset):
-        return np.array((x, gunwale(x) * abs(s) ** 2.0 + inset * (1 - abs(s) ** 3),
-                         math.copysign(max(half_beam(x) - inset, 0.0) * abs(s), s)))
+        """The point at section position s, inset inwards from the outer skin, square to it."""
+        b, h, u = max(half_beam(x), 0.04), gunwale(x), abs(s)
+        slope = 2.0 * h * u
+        norm = math.hypot(slope, b)
+        return np.array((x, h * u * u + inset * b / norm, math.copysign(max(b * u - inset * slope / norm, 0.0), s)))
+
+    def thwart(x, height):
+        """The half width of a seat at this height: up to the inner face of the planking."""
+        return half_beam(x) * math.sqrt(height / gunwale(x)) - 0.02
 
     edges = (0.0, 0.34, 0.55, 0.72, 0.86, 1.0)
     low, paint, fresh = [], [], []
@@ -773,8 +780,8 @@ def rowboat(v, name: str, stage: int) -> Model:
     ribs = []
     for x in np.linspace(-L * 0.4, L * 0.33, v.detail(7, 4)):
         for side in (-1, 1):
-            reach = 0.52 if stage == 0 and side > 0 and -0.1 < x < 0.5 else 0.97     # a broken rib
-            ribs.append(pieces.sweep([on_hull(x, side * u, 0.05) for u in np.linspace(0.0, reach, v.detail(7, 4))], 0.022,
+            reach = 0.52 if stage == 0 and side > 0 and -0.1 < x < 0.5 else 0.95     # a broken rib
+            ribs.append(pieces.sweep([on_hull(x, side * u, 0.042) for u in np.linspace(0.0, reach, v.detail(9, 5))], 0.022,
                                      sides=4, start=0.125))
     m.add(merge(*ribs).shaded(g, 0.1), MEMBRURE, bow)
     boards = [pieces.plank(L * (0.64 - 0.05 * abs(z)), 0.15, 0.022, g, wobble=0.02)
@@ -783,13 +790,13 @@ def rowboat(v, name: str, stage: int) -> Model:
         m.add(merge(*boards), PLANCHE_CLAIRE, bow)
     else:
         loose = pieces.plank(1.5, 0.17, 0.03, g, wobble=0.05).shaded(g, 0.12)
-        m.add(loose, PLANCHE, bow, T.translate(-0.15, 0.24, -0.1), T.rotate_y(0.22), T.rotate_z(0.07), T.rotate_x(-0.2))
+        m.add(loose, PLANCHE, bow, T.translate(-0.15, 0.12, -0.08), T.rotate_y(0.22), T.rotate_z(0.02), T.rotate_x(-0.12))
     # Thwarts, the stern seat and the breast hook.
     seats = []
     for x, w in ((-0.62, 0.26), (0.28, 0.27), (1.05, 0.2)) if stage == 2 else ():
-        b = half_beam(x) - 0.035
+        b = thwart(x, gunwale(x) * 0.66)
         seats.append(pieces.box(w, 0.045, 2 * b, bevel=0.012).moved(x, gunwale(x) * 0.66, 0).shaded(g, 0.09))
-    b = half_beam(-L * 0.45) - 0.03
+    b = thwart(-L * 0.45, gunwale(-L / 2) * 0.66)
     if stage == 2:
         seats.append(pieces.box(0.34, 0.04, 2 * b, bevel=0.01).moved(-L * 0.45, gunwale(-L / 2) * 0.66, 0).shaded(g, 0.09))
     seats.append(pieces.extrude([(L * 0.37, -half_beam(L * 0.37) + 0.02), (L * 0.49, 0.0),
@@ -826,14 +833,22 @@ def rowboat(v, name: str, stage: int) -> Model:
         outline = [b + across * 0.025, b + way * 0.14 + across * 0.075, tip + across * 0.062, tip - across * 0.062,
                    b + way * 0.14 - across * 0.075, b - across * 0.025]
         blades.append(pieces.hull([p + (0, dy, 0) for p in outline for dy in (-0.011, 0.011)]))
-    m.add(merge(*oars).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
-    m.add(merge(*blades).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    shipped = m.child("rames_rangees")        # hidden while the oars are out
+    shipped.add(merge(*oars).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    shipped.add(merge(*blades).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
     pail = pieces.lathe([(0.085, 0.0), (0.115, 0.19), (0.1, 0.19), (0.075, 0.03), (0.0, 0.03)], 10)
     m.add(pail.shaded(g, 0.1), PLANCHE_SOMBRE, bow, T.translate(-1.28, 0.13, 0.2))
     m.add(pieces.torus(0.11, 0.008, 10, 4).moved(0, 0.14, 0), FER, bow, T.translate(-1.28, 0.13, 0.2))
     coil = merge(*[pieces.torus(0.15 - k * 0.012, 0.016, 14, 4).moved(1.45, 0.15 + k * 0.026, 0) for k in range(3)])
     m.add(coil, CORDE, bow)
-    m.socket("rameur", bow, T.translate(0.28, gunwale(0.28) * 0.66 + 0.04, 0))
+    # Who sits faces its socket's +z. In model space the bow is +z and starboard (dame_d) -x.
+    for seat, z, yaw in (("rameur", 0.28, math.pi), ("rameur_avant", -0.62, 0.0), ("passager", 1.05, math.pi)):
+        m.socket(seat, T.translate(0, gunwale(z) * 0.66 + 0.035, z), T.rotate_y(yaw))
+    # The stern bench, behind a rower who faces the bow.
+    m.socket("passager_arriere", T.translate(0, gunwale(-L / 2) * 0.66 + 0.02, -L * 0.45))
+    pin = half_beam(-0.14) - 0.012
+    m.socket("dame_g", T.translate(pin, gunwale(-0.14) + 0.075, -0.14))
+    m.socket("dame_d", T.translate(-pin, gunwale(-0.14) + 0.075, -0.14), T.rotate_y(math.pi))
     return m.rest()
 
 

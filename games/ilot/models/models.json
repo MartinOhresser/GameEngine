@@ -1253,11 +1253,11 @@
      "files": [
       {
        "file": "barque.glb",
-       "triangles": 4086
+       "triangles": 4310
       },
       {
        "file": "barque.lod1.glb",
-       "triangles": 2574
+       "triangles": 2638
       }
      ],
      "min": [
@@ -1271,7 +1271,12 @@
       2.053
      ],
      "sockets": [
-      "rameur"
+      "dame_d",
+      "dame_g",
+      "passager",
+      "passager_arriere",
+      "rameur",
+      "rameur_avant"
      ]
     }
    ]
@@ -1289,11 +1294,11 @@
      "files": [
       {
        "file": "barque_a.glb",
-       "triangles": 4044
+       "triangles": 4268
       },
       {
        "file": "barque_a.lod1.glb",
-       "triangles": 2100
+       "triangles": 2164
       }
      ],
      "min": [
@@ -1323,11 +1328,11 @@
      "files": [
       {
        "file": "barque_b.glb",
-       "triangles": 4544
+       "triangles": 4768
       },
       {
        "file": "barque_b.lod1.glb",
-       "triangles": 2456
+       "triangles": 2520
       }
      ],
      "min": [
@@ -2332,8 +2337,107 @@
    ]
   },
   {
+   "name": "rame",
+   "about": "An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the\n    blade towards +x. socket_grip is the handle.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame.glb",
+       "triangles": 1612
+      },
+      {
+       "file": "rame.lod1.glb",
+       "triangles": 1612
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.078,
+      -0.04
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.04
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_g",
+   "about": "The port oar with the player's left hand: nodes 'outil' and 'main'. Put it on socket_dame_g.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_g.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.432
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.043
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rame_vue_d",
+   "about": "The starboard oar with the player's right hand: nodes 'outil' and 'main'. Put it on\n    socket_dame_d, whose half turn points the blade out.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rame_vue_d.glb",
+       "triangles": 2092
+      }
+     ],
+     "min": [
+      -0.65,
+      -0.177,
+      -0.043
+     ],
+     "max": [
+      1.65,
+      0.078,
+      0.432
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "radeau",
-   "about": "A raft of lashed logs with a rag on a pole, adrift: how Maelle comes to the island.",
+   "about": "Maelle's raft of lashed logs, adrift: a rag and a long pennant on its pole, to be seen from far,\n    and what she saved. socket_passager is where she sits.",
    "tags": [
     "age0",
     "bateau"
@@ -2343,11 +2447,11 @@
      "files": [
       {
        "file": "radeau.glb",
-       "triangles": 2126
+       "triangles": 2916
       },
       {
        "file": "radeau.lod1.glb",
-       "triangles": 1718
+       "triangles": 2508
       }
      ],
      "min": [
@@ -2356,12 +2460,13 @@
       -1.403
      ],
      "max": [
-      1.08,
-      2.154,
+      1.35,
+      2.751,
       1.305
      ],
      "sockets": [
       "flottaison",
+      "naufrage",
       "passager"
      ]
     }

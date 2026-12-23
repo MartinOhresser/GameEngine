@@ -1,0 +1,26 @@
+// The walker goes to the camp's palm, a step short of it, and holds the button: four blows fell
+// it, away from them, and it breaks into a stump and three logs. They walk ahead over the logs, and
+// the wood is theirs.
+{
+  "schema_version": 1,
+  "name": "the_hatchet_fells_a_palm",
+  "scene": "beach",
+  "ticks": 860,
+  "inputs": [
+    { "tick": 60, "action": "move_x", "value": -0.69 },
+    { "tick": 60, "action": "move_y", "value": -0.73 },
+    { "tick": 294, "action": "move_x", "value": 0 },
+    { "tick": 294, "action": "move_y", "value": 0 },
+    { "tick": 330, "action": "strike", "value": 1 },
+    { "tick": 470, "action": "strike", "value": 0 },
+    { "tick": 660, "action": "move_y", "value": -1 },
+    { "tick": 820, "action": "move_y", "value": 0 },
+  ],
+  "expect": [
+    { "at": 500, "check": "camera.strike3d.Swing.hits == 4" },
+    { "at": 500, "check": "walker.rules.Number.value == 0" },
+    { "at": 640, "check": "palm_near.strike3d.Sturdy.broken == true" },
+    "walker.rules.Number.value == 3",
+    "wood.text2d.Text.value == 3",
+  ],
+}

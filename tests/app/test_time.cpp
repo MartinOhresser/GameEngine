@@ -169,3 +169,19 @@ TEST_CASE("time: the app provides a generator resource") {
     App app;
     CHECK(app.world().resource<Random>() != nullptr);
 }
+
+TEST_CASE("time: a faster game runs more ticks a frame, and update still runs one") {
+    App app = app_counting_fixed_ticks();
+    app.world().resource<Time>()->speed = 8;
+    app.advance(milliseconds(17)); // one frame of real time: eight ticks
+    CHECK(ticks_run(app) == 8);
+    app.advance(seconds(10)); // the cap grows with the speed: 8 x 8
+    CHECK(ticks_run(app) == 72);
+    app.update();
+    CHECK(ticks_run(app) == 73);
+
+    App stopped = app_counting_fixed_ticks();
+    stopped.world().resource<Time>()->speed = 0; // counts as 1
+    stopped.advance(milliseconds(17));
+    CHECK(ticks_run(stopped) == 1);
+}
