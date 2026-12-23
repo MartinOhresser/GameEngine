@@ -414,8 +414,20 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.run = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "arrived_action") {
             component.arrived_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "patience") {
+            component.patience = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "gave_up_action") {
+            component.gave_up_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "arrived") {
             component.arrived = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "gave_up") {
+            component.gave_up = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "stuck") {
+            component.stuck = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "mark_x") {
+            component.mark_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "mark_z") {
+            component.mark_z = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -445,8 +457,26 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     if (field == "arrived_action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->arrived_action)};
     }
+    if (field == "patience") {
+        return ::ge::app::Scalar{static_cast<double>(component->patience)};
+    }
+    if (field == "gave_up_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->gave_up_action)};
+    }
     if (field == "arrived") {
         return ::ge::app::Scalar{static_cast<bool>(component->arrived)};
+    }
+    if (field == "gave_up") {
+        return ::ge::app::Scalar{static_cast<bool>(component->gave_up)};
+    }
+    if (field == "stuck") {
+        return ::ge::app::Scalar{static_cast<double>(component->stuck)};
+    }
+    if (field == "mark_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->mark_x)};
+    }
+    if (field == "mark_z") {
+        return ::ge::app::Scalar{static_cast<double>(component->mark_z)};
     }
     return std::nullopt;
 }
@@ -482,14 +512,38 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->arrived_action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "patience") {
+        component->patience = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "gave_up_action") {
+        component->gave_up_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "arrived") {
         component->arrived = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "gave_up") {
+        component->gave_up = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "stuck") {
+        component->stuck = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "mark_x") {
+        component->mark_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "mark_z") {
+        component->mark_z = ::ge::app::scalar_as<float>(value);
         return true;
     }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_2_fields{{{"target", "u32", "tag", false}, {"on", "bool", "", false}, {"stop", "f32", "", false}, {"slack", "f32", "", false}, {"run", "bool", "", false}, {"arrived_action", "u32", "action", false}, {"arrived", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 13> component_2_fields{{{"target", "u32", "tag", false}, {"on", "bool", "", false}, {"stop", "f32", "", false}, {"slack", "f32", "", false}, {"run", "bool", "", false}, {"arrived_action", "u32", "action", false}, {"patience", "f32", "", false}, {"gave_up_action", "u32", "action", false}, {"arrived", "bool", "", false}, {"gave_up", "bool", "", false}, {"stuck", "f32", "", false}, {"mark_x", "f32", "", false}, {"mark_z", "f32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

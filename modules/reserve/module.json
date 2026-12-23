@@ -96,6 +96,18 @@
         { "name": "paid", "type": "f64", "default": 0 },
         { "name": "rest", "type": "u32", "default": 0 }
       ]
+    },
+    {
+      "name": "Stash",
+      "description": "A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. When put is pressed, everything that the stocks of its owner (the shared stocks without one) hold above their floor goes into it, as far as it has room; when take is pressed, it all goes back, and what does not fit stays. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.",
+      "replicable": true,
+      "fields": [
+        { "name": "put", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "take", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "put_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "take_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "held", "type": "f32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -120,6 +132,14 @@
       "reads": ["transform2d.Disabled", "transform2d.Owner"],
       "writes": ["Reserve", "Transfer", "Purchase"],
       "before": ["flow"]
+    },
+    {
+      "name": "stow",
+      "description": "Puts stocks into the Stashes and takes them back.",
+      "stage": "FixedUpdate",
+      "after": ["flow"],
+      "reads": ["transform2d.Disabled", "transform2d.Owner"],
+      "writes": ["Reserve", "Stash"]
     }
   ]
 }

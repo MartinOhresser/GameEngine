@@ -38,7 +38,7 @@ def prefab(player="walker", sees=45, when=None):
         "transform3d.Position": {}, "transform3d.Rotation": {}, "transform3d.Velocity": {}, **tag("maelle"),
         "collision3d.Capsule": {"radius": 0.35, "height": TALL}, "collision3d.Contacts": {},
         "fps3d.Walk": {"speed": WALKS, "acceleration": 5, "braking": 8, "jump_height": 0},
-        "fps3d.WalkTo": {"target": "maelle_spot", "on": False, "stop": 0.3, "arrived_action": "maelle_there"},
+        "fps3d.WalkTo": {"target": "maelle_spot", "on": False, "stop": 0.3, "patience": 3, "arrived_action": "maelle_there"},
         "ride3d.Rider": {"board": "maelle_comes", "leave": "maelle_leaves", "seat": "boat_place",
                          "starts_on": "raft_place", "range": 14, "sit": round(SIT, 3), "step_out": 3, "drop": 1.6,
                          "turned": "transform3d.Rotation.yaw",

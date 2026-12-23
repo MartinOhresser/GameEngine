@@ -164,6 +164,9 @@ struct Manifest {
     std::string title;
     /// "major.minor.patch" of the game itself, written into packages.
     std::string version = "0.1.0";
+    /// Raised when the plays saved before cannot go on in this version of the game: they are then
+    /// refused, and the player is told (`app::SavedGame`). Zero: they all go on.
+    std::uint32_t save_edition = 0;
     /// The identity of the game in a package, "ge.games.doodle_jump" (empty: made from `name`).
     std::string id;
     /// A PNG next to the manifest, used as the icon of a package; empty when there is none.

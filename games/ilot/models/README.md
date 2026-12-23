@@ -39,6 +39,8 @@ Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée 
 | `embarquer` | 2,8 s | une fois | debout, enjambe un bord, finit assis sur un banc |
 | `assis` | 4,4 s | boucle | sur un banc dont le dessus est à 0,37 m des pieds, mains sur les genoux |
 
+Dans `marche`, `course` et `porter`, le pied posé reste en place au sol : il recule sous le corps exactement à la vitesse annoncée (moins de 3 cm de glissement par pas, vérifié par les tests). L'allure doit suivre la distance parcourue (`animation3d.Clip.stride`, ce que fait le moteur par défaut).
+
 Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Nœuds que le jeu montre, cache ou bouge
@@ -76,6 +78,10 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 - **La maison en pierre** (fin de l'âge 0) : `maison_pierre_a` (fondations, piquets et cordeaux), `_b` (murs et linteaux), `_c` (pignons, cheminée, charpente), `_d` (finie), même origine, à échanger sur place. Dehors 5 × 4 m, murs de 0,36 m et de 2,42 m de haut ; la porte (1 m, côté +z) a son milieu en x = -0,65 ; le sol est à 0,08 m. `socket_porte`, `socket_foyer` (le feu, contre le pignon de gauche), `socket_fumee`, `socket_lit`, `socket_lanterne`.
 - **L'épave qu'on démonte** (même origine) : `epave`, puis `epave_sans_bordage`, puis `epave_sans_pont` (mât abattu), puis `epave_quille` (la quille, des souches de côtes, l'ancre). Seule la première a `socket_carnet`.
 - **Le rocher à casser** (même origine) : `roc` (la faille claire le désigne), puis `roc_fendu`, puis `roc_eclats` (bas, on l'enjambe). `socket_frappe` : où tombe la hachette. 1,25 m de large, 0,9 m de haut.
+- **Le jeune cocotier qu'on abat** (échelle 1, même origine) : `jeune_cocotier`, puis `_entaille_a` et `_b` (encoche à 1,1 m, côté +z), puis `jeune_cocotier_souche` et des `jeune_cocotier_rondin` (1,1 m le long de y, centré). 4,5 m : deux fois moins haut que les grands, tronc mince et clair, quatre palmes.
+- **Les pierres** : on ramasse `caillou` (un poing, clair) ; `galets` n'est que du gravier de décor (moins de 4 cm), et les `rocher` sont gros. Rien entre les deux.
+- **La broche** (même origine que `feu_de_camp`) : `broche`, avec `dorade_broche_crue`, `_doree` ou `_brulee` sur `socket_poisson_1` et `socket_poisson_2`. La marmite prend la même place : l'une ou l'autre.
+- **Le sac** : `sac_affaires`, les matériaux laissés là où l'on s'est évanoui (0,6 m, rouge et bleu pour se voir de loin).
 - **La marmite** se pose à la place du `feu_de_camp` (même origine) : son trépied enjambe les pierres. `socket_vapeur`. Les réserves : `tas_pierres_a`, `_b`, `_c` et `tas_planches_a`, `_b`, `_c` (petit, moyen, grand) ; `gourde`, `gourde_vue` en main.
 - **Âge 1** : `potager_a` (semé), puis `potager_b`, puis `potager` ; `cercle_pierres_a` (cinq pierres levées), puis `cercle_pierres` (même origine). Les huttes sont `maison_1`. `chemin` (2 m le long de z) se met bout à bout par `socket_avant` et `socket_arriere`. Les chèvres (`chevre`, tête haute ; `chevre_broute`, tête basse, même bête au même indice) se posent sur les `socket_chevre_1` à `_3` de l'`enclos`. Autres places : `socket_porte`, `socket_fumee` (fumoir, four), `socket_travail` (potager, filon), `socket_chantier` (épaves du nord), `socket_echelle` et `socket_vue` (`grand_arbre`, plateforme à 6 m), `socket_saison_1` à `_4` (cercle).
 - **Les deux filets** : l'épuisette (`filet`, `filet_vue`, `filets_sechage`) et l'épervier, qu'on jette et remonte : `epervier` (en tas sur le sable), `epervier_vue` (roulé dans les mains, avant le lancer), `epervier_ouvert` (en l'air, origine au centre à hauteur du bord), `epervier_pose` (à plat, origine à la surface de l'eau), `epervier_plein_vue` (relevé à deux mains), `epervier_plein` (ramené sur le sable). `socket_corde` : là où part la ligne.
@@ -89,7 +95,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Voir les modèles dans le moteur
 
-`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, le hameau de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
+`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, la broche, le jeune cocotier, les mains au manche, le hameau de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
 
 ```bash
 python3 games/ilot/tools/models/make_showcase.py

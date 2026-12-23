@@ -490,6 +490,52 @@ TEST_CASE("fps3d: a body led somewhere walks there, whatever the keys, and says 
     CHECK(arrivals == 2);
 }
 
+TEST_CASE("fps3d: a body led against a wall gives up, until its goal moves") {
+    ge::app::App app = game();
+    floor(app);
+    app.world().insert_resource(ge::app::ActionNames{{"there"}});
+    box(app, {2.0F, 1.0F, 0.0F}, {1.0F, 2.0F, 20.0F});
+    const ge::ecs::Entity place = app.world().spawn();
+    CHECK(app.world().insert(place, transform3d::Position{6.0F, 0.0F, 0.0F}));
+    CHECK(app.world().insert(place, tag::Tag{7U}));
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    fps3d::WalkTo goal;
+    goal.target = 7U;
+    goal.gave_up_action = 0U;
+    CHECK(app.world().insert(body, goal));
+    auto& led = *app.world().get<fps3d::WalkTo>(body);
+    int times = 0;
+    const auto run = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            app.run_frames(1);
+            times += app.world().resource<ge::app::Actions>()->pressed("there") ? 1 : 0;
+        }
+    };
+    // Without patience it pushes for ever.
+    run(300);
+    CHECK(!led.gave_up);
+    CHECK(where(app, body).x < 1.5F);
+    led.patience = 1.0F;
+    run(90);
+    CHECK(led.gave_up);
+    CHECK(!led.arrived);
+    CHECK(times == 1);
+    CHECK(std::abs(app.world().get<transform3d::Velocity>(body)->x) < 0.01F);
+    run(120);
+    CHECK(times == 1); // said once
+    // Creeping along the wall, far behind its pace, is no better.
+    app.world().get<transform3d::Position>(place)->z = 0.8F;
+    run(180);
+    CHECK(led.gave_up);
+    CHECK(times == 2);
+    // Its goal comes on this side of the wall: it sets off, and arrives.
+    app.world().get<transform3d::Position>(place)->x = -3.0F;
+    run(240);
+    CHECK(led.arrived);
+    CHECK(!led.gave_up);
+    CHECK(times == 2);
+}
+
 TEST_CASE("fps3d: the eye of a carried body takes its heave gently, and nothing else late") {
     ge::app::App app = game();
     floor(app);

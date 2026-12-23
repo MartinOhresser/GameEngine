@@ -16,6 +16,8 @@ COMMON = {
     "kit.new_over": ("Nouvelle partie\u00a0?", "A new game?"),
     "kit.new_over.line": ("Elle prendra la place de la partie sauvegardée.", "It will take the place of the saved game."),
     "kit.unreadable": ("La sauvegarde est illisible. Rien n'a été effacé.", "The saved game cannot be read. Nothing was erased."),
+    "kit.older": ("La sauvegarde vient d'une ancienne version du jeu\u00a0: elle ne peut pas être reprise.",
+                  "The saved game comes from an older version of the game: it cannot be continued."),
     "kit.newer": ("La sauvegarde vient d'une version plus récente du jeu.", "The saved game comes from a newer version of the game."),
     "kit.saved": ("Partie sauvegardée", "Game saved"),
     "kit.save_failed": ("La partie n'a pas pu être sauvegardée.", "The game could not be saved."),

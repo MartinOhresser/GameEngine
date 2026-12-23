@@ -602,12 +602,87 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_6_fields{{{"kind", "u32", "resource", false}, {"step", "u32", "", false}, {"add", "f32", "", false}, {"grow", "f32", "", false}, {"action", "u32", "action", false}, {"wait", "u32", "", false}, {"paid", "f64", "", false}, {"rest", "u32", "", false}}};
 
+void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Stash component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "put") {
+            component.put = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "take") {
+            component.take = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "put_action") {
+            component.put_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "take_action") {
+            component.take_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "held") {
+            component.held = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Stash* component = world.get<Stash>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "put") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->put)};
+    }
+    if (field == "take") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->take)};
+    }
+    if (field == "put_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->put_action)};
+    }
+    if (field == "take_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->take_action)};
+    }
+    if (field == "held") {
+        return ::ge::app::Scalar{static_cast<double>(component->held)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Stash* component = world.get<Stash>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "put") {
+        component->put = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "take") {
+        component->take = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "put_action") {
+        component->put_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "take_action") {
+        component->take_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "held") {
+        component->held = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"put", "u32", "action", false}, {"take", "u32", "action", false}, {"put_action", "u32", "action", false}, {"take_action", "u32", "action", false}, {"held", "f32", "", false}}};
+
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
     return world.entities_with<T>();
 }
 
-constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Reserve", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Reserve>}, {"Drain", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Drain>}, {"Gain", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Gain>}, {"Transfer", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Transfer>}, {"Purchase", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Purchase>}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Yield>}, {"Ladder", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Ladder>}}};
+constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Reserve", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Reserve>}, {"Drain", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Drain>}, {"Gain", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Gain>}, {"Transfer", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Transfer>}, {"Purchase", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Purchase>}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Yield>}, {"Ladder", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Ladder>}, {"Stash", true, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Stash>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"reserve.Drain", "reserve.Gain", "transform2d.Disabled", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_0_writes{"reserve.Reserve"};
@@ -615,7 +690,9 @@ constexpr std::array<std::string_view, 0> system_1_reads{};
 constexpr std::array<std::string_view, 2> system_1_writes{"reserve.Ladder", "reserve.Reserve"};
 constexpr std::array<std::string_view, 2> system_2_reads{"transform2d.Disabled", "transform2d.Owner"};
 constexpr std::array<std::string_view, 3> system_2_writes{"reserve.Reserve", "reserve.Transfer", "reserve.Purchase"};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"reserve.flow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"reserve.climb", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"reserve.trade", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 2> system_3_reads{"transform2d.Disabled", "transform2d.Owner"};
+constexpr std::array<std::string_view, 2> system_3_writes{"reserve.Reserve", "reserve.Stash"};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"reserve.flow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"reserve.climb", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"reserve.trade", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"reserve.stow", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -632,6 +709,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &flow, "reserve.flow");
     app.add_system(::ge::app::Stage::FixedUpdate, &climb, "reserve.climb", ::ge::app::Order::between({"reserve.flow"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &trade, "reserve.trade", ::ge::app::Order::between({}, {"reserve.flow"}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &stow, "reserve.stow", ::ge::app::Order::between({"reserve.flow"}, {}));
 }
 
 } // namespace ge::mod::reserve

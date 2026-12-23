@@ -77,7 +77,69 @@ void transfer(ecs::World& world, ecs::Entity entity, Transfer& move, float tick)
     move.moved += taken;
 }
 
+/// The Reserves of a Stash: the one on it, and those on the entities that belong to it.
+std::vector<Reserve*> held_by(ecs::World& world, ecs::Entity stash) {
+    std::vector<Reserve*> held;
+    world.each<Reserve>([&](ecs::Entity entity, Reserve& stock) {
+        if (entity == stash || detail::owner_of(world, entity) == stash) {
+            held.push_back(&stock);
+        }
+    });
+    return held;
+}
+
+/// Moves what there is above the floor of from into to, as far as it has room; returns how much.
+/// (Not a gift: what comes back from a Stash was not gathered, `gained` stays as it is.)
+float move_stock(Reserve& from, Reserve& to) {
+    const float amount = std::max(std::min(from.amount - from.floor, to.max - to.amount), 0.0F);
+    from.amount -= amount;
+    to.amount += amount;
+    return amount;
+}
+
+void stow_one(ecs::World& world, ecs::Entity entity, Stash& stash) {
+    const std::vector<Reserve*> held = held_by(world, entity);
+    const ecs::Entity owner = detail::owner_of(world, entity);
+    const bool put = pressed(world, stash.put);
+    const bool take = pressed(world, stash.take);
+    float moved_in = 0.0F;
+    float moved_out = 0.0F;
+    for (Reserve* mine : held) {
+        Reserve* theirs = stock_of(world, mine->kind, owner);
+        if (theirs == nullptr || theirs == mine) {
+            continue;
+        }
+        if (put) {
+            moved_in += move_stock(*theirs, *mine);
+        } else if (take) {
+            moved_out += move_stock(*mine, *theirs);
+        }
+    }
+    stash.held = 0.0F;
+    for (const Reserve* mine : held) {
+        stash.held += mine->amount;
+    }
+    if (moved_in > 0.0F) {
+        press(world, stash.put_action);
+    }
+    if (moved_out > 0.0F) {
+        press(world, stash.take_action);
+    }
+}
+
 } // namespace
+
+void stow(ecs::World& world) {
+    // (held_by and stock_of go through the Reserves: the Stashes are listed first.)
+    std::vector<ecs::Entity> stashes;
+    world.each<const Stash>(
+        [&stashes](ecs::Entity entity, const Stash&) { stashes.push_back(entity); });
+    for (const ecs::Entity entity : stashes) {
+        if (!world.has<transform2d::Disabled>(entity)) {
+            stow_one(world, entity, *world.get<Stash>(entity));
+        }
+    }
+}
 
 void trade(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *

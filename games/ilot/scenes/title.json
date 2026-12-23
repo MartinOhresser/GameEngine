@@ -190,6 +190,7 @@
     {"name": "has_save", "components": {"tag.Tag": {"tag": "has_save"}, "toggle.Toggle": {"turn_on": "save_found", "off": "save_lost"}}},
     {"name": "has_file", "components": {"tag.Tag": {"tag": "has_file"}, "toggle.Toggle": {"turn_on": "file_found"}}},
     {"name": "save_unreadable_save_lost", "components": {"rules.Press": {"start": "save_unreadable", "action": "save_lost", "ticks": 1}}},
+    {"name": "save_older_save_lost", "components": {"rules.Press": {"start": "save_older", "action": "save_lost", "ticks": 1}}},
     {"name": "save_newer_save_lost", "components": {"rules.Press": {"start": "save_newer", "action": "save_lost", "ticks": 1}}},
     {"name": "save_found_file_found", "components": {"rules.Press": {"start": "save_found", "action": "file_found", "ticks": 1}}},
     {"name": "save_lost_file_found", "components": {"rules.Press": {"start": "save_lost", "action": "file_found", "ticks": 1}}},
@@ -200,6 +201,8 @@
     {"name": "load_lights_up", "components": {"tween2d.Track": {"field": "sprite2d.Sprite.alpha", "onto": "title_curtain", "keys": 2, "let_go": true, "start": "load_failed", "v0": 255, "t1": 30}}},
     {"name": "save_unreadable", "components": {"tag.Tag": {"tag": "save_unreadable"}, "toggle.Toggle": {"turn_on": "save_unreadable", "off": "ask_new_game"}}},
     {"name": "save_unreadable_words", "components": {"transform2d.Position": {"x": 120.0, "y": 544.8}, "transform2d.Anchor": {"anchor_x": 0.2, "anchor_y": 0.55, "offset_x": -136.0, "offset_y": 148.8}, "text2d.Text": {"string": "kit.unreadable", "font": "font", "size": 24, "pivot_x": 0, "pivot_y": 0.5, "screen": true, "red": 244, "green": 239, "blue": 230}, "toggle.ShownBy": {"toggle": "save_unreadable", "also": "options", "also_inverse": true}, "transform2d.Hidden": {}}},
+    {"name": "save_older", "components": {"tag.Tag": {"tag": "save_older"}, "toggle.Toggle": {"turn_on": "save_older", "off": "ask_new_game"}}},
+    {"name": "save_older_words", "components": {"transform2d.Position": {"x": 120.0, "y": 544.8}, "transform2d.Anchor": {"anchor_x": 0.2, "anchor_y": 0.55, "offset_x": -136.0, "offset_y": 148.8}, "text2d.Text": {"string": "kit.older", "font": "font", "size": 24, "pivot_x": 0, "pivot_y": 0.5, "screen": true, "red": 244, "green": 239, "blue": 230}, "toggle.ShownBy": {"toggle": "save_older", "also": "options", "also_inverse": true}, "transform2d.Hidden": {}}},
     {"name": "save_newer", "components": {"tag.Tag": {"tag": "save_newer"}, "toggle.Toggle": {"turn_on": "save_newer", "off": "ask_new_game"}}},
     {"name": "save_newer_words", "components": {"transform2d.Position": {"x": 120.0, "y": 544.8}, "transform2d.Anchor": {"anchor_x": 0.2, "anchor_y": 0.55, "offset_x": -136.0, "offset_y": 148.8}, "text2d.Text": {"string": "kit.newer", "font": "font", "size": 24, "pivot_x": 0, "pivot_y": 0.5, "screen": true, "red": 244, "green": 239, "blue": 230}, "toggle.ShownBy": {"toggle": "save_newer", "also": "options", "also_inverse": true}, "transform2d.Hidden": {}}},
     {"name": "starts_at_once", "components": {"rules.Press": {"start": "ask_new_game", "action": "new_game", "ticks": 1}, "toggle.ActiveBy": {"toggle": "has_file", "inverse": true}}},
@@ -279,6 +282,6 @@
     {"name": "title_sound_quit", "components": {"sound.Sound": {"sound": "ui_accept", "action": "quit"}}},
     {"name": "title_sound_new_game", "components": {"sound.Sound": {"sound": "ui_accept", "action": "new_game"}}},
     {"name": "fade_in", "components": {"transform2d.Position": {"x": 640.0, "y": 360.0}, "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5, "offset_x": 0, "offset_y": 0}, "sprite2d.Sprite": {"atlas": "kit_plain", "width": 2560, "height": 2560, "screen": true, "unlit": true, "layer": 1001, "red": 6, "green": 9, "blue": 14, "alpha": 255, "over_texts": true}, "tween2d.Tween": {"field": "sprite2d.Sprite.alpha", "from": 255, "to": 0, "ticks": 30, "easing": 2, "despawn_when_done": true}}},
-    {"name": "saved_game", "components": {"saved_game.Load": {"action": "load_game", "found": "save_found", "unreadable": "save_unreadable", "newer": "save_newer"}}}
+    {"name": "saved_game", "components": {"saved_game.Load": {"action": "load_game", "found": "save_found", "unreadable": "save_unreadable", "older": "save_older", "newer": "save_newer"}}}
   ]
 }

@@ -37,6 +37,40 @@ struct Checkpoint {
     [[nodiscard]] friend bool operator==(const Checkpoint&, const Checkpoint&) = default;
 };
 
+/// A place one may be brought back to: the start of a level, a camp fire, a house, a base. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open ones, a Return picks the one with the highest rank.
+struct Spot {
+    std::int32_t rank = 0;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(rank);
+    }
+
+    [[nodiscard]] friend bool operator==(const Spot&, const Spot&) = default;
+};
+
+/// When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot: the numbers that x, y and z name ("transform2d.Position.x", "transform3d.Position.y"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.
+struct Return {
+    std::uint32_t action = 4294967295U;
+    std::uint32_t source = 4294967295U;
+    std::uint32_t x = 4294967295U;
+    std::uint32_t y = 4294967295U;
+    std::uint32_t z = 4294967295U;
+    std::uint32_t done_action = 4294967295U;
+    std::int32_t rank = 0;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(source);
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(z);
+        hasher.add(done_action);
+        hasher.add(rank);
+    }
+
+    [[nodiscard]] friend bool operator==(const Return&, const Return&) = default;
+};
+
 /// The numbers of this entity are kept and put back by the Checkpoint.
 struct Saved {
     void hash(::ge::Hasher& /*hasher*/) const {}
@@ -47,6 +81,10 @@ struct Saved {
 /// Keeps or puts back the numbers of the Saved entities, as the Checkpoint asks.
 /// Runs in FixedUpdate.
 void keep(::ge::ecs::World& world);
+
+/// Brings whoever a Return names to the best open Spot.
+/// Runs in FixedUpdate.
+void send(::ge::ecs::World& world);
 
 /// Tells the app how to read back the resources of this module that hold state
 /// (`app.keep_state<R>()`): Kept.

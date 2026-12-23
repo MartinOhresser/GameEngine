@@ -2030,6 +2030,58 @@
                 },
                 "additionalProperties": false
               },
+              "checkpoint.Spot": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "checkpoint.Return": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "z": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
               "checkpoint.Saved": {
                 "type": "object",
                 "properties": {},
@@ -3692,8 +3744,28 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "patience": {
+                    "type": "number"
+                  },
+                  "gave_up_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "arrived": {
                     "type": "boolean"
+                  },
+                  "gave_up": {
+                    "type": "boolean"
+                  },
+                  "stuck": {
+                    "type": "number"
+                  },
+                  "mark_x": {
+                    "type": "number"
+                  },
+                  "mark_z": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -8869,6 +8941,35 @@
                 },
                 "additionalProperties": false
               },
+              "reserve.Stash": {
+                "type": "object",
+                "properties": {
+                  "put": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "take": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "put_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "take_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "held": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "ride3d.Seat": {
                 "type": "object",
                 "properties": {
@@ -9460,6 +9561,11 @@
                     "maximum": 4294967295
                   },
                   "newer": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "older": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

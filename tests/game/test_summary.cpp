@@ -103,6 +103,20 @@ TEST_CASE("summary: what a game leaves out gets a default") {
     CHECK(ge::game::default_id("a") == "ge.games.a");
 }
 
+TEST_CASE("summary: the edition of the plays that are saved is a whole number") {
+    Files files = sample();
+    const auto with = [&files](const std::string& edition) {
+        files["g/game.json"] = R"({"schema_version": 1, "name": "star_hunt", "save_edition": )" +
+                               edition + R"(, "modules": ["transform2d"],
+            "scenes": ["main.json"], "start_scene": "main"})";
+        return load(files);
+    };
+    REQUIRE(with("3").ok());
+    CHECK(with("3").game.manifest.save_edition == 3U);
+    CHECK(mentions(with("-1"), "save_edition: expected a whole number"));
+    CHECK(mentions(with("\"2\""), "save_edition"));
+}
+
 TEST_CASE("summary: a wrong version, id or icon is reported with the key") {
     CHECK(mentions(load_changed("\"1.2.3\"", "\"1.2\""), "version: \"1.2\" must be three numbers"));
     CHECK(mentions(load_changed("\"1.2.3\"", "\"1.2.x\""), "version"));
