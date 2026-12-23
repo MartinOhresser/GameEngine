@@ -88,6 +88,18 @@ Tout ce qui se frappe tient dans le module `strike3d` : un arbre, un rocher, une
 
 **Déléguer** : un habitant a son propre `Swing`, sans action ; il frappe quand une règle met `wanted` à vrai.
 
+## Monter et descendre
+
+Le module `ride3d` assoit quelqu'un sur ce qui bouge, le porte et le fait descendre : une charrette, une barque, un cheval, un wagon. Il ne sait pas ce qui fait avancer le véhicule.
+
+- **Une place** est un `ride3d.Seat` sur le véhicule. Pour plusieurs places, une pièce par place (`transform3d.Attach`, `transform2d.Owner`), chacune avec son `Seat` et sa `tag.Tag`.
+- **Le joueur** porte un `ride3d.Rider`. `board` est l'action que lève l'`interact3d.Usable` de la coque (« E : Monter »), `leave` celle de la descente. Avec `turned` à `fps3d.Look.yaw`, il regarde librement et tourne avec le véhicule. `fps3d.Walk` s'arrête tout seul : assis, le corps n'a plus de `transform3d.Velocity`, qui lui est rendue à terre.
+- **Un passager** porte le même `Rider`, sans `turned` : il se tourne et penche comme sa place. `starts_on` l'assoit dès le début (un naufragé sur son radeau) ; son `board` le fait passer d'une place à l'autre.
+- **`sit`** est la hauteur de la `Position` au-dessus du siège : positive pour un corps repéré en son milieu, négative pour un personnage repéré à ses pieds.
+- **Descendre** cherche un sol sûr, d'abord là où l'on regarde : pas trop pentu, assez haut (`drop`), avec la place du corps et sans mur entre les deux. En eau profonde le fond est trop bas : on reste, et `refused_action` est levée. `can_leave` sert à n'afficher l'invite que quand on peut descendre.
+
+Dans `game.json`, `ride3d` se place avant `fps3d` : l'œil est alors là où est le corps dans le même tick.
+
 ## Bâtir
 
 Le module `build3d` tient tout le chantier, du plan à la version suivante. Il ne connaît ni maison ni bois : un campement, une tourelle, un meuble dans une pièce se font de même.
