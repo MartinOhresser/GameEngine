@@ -49,12 +49,15 @@ TEST_CASE("model3d: a model is placed, turned, sized and tinted as its entity sa
     CHECK(app.world().insert(entity, transform3d::Position{1.0F, 2.0F, 3.0F}));
     CHECK(app.world().insert(entity, transform3d::Rotation{90.0F, 0.0F, 0.0F}));
     CHECK(app.world().insert(entity, transform3d::Scale{2.0F, 2.0F, 2.0F}));
-    CHECK(app.world().insert(entity, model3d::Model{3U, 1.5F, 255U, 128U, 0U, 0.0F}));
+    CHECK(app.world().insert(entity, model3d::Model{3U, 1.5F, 255U, 128U, 0U, 0.0F, 0.4F, 2.0F}));
     app.run_frames(1);
     REQUIRE(renderer->model_draws().size() == 1U);
     const ge::app::ModelCommand& drawn = renderer->model_draws()[0];
     CHECK(drawn.model == 3);
     CHECK(drawn.tint == 0xFF8000FFU);
+    CHECK(drawn.opacity == 0.4F);
+    CHECK(drawn.glow == 2.0F);
+    CHECK(!drawn.shadow);
     // (1, 0, 0) of the model: three times longer, a quarter turn towards -Z, then moved.
     CHECK(near(drawn.transform.point({1.0F, 0.0F, 0.0F}), {1.0F, 2.0F, 0.0F}));
 }

@@ -35,7 +35,8 @@ app::MeshCommand material_of(const ecs::World& world, ecs::Entity entity) {
         mesh.color = rgba(200U, 200U, 200U);
         return mesh;
     }
-    mesh.color = rgba(material->red, material->green, material->blue);
+    mesh.color =
+        (rgba(material->red, material->green, material->blue) & ~0xFFU) | channel(material->alpha);
     mesh.lit = material->lit;
     if (material->glow > 0.0F) {
         mesh.glow = times(mesh.color, 24U, material->glow) |

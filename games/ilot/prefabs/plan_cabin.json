@@ -1,0 +1,99 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "plan_cabin",
+  "components": {
+    "build3d.Plan": {"order": 0, "prefab": "cabin", "width": 5.2, "depth": 5.4, "height": 3, "left": 1, "uneven": 0.7},
+    "toggle.ActiveBy": {"toggle": "step_cabin"}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1},
+        "model3d.Model": {"model": "cabane_c", "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2},
+        "model3d.Model": {"model": "cabane_c", "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": -2.7},
+        "mesh3d.Box": {"width": 5.2, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": 2.7},
+        "mesh3d.Box": {"width": 5.2, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": -2.6, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 5.4},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 2.6, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 5.4},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": -2.7},
+        "mesh3d.Box": {"width": 5.2, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": 2.7},
+        "mesh3d.Box": {"width": 5.2, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": -2.6, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 5.4},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 2.6, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 5.4},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    }
+  ]
+}

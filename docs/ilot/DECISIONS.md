@@ -43,6 +43,20 @@ Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape
 | 11 | La gestion en vue FPS | **toujours en vue FPS**, avec des points de vue gagnés à chaque âge (colline, tour, phare, ballon, dirigeable, hélicoptère, drone) pour planifier d'en haut | garde l'immersion, tout en rendant la gestion d'une ville possible |
 | 12 | Ton | **doux, un peu d'humour** (dans les journaux, les rivaux, les habitants), jamais cynique | va avec la contemplation |
 
+## L'âge 0 jouable : choix pris en le construisant (22 décembre 2026)
+
+À confirmer par Martin en jouant ; chacun se change dans `games/ilot/tools/`.
+
+- **Deux boutons** : E se sert de ce qu'on regarde, le clic gauche de ce qu'on tient.
+- **La hachette coupe et bâtit** : pas de maillet à fabriquer en plus.
+- **Le jour suit l'histoire** : chaque étape a son heure, vers laquelle le soleil glisse. Personne n'est pressé par la nuit, et chaque geste a la lumière qui lui va.
+- **Pas de jauge de survie** (faim, soif, froid) : l'objectif les raconte.
+- **Maëlle arrive seule**, au deuxième matin, attirée par le feu, avec sa barque percée. Aller la chercher en mer demanderait de naviguer, que l'âge 1 apporte.
+- **Une seule nuit de feu** au lieu de trois : 10 à 15 minutes bien remplies d'abord.
+- **La fin se regarde depuis la plage du réveil**, dans la même scène : le grand feu, un jour qui passe, un radeau qui répond. Elle ramène à l'écran titre : l'âge 1 n'existe pas encore, « la suite » ne mènerait nulle part.
+- **On enjambe les rondins** d'un palmier abattu pour les ramasser, sans touche ni détour.
+- **Les palmiers à abattre sont plus jeunes** (quatre cinquièmes de la taille des autres) et un peu en avant de la jungle : on les reconnaît, et ils tombent à découvert.
+
 ## Récit et interface de l'âge 0 (22 décembre 2026, proposés par la session ilot-recit)
 
 Choix pris par défaut, conformes au GDD ; Martin peut en changer un à tout moment.
