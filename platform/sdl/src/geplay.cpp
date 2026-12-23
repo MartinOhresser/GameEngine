@@ -202,7 +202,10 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     play.window_height = arguments.window_height;
     play.save_path = save_path_of(arguments, loaded.game.manifest.name);
     play.settings_path = beside(play.save_path, "settings.txt");
-    play.saved_game_path = beside(play.save_path, "world.sav");
+    // A scenario starts with no saved game, and leaves that of the player alone.
+    if (arguments.scenario.empty()) {
+        play.saved_game_path = beside(play.save_path, "world.sav");
+    }
     play.stats = arguments.stats ? &out : nullptr;
     const auto [width, height] = window_size_of(loaded, play);
 

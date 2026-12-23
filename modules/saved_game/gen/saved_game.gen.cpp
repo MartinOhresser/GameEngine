@@ -26,6 +26,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.failed = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "taken_up") {
             component.taken_up = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "asked") {
+            component.asked = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -48,6 +50,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "taken_up") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->taken_up)};
+    }
+    if (field == "asked") {
+        return ::ge::app::Scalar{static_cast<bool>(component->asked)};
     }
     return std::nullopt;
 }
@@ -75,10 +80,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->taken_up = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "asked") {
+        component->asked = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_0_fields{{{"action", "u32", "action", false}, {"saved", "u32", "action", false}, {"failed", "u32", "action", false}, {"taken_up", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_0_fields{{{"action", "u32", "action", false}, {"saved", "u32", "action", false}, {"failed", "u32", "action", false}, {"taken_up", "u32", "action", false}, {"asked", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -162,8 +171,8 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Save", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Save>}, {"Load", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Load>}}};
 
-constexpr std::array<std::string_view, 1> system_0_reads{"saved_game.Save"};
-constexpr std::array<std::string_view, 1> system_0_writes{"saved_game.Load"};
+constexpr std::array<std::string_view, 0> system_0_reads{};
+constexpr std::array<std::string_view, 2> system_0_writes{"saved_game.Save", "saved_game.Load"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"saved_game.ask", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 0> depends{};

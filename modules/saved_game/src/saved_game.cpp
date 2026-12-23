@@ -30,14 +30,20 @@ struct Buttons {
 };
 
 void tell(ecs::World& world, const Buttons& buttons, SavedGameAnswer answer) {
-    world.each<const Save>([&buttons, answer](ecs::Entity, const Save& save) {
+    world.each<Save>([&buttons, answer](ecs::Entity, Save& save) {
+        if (!save.asked) {
+            return;
+        }
         if (answer == SavedGameAnswer::Saved) {
             buttons.press(save.saved);
         } else if (answer == SavedGameAnswer::Failed) {
             buttons.press(save.failed);
         } else if (answer == SavedGameAnswer::TakenUp) {
             buttons.press(save.taken_up);
+        } else {
+            return;
         }
+        save.asked = false;
     });
     world.each<const Load>([&buttons, answer](ecs::Entity, const Load& load) {
         if (answer == SavedGameAnswer::Found) {
@@ -61,8 +67,11 @@ void ask(ecs::World& world) {
     for (const SavedGameAnswer answer : std::exchange(game->answers, {})) {
         tell(world, buttons, answer);
     }
-    world.each<const Save>([&buttons, game](ecs::Entity, const Save& save) {
-        game->save = game->save || buttons.pressed(save.action);
+    world.each<Save>([&buttons, game](ecs::Entity, Save& save) {
+        if (buttons.pressed(save.action)) {
+            save.asked = true;
+            game->save = true;
+        }
     });
     world.each<Load>([&buttons, game](ecs::Entity, Load& load) {
         game->look = game->look || !std::exchange(load.looked, true);

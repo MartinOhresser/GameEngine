@@ -18,7 +18,7 @@ namespace ge::runner {
 ///
 /// `run` without fields answers the number of ticks played. A field that is not there (its entity
 /// is gone) is "none"; a line that is not understood is answered by "error" and why. Ends with
-/// the input. The tick of a scenario's input is the number of ticks played when it was `set`.
+/// the input. A play that is saved is kept in memory, for this run only. The tick of a scenario's input is the number of ticks played when it was `set`.
 /// Returns false, with the problems in `err`, if the game cannot start.
 bool play_commands(const game::Game& game, std::span<const game::ModuleEntry> modules,
                    std::istream& in, std::ostream& out, std::ostream& err);
