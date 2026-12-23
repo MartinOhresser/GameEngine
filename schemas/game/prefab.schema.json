@@ -3720,6 +3720,18 @@
             },
             "step_dip": {
               "type": "number"
+            },
+            "heave_ease": {
+              "type": "number"
+            },
+            "lag": {
+              "type": "number"
+            },
+            "last_height": {
+              "type": "number"
+            },
+            "followed": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -17680,6 +17692,18 @@
                   },
                   "step_dip": {
                     "type": "number"
+                  },
+                  "heave_ease": {
+                    "type": "number"
+                  },
+                  "lag": {
+                    "type": "number"
+                  },
+                  "last_height": {
+                    "type": "number"
+                  },
+                  "followed": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
