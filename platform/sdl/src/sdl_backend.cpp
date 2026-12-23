@@ -19,6 +19,7 @@
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <stb_image.h>
 #include <string>
 #include <utility>
@@ -303,6 +304,12 @@ public:
         frame3d_ = true;
     }
 
+    void draw_posed_model(const app::ModelCommand& model, std::span<const Mat4> pose) override {
+        draw_model(model);
+        model_draws_.back().pose = static_cast<int>(poses_.size());
+        poses_.insert(poses_.end(), pose.begin(), pose.end());
+    }
+
     /// How the 3D is drawn: "gpu (<api>)" on the graphics card, "geometry" by the processor
     /// through SDL_RenderGeometry, empty before a frame drew any.
     [[nodiscard]] std::string way_3d() const {
@@ -363,6 +370,9 @@ public:
         }
     }
 
+    /// Whether the frames presented from now on are read back.
+    void set_capture(bool on) noexcept { capture_ = on; }
+
     /// How fine the 3D picture is (app::setting::graphics_quality).
     void set_quality(int level) noexcept { quality_ = level; }
 
@@ -399,6 +409,7 @@ public:
         meshes_.clear();
         model_draws_.clear();
         waters_.clear();
+        poses_.clear();
         view3d_.reset();
         scene3d_ = {};
         frame3d_ = false;
@@ -496,7 +507,8 @@ private:
             return;
         }
         const Frame3D frame{&meshes_, &model_draws_, &models_, view3d_.value_or(app::View3D{}),
-                            scene3d_, effects_,      quality_, &waters_};
+                            scene3d_, effects_,      quality_, &waters_,
+                            &poses_};
         const float width = half_width_ * 2.0F;
         const float height = half_height_ * 2.0F;
         if (session_->gpu && !gpu3d_tried_) {
@@ -1462,7 +1474,8 @@ private:
     std::vector<app::MeshCommand> meshes_;
     std::vector<app::ModelCommand> model_draws_;
     std::vector<app::WaterCommand> waters_;
-    ModelAssets models_; ///< The game's models, by index.
+    std::vector<Mat4> poses_; ///< Of the copies whose nodes move (ModelCommand::pose).
+    ModelAssets models_;      ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;
     bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
@@ -1985,6 +1998,7 @@ struct SdlBackend::Impl {
     std::uint64_t start_ns = 0;
     bool headless = false;
     bool capture = false;
+    bool keeping = true;   ///< With capture: frames are read back.
     bool software = false; ///< Drawn by the processor, never on a GPU device.
     bool vsync = true;
     bool quit = false;
@@ -2288,8 +2302,8 @@ std::pair<int, int> SdlBackend::view_size() const {
 }
 
 void SdlBackend::reset_assets() {
-    impl_->renderer =
-        std::make_shared<SdlRenderer>(impl_->session, impl_->capture, impl_->width, impl_->height);
+    impl_->renderer = std::make_shared<SdlRenderer>(
+        impl_->session, impl_->capture && impl_->keeping, impl_->width, impl_->height);
     impl_->audio = std::make_shared<SdlAudio>(impl_->session);
 }
 
@@ -2568,6 +2582,12 @@ std::string SdlBackend::way_3d() const {
 std::string SdlBackend::render_driver() const {
     const char* name = SDL_GetRendererName(impl_->session->renderer);
     return name == nullptr ? std::string() : std::string(name);
+}
+
+void SdlBackend::keep_frames(bool on) {
+    // Kept for the renderer made anew when the window changes.
+    impl_->keeping = on;
+    impl_->renderer->set_capture(impl_->capture && on);
 }
 
 bool SdlBackend::save_frame_bmp(const std::string& path, std::string& error) const {

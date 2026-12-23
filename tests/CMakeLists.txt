@@ -8,6 +8,7 @@ add_executable(
   core/test_random.cpp
   core/test_swell.cpp
   core/test_version.cpp
+  game/test_animations.cpp
   game/test_atlas.cpp
   game/test_game.cpp
   game/test_gltf.cpp

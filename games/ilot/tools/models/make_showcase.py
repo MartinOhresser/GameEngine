@@ -7,7 +7,8 @@ them with the preview and to measure the drawing.
 
 Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
 side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
-'oeuvres', the works that end them; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
+'oeuvres', the works that end them; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'lagon', 'lancer' and
+'remonter', the cast net; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
 """
 
 from __future__ import annotations
@@ -206,6 +207,7 @@ class Showcase:
         self.place("panier", -2.6, -2.8, index=0)
         self.place("maelle", -0.8, 0.0, 160)
         self.place("joss", 1.6, -0.6, 200)
+        self.place("matelot", 2.7, 0.3, 170)
 
     def seat(self, boat: str, z: float = -0.62, at=(0.0, 0.35, 1.6), fov: float = 75) -> None:
         """A rowboat seen by who sits in it, and Maelle's raft ahead."""
@@ -279,6 +281,20 @@ class Showcase:
         self.world("jour", (0.0, 1.6, 0.0), (0.0, 0.9, -2.0), fov=75)
         self.place("filet_vue", 0.28, -0.55, y=1.2)
 
+    def lagoon(self) -> None:
+        """The cast net in its states: in the air, on the water, hauled in full, laid by."""
+        self.world("jour", (0.0, 3.2, 6.4), (0.0, 0.3, -0.6), fov=60)
+        self.place("epervier_ouvert", -3.0, -1.6, y=1.4)
+        self.place("epervier_pose", 1.4, -2.2)
+        self.place("epervier_plein", 1.3, 2.0, -35)
+        self.place("epervier", -1.4, 2.2)
+        self.place("habitant", -3.4, 1.4, 160, index=2)
+
+    def cast(self, name: str = "epervier_vue") -> None:
+        """The cast net held in first person."""
+        self.world("jour", (0.0, 1.6, 0.0), (0.0, 1.05, -1.2), fov=72)
+        self.place(name, 0.0, -0.66, y=1.28)
+
     def felling(self) -> None:
         """The palm and its two notched states, the notch seen nearly in profile."""
         self.world("jour", (0.0, 1.5, 3.0), (0.0, 1.2, 0.0), fov=55)
@@ -335,7 +351,7 @@ def write(out: Path) -> None:
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
               "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
-              "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(),
+              "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(), "lagon": lambda s: s.lagoon(), "lancer": lambda s: s.cast(), "remonter": lambda s: s.cast("epervier_plein_vue"),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()

@@ -354,15 +354,37 @@ Vec3 from_linear(Vec3 color, bool film) {
     return film ? color : app::srgb_from_linear(color);
 }
 
-/// The triangles of one copy of a model, in the colours of its materials, lit at their corners.
-void paint_model(const Painter& painter, const app::ModelCommand& command,
-                 const ModelAsset& asset) {
+/// What a thin or leafy matter of colour `albedo` lets through of the sun where the sun does not
+/// light it, as `surface_light` of scene.hlsli adds it.
+Vec3 let_through(const app::Scene3D& scene, Vec3 albedo, float through, Vec3 normal,
+                 bool film) noexcept {
+    const float facing = dot(normalize(normal), -normalize(scene.sun_direction));
+    const float share =
+        through * (1.0F - std::max(facing, 0.0F)) * (0.6F + (0.4F * std::abs(facing)));
+    return scaled(albedo, light_of(scene.sun_color, film) * (scene.sun_intensity * share));
+}
+
+/// Where the nodes of a copy are moved, or null when they stay where the file puts them.
+const Mat4* pose_of(const Frame3D& frame, const app::ModelCommand& command,
+                    const app::ModelData& model) {
+    const auto first = static_cast<std::size_t>(std::max(command.pose, 0));
+    if (command.pose < 0 || frame.poses == nullptr ||
+        first + model.nodes.size() > frame.poses->size()) {
+        return nullptr;
+    }
+    return &(*frame.poses)[first];
+}
+
+/// The triangles of the node `node` (all of them: -1) of a copy of a model, placed by `place`, in
+/// the colours of its materials, lit at their corners.
+void paint_model(const Painter& painter, const app::ModelCommand& command, const Mat4& place,
+                 int node, const ModelAsset& asset) {
     const app::ModelData& model = *asset.data;
-    const Mat4 normals = normal_matrix(command.transform);
+    const Mat4 normals = normal_matrix(place);
     const bool film = painter.effects->film;
     const Vec3 tint = light_of(command.tint, film);
     const Vec3 glow = tint * std::max(command.glow, 0.0F);
-    for (const app::ModelPart& part : model.drawn_parts(command.hidden)) {
+    for (const app::ModelPart& part : model.drawn_parts(command.hidden, node)) {
         const app::ModelMaterial& material = model.materials[part.material];
         const Vec3 painted = material.tintable ? tint : Vec3{1.0F, 1.0F, 1.0F};
         const Vec3 average = part.material < asset.mean_colors.size()
@@ -376,7 +398,7 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
             for (std::size_t i = 0; i < 3U; i += 1U) {
                 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
                 corner[i] = &model.vertices[model.indices[first + i]];
-                world[i] = command.transform.point(corner[i]->position);
+                world[i] = place.point(corner[i]->position);
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
             const bool back = painter.facing_away(world);
@@ -389,7 +411,10 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
                 const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), painted);
-                colors[i] = painter.developed(shade(*painter.scene, color, emissive + glow, true,
+                const Vec3 passed =
+                    let_through(*painter.scene, color, material.through, normal, film);
+                const Vec3 lamp = emissive + scaled(glow, rgb_of_bytes(corner[i]->color));
+                colors[i] = painter.developed(shade(*painter.scene, color, lamp + passed, true,
                                                     world[i], normal, painter.view->eye, film));
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
@@ -434,6 +459,21 @@ void paint_water(const Painter& painter, const app::WaterCommand& water) {
         const Vec3 across = corner + Vec3{step_x, 0.0F, step_z};
         through.add({corner, corner + Vec3{0.0F, 0.0F, step_z}, across}, {lit, lit, lit});
         through.add({corner, across, corner + Vec3{step_x, 0.0F, 0.0F}}, {lit, lit, lit});
+    }
+}
+
+/// A copy of a model: whole, or node by node when its nodes move.
+void paint_copy(const Painter& painter, const Frame3D& frame, const app::ModelCommand& command,
+                const ModelAsset& asset) {
+    const Mat4* pose = pose_of(frame, command, *asset.data);
+    if (pose == nullptr) {
+        paint_model(painter, command, command.transform, -1, asset);
+        return;
+    }
+    const std::span<const Mat4> moved(pose, asset.data->nodes.size());
+    for (std::size_t node = 0; node < moved.size(); node += 1U) {
+        paint_model(painter, command, command.transform * moved[node], static_cast<int>(node),
+                    asset);
     }
 }
 
@@ -511,6 +551,7 @@ struct ModelMaterialUniforms {
     std::array<float, 4> base_color{};
     std::array<float, 4> emissive{};
     std::array<float, 4> surface{};
+    std::array<float, 4> matter{};
 };
 
 static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.hlsl");
@@ -518,10 +559,10 @@ static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.
 /// The world's depths start here: those before are kept for what is held in view.
 constexpr float world_depth_from = 0.005F;
 
-Instance instance_of(const app::ModelCommand& command, bool film) {
+Instance instance_of(const app::ModelCommand& command, const Mat4& place, bool film) {
     Instance made;
-    made.place = command.transform;
-    const Mat4 turn = normal_matrix(command.transform);
+    made.place = place;
+    const Mat4 turn = normal_matrix(place);
     for (std::size_t column = 0; column < 3U; column += 1U) {
         for (std::size_t row = 0; row < 3U; row += 1U) {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): below 12.
@@ -542,6 +583,7 @@ ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material, bool
     made.emissive = four(film ? material.emissive : app::srgb_from_linear(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
                     material.mask ? material.alpha_cutoff : 0.0F, material.tintable ? 1.0F : 0.0F};
+    made.matter = {material.through, 0.0F, 0.0F, 0.0F};
     return made;
 }
 
@@ -753,9 +795,9 @@ void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float h
                 near_eye.out = &held;
                 near_eye.view = &in_perspective;
                 near_eye.view_projection = frame.view.in_view_projection(aspect, command.view_fov);
-                paint_model(near_eye, command, (*frame.assets)[index]);
+                paint_copy(near_eye, frame, command, (*frame.assets)[index]);
             } else {
-                paint_model(through, command, (*frame.assets)[index]);
+                paint_copy(through, frame, command, (*frame.assets)[index]);
             }
         }
     }
@@ -1180,17 +1222,21 @@ void sort_models(const Frame3D& frame, Sorted& sorted) {
     }
 }
 
+/// Solid copies whose keys are equal are drawn together, by the order of the keys.
+auto solid_key(const app::ModelCommand& drawn) {
+    return std::tuple{drawn.in_view, drawn.in_view ? drawn.view_fov : 0.0F,
+                      drawn.model,   drawn.hidden,
+                      drawn.shadow,  drawn.pose >= 0};
+}
+
 Sorted sorted_of(const Frame3D& frame) {
     Sorted sorted;
     sort_meshes(frame, sorted);
     sort_models(frame, sorted);
-    const auto key = [](const app::ModelCommand* drawn) {
-        return std::tuple{drawn->in_view, drawn->in_view ? drawn->view_fov : 0.0F, drawn->model,
-                          drawn->hidden, drawn->shadow};
-    };
-    std::ranges::stable_sort(
-        sorted.solid,
-        [&key](const app::ModelCommand* a, const app::ModelCommand* b) { return key(a) < key(b); });
+    std::ranges::stable_sort(sorted.solid,
+                             [](const app::ModelCommand* a, const app::ModelCommand* b) {
+                                 return solid_key(*a) < solid_key(*b);
+                             });
     std::ranges::stable_sort(sorted.through, [](const Far& a, const Far& b) {
         return a.in_view != b.in_view ? b.in_view : a.distance > b.distance;
     });
@@ -1199,6 +1245,47 @@ Sorted sorted_of(const Frame3D& frame) {
 
 } // namespace
 
+void Gpu3D::gather_alike(const Frame3D& frame, std::span<const app::ModelCommand* const> alike,
+                         bool blended, bool joins, std::vector<Instance>& copies) {
+    const app::ModelCommand& drawn = *alike.front();
+    const app::ModelData& model = *(*frame.assets)[static_cast<std::size_t>(drawn.model)].data;
+    Batch batch{drawn.model,
+                static_cast<std::uint32_t>(copies.size()),
+                static_cast<std::uint32_t>(alike.size()),
+                drawn.in_view,
+                drawn.in_view ? drawn.view_fov : 0.0F,
+                drawn.hidden,
+                drawn.shadow,
+                blended};
+    if (pose_of(frame, drawn, model) == nullptr) {
+        if (joins && !batches_.empty() && batches_.back().joins(batch)) {
+            batches_.back().count += batch.count;
+        } else {
+            batches_.push_back(batch);
+        }
+        for (const app::ModelCommand* copy : alike) {
+            copies.push_back(instance_of(*copy, copy->transform, film_));
+        }
+        return;
+    }
+    // Node after node, each drawn once for all the copies.
+    for (std::size_t node = 0; node < model.nodes.size(); node += 1U) {
+        batch.node = static_cast<int>(node);
+        if (model.drawn_parts(batch.hidden, batch.node).empty()) {
+            continue;
+        }
+        batch.first = static_cast<std::uint32_t>(copies.size());
+        for (const app::ModelCommand* copy : alike) {
+            const Mat4* pose = pose_of(frame, *copy, model);
+            const Mat4 place = pose == nullptr
+                                   ? copy->transform
+                                   : copy->transform * std::span(pose, model.nodes.size())[node];
+            copies.push_back(instance_of(*copy, place, film_));
+        }
+        batches_.push_back(batch);
+    }
+}
+
 std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
     batches_.clear();
     blended_.clear();
@@ -1206,22 +1293,14 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
 
     std::vector<Instance> copies;
     copies.reserve(sorted.solid.size() + sorted.through.size());
-    // Adds a copy to the last batch when it can be drawn with it, else to a new one.
-    const auto add = [this, &copies](const app::ModelCommand& drawn, bool blended, bool joins) {
-        const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
-        const Batch wanted{drawn.model,  static_cast<std::uint32_t>(copies.size()),
-                           1U,           drawn.in_view,
-                           fov,          drawn.hidden,
-                           drawn.shadow, blended};
-        if (joins && !batches_.empty() && batches_.back().joins(wanted)) {
-            batches_.back().count += 1U;
-        } else {
-            batches_.push_back(wanted);
+    const std::span<const app::ModelCommand* const> solid(sorted.solid);
+    for (std::size_t first = 0; first < solid.size();) {
+        std::size_t last = first + 1U;
+        while (last < solid.size() && solid_key(*solid[last]) == solid_key(*solid[first])) {
+            last += 1U;
         }
-        copies.push_back(instance_of(drawn, film_));
-    };
-    for (const app::ModelCommand* drawn : sorted.solid) {
-        add(*drawn, false, true);
+        gather_alike(frame, solid.subspan(first, last - first), false, false, copies);
+        first = last;
     }
     // Copies that follow each other in the order of distance are still drawn together.
     bool after_copy = false;
@@ -1232,9 +1311,9 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
             continue;
         }
         const std::size_t before = batches_.size();
-        add(*seen.copy, true, after_copy);
-        if (batches_.size() != before) {
-            blended_.push_back({nullptr, before, seen.in_view});
+        gather_alike(frame, std::span(&seen.copy, 1U), true, after_copy, copies);
+        for (std::size_t made = before; made < batches_.size(); made += 1U) {
+            blended_.push_back({nullptr, made, seen.in_view});
         }
         after_copy = true;
     }
@@ -1293,7 +1372,7 @@ void Gpu3D::draw_batch(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, c
         {{made.vertices, 0U},
          {instances_, batch.first * static_cast<std::uint32_t>(sizeof(Instance))}}};
     SDL_GPUGraphicsPipeline* bound = nullptr;
-    for (const app::ModelPart& part : model.drawn_parts(batch.hidden)) {
+    for (const app::ModelPart& part : model.drawn_parts(batch.hidden, batch.node)) {
         const app::ModelMaterial& material = model.materials[part.material];
         SDL_GPUGraphicsPipeline* const solid =
             material.double_sided ? model_two_sided_ : model_pipeline_;

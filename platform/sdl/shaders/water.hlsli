@@ -8,7 +8,8 @@ struct WaterShape
     float4 surface;   // x: height of the still water, y: sharpness of the crests, z: the depth from
                       // which the waves are whole, w: seconds the small waves have moved
     float4 bottom;    // xy: first corner of the relief (x and z), zw: 1 / its size
-    float4 bottom_map; // xy: half a texel, zw: 1 less a texel; all 0 without a relief
+    float4 bottom_map; // xy: 1 less a texel, z: how much higher the water is than when the map
+                       // was made; all 0 without a relief
 };
 
 // How deep the still water is over the place `at` (x and z): very, where there is no relief.
@@ -16,9 +17,9 @@ struct WaterShape
 float deep_at(WaterShape water, Texture2D map, SamplerState map_sampler, float2 at)
 {
     float2 share = (at - water.bottom.xy) * water.bottom.zw;
-    float2 uv = water.bottom_map.xy + share * water.bottom_map.zw;
-    float deep = map.SampleLevel(map_sampler, uv, 0.0).r;
-    bool inside = water.bottom_map.z > 0.0 && all(share >= 0.0) && all(share <= 1.0);
+    float2 uv = 0.5 * (1.0 - water.bottom_map.xy) + share * water.bottom_map.xy;
+    float deep = map.SampleLevel(map_sampler, uv, 0.0).r + water.bottom_map.z;
+    bool inside = water.bottom_map.x > 0.0 && all(share >= 0.0) && all(share <= 1.0);
     return inside ? deep : 1000.0;
 }
 

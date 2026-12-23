@@ -102,25 +102,11 @@ app::DrawCommand sprite_command(const ecs::World& world, ecs::Entity entity, con
     return command;
 }
 
-/// The number `field` (an index into the game's field table) of `entity`, when the game knows the
-/// field and the entity has its component.
-std::optional<double> number_of(const ecs::World& world, const app::FieldTable* table,
-                                ecs::Entity entity, std::uint32_t field) {
-    if (table == nullptr || field >= table->entries.size()) {
-        return std::nullopt;
-    }
-    const app::FieldEntry& entry = table->entries[field];
-    if (entry.component == nullptr || entry.component->read == nullptr) {
-        return std::nullopt;
-    }
-    const auto value = entry.component->read(world, entity, entry.field);
-    return value ? std::optional<double>(app::scalar_as<double>(*value)) : std::nullopt;
-}
-
+/// Whether what `entity` is asks for `clip`.
 bool holds(const ecs::World& world, const app::FieldTable* table, ecs::Entity entity,
            const AnimationClip& clip) {
     if (clip.and_field != no_field) {
-        const std::optional<double> also = number_of(world, table, entity, clip.and_field);
+        const std::optional<double> also = app::number_in(world, table, entity, clip.and_field);
         if (!also) {
             return false;
         }
@@ -133,7 +119,7 @@ bool holds(const ecs::World& world, const app::FieldTable* table, ecs::Entity en
     if (clip.field == no_field) {
         return true;
     }
-    const std::optional<double> number = number_of(world, table, entity, clip.field);
+    const std::optional<double> number = app::number_in(world, table, entity, clip.field);
     if (!number) {
         return false;
     }
@@ -261,7 +247,7 @@ void face(ecs::World& world) {
             number = velocity == nullptr ? std::nullopt
                                          : std::optional<double>(static_cast<double>(velocity->x));
         } else {
-            number = number_of(world, table, entity, facing.field);
+            number = app::number_in(world, table, entity, facing.field);
         }
         const auto threshold = static_cast<double>(facing.threshold);
         if (number && *number > threshold) {

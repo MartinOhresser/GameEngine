@@ -277,3 +277,83 @@ TEST_CASE("water3d: what is attached to a hull follows it in the same tick") {
         CHECK(near(height_of(app, oar), height_of(app, hull) + 0.5F));
     }
 }
+
+TEST_CASE("water3d: what moves in the water leaves foam that spreads, fades and is gone") {
+    ge::app::App app = game();
+    water3d::Water sea;
+    sea.swell = 0.0F;
+    add_water(app, sea);
+    const ge::ecs::Entity hull = app.world().spawn();
+    CHECK(app.world().insert(hull, transform3d::Position{}));
+    CHECK(app.world().insert(hull, transform3d::Velocity{0.0F, 0.0F, -2.0F}));
+    water3d::Wake wake;
+    wake.step = 0.5F;
+    wake.life = 1.0F;
+    wake.grow = 0.5F;
+    CHECK(app.world().insert(hull, wake));
+    app.run_frames(58);
+    const auto behind = water3d::foams_of(app.world());
+    CHECK(behind.size() == 3U);
+    float widest = 0.0F;
+    float narrowest = 10.0F;
+    for (const ge::app::WaterFoam& foam : behind) {
+        CHECK(foam.z < 0.0F);
+        CHECK(foam.strength < 0.7F);
+        widest = std::max(widest, foam.half_width);
+        narrowest = std::min(narrowest, foam.half_width);
+    }
+    CHECK(widest > narrowest + 0.2F);
+    // Put somewhere else, it did not swim there.
+    app.world().get<transform3d::Position>(hull)->x = 50.0F;
+    app.run_frames(1);
+    for (const ge::app::WaterFoam& foam : water3d::foams_of(app.world())) {
+        CHECK(foam.half_depth < 2.0F);
+    }
+    // Still, it leaves no more, and what it left goes.
+    CHECK(app.world().insert(hull, transform3d::Velocity{}));
+    app.run_frames(70);
+    CHECK(water3d::foams_of(app.world()).empty());
+}
+
+TEST_CASE("water3d: a blade out of the water leaves no foam, nor where it was dipped again") {
+    ge::app::App app = game();
+    water3d::Water sea;
+    sea.swell = 0.0F;
+    add_water(app, sea);
+    const ge::ecs::Entity blade = app.world().spawn();
+    CHECK(app.world().insert(blade, transform3d::Position{0.0F, 0.5F, 0.0F}));
+    CHECK(app.world().insert(blade, transform3d::Velocity{3.0F, 0.0F, 0.0F}));
+    // At the end of an oar that is turned to the front.
+    CHECK(app.world().insert(blade, transform3d::Rotation{90.0F, 0.0F, 0.0F}));
+    water3d::Wake wake;
+    wake.offset_x = 2.0F;
+    CHECK(app.world().insert(blade, wake));
+    app.run_frames(60);
+    CHECK(water3d::foams_of(app.world()).empty());
+    app.world().get<transform3d::Position>(blade)->y = -0.1F;
+    app.run_frames(5);
+    CHECK(water3d::foams_of(app.world()).empty());
+    app.run_frames(15);
+    const auto left = water3d::foams_of(app.world());
+    CHECK(left.size() == 1U);
+    CHECK(near(left.front().z, -2.0F));
+}
+
+TEST_CASE("water3d: the outline of an open hull keeps the water out, even without foam") {
+    ge::app::App app = game();
+    const ge::ecs::Entity hull = app.world().spawn();
+    CHECK(app.world().insert(hull, transform3d::Position{}));
+    water3d::Foam outline;
+    outline.strength = 0.0F;
+    CHECK(app.world().insert(hull, outline));
+    CHECK(water3d::foams_of(app.world()).empty());
+    outline.dry = true;
+    outline.front = -1.0F;
+    outline.back = 0.5F;
+    CHECK(app.world().insert(hull, outline));
+    const auto foams = water3d::foams_of(app.world());
+    CHECK(foams.size() == 1U);
+    CHECK(foams.front().dry);
+    CHECK(foams.front().front == 0.0F);
+    CHECK(foams.front().back == 0.5F);
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "animation3d",
+  "version": "0.1.0",
+  "description": "Plays the animations of 3D models (ADR 0023): people who walk, work, sit and wave, animals, doors, machines. Each entity plays the animation its state asks for (how fast it goes, any number of its components), passes smoothly from one to the next, walks at the pace of the ground without sliding feet, holds the tool an animation needs, and turns towards where it goes or whoever comes near. It runs in the simulation: the same on every run and every machine.",
+  "depends": ["transform2d", "transform3d", "tag", "model3d"],
+  "components": [
+    {
+      "name": "Animator",
+      "description": "Plays, on the entity's model3d.Model, the Clip of set (an item of the game's \"animation_set\" list) that its state asks for (see Clip), by its model3d.Pose, which it is given if it has none. speed multiplies the pace of the clips that do not follow the ground. moving is how fast the entity goes along the ground, in units a second, however it is moved (a velocity, a path, a character walked by the player): a number for the Clips to look at (field \"animation3d.Animator.moving\"). acted is on for the tick when the clip reaches its moment (see Clip.action_at). clip (which Clip plays, by its place among them), undoing (it is played backwards before it is left), last_x, last_z and known are its memory. A transform2d.Disabled entity stays on its moment.",
+      "replicable": true,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "animation_set" },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "moving", "type": "f32", "default": 0 },
+        { "name": "acted", "type": "bool", "default": false },
+        { "name": "clip", "type": "u32", "default": 4294967295 },
+        { "name": "undoing", "type": "bool", "default": false },
+        { "name": "last_x", "type": "f32", "default": 0 },
+        { "name": "last_z", "type": "f32", "default": 0 },
+        { "name": "known", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Clip",
+      "description": "One animation of a set, for the Animators of that set: an entity of its own, which draws nothing. animation names an animation of the game's models; a model that has none of that name skips the clip. It is chosen when its condition holds: the animated entity's own number field (\"module.Component.field\", for example \"animation3d.Animator.moving\"; a bool counts as 0 or 1) is between min and max (its size alone, whatever its sign, with absolute), and and_field, between and_min and and_max, too. A clip without a field always holds: give it the lowest priority. Among the clips that hold, the highest priority wins, then the oldest. The pose passes to the new clip in fade seconds. speed is its pace, 1 the file's own; below 0 it plays backwards (a door that closes by the animation that opens it: two clips of one animation go on from where it is). stride is how many units a second the animation walks at speed 1 (0: what the file says; below 0: none): such a clip follows the ground, its pace is that of the entity, and from one such clip to another the feet keep their step. once stops it on its last moment even if the file says it loops. undo plays it backwards to its start before it is left (getting up again after sitting down). scatter starts it at a moment that differs from one entity to the next, so that a crowd does not move as one. action, if any, is raised when it reaches the second action_at (below 0: the blow the file marks, or else its end). hold names a model that is in the entity's hand while the clip plays (model3d.Held, by the sockets socket and grip); when a set has such clips, its other clips have empty hands.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "animation_set" },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "animation", "type": "u32", "default": 4294967295, "ref": "model_animation" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "min", "type": "f32", "default": -1000000000 },
+        { "name": "max", "type": "f32", "default": 1000000000 },
+        { "name": "absolute", "type": "bool", "default": false },
+        { "name": "and_field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "and_min", "type": "f32", "default": -1000000000 },
+        { "name": "and_max", "type": "f32", "default": 1000000000 },
+        { "name": "fade", "type": "f32", "default": 0.2 },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "stride", "type": "f32", "default": 0 },
+        { "name": "once", "type": "bool", "default": false },
+        { "name": "undo", "type": "bool", "default": false },
+        { "name": "scatter", "type": "bool", "default": false },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "action_at", "type": "f32", "default": -1 },
+        { "name": "hold", "type": "u32", "default": 4294967295, "ref": "model" },
+        { "name": "socket", "type": "u32", "default": 4294967295, "ref": "model_socket" },
+        { "name": "grip", "type": "u32", "default": 4294967295, "ref": "model_socket" }
+      ]
+    },
+    {
+      "name": "Heading",
+      "description": "Turns the entity (the yaw of its transform3d.Rotation, given if it has none) towards where it goes, by at most turn degrees a second; when it stops it keeps looking that way. An entity of the 2D plane that has a transform2d.Rotation looks where that one says (its transform3d.OnPlane then needs turn off). A model faces +Z; yaw is added for one that faces another way. toward names a tag: while the oldest entity with that tag is within units away, near is on, and an entity that stands still turns to it (someone who greets whoever comes, a guard, a flower). last_x, last_z and known are its memory.",
+      "replicable": true,
+      "fields": [
+        { "name": "turn", "type": "f32", "default": 540 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "toward", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "within", "type": "f32", "default": 3 },
+        { "name": "near", "type": "bool", "default": false },
+        { "name": "last_x", "type": "f32", "default": 0 },
+        { "name": "last_z", "type": "f32", "default": 0 },
+        { "name": "known", "type": "bool", "default": false }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "head",
+      "description": "Turns every Heading, and says whether what it looks for is near.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"],
+      "writes": ["Heading", "transform3d.Rotation"],
+      "after": ["transform2d.integrate", "transform3d.integrate"]
+    },
+    {
+      "name": "animate",
+      "description": "Measures how fast every Animator goes, gives it the clip its state asks for, and plays it by one tick (by less in a slow motion, transform2d.WorldSpeed).",
+      "stage": "FixedUpdate",
+      "reads": ["Clip", "model3d.Model", "transform3d.Position", "transform3d.Scale", "transform3d.OnPlane", "transform2d.Position", "transform2d.Disabled", "transform2d.WorldSpeed"],
+      "writes": ["Animator", "model3d.Pose", "model3d.Held"],
+      "after": ["head", "transform2d.integrate", "transform3d.integrate"]
+    }
+  ]
+}
