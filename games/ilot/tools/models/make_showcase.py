@@ -7,7 +7,7 @@ them with the preview and to measure the drawing.
 
 Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
 side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
-'oeuvres', the works that end them; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
+'oeuvres', the works that end them; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 MODELS = ROOT / "games/ilot/models"
-PARTS = ["lumieres", "lumiere", "rames_rangees"]
+PARTS = ["lumieres", "lumiere", "rames_rangees", "degats", "reparation"]
 
 # The light of the concept images (the presets of the preview), in the engine's units: three.js
 # divides a light by pi, the engine does not.
@@ -53,7 +53,7 @@ class Showcase:
         self.entities.append({"name": name, "components": components} if name else {"components": components})
 
     def place(self, name: str, x: float, z: float, yaw: float = 0.0, index: int = 0, y: float = 0.0,
-              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "") -> None:
+              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "", held: str = "") -> None:
         files = self.variant(name, index)["files"]
         file = files[min(lod, len(files) - 1)]["file"]
         self.files.add(file)
@@ -62,6 +62,8 @@ class Showcase:
                       "model3d.Switch": {"on": lit, "part": PARTS[0], "part2": PARTS[1]}}
         if hide:
             components["model3d.Switch"] = {"on": True, "off": hide}
+        if held:
+            components["model3d.Switch"] = {"on": False, "part": held}
         if yaw:
             components["transform3d.Rotation"] = {"yaw": yaw}
         self.add(components)
@@ -219,6 +221,64 @@ class Showcase:
         self.world("jour", (0.0, 1.17, 3.3), (0.0, 0.4, 0.0), fov=65)
         self.place("radeau", 0.0, 0.0, 25)
 
+    def hamlet(self) -> None:
+        """Age 1: the hamlet around its fire, seen from a little above."""
+        self.world("jour", (3.0, 4.2, 11.0), (-1.0, 0.8, -3.0), fov=68)
+        for k, (x, z, yaw) in enumerate(((-7.5, -8.5, 25), (-2.0, -11.0, 0), (4.0, -10.5, -15))):
+            self.place("maison_1", x, z, yaw, index=k)
+        self.place("fumoir", -5.0, -2.8, 25, lit=True)
+        self.place("four_argile", 0.6, -4.5, -10, lit=True)
+        self.place("potager", 5.2, -2.0, -12)
+        self.place("potager_b", 9.0, -3.0, -12)
+        self.place("potager_a", 8.2, -6.5, -12)
+        self.place("enclos", -11.0, 0.5, 35)
+        self.place("chevre", -11.5, 0.0, 70)
+        self.place("chevre_broute", -10.0, 1.2, -40, index=1)
+        self.place("chevre", -8.0, 3.6, 150, index=1)
+        for k in range(5):
+            self.place("chemin", 1.6 - 0.25 * k, 6.0 - 2.0 * k, 8, index=k)
+        self.place("feu_de_camp", -1.6, 0.4, lit=True)
+        self.place("filets_sechage", 5.6, 2.8, -35)
+
+    def closer(self) -> None:
+        """The smokehouse, the oven and the goats from a walker's eye."""
+        self.world("jour", (0.0, 1.65, 4.6), (-0.3, 0.8, 0.0), fov=62)
+        self.place("fumoir", -2.6, -0.6, 25, lit=True)
+        self.place("four_argile", 1.5, -0.3, -20, lit=True)
+        self.place("chevre", -0.5, 1.6, 55)
+        self.place("chevre_broute", 0.6, 2.2, -65, index=1)
+
+    def wrecks(self) -> None:
+        """The three wrecks of the north coast, as found in front and repaired behind."""
+        self.world("jour", (0.0, 7.0, 15.0), (0.0, 0.3, -3.0), fov=64)
+        for k, x in enumerate((-8.5, 0.5, 8.5)):
+            self.place(f"epave_nord_{k + 1}", x, 2.0, 62, held="reparation")
+            self.place(f"epave_nord_{k + 1}", x, -8.5, 62, hide="degats")
+
+    def heights(self) -> None:
+        """The great tree, the stone circle and the ore vein."""
+        self.world("jour", (1.0, 4.0, 17.0), (0.0, 3.6, -2.0), fov=70)
+        self.place("grand_arbre", -6.5, -4.0, 20)
+        self.place("cercle_pierres", 4.5, 0.5, 10)
+        self.place("cercle_pierres_a", 12.0, -9.0, -20)
+        self.place("filon", 8.5, 5.5, -30)
+        self.place("chevre", 1.0, 6.5, 40)
+        self.place("habitant", -4.4, 1.0, 20, index=1)
+
+    def stores(self) -> None:
+        """The resources and pots of age 1, on the ground."""
+        self.world("jour", (0.0, 1.9, 3.4), (0.0, 0.1, 0.0), fov=60)
+        rows = (("fruits", "legumes", "herbes", "argile", "pierre_taillee"),
+                ("poterie", "poterie", "poterie", "filet", "cuir"))
+        for r, row in enumerate(rows):
+            for k, name in enumerate(row):
+                self.place(name, -1.9 + 0.95 * k, 0.55 - 1.2 * r, index=k if name == "poterie" else 0)
+
+    def net(self) -> None:
+        """The hand net held out in first person."""
+        self.world("jour", (0.0, 1.6, 0.0), (0.0, 0.9, -2.0), fov=75)
+        self.place("filet_vue", 0.28, -0.55, y=1.2)
+
     def felling(self) -> None:
         """The palm and its two notched states, the notch seen nearly in profile."""
         self.world("jour", (0.0, 1.5, 3.0), (0.0, 1.2, 0.0), fov=55)
@@ -275,6 +335,7 @@ def write(out: Path) -> None:
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
               "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
+              "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()
