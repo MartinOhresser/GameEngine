@@ -456,6 +456,7 @@
       "begin_week",
       "begin_tasks",
       "first_shell",
+      "evening_comes",
       "spring_seen",
       "pot_filled",
       "first_drink",
@@ -810,7 +811,8 @@
       "oar_right",
       "oar_left",
       "maelle",
-      "maelle_model"
+      "maelle_model",
+      "has_shelter"
     ],
     "sound": [
       "surf",
@@ -984,6 +986,7 @@
       "think_house",
       "think_wall",
       "think_shells",
+      "think_evening",
       "think_shelter",
       "think_summit",
       "wreck",
