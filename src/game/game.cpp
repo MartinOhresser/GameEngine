@@ -42,6 +42,12 @@ std::string built_in_source(const std::string& list) {
     if (list == "model") {
         return "the manifest's \"models\" files";
     }
+    if (list == "model_animation") {
+        return "the animations of the manifest's \"models\" files";
+    }
+    if (list == "model_socket") {
+        return "the socket_<name> nodes of the manifest's \"models\" files";
+    }
     if (list == "grid") {
         return "the manifest's \"grids\" files";
     }
@@ -57,7 +63,7 @@ std::string manifest_key_of(const std::string& ref) {
     if (ref == "atlas") {
         return "atlases";
     }
-    if (ref == "model") {
+    if (ref == "model" || ref == "model_animation" || ref == "model_socket") {
         return "models";
     }
     if (ref == "grid") {
@@ -492,7 +498,8 @@ void read_lists(Checker& checker, const json::Value& root, Manifest& manifest) {
         if (!is_snake(member.first)) {
             checker.error(path, "a list name must be lower_snake_case");
         } else if (member.first == "atlas" || member.first == "string" || member.first == "field" ||
-                   member.first == "prefab" || member.first == "model") {
+                   member.first == "prefab" || member.first == "model" ||
+                   member.first == "model_animation" || member.first == "model_socket") {
             checker.error(path, "the " + member.first + " list is built by the engine from " +
                                     built_in_source(member.first));
         }
@@ -1157,12 +1164,41 @@ std::vector<std::string> string_keys(const Game& game) {
 
 } // namespace
 
+namespace {
+
+/// The names of the items `items` of every model of the game, each once, in the order they are
+/// met: a field that names an animation or a socket holds the same number whatever the model.
+template <typename Item>
+std::vector<std::string> names_in_models(const std::vector<ModelFile>& models,
+                                         std::vector<Item> app::ModelData::*items) {
+    std::vector<std::string> names;
+    for (const ModelFile& model : models) {
+        if (model.data == nullptr) {
+            continue;
+        }
+        for (const Item& item : (*model.data).*items) {
+            if (std::ranges::find(names, item.name) == names.end()) {
+                names.push_back(item.name);
+            }
+        }
+    }
+    return names;
+}
+
+} // namespace
+
 std::vector<std::string> Game::ref_names(std::string_view ref) const {
     if (ref == "atlas") {
         return detail::names_of(atlases);
     }
     if (ref == "model") {
         return detail::names_of(models);
+    }
+    if (ref == "model_animation") {
+        return names_in_models(models, &app::ModelData::animations);
+    }
+    if (ref == "model_socket") {
+        return names_in_models(models, &app::ModelData::sockets);
     }
     if (ref == "grid") {
         return detail::names_of(grids);
@@ -1340,6 +1376,8 @@ LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
     context.refs["grid"] = loaded.game.ref_names("grid");
     context.refs["atlas"] = loaded.game.ref_names("atlas");
     context.refs["model"] = loaded.game.ref_names("model");
+    context.refs["model_animation"] = loaded.game.ref_names("model_animation");
+    context.refs["model_socket"] = loaded.game.ref_names("model_socket");
     context.refs["string"] = loaded.game.ref_names("string");
     context.refs["field"] = loaded.game.fields;
     for (const auto& list : loaded.game.manifest.lists) {

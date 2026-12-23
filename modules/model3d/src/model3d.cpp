@@ -1,5 +1,9 @@
+#include "ge/app/model_library.hpp"
+#include "ge/app/pose.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/time.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/mod/model3d/lod.hpp"
 #include "ge/mod/model3d/model3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
@@ -8,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <vector>
 
 namespace ge::mod::model3d {
 
@@ -60,12 +65,96 @@ std::uint64_t hidden_of(const ecs::World& world, ecs::Entity entity) {
     return parts->on ? part_bit(parts->off) : part_bit(parts->part) | part_bit(parts->part2);
 }
 
+namespace {
+
+/// The drawing of one frame: what it draws with, and the matrices of the copy being sent.
+struct Sender {
+    const ecs::World* world = nullptr;
+    app::Renderer* renderer = nullptr;
+    const app::ModelLibrary* library = nullptr;
+    /// How much of the last tick is still to come at the moment drawn: 0 in tests and scenarios,
+    /// which see exactly the last tick.
+    float behind = 0.0F;
+    std::vector<Mat4> pose;
+
+    /// Fills `pose` with where the entity's Pose puts the nodes of its model; false when they
+    /// stay where the file puts them.
+    bool move_nodes(ecs::Entity entity, std::uint32_t model) {
+        pose.clear();
+        const auto* moment = world->get<Pose>(entity);
+        const app::ModelData* data = library == nullptr ? nullptr : library->model(model);
+        if (moment == nullptr || data == nullptr) {
+            return false;
+        }
+        const app::AnimationMoment now{library->animation(model, moment->animation),
+                                       moment->time - (moment->step * behind)};
+        const app::AnimationMoment before{library->animation(model, moment->before),
+                                          moment->before_time - (moment->before_step * behind)};
+        const float share = std::clamp(moment->share - (moment->share_step * behind), 0.0F, 1.0F);
+        if (now.animation < 0 && (before.animation < 0 || share >= 1.0F)) {
+            return false;
+        }
+        app::add_pose(*data, before, now, share, pose);
+        return true;
+    }
+
+    /// Sends the entity's model, and the one it holds.
+    void send(ecs::Entity entity, app::ModelCommand command) {
+        const auto model = static_cast<std::uint32_t>(command.model);
+        const bool moved = move_nodes(entity, model);
+        const auto* held = world->get<Held>(entity);
+        if (held != nullptr && held->shown && library != nullptr) {
+            send_held(*held, model, command, moved);
+        }
+        if (moved) {
+            renderer->draw_posed_model(command, pose);
+        } else {
+            renderer->draw_model(command);
+        }
+    }
+
+    void send_held(const Held& held, std::uint32_t model, app::ModelCommand command,
+                   bool moved) const {
+        const app::ModelSocket* socket = library->socket(model, held.socket);
+        if (socket == nullptr || library->model(held.model) == nullptr) {
+            return;
+        }
+        Mat4 place = command.transform;
+        if (moved && socket->node < pose.size()) {
+            place = place * pose[socket->node];
+        }
+        place = place * socket->transform * Mat4::scaling(Vec3{held.scale, held.scale, held.scale});
+        if (const app::ModelSocket* grip = library->socket(held.model, held.grip);
+            grip != nullptr) {
+            place = place * inverse(grip->transform);
+        }
+        command.model = static_cast<int>(held.model);
+        command.transform = place;
+        command.tint = 0xFFFFFFFFU;
+        command.hidden = 0U;
+        renderer->draw_model(command);
+    }
+};
+
+} // namespace
+
 void draw(ecs::World& world) {
     auto* backend = world.resource<app::RenderBackend>();
     if (backend == nullptr) {
         return;
     }
-    app::Renderer& renderer = backend->renderer();
+    Sender sender;
+    sender.world = &world;
+    sender.renderer = &backend->renderer();
+    sender.library = world.resource<app::ModelLibrary>();
+    const auto* time = world.resource<app::Time>();
+    if (time != nullptr && time->interpolate && !time->paused) {
+        sender.behind = 1.0F - time->alpha;
+    }
+    // Kept from the last frame where the camera is drawn after: close enough to choose by.
+    const auto* seen = world.resource<app::View3D>();
+    const app::View3D view = seen != nullptr ? *seen : app::View3D{};
+    const ModelLevels& levels = ModelLevels::of(world);
     world.each<const Model, const transform3d::Position>(
         [&](ecs::Entity entity, const Model& model, const transform3d::Position& position) {
             if (world.has<transform2d::Hidden>(entity) || world.has<InView>(entity)) {
@@ -73,16 +162,15 @@ void draw(ecs::World& world) {
             }
             const transform3d::Pose pose = transform3d::drawn_pose(world, entity, position);
             app::ModelCommand command;
-            command.model = static_cast<int>(model.model);
+            command.model = static_cast<int>(
+                levels.at(model.model, length(pose.position - view.eye), model.lod));
             command.transform = Mat4::compose(pose.position, pose.orientation,
                                               transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
             command.hidden = hidden_of(world, entity);
-            renderer.draw_model(command);
+            sender.send(entity, command);
         });
     // What is held in view: placed in the eye's frame, where the camera was last drawn from.
-    const auto* seen = world.resource<app::View3D>();
-    const app::View3D view = seen != nullptr ? *seen : app::View3D{};
     const Mat4 eye_to_world = view.eye_to_world();
     world.each<const Model, const InView>(
         [&](ecs::Entity entity, const Model& model, const InView& held) {
@@ -100,7 +188,7 @@ void draw(ecs::World& world) {
             command.hidden = hidden_of(world, entity);
             command.in_view = true;
             command.view_fov = std::max(held.fov, 0.0F);
-            renderer.draw_model(command);
+            sender.send(entity, command);
         });
 }
 

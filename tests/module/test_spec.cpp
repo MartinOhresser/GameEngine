@@ -70,8 +70,7 @@ TEST_CASE("module: the stage names match the engine's stages") {
 TEST_CASE("module: field types round-trip through their names") {
     for (const std::string_view name : ge::module::field_type_names()) {
         const auto type = ge::module::field_type_from(name);
-        REQUIRE(type.has_value());
-        CHECK(ge::module::to_string(*type) == name);
+        CHECK((type.has_value() && ge::module::to_string(*type) == name));
     }
     CHECK(!ge::module::field_type_from("string").has_value());
 }

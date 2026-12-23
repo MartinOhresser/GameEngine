@@ -1,0 +1,12 @@
+// The scene to measure with: the last of a hundred people is on the way like the first.
+{
+  "schema_version": 1,
+  "name": "a_crowd_of_a_hundred",
+  "scene": "crowd_100",
+  "ticks": 300,
+  "expect": [
+    { "at": 5, "check": "someone_1.model3d.Pose.animation == 7" },
+    "someone_100.model3d.Pose.time > 0",
+    "someone_100.model3d.Pose.share == 1",
+  ],
+}

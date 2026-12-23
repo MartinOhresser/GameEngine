@@ -12,7 +12,7 @@
 
 namespace ge::mod::model3d {
 
-/// Draws the model model (an item of the game's model list, named after its file) at the entity's transform3d.Position, turned by its Orientation or Rotation, sized by scale times its transform3d.Scale. red, green and blue (0 to 255, white by default) tint the whole model; vary (0 to 1) makes each entity's copy a little lighter or darker and warmer or colder than the others, always the same for the same entity, so that a forest of one tree model does not look cloned. An entity with transform2d.Hidden is not drawn.
+/// Draws the model model (an item of the game's model list, named after its file) at the entity's transform3d.Position, turned by its Orientation or Rotation, sized by scale times its transform3d.Scale. red, green and blue (0 to 255, white by default) tint the whole model; vary (0 to 1) makes each entity's copy a little lighter or darker and warmer or colder than the others, always the same for the same entity, so that a forest of one tree model does not look cloned. From lod units away (0: never) it is drawn by the model's lighter version, <model>.lod1, and from 2.5 times as far by <model>.lod2, where the game lists them: a crowd needs it. An entity with transform2d.Hidden is not drawn.
 struct Model {
     std::uint32_t model = 0U;
     float scale = 1.0F;
@@ -20,6 +20,7 @@ struct Model {
     std::uint32_t green = 255U;
     std::uint32_t blue = 255U;
     float vary = 0.0F;
+    float lod = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(model);
@@ -28,6 +29,7 @@ struct Model {
         hasher.add(green);
         hasher.add(blue);
         hasher.add(vary);
+        hasher.add(lod);
     }
 
     [[nodiscard]] friend bool operator==(const Model&, const Model&) = default;
@@ -73,7 +75,51 @@ struct Switch {
     [[nodiscard]] friend bool operator==(const Switch&, const Switch&) = default;
 };
 
-/// Sends a copy of its model for every entity that has a Model and a transform3d.Position, or a Model and an InView, to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time). What is held in view follows where the camera was last drawn from.
+/// Shows the entity's model at a moment of one of its animations (ADR 0023): its nodes move, a door opens, a wheel turns, someone walks. animation names it among those of the game's models (none, or one this model does not have: the model as its file places it) and time is the moment, in seconds; an animation that loops starts again from its beginning, another one stays on its last moment. While share is below 1 the model is on its way from another moment, before at before_time: 0 shows that one, 0.5 is half way. step, before_step and share_step are what the last tick added to time, before_time and share, for a drawing between two ticks (0: nothing to smooth). The module animation3d plays it; a game can also set time itself (a gauge, a lever that follows a number).
+struct Pose {
+    std::uint32_t animation = 4294967295U;
+    float time = 0.0F;
+    float step = 0.0F;
+    std::uint32_t before = 4294967295U;
+    float before_time = 0.0F;
+    float before_step = 0.0F;
+    float share = 1.0F;
+    float share_step = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(animation);
+        hasher.add(time);
+        hasher.add(step);
+        hasher.add(before);
+        hasher.add(before_time);
+        hasher.add(before_step);
+        hasher.add(share);
+        hasher.add(share_step);
+    }
+
+    [[nodiscard]] friend bool operator==(const Pose&, const Pose&) = default;
+};
+
+/// Draws a second model held by the entity's own: a tool in a hand, a hat on a head, a load on a back, a flag on a mast. model is placed at the socket of the entity's model (one of its socket_<name> nodes, moved with it by its Pose), by its own socket grip (none: by its origin), turned as the two sockets say, scale times its size. Without the socket, or with shown off, it is not drawn.
+struct Held {
+    std::uint32_t model = 4294967295U;
+    std::uint32_t socket = 4294967295U;
+    std::uint32_t grip = 4294967295U;
+    float scale = 1.0F;
+    bool shown = true;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(model);
+        hasher.add(socket);
+        hasher.add(grip);
+        hasher.add(scale);
+        hasher.add(shown);
+    }
+
+    [[nodiscard]] friend bool operator==(const Held&, const Held&) = default;
+};
+
+/// Sends a copy of its model for every entity that has a Model and a transform3d.Position, or a Model and an InView, to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time). A Pose moves the nodes of its model, and a Held adds the model it holds. What is held in view follows where the camera was last drawn from.
 /// Runs in PostUpdate.
 void draw(::ge::ecs::World& world);
 

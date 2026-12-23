@@ -14,6 +14,7 @@
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -312,6 +313,10 @@ struct ModelCommand {
     float glow = 0.0F;
     /// Whether it casts the sun's shadow (ADR 0018): false for a particle.
     bool shadow = true;
+    /// Where its nodes are moved (ADR 0023): the first of its matrices among those given to
+    /// `Renderer::draw_posed_model` this frame, one a node of the model; -1: as the file places
+    /// them. Filled by the renderer.
+    int pose = -1;
 
     friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
 };
@@ -499,6 +504,13 @@ public:
     /// Water on the 3D world of this frame, drawn after what is solid (ADR 0018).
     virtual void draw_water(const WaterCommand& /*water*/) {}
 
+    /// The same with its nodes moved: `pose` has a matrix a node of the model, in the model's own
+    /// space (`app::add_pose`). A renderer that cannot move them draws the model as its file
+    /// places it.
+    virtual void draw_posed_model(const ModelCommand& model, std::span<const Mat4> /*pose*/) {
+        draw_model(model);
+    }
+
     /// Sets the 3D view of this frame. A frame with no call keeps the default `View3D`.
     virtual void set_view3d(const View3D& /*view*/) {}
 
@@ -538,6 +550,11 @@ public:
     }
     void draw_model(const ModelCommand& model) override { model_draws_.push_back(model); }
     void draw_water(const WaterCommand& water) override { water_draws_.push_back(water); }
+    void draw_posed_model(const ModelCommand& model, std::span<const Mat4> pose) override {
+        model_draws_.push_back(model);
+        model_draws_.back().pose = static_cast<int>(poses_.size());
+        poses_.insert(poses_.end(), pose.begin(), pose.end());
+    }
     void set_view3d(const View3D& view) override { view3d_ = view; }
     void set_scene3d(const Scene3D& scene) override { scene3d_ = scene; }
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
@@ -603,6 +620,8 @@ public:
     [[nodiscard]] const std::vector<WaterCommand>& water_draws() const noexcept {
         return water_draws_;
     }
+    /// The matrices of the posed copies, one after the other (see `ModelCommand::pose`).
+    [[nodiscard]] const std::vector<Mat4>& poses() const noexcept { return poses_; }
     /// The last 3D view set, or nothing if none was.
     [[nodiscard]] const std::optional<View3D>& view3d() const noexcept { return view3d_; }
     /// The last 3D scene set, or nothing if none was.
@@ -612,6 +631,7 @@ public:
         meshes_.clear();
         model_draws_.clear();
         water_draws_.clear();
+        poses_.clear();
     }
 
 private:
@@ -628,6 +648,7 @@ private:
     std::map<int, std::shared_ptr<const ModelData>> models_;
     std::vector<ModelCommand> model_draws_;
     std::vector<WaterCommand> water_draws_;
+    std::vector<Mat4> poses_;
     std::optional<View3D> view3d_;
     std::optional<Scene3D> scene3d_;
 };

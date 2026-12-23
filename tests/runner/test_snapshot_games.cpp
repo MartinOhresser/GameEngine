@@ -97,8 +97,10 @@ TEST_CASE("snapshot: the generated code of every module lets a copy find its com
             const bool complete = component.entities != nullptr && component.insert != nullptr &&
                                   (component.fields.empty() || component.read != nullptr);
             // Code written by an older generator: run `gectl generate`.
-            CHECK((complete ? std::string{}
-                            : std::string(module.name) + "." + std::string(component.name)) == "");
+            const std::string too_old =
+                complete ? std::string{}
+                         : std::string(module.name) + "." + std::string(component.name);
+            CHECK(too_old.empty());
         }
     }
 }

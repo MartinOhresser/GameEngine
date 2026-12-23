@@ -473,6 +473,17 @@ void walk(ecs::World& world) {
             }
             steer(world, entity, walk, speed, input, step, ground);
         });
+    // Carried by something else, a body has no speed of its own: its walk starts anew after.
+    world.each<Walk>([&](ecs::Entity entity, Walk& walk) {
+        if (!world.has<transform3d::Velocity>(entity)) {
+            walk.wish_x = 0.0F;
+            walk.wish_z = 0.0F;
+            walk.held = 0.0F;
+            walk.air_time = 0.0F;
+            walk.stepped = 0.0F;
+            walk.grounded = false;
+        }
+    });
 }
 
 void climb(ecs::World& world) {

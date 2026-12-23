@@ -22,6 +22,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.path = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "index") {
             component.index = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "wait") {
+            component.wait = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "mark") {
+            component.mark = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -38,6 +42,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "index") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->index)};
+    }
+    if (field == "wait") {
+        return ::ge::app::Scalar{static_cast<double>(component->wait)};
+    }
+    if (field == "mark") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->mark)};
     }
     return std::nullopt;
 }
@@ -57,10 +67,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->index = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "wait") {
+        component->wait = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "mark") {
+        component->mark = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_0_fields{{{"path", "u32", "path", false}, {"index", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_0_fields{{{"path", "u32", "path", false}, {"index", "u32", "", false}, {"wait", "f32", "", false}, {"mark", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -80,6 +98,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.end_damage = ::ge::app::scalar_as<std::int32_t>(field.value);
         } else if (field.name == "reached_action") {
             component.reached_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "loop") {
+            component.loop = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "turn") {
+            component.turn = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "waiting") {
+            component.waiting = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "mark") {
+            component.mark = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -111,6 +137,18 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "reached_action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->reached_action)};
+    }
+    if (field == "loop") {
+        return ::ge::app::Scalar{static_cast<bool>(component->loop)};
+    }
+    if (field == "turn") {
+        return ::ge::app::Scalar{static_cast<bool>(component->turn)};
+    }
+    if (field == "waiting") {
+        return ::ge::app::Scalar{static_cast<double>(component->waiting)};
+    }
+    if (field == "mark") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->mark)};
     }
     return std::nullopt;
 }
@@ -150,10 +188,26 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->reached_action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "loop") {
+        component->loop = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "turn") {
+        component->turn = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "waiting") {
+        component->waiting = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "mark") {
+        component->mark = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"path", "u32", "path", false}, {"speed", "f32", "", false}, {"index", "u32", "", false}, {"progress", "f32", "", false}, {"end_target", "u32", "tag", false}, {"end_damage", "i32", "", false}, {"reached_action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"path", "u32", "path", false}, {"speed", "f32", "", false}, {"index", "u32", "", false}, {"progress", "f32", "", false}, {"end_target", "u32", "tag", false}, {"end_damage", "i32", "", false}, {"reached_action", "u32", "action", false}, {"loop", "bool", "", false}, {"turn", "bool", "", false}, {"waiting", "f32", "", false}, {"mark", "u32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
@@ -162,8 +216,8 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Waypoint", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Waypoint>}, {"PathFollower", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<PathFollower>}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"path2d.Waypoint", "tag.Tag", "transform2d.SpeedScale"};
-constexpr std::array<std::string_view, 3> system_0_writes{"path2d.PathFollower", "transform2d.Position", "health.Damage"};
+constexpr std::array<std::string_view, 4> system_0_reads{"path2d.Waypoint", "tag.Tag", "transform2d.SpeedScale", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 4> system_0_writes{"path2d.PathFollower", "transform2d.Position", "transform2d.Rotation", "health.Damage"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"path2d.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "health", "tag"};
