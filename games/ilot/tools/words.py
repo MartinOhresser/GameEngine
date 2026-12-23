@@ -33,6 +33,12 @@ def _until(done):
     return {"dialogue.Condition": {"source": done, "field": "toggle.Toggle.on", "min": 0, "max": 0}}
 
 
+def _asked(who, talk):
+    """Who waits for a question: <talk>.ask the first time, then <talk>.more once an answer led back to it."""
+    return [(who, f"{talk}.more", {"dialogue.Condition": {"source": f"{talk}_asked", "field": "dialogue.Line.times"}}),
+            (who, f"{talk}.ask", {"line": {"once": True}, "tag.Tag": {"tag": f"{talk}_asked"}})]
+
+
 # A thought of each step (think_<step>) as it begins, and some that wait for something to happen.
 TALKS = {
     **{f"think_{name}": _thought(name, lines) for name, lines in (
@@ -43,7 +49,7 @@ TALKS = {
     # Every way through it ends with the plan for the day: the story goes on when the talk closes.
     "maelle": ([("maelle", "maelle.real", WORRIED), ("me", "me.sand"), ("maelle", "maelle.name", GLAD), ("maelle", "maelle.reef", WORRIED, ASK)],
                []),
-    "maelle_ask": ([("maelle", "maelle.ask")], [
+    "maelle_ask": (_asked("maelle", "maelle"), [
         ("ask.trade", "maelle_trade", ONCE), ("ask.others", "maelle_others", ONCE), ("ask.boat", "maelle_plan")]),
     "maelle_trade": ([("maelle", "maelle.trade_1"), ("maelle", "maelle.trade_2", ASK)], []),
     "maelle_others": ([("maelle", "maelle.others_1", WORRIED), ("maelle", "maelle.others_2", ASK)], []),
@@ -111,6 +117,7 @@ _WORDS = {
     "ask.others": ("Il y en a d'autres ?", "Are there others?"),
     "ask.boat": ("On la répare, cette barque ?", "Shall we mend that boat?"),
     "maelle.ask": ("Demandez. Je ne suis pas pressée.", "Ask away. I am in no hurry."),
+    "maelle.more": ("Autre chose ?", "Anything else?"),
     "maelle.trade_1": ("Charpentière de marine. Votre épave, c'est moi qui l'ai construite.",
                        "Shipwright. I built that wreck of yours."),
     "maelle.trade_2": ("Elle flottait très bien, avant les rochers.", "She floated very well, before the rocks."),

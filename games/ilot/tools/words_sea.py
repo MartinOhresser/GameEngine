@@ -12,11 +12,12 @@ at maelle_lands (Hud.talk). The talk "raft" closed, she waits for maelle_boards.
 import sys
 
 import words
-from words import FACES, GLAD, ONCE, SPEAKERS, WORRIED, _thought  # noqa: F401 (what a game reads here as in words.py)
+from words import FACES, GLAD, ONCE, SPEAKERS, WORRIED, _asked, _thought, _until  # noqa: F401 (what a game reads here as in words.py)
 
 LEFT = ("maelle", "maelle_", "think_maelle")    # the talks of the beach, that this story does without
 ASK = {"line": {"to": "raft_ask"}}
-GOES = {"line": {"hold": 2.6}}      # it goes on by itself: both hands are on the oars
+# It goes on by itself, both hands being on the oars; what is left of it is dropped once landed (a flag) is on.
+GOES = {"line": {"hold": 2.6}, **_until("landed")}
 
 TALKS = {
     **{name: talk for name, talk in words.TALKS.items() if not name.startswith(LEFT)},
@@ -26,7 +27,7 @@ TALKS = {
     # --- the meeting. Every way through it ends with her bag: the story goes on when the talk closes.
     "raft": ([("maelle", "raft.row", GLAD), ("me", "me.half"), ("maelle", "raft.hull", WORRIED), ("me", "me.bottom"),
               ("maelle", "raft.name", GLAD, ASK)], []),
-    "raft_ask": ([("maelle", "raft.ask")], [
+    "raft_ask": (_asked("maelle", "raft"), [
         ("ask.since", "raft_since", ONCE), ("ask.others", "raft_others", ONCE), ("ask.come", "raft_leaves")]),
     "raft_since": ([("maelle", "raft.since_1"), ("maelle", "raft.since_2", ASK)], []),
     "raft_others": ([("maelle", "raft.others_1", WORRIED), ("maelle", "raft.others_2", ASK)], []),
@@ -58,7 +59,8 @@ CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "h
 MEETINGS = {"talk": "raft", "maelle_lands": "landing"}
 
 # step: its lines, in the shape of hud.py: (line, tag, field, how many, the flag that keeps it ticked), or a line that is
-# only said. sign_seen, aboard, raft_reached and maelle_aboard are flags (toggle.Toggle) of the story.
+# only said. sign_seen, aboard, raft_reached, maelle_aboard and landed (on at maelle_lands) are flags (toggle.Toggle) of
+# the story.
 ON, AMOUNT = "toggle.Toggle.on", "reserve.Reserve.amount"
 GOALS = {
     "sign": [("look", "sign_seen", ON, 1)],
@@ -102,6 +104,7 @@ _WORDS = {
     "me.bottom": ("J'ai changé le fond. Et un peu les côtés.", "I changed the bottom. And some of the sides."),
     "raft.name": ("Ça se voit. Maëlle, charpentière de marine.", "It shows. Maëlle, shipwright."),
     "raft.ask": ("Demandez toujours. Mon radeau ne va nulle part.", "Go on, ask. My raft is going nowhere."),
+    "raft.more": ("Autre chose ? Le radeau n'a pas bougé.", "Anything else? The raft has not moved."),
     "ask.since": ("Vous êtes là depuis longtemps ?", "Have you been here long?"),
     "ask.others": words._WORDS["ask.others"],
     "ask.come": ("Montez. J'ai un feu, et presque une porte.", "Come aboard. I have a fire, and nearly a door."),
