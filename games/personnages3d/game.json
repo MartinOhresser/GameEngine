@@ -17,7 +17,7 @@
   "lists": {
     "action": ["move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu",
                "show"],
-    "tag": ["player", "paused"],
+    "tag": ["player", "paused", "logs"],
     "animation_set": ["villager", "child", "carrier", "helper"],
     "grid": ["yard"],
     "resource": ["wood", "fish"],

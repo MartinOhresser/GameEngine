@@ -423,23 +423,25 @@ def chores():
                transform3d__Position={"x": 6.6, "y": 0.0, "z": 3.0},
                mesh3d__Cylinder={"radius": 1.2, "height": 0.08},
                mesh3d__Material={"red": 58, "green": 118, "blue": 132}),
-        prop("cart", "charrette_a", -6.8, 0.0, 90),
+        prop("cart", "charrette_a", -5.6, 0.0, 90),
     ]
+    # The props stand beside the places, where she does not: who is sent to a place stands on it.
     # The stores come before the places of work: the first stock of a kind is everyone's.
-    for name, kind, x, z in (("wood_store", "wood", -5.0, -2.0), ("fish_store", "fish", -5.0, 2.0)):
+    for name, kind, x, z in (("wood_store", "wood", -3.0, -2.0), ("fish_store", "fish", -3.0, 2.0)):
         out.append(entity(name,
                           transform2d__Position={"x": x, "y": z},
                           reserve__Reserve={"kind": kind, "amount": 0, "max": 4},
-                          jobs__Demand={},
-                          transform3d__OnPlane={"height": 0.0},
-                          model3d__Model={"model": "panier_a"}))
+                          jobs__Demand={}))
+        out.append(prop(f"{kind}_basket", "panier_a", x - 0.65, z))
     logs = entity("wood_spot",
                   transform2d__Position={"x": 5.0, "y": -3.0},
                   reserve__Reserve={"kind": "wood", "amount": 0, "max": 2},
                   jobs__Workplace={"trade": "wood", "reach": 1, "bring": 2},
-                  production__Producer={"recipe": "chop", "drive": "jobs.Workplace.effort"},
-                  transform3d__OnPlane={"height": 0.12},
-                  model3d__Model={"model": "bois_flotte_a"})
+                  production__Producer={"recipe": "chop", "drive": "jobs.Workplace.effort"})
+    # The driftwood lies across, in front of who chops; she turns to it when she stands there.
+    wood = prop("driftwood", "bois_flotte_a", 5.85, -3.0, 90)
+    wood["components"]["tag.Tag"] = {"tag": "logs"}
+    out.append(wood)
     water = entity("fish_spot",
                    transform2d__Position={"x": 5.0, "y": 3.0},
                    reserve__Reserve={"kind": "fish", "amount": 0, "max": 2},
@@ -457,11 +459,11 @@ def chores():
                       transform2d__Position={"x": 3.0, "y": 0.0},
                       transform2d__Rotation={},
                       transform3d__OnPlane={"height": 0.0, "turn": False},
-                      nav2d__Walker={"grid": "yard", "speed": 2.2},
+                      nav2d__Walker={"grid": "yard", "speed": 1.4},
                       jobs__Worker={"skill": 0.75, "capacity": 2},
                       model3d__Model={"model": "maelle"},
                       animation3d__Animator={"set": "helper"},
-                      animation3d__Heading={"turn": 420}))
+                      animation3d__Heading={"turn": 420, "toward": "logs", "within": 1.5}))
     return out
 
 
