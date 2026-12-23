@@ -150,7 +150,7 @@ CHATTER = {
 # action: what she says as she puts down what she brings, each time
 RETURNS = {"brings_wood": "back_wood", "brings_pick": "back_pick", "brings_fish": "back_fish", "brings_nothing": "back_empty"}
 # action that opens a talk held face to face, the player still
-MEETINGS = {**sea.MEETINGS, "talk_wreck": "wreck", "cabin_two_built": "cabin_two", "talk_tasks": "tasks",
+MEETINGS = {**sea.MEETINGS, "talk_wreck": "wreck", "talk_cabin_two": "cabin_two", "talk_tasks": "tasks",
             "talk_basile": "basile", "house_built": "house"}
 # who: their talks when one comes back, (talk, what it goes with: a step, a work in hand, or None for always); the first
 # that fits is said. "tasks" goes on once she was given a first one: from then on she always asks for the next.
@@ -422,6 +422,7 @@ _WORDS = {
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
     "say.boiled": ("L'eau est bonne à boire", "The water is fit to drink"),
     "say.quenched": ("Ça fait du bien.", "That feels good."), "say.no_pot": ("Il faut la marmite.", "The pot is needed."),
+    "say.her_ship": ("C'est le bateau de Maëlle. Parlons-lui d'abord.", "This is Maëlle's ship. Let us ask her first."),
     "say.keel": ("La quille reste.", "The keel stays."),
     "say.shelter_built": ("L'abri est prêt", "The shelter is ready"), "say.storm": ("Un orage arrive.", "A storm is coming."),
     "say.cabin_two_built": ("La cabane de Maëlle est debout", "Maëlle's cabin stands"),
