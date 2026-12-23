@@ -79,6 +79,7 @@ public:
     [[nodiscard]] std::shared_ptr<app::AudioDevice> audio() override;
     bool resize(int width, int height) override;
     void adapt_view(float min_aspect, float max_aspect) override;
+    void scale_view(float scale) override;
     [[nodiscard]] std::pair<int, int> view_size() const override;
     bool set_window_size(int width, int height) override {
         return inject_window_size(width, height);
@@ -87,6 +88,7 @@ public:
     bool use_3d(bool on) override;
     bool load_sound(const std::string& name, const std::string& path, std::string& error) override;
     bool apply_display(const DisplaySettings& display) override;
+    void set_graphics_quality(int level) override;
     [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override;
     void wait(std::chrono::nanoseconds duration) override;
     void capture_pointer(bool on) override;

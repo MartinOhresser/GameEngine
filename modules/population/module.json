@@ -1,0 +1,101 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "population",
+  "version": "0.1.0",
+  "description": "The people of a place and what they need: individuals with a home and a mood, needs in tiers (food and a roof first, then comfort, safety, culture, luxury) that consume resources every day, people who come when the place is pleasant and there is room, and who leave when they have been unhappy too long; and, beyond the few hundred followed one by one, groups counted in bulk (a district of thousands, with its needs, its mood and its workforce). A town, a colony, a space station, a kingdom, a zoo, an ant hill.",
+  "depends": ["transform2d", "clock", "reserve"],
+  "params": [
+    { "name": "every", "type": "u32", "default": 60, "min": 1, "max": 100000 }
+  ],
+  "components": [
+    {
+      "name": "Person",
+      "description": "Someone followed one by one. Every every ticks (a param), it takes from the reserve.Reserve stocks that serve it (reserve/stock.hpp: its own, one it owns, else the game's) what each Need asks for that time, and its happiness (0 to 1) moves towards how well its needs are met (see Census). level is the highest tier of needs it has at least half met (0 when not even the first; tiers count from 1). home is the link of its Home (0: none; a homeless person takes the nearest Home with room). sad_days counts the days it has spent below the Census leave_below; past its patience, it leaves (the entity goes).",
+      "replicable": true,
+      "fields": [
+        { "name": "happiness", "type": "f32", "default": 0.5 },
+        { "name": "level", "type": "u32", "default": 0 },
+        { "name": "home", "type": "u64", "default": 0 },
+        { "name": "sad_days", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Home",
+      "description": "Somewhere to live, at the entity's transform2d.Position: room for capacity people; residents counts the Persons who live there. A transform2d.Disabled home takes nobody new.",
+      "replicable": true,
+      "fields": [
+        { "name": "capacity", "type": "u32", "default": 4 },
+        { "name": "residents", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Need",
+      "description": "Something people need, in the tier tier of their needs (1 the first: eating and a roof; then comfort, safety, culture, luxury, as the game decides): per_day of the resource kind for each person each day of the clock.Clock (a day of 1200 seconds without one), or, with roof, a home. How well it is met is what they got of it over what they asked. A transform2d.Disabled need does not count (a need of a later age).",
+      "replicable": true,
+      "fields": [
+        { "name": "tier", "type": "u32", "default": 1 },
+        { "name": "kind", "type": "u32", "ref": "resource", "default": 0 },
+        { "name": "per_day", "type": "f32", "default": 1 },
+        { "name": "roof", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Arrivals",
+      "description": "Brings people in: every day, rate people come, plus per_happiness times the mean happiness and per_unit times the number field of this entity (an influence.Layer mean: how pleasant the place is; none: 0), while there is a Home with room (with needs_room) and fewer than most people in all. They are made from prefab at the entity's transform2d.Position, raising action each time (none: nothing); once there are most_people Persons, they go into the Blocks with room instead (a district counted in bulk). progress is the part of the next person already on its way, arrived counts them.",
+      "replicable": true,
+      "fields": [
+        { "name": "prefab", "type": "u32", "ref": "prefab", "default": 0 },
+        { "name": "rate", "type": "f32", "default": 0 },
+        { "name": "per_happiness", "type": "f32", "default": 0 },
+        { "name": "field", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "per_unit", "type": "f32", "default": 0 },
+        { "name": "needs_room", "type": "bool", "default": true },
+        { "name": "most", "type": "u32", "default": 1000000 },
+        { "name": "most_people", "type": "u32", "default": 300 },
+        { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "progress", "type": "f32", "default": 0 },
+        { "name": "arrived", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Block",
+      "description": "People counted in bulk (a district, a quarter): count of them, room for capacity. They have the same Needs as Persons, count times over (taken from the stocks that serve this entity), a happiness that moves the same way (their roof is met while count is within capacity) and, while it is below the Census leave_below, they leave at leave_per_day a day. workforce is count times share: the workers it gives the rest of the game (a production.Producer drive).",
+      "replicable": true,
+      "fields": [
+        { "name": "count", "type": "f32", "default": 0 },
+        { "name": "capacity", "type": "f32", "default": 100 },
+        { "name": "share", "type": "f32", "default": 0.5 },
+        { "name": "leave_per_day", "type": "f32", "default": 0.05 },
+        { "name": "happiness", "type": "f32", "default": 0.5 },
+        { "name": "level", "type": "u32", "default": 0 },
+        { "name": "workforce", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Census",
+      "description": "How people feel and how many they are (only the oldest Census counts). A tier counts only once the tier below is at least half met: happiness moves towards the sum of the met share of each tier that counts, over the number of tiers, by mood a day (0.5: half the way in a day). A Person below leave_below leaves after patience days. people is everyone (Persons and Blocks), persons those followed one by one, homeless those without a home, happiness the mean happiness of everyone; left counts those who went, raising left_action each time (none: nothing).",
+      "replicable": true,
+      "fields": [
+        { "name": "mood", "type": "f32", "default": 0.5 },
+        { "name": "leave_below", "type": "f32", "default": 0.2 },
+        { "name": "patience", "type": "f32", "default": 3 },
+        { "name": "left_action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "people", "type": "f32", "default": 0 },
+        { "name": "persons", "type": "u32", "default": 0 },
+        { "name": "homeless", "type": "u32", "default": 0 },
+        { "name": "happiness", "type": "f32", "default": 0 },
+        { "name": "left", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "live",
+      "description": "Every every ticks: gives the homeless a home, feeds every Person and Block from the stocks by their Needs, moves their happiness, sends away those unhappy too long, brings the arrivals in, and counts everyone in the Census.",
+      "stage": "FixedUpdate",
+      "reads": ["Need", "clock.Clock", "transform2d.Position", "transform2d.Owner", "transform2d.Disabled"],
+      "writes": ["Person", "Home", "Arrivals", "Block", "Census", "reserve.Reserve"]
+    }
+  ]
+}

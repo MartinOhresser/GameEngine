@@ -121,6 +121,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "at") {
             component.at = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "every") {
+            component.every = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "crosses") {
             component.crosses = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "falls") {
@@ -162,6 +164,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "at") {
         return ::ge::app::Scalar{static_cast<double>(component->at)};
+    }
+    if (field == "every") {
+        return ::ge::app::Scalar{static_cast<double>(component->every)};
     }
     if (field == "crosses") {
         return ::ge::app::Scalar{static_cast<bool>(component->crosses)};
@@ -217,6 +222,10 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->at = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "every") {
+        component->every = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "crosses") {
         component->crosses = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -252,7 +261,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_1_fields{{{"sound", "u32", "sound", false}, {"variants", "u32", "", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"at", "f32", "", false}, {"crosses", "bool", "", false}, {"falls", "bool", "", false}, {"volume", "f32", "", false}, {"pitch", "f32", "", false}, {"pitch_spread", "f32", "", false}, {"plays", "u32", "", false}, {"last", "f64", "", false}, {"seen", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_1_fields{{{"sound", "u32", "sound", false}, {"variants", "u32", "", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"at", "f32", "", false}, {"every", "f32", "", false}, {"crosses", "bool", "", false}, {"falls", "bool", "", false}, {"volume", "f32", "", false}, {"pitch", "f32", "", false}, {"pitch_spread", "f32", "", false}, {"plays", "u32", "", false}, {"last", "f64", "", false}, {"seen", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

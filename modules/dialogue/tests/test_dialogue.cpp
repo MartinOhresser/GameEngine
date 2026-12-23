@@ -454,6 +454,19 @@ TEST_CASE("dialogue: the name, the colour and the face are those of who speaks")
     CHECK(scene.app.world().has<transform2d::Hidden>(face));
 }
 
+TEST_CASE("dialogue: who has no picture shows none") {
+    Scene scene;
+    dialogue::Speaker who;
+    who.id = 3U;
+    scene.put(who);
+    const auto first = scene.line(greeting, 0, hello);
+    scene.get<dialogue::Line>(first).speaker = 3U;
+    scene.start(greeting);
+    const auto face = scene.put(dialogue::SpeakerFace{}, sprite2d::Sprite{});
+    scene.press("speak");
+    CHECK(scene.app.world().has<transform2d::Hidden>(face));
+}
+
 TEST_CASE("dialogue: the voice of who speaks is heard every few letters") {
     Scene scene(60.0F);
     dialogue::Speaker who;

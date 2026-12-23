@@ -18,6 +18,7 @@
 #include "../shaders/gen/sky.vert.dxbc.h"
 #include "../shaders/gen/sky.vert.msl.h"
 #include "../shaders/gen/sky.vert.spv.h"
+#include "render3d_gpu.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,6 +26,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
+#include <optional>
 #include <span>
 #include <tuple>
 
@@ -219,13 +221,13 @@ struct Painted {
     std::array<SDL_Vertex, 3> corners{};
 };
 
-SDL_Vertex on_screen(const Corner& corner, float width, float height) {
+SDL_Vertex on_screen(const Corner& corner, float width, float height, float alpha) {
     const float w = corner.clip[3] > 1e-6F ? corner.clip[3] : 1e-6F;
     SDL_Vertex vertex{};
     vertex.position.x = ((corner.clip[0] / w) * 0.5F + 0.5F) * width;
     vertex.position.y = (0.5F - ((corner.clip[1] / w) * 0.5F)) * height;
     const Vec3 color = clamp01(corner.color);
-    vertex.color = SDL_FColor{color.x, color.y, color.z, 1.0F};
+    vertex.color = SDL_FColor{color.x, color.y, color.z, alpha};
     return vertex;
 }
 
@@ -254,14 +256,30 @@ int cuts_for(const Mat4& model) {
     return std::clamp(static_cast<int>(std::ceil(most / 2.0F)), 1, 10);
 }
 
+/// The colour of the screen of an amount of light, as final.frag.hlsl makes it.
+Vec3 develop(Vec3 light, const app::ScreenEffects& effects) {
+    const Vec3 screen = effects.film ? app::srgb_from_linear(app::aces(light, effects.exposure))
+                                     : clamp01(light * effects.exposure);
+    // Nothing to grade: the colour as it is, not rounded once more.
+    if (effects.saturation == 1.0F && effects.contrast == 1.0F) {
+        return clamp01(scaled(screen, effects.gain));
+    }
+    return app::grade(screen, effects.gain, effects.saturation, effects.contrast);
+}
+
 /// What paints triangles by the processor: the view, its projection and the triangles so far.
 struct Painter {
     std::vector<Painted>* out = nullptr;
     Mat4 view_projection;
     const app::View3D* view = nullptr;
     const app::Scene3D* scene = nullptr;
+    const app::ScreenEffects* effects = nullptr;
     float width = 0.0F;
     float height = 0.0F;
+    float alpha = 1.0F; ///< The opacity of what is painted.
+
+    /// The colour of the screen of an amount of light.
+    [[nodiscard]] Vec3 developed(Vec3 light) const { return develop(light, *effects); }
 
     /// Whether the triangle `world` (counter-clockwise from its front) shows its back.
     [[nodiscard]] bool facing_away(const std::array<Vec3, 3>& world) const {
@@ -291,10 +309,10 @@ struct Painter {
         }
         depth /= static_cast<float>(std::max<std::size_t>(kept.size(), 1U));
         for (std::size_t i = 1; i + 1U < kept.size(); i += 1U) {
-            out->push_back(
-                Painted{depth,
-                        {on_screen(kept[0], width, height), on_screen(kept[i], width, height),
-                         on_screen(kept[i + 1U], width, height)}});
+            out->push_back(Painted{depth,
+                                   {on_screen(kept[0], width, height, alpha),
+                                    on_screen(kept[i], width, height, alpha),
+                                    on_screen(kept[i + 1U], width, height, alpha)}});
         }
     }
 };
@@ -315,8 +333,10 @@ void paint_mesh(const Painter& painter, const app::MeshCommand& mesh) {
         std::array<Vec3, 3> colors{};
         for (std::size_t i = 0; i < 3U; i += 1U) {
             const Vec3 normal = normalize(normals.direction(shape[first + i].normal));
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
-            colors[i] = shade(*painter.scene, mesh, world[i], normal, painter.view->eye);
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
+            colors[i] = painter.developed(shade(*painter.scene, mesh, world[i], normal,
+                                                painter.view->eye, painter.effects->film));
+            // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         }
         painter.add(world, colors);
     }
@@ -328,18 +348,28 @@ Vec3 rgb_of_bytes(const std::array<std::uint8_t, 4>& color) {
            255.0F;
 }
 
+/// A linear colour (glTF's factors, the mean of a texture) as the world computes with it: itself
+/// for the film image, the screen colour it stands for without.
+Vec3 from_linear(Vec3 color, bool film) {
+    return film ? color : app::srgb_from_linear(color);
+}
+
 /// The triangles of one copy of a model, in the colours of its materials, lit at their corners.
 void paint_model(const Painter& painter, const app::ModelCommand& command,
                  const ModelAsset& asset) {
     const app::ModelData& model = *asset.data;
     const Mat4 normals = normal_matrix(command.transform);
-    const Vec3 tint = rgb_of(command.tint);
+    const bool film = painter.effects->film;
+    const Vec3 tint = light_of(command.tint, film);
+    const Vec3 glow = tint * std::max(command.glow, 0.0F);
     for (const app::ModelPart& part : model.drawn_parts(command.hidden)) {
         const app::ModelMaterial& material = model.materials[part.material];
         const Vec3 painted = material.tintable ? tint : Vec3{1.0F, 1.0F, 1.0F};
-        const Vec3 base = part.material < asset.mean_colors.size()
-                              ? asset.mean_colors[part.material]
-                              : Vec3{1.0F, 1.0F, 1.0F};
+        const Vec3 average = part.material < asset.mean_colors.size()
+                                 ? asset.mean_colors[part.material]
+                                 : Vec3{1.0F, 1.0F, 1.0F};
+        const Vec3 base = from_linear(average, film);
+        const Vec3 emissive = from_linear(material.emissive, film);
         for (std::uint32_t first = part.first; first + 2U < part.first + part.count; first += 3U) {
             std::array<Vec3, 3> world{};
             std::array<const app::ModelVertex*, 3> corner{};
@@ -359,8 +389,8 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
                 const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), painted);
-                colors[i] = shade(*painter.scene, color, material.emissive, true, world[i], normal,
-                                  painter.view->eye);
+                colors[i] = painter.developed(shade(*painter.scene, color, emissive + glow, true,
+                                                    world[i], normal, painter.view->eye, film));
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
             if (back) {
@@ -372,9 +402,45 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
     }
 }
 
+/// The water, by the processor: flat squares at its level, each with the colour and the opacity
+/// of the depth of the ground under it; no waves, no reflections.
+void paint_water(const Painter& painter, const app::WaterCommand& water) {
+    constexpr int cells = 32;
+    const float endless = std::min(painter.view->z_far, 200.0F);
+    const float half_x = water.width > 0.0F ? water.width * 0.5F : endless;
+    const float half_z = water.depth > 0.0F ? water.depth * 0.5F : endless;
+    const float left = (water.width > 0.0F ? water.center.x : painter.view->eye.x) - half_x;
+    const float back = (water.depth > 0.0F ? water.center.z : painter.view->eye.z) - half_z;
+    const float step_x = half_x * 2.0F / static_cast<float>(cells);
+    const float step_z = half_z * 2.0F / static_cast<float>(cells);
+    for (int cell = 0; cell < cells * cells; cell += 1) {
+        const int row = cell / cells;
+        const Vec3 corner{left + (static_cast<float>(cell % cells) * step_x), water.center.y,
+                          back + (static_cast<float>(row) * step_z)};
+        const Vec3 middle = corner + Vec3{step_x * 0.5F, 0.0F, step_z * 0.5F};
+        const std::optional<float> ground =
+            water.ground != nullptr ? water.ground->height(middle.x, middle.z) : std::nullopt;
+        const float depth = ground ? water.center.y - *ground : water.clarity * 4.0F;
+        if (depth <= 0.0F) {
+            continue;
+        }
+        const float deep = 1.0F - std::exp(-depth / std::max(water.clarity, 0.1F));
+        const bool film = painter.effects->film;
+        const Vec3 color = lerp(light_of(water.shallow, film), light_of(water.deep, film), deep);
+        const Vec3 lit = painter.developed(shade(*painter.scene, color, Vec3{}, true, middle,
+                                                 Vec3{0.0F, 1.0F, 0.0F}, painter.view->eye, film));
+        Painter through = painter;
+        through.alpha = 0.35F + (0.6F * deep);
+        const Vec3 across = corner + Vec3{step_x, 0.0F, step_z};
+        through.add({corner, corner + Vec3{0.0F, 0.0F, step_z}, across}, {lit, lit, lit});
+        through.add({corner, across, corner + Vec3{step_x, 0.0F, 0.0F}}, {lit, lit, lit});
+    }
+}
+
 /// The sky as horizontal bands, each coloured by the direction the view looks there.
 void paint_sky(SDL_Renderer* renderer, const Mat4& inverse_view_projection,
-               const app::Scene3D& scene, float width, float height) {
+               const app::Scene3D& scene, const app::ScreenEffects& effects, float width,
+               float height) {
     constexpr int bands = 24;
     std::vector<SDL_Vertex> vertices;
     std::vector<int> indices;
@@ -384,7 +450,8 @@ void paint_sky(SDL_Renderer* renderer, const Mat4& inverse_view_projection,
             const auto p = inverse_view_projection.clip({0.0F, ndc_y, depth});
             return Vec3{p[0], p[1], p[2]} / (std::abs(p[3]) > 1e-12F ? p[3] : 1e-12F);
         };
-        const Vec3 color = clamp01(sky_color(scene, normalize(unproject(1.0F) - unproject(0.0F))));
+        const Vec3 color = develop(
+            sky_color(scene, normalize(unproject(1.0F) - unproject(0.0F)), effects.film), effects);
         const float y = height * static_cast<float>(band) / static_cast<float>(bands);
         for (const float x : {0.0F, width}) {
             SDL_Vertex vertex{};
@@ -416,6 +483,14 @@ struct SceneUniforms {
     Mat4 inverse_view_projection;
     std::array<std::array<float, 4>, app::Scene3D::max_lights> light_position{};
     std::array<std::array<float, 4>, app::Scene3D::max_lights> light_color{};
+    std::array<Mat4, app::max_shadow_cascades> shadow_matrix{};
+    std::array<float, 4> shadow_splits{};
+    std::array<float, 4> shadow_texels{};
+    std::array<float, 4> shadow{};
+    std::array<float, 4> view_forward{};
+    std::array<float, 4> cloud_color{};
+    std::array<float, 4> cloud_shape{};
+    std::array<float, 4> mode{}; ///< x: 1 for the film image.
 };
 
 /// What the mesh vertex shader is told about a shape (mesh.vert.hlsl).
@@ -431,28 +506,6 @@ struct MaterialUniforms {
     std::array<float, 4> glow{};
 };
 
-std::array<float, 4> four(Vec3 v, float w = 1.0F) {
-    return {v.x, v.y, v.z, w};
-}
-
-/// What the model vertex shader is told about the frame (model.vert.hlsl).
-struct ViewUniforms {
-    Mat4 view_projection;
-};
-
-} // namespace
-
-/// One copy of a model, as the model vertex shader reads it (model.vert.hlsl).
-struct Instance {
-    Mat4 place;
-    std::array<float, 12> turn{}; ///< The three columns of the normal matrix, four floats each.
-    std::array<float, 4> tint{};
-};
-
-namespace {
-static_assert(sizeof(Instance) == 128U, "the instance layout of model.vert.hlsl");
-static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.hlsl");
-
 /// What the model fragment shader is told about a material (model.frag.hlsl).
 struct ModelMaterialUniforms {
     std::array<float, 4> base_color{};
@@ -460,21 +513,12 @@ struct ModelMaterialUniforms {
     std::array<float, 4> surface{};
 };
 
-/// A linear colour channel (glTF's colours) as the picture stores it (sRGB), which is what the
-/// colours of the basic shapes are.
-float display(float linear) {
-    return linear <= 0.0031308F ? linear * 12.92F
-                                : (1.055F * std::pow(linear, 1.0F / 2.4F)) - 0.055F;
-}
-
-Vec3 display(Vec3 linear) {
-    return {display(linear.x), display(linear.y), display(linear.z)};
-}
+static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.hlsl");
 
 /// The world's depths start here: those before are kept for what is held in view.
 constexpr float world_depth_from = 0.005F;
 
-Instance instance_of(const app::ModelCommand& command) {
+Instance instance_of(const app::ModelCommand& command, bool film) {
     Instance made;
     made.place = command.transform;
     const Mat4 turn = normal_matrix(command.transform);
@@ -484,16 +528,18 @@ Instance instance_of(const app::ModelCommand& command) {
             made.turn[(column * 4U) + row] = turn.at(row, column);
         }
     }
-    made.tint = four(rgb_of(command.tint));
+    const Vec3 tint = light_of(command.tint, film);
+    made.tint = four(tint);
+    made.light = four(tint * std::max(command.glow, 0.0F), std::clamp(command.opacity, 0.0F, 1.0F));
     return made;
 }
 
-ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material) {
+ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material, bool film) {
     ModelMaterialUniforms made;
-    made.base_color =
-        four(display(Vec3{material.base_color[0], material.base_color[1], material.base_color[2]}),
-             material.base_color[3]);
-    made.emissive = four(display(material.emissive), 1.0F);
+    // glTF's factors are linear: without the film image, screen colours.
+    const Vec3 base{material.base_color[0], material.base_color[1], material.base_color[2]};
+    made.base_color = four(film ? base : app::srgb_from_linear(base), material.base_color[3]);
+    made.emissive = four(film ? material.emissive : app::srgb_from_linear(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
                     material.mask ? material.alpha_cutoff : 0.0F, material.tintable ? 1.0F : 0.0F};
     return made;
@@ -508,63 +554,63 @@ std::uint32_t levels_of(int width, int height) {
     return levels;
 }
 
-SceneUniforms scene_uniforms(const app::Scene3D& scene, const app::View3D& view,
-                             const Mat4& view_projection) {
+/// Where each cascade's map is, and how far it reaches, as scene.hlsli reads it.
+void fill_shadows(SceneUniforms& u, const app::View3D& view,
+                  const std::vector<app::ShadowCascade>& cascades, float softness_u,
+                  float softness_v) {
+    u.view_forward = four(normalize(view.target - view.eye), 0.0F);
+    const auto count = static_cast<int>(cascades.size());
+    u.shadow = {static_cast<float>(count), softness_u, softness_v,
+                cascades.empty() ? 0.0F : cascades.back().far_distance};
+    for (int i = 0; i < count; i += 1) {
+        const auto index = static_cast<std::size_t>(i);
+        // From the map's clip space to its tile of the atlas, whose v goes down.
+        const AtlasTile tile = atlas_tile(i);
+        Mat4 place;
+        place.at(0, 0) = 0.5F * tile.width;
+        place.at(0, 3) = (0.5F * tile.width) + tile.left;
+        place.at(1, 1) = -0.5F * tile.height;
+        place.at(1, 3) = (0.5F * tile.height) + tile.top;
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): at most 4.
+        u.shadow_matrix[index] = place * cascades[index].matrix;
+        u.shadow_splits[index] = cascades[index].far_distance;
+        u.shadow_texels[index] = cascades[index].texel;
+        // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
+    }
+}
+
+SceneUniforms scene_uniforms(const app::Scene3D& scene, bool film, const app::View3D& view,
+                             const Mat4& view_projection,
+                             const std::vector<app::ShadowCascade>& cascades, float softness_u,
+                             float softness_v) {
     SceneUniforms u;
     u.sun_direction = four(normalize(scene.sun_direction), scene.sun_intensity);
-    u.sun_color = four(rgb_of(scene.sun_color));
-    u.ambient_sky = four(rgb_of(scene.ambient_sky));
-    u.ambient_ground = four(rgb_of(scene.ambient_ground));
-    u.fog_color = four(rgb_of(scene.fog_color));
+    // With the film image every colour of a scene, lights included, is a screen colour turned
+    // into light here (ADR 0018): one light on a surface looks as the two colours multiplied.
+    u.mode = {film ? 1.0F : 0.0F, 0.0F, 0.0F, 0.0F};
+    u.sun_color = four(light_of(scene.sun_color, film), scene.sun_disc);
+    u.ambient_sky = four(light_of(scene.ambient_sky, film));
+    u.ambient_ground = four(light_of(scene.ambient_ground, film));
+    u.fog_color = four(light_of(scene.fog_color, film));
     const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
     u.fog = {scene.fog_start, scene.fog_end, scene.rim, static_cast<float>(lights)};
     u.eye = four(view.eye);
-    u.sky_horizon = four(rgb_of(scene.sky_horizon));
-    u.sky_top = four(rgb_of(scene.sky_top));
-    u.sky_bottom = four(rgb_of(scene.sky_bottom), scene.fog_sky ? 1.0F : 0.0F);
+    u.sky_horizon = four(light_of(scene.sky_horizon, film));
+    u.sky_top = four(light_of(scene.sky_top, film));
+    u.sky_bottom = four(light_of(scene.sky_bottom, film), scene.fog_sky ? 1.0F : 0.0F);
     u.inverse_view_projection = inverse(view_projection);
     for (std::size_t i = 0; i < lights; i += 1U) {
         const app::PointLight3D& light = scene.lights[i];
         // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below
         // max_lights, the size of both arrays.
         u.light_position[i] = four(light.position, light.radius);
-        u.light_color[i] = four(rgb_of(light.color) * light.intensity);
+        u.light_color[i] = four(light_of(light.color, film) * light.intensity);
         // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     }
+    u.cloud_color = four(light_of(scene.cloud_color, film), scene.clouds);
+    u.cloud_shape = {scene.cloud_scale, scene.cloud_drift, 0.0F, 0.0F};
+    fill_shadows(u, view, cascades, softness_u, softness_v);
     return u;
-}
-
-/// A shader of the device's format, from the compiled ones.
-SDL_GPUShader* make_shader(SDL_GPUDevice* device, SDL_GPUShaderStage stage,
-                           std::span<const std::uint8_t> spirv, std::span<const std::uint8_t> dxbc,
-                           std::span<const std::uint8_t> msl, std::uint32_t uniform_buffers,
-                           std::uint32_t samplers = 0U) {
-    const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(device);
-    SDL_GPUShaderCreateInfo info{};
-    info.stage = stage;
-    info.num_uniform_buffers = uniform_buffers;
-    info.num_samplers = samplers;
-    if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0U) {
-        info.format = SDL_GPU_SHADERFORMAT_SPIRV;
-        info.code = spirv.data();
-        info.code_size = spirv.size();
-        info.entrypoint = "main";
-    } else if ((formats & SDL_GPU_SHADERFORMAT_DXBC) != 0U) {
-        info.format = SDL_GPU_SHADERFORMAT_DXBC;
-        info.code = dxbc.data();
-        info.code_size = dxbc.size();
-        info.entrypoint = "main";
-    } else if ((formats & SDL_GPU_SHADERFORMAT_MSL) != 0U) {
-        info.format = SDL_GPU_SHADERFORMAT_MSL;
-        info.code = msl.data();
-        info.code_size = msl.size() - 1U; // without the final zero
-        info.entrypoint = "main0";
-    } else {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL takes an error.
-        SDL_SetError("the GPU takes none of the shader formats the engine has");
-        return nullptr;
-    }
-    return SDL_CreateGPUShader(device, &info);
 }
 
 } // namespace
@@ -598,25 +644,46 @@ Vec3 rgb_of(std::uint32_t color) noexcept {
             static_cast<float>((color >> 8U) & 0xFFU) / 255.0F};
 }
 
-Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept {
+Vec3 light_of(std::uint32_t color, bool film) noexcept {
+    if (!film) {
+        return rgb_of(color);
+    }
+    // Looked up: the processor's fallback converts colours at every corner it paints.
+    static const std::array<float, 256> light = [] {
+        std::array<float, 256> made{};
+        float value = 0.0F;
+        for (float& entry : made) {
+            entry = app::linear_from_srgb(value / 255.0F);
+            value += 1.0F;
+        }
+        return made;
+    }();
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): a byte is below 256.
+    return {light[(color >> 24U) & 0xFFU], light[(color >> 16U) & 0xFFU],
+            light[(color >> 8U) & 0xFFU]};
+    // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
+}
+
+Vec3 sky_color(const app::Scene3D& scene, Vec3 direction, bool film) noexcept {
     const float up = std::sqrt(std::clamp(direction.y, 0.0F, 1.0F));
     const float down = std::sqrt(std::clamp(-direction.y, 0.0F, 1.0F));
-    return lerp(lerp(rgb_of(scene.sky_horizon), rgb_of(scene.sky_top), up),
-                rgb_of(scene.sky_bottom), down);
+    return lerp(lerp(light_of(scene.sky_horizon, film), light_of(scene.sky_top, film), up),
+                light_of(scene.sky_bottom, film), down);
 }
 
 Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world, Vec3 normal,
-           Vec3 eye) noexcept {
-    return shade(scene, rgb_of(mesh.color), rgb_of(mesh.glow), mesh.lit, world, normal, eye);
+           Vec3 eye, bool film) noexcept {
+    return shade(scene, light_of(mesh.color, film), light_of(mesh.glow, film), mesh.lit, world,
+                 normal, eye, film);
 }
 
 Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 world, Vec3 normal,
-           Vec3 eye) noexcept {
+           Vec3 eye, bool film) noexcept {
     if (lit) {
         const Vec3 n = normalize(normal);
-        Vec3 light =
-            lerp(rgb_of(scene.ambient_ground), rgb_of(scene.ambient_sky), (n.y * 0.5F) + 0.5F);
-        light += rgb_of(scene.sun_color) * scene.sun_intensity *
+        Vec3 light = lerp(light_of(scene.ambient_ground, film), light_of(scene.ambient_sky, film),
+                          (n.y * 0.5F) + 0.5F);
+        light += light_of(scene.sun_color, film) * scene.sun_intensity *
                  std::max(0.0F, dot(n, -normalize(scene.sun_direction)));
         const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
         for (std::size_t i = 0; i < lights; i += 1U) {
@@ -626,20 +693,20 @@ Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 worl
             const float reach =
                 std::clamp(1.0F - (distance / std::max(point.radius, 0.001F)), 0.0F, 1.0F);
             const float facing = std::max(0.0F, dot(n, gap / std::max(distance, 0.0001F)));
-            light +=
-                rgb_of(point.color) * point.intensity * reach * reach * (0.25F + (0.75F * facing));
+            light += light_of(point.color, film) * point.intensity * reach * reach *
+                     (0.25F + (0.75F * facing));
         }
         const float edge =
             std::pow(1.0F - std::clamp(dot(n, normalize(eye - world)), 0.0F, 1.0F), 3.0F);
-        color = scaled(color, light) + (rgb_of(scene.sky_horizon) * (edge * scene.rim));
+        color = scaled(color, light) + (light_of(scene.sky_horizon, film) * (edge * scene.rim));
     }
     color += glow;
     if (scene.fog_end > scene.fog_start) {
         const float amount =
             std::clamp((length(world - eye) - scene.fog_start) / (scene.fog_end - scene.fog_start),
                        0.0F, 1.0F);
-        const Vec3 far_color =
-            scene.fog_sky ? sky_color(scene, normalize(world - eye)) : rgb_of(scene.fog_color);
+        const Vec3 far_color = scene.fog_sky ? sky_color(scene, normalize(world - eye), film)
+                                             : light_of(scene.fog_color, film);
         color = lerp(color, far_color, amount);
     }
     return color;
@@ -648,12 +715,24 @@ Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 worl
 void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float height) {
     const float aspect = height > 0.0F ? width / height : 1.0F;
     std::vector<Painted> triangles;
-    const Painter painter{
-        &triangles, frame.view.view_projection(aspect), &frame.view, &frame.scene, width, height};
-    paint_sky(renderer, inverse(painter.view_projection), frame.scene, width, height);
+    const Painter painter{&triangles,     frame.view.view_projection(aspect),
+                          &frame.view,    &frame.scene,
+                          &frame.effects, width,
+                          height};
+    paint_sky(renderer, inverse(painter.view_projection), frame.scene, frame.effects, width,
+              height);
     if (frame.meshes != nullptr) {
         for (const app::MeshCommand& mesh : *frame.meshes) {
-            paint_mesh(painter, mesh);
+            Painter through = painter;
+            through.alpha = static_cast<float>(mesh.color & 0xFFU) / 255.0F;
+            if (through.alpha > 0.0F) {
+                paint_mesh(through, mesh);
+            }
+        }
+    }
+    if (frame.waters != nullptr) {
+        for (const app::WaterCommand& water : *frame.waters) {
+            paint_water(painter, water);
         }
     }
     // What is held in view is painted after the world, over it, through its own angle of view.
@@ -664,17 +743,19 @@ void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float h
         for (const app::ModelCommand& command : *frame.models) {
             const auto index = static_cast<std::size_t>(command.model);
             if (command.model < 0 || index >= frame.assets->size() ||
-                (*frame.assets)[index].data == nullptr) {
+                (*frame.assets)[index].data == nullptr || command.opacity <= 0.0F) {
                 continue;
             }
+            Painter through = painter;
+            through.alpha = std::min(command.opacity, 1.0F);
             if (command.in_view) {
-                Painter near_eye = painter;
+                Painter near_eye = through;
                 near_eye.out = &held;
                 near_eye.view = &in_perspective;
                 near_eye.view_projection = frame.view.in_view_projection(aspect, command.view_fov);
                 paint_model(near_eye, command, (*frame.assets)[index]);
             } else {
-                paint_model(painter, command, (*frame.assets)[index]);
+                paint_model(through, command, (*frame.assets)[index]);
             }
         }
     }
@@ -688,8 +769,12 @@ void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float h
         vertices.insert(vertices.end(), triangle.corners.begin(), triangle.corners.end());
     }
     if (!vertices.empty()) {
+        SDL_BlendMode before = SDL_BLENDMODE_NONE;
+        SDL_GetRenderDrawBlendMode(renderer, &before);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
         SDL_RenderGeometry(renderer, nullptr, vertices.data(), static_cast<int>(vertices.size()),
                            nullptr, 0);
+        SDL_SetRenderDrawBlendMode(renderer, before);
     }
 }
 
@@ -716,13 +801,20 @@ std::unique_ptr<Gpu3D> Gpu3D::create(SDL_Renderer* renderer, std::string& error)
         error = "the GPU has no depth format";
         return nullptr;
     }
-    if (SDL_GPUTextureSupportsSampleCount(device, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
-                                          SDL_GPU_SAMPLECOUNT_4) &&
+    if (!SDL_GPUTextureSupportsFormat(device, light_format, SDL_GPU_TEXTURETYPE_2D,
+                                      SDL_GPU_TEXTUREUSAGE_COLOR_TARGET |
+                                          SDL_GPU_TEXTUREUSAGE_SAMPLER)) {
+        error = "the GPU cannot draw light in 16-bit floats";
+        return nullptr;
+    }
+    if (SDL_GPUTextureSupportsSampleCount(device, light_format, SDL_GPU_SAMPLECOUNT_4) &&
         SDL_GPUTextureSupportsSampleCount(device, gpu->depth_format_, SDL_GPU_SAMPLECOUNT_4)) {
         gpu->samples_ = SDL_GPU_SAMPLECOUNT_4;
     }
     if (!gpu->make_pipelines(error) || !gpu->upload_shapes(error) ||
-        !gpu->make_model_pipelines(error) || !gpu->make_defaults(error)) {
+        !gpu->make_model_pipelines(error) || !gpu->make_defaults(error) ||
+        !gpu->make_shadow_pipelines(error) || !gpu->make_image_pipelines(error) ||
+        !gpu->water_.create(device, light_format, gpu->depth_format_, gpu->samples_, error)) {
         return nullptr;
     }
     return gpu;
@@ -733,6 +825,7 @@ Gpu3D::~Gpu3D() {
         return;
     }
     release_targets();
+    water_.release(device_);
     for (const auto& [shape, kept] : shapes_) {
         SDL_ReleaseGPUBuffer(device_, kept.buffer);
     }
@@ -740,16 +833,22 @@ Gpu3D::~Gpu3D() {
         release_model(model);
     }
     for (SDL_GPUGraphicsPipeline* pipeline :
-         {mesh_pipeline_, sky_pipeline_, model_pipeline_, model_two_sided_}) {
+         {mesh_pipeline_, mesh_blended_, sky_pipeline_, model_pipeline_, model_two_sided_,
+          model_blended_, model_blended_two_sided_, shadow_mesh_, shadow_model_, bloom_down_,
+          bloom_up_, final_pipeline_}) {
         if (pipeline != nullptr) {
             SDL_ReleaseGPUGraphicsPipeline(device_, pipeline);
         }
     }
-    if (sampler_ != nullptr) {
-        SDL_ReleaseGPUSampler(device_, sampler_);
+    for (SDL_GPUSampler* sampler : {sampler_, shadow_sampler_, clamp_sampler_}) {
+        if (sampler != nullptr) {
+            SDL_ReleaseGPUSampler(device_, sampler);
+        }
     }
-    if (white_ != nullptr) {
-        SDL_ReleaseGPUTexture(device_, white_);
+    for (SDL_GPUTexture* texture : {white_, black_, shadow_atlas_}) {
+        if (texture != nullptr) {
+            SDL_ReleaseGPUTexture(device_, texture);
+        }
     }
     if (instances_ != nullptr) {
         SDL_ReleaseGPUBuffer(device_, instances_);
@@ -779,7 +878,7 @@ bool Gpu3D::make_model_pipelines(std::string& error) {
                     shaders::model_vert_dxbc, shaders::model_vert_msl, 1U);
     SDL_GPUShader* fragment =
         make_shader(device_, SDL_GPU_SHADERSTAGE_FRAGMENT, shaders::model_frag_spv,
-                    shaders::model_frag_dxbc, shaders::model_frag_msl, 2U, 2U);
+                    shaders::model_frag_dxbc, shaders::model_frag_msl, 2U, 3U);
     if (vertex == nullptr || fragment == nullptr) {
         error = std::string("cannot make the model shaders: ") + SDL_GetError();
         for (SDL_GPUShader* shader : {vertex, fragment}) {
@@ -789,25 +888,9 @@ bool Gpu3D::make_model_pipelines(std::string& error) {
         }
         return false;
     }
-    // Slot 0: the corners of the model; slot 1: one copy after another.
-    std::array<SDL_GPUVertexBufferDescription, 2> buffers{};
-    buffers[0] = {0U, sizeof(app::ModelVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0U};
-    buffers[1] = {1U, sizeof(Instance), SDL_GPU_VERTEXINPUTRATE_INSTANCE, 0U};
-    std::array<SDL_GPUVertexAttribute, 12> attributes{};
-    attributes[0] = {0U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
-                     static_cast<std::uint32_t>(offsetof(app::ModelVertex, position))};
-    attributes[1] = {1U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
-                     static_cast<std::uint32_t>(offsetof(app::ModelVertex, normal))};
-    attributes[2] = {2U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2,
-                     static_cast<std::uint32_t>(offsetof(app::ModelVertex, u))};
-    attributes[3] = {3U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM,
-                     static_cast<std::uint32_t>(offsetof(app::ModelVertex, color))};
-    for (std::uint32_t i = 0; i < 8U; i += 1U) {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): below 12.
-        attributes[4U + i] = {4U + i, 1U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * 16U};
-    }
+    const ModelInput input;
     SDL_GPUColorTargetDescription color{};
-    color.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    color.format = light_format;
     SDL_GPUGraphicsPipelineCreateInfo info{};
     info.vertex_shader = vertex;
     info.fragment_shader = fragment;
@@ -817,10 +900,7 @@ bool Gpu3D::make_model_pipelines(std::string& error) {
     info.target_info.num_color_targets = 1U;
     info.target_info.depth_stencil_format = depth_format_;
     info.target_info.has_depth_stencil_target = true;
-    info.vertex_input_state.vertex_buffer_descriptions = buffers.data();
-    info.vertex_input_state.num_vertex_buffers = static_cast<std::uint32_t>(buffers.size());
-    info.vertex_input_state.vertex_attributes = attributes.data();
-    info.vertex_input_state.num_vertex_attributes = static_cast<std::uint32_t>(attributes.size());
+    info.vertex_input_state = input.state();
     info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
     info.depth_stencil_state.enable_depth_test = true;
     info.depth_stencil_state.enable_depth_write = true;
@@ -829,9 +909,14 @@ bool Gpu3D::make_model_pipelines(std::string& error) {
     model_pipeline_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
     info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
     model_two_sided_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
+    see_through(color, info);
+    model_blended_two_sided_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
+    info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_BACK;
+    model_blended_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
     SDL_ReleaseGPUShader(device_, vertex);
     SDL_ReleaseGPUShader(device_, fragment);
-    if (model_pipeline_ == nullptr || model_two_sided_ == nullptr) {
+    if (model_pipeline_ == nullptr || model_two_sided_ == nullptr || model_blended_ == nullptr ||
+        model_blended_two_sided_ == nullptr) {
         error = std::string("cannot make the model pipelines: ") + SDL_GetError();
         return false;
     }
@@ -932,10 +1017,17 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
     const SDL_GPUBufferRegion index_to{made.indices, 0U, index_bytes};
     SDL_UploadToGPUBuffer(copy, &index_from, &index_to, false);
     offset = vertex_bytes + index_bytes;
+    std::size_t index = 0;
     for (const Picture& picture : asset.pictures) {
+        // A base colour is written as screen colours, read as light; the rest is numbers.
+        const bool colours = std::ranges::any_of(model.materials, [index](const auto& material) {
+            return material.base_texture == static_cast<int>(index);
+        });
+        index += 1U;
         SDL_GPUTextureCreateInfo info{};
         info.type = SDL_GPU_TEXTURETYPE_2D;
-        info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        info.format = colours ? SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB
+                              : SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
         info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
         info.width = static_cast<std::uint32_t>(picture.width);
         info.height = static_cast<std::uint32_t>(picture.height);
@@ -956,42 +1048,6 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
     }
     made.source = asset.data;
     return true;
-}
-
-std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
-    const ModelAssets& assets = *frame.assets;
-    // The copies, model after model, each model's copies in the order they were asked for; what
-    // is held in view after the world, by angle of view.
-    std::vector<std::size_t> order(frame.models->size());
-    for (std::size_t i = 0; i < order.size(); i += 1U) {
-        order[i] = i;
-    }
-    const auto key = [&frame](std::size_t i) {
-        const app::ModelCommand& drawn = (*frame.models)[i];
-        return std::tuple{drawn.in_view, drawn.in_view ? drawn.view_fov : 0.0F, drawn.model,
-                          drawn.hidden};
-    };
-    std::ranges::stable_sort(order,
-                             [&key](std::size_t a, std::size_t b) { return key(a) < key(b); });
-    std::vector<Instance> copies;
-    copies.reserve(order.size());
-    for (const std::size_t i : order) {
-        const app::ModelCommand& drawn = (*frame.models)[i];
-        const auto index = static_cast<std::size_t>(drawn.model);
-        if (drawn.model < 0 || index >= assets.size() || assets[index].data == nullptr) {
-            continue;
-        }
-        const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
-        if (batches_.empty() || batches_.back().model != drawn.model ||
-            batches_.back().in_view != drawn.in_view || batches_.back().fov != fov ||
-            batches_.back().hidden != drawn.hidden) {
-            batches_.push_back(Batch{drawn.model, static_cast<std::uint32_t>(copies.size()), 0U,
-                                     drawn.in_view, fov, drawn.hidden});
-        }
-        batches_.back().count += 1U;
-        copies.push_back(instance_of(drawn));
-    }
-    return copies;
 }
 
 bool Gpu3D::reserve_instances(std::size_t count) {
@@ -1021,10 +1077,6 @@ bool Gpu3D::reserve_instances(std::size_t count) {
 }
 
 bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
-    batches_.clear();
-    if (frame.models == nullptr || frame.assets == nullptr || frame.models->empty()) {
-        return true;
-    }
     const std::vector<Instance> copies = gather(frame);
     if (copies.empty()) {
         return true;
@@ -1071,61 +1123,250 @@ bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
     return made_all;
 }
 
-void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
-                        const Frame3D& frame, const Mat4& view_projection, float width,
-                        float height) {
-    if (batches_.empty()) {
+namespace {
+
+/// A shape or a copy of a model seen through, and how far from the eye it is.
+struct Far {
+    bool in_view = false;
+    float distance = 0.0F;
+    const app::MeshCommand* mesh = nullptr;
+    const app::ModelCommand* copy = nullptr;
+};
+
+/// What a frame draws, in the order it is drawn.
+struct Sorted {
+    /// The solid copies, model after model, each model's in the order they were asked for; what
+    /// is held in view after the world, by angle of view.
+    std::vector<const app::ModelCommand*> solid;
+    /// What is seen through, shapes and copies together: the world's then what is held in view,
+    /// each the farthest first.
+    std::vector<Far> through;
+};
+
+float distance_of(const Mat4& place, const Frame3D& frame) {
+    return length(Vec3{place.at(0, 3), place.at(1, 3), place.at(2, 3)} - frame.view.eye);
+}
+
+/// The shapes partly seen through: the alpha of their colour is below the whole and above none.
+void sort_meshes(const Frame3D& frame, Sorted& sorted) {
+    if (frame.meshes == nullptr) {
         return;
     }
-    const float aspect = width / height;
-    SDL_GPUGraphicsPipeline* bound = nullptr;
-    bool in_view = false;
-    for (const Batch& batch : batches_) {
-        const GpuModel& made = models_[static_cast<std::size_t>(batch.model)];
-        if (made.vertices == nullptr || made.indices == nullptr) {
+    for (const app::MeshCommand& mesh : *frame.meshes) {
+        const std::uint32_t alpha = mesh.color & 0xFFU;
+        if (alpha > 0U && alpha < 0xFFU) {
+            sorted.through.push_back({false, distance_of(mesh.model, frame), &mesh, nullptr});
+        }
+    }
+}
+
+/// The copies that can be drawn, solid or seen through.
+void sort_models(const Frame3D& frame, Sorted& sorted) {
+    if (frame.models == nullptr || frame.assets == nullptr) {
+        return;
+    }
+    for (const app::ModelCommand& drawn : *frame.models) {
+        const auto index = static_cast<std::size_t>(drawn.model);
+        if (drawn.model < 0 || index >= frame.assets->size() ||
+            (*frame.assets)[index].data == nullptr || drawn.opacity <= 0.0F) {
             continue;
         }
-        if (batch.in_view && !in_view) {
-            // What is held in view has the nearest depths to itself: always over the world.
-            const SDL_GPUViewport held{0.0F, 0.0F, width, height, 0.0F, world_depth_from};
-            SDL_SetGPUViewport(pass, &held);
-            in_view = true;
+        if (drawn.opacity < 1.0F) {
+            sorted.through.push_back(
+                {drawn.in_view, distance_of(drawn.transform, frame), nullptr, &drawn});
+        } else {
+            sorted.solid.push_back(&drawn);
         }
-        const ViewUniforms view{batch.in_view ? frame.view.in_view_projection(aspect, batch.fov)
-                                              : view_projection};
-        const app::ModelData& model = *made.source;
-        const std::array<SDL_GPUBufferBinding, 2> buffers{
-            {{made.vertices, 0U},
-             {instances_, batch.first * static_cast<std::uint32_t>(sizeof(Instance))}}};
-        for (const app::ModelPart& part : model.drawn_parts(batch.hidden)) {
-            const app::ModelMaterial& material = model.materials[part.material];
-            SDL_GPUGraphicsPipeline* pipeline =
-                material.double_sided ? model_two_sided_ : model_pipeline_;
-            if (pipeline != bound) {
-                SDL_BindGPUGraphicsPipeline(pass, pipeline);
-                SDL_PushGPUFragmentUniformData(command, 0U, scene_.data(),
-                                               static_cast<std::uint32_t>(sizeof(scene_)));
-                bound = pipeline;
-            }
-            SDL_PushGPUVertexUniformData(command, 0U, &view, sizeof(view));
-            SDL_BindGPUVertexBuffers(pass, 0U, buffers.data(), 2U);
-            const SDL_GPUBufferBinding indices{made.indices, 0U};
-            SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
-            const auto texture = [&made, this](int picture) {
-                const auto index = static_cast<std::size_t>(picture);
-                return picture >= 0 && index < made.textures.size() &&
-                               made.textures[index] != nullptr
-                           ? made.textures[index]
-                           : white_;
-            };
-            const std::array<SDL_GPUTextureSamplerBinding, 2> samplers{
-                {{texture(material.base_texture), sampler_},
-                 {texture(material.metal_rough_texture), sampler_}}};
-            SDL_BindGPUFragmentSamplers(pass, 0U, samplers.data(), 2U);
-            const ModelMaterialUniforms uniforms = material_uniforms(material);
-            SDL_PushGPUFragmentUniformData(command, 1U, &uniforms, sizeof(uniforms));
-            SDL_DrawGPUIndexedPrimitives(pass, part.count, batch.count, part.first, 0, 0U);
+    }
+}
+
+Sorted sorted_of(const Frame3D& frame) {
+    Sorted sorted;
+    sort_meshes(frame, sorted);
+    sort_models(frame, sorted);
+    const auto key = [](const app::ModelCommand* drawn) {
+        return std::tuple{drawn->in_view, drawn->in_view ? drawn->view_fov : 0.0F, drawn->model,
+                          drawn->hidden, drawn->shadow};
+    };
+    std::ranges::stable_sort(
+        sorted.solid,
+        [&key](const app::ModelCommand* a, const app::ModelCommand* b) { return key(a) < key(b); });
+    std::ranges::stable_sort(sorted.through, [](const Far& a, const Far& b) {
+        return a.in_view != b.in_view ? b.in_view : a.distance > b.distance;
+    });
+    return sorted;
+}
+
+} // namespace
+
+std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
+    batches_.clear();
+    blended_.clear();
+    const Sorted sorted = sorted_of(frame);
+
+    std::vector<Instance> copies;
+    copies.reserve(sorted.solid.size() + sorted.through.size());
+    // Adds a copy to the last batch when it can be drawn with it, else to a new one.
+    const auto add = [this, &copies](const app::ModelCommand& drawn, bool blended, bool joins) {
+        const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
+        const Batch wanted{drawn.model,  static_cast<std::uint32_t>(copies.size()),
+                           1U,           drawn.in_view,
+                           fov,          drawn.hidden,
+                           drawn.shadow, blended};
+        if (joins && !batches_.empty() && batches_.back().joins(wanted)) {
+            batches_.back().count += 1U;
+        } else {
+            batches_.push_back(wanted);
         }
+        copies.push_back(instance_of(drawn, film_));
+    };
+    for (const app::ModelCommand* drawn : sorted.solid) {
+        add(*drawn, false, true);
+    }
+    // Copies that follow each other in the order of distance are still drawn together.
+    bool after_copy = false;
+    for (const Far& seen : sorted.through) {
+        if (seen.mesh != nullptr) {
+            blended_.push_back({seen.mesh, 0U, false});
+            after_copy = false;
+            continue;
+        }
+        const std::size_t before = batches_.size();
+        add(*seen.copy, true, after_copy);
+        if (batches_.size() != before) {
+            blended_.push_back({nullptr, before, seen.in_view});
+        }
+        after_copy = true;
+    }
+    return copies;
+}
+
+void Gpu3D::draw_mesh(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                      const app::MeshCommand& mesh, const Mat4& view_projection) const {
+    const auto found = shapes_.find(mesh.shape);
+    if (found == shapes_.end()) {
+        return;
+    }
+    const SDL_GPUBufferBinding binding{found->second.buffer, 0U};
+    SDL_BindGPUVertexBuffers(pass, 0U, &binding, 1U);
+    const ObjectUniforms object{view_projection, mesh.model, normal_matrix(mesh.model)};
+    SDL_PushGPUVertexUniformData(command, 0U, &object, sizeof(object));
+    const float opacity = static_cast<float>(mesh.color & 0xFFU) / 255.0F;
+    const MaterialUniforms material{four(light_of(mesh.color, film_), opacity),
+                                    four(light_of(mesh.glow, film_), mesh.lit ? 1.0F : 0.0F)};
+    SDL_PushGPUFragmentUniformData(command, 1U, &material, sizeof(material));
+    SDL_DrawGPUPrimitives(pass, found->second.vertices, 1U, 0U, 0U);
+}
+
+void Gpu3D::bind_shapes(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                        SDL_GPUGraphicsPipeline* pipeline) const {
+    SDL_BindGPUGraphicsPipeline(pass, pipeline);
+    SDL_PushGPUFragmentUniformData(command, 0U, scene_.data(),
+                                   static_cast<std::uint32_t>(sizeof(scene_)));
+    const SDL_GPUTextureSamplerBinding shade_map{shadow_atlas_, shadow_sampler_};
+    SDL_BindGPUFragmentSamplers(pass, 0U, &shade_map, 1U);
+}
+
+void Gpu3D::draw_meshes(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                        const Frame3D& frame, const Mat4& view_projection) const {
+    if (frame.meshes == nullptr) {
+        return;
+    }
+    bind_shapes(command, pass, mesh_pipeline_);
+    for (const app::MeshCommand& mesh : *frame.meshes) {
+        if ((mesh.color & 0xFFU) == 0xFFU) {
+            draw_mesh(command, pass, mesh, view_projection);
+        }
+    }
+}
+
+void Gpu3D::draw_batch(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                       const Batch& batch, const Mat4& view_projection, float aspect) const {
+    const GpuModel& made = models_[static_cast<std::size_t>(batch.model)];
+    if (made.vertices == nullptr || made.indices == nullptr) {
+        return;
+    }
+    const ViewUniforms view{batch.in_view ? frame.view.in_view_projection(aspect, batch.fov)
+                                          : view_projection};
+    const app::ModelData& model = *made.source;
+    const std::array<SDL_GPUBufferBinding, 2> buffers{
+        {{made.vertices, 0U},
+         {instances_, batch.first * static_cast<std::uint32_t>(sizeof(Instance))}}};
+    SDL_GPUGraphicsPipeline* bound = nullptr;
+    for (const app::ModelPart& part : model.drawn_parts(batch.hidden)) {
+        const app::ModelMaterial& material = model.materials[part.material];
+        SDL_GPUGraphicsPipeline* const solid =
+            material.double_sided ? model_two_sided_ : model_pipeline_;
+        SDL_GPUGraphicsPipeline* const through =
+            material.double_sided ? model_blended_two_sided_ : model_blended_;
+        SDL_GPUGraphicsPipeline* const pipeline = batch.blended ? through : solid;
+        if (pipeline != bound) {
+            SDL_BindGPUGraphicsPipeline(pass, pipeline);
+            SDL_PushGPUFragmentUniformData(command, 0U, scene_.data(),
+                                           static_cast<std::uint32_t>(sizeof(scene_)));
+            bound = pipeline;
+        }
+        SDL_PushGPUVertexUniformData(command, 0U, &view, sizeof(view));
+        SDL_BindGPUVertexBuffers(pass, 0U, buffers.data(), 2U);
+        const SDL_GPUBufferBinding indices{made.indices, 0U};
+        SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+        const std::array<SDL_GPUTextureSamplerBinding, 3> samplers{
+            {{texture_of(made, material.base_texture), sampler_},
+             {texture_of(made, material.metal_rough_texture), sampler_},
+             {shadow_atlas_, shadow_sampler_}}};
+        SDL_BindGPUFragmentSamplers(pass, 0U, samplers.data(), 3U);
+        const ModelMaterialUniforms uniforms = material_uniforms(material, film_);
+        SDL_PushGPUFragmentUniformData(command, 1U, &uniforms, sizeof(uniforms));
+        SDL_DrawGPUIndexedPrimitives(pass, part.count, batch.count, part.first, 0, 0U);
+    }
+}
+
+namespace {
+
+/// What is held in view has the nearest depths to itself: always over the world.
+void hold_in_view(SDL_GPURenderPass* pass, Size size) {
+    const SDL_GPUViewport held{0.0F, 0.0F, size.width, size.height, 0.0F, world_depth_from};
+    SDL_SetGPUViewport(pass, &held);
+}
+
+} // namespace
+
+void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                        const Frame3D& frame, const Mat4& view_projection, Size size,
+                        bool in_view) const {
+    for (const Batch& batch : batches_) {
+        if (batch.blended || batch.in_view != in_view) {
+            continue;
+        }
+        if (in_view) {
+            hold_in_view(pass, size);
+        }
+        draw_batch(command, pass, frame, batch, view_projection, size.width / size.height);
+    }
+}
+
+void Gpu3D::draw_blended(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                         const Frame3D& frame, const Mat4& view_projection, Size size,
+                         bool in_view) const {
+    bool shapes_bound = false;
+    for (const Through& seen : blended_) {
+        if (seen.in_view != in_view) {
+            continue;
+        }
+        if (in_view) {
+            hold_in_view(pass, size);
+        }
+        if (seen.mesh == nullptr) {
+            draw_batch(command, pass, frame, batches_[seen.batch], view_projection,
+                       size.width / size.height);
+            shapes_bound = false;
+            continue;
+        }
+        if (!shapes_bound) {
+            bind_shapes(command, pass, mesh_blended_);
+            shapes_bound = true;
+        }
+        draw_mesh(command, pass, *seen.mesh, view_projection);
     }
 }
 
@@ -1134,13 +1375,36 @@ std::string Gpu3D::driver() const {
     return name == nullptr ? std::string() : std::string(name);
 }
 
+SDL_GPUTexture* Gpu3D::texture_of(const GpuModel& model, int picture) const noexcept {
+    const auto index = static_cast<std::size_t>(picture);
+    return picture >= 0 && index < model.textures.size() && model.textures[index] != nullptr
+               ? model.textures[index]
+               : white_;
+}
+
+void Gpu3D::draw_waters(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                        const Frame3D& frame, const Mat4& view_projection) const {
+    if (frame.waters == nullptr || frame.waters->empty()) {
+        return;
+    }
+    WaterFrame water;
+    water.view_projection = view_projection;
+    water.eye = frame.view.eye;
+    water.z_far = frame.view.z_far;
+    water.film = film_;
+    water.mirror_land = frame.quality >= 2;
+    water.scene = std::as_bytes(std::span(scene_));
+    water.shadow = {shadow_atlas_, shadow_sampler_};
+    water_.draw(command, pass, *frame.waters, water);
+}
+
 bool Gpu3D::make_pipelines(std::string& error) {
     SDL_GPUShader* mesh_vertex =
         make_shader(device_, SDL_GPU_SHADERSTAGE_VERTEX, shaders::mesh_vert_spv,
                     shaders::mesh_vert_dxbc, shaders::mesh_vert_msl, 1U);
     SDL_GPUShader* mesh_fragment =
         make_shader(device_, SDL_GPU_SHADERSTAGE_FRAGMENT, shaders::mesh_frag_spv,
-                    shaders::mesh_frag_dxbc, shaders::mesh_frag_msl, 2U);
+                    shaders::mesh_frag_dxbc, shaders::mesh_frag_msl, 2U, 1U);
     SDL_GPUShader* sky_vertex =
         make_shader(device_, SDL_GPU_SHADERSTAGE_VERTEX, shaders::sky_vert_spv,
                     shaders::sky_vert_dxbc, shaders::sky_vert_msl, 0U);
@@ -1162,7 +1426,7 @@ bool Gpu3D::make_pipelines(std::string& error) {
     }
 
     SDL_GPUColorTargetDescription color{};
-    color.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    color.format = light_format;
     SDL_GPUGraphicsPipelineCreateInfo info{};
     info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     info.multisample_state.sample_count = samples_;
@@ -1200,11 +1464,13 @@ bool Gpu3D::make_pipelines(std::string& error) {
     info.depth_stencil_state.enable_depth_write = true;
     info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     mesh_pipeline_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
+    see_through(color, info);
+    mesh_blended_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
 
     for (SDL_GPUShader* shader : {mesh_vertex, mesh_fragment, sky_vertex, sky_fragment}) {
         release(shader);
     }
-    if (sky_pipeline_ == nullptr || mesh_pipeline_ == nullptr) {
+    if (sky_pipeline_ == nullptr || mesh_pipeline_ == nullptr || mesh_blended_ == nullptr) {
         error = std::string("cannot make the 3D pipelines: ") + SDL_GetError();
         return false;
     }
@@ -1270,7 +1536,8 @@ void Gpu3D::release_targets() {
         SDL_DestroyTexture(texture_);
         texture_ = nullptr;
     }
-    for (SDL_GPUTexture** texture : {&color_, &picture_, &depth_}) {
+    release_bloom_targets();
+    for (SDL_GPUTexture** texture : {&color_, &light_, &picture_, &depth_}) {
         if (*texture != nullptr) {
             SDL_ReleaseGPUTexture(device_, *texture);
             *texture = nullptr;
@@ -1295,6 +1562,8 @@ bool Gpu3D::make_targets(int width, int height) {
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     info.sample_count = SDL_GPU_SAMPLECOUNT_1;
     picture_ = SDL_CreateGPUTexture(device_, &info);
+    info.format = light_format;
+    light_ = SDL_CreateGPUTexture(device_, &info);
     if (samples_ != SDL_GPU_SAMPLECOUNT_1) {
         info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
         info.sample_count = samples_;
@@ -1304,7 +1573,8 @@ bool Gpu3D::make_targets(int width, int height) {
     info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
     info.sample_count = samples_;
     depth_ = SDL_CreateGPUTexture(device_, &info);
-    if (picture_ == nullptr || depth_ == nullptr ||
+    if (picture_ == nullptr || light_ == nullptr || depth_ == nullptr ||
+        !make_bloom_targets(width, height) ||
         (samples_ != SDL_GPU_SAMPLECOUNT_1 && color_ == nullptr)) {
         release_targets();
         return false;
@@ -1341,25 +1611,49 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
     const app::Scene3D& scene = frame3d.scene;
     const float aspect = static_cast<float>(width) / static_cast<float>(height);
     const Mat4 view_projection = view.view_projection(aspect);
-    const SceneUniforms frame = scene_uniforms(scene, view, view_projection);
-    static_assert(sizeof(SceneUniforms) == 480U, "the layout of scene.hlsli");
+    // The sun's shadows, as fine as the player's quality asks.
+    const Quality quality = quality_of(frame3d.quality);
+    const bool shadows = quality.cascades > 0 && scene.shadows && scene.sun_intensity > 0.0F;
+    const int cascade_count = shadows ? quality.cascades : 0;
+    if (!make_shadow_atlas(shadows ? quality.resolution : 1)) {
+        SDL_CancelGPUCommandBuffer(command);
+        return nullptr;
+    }
+    const std::vector<app::ShadowCascade> cascades = app::shadow_cascades(
+        view, aspect, scene.sun_direction,
+        app::ShadowSettings{cascade_count, shadow_resolution_, scene.shadow_distance});
+    const SceneUniforms frame =
+        scene_uniforms(scene, frame3d.effects.film, view, view_projection, cascades,
+                       scene.shadow_softness / static_cast<float>(shadow_resolution_ * 2),
+                       scene.shadow_softness / static_cast<float>(shadow_resolution_ * 2));
+    static_assert(sizeof(SceneUniforms) == 848U, "the layout of scene.hlsli");
+    static_assert(sizeof(SceneUniforms) == sizeof(scene_), "the copy kept for the models");
     SDL_memcpy(scene_.data(), &frame, sizeof(frame));
+    film_ = frame3d.effects.film;
+    const Size size{static_cast<float>(width), static_cast<float>(height)};
+    if (frame3d.waters != nullptr &&
+        !water_.upload(device_, command, *frame3d.waters, pending_transfers_)) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL writes its log.
+        SDL_Log("3D: the grounds under the water could not be sent (%s)", SDL_GetError());
+    }
     if (!upload(command, frame3d)) {
         // A model that could not be sent is not drawn; the rest of the frame still is.
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL writes its log.
         SDL_Log("3D: a model could not be sent to the graphics card (%s)", SDL_GetError());
     }
 
+    draw_shadows(command, frame3d, cascades);
+
     SDL_GPUColorTargetInfo color{};
-    const Vec3 horizon = rgb_of(scene.sky_horizon);
+    const Vec3 horizon = light_of(scene.sky_horizon, frame3d.effects.film);
     color.clear_color = SDL_FColor{horizon.x, horizon.y, horizon.z, 1.0F};
     color.load_op = SDL_GPU_LOADOP_CLEAR;
     if (color_ != nullptr) {
         color.texture = color_;
         color.store_op = SDL_GPU_STOREOP_RESOLVE;
-        color.resolve_texture = picture_;
+        color.resolve_texture = light_;
     } else {
-        color.texture = picture_;
+        color.texture = light_;
         color.store_op = SDL_GPU_STOREOP_STORE;
     }
     SDL_GPUDepthStencilTargetInfo depth{};
@@ -1381,26 +1675,21 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
     SDL_PushGPUFragmentUniformData(command, 0U, &frame, sizeof(frame));
     SDL_DrawGPUPrimitives(pass, 3U, 1U, 0U, 0U);
 
-    SDL_BindGPUGraphicsPipeline(pass, mesh_pipeline_);
-    SDL_PushGPUFragmentUniformData(command, 0U, &frame, sizeof(frame));
-    static const std::vector<app::MeshCommand> none;
-    for (const app::MeshCommand& mesh : frame3d.meshes != nullptr ? *frame3d.meshes : none) {
-        const auto found = shapes_.find(mesh.shape);
-        if (found == shapes_.end()) {
-            continue;
-        }
-        const SDL_GPUBufferBinding binding{found->second.buffer, 0U};
-        SDL_BindGPUVertexBuffers(pass, 0U, &binding, 1U);
-        const ObjectUniforms object{view_projection, mesh.model, normal_matrix(mesh.model)};
-        SDL_PushGPUVertexUniformData(command, 0U, &object, sizeof(object));
-        const MaterialUniforms material{four(rgb_of(mesh.color)),
-                                        four(rgb_of(mesh.glow), mesh.lit ? 1.0F : 0.0F)};
-        SDL_PushGPUFragmentUniformData(command, 1U, &material, sizeof(material));
-        SDL_DrawGPUPrimitives(pass, found->second.vertices, 1U, 0U, 0U);
-    }
-    draw_models(command, pass, frame3d, view_projection, static_cast<float>(width),
-                static_cast<float>(height));
+    // What is solid, then the water, then what is seen through, the farthest first; last what is
+    // held in view, over all of it.
+    draw_meshes(command, pass, frame3d, view_projection);
+    draw_models(command, pass, frame3d, view_projection, size, false);
+    draw_waters(command, pass, frame3d, view_projection);
+    draw_blended(command, pass, frame3d, view_projection, size, false);
+    draw_models(command, pass, frame3d, view_projection, size, true);
+    draw_blended(command, pass, frame3d, view_projection, size, true);
     SDL_EndGPURenderPass(pass);
+    // Without the film image the glow is the whole picture's, as in 2D.
+    const bool bloom = quality.bloom && frame3d.effects.film && frame3d.effects.bloom > 0.0F;
+    if (bloom) {
+        draw_bloom(command, frame3d.effects);
+    }
+    draw_final(command, frame3d.effects, bloom ? frame3d.effects.bloom : 0.0F);
     const bool sent = SDL_SubmitGPUCommandBuffer(command);
     for (SDL_GPUTransferBuffer* transfer : pending_transfers_) {
         SDL_ReleaseGPUTransferBuffer(device_, transfer);

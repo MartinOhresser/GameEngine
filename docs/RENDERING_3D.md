@@ -81,7 +81,7 @@ Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hau
 { "components": { "terrain3d.Layer": { "order": 5, "slope_from": 38, "red": 120, "green": 112, "blue": 104 } } }
 ```
 
-`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé.
+`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé. `smooth` (0 à 1) efface les facettes : à 1, la lumière et les couleurs passent de l'une à l'autre sans arête, et se fondent dans les autres matières lisses (sable, neige, gazon).
 
 Sur le relief :
 
@@ -126,7 +126,7 @@ Une vue en plongée fixe (2.5D) : un `Orbit` de `pitch` 60 à 80, sans action.
 Sur une entité quelconque (souvent celle qui porte le monde) :
 
 - `light3d.Sky` : le haut du ciel et l'horizon, en dégradé (sans `Sky`, un ciel de jour clair ; sans `Sun`, un soleil blanc d'en haut : l'ambiance d'un jeu, crépuscule ou nuit, est à lui de la poser) ; avec `below`, le bas aussi (`bottom_*` : le vide sous un sol qui flotte) ;
-- `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ;
+- `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ; `disc` (de 0 à 1) montre le soleil et son halo dans le ciel ; sur un `Sky`, `clouds` (0 à 1) y met des nuages qui dérivent (`cloud_red/green/blue`, `cloud_scale`, `cloud_speed`) ; `shadows: true` lui fait projeter des ombres, réglées par `shadow_distance` et `shadow_softness` ;
 - `light3d.Fog` : le brouillard, de `start` à `end` mètres, vers sa couleur ; avec `sky`, vers la couleur du ciel derrière ce qu'il couvre (les choses lointaines se fondent dans le ciel, qu'on les voie de haut, de bas ou à l'horizon).
 
 `light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
@@ -189,7 +189,7 @@ Le module `blend` fait passer une entité d'un état à un autre quand un nombre
 - D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
 - Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
 
-`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature.
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
 
 Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi son `bottom_*`, proche du haut du ciel : sans cela, une bande nette apparaît sous l'horizon.
 
@@ -199,7 +199,17 @@ Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi so
 
 La 3D se dessine sous la 2D : les `postfx` s'appliquent à l'image, et un HUD en `sprite2d`, `text2d` ou `ui` reste par-dessus.
 
+### Les ombres et l'image finie
+
+Par défaut, les couleurs sont celles des données, multipliées et ajoutées telles quelles, coupées au blanc. Deux choses se demandent (l'[ADR 0018](adr/0018-ombres-et-image.md)). `postfx.Effects.film: true` donne l'**image de film** : la lumière se calcule en linéaire, au-delà du blanc, puis passe par l'exposition et la courbe ACES. `light3d.Sun.shadows: true` fait projeter au soleil des **ombres** douces, sur GPU (des cascades : nettes près de l'œil, jusqu'à `shadow_distance`) ; une surface non éclairée (`lit: false`) n'en projette pas. Le même `postfx.Effects` règle l'image de la 3D : `exposure`, `saturation`, `contrast`, `gain_red/green/blue`, et, avec l'image de film, `bloom` avec `bloom_threshold` et `bloom_radius` (le halo naît de ce qui dépasse le seuil : fenêtres, flammes, soleil). Les couleurs, lumières comprises, sont celles d'un logiciel de dessin ; les intensités sont des forces.
+
+Le joueur choisit la finesse par le réglage `graphics_quality` (0 à 3 : sans ombre ni halo, jusqu'à quatre cascades), qu'un menu montre par `settings.Setting` ; un téléphone part de 1. Sans GPU, les couleurs, la courbe et l'étalonnage sont les mêmes, sans ombres ni nuages.
+
 Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_shaders.sh` (dans WSL) en tire SPIR-V, MSL et DXBC dans `gen/`, versionnés : la compilation du moteur n'a besoin d'aucun outil de shader.
+
+### Ce qui est transparent
+
+Une forme dont la couleur a un alpha sous 255, ou une copie de modèle dont `opacity` est sous 1 (`app::ModelCommand`, pour un module qui dessine des particules ou un fantôme), est mélangée après tout ce qui est opaque, du plus loin au plus proche, sans cacher ce qui est derrière. `ModelCommand::glow` lui fait émettre sa teinte, `shadow = false` lui ôte son ombre.
 
 ## La physique
 
@@ -250,4 +260,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres portées, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
+Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.

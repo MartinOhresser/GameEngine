@@ -11,7 +11,7 @@
 
 namespace ge::mod::toggle {
 
-/// Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu; turn_on (none when left out) only switches it on, however often it comes: a victory screen, an alarm. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle. A Toggle whose entity has transform2d.Disabled ignores its actions.
+/// Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu; turn_on (none when left out) only switches it on, however often it comes: a victory screen, an alarm. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle. While the game is paused, only a Toggle that pauses listens, and one with while_paused: what must follow the pause without causing it (an interface put away). A Toggle whose entity has transform2d.Disabled ignores its actions.
 struct Toggle {
     std::uint32_t action = 4294967295U;
     bool hold = false;
@@ -20,6 +20,7 @@ struct Toggle {
     bool on = false;
     std::uint32_t times = 0U;
     std::uint32_t turn_on = 4294967295U;
+    bool while_paused = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -29,6 +30,7 @@ struct Toggle {
         hasher.add(on);
         hasher.add(times);
         hasher.add(turn_on);
+        hasher.add(while_paused);
     }
 
     [[nodiscard]] friend bool operator==(const Toggle&, const Toggle&) = default;

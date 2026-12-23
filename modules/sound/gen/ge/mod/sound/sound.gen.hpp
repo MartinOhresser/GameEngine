@@ -34,13 +34,14 @@ struct Sound {
     [[nodiscard]] friend bool operator==(const Sound&, const Sound&) = default;
 };
 
-/// Plays sound when the number field ("module.Component.field") of the entity that answers to source (a tag.Tag; this entity when none) grows by more than at since the tick before (a count of jumps, of barriers raised); with crosses, when it goes from at or below to above at (a radius that leaves 0: something appears); with falls, the other way (it shrinks, it goes down past at). Nothing plays on the first tick, nor while the game is paused. variants, volume, pitch, pitch_spread and plays as for a Sound; last is the number seen last.
+/// Plays sound when the number field ("module.Component.field") of the entity that answers to source (a tag.Tag; this entity when none) grows by more than at since the tick before (a count of jumps, of barriers raised); with crosses, when it goes from at or below to above at (a radius that leaves 0: something appears); with falls, the other way (it shrinks, it goes down past at). With every above 0, it plays instead each time the number passes at, or at plus or minus any whole number of every, on its way up (down with falls), once a tick at most however many it passes: a step every so much ground walked, the tick of a wheel every few degrees, a chime every hundred points, faster as the number goes faster; crosses then counts for nothing, and a number set back to its start plays nothing (but with falls, where it is a fall like another). Nothing plays on the first tick, nor while the game is paused. variants, volume, pitch, pitch_spread and plays as for a Sound; last is the number seen last.
 struct OnChange {
     std::uint32_t sound = 0U;
     std::uint32_t variants = 1U;
     std::uint32_t source = 4294967295U;
     std::uint32_t field = 0U;
     float at = 0.0F;
+    float every = 0.0F;
     bool crosses = false;
     bool falls = false;
     float volume = 1.0F;
@@ -56,6 +57,7 @@ struct OnChange {
         hasher.add(source);
         hasher.add(field);
         hasher.add(at);
+        hasher.add(every);
         hasher.add(crosses);
         hasher.add(falls);
         hasher.add(volume);

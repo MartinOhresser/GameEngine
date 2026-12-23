@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/app/model.hpp"
+#include "ge/app/water.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
 
@@ -143,8 +144,22 @@ struct ScreenEffects {
     float rays_length = 0.3F;
     /// The whole picture softened (0: sharp, 1: a few soft blots): what is behind a pause menu.
     float blur = 0.0F;
+    // The 3D world's picture (ADR 0018); the rest of the picture is left as it is.
+    /// The film image: the light of the 3D world adds up in linear and in high range, comes to
+    /// the screen through the ACES film curve and glows where it passes white. Off: its colours
+    /// are those of the data, multiplied and added as they are, cut at white.
+    bool film = false;
+    /// The light of the 3D world is scaled by this (before the film curve; 1: as it is).
+    float exposure = 1.0F;
+    float saturation = 1.0F;     ///< 0: grey; 1: as it is.
+    float contrast = 1.0F;       ///< Around the middle grey; 1: as it is.
+    Vec3 gain{1.0F, 1.0F, 1.0F}; ///< Multiplies each channel: a warm evening.
+    /// With `film`, the bloom of the 3D world grows out of what is brighter than this (1: the
+    /// screen's white).
+    float bloom_threshold = 0.9F;
+    float bloom_radius = 0.55F; ///< How wide its glow spreads (0 to 1).
 
-    /// Whether any effect is asked for.
+    /// Whether any effect of the whole picture is asked for.
     [[nodiscard]] bool any() const noexcept {
         return bloom > 0.0F || vignette > 0.0F || edge_glow > 0.0F || grain > 0.0F ||
                (tint | 0xFFU) != 0xFFFFFFFFU || (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F ||
@@ -255,12 +270,16 @@ struct MeshCommand {
     Shape3D shape = Shape3D::Box;
     /// Where the unit shape goes in the world: scaled, turned and moved (column-major).
     Mat4 model;
-    std::uint32_t color = 0xFFFFFFFFU; ///< 0xRRGGBBAA; the alpha is not used yet.
+    /// 0xRRGGBBAA; the alpha is its opacity: below 255 the shape is blended after what is solid,
+    /// seen through (smoke, a force field).
+    std::uint32_t color = 0xFFFFFFFFU;
     /// Light the shape gives off whatever lights it (0xRRGGBBAA, the alpha unused; black: none):
     /// an ember, a lamp, a ball of light.
     std::uint32_t glow = 0x000000FFU;
     /// Lit by the sun, the sky and the lights. Off, it shows its colour as it is (still fogged).
     bool lit = true;
+    /// Whether it casts the sun's shadow (ADR 0018).
+    bool shadow = true;
 
     friend bool operator==(const MeshCommand&, const MeshCommand&) = default;
 };
@@ -280,6 +299,14 @@ struct ModelCommand {
     float view_fov = 0.0F;
     /// The parts not drawn: bit `i` hides what the game's "model_part" name `i` marks.
     std::uint64_t hidden = 0;
+    /// Below 1 the copy is blended after what is solid, the farthest first, hiding nothing behind
+    /// it for the depth test (soft smoke, a ghost); at 0 it is not drawn.
+    float opacity = 1.0F;
+    /// Light the copy gives off, its tint times this, whatever lights it; above 1 it blooms (an
+    /// ember, a firefly).
+    float glow = 0.0F;
+    /// Whether it casts the sun's shadow (ADR 0018): false for a particle.
+    bool shadow = true;
 
     friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
 };
@@ -369,6 +396,19 @@ struct Scene3D {
     /// A light along the outline of lit shapes, of the sky's horizon colour (0: none, 1: strong):
     /// it detaches dark silhouettes from a misty background.
     float rim = 0.0F;
+    /// How bright the sun's disc and its glow show in the sky (0: none, 1: a low sun).
+    float sun_disc = 0.0F;
+    /// Clouds in the sky (ADR 0018), drawn by the graphics card: how much of it they cover (0:
+    /// none, 1: all), their colour, their size (1 as they come) and how far they have drifted.
+    float clouds = 0.0F;
+    std::uint32_t cloud_color = 0xFFF0E8FFU;
+    float cloud_scale = 1.0F;
+    float cloud_drift = 0.0F;
+    /// The sun's shadows (ADR 0018), drawn by the graphics card, out to `shadow_distance` from
+    /// the eye, their edges as soft as `shadow_softness` (0 to 4, 1 as it comes).
+    bool shadows = false;
+    float shadow_distance = 150.0F;
+    float shadow_softness = 1.0F;
     /// At most `max_lights` are used, the first ones.
     std::vector<PointLight3D> lights;
     static constexpr std::size_t max_lights = 8;
@@ -449,6 +489,8 @@ public:
 
     /// Draws a copy of a model in 3D this frame (ADR 0017), with the shapes of `draw_mesh`.
     virtual void draw_model(const ModelCommand& /*model*/) {}
+    /// Water on the 3D world of this frame, drawn after what is solid (ADR 0018).
+    virtual void draw_water(const WaterCommand& /*water*/) {}
 
     /// Sets the 3D view of this frame. A frame with no call keeps the default `View3D`.
     virtual void set_view3d(const View3D& /*view*/) {}
@@ -488,6 +530,7 @@ public:
         return true;
     }
     void draw_model(const ModelCommand& model) override { model_draws_.push_back(model); }
+    void draw_water(const WaterCommand& water) override { water_draws_.push_back(water); }
     void set_view3d(const View3D& view) override { view3d_ = view; }
     void set_scene3d(const Scene3D& scene) override { scene3d_ = scene; }
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
@@ -550,6 +593,9 @@ public:
     [[nodiscard]] const std::vector<ModelCommand>& model_draws() const noexcept {
         return model_draws_;
     }
+    [[nodiscard]] const std::vector<WaterCommand>& water_draws() const noexcept {
+        return water_draws_;
+    }
     /// The last 3D view set, or nothing if none was.
     [[nodiscard]] const std::optional<View3D>& view3d() const noexcept { return view3d_; }
     /// The last 3D scene set, or nothing if none was.
@@ -558,6 +604,7 @@ public:
         commands_.clear();
         meshes_.clear();
         model_draws_.clear();
+        water_draws_.clear();
     }
 
 private:
@@ -573,6 +620,7 @@ private:
     std::vector<MeshCommand> meshes_;
     std::map<int, std::shared_ptr<const ModelData>> models_;
     std::vector<ModelCommand> model_draws_;
+    std::vector<WaterCommand> water_draws_;
     std::optional<View3D> view3d_;
     std::optional<Scene3D> scene3d_;
 };

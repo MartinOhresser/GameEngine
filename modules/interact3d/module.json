@@ -58,9 +58,10 @@
     {
       "name": "prompt",
       "description": "Shows the prompts of what is aimed at, and hides them when nothing is.",
-      "stage": "Update",
+      "stage": "FixedUpdate",
       "reads": ["Aim", "Usable", "Prompt"],
-      "writes": ["text2d.Text"]
+      "writes": ["text2d.Text"],
+      "after": ["aim"]
     }
   ]
 }

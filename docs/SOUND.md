@@ -24,7 +24,7 @@ Les sons d'un jeu sont nommés par sa liste `sound` (`"sound": ["footstep_1", "f
 | Composant | Rôle |
 | --- | --- |
 | `Sound` | joue un son quand une action est pressée (un bouton de menu, une touche) |
-| `OnChange` | joue un son quand un nombre d'une entité grandit (un compteur de sauts, de barrières), passe au-dessus d'une valeur (`crosses` : un rayon qui quitte 0) ou descend (`falls`) |
+| `OnChange` | joue un son quand un nombre d'une entité grandit (un compteur de sauts, de barrières), passe au-dessus d'une valeur (`crosses` : un rayon qui quitte 0) ou descend (`falls`). Avec `every`, il joue chaque fois que le nombre a avancé d'autant : un pas tous les 0,8 m (`fps3d.Walk.stride`), au rythme de la marche comme de la course |
 | `Repeat` | joue un son à intervalle régulier tant qu'un nombre (et un second, `also`) reste entre deux bornes : des pas tant qu'il marche au sol |
 | `Loop` | un son qui tourne en boucle tant qu'il est voulu (l'entité existe, marche, `on`, `volume` > 0), avec fondu (`fade`). Son volume peut suivre n'importe quel nombre par un `bind.Bind`. `music` le met avec la musique. Plusieurs `Loop` d'un même son n'en font qu'un, au plus fort de leurs volumes, et il continue d'une scène à l'autre si la suivante le veut aussi : une musique qui ne s'interrompt pas. |
 | `Heard` | d'où et combien on entend les sons de l'entité (`volume`, `pan`) : écrit par `sound3d`, ou par un `bind.Bind` |
@@ -49,4 +49,4 @@ Jeu de référence : `games/ambiance3d` (ressac, feuilles, grillons, feu, coup d
 
 `tools/soundkit` ([doc](../tools/soundkit/README.md)) fabrique avec numpy des ambiances et des bruits de gestes : la mer, le vent, le feu, les oiseaux, les pas selon le sol, les outils, la pêche. Il les met tous à leur niveau et les écrit en `.wav` compressés (IMA ADPCM), quatre fois plus légers, que le moteur lit comme les autres. `tools/gamekit/sounds.py` reste le plus simple pour les sons de menu et les petits effets : il ne demande pas numpy.
 
-La banque d'Îlot (`games/ilot/sounds`, 130 sons) sert à tout jeu de nature : en copier les fichiers voulus dans `sounds/`.
+La banque d'Îlot (`games/ilot/sounds`, 155 sons) sert à tout jeu de nature : en copier les fichiers voulus dans `sounds/`.

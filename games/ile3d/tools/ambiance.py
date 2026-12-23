@@ -6,14 +6,15 @@ from the points make_island.py gives.
 from __future__ import annotations
 
 import json
+import shutil
 import struct
 import sys
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(GAME.parent.parent / "tools"))
-from gamekit import sounds  # noqa: E402
 
+# Taken from the island's own (games/ilot/tools/make_sounds.py), whose levels are already right
+# together at volume 1.
 SOUNDS = ["surf", "leaves", "crickets", "fire"]
 
 DAY = 14400  # ticks in a day: four minutes
@@ -21,21 +22,31 @@ START = 6.3  # the hour the player wakes up at
 
 # The hours: sky (top, horizon, under it: near the top, so that no edge shows from above), light
 # (colour, intensity, yaw, elevation), what the sky and the ground give to the shade, how far one
-# sees. The sun rises over the sea, to the east (yaw -90), and sets behind the jungle; between two
-# lines at the same hour it gives way to the moon, both dark by then.
+# sees. The sun rises over the sea, to the east (yaw -90), and sets over it too, past the point to
+# the north: behind the hill it would leave the beach in the shade from four o'clock. Between two
+# lines at the same hour it gives way to the moon, both dark by then. They are set for the film image
+# (FILM): the sand of noon stays short of white, and the night is light enough to build by.
 HOURS = [
-    ("night_end", 4.2, 0x080C22, 0x1E284C, 0x0C1230, 0x96B4FF, 0.5, 60, 34, 0x283054, 0x141624, 420),
-    ("moonset", 5.0, 0x1A204E, 0x705470, 0x222850, 0x96B4FF, 0.0, 70, 24, 0x3C3A5A, 0x201E2A, 460),
-    ("first_light", 5.0, 0x1A204E, 0x705470, 0x222850, 0xFF9678, 0.0, -84, 1, 0x3C3A5A, 0x201E2A, 460),
-    ("dawn", 6.3, 0x5064A4, 0xFF968C, 0x5A6498, 0xFF9C78, 0.72, -68, 9, 0x6A5078, 0x502E32, 700),
-    ("morning", 8.5, 0x5494D4, 0xD8E2E6, 0x6C9CC8, 0xFFE2BC, 0.72, -50, 32, 0x6A7690, 0x544C44, 900),
-    ("noon", 12.5, 0x367CCE, 0xB0D6EA, 0x5490C4, 0xFFF4DC, 0.68, 10, 68, 0x62748C, 0x504C42, 1000),
-    ("golden", 17.4, 0x5274B2, 0xFFD08E, 0x6A80A6, 0xFFBC68, 1.0, 66, 18, 0x74687A, 0x524034, 800),
-    ("sunset", 19.0, 0x345096, 0xF89270, 0x4A5C90, 0xFF8A52, 0.85, 78, 5, 0x5C5274, 0x3E2E34, 640),
-    ("dusk", 20.2, 0x162052, 0x7A5476, 0x202858, 0xFF7850, 0.0, 84, 1, 0x38385C, 0x201E2A, 480),
-    ("moonrise", 20.2, 0x162052, 0x7A5476, 0x202858, 0x96B4FF, 0.0, -60, 24, 0x38385C, 0x201E2A, 480),
-    ("night", 21.8, 0x080C22, 0x1E284C, 0x0C1230, 0x96B4FF, 0.5, -46, 34, 0x283054, 0x141624, 420),
+    ("night_end", 4.2, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.55, -60, 36, 0x5468A6, 0x343E66, 460),
+    ("moonset", 5.0, 0x262E68, 0x7E648A, 0x2E3868, 0x90B0FF, 0.0, -70, 24, 0x7074A0, 0x48465E, 480),
+    ("first_light", 5.0, 0x262E68, 0x7E648A, 0x2E3868, 0xFF9678, 0.0, -100, 2, 0x7074A0, 0x48465E, 480),
+    ("dawn", 6.3, 0x4C74B4, 0xF4A69C, 0x6480AE, 0xFFB08C, 1.4, -98, 11, 0x8C88B0, 0x6E5858, 800),
+    ("sunrise", 7.4, 0x4A84C8, 0xF6CDB0, 0x6E9AC4, 0xFFD0A4, 1.35, -90, 21, 0x8490B0, 0x6A5E56, 900),
+    ("morning", 8.8, 0x3E86D0, 0xD4E6EC, 0x6C9CC8, 0xFFE4C0, 1.05, -78, 38, 0x788EAC, 0x645B50, 1000),
+    ("noon", 12.5, 0x2F7ACE, 0xB4DCEE, 0x5490C4, 0xFFF0D4, 0.85, -48, 64, 0x728AA8, 0x625C50, 1100),
+    ("golden", 16.8, 0x4A78BC, 0xFFD69A, 0x7088AC, 0xFFC478, 1.4, -32, 24, 0x827C9A, 0x6A564A, 900),
+    ("sunset", 19.0, 0x38559C, 0xFA9A78, 0x52649A, 0xFF9058, 1.5, -24, 7, 0x7E7298, 0x5E484C, 700),
+    ("dusk", 20.2, 0x202C6A, 0x8A6288, 0x2C366C, 0xFF7850, 0.0, -22, 1, 0x6E70A0, 0x444058, 500),
+    ("moonrise", 20.2, 0x202C6A, 0x8A6288, 0x2C366C, 0x90B0FF, 0.0, -60, 26, 0x6E70A0, 0x444058, 500),
+    ("night", 21.8, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.55, -46, 36, 0x5468A6, 0x343E66, 460),
 ]
+# The clouds take no light of their own accord: their colour at each hour.
+CLOUD = {"night_end": 0x263258, "moonset": 0x5A4A74, "first_light": 0x5A4A74, "dawn": 0xFFB6A4, "sunrise": 0xFFDCC4,
+         "morning": 0xFAF4EC, "noon": 0xF6F6F4, "golden": 0xFFDCAE, "sunset": 0xFF9E80, "dusk": 0x6E4E78,
+         "moonrise": 0x6E4E78, "night": 0x263258}
+CLOUDS = 0.45
+FILM = {"film": True, "exposure": 0.8, "bloom": 0.35, "vignette": 0.3, "grain": 0.02, "saturation": 1.08,
+        "contrast": 1.05, "gain_red": 1.03, "gain_blue": 0.96}
 HAZE = 90  # metres before the haze begins
 
 
@@ -53,15 +64,22 @@ def spot(name, at, height, **components):
                   terrain3d__OnGround={"offset": height}, **components)
 
 
-def world():
-    """The sky, the sun and the haze, that follow the hour. It comes first in the scene: only the
-    oldest sky and sun count, and the hours have theirs."""
+def sky(now=START, **more):
+    """The light of the island at every hour, starting at the hour `now`: sky, clouds, sun, shadows, haze and
+    film. Every game set on the island takes it as it is, and moves blend.Blend.now of "world" (`more`: the
+    components that do). It comes first in the scene: only the oldest sky and sun count, and the hours have theirs."""
     return [
-        entity("world", tag__Tag={"tag": "day"}, blend__Blend={"length": 24, "now": START},
-               light3d__Sky={"below": True}, light3d__Sun={}, light3d__Fog={"start": HAZE, "sky": True}),
-        entity("hours", tween2d__Track={"onto": "day", "field": "blend.Blend.now", "smooth": False, "keys": 2,
-                                        "t0": 0, "v0": START, "t1": DAY, "v1": START + 24, "loop": True}),
+        entity("world", tag__Tag={"tag": "day"}, blend__Blend={"length": 24, "now": now},
+               light3d__Sky={"below": True, "clouds": CLOUDS}, light3d__Sun={"disc": 1, "shadows": True},
+               light3d__Fog={"start": HAZE, "sky": True}, postfx__Effects=dict(FILM), **more),
+        *hours(),
     ]
+
+
+def passing():
+    """The hours go by on their own: a day in DAY ticks."""
+    return entity("hours", tween2d__Track={"onto": "day", "field": "blend.Blend.now", "smooth": False, "keys": 2,
+                                           "t0": 0, "v0": START, "t1": DAY, "v1": START + 24, "loop": True})
 
 
 def key(of, name, hour, **state):
@@ -70,10 +88,10 @@ def key(of, name, hour, **state):
 
 def hours():
     return [key("day", name, hour,
-                light3d__Sky={"below": True, **rgb(top, "top_"), **rgb(horizon, "horizon_"),
-                              **rgb(under, "bottom_")},
-                light3d__Sun={"yaw": yaw, "elevation": up, "intensity": loud, **rgb(sun),
-                              **rgb(shade, "ambient_"), **rgb(ground, "ground_")},
+                light3d__Sky={"below": True, "clouds": CLOUDS, **rgb(CLOUD[name], "cloud_"), **rgb(top, "top_"),
+                              **rgb(horizon, "horizon_"), **rgb(under, "bottom_")},
+                light3d__Sun={"yaw": yaw, "elevation": up, "intensity": loud, "disc": 1, "shadows": True,
+                              **rgb(sun), **rgb(shade, "ambient_"), **rgb(ground, "ground_")},
                 light3d__Fog={"start": HAZE, "end": far, "sky": True})
             for name, hour, top, horizon, under, sun, loud, yaw, up, shade, ground, far in HOURS]
 
@@ -92,7 +110,7 @@ def by_the_hour(tag, state):
 def fire(at):
     """Flames, sparks, a thin smoke, and a light that reaches further at night."""
     follows, keys = by_the_hour("fire_light", lambda night: {
-        "light3d__PointLight": {"radius": 9 + 4 * night, "intensity": 0.9 + 1.3 * night}})
+        "light3d__PointLight": {"radius": 9 + 4 * night, "intensity": 1.0 + 2.0 * night}})
 
     def lets_out(name, height, first, last, **fields):
         return spot(name, at, height, particles3d__Emitter={**rgb(first), **rgb(last, "end_"), **fields})
@@ -107,7 +125,7 @@ def fire(at):
         lets_out("smoke", 1.0, 0x8E8688, 0xB4ACAE, shape=4, rate=20, lifetime=3.2, lifetime_spread=1, speed=0.9,
                  speed_spread=0.15, spread=7, area_x=0.06, area_z=0.06, size=0.05, end_size=0.2, size_spread=0.4,
                  appear=0.3, vanish=0.6, wind=0.45, wander=0.15, vary=0.05, stretch=0.32, max=80, reach=250),
-        spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF8A3A), "flicker": 0.25}, **follows), *keys,
+        spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF9444), "flicker": 0.25}, **follows), *keys,
     ]
 
 
@@ -124,15 +142,15 @@ def heard(at_fire, shore, jungle):
     """The sea along its shore, the leaves and the insects of the jungle, the fire: each fades into
     the next as the player walks."""
     follows, keys = by_the_hour("crickets", lambda night: {
-        "sound__Loop": {"sound": "crickets", "volume": 0.4 * night}})
+        "sound__Loop": {"sound": "crickets", "volume": night}})
 
     def loop(name, at, volume, source, **more):
         return spot("heard_" + name, at, 0.5, sound__Loop={"sound": name, "volume": volume, "fade": 1.5},
                     sound3d__Source=source, **more)
 
     return [
-        loop("surf", shore, 0.9, {"full": 3, "reach": 60, "half_x": 12, "half_z": 120, "width": 0.6}),
-        loop("leaves", jungle, 0.55, {"full": 2, "reach": 45, "half_x": 40, "half_y": 8, "half_z": 120,
+        loop("surf", shore, 1.0, {"full": 3, "reach": 60, "half_x": 12, "half_z": 120, "width": 0.6}),
+        loop("leaves", jungle, 1.0, {"full": 2, "reach": 45, "half_x": 40, "half_y": 8, "half_z": 120,
                                       "width": 0.6}),
         loop("crickets", jungle, 0.0, {"full": 2, "reach": 35, "half_x": 40, "half_y": 8, "half_z": 120,
                                        "width": 0.8}, **follows),
@@ -142,12 +160,12 @@ def heard(at_fire, shore, jungle):
 
 
 def ambiance(at_fire, shore, jungle):
-    """Everything but world(): at_fire is the hearth, shore a point of the water's edge before the
+    """Everything but sky(): at_fire is the hearth, shore a point of the water's edge before the
     camp, jungle one well inside the trees behind it."""
     return [
         # The breeze comes from the sea.
         entity("wind", wind3d__Wind={"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}),
-        *hours(), *fire(at_fire), *fireflies((jungle[0] + 44, jungle[1])),
+        passing(), *fire(at_fire), *fireflies((jungle[0] + 44, jungle[1])),
         *heard(at_fire, (shore[0] + 12, shore[1]), jungle),
         entity("limit", particles3d__Budget={"max": 400}),
     ]
@@ -170,10 +188,29 @@ def burning(path):
 
 
 def make_sounds():
-    bank = sounds.Bank(str(GAME / "sounds"), seed=11)
     for name in SOUNDS:
-        getattr(bank, name)()
+        shutil.copyfile(GAME.parent / "ilot" / "sounds" / f"{name}.wav",
+                        GAME / "sounds" / f"{name}.wav")
+
+
+def strays(path):
+    """What in the light of a scene is not that of sky(): one line for each component that differs."""
+    lines = Path(path).read_text(encoding="utf-8").split("\n")
+    scene = json.loads("\n".join(line for line in lines if not line.lstrip().startswith("//")))
+    found = {one.get("name"): one["components"] for one in scene["entities"] if "components" in one}
+    light = ("light3d.Sky", "light3d.Sun", "light3d.Fog", "postfx.Effects", "blend.Key")
+    ours = {one["name"]: one["components"] for one in sky()}
+    lines = [f"{name}: {part}" for name, parts in ours.items() for part in light
+             if parts.get(part) != found.get(name, {}).get(part)]
+    more = [name for name, parts in found.items() if name not in ours
+            and (set(light[:4]) & set(parts) or parts.get("blend.Key", {}).get("of") == "day")]
+    return lines + [f"{name}: not one of sky()" for name in more]
 
 
 if __name__ == "__main__":
-    make_sounds()
+    # With scenes: says what in their light is not ours. Without: writes the sounds.
+    for scene_path in sys.argv[1:]:
+        print(scene_path, *(strays(scene_path) or ["the light of sky(), to the number"]), sep="\n  ")
+    if len(sys.argv) == 1:
+        make_sounds()
+    sys.exit(any(strays(scene_path) for scene_path in sys.argv[1:]))

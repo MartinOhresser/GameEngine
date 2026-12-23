@@ -354,3 +354,29 @@ TEST_CASE("text2d: a word wider than wrap keeps its line, a text that fits is le
     REQUIRE(fits.drawn().size() == 4U);
     CHECK(fits.drawn()[3].y == 4.0F);
 }
+
+TEST_CASE("text2d: {day}, {hour} and {minute} write a number of hours as a day and a time") {
+    Scene scene({"{day}:{hour}:{minute}"});
+    text2d::Text text = text_of(0);
+    text.value = 24.0 + (15.0 + 1.0 / 12.0); // 15:05, on the second day
+    scene.show(0.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 7U);
+    CHECK(scene.drawn()[0].frame == 5U);  // '2'
+    CHECK(scene.drawn()[1].frame == 16U); // ':'
+    CHECK(scene.drawn()[2].frame == 4U);  // '1'
+    CHECK(scene.drawn()[3].frame == 8U);  // '5'
+    CHECK(scene.drawn()[5].frame == 3U);  // '0'
+    CHECK(scene.drawn()[6].frame == 8U);  // '5'
+}
+
+TEST_CASE("text2d: a shadow draws the letters a first time, dark and a little lower") {
+    Scene scene({"ab"});
+    text2d::Text text = text_of(0);
+    text.shadow = 128U;
+    scene.show(0.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 4U);
+    CHECK(scene.drawn()[0].color == 128U);
+    CHECK(scene.drawn()[0].x == scene.drawn()[2].x);
+    CHECK(scene.drawn()[0].y > scene.drawn()[2].y);
+    CHECK((scene.drawn()[2].color & 0xFFU) == 255U);
+}
