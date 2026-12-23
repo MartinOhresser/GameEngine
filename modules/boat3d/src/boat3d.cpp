@@ -169,8 +169,7 @@ void pull(const Oars& oars, Efforts pulls, Hull& hull) {
     if (share >= 1.0F) {
         return;
     }
-    const float now =
-        oars.power * 0.5F * pi * std::sin(pi * share) / std::max(oars.pull, 0.01F);
+    const float now = oars.power * 0.5F * pi * std::sin(pi * share) / std::max(oars.pull, 0.01F);
     const float both = (pulls.left + pulls.right) * (oars.paddle ? 1.0F : 0.5F);
     hull.push += oars.force * both * (both < 0.0F ? oars.reverse : 1.0F) * now;
     // A paddler widens a stroke on the outside of a turn, and straightens any other.
@@ -244,8 +243,7 @@ void drive(ecs::World& world) {
         const bool on = motor.manned && !world.has<transform2d::Disabled>(entity);
         const float asked = on ? -input.value(motor.move_y, "move_y") : 0.0F;
         const float helm = on ? input.value(motor.move_x, "move_x") : 0.0F;
-        motor.throttle =
-            nearer(motor.throttle, asked, std::max(motor.response, 0.0F) * input.step);
+        motor.throttle = nearer(motor.throttle, asked, std::max(motor.response, 0.0F) * input.step);
         Hull* hull = hull_of(world, entity);
         if (hull == nullptr) {
             return;
@@ -269,8 +267,8 @@ void stay(ecs::World& world) {
             const float gap_z = (middle == nullptr ? within.z : middle->z) - at.z;
             const float distance = std::hypot(gap_x, gap_z);
             const float before = within.outside;
-            within.outside = std::clamp(
-                (distance - within.radius) / std::max(within.soft, 0.01F), 0.0F, 1.0F);
+            within.outside =
+                std::clamp((distance - within.radius) / std::max(within.soft, 0.01F), 0.0F, 1.0F);
             if (within.outside <= 0.0F) {
                 return;
             }
@@ -291,8 +289,12 @@ struct Lie {
     Vec3 at;
     float yaw = 0.0F;
 
-    [[nodiscard]] Vec3 front() const { return {-std::sin(radians(yaw)), 0.0F, -std::cos(radians(yaw))}; }
-    [[nodiscard]] Vec3 right() const { return {std::cos(radians(yaw)), 0.0F, -std::sin(radians(yaw))}; }
+    [[nodiscard]] Vec3 front() const {
+        return {-std::sin(radians(yaw)), 0.0F, -std::cos(radians(yaw))};
+    }
+    [[nodiscard]] Vec3 right() const {
+        return {std::cos(radians(yaw)), 0.0F, -std::sin(radians(yaw))};
+    }
 };
 
 /// How a Hull moves: along the ground, and turning (degrees a second, to the left).
@@ -318,8 +320,7 @@ struct Soundings {
 /// The world as a Hull meets it.
 class Waters {
 public:
-    explicit Waters(const ecs::World& world)
-        : world_(&world), bodies_(water3d::bodies_of(world)) {}
+    explicit Waters(const ecs::World& world) : world_(&world), bodies_(water3d::bodies_of(world)) {}
 
     /// How deep the still water is under `point`; the more ground stands out of it, the less.
     [[nodiscard]] float deep(Vec3 point) const {
@@ -357,7 +358,8 @@ public:
         const float reach = std::max((hull.length * 0.5F) - radius, 0.0F);
         const int spans = static_cast<int>(std::ceil(reach * 2.0F / radius));
         for (int i = 0; i <= spans; i += 1) {
-            const float share = spans == 0 ? 0.0F : static_cast<float>(i) / static_cast<float>(spans);
+            const float share =
+                spans == 0 ? 0.0F : static_cast<float>(i) / static_cast<float>(spans);
             const Vec3 middle = lie.at + (lie.front() * (reach * ((2.0F * share) - 1.0F)));
             const auto round = collision3d::Shape::sphere(middle, radius);
             for (const auto& overlap : collision3d::overlaps(*world_, round, entity)) {
@@ -399,14 +401,20 @@ Motion pushed(const Hull& hull, const Lie& lie, Vec3 flat, float step) {
             (hull.turn + (hull.twist * step)) * kept(hull.turn_drag, step)};
 }
 
+/// How deep the still water has to be for a Hull to float: its Position goes offset above the
+/// surface, and rests draft above the ground.
+float depth_needed(const ecs::World& world, ecs::Entity entity) {
+    const auto* floats = world.get<water3d::Floats>(entity);
+    return floats == nullptr ? 0.0F : std::max(floats->draft - floats->offset, 0.0F);
+}
+
 /// The most of `motion` that does not take the hull further onto the bottom.
 Motion afloat(const Waters& waters, const Hull& hull, const Lie& lie, const Motion& motion,
               float draft, float step) {
     const Soundings now = waters.soundings(hull, lie);
-    const std::array<Motion, 5> tries{motion, Motion{motion.flat, 0.0F},
-                                      Motion{{motion.flat.x, 0.0F, 0.0F}, 0.0F},
-                                      Motion{{0.0F, 0.0F, motion.flat.z}, 0.0F},
-                                      Motion{{}, motion.turn}};
+    const std::array<Motion, 5> tries{
+        motion, Motion{motion.flat, 0.0F}, Motion{{motion.flat.x, 0.0F, 0.0F}, 0.0F},
+        Motion{{0.0F, 0.0F, motion.flat.z}, 0.0F}, Motion{{}, motion.turn}};
     for (const Motion& each : tries) {
         if (!waters.grounds(hull, lie, now, each, draft, step)) {
             return each;
@@ -421,25 +429,26 @@ float turn_aside(const Waters& waters, ecs::Entity entity, const Hull& hull, con
                  Motion& motion, Vec3& out, float step) {
     float bump = 0.0F;
     const float inertia = std::max(hull.length * hull.length / 6.0F, 0.1F);
-    waters.meet(entity, hull, after(lie, motion, step), [&](const collision3d::Hit& hit, Vec3 from) {
-        const Vec3 flat{hit.normal.x, 0.0F, hit.normal.z};
-        if (length(flat) < 0.2F) {
-            return; // over it or under it
-        }
-        const Vec3 away = normalize(flat);
-        const Vec3 arm = from - lie.at;
-        const Vec3 spun = cross(Vec3{0.0F, radians(motion.turn), 0.0F}, arm);
-        const float into = -dot(motion.flat + spun, away);
-        out += away * std::min(hit.depth, 0.05F);
-        if (into <= 0.0F) {
-            return;
-        }
-        const float lever = cross(arm, away).y;
-        const float given = into / (1.0F + (lever * lever / inertia));
-        motion.flat += away * given;
-        motion.turn += degrees(lever * given / inertia);
-        bump = std::max(bump, into);
-    });
+    waters.meet(entity, hull, after(lie, motion, step),
+                [&](const collision3d::Hit& hit, Vec3 from) {
+                    const Vec3 flat{hit.normal.x, 0.0F, hit.normal.z};
+                    if (length(flat) < 0.2F) {
+                        return; // over it or under it
+                    }
+                    const Vec3 away = normalize(flat);
+                    const Vec3 arm = from - lie.at;
+                    const Vec3 spun = cross(Vec3{0.0F, radians(motion.turn), 0.0F}, arm);
+                    const float into = -dot(motion.flat + spun, away);
+                    out += away * std::min(hit.depth, 0.05F);
+                    if (into <= 0.0F) {
+                        return;
+                    }
+                    const float lever = cross(arm, away).y;
+                    const float given = into / (1.0F + (lever * lever / inertia));
+                    motion.flat += away * given;
+                    motion.turn += degrees(lever * given / inertia);
+                    bump = std::max(bump, into);
+                });
     return bump;
 }
 
@@ -469,8 +478,7 @@ void sail(ecs::World& world) {
         Motion motion;
         if (!world.has<transform2d::Disabled>(entity)) {
             motion = pushed(hull, lie, {velocity->x, 0.0F, velocity->z}, input.step);
-            const auto* floats = world.get<water3d::Floats>(entity);
-            const float draft = floats == nullptr ? 0.0F : floats->draft;
+            const float draft = depth_needed(world, entity);
             Vec3 out;
             const float bump = turn_aside(waters, entity, hull, lie, motion, out, input.step);
             constexpr float felt = 0.3F; // slower than this, it only leans on it

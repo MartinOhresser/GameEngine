@@ -108,9 +108,9 @@ struct Scene {
     void slope(float far, float near) {
         ge::mod::transform3d::Ground ground;
         ground.reliefs.push_back(
-            {app.world().spawn(), std::make_shared<const ge::HeightField>(
-                                      -40.0F, -40.0F, 80.0F, 2U, 2U,
-                                      std::vector<float>{far, far, near, near})});
+            {app.world().spawn(),
+             std::make_shared<const ge::HeightField>(-40.0F, -40.0F, 80.0F, 2U, 2U,
+                                                     std::vector<float>{far, far, near, near})});
         app.world().insert_resource(std::move(ground));
     }
 };
@@ -253,6 +253,18 @@ TEST_CASE("boat3d: it runs aground by the bow, slides along the shore, and backs
     CHECK(scene.at().z > held + 0.5F);
 }
 
+TEST_CASE("boat3d: what is under its Position under the surface counts too") {
+    Scene scene;
+    scene.slope(2.0F, -6.0F);
+    scene.of<water3d::Floats>(scene.boat).draft = 0.1F;
+    scene.of<water3d::Floats>(scene.boat).offset = -0.4F; // 0.5 in all: 5 further from the shore
+    scene.give_oars();
+    scene.hold(0.0F, -1.0F);
+    scene.run(1500);
+    CHECK(scene.hull().aground);
+    CHECK(std::abs(scene.at().z - 2.0F + 15.0F) < 0.1F);
+}
+
 TEST_CASE("boat3d: a rock stops it, and turns it aside when it is not right ahead") {
     for (const float aside : {0.0F, 0.9F}) {
         Scene scene;
@@ -267,8 +279,9 @@ TEST_CASE("boat3d: a rock stops it, and turns it aside when it is not right ahea
             scene.run(1);
             const float yaw = ge::radians(scene.yaw());
             for (const float along : {-1.2F, 0.0F, 1.2F}) {
-                nearest = std::min(nearest, std::hypot(scene.at().x - (std::sin(yaw) * along) - aside,
-                                                       scene.at().z - (std::cos(yaw) * along) + 12.0F));
+                nearest =
+                    std::min(nearest, std::hypot(scene.at().x - (std::sin(yaw) * along) - aside,
+                                                 scene.at().z - (std::cos(yaw) * along) + 12.0F));
             }
         }
         CHECK(scene.heard["bump"] >= 1);
