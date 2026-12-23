@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "name": "bag",
+  "components": {
+    "tag.Tag": {
+      "tag": "bag"
+    },
+    "transform3d.Position": {
+      "x": 0.0,
+      "y": -5.0,
+      "z": 0.0
+    },
+    "reserve.Stash": {
+      "put": "faint",
+      "take": "take",
+      "put_action": "dropped"
+    },
+    "model3d.Model": {
+      "model": "panier_a",
+      "scale": 1.6
+    }
+  },
+  "parts": [
+    {
+      "components": {
+        "reserve.Reserve": {
+          "kind": "wood",
+          "amount": 0,
+          "max": 9999
+        }
+      }
+    },
+    {
+      "components": {
+        "reserve.Reserve": {
+          "kind": "fish",
+          "amount": 0,
+          "max": 9999
+        }
+      }
+    }
+  ]
+}
