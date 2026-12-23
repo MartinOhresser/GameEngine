@@ -197,14 +197,14 @@ def ambiance(at_fire, shore, jungle):
     ]
 
 
-def burning(path):
-    """Empties the nodes of the hearth's model that a burning fire does not show: its cold ashes,
-    and its still flames, which the particles replace."""
+def burning(path, gone=("eteint", "flammes")):
+    """Empties the nodes of a fire's model that a burning fire does not show: its cold ashes, and its
+    still flames, which the particles of blaze() replace. A fire one lights keeps its ashes: gone=("flammes",)."""
     data = path.read_bytes()
     size = struct.unpack_from("<I", data, 12)[0]
     scene = json.loads(data[20:20 + size])
     for node in scene["nodes"]:
-        if node.get("name") in ("eteint", "flammes"):
+        if node.get("name") in gone:
             node.pop("mesh", None)
     text = json.dumps(scene, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
