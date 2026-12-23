@@ -101,26 +101,29 @@ void write_value(StateWriter& writer, const FieldInfo& field, Kind kind, const S
 void write_column(StateWriter& writer, const ecs::World& world, const ComponentInfo& component,
                   const FieldInfo& field, std::span<const ecs::Entity> entities) {
     const Kind kind = kind_of(field);
-    std::vector<std::byte> column;
-    std::vector<std::byte> first;
-    bool same = true;
     const std::vector<std::byte> before = writer.take();
+    bool same = true;
+    std::size_t first = 0U; // the size of the first value
     for (const ecs::Entity entity : entities) {
+        const std::size_t from = writer.bytes().size();
         write_value(writer, field, kind,
                     component.read(world, entity, field.name).value_or(Scalar{false}));
-        const std::vector<std::byte> value = writer.take();
-        if (column.empty()) {
-            first = value;
+        const std::span<const std::byte> all(writer.bytes());
+        if (from == 0U) {
+            first = all.size();
         }
-        same = same && value == first;
-        column.insert(column.end(), value.begin(), value.end());
+        same = same && std::ranges::equal(all.subspan(from), all.first(first));
+    }
+    std::vector<std::byte> column = writer.take();
+    if (same) {
+        column.resize(first);
     }
     writer.append(before);
     writer.text(field.name);
     writer.byte(static_cast<std::uint8_t>(kind));
     writer.text(field.ref);
     writer.boolean(same);
-    writer.block([&](StateWriter& out) { out.append(same ? first : column); });
+    writer.block([&](StateWriter& out) { out.append(column); });
 }
 
 void write_component(StateWriter& writer, const ecs::World& world, const ComponentInfo& component,
