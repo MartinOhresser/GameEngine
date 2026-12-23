@@ -2,6 +2,7 @@
 
 #include "ge/core/math3d.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -150,6 +151,16 @@ Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
     return flat;
 }
 
+/// What a flame keeps of its colour at a height (-0.5 to 0.5): all of it below, then redder, and
+/// seen through more and more, up to its point.
+std::array<std::uint8_t, 4> burnt(float height) {
+    const float up = std::clamp((height + 0.3F) / 0.8F, 0.0F, 1.0F);
+    const auto left = [up](float at_point) {
+        return static_cast<std::uint8_t>(std::lround(255.0F * (1.0F + ((at_point - 1.0F) * up))));
+    };
+    return {255U, left(0.35F), left(0.25F), left(0.2F)};
+}
+
 /// Its triangles in one white, rough material.
 std::shared_ptr<const app::ModelData> model_of(const std::vector<Triangle>& triangles,
                                                Shading shading) {
@@ -160,6 +171,9 @@ std::shared_ptr<const app::ModelData> model_of(const std::vector<Triangle>& tria
             app::ModelVertex vertex;
             vertex.position = corner;
             vertex.normal = facing(shading, corner, flat);
+            if (shading == Shading::None) {
+                vertex.color = burnt(corner.y);
+            }
             model.indices.push_back(static_cast<std::uint32_t>(model.vertices.size()));
             model.vertices.push_back(vertex);
         }

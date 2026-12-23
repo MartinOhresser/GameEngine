@@ -283,6 +283,11 @@ TEST_CASE("particles3d: a flame is a closed drop that shows its own light, along
     CHECK(near(drawn[0].transform.direction({0.0F, 1.0F, 0.0F}), {0.0F, 0.0F, -1.0F}));
     const auto& made = *scene.renderer->models().at(drawn[0].model);
     CHECK(made.materials[0].base_color[0] == 0.0F);
+    // It reddens and thins out from its foot to its point.
+    for (const ge::app::ModelVertex& vertex : made.vertices) {
+        CHECK((vertex.color[1] == 255U) == (vertex.position.y < -0.3F));
+        CHECK((vertex.color[3] == 51U) == (vertex.position.y == 0.5F));
+    }
     // Every face looks outward: the volume they close is a positive one.
     float volume = 0.0F;
     for (std::size_t i = 0; i + 2U < made.indices.size(); i += 3U) {
