@@ -29,7 +29,7 @@ THINGS = {"wood": "wood", "stone": "stone", "coconut": "coconut"}
 
 kit = Kit(GAME, Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
-    title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.62),
+    title_size=84, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.62),
     button=(320, 52), button_gap=8, shade=(10, 14, 22, 150), panel=(24, 32, 42, 190), panel_edge=(255, 255, 255, 40),
     fade=30, fade_colour=(6, 9, 14)), options=(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_music",
@@ -488,6 +488,7 @@ def plays():
     begins.press("accept", 190).expect("scene is dawn", 230).expect("scene is beach", 460).lasts(480)
     paused = Play("a_pause", "beach", "Escape stops everything, hour included; Resume goes on.")
     paused.press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
+    paused.expect("hud_away.toggle.Toggle.on == true", 70).expect("hud_away.toggle.Toggle.on == false", 160)
     paused.press("accept", 150).expect("pause.toggle.Toggle.on == false", 160)
     # The mouse a step faster, from the options of the pause.
     paused.expect("walker.fps3d.Look.sensitivity <= 0.121", 170).press("pause", 180).press("menu_down", 195)

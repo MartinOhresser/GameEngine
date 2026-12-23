@@ -127,7 +127,7 @@ class Hud:
         """What put_away follows: a toggle that is on during the pause of the kit, and from the action ends (the one
         given to Kit.chapter_end)."""
         return [self.kit.thing(toggle, {"tag.Tag": {"tag": toggle}, "toggle.Toggle": {
-            "action": "pause", "off": "resume", **({"turn_on": ends} if ends else {})},
+            "action": "pause", "off": "resume", "while_paused": True, **({"turn_on": ends} if ends else {})},
             **active("options", True, "ended", True)})]
 
     def put_away(self, entities, toggle="hud_away"):

@@ -151,6 +151,32 @@ TEST_CASE("toggle: a Toggle that pauses stops the game; off resumes it; others w
     check_resumed(app, pause, simulated);
 }
 
+TEST_CASE("toggle: with while_paused it hears what ends the pause") {
+    ge::app::App app;
+    transform2d::install(app);
+    tag::install(app);
+    toggle::install(app);
+    app.world().insert_resource(ge::app::ActionNames{{"pause", "resume"}});
+    toggle::Toggle pauses{0U};
+    pauses.off = 1U;
+    toggle::Toggle follows = pauses;
+    pauses.pauses = true;
+    follows.while_paused = true;
+    CHECK(app.world().insert(app.world().spawn(), pauses));
+    const ge::ecs::Entity away = app.world().spawn();
+    CHECK(app.world().insert(away, follows));
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(2, "pause", 1.0F);
+    input->add(3, "pause", 0.0F);
+    input->add(6, "resume", 1.0F);
+    app.run_frames(4);
+    CHECK(app.world().resource<ge::app::Time>()->paused);
+    CHECK(app.world().get<toggle::Toggle>(away)->on);
+    app.run_frames(4);
+    CHECK(!app.world().resource<ge::app::Time>()->paused);
+    CHECK(!app.world().get<toggle::Toggle>(away)->on);
+}
+
 TEST_CASE("toggle: with also, a second toggle must hold too; a Toggle switched off ignores keys") {
     ge::app::App app;
     transform2d::install(app);
