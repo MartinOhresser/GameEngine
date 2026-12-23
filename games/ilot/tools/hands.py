@@ -143,8 +143,8 @@ def building():
                                 "empty_action": "nothing_left"},
             "phase.ActiveIn": {"phases": ["axe"]}}),
         entity("notebook", held("plan"), {
-            "model3d.Model": {"model": "carnet", "scale": 1.3},
-            "model3d.InView": {"x": -0.24, "y": -0.2, "z": -0.5, "yaw": 14, "pitch": 58, "fov": HAND_FOV}}),
+            "model3d.Model": {"model": "notebook", "scale": 0.9},
+            "model3d.InView": {"x": -0.19, "y": -0.155, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}}),
         entity("plan_opens", goes("plan", ["empty", "axe", "rod"], "plan"), while_on("may_plan")),
         *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("placed", "home", "plan")],
     ]

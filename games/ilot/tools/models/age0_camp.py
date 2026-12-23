@@ -106,7 +106,7 @@ def hatchet_parts(v) -> list:
         cord.append(pieces.sweep(ring, 0.0068, sides=5, closed_path=True))
     cord.append(lashing((path[9][0], y + 0.066, 0), 0.0245, 3, 0.012, 0.0065))
     cord.append(lashing((path[8][0], y - 0.066, 0), 0.0245, 4, 0.012, 0.0065))
-    wrap = [pieces.torus(0.0215, 0.006, 9, 4).at(T.translate(0.012 * math.sin(yy / 0.52 * 3.4), yy, 0), T.rotate_z(0.18))
+    wrap = [pieces.torus(0.0215, 0.006, 9, 4).at(T.translate(np.interp(yy, path[:, 1], path[:, 0]), yy, 0), T.rotate_z(0.18))
             for yy in np.arange(0.045, 0.19, 0.0125)]
     return [(haft.shaded(g, 0.08), ECORCE), (head, SILEX), (merge(*cord).shaded(g, 0.15), CORDE),
             (merge(*wrap).shaded(g, 0.2), CUIR)]
@@ -130,7 +130,7 @@ def canne_peche_vue(v):
     parts, tip = rod_parts(v)
     m = Model("canne_peche_vue")
     put(m.child("outil"), parts)
-    put(m.child("main"), hand(v.gen, 0.0245, 0.17))
+    put(m.child("main"), hand(v.gen, 0.028, 0.17))
     m.socket("grip", T.translate(0, 0.17, 0), T.rotate_y(math.pi))
     m.socket("bout", T.translate(*tip))
     return m
@@ -154,7 +154,8 @@ def hachette_pierre_vue(v):
     """The hatchet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("hachette_pierre_vue")
     put(m.child("outil"), hatchet_parts(v), STRIKE)
-    put(m.child("main"), hand(v.gen, 0.0262, 0.12), T.translate(0.014, 0, 0))
+    # the haft is bent: the hand goes where it is at the grip, turned with it
+    put(m.child("main"), hand(v.gen, 0.028, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.0172, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
 
@@ -190,7 +191,7 @@ def maillet_vue(v):
     """The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("maillet_vue")
     put(m.child("outil"), mallet_parts(v), STRIKE)
-    put(m.child("main"), hand(v.gen, 0.0245, 0.1), T.translate(0.002, 0, 0))
+    put(m.child("main"), hand(v.gen, 0.0265, 0.1), T.translate(*T.apply(STRIKE, np.array(((0.0042, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
     return m
 

@@ -13,18 +13,18 @@
      "files": [
       {
        "file": "hatchet.glb",
-       "triangles": 2308
+       "triangles": 2356
       }
      ],
      "min": [
-      -0.045,
+      -0.049,
       -0.313,
       -0.168
      ],
      "max": [
-      0.266,
+      0.25,
       0.538,
-      0.322
+      0.306
      ],
      "sockets": []
     }
@@ -42,18 +42,47 @@
      "files": [
       {
        "file": "rod_handle.glb",
-       "triangles": 2124
+       "triangles": 2172
       }
      ],
      "min": [
       -0.065,
       -0.263,
-      -0.045
+      -0.049
      ],
      "max": [
-      0.25,
+      0.253,
       0.621,
-      0.321
+      0.323
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "notebook",
+   "about": "An open notebook lying on the left hand, its pages up: the thumb holds the left page, the\n    fingers are under the cover. Its far edge is towards -z, the forearm leaves towards +z.",
+   "tags": [
+    "tool",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "notebook.glb",
+       "triangles": 856
+      }
+     ],
+     "min": [
+      -0.359,
+      -0.083,
+      -0.114
+     ],
+     "max": [
+      0.159,
+      0.047,
+      0.544
      ],
      "sockets": []
     }
