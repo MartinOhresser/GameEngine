@@ -30,6 +30,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "vary") {
             component.vary = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "opacity") {
+            component.opacity = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glow") {
+            component.glow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lod") {
             component.lod = ::ge::app::scalar_as<float>(field.value);
         }
@@ -60,6 +64,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "vary") {
         return ::ge::app::Scalar{static_cast<double>(component->vary)};
+    }
+    if (field == "opacity") {
+        return ::ge::app::Scalar{static_cast<double>(component->opacity)};
+    }
+    if (field == "glow") {
+        return ::ge::app::Scalar{static_cast<double>(component->glow)};
     }
     if (field == "lod") {
         return ::ge::app::Scalar{static_cast<double>(component->lod)};
@@ -98,6 +108,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->vary = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "opacity") {
+        component->opacity = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glow") {
+        component->glow = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "lod") {
         component->lod = ::ge::app::scalar_as<float>(value);
         return true;
@@ -105,7 +123,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}, {"lod", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}, {"opacity", "f32", "", false}, {"glow", "f32", "", false}, {"lod", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

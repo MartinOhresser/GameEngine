@@ -12,7 +12,7 @@
 
 namespace ge::mod::particles3d {
 
-/// Lets out rate particles a second while active, and burst of them at once: each time action is pressed, or with no action the first tick it is active (an explosion is an entity with a burst, a rate of 0 and a short life, module lifetime). An entity with transform2d.Disabled lets out none. Each starts at a random point of the area_x by area_y by area_z box centred on the entity (moved by offset_x, offset_y, offset_z, turned with the entity), lives lifetime seconds (give or take lifetime_spread) and leaves at speed metres a second (give or take speed_spread) towards yaw and pitch (degrees, as a transform3d.Rotation's: a pitch of 90 is up, 0 along the ground), turned with the entity, give or take half of spread (0: a line, 60: a cone, 360: every way). gravity pulls it down (metres a second, per second; below 0 it rises like hot smoke), drag slows it (the share of its speed it loses each second), wind is how fast it takes the speed of the wind (the share of the gap it closes each second: 0 not at all, 3 light smoke), wander makes it sway about like a firefly or a leaf (metres a second, per second). With lands, it stops where it falls to floor metres above the entity and lies there until its end (chips, crumbs, leaves). It goes from size to end_size across (metres; size_spread: each one bigger or smaller by up to this share), growing out of nothing over the first appear share of its life and back into nothing over the last vanish share. Its colour goes from red, green, blue (0 to 255) to end_red, end_green, end_blue, each particle lighter or darker by up to vary (0 to 1); glow makes it give off its own light, whatever lights it (0: none, a chip or smoke; 1 and more: sparks, embers, fireflies), glow_end at the end of its life, and blink times a second it goes dark and lights up again (fireflies; 0: steady). It is a small shape: 0 a ball, 1 a cube, 2 a splinter, 3 a flat flake, 4 a puff (a ball whose light is even, so that puffs that overlap melt into one mass: smoke, dust, foam); or with model a copy of that model of the game, tinted. spin turns it about, up to that many degrees a second; stretch makes it longer along the way it goes, by that many metres for each metre a second (a streak of light, a drop). max is the most particles alive at once; the oldest are not replaced, new ones wait. When the eye is more than reach metres away (0: never), the emitter lets out none and its particles are not drawn. Particles let out stay where they are when the emitter moves or goes away, and live out their lives. pool puts it in a pool of emitters that a Budget caps together (0: in none but the whole).
+/// Lets out rate particles a second while active, and burst of them at once: each time action is pressed, or with no action the first tick it is active (an explosion is an entity with a burst, a rate of 0 and a short life, module lifetime). An entity with transform2d.Disabled lets out none. Each starts at a random point of the area_x by area_y by area_z box centred on the entity (moved by offset_x, offset_y, offset_z, turned with the entity), lives lifetime seconds (give or take lifetime_spread) and leaves at speed metres a second (give or take speed_spread) towards yaw and pitch (degrees, as a transform3d.Rotation's: a pitch of 90 is up, 0 along the ground), turned with the entity, give or take half of spread (0: a line, 60: a cone, 360: every way). gravity pulls it down (metres a second, per second; below 0 it rises like hot smoke), drag slows it (the share of its speed it loses each second), wind is how fast it takes the speed of the wind (the share of the gap it closes each second: 0 not at all, 3 light smoke), wander makes it sway about like a firefly or a leaf (metres a second, per second). gather draws it in towards the upright line through the entity (the share of the gap it closes each second: the flames of a fire lean together; below 0 it is driven out). With lands, it stops where it falls to floor metres above the entity and lies there until its end (chips, crumbs, leaves). It goes from size to end_size across (metres; size_spread: each one bigger or smaller by up to this share), growing out of nothing over the first appear share of its life and back into nothing over the last vanish share. Its colour goes from red, green, blue (0 to 255) to end_red, end_green, end_blue, each particle lighter or darker by up to vary (0 to 1); glow makes it give off its own light, whatever lights it (0: none, a chip or smoke; 1: sparks, fireflies; past 1 its light goes beyond white and blooms in the film image: embers, flames), glow_end at the end of its life; opacity is how much it hides what is behind it (1: all of it, 0: nothing), opacity_end at the end of its life (a smoke that thins out), and blink times a second it goes dark and lights up again (fireflies; 0: steady). It is a small shape: 0 a ball, 1 a cube, 2 a splinter, 3 a flat flake, 4 a puff (a ball whose light is even, so that puffs that overlap melt into one mass: smoke, dust, foam), 5 a flame (a drop, round below and pointed above, that shows its own light only: give it a glow; it points along the way it goes); or with model a copy of that model of the game, tinted. spin turns it about, up to that many degrees a second; stretch makes it longer along the way it goes, by that many metres for each metre a second (a streak of light, a drop). shadow makes it cast the sun's shadow (a leaf, a plank; small or bright things do without). max is the most particles alive at once; the oldest are not replaced, new ones wait. When the eye is more than reach metres away (0: never), the emitter lets out none and its particles are not drawn. Particles let out stay where they are when the emitter moves or goes away, and live out their lives. pool puts it in a pool of emitters that a Budget caps together (0: in none but the whole).
 struct Emitter {
     float rate = 20.0F;
     bool active = true;
@@ -29,6 +29,7 @@ struct Emitter {
     float drag = 0.0F;
     float wind = 0.0F;
     float wander = 0.0F;
+    float gather = 0.0F;
     bool lands = false;
     float floor = 0.0F;
     float area_x = 0.0F;
@@ -51,11 +52,14 @@ struct Emitter {
     float vary = 0.1F;
     float glow = 0.0F;
     float glow_end = 0.0F;
+    float opacity = 1.0F;
+    float opacity_end = 1.0F;
     float blink = 0.0F;
     std::uint32_t shape = 0U;
     std::uint32_t model = 4294967295U;
     float spin = 0.0F;
     float stretch = 0.0F;
+    bool shadow = false;
     std::uint32_t max = 256U;
     float reach = 0.0F;
     std::uint32_t pool = 0U;
@@ -76,6 +80,7 @@ struct Emitter {
         hasher.add(drag);
         hasher.add(wind);
         hasher.add(wander);
+        hasher.add(gather);
         hasher.add(lands);
         hasher.add(floor);
         hasher.add(area_x);
@@ -98,11 +103,14 @@ struct Emitter {
         hasher.add(vary);
         hasher.add(glow);
         hasher.add(glow_end);
+        hasher.add(opacity);
+        hasher.add(opacity_end);
         hasher.add(blink);
         hasher.add(shape);
         hasher.add(model);
         hasher.add(spin);
         hasher.add(stretch);
+        hasher.add(shadow);
         hasher.add(max);
         hasher.add(reach);
         hasher.add(pool);

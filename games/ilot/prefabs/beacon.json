@@ -1,0 +1,273 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "beacon",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "collision3d.Box": {"width": 4.2, "height": 6, "depth": 4.2},
+    "collision3d.Sensor": {},
+    "scatter3d.Clearing": {"radius": 2.7},
+    "build3d.Site": {
+      "stages": 1,
+      "work": 6,
+      "width": 4.2,
+      "depth": 4.2,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "beacon_built"
+    },
+    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 8}}},
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.9, "y": 0.3, "z": -1.9},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.9, "y": 0.3, "z": 1.9},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.9, "y": 0.3, "z": -1.9},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.9, "y": 0.3, "z": 1.9},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "pile",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "model3d.Model": {"model": "grand_feu"},
+        "model3d.Switch": {"part": "allume", "off": "eteint"},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "bind.Bind": {"source": "toggle.Toggle.on", "target": "model3d.Switch.on", "from": "beacon_lit"}
+      }
+    },
+    {
+      "name": "body",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Capsule": {"radius": 1.1, "height": 2.6},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "torch",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Sphere": {"radius": 1.9},
+        "interact3d.Usable": {"prompt": "do.light", "action": "lights_beacon", "range": 4.5},
+        "toggle.ActiveBy": {"toggle": "night_falls", "also": "beacon_lit", "also_inverse": true}
+      }
+    },
+    {
+      "name": "beacon_flames",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 0.552, "z": 0},
+        "particles3d.Emitter": {
+          "red": 255,
+          "green": 138,
+          "blue": 34,
+          "end_red": 208,
+          "end_green": 42,
+          "end_blue": 8,
+          "shape": 5,
+          "spin": 160,
+          "appear": 0.25,
+          "vanish": 0.75,
+          "wind": 0.3,
+          "reach": 250,
+          "vary": 0.12,
+          "rate": 36,
+          "lifetime": 1.29,
+          "lifetime_spread": 0.39,
+          "speed": 2.68,
+          "speed_spread": 0.72,
+          "spread": 14,
+          "area_x": 2.2,
+          "area_z": 2.2,
+          "gather": 0.75,
+          "size": 1.84,
+          "end_size": 0.6,
+          "size_spread": 0.4,
+          "stretch": 0.129,
+          "opacity": 0.8,
+          "opacity_end": 0.15,
+          "glow": 1.7,
+          "glow_end": 1.1
+        }
+      }
+    },
+    {
+      "name": "beacon_flames_heart",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 0.46, "z": 0},
+        "particles3d.Emitter": {
+          "red": 255,
+          "green": 214,
+          "blue": 106,
+          "end_red": 255,
+          "end_green": 138,
+          "end_blue": 32,
+          "shape": 5,
+          "spin": 160,
+          "appear": 0.25,
+          "vanish": 0.75,
+          "wind": 0.3,
+          "reach": 250,
+          "vary": 0.12,
+          "rate": 12,
+          "lifetime": 0.9,
+          "lifetime_spread": 0.26,
+          "speed": 1.97,
+          "speed_spread": 0.54,
+          "spread": 8,
+          "area_x": 1.21,
+          "area_z": 1.21,
+          "gather": 1.6,
+          "size": 1.2,
+          "end_size": 0.46,
+          "stretch": 0.103,
+          "opacity": 0.95,
+          "opacity_end": 0.3,
+          "glow": 2.6,
+          "glow_end": 1.6
+        }
+      }
+    },
+    {
+      "name": "beacon_sparks",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 1.84, "z": 0},
+        "particles3d.Emitter": {
+          "red": 255,
+          "green": 214,
+          "blue": 120,
+          "end_red": 214,
+          "end_green": 54,
+          "end_blue": 10,
+          "rate": 33,
+          "lifetime": 3.7,
+          "lifetime_spread": 0.8,
+          "speed": 3.86,
+          "speed_spread": 0.7,
+          "spread": 34,
+          "area_x": 1.1,
+          "area_z": 1.1,
+          "size": 0.026,
+          "end_size": 0.012,
+          "stretch": 0.02,
+          "glow": 2.2,
+          "glow_end": 1,
+          "wind": 0.9,
+          "wander": 4,
+          "reach": 90
+        }
+      }
+    },
+    {
+      "name": "beacon_smoke",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 4.37, "z": 0},
+        "particles3d.Emitter": {
+          "red": 122,
+          "green": 112,
+          "blue": 112,
+          "end_red": 168,
+          "end_green": 160,
+          "end_blue": 162,
+          "shape": 4,
+          "rate": 20,
+          "lifetime": 6.82,
+          "lifetime_spread": 1,
+          "speed": 2.18,
+          "speed_spread": 0.2,
+          "spread": 10,
+          "area_x": 0.66,
+          "area_z": 0.66,
+          "size": 0.99,
+          "end_size": 3.42,
+          "size_spread": 0.35,
+          "appear": 0.2,
+          "vanish": 0.2,
+          "opacity": 0.13,
+          "opacity_end": 0.0,
+          "wind": 0.45,
+          "wander": 0.2,
+          "vary": 0.06,
+          "max": 160,
+          "reach": 250
+        }
+      }
+    },
+    {
+      "name": "beacon_roars",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "sound.Loop": {"sound": "fire_big", "fade": 1.5},
+        "sound3d.Source": {"full": 3, "reach": 45}
+      }
+    },
+    {
+      "name": "beacon_light",
+      "components": {
+        "transform3d.Position": {},
+        "toggle.ActiveBy": {"toggle": "beacon_lit"},
+        "toggle.ShownBy": {"toggle": "beacon_lit"},
+        "transform3d.Attach": {"x": 0, "y": 3.2, "z": 0},
+        "light3d.PointLight": {"red": 255, "green": 138, "blue": 58, "radius": 34, "intensity": 2.4, "flicker": 0.2}
+      }
+    }
+  ]
+}

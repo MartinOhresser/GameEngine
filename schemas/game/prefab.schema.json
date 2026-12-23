@@ -6285,6 +6285,11 @@
             },
             "lit": {
               "type": "boolean"
+            },
+            "alpha": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -6316,6 +6321,12 @@
               "maximum": 4294967295
             },
             "vary": {
+              "type": "number"
+            },
+            "opacity": {
+              "type": "number"
+            },
+            "glow": {
               "type": "number"
             },
             "lod": {
@@ -7040,6 +7051,9 @@
             "wander": {
               "type": "number"
             },
+            "gather": {
+              "type": "number"
+            },
             "lands": {
               "type": "boolean"
             },
@@ -7118,6 +7132,12 @@
             "glow_end": {
               "type": "number"
             },
+            "opacity": {
+              "type": "number"
+            },
+            "opacity_end": {
+              "type": "number"
+            },
             "blink": {
               "type": "number"
             },
@@ -7136,6 +7156,9 @@
             },
             "stretch": {
               "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
             },
             "max": {
               "type": "integer",
@@ -20039,6 +20062,11 @@
                   },
                   "lit": {
                     "type": "boolean"
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -20070,6 +20098,12 @@
                     "maximum": 4294967295
                   },
                   "vary": {
+                    "type": "number"
+                  },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "glow": {
                     "type": "number"
                   },
                   "lod": {
@@ -20794,6 +20828,9 @@
                   "wander": {
                     "type": "number"
                   },
+                  "gather": {
+                    "type": "number"
+                  },
                   "lands": {
                     "type": "boolean"
                   },
@@ -20872,6 +20909,12 @@
                   "glow_end": {
                     "type": "number"
                   },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "opacity_end": {
+                    "type": "number"
+                  },
                   "blink": {
                     "type": "number"
                   },
@@ -20890,6 +20933,9 @@
                   },
                   "stretch": {
                     "type": "number"
+                  },
+                  "shadow": {
+                    "type": "boolean"
                   },
                   "max": {
                     "type": "integer",

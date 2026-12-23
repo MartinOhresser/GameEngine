@@ -48,6 +48,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.wind = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "wander") {
             component.wander = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "gather") {
+            component.gather = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lands") {
             component.lands = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "floor") {
@@ -92,6 +94,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.glow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "glow_end") {
             component.glow_end = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "opacity") {
+            component.opacity = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "opacity_end") {
+            component.opacity_end = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "blink") {
             component.blink = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "shape") {
@@ -102,6 +108,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.spin = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "stretch") {
             component.stretch = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shadow") {
+            component.shadow = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "max") {
             component.max = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "reach") {
@@ -163,6 +171,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "wander") {
         return ::ge::app::Scalar{static_cast<double>(component->wander)};
+    }
+    if (field == "gather") {
+        return ::ge::app::Scalar{static_cast<double>(component->gather)};
     }
     if (field == "lands") {
         return ::ge::app::Scalar{static_cast<bool>(component->lands)};
@@ -230,6 +241,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "glow_end") {
         return ::ge::app::Scalar{static_cast<double>(component->glow_end)};
     }
+    if (field == "opacity") {
+        return ::ge::app::Scalar{static_cast<double>(component->opacity)};
+    }
+    if (field == "opacity_end") {
+        return ::ge::app::Scalar{static_cast<double>(component->opacity_end)};
+    }
     if (field == "blink") {
         return ::ge::app::Scalar{static_cast<double>(component->blink)};
     }
@@ -244,6 +261,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "stretch") {
         return ::ge::app::Scalar{static_cast<double>(component->stretch)};
+    }
+    if (field == "shadow") {
+        return ::ge::app::Scalar{static_cast<bool>(component->shadow)};
     }
     if (field == "max") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->max)};
@@ -322,6 +342,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     }
     if (field == "wander") {
         component->wander = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "gather") {
+        component->gather = ::ge::app::scalar_as<float>(value);
         return true;
     }
     if (field == "lands") {
@@ -412,6 +436,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->glow_end = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "opacity") {
+        component->opacity = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "opacity_end") {
+        component->opacity_end = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "blink") {
         component->blink = ::ge::app::scalar_as<float>(value);
         return true;
@@ -432,6 +464,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->stretch = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "shadow") {
+        component->shadow = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "max") {
         component->max = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -447,7 +483,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 45> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"action", "u32", "action", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}, {"spread", "f32", "", false}, {"gravity", "f32", "", false}, {"drag", "f32", "", false}, {"wind", "f32", "", false}, {"wander", "f32", "", false}, {"lands", "bool", "", false}, {"floor", "f32", "", false}, {"area_x", "f32", "", false}, {"area_y", "f32", "", false}, {"area_z", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"offset_z", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"size_spread", "f32", "", false}, {"appear", "f32", "", false}, {"vanish", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"end_red", "u32", "", false}, {"end_green", "u32", "", false}, {"end_blue", "u32", "", false}, {"vary", "f32", "", false}, {"glow", "f32", "", false}, {"glow_end", "f32", "", false}, {"blink", "f32", "", false}, {"shape", "u32", "", false}, {"model", "u32", "model", false}, {"spin", "f32", "", false}, {"stretch", "f32", "", false}, {"max", "u32", "", false}, {"reach", "f32", "", false}, {"pool", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 49> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"action", "u32", "action", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}, {"spread", "f32", "", false}, {"gravity", "f32", "", false}, {"drag", "f32", "", false}, {"wind", "f32", "", false}, {"wander", "f32", "", false}, {"gather", "f32", "", false}, {"lands", "bool", "", false}, {"floor", "f32", "", false}, {"area_x", "f32", "", false}, {"area_y", "f32", "", false}, {"area_z", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"offset_z", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"size_spread", "f32", "", false}, {"appear", "f32", "", false}, {"vanish", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"end_red", "u32", "", false}, {"end_green", "u32", "", false}, {"end_blue", "u32", "", false}, {"vary", "f32", "", false}, {"glow", "f32", "", false}, {"glow_end", "f32", "", false}, {"opacity", "f32", "", false}, {"opacity_end", "f32", "", false}, {"blink", "f32", "", false}, {"shape", "u32", "", false}, {"model", "u32", "model", false}, {"spin", "f32", "", false}, {"stretch", "f32", "", false}, {"shadow", "bool", "", false}, {"max", "u32", "", false}, {"reach", "f32", "", false}, {"pool", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

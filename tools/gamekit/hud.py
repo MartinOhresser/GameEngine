@@ -301,8 +301,9 @@ class Hud:
                                         "unlit": True, "layer": look.layer + 1, **_rgb(colour or look.mark)},
                     "bind.Bind": {"source": field, "from": source, "target": "sprite2d.Sprite.width", "low": low,
                                   "high": high, "out_high": length}, **when}),
-                self.kit.place(self._name("gauge_words"), at, 0, dy - 22, {
-                    **self.text(words, look.small, pivot=(0.5, 0.5)), **says, **when})]
+                self.kit.place(self._name("gauge_words"), at, 0, dy - 30, {
+                    **self.text(words, look.small, pivot=(0.5, 0.5)), **self.frame("pill", (14, 5), layer=look.layer - 1),
+                    **says, **when})]
 
     # --- what is said ----------------------------------------------------------------------------------------
 

@@ -4640,13 +4640,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 520
+          "y": 512
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 1,
           "offset_x": 0,
-          "offset_y": -200
+          "offset_y": -208
         },
         "text2d.Text": {
           "string": "gauge.fire",
@@ -4660,6 +4660,15 @@
           "blue": 230,
           "shadow": 150,
           "in_pause": false
+        },
+        "ui.Frame": {
+          "atlas": "hud_box",
+          "frame": 0,
+          "corner": 24,
+          "margin": 1,
+          "pad_x": 14,
+          "pad_y": 5,
+          "layer": 699
         },
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",

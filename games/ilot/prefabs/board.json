@@ -1,0 +1,16 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "board",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": 0.3},
+    "model3d.Model": {"model": "barque_epave_planche", "scale": 1.2},
+    "collision3d.Box": {"width": 2.3, "height": 0.7, "depth": 0.36},
+    "collision3d.Solid": {},
+    "strike3d.Sturdy": {"material": "wood", "strength": 5, "vanish": true, "hit_action": "chop", "broken_action": "board_off"},
+    "strike3d.Yield": {"source": "plank", "field": "reserve.Reserve.amount", "amount": 2}
+  },
+  "parts": []
+}

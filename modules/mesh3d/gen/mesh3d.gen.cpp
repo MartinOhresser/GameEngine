@@ -277,6 +277,8 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.glow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lit") {
             component.lit = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "alpha") {
+            component.alpha = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -302,6 +304,9 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "lit") {
         return ::ge::app::Scalar{static_cast<bool>(component->lit)};
+    }
+    if (field == "alpha") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->alpha)};
     }
     return std::nullopt;
 }
@@ -333,10 +338,14 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->lit = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "alpha") {
+        component->alpha = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_5_fields{{{"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"glow", "f32", "", false}, {"lit", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_5_fields{{{"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"glow", "f32", "", false}, {"lit", "bool", "", false}, {"alpha", "u32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {

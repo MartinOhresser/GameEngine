@@ -12,7 +12,7 @@
 
 namespace ge::mod::model3d {
 
-/// Draws the model model (an item of the game's model list, named after its file) at the entity's transform3d.Position, turned by its Orientation or Rotation, sized by scale times its transform3d.Scale. red, green and blue (0 to 255, white by default) tint the whole model; vary (0 to 1) makes each entity's copy a little lighter or darker and warmer or colder than the others, always the same for the same entity, so that a forest of one tree model does not look cloned. From lod units away (0: never) it is drawn by the model's lighter version, <model>.lod1, and from 2.5 times as far by <model>.lod2, where the game lists them: a crowd needs it. An entity with transform2d.Hidden is not drawn.
+/// Draws the model model (an item of the game's model list, named after its file) at the entity's transform3d.Position, turned by its Orientation or Rotation, sized by scale times its transform3d.Scale. red, green and blue (0 to 255, white by default) tint the whole model; vary (0 to 1) makes each entity's copy a little lighter or darker and warmer or colder than the others, always the same for the same entity, so that a forest of one tree model does not look cloned. opacity (0 to 1), below 1, lets what is behind show through, without a shadow (a ghost, the plan of a building, something that fades); glow makes it give off its tint times this, whatever lights it. From lod units away (0: never) it is drawn by the model's lighter version, <model>.lod1, and from 2.5 times as far by <model>.lod2, where the game lists them: a crowd needs it. An entity with transform2d.Hidden is not drawn.
 struct Model {
     std::uint32_t model = 0U;
     float scale = 1.0F;
@@ -20,6 +20,8 @@ struct Model {
     std::uint32_t green = 255U;
     std::uint32_t blue = 255U;
     float vary = 0.0F;
+    float opacity = 1.0F;
+    float glow = 0.0F;
     float lod = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
@@ -29,6 +31,8 @@ struct Model {
         hasher.add(green);
         hasher.add(blue);
         hasher.add(vary);
+        hasher.add(opacity);
+        hasher.add(glow);
         hasher.add(lod);
     }
 

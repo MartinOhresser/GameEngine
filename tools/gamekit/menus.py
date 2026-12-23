@@ -857,7 +857,8 @@ class Kit:
         kept = manifest.setdefault("lists", {})
         lists["setting"] = [line[0] for line in self.options_lines]
         for name, items in lists.items():
-            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "grid"):
+            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "grid", "model_animation",
+                            "model_socket"):  # built by the engine
                 have = kept.setdefault(name, [])
                 have += [item for item in items if item not in have]
         atlases = manifest.setdefault("atlases", [])
