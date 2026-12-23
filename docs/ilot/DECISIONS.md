@@ -77,6 +77,17 @@ Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène rest
 - **En ramant, on ne choisit rien** : les pensées et les répliques du retour passent seules, avec le nom de qui parle.
 - **Les objectifs ne disent pas où aller** : ils nomment ce qu'on voit (le point jaune, le radeau, la plage).
 
+### Le long âge 0 (23 décembre 2026, proposés par la session ilot-recit)
+
+Les textes du plan revu par Martin sont dans `games/ilot/tools/words_home.py`, qui contient aussi ceux du sauvetage : le jeu change encore de fichier, pas de code. Choix pris par défaut :
+
+- **L'ordre des étapes** : l'eau juste après le premier repas, avant la cabane et sans Maëlle ; puis, une fois Maëlle à terre, l'épave, sa cabane, la pluie, le séchoir, les tâches, la semaine de réserves, le grand feu, Basile, la maison en pierre. L'épave passe en premier parce qu'elle fournit les planches, les cordes et la toile du reste.
+- **L'eau se fait bouillir dans une marmite de bord.** Son modèle n'existe pas encore.
+- **La quille reste** : Maëlle laisse démonter tout son bateau, sauf elle. C'est ce qui demeure sur la plage aux âges suivants.
+- **Le grand feu n'est plus promis pour le soir même** : à son arrivée, Maëlle demande d'abord un toit, de l'eau et des vivres. Rien ne presse.
+- **On confie une tâche à Maëlle en lui parlant** : bois, noix de coco et palmes, poisson, ou repos. On change quand on veut. En revenant, elle ne dit pas deux fois de suite la même phrase, puis elle s'en tient à une courte.
+- **Le titre de Chef de famille vient de Maëlle et de Basile**, le soir de la maison. Le joueur n'a rien demandé.
+
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 
 Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.
