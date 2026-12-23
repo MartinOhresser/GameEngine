@@ -61,9 +61,10 @@ struct WaterLook {
     Four detail{};
     std::array<Four, most_foams> foam_place{};
     std::array<Four, most_foams> foam_size{};
+    std::array<Four, most_foams> foam_ends{};
 };
 static_assert(sizeof(ShapeUniforms) == 128U && sizeof(WaterView) == 224U &&
-                  sizeof(WaterLook) == 1728U,
+                  sizeof(WaterLook) == 2496U,
               "the layouts of water.hlsli, water.vert.hlsl and water.frag.hlsl");
 
 /// A corner of the grid, from -1 to 1, and how wide its cells are there.
@@ -168,6 +169,7 @@ WaterLook look_of(const app::WaterCommand& water, float level, const WaterFrame&
         u.foam_place[i] = {foam.x, foam.z, foam.cosine, foam.sine};
         u.foam_size[i] = {foam.half_width, foam.half_depth, foam.reach,
                           foam.round ? -foam.strength : foam.strength};
+        u.foam_ends[i] = {foam.front, foam.back, foam.dry ? 1.0F : 0.0F, 0.0F};
         // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     }
     return u;

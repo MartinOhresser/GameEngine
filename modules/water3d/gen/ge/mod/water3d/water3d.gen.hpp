@@ -62,7 +62,7 @@ struct Water {
     [[nodiscard]] friend bool operator==(const Water&, const Water&) = default;
 };
 
-/// The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).
+/// The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; otherwise front and back are how wide its two ends are (at its -Z and its +Z), as a share of its width, narrowed in a curve from the middle: 0 for the point of a bow, 1 for a raft. Its transform3d.Scale sizes it. With dry, no water is drawn inside the outline: an open hull, which the sea would otherwise fill to the brim, a well, a dock that was emptied (give it the outline at the water line; what floats or swims there is not told). strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).
 struct Foam {
     float width = 1.0F;
     float depth = 1.0F;
@@ -72,6 +72,9 @@ struct Foam {
     float life = 0.0F;
     float grow = 0.0F;
     float age = 0.0F;
+    float front = 1.0F;
+    float back = 1.0F;
+    bool dry = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(width);
@@ -82,6 +85,9 @@ struct Foam {
         hasher.add(life);
         hasher.add(grow);
         hasher.add(age);
+        hasher.add(front);
+        hasher.add(back);
+        hasher.add(dry);
     }
 
     [[nodiscard]] friend bool operator==(const Foam&, const Foam&) = default;

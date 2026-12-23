@@ -332,3 +332,22 @@ TEST_CASE("water3d: a blade out of the water leaves no foam, nor where it was di
     CHECK(left.size() == 1U);
     CHECK(near(left.front().z, -2.0F));
 }
+
+TEST_CASE("water3d: the outline of an open hull keeps the water out, even without foam") {
+    ge::app::App app = game();
+    const ge::ecs::Entity hull = app.world().spawn();
+    CHECK(app.world().insert(hull, transform3d::Position{}));
+    water3d::Foam outline;
+    outline.strength = 0.0F;
+    CHECK(app.world().insert(hull, outline));
+    CHECK(water3d::foams_of(app.world()).empty());
+    outline.dry = true;
+    outline.front = -1.0F;
+    outline.back = 0.5F;
+    CHECK(app.world().insert(hull, outline));
+    const auto foams = water3d::foams_of(app.world());
+    CHECK(foams.size() == 1U);
+    CHECK(foams.front().dry);
+    CHECK(foams.front().front == 0.0F);
+    CHECK(foams.front().back == 0.5F);
+}

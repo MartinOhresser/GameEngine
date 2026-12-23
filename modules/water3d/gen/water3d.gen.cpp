@@ -253,6 +253,12 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.grow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "age") {
             component.age = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "front") {
+            component.front = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "back") {
+            component.back = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "dry") {
+            component.dry = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -287,6 +293,15 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "age") {
         return ::ge::app::Scalar{static_cast<double>(component->age)};
+    }
+    if (field == "front") {
+        return ::ge::app::Scalar{static_cast<double>(component->front)};
+    }
+    if (field == "back") {
+        return ::ge::app::Scalar{static_cast<double>(component->back)};
+    }
+    if (field == "dry") {
+        return ::ge::app::Scalar{static_cast<bool>(component->dry)};
     }
     return std::nullopt;
 }
@@ -330,10 +345,22 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->age = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "front") {
+        component->front = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "back") {
+        component->back = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "dry") {
+        component->dry = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"width", "f32", "", false}, {"depth", "f32", "", false}, {"round", "bool", "", false}, {"reach", "f32", "", false}, {"strength", "f32", "", false}, {"life", "f32", "", false}, {"grow", "f32", "", false}, {"age", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"width", "f32", "", false}, {"depth", "f32", "", false}, {"round", "bool", "", false}, {"reach", "f32", "", false}, {"strength", "f32", "", false}, {"life", "f32", "", false}, {"grow", "f32", "", false}, {"age", "f32", "", false}, {"front", "f32", "", false}, {"back", "f32", "", false}, {"dry", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

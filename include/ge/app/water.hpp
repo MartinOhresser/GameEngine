@@ -24,6 +24,9 @@ struct WaterFoam {
     float reach = 0.5F;    ///< How far from its outline the foam goes.
     float strength = 1.0F; ///< 0 to 1.
     bool round = false;    ///< The ellipse in the rectangle.
+    float front = 1.0F;    ///< How wide its end at -Z is, as a share of its width (not round).
+    float back = 1.0F;     ///< The same at +Z.
+    bool dry = false;      ///< No water inside of it.
 };
 
 /// Water to draw this frame. Colours are 0xRRGGBBAA, like those of shapes.

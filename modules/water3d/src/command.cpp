@@ -66,32 +66,35 @@ std::shared_ptr<const HeightField> ground_of(const ecs::World& world, const Body
 
 std::vector<app::WaterFoam> foams_of(const ecs::World& world) {
     std::vector<app::WaterFoam> foams;
-    world.each<const Foam, const transform3d::Position>(
-        [&](ecs::Entity entity, const Foam& foam, const transform3d::Position& position) {
-            const float left = foam.life > 0.0F ? 1.0F - (foam.age / foam.life) : 1.0F;
-            if (foam.strength * left <= 0.0F || world.has<transform2d::Hidden>(entity) ||
-                world.has<transform2d::Disabled>(entity)) {
-                return;
-            }
-            const transform3d::Pose pose = transform3d::drawn_pose(world, entity, position);
-            const Vec3 scale = transform3d::scale_of(world, entity);
-            Vec3 aside = rotate(pose.orientation, Vec3{1.0F, 0.0F, 0.0F});
-            aside.y = 0.0F;
-            // Stood on its side, it has no yaw of its own.
-            aside = length(aside) > 1e-3F ? normalize(aside) : Vec3{1.0F, 0.0F, 0.0F};
-            app::WaterFoam made;
-            made.x = pose.position.x;
-            made.z = pose.position.z;
-            const float spread = std::max(foam.grow * foam.age, 0.0F);
-            made.half_width = (std::abs(foam.width * scale.x) * 0.5F) + spread;
-            made.half_depth = (std::abs(foam.depth * scale.z) * 0.5F) + spread;
-            made.cosine = aside.x;
-            made.sine = -aside.z;
-            made.reach = std::max(foam.reach, 0.0F);
-            made.strength = std::min(foam.strength, 1.0F) * left;
-            made.round = foam.round;
-            foams.push_back(made);
-        });
+    world.each<const Foam, const transform3d::Position>([&](ecs::Entity entity, const Foam& foam,
+                                                            const transform3d::Position& position) {
+        const float left = foam.life > 0.0F ? 1.0F - (foam.age / foam.life) : 1.0F;
+        if ((foam.strength * left <= 0.0F && !foam.dry) || world.has<transform2d::Hidden>(entity) ||
+            world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        const transform3d::Pose pose = transform3d::drawn_pose(world, entity, position);
+        const Vec3 scale = transform3d::scale_of(world, entity);
+        Vec3 aside = rotate(pose.orientation, Vec3{1.0F, 0.0F, 0.0F});
+        aside.y = 0.0F;
+        // Stood on its side, it has no yaw of its own.
+        aside = length(aside) > 1e-3F ? normalize(aside) : Vec3{1.0F, 0.0F, 0.0F};
+        app::WaterFoam made;
+        made.x = pose.position.x;
+        made.z = pose.position.z;
+        const float spread = std::max(foam.grow * foam.age, 0.0F);
+        made.half_width = (std::abs(foam.width * scale.x) * 0.5F) + spread;
+        made.half_depth = (std::abs(foam.depth * scale.z) * 0.5F) + spread;
+        made.cosine = aside.x;
+        made.sine = -aside.z;
+        made.reach = std::max(foam.reach, 0.0F);
+        made.strength = std::min(foam.strength, 1.0F) * left;
+        made.round = foam.round;
+        made.front = std::clamp(foam.front, 0.0F, 1.0F);
+        made.back = std::clamp(foam.back, 0.0F, 1.0F);
+        made.dry = foam.dry;
+        foams.push_back(made);
+    });
     return foams;
 }
 

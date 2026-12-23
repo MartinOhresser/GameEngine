@@ -36,7 +36,7 @@
     },
     {
       "name": "Foam",
-      "description": "The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).",
+      "description": "The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; otherwise front and back are how wide its two ends are (at its -Z and its +Z), as a share of its width, narrowed in a curve from the middle: 0 for the point of a bow, 1 for a raft. Its transform3d.Scale sizes it. With dry, no water is drawn inside the outline: an open hull, which the sea would otherwise fill to the brim, a well, a dock that was emptied (give it the outline at the water line; what floats or swims there is not told). strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).",
       "replicable": false,
       "fields": [
         { "name": "width", "type": "f32", "default": 1 },
@@ -46,7 +46,10 @@
         { "name": "strength", "type": "f32", "default": 1 },
         { "name": "life", "type": "f32", "default": 0 },
         { "name": "grow", "type": "f32", "default": 0 },
-        { "name": "age", "type": "f32", "default": 0 }
+        { "name": "age", "type": "f32", "default": 0 },
+        { "name": "front", "type": "f32", "default": 1 },
+        { "name": "back", "type": "f32", "default": 1 },
+        { "name": "dry", "type": "bool", "default": false }
       ]
     },
     {
