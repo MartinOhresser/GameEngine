@@ -36,14 +36,41 @@
     },
     {
       "name": "Foam",
-      "description": "The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many.",
+      "description": "The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; otherwise front and back are how wide its two ends are (at its -Z and its +Z), as a share of its width, narrowed in a curve from the middle: 0 for the point of a bow, 1 for a raft. Its transform3d.Scale sizes it. With dry, no water is drawn inside the outline: an open hull, which the sea would otherwise fill to the brim, a well, a dock that was emptied (give it the outline at the water line; what floats or swims there is not told). strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many. With a life, it fades over that many seconds and the entity is then removed, spreading by grow units a second on every side meanwhile: a splash, a wake (age is how long it has been there).",
       "replicable": false,
       "fields": [
         { "name": "width", "type": "f32", "default": 1 },
         { "name": "depth", "type": "f32", "default": 1 },
         { "name": "round", "type": "bool", "default": false },
         { "name": "reach", "type": "f32", "default": 0.6 },
-        { "name": "strength", "type": "f32", "default": 1 }
+        { "name": "strength", "type": "f32", "default": 1 },
+        { "name": "life", "type": "f32", "default": 0 },
+        { "name": "grow", "type": "f32", "default": 0 },
+        { "name": "age", "type": "f32", "default": 0 },
+        { "name": "front", "type": "f32", "default": 1 },
+        { "name": "back", "type": "f32", "default": 1 },
+        { "name": "dry", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Wake",
+      "description": "Leaves foam on the water behind the entity as it moves: a hull, the blade of an oar, a wader's legs, a fish at the surface. Every step units on its way, it leaves a new entity with a round Foam, width units wide, that spreads by grow units a second and fades in life seconds; the strength of it is whole from full_speed units a second on, and less below. The point that stirs the water is at offset_x, offset_y, offset_z from the entity, turned with it (the blade at the end of an oar), and does only while it is in the water: no higher than touch units above the surface. Put elsewhere at once (more than eight steps away), it leaves none on the way. x, z, since and wet are the module's own state.",
+      "replicable": false,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 1 },
+        { "name": "step", "type": "f32", "default": 0.7 },
+        { "name": "life", "type": "f32", "default": 4 },
+        { "name": "grow", "type": "f32", "default": 0.2 },
+        { "name": "strength", "type": "f32", "default": 0.7 },
+        { "name": "full_speed", "type": "f32", "default": 2 },
+        { "name": "touch", "type": "f32", "default": 0.1 },
+        { "name": "offset_x", "type": "f32", "default": 0 },
+        { "name": "offset_y", "type": "f32", "default": 0 },
+        { "name": "offset_z", "type": "f32", "default": 0 },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "since", "type": "f32", "default": 0 },
+        { "name": "wet", "type": "bool", "default": false }
       ]
     },
     {
@@ -67,6 +94,14 @@
       "writes": ["Water", "transform3d.Position", "transform3d.Orientation"],
       "after": ["transform3d.integrate"],
       "before": ["transform3d.attach"]
+    },
+    {
+      "name": "trail",
+      "description": "Ages the Foam that has a life, removes it at its end, and leaves the foam of every Wake.",
+      "stage": "FixedUpdate",
+      "reads": ["Water", "transform2d.Disabled"],
+      "writes": ["Foam", "Wake", "transform3d.Position", "transform3d.Rotation"],
+      "after": ["bob", "transform3d.attach"]
     },
     {
       "name": "draw",
