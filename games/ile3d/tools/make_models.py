@@ -24,9 +24,10 @@ kit = Kit("ile3d", GAME / "models")
 
 # Four greens: a forest of one green looks like one plant. Clear and cold, as a low sun is orange: a
 # dark or a yellow green turns brown under it.
-LEAVES = [Material(f"leaves_{i}", color, roughness=0.85, tint=True)
+LEAVES = [Material(f"leaves_{i}", color, roughness=0.85, tint=True, through=0.35)
           for i, color in enumerate((0x5C9E48, 0x72B056, 0x4C9660, 0x7BAA58))]
-LOW = [Material(f"low_{i}", color, roughness=0.85, tint=True, double_sided=True) for i, color in enumerate((0x7DB554, 0x64A24C))]
+LOW = [Material(f"low_{i}", color, roughness=0.85, tint=True, double_sided=True, through=0.35)
+       for i, color in enumerate((0x7DB554, 0x64A24C))]
 PRINT = Material("wet_print", 0xA8936E, roughness=0.8)
 BARK = Material("palm_bark", 0x966C48, roughness=0.9)
 CUT = Material("cut_wood", 0xE2C08E, roughness=0.8)
