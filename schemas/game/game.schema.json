@@ -88,7 +88,6 @@
           "patrol2d",
           "phase",
           "pickup",
-          "pin3d",
           "plant2d",
           "population",
           "postfx",
@@ -97,6 +96,7 @@
           "reaction",
           "records",
           "reserve",
+          "ride3d",
           "rigid2d",
           "rigid3d",
           "rules",
@@ -127,6 +127,7 @@
           "turns",
           "tween2d",
           "ui",
+          "water3d",
           "waves",
           "wind2d",
           "wind3d"
@@ -490,11 +491,6 @@
           "properties": {},
           "additionalProperties": false
         },
-        "pin3d": {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        },
         "plant2d": {
           "type": "object",
           "properties": {},
@@ -537,6 +533,11 @@
           "additionalProperties": false
         },
         "reserve": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "ride3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -704,6 +705,11 @@
           "additionalProperties": false
         },
         "ui": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "water3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

@@ -5,7 +5,7 @@
   "scene": "jetty",
   "ticks": 591,
   "long": true,
-  "inputs": [{"tick": 20, "action": "use", "value": 1}, {"tick": 65, "action": "use", "value": 0}],
+  "inputs": [{"tick": 20, "action": "act", "value": 1}, {"tick": 65, "action": "act", "value": 0}],
   "expect": [
     "catcher.reaction.Cue.misses == 1",
     "catcher.tug.Tug.on == false",

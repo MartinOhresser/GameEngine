@@ -367,6 +367,42 @@ TEST_CASE("sdl: without a window, 3D shapes are projected by the processor, unde
     CHECK(!close_colors(shaded, 0x203040FFU, 8));
 }
 
+TEST_CASE("sdl: what is seen through is blended over what is behind, water as well") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    ge::app::Scene3D scene;
+    scene.sky_top = 0x000000FFU;
+    scene.sky_horizon = 0x000000FFU;
+    scene.sky_bottom = 0x000000FFU;
+    ge::app::View3D view;
+    view.eye = {0.0F, 4.0F, 10.0F};
+    renderer->set_scene3d(scene);
+    renderer->set_view3d(view);
+    ge::app::MeshCommand red;
+    red.model = ge::Mat4::scaling({2.0F, 2.0F, 2.0F});
+    red.color = 0xFF0000FFU;
+    red.lit = false;
+    renderer->draw_mesh(red);
+    ge::app::MeshCommand veil = red; // half see-through, in front of the red one
+    veil.model = ge::Mat4::translation({0.0F, 1.0F, 3.0F}) * ge::Mat4::scaling({1.0F, 1.0F, 0.1F});
+    veil.color = 0x0000FF80U;
+    renderer->draw_mesh(veil);
+    renderer->end_frame();
+    const std::uint32_t mixed = backend->last_frame().at(400, 300);
+    CHECK(((mixed >> 24U) & 0xFFU) > 60U); // the red behind shows...
+    CHECK(((mixed >> 8U) & 0xFFU) > 60U);  // ...through the blue in front
+
+    renderer->set_scene3d(scene);
+    renderer->set_view3d(view);
+    ge::app::WaterCommand water; // over black: the sea's colour, not the sky's
+    water.shallow = 0x00FF00FFU;
+    water.deep = 0x00FF00FFU;
+    renderer->draw_water(water);
+    renderer->end_frame();
+    CHECK(((backend->last_frame().at(400, 500) >> 16U) & 0xFFU) > 40U);
+}
+
 TEST_CASE("sdl: a game that follows the screen takes the shape of the window") {
     auto backend = open(true);
     REQUIRE(backend != nullptr);

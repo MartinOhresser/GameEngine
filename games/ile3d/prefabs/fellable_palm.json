@@ -37,7 +37,55 @@
           "x": 0,
           "y": -0.35,
           "z": 0,
-          "yaw": -75
+          "yaw": -9
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0.8,
+          "upto": 1
+        },
+        "model3d.Model": {
+          "model": "palmier_a",
+          "scale": 1.2
+        }
+      }
+    },
+    {
+      "name": "palm_notched",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": -0.35,
+          "z": 0,
+          "yaw": -9
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0.5,
+          "upto": 0.8
+        },
+        "model3d.Model": {
+          "model": "palmier_entaille_a",
+          "scale": 1.2
+        }
+      }
+    },
+    {
+      "name": "palm_notched_deep",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": -0.35,
+          "z": 0,
+          "yaw": -9
         },
         "strike3d.Topple": {
           "angle": 88,
@@ -45,11 +93,11 @@
         },
         "strike3d.Stage": {
           "over": 0,
-          "upto": 1
+          "upto": 0.5
         },
         "model3d.Model": {
-          "model": "palmier_a",
-          "scale": 1.1
+          "model": "palmier_entaille_b",
+          "scale": 1.2
         }
       }
     },
@@ -85,66 +133,10 @@
           "x": 0,
           "y": -0.35,
           "z": 0,
-          "yaw": -75
+          "yaw": -9
         },
         "model3d.Model": {
           "model": "souche"
-        }
-      }
-    },
-    {
-      "name": "palm_notch",
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {
-          "x": 0.002,
-          "y": 1.2,
-          "z": -0.032
-        },
-        "strike3d.Topple": {
-          "angle": 88,
-          "give": 1.8
-        },
-        "strike3d.Stage": {
-          "over": 0.5,
-          "upto": 0.8
-        },
-        "mesh3d.Cylinder": {
-          "radius": 0.262,
-          "height": 0.07
-        },
-        "mesh3d.Material": {
-          "red": 226,
-          "green": 192,
-          "blue": 142
-        }
-      }
-    },
-    {
-      "name": "palm_notch_deep",
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {
-          "x": 0.002,
-          "y": 1.2,
-          "z": -0.032
-        },
-        "strike3d.Topple": {
-          "angle": 88,
-          "give": 1.8
-        },
-        "strike3d.Stage": {
-          "over": 0,
-          "upto": 0.5
-        },
-        "mesh3d.Cylinder": {
-          "radius": 0.272,
-          "height": 0.19
-        },
-        "mesh3d.Material": {
-          "red": 226,
-          "green": 192,
-          "blue": 142
         }
       }
     },

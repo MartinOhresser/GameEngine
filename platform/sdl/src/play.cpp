@@ -134,6 +134,17 @@ void fill_save(app::App& app, const game::ScenarioData* scenario) {
     }
 }
 
+/// What the scenario presses, tick after tick (nothing without one).
+void script_inputs(app::App& app, const game::ScenarioData* scenario) {
+    auto* script = app.world().resource<app::ScriptedInput>();
+    if (script == nullptr || scenario == nullptr) {
+        return;
+    }
+    for (const auto& input : scenario->inputs) {
+        script->add(input.tick, input.action, input.value);
+    }
+}
+
 } // namespace
 
 std::pair<int, int> window_size_of(const game::LoadedGame& loaded, const PlayOptions& options) {
@@ -205,12 +216,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     if (!setup.ok()) {
         return result;
     }
-    if (auto* script = app.world().resource<app::ScriptedInput>();
-        script != nullptr && scenario != nullptr) {
-        for (const auto& input : scenario->inputs) {
-            script->add(input.tick, input.action, input.value);
-        }
-    }
+    script_inputs(app, scenario);
     if (auto* host = app.world().resource<app::HostInfo>(); host != nullptr) {
         host->mobile = options.mobile;
     }
@@ -259,7 +265,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
         };
     }
     result.started = true;
-    result.loop = run_loop(app, backend, loaded.game.input, loop);
+    // A scenario is played as it was written: the mouse that passes over the window, say, would
+    // turn the eyes of its player.
+    const InputMap untouched;
+    result.loop = run_loop(app, backend, scenario != nullptr ? untouched : loaded.game.input, loop);
     write_save(app, options.save_path, err);
     result.ticks = app.tick_count();
     return result;

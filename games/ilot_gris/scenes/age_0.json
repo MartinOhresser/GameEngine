@@ -2126,7 +2126,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "rules.Number.value",
@@ -2151,7 +2151,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "clock.Clock.day",
@@ -2176,7 +2176,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "clock.Clock.hour",
@@ -2201,7 +2201,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "clock.Clock.speed",
@@ -2226,7 +2226,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "population.Census.people",
@@ -2251,7 +2251,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -2276,7 +2276,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -2301,7 +2301,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -2326,7 +2326,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -2351,7 +2351,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -2376,7 +2376,7 @@
           "font": "font",
           "size": 22,
           "screen": true,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "ownership.Estate.total",
@@ -2405,7 +2405,7 @@
           "red": 255,
           "green": 255,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "jobs.Teacher.free",
@@ -2434,7 +2434,7 @@
           "red": 230,
           "green": 240,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         }
       }
     },
@@ -2457,7 +2457,7 @@
           "red": 230,
           "green": 240,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         }
       }
     },
@@ -2480,7 +2480,7 @@
           "red": 230,
           "green": 240,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         }
       }
     },

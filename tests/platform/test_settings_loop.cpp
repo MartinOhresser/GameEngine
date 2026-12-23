@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/settings.hpp"
+#include "ge/app/viewport.hpp"
 #include "ge/platform/backend.hpp"
 #include "ge/platform/input_map.hpp"
 
@@ -128,6 +129,27 @@ TEST_CASE("backend: the loop shows the game as the options say, again when they 
     CHECK(backend.display().mode == DisplayMode::Windowed);
     const auto* lists = app.world().resource<ge::app::RuntimeLists>();
     CHECK(lists->item("display_sizes", 1) == "1280 x 720");
+}
+
+TEST_CASE("backend: a larger interface is a smaller drawing area, when it follows the screen") {
+    const auto width_with = [](int size, bool adapt) {
+        ge::app::App app;
+        app.world().insert_resource(ge::app::Viewport{1280, 720});
+        app.world().resource<ge::app::Settings>()->set_int("interface_size", size);
+        ScriptedBackend backend(60, 3);
+        backend.resize(1280, 720);
+        backend.set_screen(1920, 1080);
+        if (adapt) {
+            backend.adapt_view(1.3F, 2.4F);
+        }
+        ge::platform::run_loop(app, backend, InputMap{});
+        return app.world().resource<ge::app::Viewport>()->width;
+    };
+    CHECK(width_with(100, true) == 1280U);
+    CHECK(width_with(125, true) == 1024U);
+    CHECK(width_with(80, true) == 1600U);
+    CHECK(width_with(900, true) == 640U); // twice at most
+    CHECK(width_with(125, false) == 1280U);
 }
 
 TEST_CASE("backend: without display options, or with a fixed window, the screen is left alone") {

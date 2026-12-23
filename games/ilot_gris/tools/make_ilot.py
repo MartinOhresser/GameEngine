@@ -163,7 +163,7 @@ def label(name, x, y, target, string, height, offset_y, reach, color=(255, 255, 
     components = merge(at(x, y), {
         "pin3d.Pin": {"target": target, "height": height, "offset_y": offset_y, "range": reach},
         "text2d.Text": {"string": string, "font": "font", "size": size, "screen": True,
-                        "pivot_x": 0.5, "pivot_y": 1, "back": 170, "red": color[0],
+                        "pivot_x": 0.5, "pivot_y": 1, "shadow": 220, "red": color[0],
                         "green": color[1], "blue": color[2]},
     })
     if source:
@@ -563,7 +563,7 @@ def text(name, string, row, source=None, field=None):
         "transform2d.Anchor": {"anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 24,
                                "offset_y": 24 + row * 26},
         "text2d.Text": {"string": string, "font": "font", "size": 22, "screen": True,
-                        "back": 150},
+                        "shadow": 220},
     }
     if source:
         components["bind.Bind"] = {"source": field, "from": source,
@@ -595,7 +595,7 @@ def corner(name, string, anchor_y, offset_y, pivot_x, source=None, field=None, s
                                "offset_x": 24 if pivot_x == 0 else -24, "offset_y": offset_y},
         "text2d.Text": {"string": string, "font": "font", "size": size, "screen": True,
                         "pivot_x": pivot_x, "red": color[0], "green": color[1],
-                        "blue": color[2], "back": 150},
+                        "blue": color[2], "shadow": 220},
     }
     if source:
         components["bind.Bind"] = {"source": field, "from": source,

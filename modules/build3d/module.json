@@ -42,7 +42,7 @@
     },
     {
       "name": "Plan",
-      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most (it stands at the lowest corner), with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.",
+      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.",
       "replicable": true,
       "fields": [
         { "name": "order", "type": "f32", "default": 0 },
@@ -51,6 +51,7 @@
         { "name": "depth", "type": "f32", "default": 4 },
         { "name": "height", "type": "f32", "default": 3 },
         { "name": "uneven", "type": "f32", "default": 0.4 },
+        { "name": "stand", "type": "f32", "default": 0 },
         { "name": "gap", "type": "f32", "default": 0.5 },
         { "name": "near", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "near_range", "type": "f32", "default": 10 },

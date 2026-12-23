@@ -2,6 +2,8 @@
 
 Écran titre, options, pause, fin de niveau, choix du niveau, sauvegarde, textes français et anglais, police accentuée et sons : tout jeu en a besoin, et ils se ressemblent. `tools/gamekit` est un paquet Python qui les fabrique, depuis le `tools/make_assets.py` du jeu. Il n'écrit que du JSON, des PNG et des WAV : le jeu reste sans C++, et rien du kit n'est nécessaire pour y jouer.
 
+Ce qu'un jeu montre pendant qu'on joue (viseur, stocks, objectif, carnet, dialogue) est dans [HUD.md](HUD.md).
+
 Il ne demande que Python 3 (ni numpy, ni Pillow). `games/kit_demo` est un jeu complet, le plus petit possible, qui l'utilise en entier : [`games/kit_demo/tools/make_assets.py`](../games/kit_demo/tools/make_assets.py) est le modèle à copier.
 
 ```python
@@ -40,11 +42,14 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 
 | Méthode | Ce qu'elle fait |
 | --- | --- |
-| `title(start, resume, name, more)` | Continuer (grisé sans sauvegarde), Nouvelle partie (demande avant d'effacer), Options, Quitter. `resume` : une scène, ou la liste des niveaux (il reprend après le dernier gagné). Sans `resume` : un seul bouton « Jouer ». |
+| `title(start, resume, name, more)` | Continuer (grisé sans sauvegarde), Nouvelle partie (demande avant d'effacer), Options, Quitter. `resume` : une scène, ou la liste des niveaux (il reprend après le dernier gagné). Sans `resume` : un seul bouton « Jouer ». `saved=True`, à la place de `resume` : la partie entière est gardée (voir « La sauvegarde »). |
+| `save_sign(at, dy)` | « Partie sauvegardée », quelques secondes en haut de l'écran, quand l'action `game_saved` est levée ; une phrase plus longue sur `save_failed`. |
 | `pause(restart, levels, title)` | Pause sur Échap, P, Start ou le bouton du coin ; les options s'ouvrent par-dessus. |
 | `level_end(level, restart, following, levels, stars)` | Le jeu déclenche l'action `win` ou `lose` ; l'écran vient `delay` ticks plus tard, et la progression est gardée. `stars` : le tag et le champ qui comptent les étoiles (0 à 3). |
 | `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
-| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
+| `interlude(words, line, to, seconds)` | Une scène entière : quelques mots sur le noir (le nom d'un chapitre), le temps que la suivante se prépare. Une touche, un clic ou un doigt passe tout de suite. |
+| `chapter_end(action, words, line, tallies, buttons)` | La fin d'un chapitre, par-dessus le monde qui continue de vivre : un titre, une phrase, ce qu'on a fait, et où aller. Le jeu tient le joueur immobile pendant que `ended` est allumé. |
+| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"interface_size"` y ajoute la taille de l'interface et `"mouse_speed"` la sensibilité de la souris (`Kit.drives("mouse_speed", tag, "fps3d.Look.sensitivity", 0.12)` la branche) ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
 | `music`, `fade_in`, `go`, `button`, `column`, `label`, `picture` | Les pièces, pour les écrans propres au jeu. |
 
 À savoir :
@@ -80,6 +85,18 @@ pieces[0]["components"]["rules.OnAction"] = {  # gagner ajoute les pièces ramas
 ```
 
 L'entité répond au tag `kept_coins`, et son nombre est `rules.Number.value` : un `bind.Bind` le montre ou s'en sert (vitesse, dégâts), un `rules.OnAction` le change. La même ligne dans deux scènes donne le même nombre. La boutique de `kit_demo` (fonction `shop`) achète ainsi une amélioration. Une partie en cours (position, monstres) se garde avec `phase.Keep`, pas avec le kit : voir [MODULES.md](MODULES.md).
+
+### Une partie entière
+
+`kit.title(scène, saved=True)` et `kit.save_sign()` font les écrans d'une partie gardée d'un bloc. Le kit ne sait pas qui l'écrit : ils se parlent par des actions.
+
+| Action | Qui la lève | Effet |
+| --- | --- | --- |
+| `save_found` | ce qui garde la partie, à l'ouverture du titre | « Continuer » apparaît, déjà choisi ; sans elle, il n'y est pas |
+| `save_unreadable`, `save_newer` | le même, à l'ouverture ou si la lecture échoue | une phrase sous les boutons ; « Continuer » s'en va et l'écran se rallume |
+| `load_game` | « Continuer », une fois l'écran noir | la partie est relue, sa scène avec : le kit n'en change pas |
+| `new_game` | « Nouvelle partie » | la scène du départ ; une confirmation la précède dès qu'il y a un fichier, même illisible |
+| `game_saved`, `save_failed` | ce qui garde la partie, en jeu | les mots de `save_sign` |
 
 ## Les sons
 

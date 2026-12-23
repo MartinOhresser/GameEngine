@@ -24,7 +24,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -134,7 +134,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -244,7 +244,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -355,7 +355,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -382,7 +382,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -620,7 +620,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -647,7 +647,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -687,7 +687,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -886,7 +886,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -913,7 +913,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -953,7 +953,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -1152,7 +1152,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -1179,7 +1179,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -1219,7 +1219,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -1498,7 +1498,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 255,
           "blue": 255
@@ -1525,7 +1525,7 @@
           "screen": true,
           "pivot_x": 0.5,
           "pivot_y": 1,
-          "back": 170,
+          "shadow": 220,
           "red": 255,
           "green": 226,
           "blue": 140
@@ -1717,7 +1717,7 @@
           "red": 255,
           "green": 232,
           "blue": 150,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "work_0",
@@ -1746,7 +1746,7 @@
           "red": 255,
           "green": 232,
           "blue": 150,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "work_0",
@@ -1774,7 +1774,7 @@
           "red": 255,
           "green": 255,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -1809,7 +1809,7 @@
           "red": 255,
           "green": 255,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "population.Census.persons",
@@ -1844,7 +1844,7 @@
           "red": 255,
           "green": 255,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -1879,7 +1879,7 @@
           "red": 255,
           "green": 255,
           "blue": 255,
-          "back": 150
+          "shadow": 220
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -1913,7 +1913,7 @@
           "red": 210,
           "green": 225,
           "blue": 235,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "past_1",
@@ -1940,7 +1940,7 @@
           "red": 210,
           "green": 225,
           "blue": 235,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "past_1",
@@ -1967,7 +1967,7 @@
           "red": 210,
           "green": 225,
           "blue": 235,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "past_1",
@@ -1994,7 +1994,7 @@
           "red": 210,
           "green": 225,
           "blue": 235,
-          "back": 150
+          "shadow": 220
         },
         "toggle.ShownBy": {
           "toggle": "past_1",

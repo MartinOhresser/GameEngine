@@ -40,5 +40,5 @@ float4 main(Input input) : SV_Target0
         color = color * light + sky_horizon.rgb * edge * fog.z;
     }
     color += glow.rgb;
-    return written(fogged(color, input.world), 1.0);
+    return written(fogged(color, input.world), base_color.a);
 }
