@@ -5,7 +5,7 @@
   "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, with the jungle, palms, rocks and shells that rules sow on it, a wreck and a camp on its beach, from dawn to night. The reference of terrain3d and scatter3d.",
   "modules": [
     "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "strike3d", "bind", "rules", "tween2d", "toggle", "sprite2d", "text2d", "touch_controls",
-    "terrain3d", "model3d", "scatter3d",
+    "terrain3d", "model3d", "scatter3d", "water3d",
     "wind3d", "particles3d", "blend", "postfx", "sound", "sound3d",
   ],
   "simulation": { "tick_rate": 60, "seed": 1 },
@@ -115,7 +115,7 @@
     "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu", "strike", "hit", "falling", "thud", "taken",
     "touch_down", "touch_x", "touch_y", "touch_down2", "touch_x2", "touch_y2",
   ], "tag": [
-    "walker", "eye", "paused", "hand", "palm", "chips", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
+    "walker", "eye", "offing", "paused", "hand", "palm", "chips", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "coral", "weed", "hill_rocks",
     "shells", "flotsam", "day", "fire_light", "fireflies", "crickets",
   ], "sound": ["surf", "leaves", "crickets", "fire",
     "axe_1", "axe_2", "axe_3", "axe_4", "take_wood_1", "take_wood_2", "take_wood_3", "tree_falls"] },
