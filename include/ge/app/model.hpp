@@ -49,6 +49,9 @@ struct ModelMaterial {
     float alpha_cutoff = 0.5F;
     /// Both faces of its triangles are drawn (a leaf, a sail); off, only the front ones.
     bool double_sided = false;
+    /// How much of the sun a thin or leafy matter lets through to where it does not light it
+    /// (a canopy seen against the sun, cloth): 0 none. glTF's KHR_materials_diffuse_transmission.
+    float through = 0.0F;
     /// The tint of a copy colours it. A file marks such materials with `extras.tint` (leaves,
     /// cloth, roofs); when it marks none, every material takes the tint.
     bool tintable = false;

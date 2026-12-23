@@ -6,6 +6,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Fixed
 
+- Les feuillages à contre-jour ou à l'ombre d'eux-mêmes n'étaient plus que des masses noires : une matière peut laisser passer une part du soleil (`KHR_materials_diffuse_transmission` en glTF, `Material(through=…)` dans `tools/modelkit`) ; la jungle et les broussailles de `games/ile3d` le font.
+- La couleur des sommets d'un modèle module aussi la lueur et la transparence de chaque copie (`app::ModelCommand::glow`, `opacity`) : une flamme peut aller du jaune au rouge et s'effacer vers la pointe.
 - `geplay --screenshot` relisait chaque image, ce qui divisait la vitesse par trois en 1080p : seules les images écrites le sont (avec `--shots` ou non).
 - `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
 

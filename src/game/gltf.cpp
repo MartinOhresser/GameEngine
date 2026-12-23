@@ -354,6 +354,13 @@ app::ModelMaterial read_material(const Reader& reader, const json::Value& object
     }
     const json::Value* sides = object.find("doubleSided");
     material.double_sided = sides != nullptr && sides->as_bool();
+    if (const json::Value* extensions = object.find("extensions"); extensions != nullptr) {
+        if (const json::Value* thin = extensions->find("KHR_materials_diffuse_transmission");
+            thin != nullptr) {
+            material.through =
+                std::clamp(real_of(*thin, "diffuseTransmissionFactor", 0.0F), 0.0F, 1.0F);
+        }
+    }
     return material;
 }
 
@@ -390,6 +397,7 @@ bool check_extensions(Reader& reader) {
     }
     for (const json::Value& name : required->items()) {
         if (name.as_string() != "KHR_materials_emissive_strength" &&
+            name.as_string() != "KHR_materials_diffuse_transmission" &&
             name.as_string() != "KHR_mesh_quantization") {
             return reader.fail("the file requires the extension " + name.as_string() +
                                ", which the engine does not read");
