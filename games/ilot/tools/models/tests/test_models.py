@@ -53,7 +53,8 @@ class ModelsTest(unittest.TestCase):
                 self.assertIn("grip", variant["sockets"], model["name"])
 
     def test_islanders_share_a_skeleton_and_its_animations(self):
-        clips = ["asseoir", "course", "frapper", "marche", "pecher", "porter", "repos", "saluer"]
+        clips = ["appeler", "asseoir", "assis", "course", "embarquer", "epuise", "frapper", "marche", "pecher", "porter",
+                 "redresser", "repos", "saluer"]
         for model in self.manifest["models"]:
             if "habitant" not in model["tags"]:
                 continue
