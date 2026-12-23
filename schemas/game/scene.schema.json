@@ -8294,6 +8294,143 @@
                 },
                 "additionalProperties": false
               },
+              "ride3d.Seat": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "taken": {
+                    "type": "boolean"
+                  },
+                  "rider": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ride3d.Rider": {
+                "type": "object",
+                "properties": {
+                  "board": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leave": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seat": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "starts_on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "range": {
+                    "type": "number"
+                  },
+                  "sit": {
+                    "type": "number"
+                  },
+                  "move_time": {
+                    "type": "number"
+                  },
+                  "turned": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "face": {
+                    "type": "boolean"
+                  },
+                  "step_out": {
+                    "type": "number"
+                  },
+                  "drop": {
+                    "type": "number"
+                  },
+                  "rise": {
+                    "type": "number"
+                  },
+                  "seated_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "left_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seated": {
+                    "type": "boolean"
+                  },
+                  "can_leave": {
+                    "type": "boolean"
+                  },
+                  "stage": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "begun": {
+                    "type": "boolean"
+                  },
+                  "moved": {
+                    "type": "boolean"
+                  },
+                  "spent": {
+                    "type": "number"
+                  },
+                  "last_yaw": {
+                    "type": "number"
+                  },
+                  "from_x": {
+                    "type": "number"
+                  },
+                  "from_y": {
+                    "type": "number"
+                  },
+                  "from_z": {
+                    "type": "number"
+                  },
+                  "to_x": {
+                    "type": "number"
+                  },
+                  "to_y": {
+                    "type": "number"
+                  },
+                  "to_z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "rigid2d.Rigid": {
                 "type": "object",
                 "properties": {

@@ -1,0 +1,69 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "ride3d",
+  "version": "0.1.0",
+  "description": "Getting on something and off again, the same on every run: a seat is a place on any entity that moves (a cart, a boat, a horse, a lift, a wagon), and a rider takes it, is carried and turned with it, and gets off onto safe ground near by. The rider can be the player, who still looks around, or a passenger. What makes the vehicle go is up to other modules.",
+  "depends": ["collision3d", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Seat",
+      "description": "A place to sit on the entity (with a transform3d.Position): the vehicle itself, or a part of it. x, y and z say where the top of the seat is in the entity's own frame, yaw which way whoever sits there faces (degrees around the vertical, 0 the entity's -Z). Several Seats can answer to the same tag.Tag (a bench): a rider takes the nearest free one. A vehicle with several places has a part (transform3d.Attach) for each of the others. taken (someone is on it) and rider (a link to who it is, as transform2d.Owner's) are the module's own state: read taken to show a sign, or to let the vehicle answer to the player only while there is someone to drive it. A transform2d.Disabled Seat cannot be taken.",
+      "replicable": true,
+      "fields": [
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0.5 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "taken", "type": "bool", "default": false },
+        { "name": "rider", "type": "u64", "default": 0 }
+      ]
+    },
+    {
+      "name": "Rider",
+      "description": "The entity (with a transform3d.Position) can sit on a Seat. When the action board is pressed, it takes the nearest free Seat within range world units among those that answer to the tag seat (any Seat when none), leaving the one it was on; when there is none, refused_action is raised. It gets there in move_time seconds (0: at once), and from then on goes where the Seat goes. Its Position is sit above the top of the Seat, in the Seat's own frame (below 0: under it, for one whose Position is at its feet). While it rides it has no transform3d.Velocity (it is given back, still, when it is off): it neither falls, nor walks, nor is stopped by anything. How it is turned: with turned, the number field (\"module.Component.field\") of its own that holds its yaw in degrees (fps3d.Look.yaw), that number turns by as much as the Seat turns, so it looks around freely, and faces the Seat's way when it gets on if face is on; without, its transform3d.Orientation (or else its Rotation) is the Seat's: it leans with it. When leave is pressed, it gets off onto the nearest safe ground, looking first where it faces, then more and more to its sides, no further than step_out from the Seat: a Solid no steeper than collision3d's ground_slope, no lower than drop under the Seat and no higher than rise above it, with room for its collision3d.Capsule or Sphere and nothing solid in between; the vehicle and its parts are not ground. With one action for board and leave, it goes to another free Seat if there is one, else to the ground. When there is none (deep water, a cliff, a wall) it stays, and refused_action is raised. seated_action is raised when it takes a Seat, left_action when it leaves one for the ground. starts_on is the tag of the Seat it is on from the start. The module keeps stage (0: on its feet, 1: getting on, 2: seated, 3: getting off), seated (stage 1 or 2), can_leave (there is ground to get off onto, looked for six times a second while seated: a sign to show) and the rest. If its Seat goes, it is let go where it is. A transform2d.Disabled rider is carried, but does not get on or off.",
+      "replicable": true,
+      "fields": [
+        { "name": "board", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "leave", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "seat", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "starts_on", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "range", "type": "f32", "default": 2.5 },
+        { "name": "sit", "type": "f32", "default": 0 },
+        { "name": "move_time", "type": "f32", "default": 0 },
+        { "name": "turned", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "face", "type": "bool", "default": true },
+        { "name": "step_out", "type": "f32", "default": 2 },
+        { "name": "drop", "type": "f32", "default": 1.2 },
+        { "name": "rise", "type": "f32", "default": 0.8 },
+        { "name": "seated_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "left_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "seated", "type": "bool", "default": false },
+        { "name": "can_leave", "type": "bool", "default": false },
+        { "name": "stage", "type": "u32", "default": 0 },
+        { "name": "on", "type": "u64", "default": 0 },
+        { "name": "begun", "type": "bool", "default": false },
+        { "name": "moved", "type": "bool", "default": false },
+        { "name": "spent", "type": "f32", "default": 0 },
+        { "name": "last_yaw", "type": "f32", "default": 0 },
+        { "name": "from_x", "type": "f32", "default": 0 },
+        { "name": "from_y", "type": "f32", "default": 0 },
+        { "name": "from_z", "type": "f32", "default": 0 },
+        { "name": "to_x", "type": "f32", "default": 0 },
+        { "name": "to_y", "type": "f32", "default": 0 },
+        { "name": "to_z", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "ride",
+      "description": "Gets the riders on and off their Seats, and carries those who are on one. List ride3d before the module that moves the eye (fps3d), so that the eye is where the rider is this tick.",
+      "stage": "FixedUpdate",
+      "reads": ["Seat", "Rider", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform2d.Owner", "transform2d.Disabled", "transform2d.Hidden", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation"],
+      "writes": ["Seat", "Rider", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Velocity"],
+      "after": ["transform3d.attach", "collision3d.resolve"]
+    }
+  ]
+}

@@ -96,6 +96,7 @@
           "reaction",
           "records",
           "reserve",
+          "ride3d",
           "rigid2d",
           "rigid3d",
           "rules",
@@ -532,6 +533,11 @@
           "additionalProperties": false
         },
         "reserve": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "ride3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
