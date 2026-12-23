@@ -10,7 +10,7 @@
     "collision3d.Capsule": {"radius": 0.35, "height": 1.7},
     "collision3d.Contacts": {},
     "fps3d.Walk": {"speed": 1.4, "acceleration": 5, "braking": 8, "jump_height": 0},
-    "fps3d.WalkTo": {"target": "maelle_spot", "on": false, "stop": 0.3, "arrived_action": "maelle_there"},
+    "fps3d.WalkTo": {"target": "maelle_spot", "on": false, "stop": 0.3, "patience": 3, "arrived_action": "maelle_there"},
     "ride3d.Rider": {
       "board": "maelle_comes",
       "leave": "maelle_leaves",

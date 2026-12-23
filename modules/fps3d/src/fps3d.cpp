@@ -149,10 +149,46 @@ Vec3 wished(const Walk& walk, const Input& input, float yaw) {
     return ((right * x) + (front * -y)) * (running ? walk.run_speed : walk.speed);
 }
 
+/// Under this share of its pace, a body gets nowhere: it trembles or creeps along what stops it.
+constexpr float creep = 0.2F;
+
+/// Whether the body has had enough of a way that is closed: it has got nowhere for as long as its
+/// patience, at this pace. It then waits for its target, at `to`, to move.
+bool gives_up(WalkTo& goal, const transform3d::Position& from, const transform3d::Position& to,
+              float pace, float step, const Raise& raise) {
+    if (goal.patience <= 0.0F) {
+        return false;
+    }
+    const auto from_mark = [&goal](const transform3d::Position& at) {
+        return std::hypot(at.x - goal.mark_x, at.z - goal.mark_z);
+    };
+    if (goal.gave_up) {
+        if (from_mark(to) <= std::max(goal.slack, 0.0F)) {
+            return true;
+        }
+        goal.gave_up = false;
+        goal.stuck = 0.0F;
+    }
+    if (goal.stuck <= 0.0F || from_mark(from) > creep * pace * goal.patience) {
+        goal.mark_x = from.x;
+        goal.mark_z = from.z;
+        goal.stuck = 0.0F;
+    }
+    goal.stuck += step;
+    if (goal.stuck < goal.patience) {
+        return false;
+    }
+    goal.gave_up = true;
+    goal.mark_x = to.x;
+    goal.mark_z = to.z;
+    raise(goal.gave_up_action);
+    return true;
+}
+
 /// The way to where `goal` leads this tick along the ground: the velocity there, none once it has
-/// arrived.
+/// arrived or given up.
 Vec3 led(const ecs::World& world, ecs::Entity entity, const Walk& walk, WalkTo& goal,
-         const tag::Tagged& tagged, const Raise& raise) {
+         const tag::Tagged& tagged, float step, const Raise& raise) {
     const auto* from = world.get<transform3d::Position>(entity);
     const ecs::Entity target = tagged.find(goal.target);
     const auto* to = goal.on && world.is_alive(target) && target != entity
@@ -160,6 +196,8 @@ Vec3 led(const ecs::World& world, ecs::Entity entity, const Walk& walk, WalkTo& 
                          : nullptr;
     if (from == nullptr || to == nullptr) {
         goal.arrived = false;
+        goal.gave_up = false;
+        goal.stuck = 0.0F;
         return {};
     }
     const Vec3 way{to->x - from->x, 0.0F, to->z - from->z};
@@ -170,10 +208,16 @@ Vec3 led(const ecs::World& world, ecs::Entity entity, const Walk& walk, WalkTo& 
             goal.arrived = true;
             raise(goal.arrived_action);
         }
+        goal.gave_up = false;
+        goal.stuck = 0.0F;
         return {};
     }
     goal.arrived = false;
-    return way * ((goal.run ? walk.run_speed : walk.speed) / distance);
+    const float pace = goal.run ? walk.run_speed : walk.speed;
+    if (gives_up(goal, *from, *to, pace, step, raise)) {
+        return {};
+    }
+    return way * (pace / distance);
 }
 
 /// Jumps if the press is kept and the ground is good (or was a moment ago).
@@ -526,8 +570,8 @@ void walk(ecs::World& world) {
             return;
         }
         if (auto* goal = world.get<WalkTo>(entity); goal != nullptr) {
-            steer(world, entity, walk, speed, led(world, entity, walk, *goal, tagged, raise), step,
-                  ground);
+            const Vec3 wish = led(world, entity, walk, *goal, tagged, step, raise);
+            steer(world, entity, walk, speed, wish, step, ground);
             return;
         }
         if (input.pressed(walk.jump, "jump")) {
