@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_sketch",
+  "image": "hud_sketch.png",
+  "cell_width": 480,
+  "cell_height": 300,
+  "filter": "linear"
+}
