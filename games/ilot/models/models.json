@@ -2877,6 +2877,97 @@
    ]
   },
   {
+   "name": "roc",
+   "about": "A rock of the shore to break with the hatchet for its stones, 1.25 m wide and 0.9 m high: a\n    pale crack says so from afar. Three states with the same origin: this one, 'roc_fendu' and\n    'roc_eclats'.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "roc.glb",
+       "triangles": 222
+      }
+     ],
+     "min": [
+      -0.557,
+      -0.1,
+      -0.531
+     ],
+     "max": [
+      0.568,
+      0.936,
+      0.542
+     ],
+     "sockets": [
+      "frappe"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roc_fendu",
+   "about": "The same rock split open: its halves lean apart, their fresh faces showing.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "roc_fendu.glb",
+       "triangles": 214
+      }
+     ],
+     "min": [
+      -0.654,
+      -0.095,
+      -0.587
+     ],
+     "max": [
+      0.647,
+      1.004,
+      0.656
+     ],
+     "sockets": [
+      "frappe"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roc_eclats",
+   "about": "What is left of the broken rock: low splinters that one steps over.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "roc_eclats.glb",
+       "triangles": 140
+      }
+     ],
+     "min": [
+      -0.554,
+      -0.015,
+      -0.42
+     ],
+     "max": [
+      0.513,
+      0.168,
+      0.461
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "maison_pierre",
    "about": "The work that ends age 0: a squat house of dry stone under palm thatch, one door (node\n    'porte', hinged at its left edge), one window, a chimney; one walks in. In four stages: a (the\n    footings, stakes and cords, the stones waiting), b (the walls and lintels), c (gables, chimney\n    and roof timbers), d (finished). Outside 5.0 x 4.0 m, walls 0.36 m, door 1.0 m wide at x -0.65.",
    "tags": [
