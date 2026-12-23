@@ -18,6 +18,7 @@
 #include <iterator>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -37,7 +38,7 @@ struct Scene {
         std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app;
 
-    Scene() {
+    explicit Scene(bool drawn = true) {
         transform2d::install(app);
         sprite2d::install(app);
         text2d::install(app);
@@ -45,7 +46,9 @@ struct Scene {
         ui::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::RenderBackend{renderer});
+        if (drawn) {
+            app.world().insert_resource(ge::app::RenderBackend{renderer});
+        }
         ge::app::TextTable texts;
         texts.texts = {"aaaa", "a", ""};
         texts.fonts.push_back(ge::app::FontInfo{U"a", 10, 10, {}});
@@ -201,8 +204,36 @@ TEST_CASE("ui: words written after the last tick have their box in the same imag
         world.get<text2d::Text>(word)->string = 0U;
     });
     scene.app.run_frames(1);
-    CHECK(scene.get<ui::Stack>(whole).width == 40.0F);
-    CHECK(!scene.cells(7).empty());
+    const auto cells = scene.cells(7);
+    REQUIRE(cells.size() >= 3U);
+    CHECK(cells[0].width + cells[1].width + cells[2].width == 52.0F); // 40, and 6 on each side
+    // Once drawn, the state is that of the tick, which knew no words yet.
+    CHECK(scene.get<ui::Stack>(whole).width == 0.0F);
+}
+
+TEST_CASE("ui: what is simulated is the same whether it is drawn or not") {
+    const auto state_after = [](bool drawn) {
+        Scene scene(drawn);
+        const auto whole = scene.stack(row);
+        static_cast<void>(scene.app.world().insert(whole, box()));
+        const auto word = scene.word(2U, row, 0U);
+        // Hidden and shown by the ticks, after the stacks are laid out.
+        scene.app.add_system(
+            ge::app::Stage::FixedUpdate,
+            [word, tick = 0](ge::ecs::World& world) mutable {
+                world.get<text2d::Text>(word)->string = tick % 3 == 0 ? 0U : 1U;
+                tick += 1;
+                if (tick % 2 == 0) {
+                    static_cast<void>(world.insert(word, transform2d::Hidden{}));
+                } else {
+                    static_cast<void>(world.remove<transform2d::Hidden>(word));
+                }
+            },
+            "words");
+        scene.app.run_frames(7);
+        return std::pair{scene.x(word), scene.get<ui::Stack>(whole).width};
+    };
+    CHECK(state_after(true) == state_after(false));
 }
 
 TEST_CASE("ui: a Frame has its least size, and is not drawn around nothing") {

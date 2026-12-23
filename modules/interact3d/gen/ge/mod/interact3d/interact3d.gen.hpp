@@ -81,7 +81,7 @@ struct Prompt {
 void aim(::ge::ecs::World& world);
 
 /// Shows the prompts of what is aimed at, and hides them when nothing is.
-/// Runs in Update.
+/// Runs in FixedUpdate.
 void prompt(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.

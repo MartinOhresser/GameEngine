@@ -2,6 +2,7 @@
 
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/hash.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -215,6 +216,43 @@ void stack(ecs::World& world) {
 
 namespace {
 
+/// What the layout of an image writes over: the state of the last tick, given back once the image
+/// is drawn. Without it, what a machine simulates would depend on how often it draws.
+struct LaidOver {
+    std::vector<std::pair<ecs::Entity, transform2d::Position>> places;
+    std::vector<std::pair<ecs::Entity, Button>> buttons;
+    std::vector<std::pair<ecs::Entity, Stack>> stacks;
+
+    void hash(Hasher& /*hasher*/) const noexcept {} // empty between two images
+};
+
+template <typename T>
+void give_back(ecs::World& world, std::vector<std::pair<ecs::Entity, T>>& kept) {
+    for (const auto& [entity, value] : kept) {
+        if (auto* part = world.get<T>(entity); part != nullptr) {
+            *part = value;
+        }
+    }
+    kept.clear();
+}
+
+void keep(ecs::World& world) {
+    if (world.resource<LaidOver>() == nullptr) {
+        world.insert_resource(LaidOver{});
+    }
+    LaidOver& kept = *world.resource<LaidOver>();
+    world.each<const Stack>([&kept](ecs::Entity entity, const Stack& stack) {
+        kept.stacks.emplace_back(entity, stack);
+    });
+    world.each<const StackItem, const transform2d::Position>(
+        [&](ecs::Entity entity, const StackItem& /*item*/, const transform2d::Position& at) {
+            kept.places.emplace_back(entity, at);
+            if (const auto* button = world.get<Button>(entity); button != nullptr) {
+                kept.buttons.emplace_back(entity, *button);
+            }
+        });
+}
+
 std::uint32_t channel(std::uint32_t value) {
     return std::min<std::uint32_t>(value, 255U);
 }
@@ -262,7 +300,9 @@ void frame(ecs::World& world) {
     }
     const auto* time = world.resource<app::Time>();
     const bool paused = time != nullptr && time->paused;
-    // What was written or shown since the last tick has its room, and its box, in this very image.
+    // What was written or shown since the last tick has its room, and its box, in this very image;
+    // put_back gives the tick its own layout again.
+    keep(world);
     Layout(world).run();
     sprite2d::LayeredDraws& draws = sprite2d::layered_draws(world);
     world.each<const Frame, const transform2d::Position>(
@@ -284,6 +324,14 @@ void frame(ecs::World& world) {
                     Size{room.width + (2.0F * past_x), room.height + (2.0F * past_y)},
                     channel(frame.alpha) * shown / 255U);
         });
+}
+
+void put_back(ecs::World& world) {
+    if (auto* kept = world.resource<LaidOver>(); kept != nullptr) {
+        give_back(world, kept->places);
+        give_back(world, kept->buttons);
+        give_back(world, kept->stacks);
+    }
 }
 
 } // namespace ge::mod::ui
