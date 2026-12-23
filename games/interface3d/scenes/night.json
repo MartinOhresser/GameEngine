@@ -1136,6 +1136,7 @@
         "toggle.Toggle": {
           "action": "pause",
           "off": "resume",
+          "while_paused": true,
           "turn_on": "survives"
         },
         "toggle.ActiveBy": {

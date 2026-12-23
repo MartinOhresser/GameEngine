@@ -550,7 +550,7 @@
         "text2d.Text": {
           "string": "game.name",
           "font": "font",
-          "size": 118,
+          "size": 84,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
