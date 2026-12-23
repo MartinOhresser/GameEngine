@@ -303,6 +303,12 @@ TEST_CASE("water3d: what moves in the water leaves foam that spreads, fades and 
         narrowest = std::min(narrowest, foam.half_width);
     }
     CHECK(widest > narrowest + 0.2F);
+    // Put somewhere else, it did not swim there.
+    app.world().get<transform3d::Position>(hull)->x = 50.0F;
+    app.run_frames(1);
+    for (const ge::app::WaterFoam& foam : water3d::foams_of(app.world())) {
+        CHECK(foam.half_depth < 2.0F);
+    }
     // Still, it leaves no more, and what it left goes.
     CHECK(app.world().insert(hull, transform3d::Velocity{}));
     app.run_frames(70);

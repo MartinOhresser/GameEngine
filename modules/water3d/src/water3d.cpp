@@ -92,10 +92,12 @@ void leave_marks(ecs::World& world, const std::vector<Body>& bodies, float tick)
             const float dx = position.x - wake.x;
             const float dz = position.z - wake.z;
             const float gone = std::sqrt((dx * dx) + (dz * dz));
-            if (wet && wake.wet && gone < std::max(wake.step, 0.05F)) {
+            const float step = std::max(wake.step, 0.05F);
+            if (wet && wake.wet && gone < step) {
                 return;
             }
-            if (wet && wake.wet) {
+            // Further than that in a tick, it was put there: it did not go through the water.
+            if (wet && wake.wet && gone < step * 8.0F) {
                 if (const std::optional<Foam> foam = foam_of(wake, gone); foam.has_value()) {
                     marks.push_back(
                         Mark{{position.x - (dx * 0.5F), water->height, position.z - (dz * 0.5F)},

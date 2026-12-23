@@ -54,7 +54,7 @@
     },
     {
       "name": "Wake",
-      "description": "Leaves foam on the water behind the entity as it moves: a hull, the blade of an oar, a wader's legs, a fish at the surface. Every step units on its way, it leaves a new entity with a round Foam, width units wide, that spreads by grow units a second and fades in life seconds; the strength of it is whole from full_speed units a second on, and less below. The point that stirs the water is at offset_x, offset_y, offset_z from the entity, turned with it (the blade at the end of an oar), and does only while it is in the water: no higher than touch units above the surface. x, z, since and wet are the module's own state.",
+      "description": "Leaves foam on the water behind the entity as it moves: a hull, the blade of an oar, a wader's legs, a fish at the surface. Every step units on its way, it leaves a new entity with a round Foam, width units wide, that spreads by grow units a second and fades in life seconds; the strength of it is whole from full_speed units a second on, and less below. The point that stirs the water is at offset_x, offset_y, offset_z from the entity, turned with it (the blade at the end of an oar), and does only while it is in the water: no higher than touch units above the surface. Put elsewhere at once (more than eight steps away), it leaves none on the way. x, z, since and wet are the module's own state.",
       "replicable": false,
       "fields": [
         { "name": "width", "type": "f32", "default": 1 },

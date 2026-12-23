@@ -39,7 +39,6 @@
           "beam2d",
           "bind",
           "blend",
-          "boat3d",
           "bounce2d",
           "bounds2d",
           "build3d",
@@ -97,7 +96,6 @@
           "reaction",
           "records",
           "reserve",
-          "ride3d",
           "rigid2d",
           "rigid3d",
           "rules",
@@ -226,11 +224,6 @@
           "additionalProperties": false
         },
         "blend": {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        },
-        "boat3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -539,11 +532,6 @@
           "additionalProperties": false
         },
         "reserve": {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        },
-        "ride3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

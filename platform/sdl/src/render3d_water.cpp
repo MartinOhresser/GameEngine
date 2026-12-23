@@ -167,9 +167,8 @@ WaterLook look_of(const app::WaterCommand& water, float level, const WaterFrame&
         const app::WaterFoam& foam = foams[i];
         // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): at most most_foams.
         u.foam_place[i] = {foam.x, foam.z, foam.cosine, foam.sine};
-        u.foam_size[i] = {foam.half_width, foam.half_depth, foam.reach,
-                          foam.round ? -foam.strength : foam.strength};
-        u.foam_ends[i] = {foam.front, foam.back, foam.dry ? 1.0F : 0.0F, 0.0F};
+        u.foam_size[i] = {foam.half_width, foam.half_depth, foam.reach, foam.strength};
+        u.foam_ends[i] = {foam.front, foam.back, foam.dry ? 1.0F : 0.0F, foam.round ? 1.0F : 0.0F};
         // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     }
     return u;

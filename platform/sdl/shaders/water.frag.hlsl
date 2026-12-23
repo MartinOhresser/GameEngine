@@ -20,9 +20,9 @@ cbuffer Water : register(b1, space3)
     float4 land;     // rgb: the colour of the land in the reflections; w: how much of it shows
     float4 detail;   // x: strength of the small waves, y: depth foamed along a shore, z: shapes
     float4 foam_place[most_foams]; // xy: middle (x and z), zw: cosine and sine of the yaw
-    float4 foam_size[most_foams];  // xy: half sizes, z: reach, w: strength, below 0 for an ellipse
+    float4 foam_size[most_foams];  // xy: half sizes, z: reach, w: strength
     float4 foam_ends[most_foams];  // x: share of the width at the front, y: at the back, z: 1 when
-                                   // there is no water inside
+                                   // there is no water inside, w: 1 for an ellipse
 };
 
 struct Input
@@ -102,7 +102,7 @@ float beyond_shape(int i, float2 at)
     float2 turned = float2(gap.x * foam_place[i].z - gap.y * foam_place[i].w,
                            gap.x * foam_place[i].w + gap.y * foam_place[i].z);
     float2 half_size = max(foam_size[i].xy, 0.01);
-    if (foam_size[i].w < 0.0) {
+    if (foam_ends[i].w > 0.5) {
         return (length(turned / half_size) - 1.0) * min(half_size.x, half_size.y);
     }
     float along = saturate(abs(turned.y) / half_size.y);
@@ -124,7 +124,7 @@ float around_shapes(float2 at, float ragged)
         dry = dry || (away < 0.0 && foam_ends[i].z > 0.5);
         float reach = max(foam_size[i].z, 0.01);
         float near_it = 1.0 - smoothstep(0.15, 1.0, max(away, 0.0) / reach + (ragged - 0.5) * 0.9);
-        most = max(most, near_it * abs(foam_size[i].w));
+        most = max(most, near_it * foam_size[i].w);
     }
     return dry ? -1.0 : most;
 }
