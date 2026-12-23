@@ -106,6 +106,26 @@
       }
     },
     {
+      "name": "earthworks",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "build3d.InStage": {"first": 1},
+        "terrain3d.Shape": {
+          "mode": 3,
+          "height": 0,
+          "from_self": true,
+          "square": true,
+          "order": 10,
+          "length_x": 8.0,
+          "length_z": 8.0,
+          "flat": 0.7
+        },
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
       "name": "floor",
       "components": {
         "transform3d.Position": {},

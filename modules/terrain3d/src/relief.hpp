@@ -17,6 +17,7 @@ namespace ge::mod::terrain3d {
 struct PlacedShape {
     Shape shape;
     float x = 0.0F;
+    float y = 0.0F;
     float z = 0.0F;
     float cos_yaw = 1.0F;
     float sin_yaw = 0.0F;
