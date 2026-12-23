@@ -14,18 +14,6 @@ GOLD = 0xFFD88A
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 STORES = {kind: kind for kind in ("wood", "stone", "leaf", "fish", "plank", "rope")}
 
-
-class IslandHud(Hud):
-    """The usual one; its line of a goal can stay ticked by a flag of its own."""
-
-    def _goal_line(self, tag, order, line, on):
-        kept = line[4] if len(line) == 5 else None
-        made = super()._goal_line(tag, order, line[:4] if kept else line, on)
-        if kept:  # what is used up once it is done stays ticked
-            made[2]["components"]["bind.Bind"].update({"source": ON, "from": kept, "low": 0.98, "high": 0.99})
-        return made
-
-
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
     title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.55),
@@ -34,9 +22,9 @@ kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_effects",
         "language"))
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
-hud = IslandHud(kit, STORES.values(), faces={name: FACES.format(file) for name, file in words.FACES.items()})
+hud = Hud(kit, STORES.values(), faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
-# step: (what is counted, on what, how many, the flag that keeps it ticked) or a line that is only said
+# step: (what is counted, on what, how many) or a line that is only said
 GOALS = {
     "wake": [("wood", "wood", AMOUNT, 3), ("stone", "stone", AMOUNT, 2)],
     "axe": [("knap", "knapped_axe", NUMBER, 3)],
@@ -47,8 +35,8 @@ GOALS = {
     "cabin": [("place", "planner", "build3d.Builder.placed", 1), ("build", "carrier", "build3d.Bringer.share", 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
     "maelle": [("talk",)],
-    "boat": [("plank", "plank", AMOUNT, 6, "has_planks"), ("rope", "rope", AMOUNT, 1, "has_rope_wreck"), ("mend",)],
-    "beacon": [("beacon_wood", "wood", AMOUNT, 8, "has_logs"), ("beacon_place", "has_beacon", ON, 1),
+    "boat": [("plank", "plank", AMOUNT, 6), ("rope", "rope", AMOUNT, 1), ("mend",)],
+    "beacon": [("beacon_wood", "wood", AMOUNT, 8), ("beacon_place", "has_beacon", ON, 1),
                ("beacon_light",)],
 }
 
@@ -68,7 +56,7 @@ def works():
     lacks["components"].update(hud.when("carrier", "build3d.Bringer.missing", also=on))
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
     lacks["components"].update(pill())
-    strike = kit.place("site_strike", (0.5, 0.5), 0, 90, {
+    strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
         **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "carrier", out_high=255),
         **hud.when("carrier", "build3d.Bringer.missing", 0, 0.5, on)})

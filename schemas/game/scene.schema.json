@@ -857,6 +857,9 @@
                   },
                   "rests": {
                     "type": "boolean"
+                  },
+                  "holds": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

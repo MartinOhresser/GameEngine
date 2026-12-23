@@ -848,6 +848,9 @@
             },
             "rests": {
               "type": "boolean"
+            },
+            "holds": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -14627,6 +14630,9 @@
                     "type": "number"
                   },
                   "rests": {
+                    "type": "boolean"
+                  },
+                  "holds": {
                     "type": "boolean"
                   }
                 },

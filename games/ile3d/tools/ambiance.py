@@ -120,7 +120,8 @@ def blaze(wide, tall):
     def part(height, first, last, **fields):
         return height, {**rgb(first), **rgb(last, "end_"), **fields}
 
-    flame = {"shape": 5, "spin": 160, "appear": 0.25, "vanish": 0.75, "wind": 0.3, "reach": 250, "vary": 0.12}
+    # (The wind hardly moves the flames: they stay over their wood; the smoke and the sparks tell where it blows.)
+    flame = {"shape": 5, "spin": 160, "appear": 0.25, "vanish": 0.75, "wind": 0.1, "reach": 250, "vary": 0.12}
     return {
         "flames": part(0.12 * tall, 0xFF8A22, 0xD02A08, **flame, rate=round(46 / life), lifetime=round(life, 2),
                        lifetime_spread=round(0.3 * life, 2), speed=round(0.75 * rise, 2),
