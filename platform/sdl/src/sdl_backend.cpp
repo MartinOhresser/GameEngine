@@ -298,6 +298,10 @@ public:
         model_draws_.push_back(model);
         frame3d_ = true;
     }
+    void draw_water(const app::WaterCommand& water) override {
+        waters_.push_back(water);
+        frame3d_ = true;
+    }
 
     /// How the 3D is drawn: "gpu (<api>)" on the graphics card, "geometry" by the processor
     /// through SDL_RenderGeometry, empty before a frame drew any.
@@ -394,6 +398,7 @@ public:
         pending_.clear();
         meshes_.clear();
         model_draws_.clear();
+        waters_.clear();
         view3d_.reset();
         scene3d_ = {};
         frame3d_ = false;
@@ -491,7 +496,7 @@ private:
             return;
         }
         const Frame3D frame{&meshes_, &model_draws_, &models_, view3d_.value_or(app::View3D{}),
-                            scene3d_, effects_,      quality_};
+                            scene3d_, effects_,      quality_, &waters_};
         const float width = half_width_ * 2.0F;
         const float height = half_height_ * 2.0F;
         if (session_->gpu && !gpu3d_tried_) {
@@ -1456,6 +1461,7 @@ private:
     bool open_ = false;
     std::vector<app::MeshCommand> meshes_;
     std::vector<app::ModelCommand> model_draws_;
+    std::vector<app::WaterCommand> waters_;
     ModelAssets models_; ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;

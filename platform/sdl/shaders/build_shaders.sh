@@ -56,7 +56,7 @@ for source in *.vert.hlsl *.frag.hlsl; do
     "$GLSLC" -x hlsl -fshader-stage="$stage" -fentry-point=main -fauto-combined-image-sampler -O -o "$work/$base.spv" "$source"
     "$SPIRV_CROSS" "$work/$base.spv" --msl --msl-version 20000 --msl-decoration-binding \
         --output "$work/$base.msl"
-    cp "$source" scene.hlsli "$work/"
+    cp "$source" *.hlsli "$work/"
     (cd "$work" && "$FXC" /nologo /T "$profile" /E main /O3 /Fo "$base.dxbc" "$source" >/dev/null)
     make_header "$work/$base.spv" "${name}_spv" "gen/$base.spv.h"
     make_header "$work/$base.msl" "${name}_msl" "gen/$base.msl.h"
