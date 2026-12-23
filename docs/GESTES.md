@@ -88,6 +88,15 @@ Tout ce qui se frappe tient dans le module `strike3d` : un arbre, un rocher, une
 
 **Déléguer** : un habitant a son propre `Swing`, sans action ; il frappe quand une règle met `wanted` à vrai.
 
+**Ce qui revient** : `strike3d.Sturdy.regrow` rend une chose entière là où elle est, sous les yeux de qui la regarde. Pour une chose qu'on emporte, le module `renew` garde l'endroit plutôt que la chose. Un `renew.Spot` fait la sienne d'un préfab, voit qu'elle n'est plus là, et en fait une autre :
+
+- `after` (et `after_high`, pour un temps tiré au hasard) : le délai, en secondes ;
+- `source` et `away` : elle ne revient pas tant que celui-là est à moins de `away` mètres ;
+- `on_action` : elle attend en plus qu'une action soit pressée (la marée, un nouveau jour) ;
+- `spent` et `spent_at` : elle est prise dès qu'un de ses nombres atteint cette valeur, et ce qui en reste (une souche) est ôté quand la suivante arrive.
+
+Le lieu porte la position et le tour ; tout son état tient dans ses champs, donc se sauve. La première planche de l'épave de `gestes3d` (`tide_board`) en est un exemple. Ce que la chose laisse en se cassant doit lui appartenir (`transform2d.Owner`) pour partir avec elle.
+
 ## Monter et descendre
 
 Le module `ride3d` assoit quelqu'un sur ce qui bouge, le porte et le fait descendre : une charrette, une barque, un cheval, un wagon. Il ne sait pas ce qui fait avancer le véhicule.

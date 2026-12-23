@@ -540,7 +540,12 @@ def to_harvest():
         at("tree_3", "tree", -4, 1.1, 15), at("rock_1", "rock", 5, 1.1, 9),
         at("rock_2", "rock", 7.5, 1.1, 12.5),
     ] + [at("plank_%d" % (i + 1), "plank", 10 + 0.36 * i, 1.95, 8.5 + 0.1 * i, roll=4 * i - 8,
-            pitch=-14) for i in range(5)]
+            pitch=-14) for i in range(1, 5)] + [
+        # The board at the end is brought by the sea: once taken, another comes, unseen.
+        {"name": "tide_board", "components": {
+            "transform3d.Position": xyz(10, 1.95, 8.5),
+            "transform3d.Rotation": {"roll": -8, "pitch": -14},
+            "renew.Spot": {"prefab": "plank", "after": 8, "source": "player", "away": 6}}}]
 
 
 STORES = [("wood", WOOD_TINT), ("stone", STONE_TINT)]
@@ -1247,7 +1252,7 @@ ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "n
 MODULES = ["transform2d", "transform3d", "tag", "collision3d", "ride3d", "fps3d", "camera3d", "light3d",
            "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
            "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "terrain3d", "debug_draw", "sprite2d", "text2d",
-           "touch_controls", "interact3d", "water3d", "boat3d", "wind3d", "particles3d"]
+           "touch_controls", "interact3d", "water3d", "boat3d", "wind3d", "particles3d", "renew"]
 
 
 def named(entities):

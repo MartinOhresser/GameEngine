@@ -97,6 +97,7 @@
           "progress",
           "reaction",
           "records",
+          "renew",
           "reserve",
           "ride3d",
           "rigid2d",
@@ -541,6 +542,11 @@
           "additionalProperties": false
         },
         "records": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "renew": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

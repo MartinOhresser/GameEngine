@@ -1,0 +1,26 @@
+// Played by tools/play.py. A board taken from the wreck comes back, but not while one stands there to see it.
+{
+  "schema_version": 1,
+  "name": "the_sea_brings_a_board_back",
+  "scene": "beach",
+  "ticks": 1112,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 10, "action": "move_x", "value": 1},
+    {"tick": 252, "action": "move_x", "value": 0},
+    {"tick": 262, "action": "move_y", "value": -1},
+    {"tick": 274, "action": "move_y", "value": 0},
+    {"tick": 282, "action": "act", "value": 1},
+    {"tick": 362, "action": "act", "value": 0},
+    {"tick": 962, "action": "move_x", "value": -1},
+    {"tick": 1102, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 962, "check": "tide_board.renew.Spot.state == 3"},
+    "tide_board.renew.Spot.state == 2",
+    "tide_board.renew.Spot.taken == 1",
+    "wood.reserve.Reserve.amount == 1"
+  ]
+}
