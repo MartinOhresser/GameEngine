@@ -40,6 +40,10 @@ Un menu ne doit pas s'ouvrir par-dessus des boîtes vides : `hud.away()` puis `h
 
 `Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.
 
+## La mise en page et la simulation
+
+`ui.stack` range tout à chaque tick. Au moment de dessiner, `ui.frame` range une seconde fois, pour que des mots écrits depuis aient tout de suite leur place et leur boîte ; puis `ui.put_back` rend aux entités leurs positions du tick. L'état simulé ne dépend donc pas du nombre d'images affichées : deux machines qui n'affichent pas au même rythme gardent le même.
+
 ## Trois pièges
 
 - **L'ordre des modules** : `sprite2d` avant `text2d`, sinon les images passent sur les textes ; puis `ui`, qui range les piles une fois les textes à jour ; `dialogue` après `ui`.
