@@ -6,7 +6,7 @@ get_property(all_modules GLOBAL PROPERTY GE_ALL_MODULES)
 
 ge_write_registry("${CMAKE_CURRENT_BINARY_DIR}/registry.cpp" ${all_modules})
 
-add_library(ge_runner STATIC runner.cpp "${CMAKE_CURRENT_BINARY_DIR}/registry.cpp")
+add_library(ge_runner STATIC runner.cpp play.cpp "${CMAKE_CURRENT_BINARY_DIR}/registry.cpp")
 add_library(ge::runner ALIAS ge_runner)
 target_include_directories(ge_runner PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ge_runner PUBLIC ge::game ge::app)

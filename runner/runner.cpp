@@ -2,11 +2,13 @@
 
 #include "ge/game/scenario.hpp"
 
+#include "play.hpp"
 #include "registry.hpp"
 
 #include <charconv>
 #include <cstdint>
 #include <fstream>
+#include <iostream>
 #include <iterator>
 #include <optional>
 #include <ostream>
@@ -26,18 +28,23 @@ constexpr const char* usage_text =
     "\n"
     "Usage: gerun GAME.json [--ticks N]\n"
     "       gerun GAME.json --test [--scenario NAME] [--quick] [--part I/N]\n"
+    "       gerun GAME.json --play\n"
     "\n"
     "Without --test, runs N ticks (default 60) and prints the number of\n"
     "entities and a fingerprint of the final state. With --test, runs the\n"
     "game's scenarios (scripted inputs and expectations) and reports each.\n"
     "With --quick, the scenarios marked long are left out (and counted).\n"
     "With --part, one scenario in N runs, starting at the I-th (from 0).\n"
+    "With --play, obeys what it reads, one command a line, and answers each:\n"
+    "\"set ACTION VALUE\", \"run N [FIELD...]\", \"see FIELD...\", a field being\n"
+    "entity.module.Component.field (docs/TESTING.md).\n"
     "Exit codes: 0 success, 1 invalid game or failed scenario, 2 usage.\n";
 
 struct Arguments {
     std::string game_path;
     std::uint32_t ticks = 60;
     bool test = false;
+    bool play = false;       ///< Obeys the commands of the standard input.
     std::string scenario;    ///< With --test: only this one.
     bool quick = false;      ///< With --test: leave out the long scenarios.
     std::uint32_t part = 0;  ///< With --test: which part of the scenarios runs,
@@ -71,6 +78,8 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
             }
         } else if (arg == "--test") {
             out.test = true;
+        } else if (arg == "--play") {
+            out.play = true;
         } else if (arg == "--quick") {
             out.quick = true;
             out.test = true;
@@ -180,6 +189,10 @@ int run_gerun(const std::vector<std::string>& args, std::span<const game::Module
 
     if (arguments.test) {
         return run_tests(loaded.game, arguments, modules, out, err);
+    }
+
+    if (arguments.play) {
+        return play_commands(loaded.game, modules, std::cin, out, err) ? exit_ok : exit_invalid;
     }
 
     app::App app;
