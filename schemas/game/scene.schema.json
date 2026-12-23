@@ -1585,6 +1585,31 @@
                 },
                 "additionalProperties": false
               },
+              "build3d.Shortage": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "needed": {
+                    "type": "number"
+                  },
+                  "lacking": {
+                    "type": "number"
+                  },
+                  "lacking_now": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "camera2d.Camera": {
                 "type": "object",
                 "properties": {

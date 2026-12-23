@@ -247,6 +247,25 @@ struct Bringer {
     [[nodiscard]] friend bool operator==(const Bringer&, const Bringer&) = default;
 };
 
+/// How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on. A kind that the game keeps no reserve of never lacks. All three are 0 while there is no Site in front, or once it is built.
+struct Shortage {
+    std::uint32_t from = 4294967295U;
+    std::uint32_t kind = 4294967295U;
+    float needed = 0.0F;
+    float lacking = 0.0F;
+    float lacking_now = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(from);
+        hasher.add(kind);
+        hasher.add(needed);
+        hasher.add(lacking);
+        hasher.add(lacking_now);
+    }
+
+    [[nodiscard]] friend bool operator==(const Shortage&, const Shortage&) = default;
+};
+
 /// Chooses, aims, turns and places the Plans of every open Builder. List build3d after the module that moves the eye (fps3d).
 /// Runs in FixedUpdate.
 void plan(::ge::ecs::World& world);
@@ -262,6 +281,10 @@ void bring(::ge::ecs::World& world);
 /// Takes the work put into every Site, moves it from stage to stage, and makes what evolves make way.
 /// Runs in FixedUpdate.
 void build(::ge::ecs::World& world);
+
+/// Counts what the Site in front of a Bringer asks for, for every Shortage.
+/// Runs in FixedUpdate.
+void count(::ge::ecs::World& world);
 
 /// Shows and hides the parts of every Site as its stages go by.
 /// Runs in FixedUpdate.
