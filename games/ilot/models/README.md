@@ -39,6 +39,8 @@ Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée 
 | `embarquer` | 2,8 s | une fois | debout, enjambe un bord, finit assis sur un banc |
 | `assis` | 4,4 s | boucle | sur un banc dont le dessus est à 0,37 m des pieds, mains sur les genoux |
 
+Dans `marche`, `course` et `porter`, le pied posé reste en place au sol : il recule sous le corps exactement à la vitesse annoncée (moins de 3 cm de glissement par pas, vérifié par les tests). L'allure doit suivre la distance parcourue (`animation3d.Clip.stride`, ce que fait le moteur par défaut).
+
 Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Nœuds que le jeu montre, cache ou bouge

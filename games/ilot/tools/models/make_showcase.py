@@ -12,7 +12,8 @@ side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs'
 age 0; 'roc', the rock to break; 'broche', the spit and
 its fish; 'jeunes', the palm that is felled; 'pierres', gravel, stone and rock; 'poignes', 'poigne_maillet' and 'poigne_canne', the hands on
 their handles; 'en_main' (also _droite, _gauche), the hatchet where the game holds it;
-'sac', the bag of what one carried, near and far; 'feuilles_soir' (both ways) and 'feuilles_midi', the light through the leaves; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
+'sac', the bag of what one carried, near and far; 'allures', the gaits
+of the islanders; 'feuilles_soir' (both ways) and 'feuilles_midi', the light through the leaves; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
 """
 
 from __future__ import annotations
@@ -301,6 +302,15 @@ class Showcase:
             self.place("caillou", 0.45 + 0.3 * k, 0.1 * (k % 2), 40 * k, index=k)
         self.place("rocher", 0.0, 1.6)
 
+    def gaits(self) -> None:
+        """The walk, the run and the carrying step, seen from the side at eight moments each."""
+        self.world("jour", (0.0, 4.6, 9.4), (0.0, 0.4, -0.6), fov=50)
+        for row, (clip, duration) in enumerate((("marche", 1.0), ("porter", 1.1), ("course", 0.64))):
+            for k in range(8):
+                x, z = -5.6 + 1.6 * k, 2.6 - 3.4 * row
+                self.place("maelle", x, z, 90)
+                self.entities[-1]["components"]["model3d.Pose"] = {"animation": clip, "time": round(duration * k / 8, 4)}
+
     def quarry(self) -> None:
         """The rock to break in its three states, a person and a shore rock beside it."""
         self.world("jour", (0.0, 1.7, 4.6), (0.0, 0.4, 0.0), fov=58)
@@ -473,7 +483,7 @@ def write(out: Path) -> None:
           "en_main_droite": lambda s: s.held_as_in_game(side=1.0), "en_main_gauche": lambda s: s.held_as_in_game(side=-1.0), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
               "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(), "lagon": lambda s: s.lagoon(), "lancer": lambda s: s.cast(), "remonter": lambda s: s.cast("epervier_plein_vue"),
               "maison": lambda s: s.home(), "macons": lambda s: s.masons(), "demontage": lambda s: s.dismantling(),
-              "roc": lambda s: s.quarry(), "broche": lambda s: s.spit(), "jeunes": lambda s: s.young(), "pierres": lambda s: s.pebbles(), "sac": lambda s: s.bag(), "marmites": lambda s: s.pots(), "gourde": lambda s: s.cast("gourde_vue"),
+              "roc": lambda s: s.quarry(), "broche": lambda s: s.spit(), "jeunes": lambda s: s.young(), "pierres": lambda s: s.pebbles(), "sac": lambda s: s.bag(), "allures": lambda s: s.gaits(), "marmites": lambda s: s.pots(), "gourde": lambda s: s.cast("gourde_vue"),
               "feuilles_soir": lambda s: s.leaves("soir", 1.0), "feuilles_soir_2": lambda s: s.leaves("soir", -1.0),
               "feuilles_midi": lambda s: s.leaves("jour", 1.0),
               "cent": lambda s: s.town(),

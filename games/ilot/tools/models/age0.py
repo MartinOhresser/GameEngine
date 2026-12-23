@@ -553,6 +553,18 @@ def wreck(v, name: str, state: int) -> Model:
 
 WRECK_SEED = sum((i + 1) * ord(c) for i, c in enumerate("epave"))
 
+# Her own wood, bleached and greyed by the sea, with the sheen of the wet: the planks of a new boat,
+# seen from close on their shaded side, are nearly black, and one does not see what one strikes.
+EPAVE_BOIS = {wood.name: M(f"epave_{wood.name}", colour, 0.7) for wood, colour in (
+    (PLANCHE, 0xB59F85), (PLANCHE_CLAIRE, 0xCCB99C), (PLANCHE_SOMBRE, 0x968574), (MEMBRURE, 0xA5917C))}
+
+
+def weathered(model: Model) -> Model:
+    """The model with the woods of the wreck in place of those of the boats."""
+    for node, _ in model.root.walk():
+        node.parts = [(mesh, EPAVE_BOIS.get(material.name, material)) for mesh, material in node.parts]
+    return model
+
 
 @kit.model("epave", lods=2, ground=1.1, tags=TAGS + ("epave",))
 def epave(v):
@@ -560,25 +572,25 @@ def epave(v):
     splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,
     slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her. The
     first of four states, all with the same origin."""
-    return wreck(v, "epave", 0)
+    return weathered(wreck(v, "epave", 0))
 
 
 @kit.model("epave_sans_bordage", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
 def epave_sans_bordage(v):
     """The wreck once her planking is taken off: bare ribs over the deck, the mast still standing."""
-    return wreck(v, "epave_sans_bordage", 1)
+    return weathered(wreck(v, "epave_sans_bordage", 1))
 
 
 @kit.model("epave_sans_pont", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
 def epave_sans_pont(v):
     """The wreck without her decks, mast felled: ribs, keel and stern."""
-    return wreck(v, "epave_sans_pont", 2)
+    return weathered(wreck(v, "epave_sans_pont", 2))
 
 
 @kit.model("epave_quille", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
 def epave_quille(v):
     """What is left in the end: the keel, the stumps of a few ribs, the anchor, chips on the sand."""
-    return wreck(v, "epave_quille", 3)
+    return weathered(wreck(v, "epave_quille", 3))
 
 
 @kit.model("debris", variants=4, ground=0.05, tags=TAGS + ("epave", "ressource"))
