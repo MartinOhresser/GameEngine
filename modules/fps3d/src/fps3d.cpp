@@ -424,8 +424,8 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     const float dip = eye.bob * eye.step_dip;
     const float side = 0.5F * eye.bob * eye.step_side;
     const Vec3 right = cross(front_of(yaw), up);
-    const Vec3 place =
-        transform3d::vec(*position) + (up * (eye.height + eye.lag + eye.offset - dip)) + (right * side);
+    const Vec3 place = transform3d::vec(*position) +
+                       (up * (eye.height + eye.lag + eye.offset - dip)) + (right * side);
     at = {place.x, place.y, place.z};
     turn(world, entity, transform3d::Rotation{yaw, pitch, 0.0F}, unturned);
 }
