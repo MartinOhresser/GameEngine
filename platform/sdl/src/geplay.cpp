@@ -253,6 +253,7 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
             if (!shot_due) {
                 return;
             }
+            shot_due = false; // a frame that is not drawn has no picture of its own
             std::string number = std::to_string(running.tick_count());
             number.insert(0, number.size() < 6 ? 6 - number.size() : 0, '0');
             std::string problem;

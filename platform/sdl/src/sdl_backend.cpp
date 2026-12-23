@@ -401,6 +401,14 @@ public:
         }
         SDL_RenderPresent(renderer_);
         session_->note_size();
+        ++presented_;
+        forget_frame();
+    }
+
+    void drop_frame() override { forget_frame(); }
+
+    /// Ready for the commands of the next frame.
+    void forget_frame() {
         open_ = false;
         camera_.reset();
         lighting_ = {};
@@ -414,7 +422,6 @@ public:
         scene3d_ = {};
         frame3d_ = false;
         drawn3d_ = false;
-        ++presented_;
     }
 
     [[nodiscard]] const Frame& last_frame() const noexcept { return frame_; }

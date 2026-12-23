@@ -373,9 +373,17 @@ void App::apply_scene_request() {
     const std::uint32_t scene = *request->scene;
     request->scene.reset();
     scene_loader_(*this, scene);
+    begin_scene();
     if (auto* done = world_.resource<SceneRequest>(); done != nullptr) {
         done->fresh = false; // read by the loader; the next request says it again
     }
+}
+
+bool App::scene_ready() const noexcept {
+    // A state restored to an earlier tick is not a new scene.
+    const std::uint64_t tick = tick_count();
+    return !scene_made_at_ || tick < *scene_made_at_ ||
+           tick - *scene_made_at_ >= scene_settle_ticks;
 }
 
 void App::apply_spawn_requests() {

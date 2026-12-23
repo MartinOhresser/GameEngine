@@ -442,6 +442,9 @@ public:
     virtual void draw(const DrawCommand& command) = 0;
     /// Called once per frame, after the frame's commands.
     virtual void end_frame() = 0;
+    /// Called instead of `end_frame` for a frame that must not be shown (a scene that has not
+    /// run its first ticks): forgets its commands, and what was last shown stays.
+    virtual void drop_frame() {}
 
     /// Tells the renderer about the picture of atlas number `index` so that
     /// sprites can use it. Returns false, with `error` filled, if it cannot be
@@ -531,7 +534,19 @@ public:
 class RecordingRenderer final : public Renderer {
 public:
     void draw(const DrawCommand& command) override { commands_.push_back(command); }
-    void end_frame() override { ++frames_; }
+    void end_frame() override {
+        ++frames_;
+        kept_ = drawn();
+    }
+    /// Takes back what was drawn since the last frame: `commands` and the other lists hold what
+    /// was shown.
+    void drop_frame() override {
+        commands_.resize(kept_.commands);
+        meshes_.resize(kept_.meshes);
+        model_draws_.resize(kept_.model_draws);
+        water_draws_.resize(kept_.water_draws);
+        poses_.resize(kept_.poses);
+    }
     bool load_atlas(int index, const AtlasInfo& atlas, std::string& /*error*/) override {
         if (static_cast<std::size_t>(index) >= atlases_.size()) {
             atlases_.resize(static_cast<std::size_t>(index) + 1U);
@@ -632,9 +647,24 @@ public:
         model_draws_.clear();
         water_draws_.clear();
         poses_.clear();
+        kept_ = {};
     }
 
 private:
+    /// How long each list of the drawing is.
+    struct Lengths {
+        std::size_t commands = 0;
+        std::size_t meshes = 0;
+        std::size_t model_draws = 0;
+        std::size_t water_draws = 0;
+        std::size_t poses = 0;
+    };
+    [[nodiscard]] Lengths drawn() const noexcept {
+        return {commands_.size(), meshes_.size(), model_draws_.size(), water_draws_.size(),
+                poses_.size()};
+    }
+
+    Lengths kept_; ///< at the last frame shown
     std::vector<DrawCommand> commands_;
     std::size_t frames_ = 0;
     std::vector<AtlasInfo> atlases_;
