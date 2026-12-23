@@ -199,8 +199,8 @@ TEST_CASE("particles3d: shapes are models made after the game's own, or one of t
     scene.spawn(chip);
     auto drawn = scene.after(1);
     REQUIRE(drawn.size() == 1U);
-    CHECK(drawn[0].model == 4); // the game has two models; the shapes follow: 2 to 6
-    CHECK(scene.renderer->models().size() == 5U);
+    CHECK(drawn[0].model == 4); // the game has two models; the shapes follow: 2 to 7
+    CHECK(scene.renderer->models().size() == 6U);
     CHECK(scene.renderer->models().contains(4));
     // They take the colour of each particle: a renderer leaves the other materials as they are.
     for (const auto& [index, made] : scene.renderer->models()) {
@@ -208,7 +208,7 @@ TEST_CASE("particles3d: shapes are models made after the game's own, or one of t
             CHECK(matter.tintable);
         }
     }
-    CHECK(scene.app.world().resource<ge::app::MadeModels>()->next == 7);
+    CHECK(scene.app.world().resource<ge::app::MadeModels>()->next == 8);
     chip.model = 1U;
     scene.spawn(chip);
     drawn = scene.after(1);
@@ -233,6 +233,82 @@ TEST_CASE("particles3d: what glows is a shape with its own light, stretched alon
     CHECK(drawn.glow == 0xFF80FFFFU);
     // 1 m, and 0.2 m more for each of its 5 m a second, along the way up.
     CHECK(near(drawn.model.direction({0.0F, 1.0F, 0.0F}), {0.0F, 2.0F, 0.0F}));
+}
+
+TEST_CASE("particles3d: a particle thins out, and casts a shadow only when asked") {
+    Scene scene;
+    Emitter smoke = plain();
+    smoke.burst = 1U;
+    smoke.shape = 4U;
+    smoke.lifetime = 1.0F;
+    smoke.opacity = 0.8F;
+    smoke.opacity_end = 0.0F;
+    scene.spawn(smoke);
+    const auto young = scene.after(1);
+    REQUIRE(young.size() == 1U);
+    CHECK(std::abs(young[0].opacity - 0.8F) < 1e-3F);
+    CHECK(!young[0].shadow);
+    const auto half = scene.after(5);
+    REQUIRE(half.size() == 1U);
+    CHECK(std::abs(half[0].opacity - 0.4F) < 1e-2F);
+
+    // A basic shape that glows thins out by the alpha of its colour.
+    Scene bright;
+    Emitter spark = plain();
+    spark.burst = 1U;
+    spark.glow = 1.0F;
+    spark.opacity = 0.5F;
+    spark.opacity_end = 0.5F;
+    spark.shadow = true;
+    bright.spawn(spark);
+    CHECK(bright.after(1).empty());
+    REQUIRE(bright.renderer->meshes().size() == 1U);
+    CHECK((bright.renderer->meshes()[0].color & 0xFFU) == 128U);
+    CHECK(bright.renderer->meshes()[0].shadow);
+}
+
+TEST_CASE("particles3d: a flame is a closed drop that shows its own light, along its way") {
+    Scene scene;
+    Emitter flame = plain();
+    flame.burst = 1U;
+    flame.shape = 5U;
+    flame.speed = 2.0F;
+    flame.pitch = 0.0F; // along the ground, towards -Z
+    flame.glow = 2.0F;
+    flame.glow_end = 2.0F;
+    scene.spawn(flame);
+    const auto drawn = scene.after(1);
+    REQUIRE(drawn.size() == 1U);
+    CHECK(drawn[0].glow == 2.0F);
+    CHECK(near(drawn[0].transform.direction({0.0F, 1.0F, 0.0F}), {0.0F, 0.0F, -1.0F}));
+    const auto& made = *scene.renderer->models().at(drawn[0].model);
+    CHECK(made.materials[0].base_color[0] == 0.0F);
+    // Every face looks outward: the volume they close is a positive one.
+    float volume = 0.0F;
+    for (std::size_t i = 0; i + 2U < made.indices.size(); i += 3U) {
+        const auto corner = [&made, i](std::size_t which) {
+            return made.vertices[made.indices[i + which]].position;
+        };
+        const float part = ge::dot(corner(0U), ge::cross(corner(1U), corner(2U))) / 6.0F;
+        CHECK(part > -1e-4F);
+        volume += part;
+    }
+    CHECK(volume > 0.03F);
+}
+
+TEST_CASE("particles3d: gather draws particles in to the line through their emitter") {
+    Scene scene;
+    Emitter embers = plain();
+    embers.burst = 1U;
+    embers.offset_x = 2.0F;
+    embers.gather = 5.0F;
+    scene.spawn(embers);
+    const float first = place(scene.after(1).at(0)).x;
+    const float later = place(scene.after(5).at(0)).x;
+    CHECK(first <= 2.0F);
+    CHECK(later > 0.0F);
+    CHECK(later < first * 0.5F);
+    CHECK(place(scene.after(1).at(0)).y > 0.0F);
 }
 
 TEST_CASE("particles3d: a budget caps a pool, reach leaves out what is far") {

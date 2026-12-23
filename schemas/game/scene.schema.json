@@ -6826,6 +6826,9 @@
                   "wander": {
                     "type": "number"
                   },
+                  "gather": {
+                    "type": "number"
+                  },
                   "lands": {
                     "type": "boolean"
                   },
@@ -6904,6 +6907,12 @@
                   "glow_end": {
                     "type": "number"
                   },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "opacity_end": {
+                    "type": "number"
+                  },
                   "blink": {
                     "type": "number"
                   },
@@ -6922,6 +6931,9 @@
                   },
                   "stretch": {
                     "type": "number"
+                  },
+                  "shadow": {
+                    "type": "boolean"
                   },
                   "max": {
                     "type": "integer",

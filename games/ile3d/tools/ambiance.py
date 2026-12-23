@@ -24,11 +24,12 @@ START = 6.3  # the hour the player wakes up at
 # (colour, intensity, yaw, elevation), what the sky and the ground give to the shade, how far one
 # sees. The sun rises over the sea, to the east (yaw -90), and sets over it too, past the point to
 # the north: behind the hill it would leave the beach in the shade from four o'clock. Between two
-# lines at the same hour it gives way to the moon, both dark by then. They are set for the film image
+# lines at the same hour it gives way to the moon, both dark by then; the moon stays low over the sea,
+# where it lays its light. They are set for the film image
 # (FILM): the sand of noon stays short of white, and the night is light enough to build by.
 HOURS = [
-    ("night_end", 4.2, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.55, -60, 36, 0x5468A6, 0x343E66, 460),
-    ("moonset", 5.0, 0x262E68, 0x7E648A, 0x2E3868, 0x90B0FF, 0.0, -70, 24, 0x7074A0, 0x48465E, 480),
+    ("night_end", 4.2, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.95, -62, 19, 0x5468A6, 0x343E66, 460),
+    ("moonset", 5.0, 0x262E68, 0x7E648A, 0x2E3868, 0x90B0FF, 0.0, -70, 12, 0x7074A0, 0x48465E, 480),
     ("first_light", 5.0, 0x262E68, 0x7E648A, 0x2E3868, 0xFF9678, 0.0, -100, 2, 0x7074A0, 0x48465E, 480),
     ("dawn", 6.3, 0x4C74B4, 0xF4A69C, 0x6480AE, 0xFFB08C, 1.4, -98, 11, 0x8C88B0, 0x6E5858, 800),
     ("sunrise", 7.4, 0x4A84C8, 0xF6CDB0, 0x6E9AC4, 0xFFD0A4, 1.35, -90, 21, 0x8490B0, 0x6A5E56, 900),
@@ -37,14 +38,15 @@ HOURS = [
     ("golden", 16.8, 0x4A78BC, 0xFFD69A, 0x7088AC, 0xFFC478, 1.4, -32, 24, 0x827C9A, 0x6A564A, 900),
     ("sunset", 19.0, 0x38559C, 0xFA9A78, 0x52649A, 0xFF9058, 1.5, -24, 7, 0x7E7298, 0x5E484C, 700),
     ("dusk", 20.2, 0x202C6A, 0x8A6288, 0x2C366C, 0xFF7850, 0.0, -22, 1, 0x6E70A0, 0x444058, 500),
-    ("moonrise", 20.2, 0x202C6A, 0x8A6288, 0x2C366C, 0x90B0FF, 0.0, -60, 26, 0x6E70A0, 0x444058, 500),
-    ("night", 21.8, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.55, -46, 36, 0x5468A6, 0x343E66, 460),
+    ("moonrise", 20.2, 0x202C6A, 0x8A6288, 0x2C366C, 0x90B0FF, 0.0, -40, 12, 0x6E70A0, 0x444058, 500),
+    ("night", 21.8, 0x101A40, 0x34487C, 0x18244E, 0x90B0FF, 0.95, -46, 21, 0x5468A6, 0x343E66, 460),
 ]
 # The clouds take no light of their own accord: their colour at each hour.
 CLOUD = {"night_end": 0x263258, "moonset": 0x5A4A74, "first_light": 0x5A4A74, "dawn": 0xFFB6A4, "sunrise": 0xFFDCC4,
          "morning": 0xFAF4EC, "noon": 0xF6F6F4, "golden": 0xFFDCAE, "sunset": 0xFF9E80, "dusk": 0x6E4E78,
          "moonrise": 0x6E4E78, "night": 0x263258}
 CLOUDS = 0.45
+MOON = 0.24  # how bright its disc is, for 1 of the sun's
 FILM = {"film": True, "exposure": 0.8, "bloom": 0.35, "vignette": 0.3, "grain": 0.02, "saturation": 1.08,
         "contrast": 1.05, "gain_red": 1.03, "gain_blue": 0.96}
 HAZE = 90  # metres before the haze begins
@@ -90,8 +92,9 @@ def hours():
     return [key("day", name, hour,
                 light3d__Sky={"below": True, "clouds": CLOUDS, **rgb(CLOUD[name], "cloud_"), **rgb(top, "top_"),
                               **rgb(horizon, "horizon_"), **rgb(under, "bottom_")},
-                light3d__Sun={"yaw": yaw, "elevation": up, "intensity": loud, "disc": 1, "shadows": True,
-                              **rgb(sun), **rgb(shade, "ambient_"), **rgb(ground, "ground_")},
+                light3d__Sun={"yaw": yaw, "elevation": up, "intensity": loud, "shadows": True,
+                              "disc": MOON if sun == 0x90B0FF else 1, **rgb(sun), **rgb(shade, "ambient_"),
+                              **rgb(ground, "ground_")},
                 light3d__Fog={"start": HAZE, "end": far, "sky": True})
             for name, hour, top, horizon, under, sun, loud, yaw, up, shade, ground, far in HOURS]
 
@@ -107,24 +110,47 @@ def by_the_hour(tag, state):
                                                ("lasts", 4.5, 1))]
 
 
+def blaze(wide, tall):
+    """A wood fire: flames over a hearth `wide` metres across, about `tall` metres high, as {part: (metres above the
+    ground, its particles3d.Emitter)}. Orange tongues that lean together and thin out, a brighter heart inside them,
+    embers, and a smoke one sees through."""
+    life = 0.55 + 0.16 * tall
+    rise = tall / life
+
+    def part(height, first, last, **fields):
+        return height, {**rgb(first), **rgb(last, "end_"), **fields}
+
+    flame = {"shape": 5, "spin": 160, "appear": 0.25, "vanish": 0.75, "wind": 0.3, "reach": 250, "vary": 0.12}
+    return {
+        "flames": part(0.12 * tall, 0xFF8A22, 0xD02A08, **flame, rate=round(46 / life), lifetime=round(life, 2),
+                       lifetime_spread=round(0.3 * life, 2), speed=round(0.75 * rise, 2),
+                       speed_spread=round(0.2 * rise, 2), spread=14, area_x=wide, area_z=wide, gather=0.75,
+                       size=round(0.4 * tall, 2), end_size=round(0.13 * tall, 2), size_spread=0.4,
+                       stretch=round(0.1 * life, 3), opacity=0.8, opacity_end=0.15, glow=1.7, glow_end=1.1),
+        "flames_heart": part(0.1 * tall, 0xFFD66A, 0xFF8A20, **flame, rate=round(16 / life),
+                      lifetime=round(0.7 * life, 2), lifetime_spread=round(0.2 * life, 2), speed=round(0.55 * rise, 2),
+                      speed_spread=round(0.15 * rise, 2), spread=8, area_x=round(0.55 * wide, 2),
+                      area_z=round(0.55 * wide, 2), gather=1.6, size=round(0.26 * tall, 2),
+                      end_size=round(0.1 * tall, 2), stretch=round(0.08 * life, 3), opacity=0.95, opacity_end=0.3, glow=2.6, glow_end=1.6),
+        "sparks": part(0.4 * tall, 0xFFD678, 0xD6360A, rate=round(5 + 6 * tall), lifetime=round(1.4 + 0.5 * tall, 2),
+                       lifetime_spread=0.8, speed=round(1.1 + 0.6 * tall, 2), speed_spread=0.7, spread=34,
+                       area_x=round(0.5 * wide, 2), area_z=round(0.5 * wide, 2), size=0.026, end_size=0.012,
+                       stretch=0.02, glow=2.2, glow_end=1, wind=0.9, wander=4, reach=90),
+        "smoke": part(0.95 * tall, 0x7A7070, 0xA8A0A2, shape=4, rate=20, lifetime=round(3.6 + 0.7 * tall, 2),
+                      lifetime_spread=1, speed=round(0.8 + 0.3 * tall, 2), speed_spread=0.2, spread=10,
+                      area_x=round(0.3 * wide, 2), area_z=round(0.3 * wide, 2), size=round(0.45 * wide, 2),
+                      end_size=round(1.0 + 1.1 * wide, 2), size_spread=0.35, appear=0.2, vanish=0.2, opacity=0.13,
+                      opacity_end=0.0, wind=0.45, wander=0.2, vary=0.06, max=160, reach=250),
+    }
+
+
 def fire(at):
-    """Flames, sparks, a thin smoke, and a light that reaches further at night."""
+    """The hearth's fire, and a light that reaches further at night."""
     follows, keys = by_the_hour("fire_light", lambda night: {
         "light3d__PointLight": {"radius": 9 + 4 * night, "intensity": 1.0 + 2.0 * night}})
-
-    def lets_out(name, height, first, last, **fields):
-        return spot(name, at, height, particles3d__Emitter={**rgb(first), **rgb(last, "end_"), **fields})
-
     return [
-        lets_out("flames", 0.2, 0xFFBE54, 0xDE3A0E, rate=50, lifetime=0.6, lifetime_spread=0.2, speed=1.5,
-                 speed_spread=0.5, spread=16, area_x=0.35, area_z=0.35, size=0.13, end_size=0.03, appear=0.2,
-                 vanish=0.8, stretch=0.2, glow=1, glow_end=1, wind=0.8, vary=0.15, reach=140),
-        lets_out("sparks", 0.4, 0xFFD678, 0xD6360A, rate=7, lifetime=1.8, lifetime_spread=0.8, speed=1.7,
-                 speed_spread=0.7, spread=34, size=0.026, end_size=0.012, stretch=0.02, glow=1, glow_end=0.8,
-                 wind=0.9, wander=4, reach=70),
-        lets_out("smoke", 1.0, 0x8E8688, 0xB4ACAE, shape=4, rate=20, lifetime=3.2, lifetime_spread=1, speed=0.9,
-                 speed_spread=0.15, spread=7, area_x=0.06, area_z=0.06, size=0.05, end_size=0.2, size_spread=0.4,
-                 appear=0.3, vanish=0.6, wind=0.45, wander=0.15, vary=0.05, stretch=0.32, max=80, reach=250),
+        *[spot(name, at, round(height, 2), particles3d__Emitter=fields)
+          for name, (height, fields) in blaze(0.5, 1.1).items()],
         spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF9444), "flicker": 0.25}, **follows), *keys,
     ]
 

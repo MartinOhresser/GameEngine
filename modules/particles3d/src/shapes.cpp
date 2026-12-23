@@ -3,6 +3,7 @@
 #include "ge/core/math3d.hpp"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -86,10 +87,53 @@ std::vector<Triangle> splinter() {
     return faces(corners, {{0, 3, 2}, {0, 4, 3}, {0, 2, 4}, {1, 2, 3}, {1, 3, 4}, {1, 4, 2}});
 }
 
+/// A drop along Y, round below and drawn out to a point above, that turns about itself and leans a
+/// little as it goes up, so that no two sides of it look the same.
+std::vector<Triangle> flame() {
+    struct Ring {
+        float height;
+        float radius;
+        float aside;
+    };
+    constexpr std::array<Ring, 5> rings{{{-0.42F, 0.13F, 0.0F},
+                                         {-0.26F, 0.22F, 0.0F},
+                                         {-0.04F, 0.2F, 0.015F},
+                                         {0.2F, 0.11F, 0.045F},
+                                         {0.38F, 0.045F, 0.05F}}};
+    constexpr std::size_t sides = 7;
+    std::vector<Vec3> corners{{0.0F, -0.5F, 0.0F}, {0.03F, 0.5F, 0.0F}};
+    for (std::size_t ring = 0; ring < rings.size(); ring += 1U) {
+        const auto [height, radius, aside] = rings.at(ring);
+        for (std::size_t side = 0; side < sides; side += 1U) {
+            const float turn = (static_cast<float>(side) + (0.5F * static_cast<float>(ring))) *
+                               2.0F * std::numbers::pi_v<float> / static_cast<float>(sides);
+            corners.push_back({aside + (std::cos(turn) * radius), height, std::sin(turn) * radius});
+        }
+    }
+    const auto corner = [](std::size_t ring, std::size_t side) {
+        return 2U + (ring * sides) + (side % sides);
+    };
+    std::vector<std::array<std::size_t, 3>> indices;
+    for (std::size_t side = 0; side < sides; side += 1U) {
+        indices.push_back({0U, corner(0U, side), corner(0U, side + 1U)});
+        for (std::size_t ring = 0; ring + 1U < rings.size(); ring += 1U) {
+            const std::size_t low = corner(ring, side);
+            const std::size_t next = corner(ring, side + 1U);
+            const std::size_t high = corner(ring + 1U, side);
+            indices.push_back({low, high, next});
+            indices.push_back({next, high, corner(ring + 1U, side + 1U)});
+        }
+        indices.push_back(
+            {corner(rings.size() - 1U, side), 1U, corner(rings.size() - 1U, side + 1U)});
+    }
+    return faces(corners, indices);
+}
+
 /// How a shape takes the light.
 enum class Shading : std::uint8_t {
     Flat,  ///< Each face in its own light.
     Round, ///< As a ball.
+    None,  ///< Not at all: only what it gives off is seen.
     Soft,  ///< Almost as if it all faced up: puffs that overlap melt into one mass.
 };
 
@@ -100,6 +144,7 @@ Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
     case Shading::Soft:
         return normalize((normalize(corner) * 0.15F) + Vec3{0.0F, 1.0F, 0.0F});
     case Shading::Flat:
+    case Shading::None:
         break;
     }
     return flat;
@@ -121,6 +166,9 @@ std::shared_ptr<const app::ModelData> model_of(const std::vector<Triangle>& tria
     }
     app::ModelMaterial matter;
     matter.metallic = 0.0F;
+    if (shading == Shading::None) {
+        matter.base_color = {0.0F, 0.0F, 0.0F, 1.0F}; // (Its glow is not in its matter.)
+    }
     matter.tintable = true; // (White without it, whatever the colour of the particle.)
     model.materials.push_back(matter);
     model.parts.push_back(app::ModelPart{0U, static_cast<std::uint32_t>(model.indices.size()), 0U});
@@ -141,6 +189,8 @@ std::shared_ptr<const app::ModelData> make_shape(Shape shape) {
         return model_of(box({1.0F, 0.08F, 0.7F}), Shading::Flat);
     case Shape::Puff:
         return model_of(ball(), Shading::Soft);
+    case Shape::Flame:
+        return model_of(flame(), Shading::None);
     case Shape::Ball:
         break;
     }

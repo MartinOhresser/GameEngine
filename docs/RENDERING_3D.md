@@ -155,14 +155,15 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 | Effet | Réglages qui comptent |
 | --- | --- |
-| Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `vanish` 0,7, `wind` 0,4 |
+| Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `opacity` 0,13 vers `opacity_end` 0, une vingtaine par seconde, `wind` 0,4 |
+| Flammes | `shape` 5 (une goutte qui pointe là où elle va et ne montre que sa lueur), `glow` 1,7, `opacity` 0,8 vers 0,15, `gather` 0,75 (elles se penchent les unes vers les autres), de l'orange au rouge ; un second émetteur plus petit et plus clair en fait le cœur |
 | Étincelles | `glow` 1, `size` 0,03, `stretch` 0,02, `wander` 4 : un trait de lumière qui voltige |
 | Éclaboussure | `rate` 0, `burst` 70, `action`, `gravity` 9,8, `stretch` |
 | Copeaux, miettes | `shape` 2 (un éclat), `spin` 900, `gravity` 9,8, `lands` |
 | Poussière d'un pas | `burst` 9, `action`, `spread` 170, `drag` 3, `shape` 4 |
 | Lucioles | `glow` 1, `blink` 0,35, `wander` 0,6, une grande `area_*` |
 
-`shape` choisit une forme faite par le code (bille, cube, éclat, paillette, volute) ; `model` prend à la place un modèle du jeu (une feuille, une plume). Les particules ne sont pas des entités : rien dans le jeu ne peut les lire, et elles ne changent pas la simulation. `max`, `particles3d.Budget` (un plafond pour un groupe d'émetteurs ou pour tous) et `reach` (rien au-delà de cette distance de l'œil) gardent leur nombre raisonnable. Une particule est opaque : elle paraît et disparaît par sa taille.
+`shape` choisit une forme faite par le code (bille, cube, éclat, paillette, volute, flamme) ; `model` prend à la place un modèle du jeu (une feuille, une plume). Les particules ne sont pas des entités : rien dans le jeu ne peut les lire, et elles ne changent pas la simulation. `max`, `particles3d.Budget` (un plafond pour un groupe d'émetteurs ou pour tous) et `reach` (rien au-delà de cette distance de l'œil) gardent leur nombre raisonnable. Une particule paraît et disparaît par sa taille (`appear`, `vanish`) et, si on le demande, par son opacité ; au-delà de 1, sa lueur dépasse le blanc et fait un halo dans l'image de film. Elle ne projette d'ombre que si `shadow` le demande. `ambiance.blaze(largeur, hauteur)`, dans `games/ile3d/tools/`, donne un feu de bois entier (flammes, cœur, étincelles, fumée), du foyer au bûcher.
 
 `wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
 
@@ -207,7 +208,7 @@ Le module `blend` fait passer une entité d'un état à un autre quand un nombre
 - D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
 - Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
 
-`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. La lune reste basse sur la mer, pour s'y refléter, et son disque (`disc`) est bien plus faible que celui du soleil : à force égale, il ferait une tache blanche. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
 
 Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi son `bottom_*`, proche du haut du ciel : sans cela, une bande nette apparaît sous l'horizon.
 
