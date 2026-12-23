@@ -207,6 +207,7 @@ class Showcase:
         self.place("panier", -2.6, -2.8, index=0)
         self.place("maelle", -0.8, 0.0, 160)
         self.place("joss", 1.6, -0.6, 200)
+        self.place("matelot", 2.7, 0.3, 170)
 
     def seat(self, boat: str, z: float = -0.62, at=(0.0, 0.35, 1.6), fov: float = 75) -> None:
         """A rowboat seen by who sits in it, and Maelle's raft ahead."""
