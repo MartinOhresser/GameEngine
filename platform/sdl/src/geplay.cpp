@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -231,18 +232,35 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     }
     play.scenario = arguments.scenario;
     play.scene = arguments.scene;
+    // Reading a frame back slows it down: only the ones that are saved are.
+    bool shot_due = false;
+    if (window.capture) {
+        backend->keep_frames(false);
+        // The last frame is drawn once more, however the run ended, to be read back.
+        play.at_end = [&backend](app::App& running) {
+            backend->keep_frames(true);
+            running.advance(std::chrono::nanoseconds{0});
+            running.world().resource<app::RenderBackend>()->renderer().end_frame();
+        };
+    }
     if (arguments.shots > 0) {
         const std::string& shot = arguments.screenshot;
         const std::string stem = shot.ends_with(".bmp") ? shot.substr(0, shot.size() - 4) : shot;
         // A frame may run several ticks: the first frame past each multiple of `every`.
-        play.after_frame = [&backend, &err, stem, every = arguments.shots,
+        play.before_draw = [&backend, &shot_due, every = arguments.shots,
                             last = std::uint64_t{0}](app::App& running) mutable {
             const std::uint64_t tick = running.tick_count();
-            if (tick / every == last / every) {
+            shot_due = tick / every != last / every;
+            if (shot_due) {
+                last = tick;
+            }
+            backend->keep_frames(shot_due);
+        };
+        play.after_frame = [&backend, &err, &shot_due, stem](app::App& running) {
+            if (!shot_due) {
                 return;
             }
-            last = tick;
-            std::string number = std::to_string(tick);
+            std::string number = std::to_string(running.tick_count());
             number.insert(0, number.size() < 6 ? 6 - number.size() : 0, '0');
             std::string problem;
             if (!backend->save_frame_bmp(stem + "_" + number + ".bmp", problem)) {
