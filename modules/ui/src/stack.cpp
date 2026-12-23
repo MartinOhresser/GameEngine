@@ -3,6 +3,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -219,6 +220,8 @@ namespace {
 /// What the layout of an image writes over: the state of the last tick, given back once the image
 /// is drawn. Without it, what a machine simulates would depend on how often it draws.
 struct LaidOver {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::vector<std::pair<ecs::Entity, transform2d::Position>> places;
     std::vector<std::pair<ecs::Entity, Button>> buttons;
     std::vector<std::pair<ecs::Entity, Stack>> stacks;

@@ -4,6 +4,7 @@
 #include "ge/app/spawn.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/model3d/lod.hpp"
@@ -51,6 +52,8 @@ struct Grown {
 
 /// What is drawn: made from the components and the ground, not part of the fingerprint.
 struct AllGrown {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::vector<Grown> scatters;
 
     void hash(Hasher& /*hasher*/) const noexcept {}
@@ -58,6 +61,8 @@ struct AllGrown {
 
 /// What the obstacles of each Scatter were last made from; not part of the fingerprint.
 struct Rooted {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::vector<std::pair<ecs::Entity, std::uint64_t>> keys;
 
     void hash(Hasher& /*hasher*/) const noexcept {}

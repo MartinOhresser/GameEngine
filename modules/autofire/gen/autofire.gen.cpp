@@ -263,7 +263,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"field", "u32", "field", false}, {"value", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"AutoFire", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Give", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"AutoFire", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<AutoFire>}, {"Give", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Give>}}};
 
 constexpr std::array<std::string_view, 7> system_0_reads{"health.Health", "collision2d.Collider", "path2d.PathFollower", "transform2d.Position", "transform2d.Velocity", "transform2d.Owner", "autofire.Give"};
 constexpr std::array<std::string_view, 1> system_0_writes{"autofire.AutoFire"};

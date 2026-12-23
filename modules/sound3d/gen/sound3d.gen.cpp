@@ -107,7 +107,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"full", "f32", "", false}, {"reach", "f32", "", false}, {"falloff", "f32", "", false}, {"width", "f32", "", false}, {"half_x", "f32", "", false}, {"half_y", "f32", "", false}, {"half_z", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Source", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Source", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Source>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"sound3d.Source", "transform3d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"sound.Heard"};

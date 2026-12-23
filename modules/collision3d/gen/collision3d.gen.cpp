@@ -392,7 +392,12 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_5_fields{{{"action", "u32", "action", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"source", "u32", "tag", false}, {"vanish", "bool", "", false}, {"inside", "u32", "", false}, {"entered", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Sphere", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Capsule", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Box", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Solid", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Contacts", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Sensor", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Sphere", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Sphere>}, {"Capsule", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Capsule>}, {"Box", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Box>}, {"Solid", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Solid>}, {"Contacts", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Contacts>}, {"Sensor", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Sensor>}}};
 
 constexpr std::array<std::string_view, 9> system_0_reads{"collision3d.Sphere", "collision3d.Box", "collision3d.Capsule", "collision3d.Solid", "transform3d.Velocity", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 3> system_0_writes{"transform3d.Position", "transform3d.Velocity", "collision3d.Contacts"};

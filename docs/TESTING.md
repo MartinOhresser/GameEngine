@@ -86,7 +86,7 @@ Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire da
 
 ## Le déterminisme est vérifié à chaque fois
 
-Chaque scénario est joué **deux fois**, et les deux parties doivent finir dans le même état. Sinon il échoue avec `not deterministic`. C'est le garde-fou des futures parties en réseau : une simulation qui n'est pas rejouable à l'identique ne pourra pas être synchronisée.
+Chaque scénario est joué **deux fois**, et les deux parties doivent finir dans le même état. Sinon il échoue avec `not deterministic`. La seconde partie est coupée au milieu : le monde est copié en octets, relu dans un jeu neuf, et la partie finit là ([ADR 0026](adr/0026-copie-du-monde.md)). Un scénario qui échoue avec `stopped at tick … and taken up again` a trouvé un état que la copie ne contient pas : une ressource déclarée `Remade` qui ne se refait pas à l'identique, par exemple. C'est le garde-fou des futures parties en réseau : une simulation qui n'est pas rejouable à l'identique ne pourra pas être synchronisée.
 
 ## Rendu nul et enregistreur
 

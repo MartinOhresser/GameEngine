@@ -1373,7 +1373,12 @@ bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 29> component_8_fields{{{"layer", "i32", "", false}, {"pixels", "u32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"lip", "f32", "", false}, {"grain", "f32", "", false}, {"smooth", "u32", "", false}, {"tufts", "f32", "", false}, {"tuft_density", "f32", "", false}, {"unlit", "bool", "", false}, {"strata", "f32", "", false}, {"strata_size", "f32", "", false}, {"pebbles", "f32", "", false}, {"pebble_size", "f32", "", false}, {"cracks", "f32", "", false}, {"crack_size", "f32", "", false}, {"veins", "f32", "", false}, {"vein_size", "f32", "", false}, {"vein_red", "u32", "", false}, {"vein_green", "u32", "", false}, {"vein_blue", "u32", "", false}, {"blend", "f32", "", false}, {"low_red", "u32", "", false}, {"low_green", "u32", "", false}, {"low_blue", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Terrain", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shape", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Liquid", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Immersed", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Settle", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Clearance", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Embedded", true, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Digger", true, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"Look", false, component_8_fields, insert_component_8, read_component_8, write_component_8}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Terrain", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Terrain>}, {"Shape", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Shape>}, {"Liquid", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Liquid>}, {"Immersed", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Immersed>}, {"Settle", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Settle>}, {"Clearance", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Clearance>}, {"Embedded", true, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Embedded>}, {"Digger", true, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Digger>}, {"Look", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<Look>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"transform2d.Position", "terrain2d.Shape", "terrain2d.Liquid"};
 constexpr std::array<std::string_view, 2> system_0_writes{"terrain2d.Terrain", "transform2d.Position"};
@@ -1407,6 +1412,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &slide, "terrain2d.slide", ::ge::app::Order::between({}, {"terrain2d.build"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &build, "terrain2d.build", ::ge::app::Order::between({}, {"transform2d.integrate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &dig, "terrain2d.dig", ::ge::app::Order::between({"terrain2d.build", "transform2d.integrate"}, {}));

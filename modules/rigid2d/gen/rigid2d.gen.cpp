@@ -188,7 +188,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"gravity", "f32", "", false}, {"bounce", "f32", "", false}, {"friction", "f32", "", false}, {"mask", "u32", "layer", true}, {"plant_speed", "f32", "", false}, {"plant_depth", "f32", "", false}, {"thickest", "f32", "", false}, {"tip", "bool", "", false}, {"through_kin", "bool", "", false}, {"light_ground", "bool", "", false}, {"spin", "f32", "", false}, {"mass", "f32", "", false}, {"asleep", "bool", "", false}, {"planted", "bool", "", false}, {"impact", "f32", "", false}, {"still", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Rigid", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Rigid", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Rigid>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 5> system_0_writes{"rigid2d.Rigid", "transform2d.Position", "transform2d.Velocity", "transform2d.Rotation", "collision2d.Shape"};

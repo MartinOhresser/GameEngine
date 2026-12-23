@@ -23,6 +23,8 @@ struct Poison {
 };
 
 struct Deaths {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::vector<Entity> entities;
 };
 

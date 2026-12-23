@@ -98,7 +98,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"yaw", "f32", "", false}, {"speed", "f32", "", false}, {"gust", "f32", "", false}, {"gust_period", "f32", "", false}, {"gust_travel", "f32", "", false}, {"now", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Wind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Wind", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Wind>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 1> system_0_writes{"wind3d.Wind"};

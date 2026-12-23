@@ -24,7 +24,13 @@
       "items": { "$ref": "#/$defs/param" }
     },
     "components": { "type": "array", "items": { "$ref": "#/$defs/component" } },
-    "systems": { "type": "array", "items": { "$ref": "#/$defs/system" } }
+    "systems": { "type": "array", "items": { "$ref": "#/$defs/system" } },
+    "state": {
+      "description": "Resources in which its systems keep something of the state of the game: written in a copy of the world. The module defines `keep_state(App&)`, which says how to read them back.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+      "uniqueItems": true
+    }
   },
   "$defs": {
     "snake_name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },

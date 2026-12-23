@@ -53,7 +53,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 1> component_0_fields{{{"tag", "u32", "tag", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Tag", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Tag", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Tag>}}};
 
 constexpr std::array<::ge::app::SystemInfo, 0> systems{};
 

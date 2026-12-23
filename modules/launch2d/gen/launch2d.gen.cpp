@@ -644,7 +644,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"every", "u32", "", false}, {"max", "u32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"size", "f32", "", false}, {"color", "u32", "", false}, {"layer", "i32", "", false}, {"additive", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Thrown", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Forecast", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Trace", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Thrown", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Thrown>}, {"Forecast", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Forecast>}, {"Trace", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Trace>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"transform2d.Position", "transform2d.Disabled", "collision2d.Shape"};
 constexpr std::array<std::string_view, 2> system_0_writes{"launch2d.Thrown", "transform2d.Velocity"};

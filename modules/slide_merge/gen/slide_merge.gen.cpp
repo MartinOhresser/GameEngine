@@ -236,7 +236,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"value", "i32", "", false}, {"merged", "bool", "", false}, {"dying", "bool", "", false}, {"vanish_in", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"SlideBoard", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Tile", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"SlideBoard", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<SlideBoard>}, {"Tile", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Tile>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"slide_merge.Tile", "grid2d.GridPos", "grid2d.Grid", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 5> system_0_writes{"slide_merge.SlideBoard", "slide_merge.Tile", "grid2d.GridPos", "transform2d.Scale", "transform2d.Disabled"};

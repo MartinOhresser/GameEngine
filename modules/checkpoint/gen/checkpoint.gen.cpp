@@ -143,7 +143,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 0> component_1_fields{};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Checkpoint", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Saved", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Checkpoint", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Checkpoint>}, {"Saved", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Saved>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"checkpoint.Saved", "tag.Tag"};
 constexpr std::array<std::string_view, 1> system_0_writes{"checkpoint.Checkpoint"};
@@ -161,6 +166,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &keep, "checkpoint.keep");
 }
 

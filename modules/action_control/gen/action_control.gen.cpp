@@ -116,7 +116,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"speed", "f32", "", false}, {"horizontal", "bool", "", false}, {"vertical", "bool", "", false}, {"action_x", "u32", "action", false}, {"action_y", "u32", "action", false}, {"acceleration", "f32", "", false}, {"braking", "f32", "", false}, {"local", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Controlled", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Controlled", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Controlled>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"action_control.Controlled", "transform2d.Disabled", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Velocity"};

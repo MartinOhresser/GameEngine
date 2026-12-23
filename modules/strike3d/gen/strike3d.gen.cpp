@@ -752,7 +752,12 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_5_fields{{{"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"amount", "f32", "", false}, {"high", "f32", "", false}, {"each_hit", "bool", "", false}, {"by_power", "bool", "", false}, {"given", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Swing", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Edge", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Sturdy", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Stage", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Topple", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Swing", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Swing>}, {"Edge", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Edge>}, {"Sturdy", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Sturdy>}, {"Stage", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Stage>}, {"Topple", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Topple>}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Yield>}}};
 
 constexpr std::array<std::string_view, 11> system_0_reads{"strike3d.Edge", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "tag.Tag", "transform2d.Owner", "transform2d.Hidden", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 3> system_0_writes{"strike3d.Swing", "strike3d.Sturdy", "strike3d.Yield"};

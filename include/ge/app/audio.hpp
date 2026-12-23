@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -166,6 +167,8 @@ private:
 /// the world fingerprint, for the same reason as `RenderBackend`.
 class AudioBackend {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     AudioBackend() : device_(std::make_shared<NullAudio>()) {}
     explicit AudioBackend(std::shared_ptr<AudioDevice> device) : device_(std::move(device)) {}
 

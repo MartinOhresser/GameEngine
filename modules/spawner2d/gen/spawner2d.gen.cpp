@@ -464,7 +464,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_2_fields{{{"prefab", "u32", "prefab", false}, {"after", "u32", "", false}, {"age", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Generator", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shooter", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Remains", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Generator", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Generator>}, {"Shooter", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Shooter>}, {"Remains", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Remains>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"spawner2d.Generator", "camera2d.Camera", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"spawner2d.Generator"};

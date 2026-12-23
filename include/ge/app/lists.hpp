@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <algorithm>
 #include <string>
 #include <string_view>
@@ -13,6 +15,8 @@ namespace ge::app {
 /// into one of them, and a system that needs the name (to save under it, say)
 /// looks it up here.
 struct ListNames {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<std::pair<std::string, std::vector<std::string>>> lists;
 
     /// The name at `index` of the list, or an empty text when there is none.

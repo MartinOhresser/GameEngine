@@ -416,7 +416,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 17> component_1_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"press", "u32", "action", false}, {"cancel", "u32", "action", false}, {"released", "u32", "action", false}, {"dead", "f32", "", false}, {"full", "f32", "", false}, {"curve", "f32", "", false}, {"forward", "bool", "", false}, {"on", "bool", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"power", "f32", "", false}, {"pulls", "u32", "", false}, {"held", "bool", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Aim", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pull", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Aim", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Aim>}, {"Pull", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Pull>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"camera2d.Camera", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"aim2d.Aim", "transform2d.Position"};

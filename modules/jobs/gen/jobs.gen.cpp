@@ -713,7 +713,12 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_7_fields{{{"want", "f32", "", false}, {"priority", "i32", "", false}, {"coming", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Worker", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Workplace", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Hand", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Teacher", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Overseer", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Lead", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Supply", true, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Demand", true, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Worker", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Worker>}, {"Workplace", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Workplace>}, {"Hand", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Hand>}, {"Teacher", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Teacher>}, {"Overseer", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Overseer>}, {"Lead", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Lead>}, {"Supply", true, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Supply>}, {"Demand", true, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Demand>}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"clock.Clock", "reserve.Reserve", "transform2d.Owner", "transform2d.Disabled", "grid2d.Grid"};
 constexpr std::array<std::string_view, 6> system_0_writes{"jobs.Worker", "jobs.Workplace", "jobs.Teacher", "jobs.Supply", "jobs.Demand", "nav2d.Walker"};

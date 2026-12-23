@@ -179,7 +179,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"seed", "u32", "", false}, {"cell", "f32", "", false}, {"count", "u32", "", false}, {"parallax", "f32", "", false}, {"size", "f32", "", false}, {"size_spread", "f32", "", false}, {"alpha", "f32", "", false}, {"dim", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"twinkle", "f32", "", false}, {"additive", "bool", "", false}, {"lit", "bool", "", false}, {"layer", "i32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Starfield", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Starfield", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Starfield>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"starfield2d.Starfield", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

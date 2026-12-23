@@ -80,7 +80,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_0_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"wrap_x", "bool", "", false}, {"wrap_y", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"WrapArea", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"WrapArea", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<WrapArea>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"screen_wrap.WrapArea"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};

@@ -275,7 +275,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"own_text", "bool", "", false}, {"alpha", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Usable", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Aim", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Prompt", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Usable", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Usable>}, {"Aim", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Aim>}, {"Prompt", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Prompt>}}};
 
 constexpr std::array<std::string_view, 12> system_0_reads{"interact3d.Aim", "interact3d.Usable", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled", "tag.Tag"};
 constexpr std::array<std::string_view, 2> system_0_writes{"interact3d.Aim", "interact3d.Usable"};

@@ -206,7 +206,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"from", "u32", "tag", false}, {"to", "u32", "tag", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"from_z", "f32", "", false}, {"to_x", "f32", "", false}, {"to_y", "f32", "", false}, {"to_z", "f32", "", false}, {"sag", "f32", "", false}, {"tight", "f32", "", false}, {"floor", "f32", "", false}, {"parts", "u32", "", false}, {"thickness", "f32", "", false}, {"end_thickness", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"lit", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Cord", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Cord", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Cord>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"cord3d.Cord", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

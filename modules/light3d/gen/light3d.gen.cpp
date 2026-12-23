@@ -575,7 +575,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_3_fields{{{"radius", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"intensity", "f32", "", false}, {"flicker", "f32", "", false}, {"flicker_speed", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"offset_z", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Sky", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Sun", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Fog", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"PointLight", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Sky", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Sky>}, {"Sun", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Sun>}, {"Fog", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Fog>}, {"PointLight", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<PointLight>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"light3d.Sky", "light3d.Sun", "light3d.Fog", "light3d.PointLight", "transform3d.Position", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

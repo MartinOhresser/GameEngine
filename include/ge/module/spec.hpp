@@ -84,6 +84,9 @@ struct ModuleSpec {
     std::vector<ParamSpec> params;
     std::vector<ComponentSpec> components;
     std::vector<SystemSpec> systems;
+    /// The resources its systems keep something in that belongs to the state of the game: they are
+    /// written in a copy of the world. Hand-written code says how, in `keep_state`.
+    std::vector<std::string> state;
 };
 
 /// A problem found in a file: where (`path` inside the document) and why.

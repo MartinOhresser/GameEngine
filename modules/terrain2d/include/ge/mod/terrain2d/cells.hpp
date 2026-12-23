@@ -5,11 +5,13 @@
 // another module.
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -579,6 +581,10 @@ struct Pool {
 };
 
 struct Cells {
+    static constexpr std::string_view saved_as = "terrain2d.Cells";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     std::map<std::uint64_t, Grid> grids;
     /// The last place each body was free, by the link of its entity (a way out of the ground
     /// when it is pushed into it). Not part of the world's state.

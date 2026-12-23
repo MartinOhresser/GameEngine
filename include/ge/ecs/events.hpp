@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -30,6 +31,9 @@ struct EventCursor {
 template <typename T>
 class Events {
 public:
+    /// Events still to read are state, and nothing says how to write them yet.
+    static constexpr AfterLoad after_load = AfterLoad::Unwritable;
+
     void send(T event) {
         current_.push_back(std::move(event));
         ++sent_;

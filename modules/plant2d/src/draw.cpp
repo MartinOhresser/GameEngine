@@ -3,6 +3,7 @@
 // of the world's state.
 
 #include "ge/app/render.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/plant2d/plant2d.gen.hpp"
@@ -59,6 +60,8 @@ struct Job {
 
 /// The pictures painted, by the link of their plant: its number, and the seed it shows.
 struct Painted {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     struct Entry {
         int image = 0;
         std::uint32_t grown = 0;

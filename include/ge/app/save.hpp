@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -15,6 +17,9 @@ namespace ge::app {
 /// before the first frame and writes it back whenever `dirty` is true.
 class SaveData {
 public:
+    /// It has its own file.
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     /// The value saved under `key`, or `fallback`.
     [[nodiscard]] std::int64_t get(std::string_view key, std::int64_t fallback = 0) const;
 

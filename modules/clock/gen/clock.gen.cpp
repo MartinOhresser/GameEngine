@@ -188,7 +188,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"day_seconds", "f32", "", false}, {"start_hour", "f32", "", false}, {"days_per_season", "u32", "", false}, {"seasons", "u32", "", false}, {"speed", "u32", "", false}, {"most", "u32", "", false}, {"faster", "u32", "action", false}, {"slower", "u32", "action", false}, {"day_action", "u32", "action", false}, {"season_action", "u32", "action", false}, {"hour", "f32", "", false}, {"day", "u32", "", false}, {"season", "u32", "", false}, {"year", "u32", "", false}, {"game_seconds", "f64", "", false}, {"real_seconds", "f64", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Clock", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Clock", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Clock>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 1> system_0_writes{"clock.Clock"};

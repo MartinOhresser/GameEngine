@@ -5,6 +5,7 @@
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/particles3d/particles3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
@@ -83,6 +84,8 @@ struct Cloud {
 
 /// Every cloud, by emitter. Presentation only: left out of the world fingerprint.
 struct Clouds {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::map<std::uint64_t, Cloud> clouds;
     /// The scene they were let out in: another scene starts without them.
     std::uint32_t scene = 0;
@@ -93,6 +96,8 @@ struct Clouds {
 
 /// The models of the shapes, once made; -1: the renderer has none.
 struct Shapes {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::array<int, shape_count> models{};
     bool made = false;
 

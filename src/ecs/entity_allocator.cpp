@@ -2,6 +2,8 @@
 
 #include "ge/core/assert.hpp"
 
+#include <utility>
+
 namespace ge::ecs {
 
 Entity EntityAllocator::allocate() {
@@ -56,6 +58,40 @@ void EntityAllocator::hash(Hasher& hasher) const {
     for (const std::uint32_t slot : free_) {
         hasher.add(slot);
     }
+}
+
+void EntityAllocator::save(StateWriter& writer) const {
+    writer.number(generations_.size());
+    for (const std::uint32_t generation : generations_) {
+        writer.number(generation);
+    }
+    writer.number(free_.size());
+    for (const std::uint32_t slot : free_) {
+        writer.number(slot);
+    }
+}
+
+void EntityAllocator::load(StateReader& reader) {
+    std::vector<std::uint32_t> generations(reader.count());
+    for (std::uint32_t& generation : generations) {
+        generation = reader.number_as<std::uint32_t>();
+    }
+    std::vector<std::uint8_t> alive(generations.size(), 1U);
+    std::vector<std::uint32_t> free(reader.count());
+    for (std::uint32_t& slot : free) {
+        slot = reader.number_as<std::uint32_t>();
+        if (slot >= alive.size() || alive[slot] == 0U) {
+            reader.fail(); // not a slot, or free twice
+            break;
+        }
+        alive[slot] = 0U;
+    }
+    if (!reader.ok()) {
+        return;
+    }
+    generations_ = std::move(generations);
+    alive_ = std::move(alive);
+    free_ = std::move(free);
 }
 
 } // namespace ge::ecs

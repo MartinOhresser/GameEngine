@@ -257,7 +257,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"on", "bool", "", false}, {"part", "u32", "model_part", false}, {"part2", "u32", "model_part", false}, {"off", "u32", "model_part", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Model>}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<InView>}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Switch>}}};
 
 constexpr std::array<std::string_view, 8> system_0_reads{"model3d.Model", "model3d.InView", "model3d.Switch", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

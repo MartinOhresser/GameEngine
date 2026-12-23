@@ -206,7 +206,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"on", "bool", "", false}, {"radius", "f32", "", false}, {"shape", "bool", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layers", "u32", "layer", true}, {"shields", "u32", "layer", true}, {"speed", "f32", "", false}, {"push_x", "f32", "", false}, {"push_y", "f32", "", false}, {"field", "u32", "field", false}, {"rate", "f32", "", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"touched", "u32", "", false}, {"holds", "u32", "layer", true}, {"held", "f32", "", false}, {"inside", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Area", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Area", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Area>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Shape", "collision2d.Collider", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"area2d.Area"};

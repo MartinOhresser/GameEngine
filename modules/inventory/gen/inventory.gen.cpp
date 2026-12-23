@@ -398,7 +398,12 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_4_fields{{{"select", "u32", "action", false}, {"cancel", "u32", "action", false}, {"cursor_frame", "u32", "", false}, {"holding_frame", "u32", "", false}, {"holding", "bool", "", false}, {"held_container", "u32", "container", false}, {"held_slot", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Slot", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Item", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Gatherer", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Transfer", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Hand", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Slot", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Slot>}, {"Item", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Item>}, {"Gatherer", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Gatherer>}, {"Transfer", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Transfer>}, {"Hand", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Hand>}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"inventory.Slot", "grid2d.Grid", "grid2d.GridPos", "grid2d.GridCursor", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 4> system_0_writes{"inventory.Hand", "inventory.Item", "sprite2d.Sprite", "transform2d.Position"};

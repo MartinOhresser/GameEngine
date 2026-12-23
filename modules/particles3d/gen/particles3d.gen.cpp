@@ -497,7 +497,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"pool", "u32", "", false}, {"max", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Emitter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Budget", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Emitter", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Emitter>}, {"Budget", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Budget>}}};
 
 constexpr std::array<std::string_view, 8> system_0_reads{"particles3d.Emitter", "particles3d.Budget", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Disabled", "transform2d.WorldSpeed", "wind3d.Wind"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

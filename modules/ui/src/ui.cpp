@@ -420,10 +420,12 @@ void wheel(ecs::World& world) {
             ring.x = px;
             ring.y = py;
             ring.restore = params->speed_scale;
-            params->speed_scale = ring.restore * ring.slow;
         } else if (!held && ring.open) {
             ring.open = false;
             params->speed_scale = ring.restore;
+        }
+        if (ring.open) { // every tick: a game taken up again while it is open is slowed too
+            params->speed_scale = ring.restore * ring.slow;
         }
         ring.choice = ring.open ? wheel_pick(ring, px, py) : 4294967295U;
     });

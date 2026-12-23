@@ -569,7 +569,12 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Position>}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Velocity>}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Rotation>}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Orientation>}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Scale>}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Attach>}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Flex>}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<OnPlane>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform3d.Velocity", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Position"};

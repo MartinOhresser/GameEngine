@@ -191,7 +191,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"action", "u32", "action", false}, {"go", "bool", "", false}, {"tall", "f32", "", false}, {"wide", "f32", "", false}, {"lean", "f32", "", false}, {"lean_yaw", "f32", "", false}, {"ticks", "u32", "", false}, {"swings", "f32", "", false}, {"elapsed", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Sway", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pop", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Sway", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Sway>}, {"Pop", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Pop>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"flex3d.Pop"};

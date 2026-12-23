@@ -26,6 +26,9 @@ namespace ge::ecs {
 /// longer exists is skipped silently.
 class Commands {
 public:
+    /// Applied after every system: there is nothing in it between two ticks.
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     Commands() = default;
     Commands(const Commands&) = delete;
     Commands& operator=(const Commands&) = delete;

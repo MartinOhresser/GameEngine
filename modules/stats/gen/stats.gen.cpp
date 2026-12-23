@@ -356,7 +356,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_2_fields{{{"field", "u32", "field", false}, {"on_owner", "bool", "", false}, {"base", "f32", "", false}, {"per_level", "f32", "", false}, {"stat", "u32", "stat", false}, {"inverse", "bool", "", false}, {"whole", "bool", "", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"result", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Level", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Modifier", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Value", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Level", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Level>}, {"Modifier", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Modifier>}, {"Value", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Value>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Owner"};
 constexpr std::array<std::string_view, 3> system_0_writes{"stats.Level", "reserve.Reserve", "transform2d.Disabled"};

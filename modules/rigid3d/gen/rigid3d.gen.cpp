@@ -212,7 +212,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"radius", "f32", "", false}, {"spin_x", "f32", "", false}, {"spin_y", "f32", "", false}, {"spin_z", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Push", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Roll", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Body>}, {"Push", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Push>}, {"Roll", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Roll>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"rigid3d.Push", "collision3d.Contacts", "tag.Tag", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Velocity"};

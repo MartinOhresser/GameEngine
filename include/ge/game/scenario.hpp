@@ -29,8 +29,10 @@ struct ScenarioReport {
 };
 
 /// Runs a scenario headless: starts the game, feeds the scripted inputs, runs
-/// the ticks and evaluates the checks. The scenario then runs a second time
-/// and must end in the same state, which is how a loss of determinism shows up.
+/// the ticks and evaluates the checks. The scenario then runs a second time,
+/// stopped in the middle and taken up again by a new game from a copy of its world
+/// (`app::take_snapshot`): it must end in the same state, which is how a loss of
+/// determinism, or a state that a saved game would lose, shows up.
 [[nodiscard]] ScenarioReport run_scenario(const Game& game, const ScenarioData& scenario,
                                           std::span<const ModuleEntry> modules);
 

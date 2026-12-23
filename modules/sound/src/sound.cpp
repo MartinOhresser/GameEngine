@@ -4,6 +4,7 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/sound/sound.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -195,6 +196,8 @@ void repeats(const Context& context, const tag::Tagged& tags, float delta) {
 
 /// The looping sounds being heard, by sound: kept from one scene to the next.
 struct Looping {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     struct Entry {
         std::uint32_t sound = 0;
         app::Voice voice = 0;
@@ -278,6 +281,20 @@ bool fade_towards(Looping::Entry& entry, float target, float delta, const Contex
     return true;
 }
 
+/// The sounds that Loops say are heard when nothing plays yet: the game was just taken up again
+/// from a copy of its world. They go on from there, instead of rising again from silence.
+void take_up(ecs::World& world, Looping& looping) {
+    world.each<const Loop>([&looping](ecs::Entity, const Loop& loop) {
+        const bool known =
+            std::any_of(looping.entries.begin(), looping.entries.end(),
+                        [&loop](const Looping::Entry& entry) { return entry.sound == loop.sound; });
+        if (loop.audible > 0.0F && !known) {
+            looping.entries.push_back(Looping::Entry{loop.sound, 0, false, loop.audible, loop.fade,
+                                                     loop.music, false, 0.0F});
+        }
+    });
+}
+
 Context context_of(ecs::World& world) {
     const auto* audio = world.resource<app::AudioBackend>();
     const auto* time = world.resource<app::Time>();
@@ -305,6 +322,7 @@ void loops(ecs::World& world) {
     auto* looping = world.resource<Looping>();
     if (looping == nullptr) {
         looping = &world.insert_resource(Looping{});
+        take_up(world, *looping);
     }
     const std::map<std::uint32_t, Wanted> wanted = wanted_loops(world);
     const auto* time = world.resource<app::Time>();

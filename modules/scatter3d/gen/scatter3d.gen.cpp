@@ -428,7 +428,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"radius", "f32", "", false}, {"width", "f32", "", false}, {"depth", "f32", "", false}, {"scatter", "u32", "tag", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Scatter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Choice", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Clearing", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Scatter", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Scatter>}, {"Choice", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Choice>}, {"Clearing", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Clearing>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"scatter3d.Scatter"};

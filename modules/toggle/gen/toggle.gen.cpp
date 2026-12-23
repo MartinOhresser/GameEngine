@@ -248,7 +248,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"toggle", "u32", "tag", false}, {"inverse", "bool", "", false}, {"also", "u32", "tag", false}, {"also_inverse", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Toggle", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"ShownBy", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"ActiveBy", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Toggle", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Toggle>}, {"ShownBy", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<ShownBy>}, {"ActiveBy", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<ActiveBy>}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"toggle.ShownBy", "tag.Tag", "transform2d.Hidden", "transform2d.Disabled", "toggle.ActiveBy"};
 constexpr std::array<std::string_view, 3> system_0_writes{"toggle.Toggle", "transform2d.Hidden", "transform2d.Disabled"};

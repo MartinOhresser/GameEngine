@@ -95,8 +95,17 @@ void ScriptedInput::apply(std::uint64_t tick, Actions& actions) {
 }
 
 void ScriptedInput::hash(Hasher& hasher) const {
-    hasher.add(static_cast<std::uint64_t>(events_.size()));
-    hasher.add(static_cast<std::uint64_t>(next_));
+    // What was applied is in the actions: only what is still to come counts.
+    hasher.add(static_cast<std::uint64_t>(events_.size() - next_));
+    for (std::size_t i = next_; i < events_.size(); i += 1U) {
+        hasher.add(events_[i].tick);
+        hasher.add(std::string_view(events_[i].action));
+        hasher.add(events_[i].value);
+    }
+    for (const auto& [action, value] : held_) {
+        hasher.add(std::string_view(action));
+        hasher.add(value);
+    }
 }
 
 void LiveInput::set(std::string_view action, float value) {

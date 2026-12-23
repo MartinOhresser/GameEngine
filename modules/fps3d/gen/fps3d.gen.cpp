@@ -602,7 +602,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"eye", "u32", "tag", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"z", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Look", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Walk", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Eye", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Carried", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Look", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Look>}, {"Walk", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Walk>}, {"Eye", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Eye>}, {"Carried", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Carried>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"fps3d.Look", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"fps3d.Look", "transform3d.Rotation"};

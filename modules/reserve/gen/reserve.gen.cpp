@@ -602,7 +602,12 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_6_fields{{{"kind", "u32", "resource", false}, {"step", "u32", "", false}, {"add", "f32", "", false}, {"grow", "f32", "", false}, {"action", "u32", "action", false}, {"wait", "u32", "", false}, {"paid", "f64", "", false}, {"rest", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Reserve", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Drain", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Gain", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Transfer", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Purchase", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Ladder", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Reserve", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Reserve>}, {"Drain", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Drain>}, {"Gain", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Gain>}, {"Transfer", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Transfer>}, {"Purchase", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Purchase>}, {"Yield", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Yield>}, {"Ladder", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Ladder>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"reserve.Drain", "reserve.Gain", "transform2d.Disabled", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_0_writes{"reserve.Reserve"};

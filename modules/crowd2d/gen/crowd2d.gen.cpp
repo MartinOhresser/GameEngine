@@ -200,7 +200,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_1_fields{{{"speed", "f32", "", false}, {"away", "u32", "layer", true}, {"away_reach", "f32", "", false}, {"toward", "u32", "tag", false}, {"toward_reach", "f32", "", false}, {"pull", "f32", "", false}, {"home", "u32", "tag", false}, {"leash", "f32", "", false}, {"turn", "f32", "", false}, {"danger", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Apart", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Weave", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Apart", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Apart>}, {"Weave", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Weave>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"crowd2d.Apart"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};

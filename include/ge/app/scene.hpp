@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 
 #include <cstdint>
@@ -15,6 +16,10 @@ namespace ge::app {
 /// button). The app applies it between two ticks through its scene loader, so
 /// the scene never changes in the middle of a tick.
 struct SceneRequest {
+    static constexpr std::string_view saved_as = "app.SceneRequest";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     /// The scene to go to: its index in the game's `scene` list.
     std::optional<std::uint32_t> scene;
     /// Nothing is kept: the entities that ask to stay between scenes (a
@@ -24,6 +29,10 @@ struct SceneRequest {
 
 /// The scene the game is in: its index in the game's `scene` list.
 struct CurrentScene {
+    static constexpr std::string_view saved_as = "app.CurrentScene";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     std::uint32_t index = 0;
 };
 
@@ -31,6 +40,10 @@ struct CurrentScene {
 /// them again; kept up to date when the scene changes.
 class EntityNames {
 public:
+    static constexpr std::string_view saved_as = "app.EntityNames";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     void set(std::string name, ecs::Entity entity) {
         for (auto& item : named_) {
             if (item.first == name) {
@@ -68,6 +81,8 @@ private:
 /// The names of the game's actions, in the order of its `action` list: an
 /// action's index is what a field with `"ref": "action"` holds.
 struct ActionNames {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<std::string> names;
 };
 
