@@ -319,8 +319,8 @@ def rock_and_tool(gerun):
     player.keep(down + 260, "The axe glances off a rock; the pick splits it.")
 
 
-def wreck_apart(gerun):
-    player = Player(gerun, "a_wreck_is_taken_apart", scene="beach")
+def takes_a_board(player):
+    """Walks to the wreck and takes its first board off; returns the tick the axe is let go."""
     tap(player, 5, "take_axe")
     player.do(10, "move_x", 1)
     there = player.first("player.transform3d.Position.x", lambda v: v > 9.95, 10, 400)
@@ -329,8 +329,28 @@ def wreck_apart(gerun):
     player.do(there + 22, "move_y", 0)
     player.do(there + 30, "act", 1)
     player.do(there + 110, "act", 0)
-    player.expect = ["plank_1 gone", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
-    player.keep(there + 130, "A board of the wreck comes off, and is one more piece of wood.")
+    return there + 110
+
+
+def wreck_apart(gerun):
+    player = Player(gerun, "a_wreck_is_taken_apart", scene="beach")
+    done = takes_a_board(player)
+    player.expect = ["tide_board.renew.Spot.taken == 1", "plank_5 alive",
+                     "wood.reserve.Reserve.amount == 1"]
+    player.keep(done + 20, "A board of the wreck comes off, and is one more piece of wood.")
+
+
+def board_brought_back(gerun):
+    player = Player(gerun, "the_sea_brings_a_board_back", scene="beach")
+    done = takes_a_board(player)
+    waited = done + 600
+    player.do(waited, "move_x", -1)
+    player.do(waited + 140, "move_x", 0)
+    state = "tide_board.renew.Spot.state"
+    player.expect = [{"at": waited, "check": state + " == 3"}, state + " == 2",
+                     "tide_board.renew.Spot.taken == 1", "wood.reserve.Reserve.amount == 1"]
+    player.keep(waited + 150, "A board taken from the wreck comes back, but not while one stands "
+                              "there to see it.")
 
 
 def blow_at_nothing(gerun):
@@ -663,7 +683,7 @@ def boat_on_a_phone(gerun):
 
 PLAYED = [rowed_in_rhythm, no_way_off, boat_on_a_phone, someone_fetched, built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
           brought_home, on_dry_land,
-          tree_felled, tree_by_holding, rock_and_tool, wreck_apart, blow_at_nothing,
+          tree_felled, tree_by_holding, rock_and_tool, wreck_apart, board_brought_back, blow_at_nothing,
           one_tool_at_a_time, tree_on_a_phone,
           built_cabin, cabin_to_house, plan_refused, plan_by_the_water, plan_turned,
           nothing_to_bring, cabin_taken_down, cabin_on_a_phone]

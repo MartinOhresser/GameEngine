@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <filesystem>
 #include <optional>
+#include <random>
+#include <string>
 #include <system_error>
 #include <vector>
 
@@ -17,10 +19,15 @@ std::vector<std::byte> bytes_of(unsigned char value) {
     return std::vector<std::byte>(1000U, static_cast<std::byte>(value));
 }
 
-/// A folder of its own, removed when the test ends.
+/// A folder of its own, removed when the test ends. Its name is drawn: several runs of the tests go
+/// on at once, and would clear one another's.
 class Folder {
 public:
-    Folder() : path_(fs::temp_directory_path() / "ge_saved_game_file") { clear(); }
+    Folder()
+        : path_(fs::temp_directory_path() /
+                ("ge_saved_game_file_" + std::to_string(std::random_device{}()))) {
+        clear();
+    }
     Folder(const Folder&) = delete;
     Folder& operator=(const Folder&) = delete;
     Folder(Folder&&) = delete;

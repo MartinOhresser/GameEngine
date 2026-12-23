@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "renew",
+  "version": "0.1.0",
+  "description": "Things that come back once they were taken, in 2D or in 3D: a place makes its thing from a prefab, sees that it is gone (picked up, broken, eaten) and, after a while, when nobody is near enough to see it appear, makes another. Plants and rocks that are gathered, what the sea leaves on a shore, a bonus of an arena, the goods of a shelf, animals that return to a den. For things that come in numbers, at a time of their own, see the module waves; for what is sown once over a ground, scatter2d and scatter3d.",
+  "depends": ["tag", "transform2d"],
+  "components": [
+    {
+      "name": "Spot",
+      "description": "A place that always has its thing, or will have it again: an entity made from prefab at its Position (the transform3d one when it has it, else the transform2d one), turned as its transform3d.Rotation if it has one. The thing belongs to it (transform2d.Owner), and nothing else may. With at_start it is there from the beginning; without, it comes a first time as it comes back. It is gone once its entity is, or once its number field spent (\"module.Component.field\") is at least spent_at while something of it stays there (the stump of a tree, an empty shell): what stays goes, with all that belongs to it, when the next one comes. It comes back after seconds later (a time drawn between after and after_high when after_high is greater), but not while the entity that answers to source (a tag.Tag; none, or no such entity: nobody) is within away world units; and, with on_action, only once that action was pressed after that time (the tide, a new day, a delivery), which it remembers until it can come. back_action is raised as it does. The rest is the module's own state: state (0: not begun, 1: being made, 2: there, 3: gone), thing (the link of its entity), wait (the seconds left before it may come), called (on_action was pressed) and taken (how many times it was gone). A transform2d.Disabled Spot makes nothing and counts nothing; its thing stays.",
+      "replicable": true,
+      "fields": [
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "after", "type": "f32", "default": 60 },
+        { "name": "after_high", "type": "f32", "default": 0 },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "away", "type": "f32", "default": 0 },
+        { "name": "on_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "back_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "at_start", "type": "bool", "default": true },
+        { "name": "spent", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "spent_at", "type": "f32", "default": 1 },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "thing", "type": "u64", "default": 0 },
+        { "name": "wait", "type": "f32", "default": 0 },
+        { "name": "called", "type": "bool", "default": false },
+        { "name": "taken", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "bring_back",
+      "description": "Sees which Spots have lost their thing, counts the time, and asks for the next one when it may come.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position", "transform2d.Owner", "transform2d.Disabled", "tag.Tag"],
+      "writes": ["Spot"]
+    }
+  ]
+}

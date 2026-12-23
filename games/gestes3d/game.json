@@ -39,7 +39,8 @@
     "water3d",
     "boat3d",
     "wind3d",
-    "particles3d"
+    "particles3d",
+    "renew"
   ],
   "simulation": {"tick_rate": 60, "seed": 4},
   "window": {"width": 1280, "height": 720, "adapt": true},
@@ -224,6 +225,7 @@
     "scenarios/struck_too_soon.json",
     "scenarios/the_line_is_brought_home.json",
     "scenarios/the_line_snaps.json",
+    "scenarios/the_sea_brings_a_board_back.json",
     "scenarios/thrown_on_dry_land.json",
     "scenarios/tools_follow_one_another.json"
   ],
