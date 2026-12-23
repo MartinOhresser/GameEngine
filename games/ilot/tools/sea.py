@@ -160,6 +160,7 @@ def her(spot):
         entity(None, on("lets_her_land", "maelle", "transform3d.Rotation.yaw", TO_BEACH)),
         # Where to get off is said near the shore only: there is ground under the raft too.
         flag("may_step", "finds_ground", "loses_ground"),
+        flag("shore_found", "finds_ground", "goes_out"),  # the beach needs no mark any more
         entity(None, watch("walker", "ride3d.Rider.can_leave", "finds_ground", 1, once=False), while_on("near_shore")),
         entity(None, watch("walker", "ride3d.Rider.can_leave", "loses_ground", 0, 0, once=False)),
         entity(None, watch("maelle", "ride3d.Rider.can_leave", "maelle_leaves", 1, once=False),
@@ -212,5 +213,5 @@ def everything(boat_at, spot, mark):
         entity("mark_raft", {"transform3d.Position": xyz(x, 5.2, z), **gold(0.3)},
                there_while("step_raft", False, "raft_reached", True)),
         entity("mark_home", {"transform3d.Position": xyz(spot[0], 3.4, spot[1]), **gold(0.22)},
-               there_while("step_home", False, "rowing")),
+               there_while("step_home", False, "shore_found", True)),
     ]

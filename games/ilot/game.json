@@ -521,6 +521,7 @@
       "near_shore",
       "may_land",
       "may_step",
+      "shore_found",
       "beacon_lit",
       "raft_comes",
       "hud_device",
