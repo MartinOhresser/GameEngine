@@ -21,6 +21,7 @@ import math
 import numpy as np
 
 from common import CUIR, M, PEAU, SKINS, VETEMENT, Model, T, kit, lin, merge, pieces
+from modelkit import gait
 
 # One material for a whole person, coloured per vertex: one draw per moving part instead of three or four.
 HABITANT = M("habitant", 0xFFFFFF, 0.85)
@@ -255,20 +256,18 @@ def lowest_sole(model: Model, pose: dict, scale: float) -> float:
     return float(min(T.apply(worlds[f"pied_{s}"], corners)[:, 1].min() for s in ("g", "d")))
 
 
-def add_clip(model: Model, scale: float, name: str, times, poses, loop: bool = True, lift=None, **extras) -> None:
+def add_clip(model: Model, scale: float, name: str, times, poses, loop: bool = True, heights=None, **extras) -> None:
     """A clip from poses at times: rotations of every bone, and the hips' height that keeps the lower
-    foot on the ground (plus lift[k], in metres, when both feet leave it)."""
+    foot on the ground (or heights[k], of the unscaled skeleton, when the clip knows better)."""
     clip = model.clip(name, loop, **extras)
     poses = [flat_feet(dict(p)) for p in poses]
     for node in NODES:
         angles = [p.get(node, (0, 0, 0)) for p in poses]
         if any(any(abs(a) > 1e-9 for a in key) for key in angles):
             clip.rotate(node, times, [turn(a) for a in angles])
-    heights = []
-    for k, pose in enumerate(poses):
-        y = HIPS * scale - lowest_sole(model, pose, scale) + (lift[k] * scale if lift else 0.0)
-        heights.append((0.0, round(y, 4), 0.0))
-    clip.move("hanches", times, heights)
+    if heights is None:
+        heights = [(HIPS * scale - lowest_sole(model, pose, scale)) / scale for pose in poses]
+    clip.move("hanches", times, [(0.0, round(y * scale, 4), 0.0) for y in heights])
 
 
 def cycle(duration: float, keys: int):
@@ -297,10 +296,30 @@ def keyed(duration: float, steps: list, count: int):
     return times, poses
 
 
-def legs_walking(p: float, swing: float, knee: float) -> dict:
-    s, c = math.sin(p), math.cos(p)
-    return {"jambe_g": (-swing * s, 0, 0), "jambe_d": (swing * s, 0, 0),
-            "tibia_g": (4 + knee * max(0.0, c) ** 1.3, 0, 0), "tibia_d": (4 + knee * max(0.0, -c) ** 1.3, 0, 0)}
+def gait_cycle(duration: float, speed: float, duty: float, clearance: float, height, keys: int = 32):
+    """Times, phases, leg poses and hips heights of a walk. Each foot stays put on the ground for the
+    part duty of the cycle, going back under the body at speed (of the unscaled skeleton), and is
+    lifted by clearance on its way forward. height(q) is how high the hips' joint stands above the
+    ankle of a planted foot, q going from 0 to 1 over each step. The left foot lands at phase pi/2."""
+    times, phases = cycle(duration, keys)
+    legs, heights = [], []
+    for p in phases:
+        over = height((p / math.tau - 0.25) % 0.5 * 2)
+        pose = {}
+        for side, shift in (("g", 0.0), ("d", 0.5)):
+            ahead, lifted = gait.foot_path(p / math.tau - 0.25 + shift, speed * duty * duration, duty)
+            hip, knee = gait.reach(ahead, over - clearance * lifted, THIGH, SHIN)
+            pose[f"jambe_{side}"], pose[f"tibia_{side}"] = (hip, 0, 0), (knee, 0, 0)
+        legs.append(pose)
+        heights.append(over + SOLE - HIP_SIDE[1])
+    return times, phases, legs, heights
+
+
+def walk_height(speed: float, duration: float):
+    """The hips of a walk: lowest as a foot lands, the leg nearly straight, highest half way."""
+    low = math.sqrt(((THIGH + SHIN) * 0.995) ** 2 - (speed * duration / 4) ** 2)
+    high = min(low + 0.04, (THIGH + SHIN) * 0.995)
+    return lambda q: low + (high - low) * math.sin(math.pi * q) ** 2
 
 
 def animate(m: Model, scale: float) -> None:
@@ -315,25 +334,31 @@ def animate(m: Model, scale: float) -> None:
                       "avant_bras_g": (-10 - 2 * breath, 0, -3), "avant_bras_d": (-10 - 2 * breath, 0, 3)})
     add_clip(m, scale, "repos", times, poses)
 
-    times, phases = cycle(1.0, 16)
-    poses = [{**legs_walking(p, 27, 52), "torse": (4, 6 * math.sin(p), 0), "tete": (-2, -5 * math.sin(p), 0),
+    # The speeds announced are rounded: the legs walk at exactly those, once scaled.
+    speed = round(1.25 * scale, 2)
+    times, phases, legs, heights = gait_cycle(1.0, speed / scale, 0.5, 0.11, walk_height(speed / scale, 1.0))
+    poses = [{**leg, "torse": (4, 6 * math.sin(p), 0), "tete": (-2, -5 * math.sin(p), 0),
               "bras_g": (24 * math.sin(p), 0, 6), "bras_d": (-24 * math.sin(p), 0, -6),
               "avant_bras_g": (-14 - 10 * max(0.0, -math.sin(p)), 0, 0),
-              "avant_bras_d": (-14 - 10 * max(0.0, math.sin(p)), 0, 0)} for p in phases]
-    add_clip(m, scale, "marche", times, poses, speed=round(1.25 * scale, 2))
+              "avant_bras_d": (-14 - 10 * max(0.0, math.sin(p)), 0, 0)} for p, leg in zip(phases, legs)]
+    add_clip(m, scale, "marche", times, poses, heights=heights, speed=speed)
 
-    times, phases = cycle(0.64, 16)
-    poses = [{**legs_walking(p, 42, 98), "torse": (14, 9 * math.sin(p), 0), "tete": (-9, -7 * math.sin(p), 0),
+    speed = round(3.4 * scale, 2)
+    # a run: each foot on the ground 0.3 of the cycle, then a flight
+    times, phases, legs, heights = gait_cycle(
+        0.64, speed / scale, 0.3, 0.3,
+        lambda q: 0.725 - 0.02 * math.sin(math.pi * q / 0.6) if q < 0.6 else 0.725 + 0.06 * math.sin(math.pi * (q - 0.6) / 0.4))
+    poses = [{**leg, "torse": (14, 9 * math.sin(p), 0), "tete": (-9, -7 * math.sin(p), 0),
               "bras_g": (48 * math.sin(p), 0, 9), "bras_d": (-48 * math.sin(p), 0, -9),
-              "avant_bras_g": (-86, 0, 0), "avant_bras_d": (-86, 0, 0)} for p in phases]
-    add_clip(m, scale, "course", times, poses, lift=[0.075 * abs(math.sin(p)) ** 2 for p in phases],
-             speed=round(3.4 * scale, 2))
+              "avant_bras_g": (-86, 0, 0), "avant_bras_d": (-86, 0, 0)} for p, leg in zip(phases, legs)]
+    add_clip(m, scale, "course", times, poses, heights=heights, speed=speed)
 
-    times, phases = cycle(1.1, 16)
-    poses = [{**legs_walking(p, 21, 40), "torse": (-5, 3 * math.sin(p), 0), "tete": (3, 0, 0),
+    speed = round(0.95 * scale, 2)
+    times, phases, legs, heights = gait_cycle(1.1, speed / scale, 0.5, 0.08, walk_height(speed / scale, 1.1))
+    poses = [{**leg, "torse": (-5, 3 * math.sin(p), 0), "tete": (3, 0, 0),
               "bras_g": (-24 + 2 * math.sin(2 * p), 0, -3), "bras_d": (-24 + 2 * math.sin(2 * p), 0, 3),
-              "avant_bras_g": (-74, 0, -8), "avant_bras_d": (-74, 0, 8)} for p in phases]
-    add_clip(m, scale, "porter", times, poses, speed=round(0.95 * scale, 2))
+              "avant_bras_g": (-74, 0, -8), "avant_bras_d": (-74, 0, 8)} for p, leg in zip(phases, legs)]
+    add_clip(m, scale, "porter", times, poses, heights=heights, speed=speed)
 
     stance = {"jambe_g": (-20, 0, 3), "tibia_g": (22, 0, 0), "jambe_d": (13, 0, -3), "tibia_d": (7, 0, 0)}
     ready = {**stance, "torse": (8, 0, 0), "tete": (8, 0, 0), "bras_d": (-38, 0, -6), "avant_bras_d": (-58, 0, 0),
