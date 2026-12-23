@@ -125,8 +125,8 @@ Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un
 - **Les vagues** : hauteur (`swell`), longueur, direction, crêtes (`chop`), vitesse. Elles meurent là où le fond du relief affleure, et s'arrêtent avec la pause.
 - **Flotter** : `water3d.Floats` pose l'entité sur la surface et la penche ; les vagues plus courtes que `span` passent dessous. Sous `draft` d'eau, elle repose sur le fond.
 - **L'écume** : le long du rivage (`foam`), et autour des entités `water3d.Foam` (un rocher, un ponton, une coque), que le relief ne connaît pas.
+- **Un bateau** : `Foam.front` et `Foam.back` resserrent le contour (0 : la pointe d'une étrave), et `Foam.dry` en retire l'eau, sans quoi la mer remplit une coque ouverte. `water3d.Wake` laisse derrière un point de l'entité (la poupe, une pelle de rame, les jambes de qui patauge) une écume qui s'étale et s'efface ; `Foam.life` et `Foam.grow` font la même chose pour une éclaboussure posée à la main.
 - **Pour un module** : `ge/mod/water3d/surface.hpp` donne la hauteur, la profondeur et la normale de l'eau en un point, maintenant ou quelques secondes plus tard (nager, pêcher, ramer).
-
 - **L'aspect** : `clarity` dit jusqu'à quelle épaisseur d'eau on voit le fond, `red`… et `red2`… sont les couleurs de l'eau peu profonde et profonde, `ripple` la force des rides, `roughness` la largeur de la traînée du soleil. Les ombres du soleil et l'image de film s'y appliquent quand la scène les demande.
 - **Sans GPU**, elle est peinte en carrés plats, sans vagues ni reflets. Le relief ne s'y reflète qu'à partir de la qualité 2 (`graphics_quality`).
 

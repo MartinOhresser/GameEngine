@@ -10,7 +10,7 @@
 Texture2D bottom_map : register(t0, space2);
 SamplerState bottom_sampler : register(s0, space2);
 
-static const int most_foams = 24;
+static const int most_foams = 48;
 
 cbuffer Water : register(b1, space3)
 {
@@ -20,7 +20,9 @@ cbuffer Water : register(b1, space3)
     float4 land;     // rgb: the colour of the land in the reflections; w: how much of it shows
     float4 detail;   // x: strength of the small waves, y: depth foamed along a shore, z: shapes
     float4 foam_place[most_foams]; // xy: middle (x and z), zw: cosine and sine of the yaw
-    float4 foam_size[most_foams];  // xy: half sizes, z: reach, w: strength, below 0 for an ellipse
+    float4 foam_size[most_foams];  // xy: half sizes, z: reach, w: strength
+    float4 foam_ends[most_foams];  // x: share of the width at the front, y: at the back, z: 1 when
+                                   // there is no water inside, w: 1 for an ellipse
 };
 
 struct Input
@@ -93,27 +95,38 @@ float2 land_mirrored(float3 from, float3 way)
     return float2(found * land.w, away);
 }
 
-// How near `at` is to the outline of a shape in the water: 1 on it, 0 from its reach on.
+// How far `at` is from the outline of a shape in the water, below 0 inside of it.
+float beyond_shape(int i, float2 at)
+{
+    float2 gap = at - foam_place[i].xy;
+    float2 turned = float2(gap.x * foam_place[i].z - gap.y * foam_place[i].w,
+                           gap.x * foam_place[i].w + gap.y * foam_place[i].z);
+    float2 half_size = max(foam_size[i].xy, 0.01);
+    if (foam_ends[i].w > 0.5) {
+        return (length(turned / half_size) - 1.0) * min(half_size.x, half_size.y);
+    }
+    float along = saturate(abs(turned.y) / half_size.y);
+    float end = turned.y < 0.0 ? foam_ends[i].x : foam_ends[i].y;
+    half_size.x *= lerp(1.0, end, along * along * along);
+    float2 beyond = abs(turned) - half_size;
+    return length(max(beyond, 0.0)) + min(max(beyond.x, beyond.y), 0.0);
+}
+
+// How near `at` is to the outline of a shape in the water: 1 on it, 0 from its reach on. Below 0
+// where a shape keeps the water out.
 float around_shapes(float2 at, float ragged)
 {
     float most = 0.0;
+    bool dry = false;
     int count = min((int)detail.z, most_foams);
     for (int i = 0; i < count; i++) {
-        float2 gap = at - foam_place[i].xy;
-        float2 turned = float2(gap.x * foam_place[i].z - gap.y * foam_place[i].w,
-                               gap.x * foam_place[i].w + gap.y * foam_place[i].z);
-        float2 half_size = max(foam_size[i].xy, 0.01);
-        float2 beyond = max(abs(turned) - half_size, 0.0);
-        float away = length(beyond);
-        if (foam_size[i].w < 0.0) {
-            float round_share = length(turned / half_size);
-            away = max(round_share - 1.0, 0.0) * min(half_size.x, half_size.y);
-        }
+        float away = beyond_shape(i, at);
+        dry = dry || (away < 0.0 && foam_ends[i].z > 0.5);
         float reach = max(foam_size[i].z, 0.01);
-        float near_it = 1.0 - smoothstep(0.15, 1.0, away / reach + (ragged - 0.5) * 0.9);
-        most = max(most, near_it * abs(foam_size[i].w));
+        float near_it = 1.0 - smoothstep(0.15, 1.0, max(away, 0.0) / reach + (ragged - 0.5) * 0.9);
+        most = max(most, near_it * foam_size[i].w);
     }
-    return most;
+    return dry ? -1.0 : most;
 }
 
 // How much of the surface is foam, 0 to 1.
@@ -124,6 +137,9 @@ float foam_at(Input input, float column, float deep, float share, float seconds,
     float fine = noise_slope(at * 3.7 - float2(seconds * 0.21, seconds * 0.16)).x;
     float ragged = coarse * 0.6 + fine * 0.4;
     float foam = around_shapes(at, ragged);
+    if (foam < 0.0) {
+        discard;
+    }
     float width = detail.y;
     if (width > 0.0) {
         // The lip of the water on the sand, then lines that roll in to it.
