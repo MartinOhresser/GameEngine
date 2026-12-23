@@ -86,7 +86,7 @@ def ear():
     part = {"transform3d.Position": {}}
     listens = entity("ear", part, {
         "transform3d.Attach": xyz(0, 0.25, 0), "collision3d.Sphere": {"radius": 0.7},
-        "interact3d.Usable": {"prompt": "do.talk", "action": "talk_maelle", "range": 4}}, during("held_still", True))
+        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4}}, during("held_still", True))
     return listens
 
 
@@ -103,13 +103,13 @@ def talks():
         flag("of_her_ship", "talk_wreck", "wreck_is_told"),
         entity(None, press("talked", "wreck_is_told"), while_on("of_her_ship")),
         # Her cabin, once it stands.
-        flag("cabin_two_waits", "cabin_two_built", "cabin_two_told"),
+        flag("cabin_two_waits", "cabin_two_built", "she_thanked"),
         entity(None, press("talk_maelle", "talk_cabin_two"), while_on("cabin_two_waits")),
-        flag("of_her_cabin", "talk_cabin_two", "cabin_two_told"),
-        entity(None, press("talked", "cabin_two_told"), while_on("of_her_cabin")),
+        flag("of_her_cabin", "talk_cabin_two", "she_thanked"),
+        entity(None, press("talked", "she_thanked"), while_on("of_her_cabin")),
         # In between.
         flag("chats", "chat_on", "cabin_two_built"),
-        entity(None, press("wreck_is_told", "chat_on", 2)), entity(None, press("cabin_two_told", "chat_on", 2)),
+        entity(None, press("wreck_is_told", "chat_on", 2)), entity(None, press("she_thanked", "chat_on", 2)),
         entity(None, press("talk_maelle", "talk_salvage"), while_on("chats", False, "wreck_down", True)),
         entity(None, press("talk_maelle", "talk_planks"), while_on("chats", False, "wreck_down")),
     ]
@@ -117,11 +117,11 @@ def talks():
 
 # ------------------------------------------------------------------------------------ the thread
 def everything(wreck_at, mark):
-    done = {"salvage": "keel_reached", "cabin_two": "cabin_two_told"}
+    done = {"salvage": "keel_reached", "cabin_two": "she_thanked"}
     x, z = "transform3d.Position.x", "transform3d.Position.z"
     return [
         *wreck(wreck_at, mark), *talks(),
-        flag("has_cabin_two", "cabin_two_built"),
+        flag("has_cabin_two", "cabin_two_built"), flag("cabin_two_told", "she_thanked"),
         # Each work has its word as it begins, whichever comes first.
         entity(None, press("begin_settle", "salvage_near", 660)),
         entity(None, press("salvage_near", "begin_salvage"), while_on("wreck_told", True)),

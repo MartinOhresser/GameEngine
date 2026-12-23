@@ -47,7 +47,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
         "collision3d.Sphere": {"radius": 0.7},
-        "interact3d.Usable": {"prompt": "do.talk", "action": "talk_maelle", "range": 4},
+        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4},
         "toggle.ActiveBy": {"toggle": "step_settle", "also": "held_still", "also_inverse": true}
       }
     },

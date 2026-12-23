@@ -423,7 +423,7 @@ def rows_home(p):
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
-    talks(p.on("held_still"), "step_beacon")
+    talks(p.on("held_still"), "step_settle")
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
@@ -530,7 +530,7 @@ def the_play_goes_on(gerun):
 def skips_to(p, step):
     """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle"]
+    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon"]
     # These end their step by themselves; the boat has to be there for what comes next.
     ends = {"axe": "axe_made", "night": "slept", "boat": "boat_built"}
     for name in names[:names.index(step)]:
