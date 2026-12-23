@@ -70,6 +70,25 @@ void attach(ecs::World& world) {
     });
 }
 
+void bring_to_plane(ecs::World& world) {
+    std::vector<std::pair<ecs::Entity, transform2d::Position>> missing;
+    world.each<const ToPlane, const Position>(
+        [&](ecs::Entity entity, const ToPlane& plane, const Position& position) {
+            if (plane.scale == 0.0F) {
+                return;
+            }
+            const transform2d::Position flat{position.x / plane.scale, position.z / plane.scale};
+            if (auto* now = world.get<transform2d::Position>(entity); now != nullptr) {
+                *now = flat;
+            } else {
+                missing.emplace_back(entity, flat);
+            }
+        });
+    for (const auto& [entity, position] : missing) {
+        static_cast<void>(world.insert(entity, position));
+    }
+}
+
 void remember(ecs::World& world) {
     const auto* time = world.resource<app::Time>();
     if (time == nullptr || !time->interpolate) {
@@ -104,6 +123,9 @@ void place_on_plane(ecs::World& world) {
     std::vector<std::pair<ecs::Entity, Rotation>> unturned;
     world.each<const OnPlane, const transform2d::Position>(
         [&](ecs::Entity entity, const OnPlane& plane, const transform2d::Position& now) {
+            if (world.get<ToPlane>(entity) != nullptr) {
+                return; // its 3D Position leads
+            }
             const transform2d::Position flat = transform2d::drawn_position(world, entity, now);
             Position placed{flat.x * plane.scale, plane.height, flat.y * plane.scale};
             if (plane.ground) {

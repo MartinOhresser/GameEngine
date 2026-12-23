@@ -12363,6 +12363,15 @@
           },
           "additionalProperties": false
         },
+        "transform3d.ToPlane": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "tug.Tug": {
           "type": "object",
           "properties": {
@@ -26058,6 +26067,15 @@
                   },
                   "ground": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.ToPlane": {
+                "type": "object",
+                "properties": {
+                  "scale": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
