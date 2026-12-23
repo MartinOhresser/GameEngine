@@ -24,8 +24,8 @@ CAST = {
     "tiago": ((250, 200, 110), "habitant_c"),
 }
 SPEAKERS = {**words.SPEAKERS, **{who: colour for who, (colour, _) in CAST.items()}}
-# Those who say nothing. There is one model too few: the second sailor has that of Tiago for now.
-SILENT = {"sailor_1": "habitant_b", "sailor_2": "habitant_c", "grandmother": "habitant_f", "sister": "enfant_b"}
+# Those who say nothing.
+SILENT = {"sailor_1": "habitant_b", "sailor_2": "matelot", "grandmother": "habitant_f", "sister": "enfant_b"}
 
 
 def _asks(talk):

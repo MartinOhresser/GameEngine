@@ -5,10 +5,28 @@ actions come from story.py. While the player is held still (a talk, the night, t
 import os
 
 import hands
-import words
+import settle
+import story
+import words_home
+import words_sea
 from gamekit import Kit, Theme
 from gamekit.hud import NUMBER, Hud
 from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
+
+
+class words:
+    """What is said of the whole age (words_home.py), as far as the game goes: it ends with the great fire, for now."""
+
+    SPEAKERS, FACES, TALKS = words_home.SPEAKERS, words_home.FACES, words_home.TALKS
+    THOUGHTS = {action: "think_answer" if action == "begin_end" else thought
+                for action, thought in words_home.THOUGHTS.items() if action != "raft_answers"}
+    CHATTER = words_home.CHATTER
+    MEETINGS = words_home.MEETINGS | {"talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
+    GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
+             for step, lines in words_home.GOALS.items() if step in story.NAMES}
+    WORDS = {language: {**texts, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
+             for language, texts in words_home.WORDS.items()}
+
 
 GOLD = 0xFFD88A
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
@@ -34,10 +52,7 @@ GOALS = {
     "wood": [("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
     "cabin": [("place", "planner", "build3d.Builder.placed", 1), ("build", "carrier", "build3d.Bringer.share", 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
-    "maelle": [("talk",)],
-    "boat": [("plank", "plank", AMOUNT, 6), ("rope", "rope", AMOUNT, 1), ("mend",)],
-    "beacon": [("beacon_wood", "wood", AMOUNT, 8), ("beacon_place", "has_beacon", ON, 1),
-               ("beacon_light",)],
+    **words.GOALS,
 }
 
 
@@ -74,8 +89,12 @@ def thoughts():
         *[entity(f"starts_{thought}", {"dialogue.Start": {"action": action, "talk": thought, "on": "thoughts",
                                                           "once": True, "busy": 2}})
           for action, thought in words.THOUGHTS.items()],
+        # What is said while one rows home: each waits for the one before.
+        *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
+                                                       "busy": 1}}) for action, said in words.CHATTER.items()],
         entity("hush", {"dialogue.Line": {"talk": "hush", "text": "hud.space", "hold": 0.02}}),
-        entity("starts_hush", {"dialogue.Start": {"action": "talk", "talk": "hush", "on": "thoughts", "busy": 2}}),
+        *[entity(f"hush_{said}", {"dialogue.Start": {"action": action, "talk": "hush", "on": "thoughts", "busy": 2}})
+          for action, said in words.MEETINGS.items()],
     ]
 
 
@@ -83,11 +102,12 @@ def talk():
     """Maelle: at the pace of the player, who chooses what to ask her."""
     return [*hud.talk(advance="talk_on", opened="hold_still", closed="talked", speed=42), *hud.speakers(words.SPEAKERS),
             *hud.leans_in(hands.FOV, 46, "talk", "talked"),
-            entity("starts_maelle", {"dialogue.Start": {"action": "talk", "talk": "maelle", "on": "talk"}})]
+            *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "talk"}})
+              for action, said in words.MEETINGS.items()]]
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed"}
+LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm"}
 
 
 def helps():
@@ -102,6 +122,14 @@ def helps():
     return made
 
 
+def ashore():
+    """The way out of the boat, said only near the shore and where there is ground to step on."""
+    seen = lambda: hud.when("may_step", ON)
+    stack, pill = hud.stack("ashore", (0.5, 1), 0, -66, (0.5, 0.5), {**hud.frame("pill", (12, 8), height=46), **seen()}, gap=12)
+    return [pill, *hud.key(stack, 0, "key.leave", "key.leave_pad", also=("may_step", ON, 1, 1)),
+            hud.item(stack, 1, hud.text("do.ashore", hud.look.prompt), seen())]
+
+
 def news():
     great = lambda name, action: hud.news(f"say.{name}", action)
     small = lambda name, action: hud.news(f"say.{name}", action, size=27, seconds=1.4, at=(0.5, 0.36),
@@ -112,8 +140,11 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("coconut", "got_coconut"),
+        *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("built", "cabin_built"), *great("fed_up", "eats"), *great("boat_built", "boat_built"),
+        *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
+        *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *helps(),
         entity("help_book", on_screen(0.5, 0.62), hud.text("help.book", 24, hud.look.gold, (0.5, 0.5)),
                hud.frame("pill", (20, 9), layer=hud.look.layer - 1),
@@ -163,7 +194,10 @@ def paused():
             "action": "leave", "saved": "left", "failed": "left", "taken_up": "resume"}}),
         entity("saves", {"saved_game.Save": {
             "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
-        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"]]
+        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"],
+        # Settling in is long: each thing done there is kept.
+        *[entity(None, press(done, "save_game", 30)) for done in (
+            "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built")]]
 
 
 def everything():

@@ -21,7 +21,7 @@
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
   },
   "parts": [
-    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 8}}},
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 20}}},
     {
       "components": {
         "transform3d.Position": {},

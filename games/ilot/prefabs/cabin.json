@@ -183,6 +183,29 @@
       }
     },
     {
+      "name": "daylight",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.9, "z": 0},
+        "light3d.PointLight": {"radius": 6},
+        "tag.Tag": {"tag": "cabin_light"},
+        "blend.Blend": {"source": "day", "field": "blend.Blend.now", "length": 24},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lamp",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.9, "y": 2.8, "z": 2.4},
+        "light3d.PointLight": {"red": 255, "green": 176, "blue": 96, "radius": 7, "intensity": 1.1, "flicker": 0.12},
+        "toggle.ActiveBy": {"toggle": "evening", "also": "has_cabin"},
+        "toggle.ShownBy": {"toggle": "evening", "also": "has_cabin"}
+      }
+    },
+    {
       "name": "sleep",
       "components": {
         "transform3d.Position": {},
@@ -204,29 +227,6 @@
         "bind.Bind": {"source": "collision3d.Sensor.inside", "target": "mesh3d.Material.alpha", "out_low": 255, "out_high": 0},
         "toggle.ActiveBy": {"toggle": "step_night", "also": "fire_fed"},
         "toggle.ShownBy": {"toggle": "step_night", "also": "fire_fed"}
-      }
-    },
-    {
-      "name": "daylight",
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 1.9, "z": 0},
-        "light3d.PointLight": {"radius": 6},
-        "tag.Tag": {"tag": "cabin_light"},
-        "blend.Blend": {"source": "day", "field": "blend.Blend.now", "length": 24},
-        "build3d.InStage": {"first": 3},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "lamp",
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.9, "y": 2.8, "z": 2.4},
-        "light3d.PointLight": {"red": 255, "green": 176, "blue": 96, "radius": 7, "intensity": 1.1, "flicker": 0.12},
-        "toggle.ActiveBy": {"toggle": "evening", "also": "has_cabin"},
-        "toggle.ShownBy": {"toggle": "evening", "also": "has_cabin"}
       }
     }
   ]

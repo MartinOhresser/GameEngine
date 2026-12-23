@@ -57,7 +57,7 @@ THOUGHTS = {
 # action: what is said on the way back
 CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "home_sand"}
 # action that opens a talk held with her, the player still: the raft reached (E), then the sand under both feet
-MEETINGS = {"talk": "raft", "maelle_lands": "landing"}
+MEETINGS = {"talk": "raft", "maelle_speaks": "landing"}
 
 # step: its lines, in the shape of hud.py: (line, tag, field, how many), or a line that is
 # only said. sign_seen, aboard, raft_reached, maelle_aboard and landed (on at maelle_lands) are flags (toggle.Toggle) of
@@ -144,10 +144,11 @@ _WORDS = {
     "do.board": ("Monter dans la barque", "Climb into the boat"),
     "do.welcome": ("Faire monter Maëlle", "Help Maëlle aboard"),
     "do.ashore": ("Débarquer", "Go ashore"),
+    "key.leave": ("R", "R"), "key.leave_pad": ("B", "B"),
     "say.deep": ("Trop profond pour descendre.", "Too deep to get out."),
     "say.rescued": ("Maëlle est sauvée", "Maëlle is safe"),
-    "help.boat": ("Z ou W : ramer     Q et D : tourner     Clic gauche : coup appuyé     R : débarquer",
-                  "W: row     A and D: turn     Left click: strong stroke     R: go ashore"),
+    "help.boat": ("Z ou W : ramer     Q et D : tourner     Clic gauche, au début du coup : en rythme",
+                  "W: row     A and D: turn     Left click as a stroke starts: in rhythm"),
 }
 
 GONE = ("think.maelle.", "maelle.", "me.sand", "me.plan", "ask.trade", "ask.boat", "goal.maelle")

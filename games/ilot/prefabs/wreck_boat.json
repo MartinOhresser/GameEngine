@@ -1,0 +1,61 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "wreck_boat",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
+    "collision3d.Sensor": {},
+    "scatter3d.Clearing": {"radius": 2.8000000000000003},
+    "build3d.Site": {
+      "stages": 3,
+      "work": 4,
+      "width": 2.0,
+      "depth": 4.4,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "boat_built"
+    },
+    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
+    "tag.Tag": {"tag": "wreck_boat"},
+    "toggle.ActiveBy": {"toggle": "step_boat"}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "rope", "amount": 1}}},
+    {
+      "name": "stove_in",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": -0.1, "z": 0, "around": false, "roll": 20, "pitch": -4},
+        "build3d.InStage": {"first": 0, "last": 1},
+        "model3d.Model": {"model": "barque_a"}
+      }
+    },
+    {
+      "name": "planked",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": -0.05, "z": 0, "around": false, "roll": 8},
+        "build3d.InStage": {"first": 2, "last": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "barque_b"}
+      }
+    },
+    {
+      "name": "hull",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.4, "z": 0},
+        "build3d.InStage": {"first": 0, "last": 2},
+        "collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
+        "collision3d.Solid": {}
+      }
+    }
+  ]
+}
