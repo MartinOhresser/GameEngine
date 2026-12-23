@@ -144,10 +144,11 @@ _WORDS = {
     "do.board": ("Monter dans la barque", "Climb into the boat"),
     "do.welcome": ("Faire monter Maëlle", "Help Maëlle aboard"),
     "do.ashore": ("Débarquer", "Go ashore"),
+    "key.leave": ("R", "R"), "key.leave_pad": ("B", "B"),
     "say.deep": ("Trop profond pour descendre.", "Too deep to get out."),
     "say.rescued": ("Maëlle est sauvée", "Maëlle is safe"),
-    "help.boat": ("Z ou W : ramer     Q et D : tourner     Clic gauche : coup appuyé     R : débarquer",
-                  "W: row     A and D: turn     Left click: strong stroke     R: go ashore"),
+    "help.boat": ("Z ou W : ramer     Q et D : tourner     Clic gauche, au début du coup : en rythme",
+                  "W: row     A and D: turn     Left click as a stroke starts: in rhythm"),
 }
 
 GONE = ("think.maelle.", "maelle.", "me.sand", "me.plan", "ask.trade", "ask.boat", "goal.maelle")

@@ -12,6 +12,8 @@ _found = importlib.util.spec_from_file_location("gestures", GESTURES / "tools" /
 gestures = importlib.util.module_from_spec(_found)
 _found.loader.exec_module(gestures)
 
+import sea  # noqa: E402 (it reads the gestures above)
+
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod"]
 
@@ -25,7 +27,7 @@ def player(start, yaw):
             "collision3d.Contacts": {},
             "fps3d.Look": {"yaw": yaw},
             "fps3d.Walk": {"min_ground": -1.0, "speed": 4.2, "run_speed": 7},  # waist deep at most
-        }, while_on("held_still", inverse=True)),
+        }, sea.rider(), while_on("held_still", inverse=True)),
         entity("camera", tag("eye"), {
             "transform3d.Position": {},
             "camera3d.Camera": {"fov": FOV, "near_clip": 0.05, "far_clip": 3000},

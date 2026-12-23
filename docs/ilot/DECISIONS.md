@@ -51,7 +51,6 @@ Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape
 - **La hachette coupe et bâtit** : pas de maillet à fabriquer en plus.
 - **Le jour suit l'histoire** : chaque étape a son heure, vers laquelle le soleil glisse. Personne n'est pressé par la nuit, et chaque geste a la lumière qui lui va.
 - **Pas de jauge de survie** (faim, soif, froid) : l'objectif les raconte.
-- **Maëlle arrive seule**, au deuxième matin, attirée par le feu, avec sa barque percée. Aller la chercher en mer demanderait de naviguer, que l'âge 1 apporte.
 - **Une seule nuit de feu** au lieu de trois : 10 à 15 minutes bien remplies d'abord.
 - **La fin se regarde depuis la plage du réveil**, dans la même scène : le grand feu, un jour qui passe, un radeau qui répond. Elle ramène à l'écran titre : l'âge 1 n'existe pas encore, « la suite » ne mènerait nulle part.
 - **On enjambe les rondins** d'un palmier abattu pour les ramasser, sans touche ni détour.
@@ -76,6 +75,14 @@ Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène rest
 - **Les questions restent libres**, et toutes les conversations finissent sur « Montez ». Rien ne presse et rien ne se rate.
 - **En ramant, on ne choisit rien** : les pensées et les répliques du retour passent seules, avec le nom de qui parle.
 - **Les objectifs ne disent pas où aller** : ils nomment ce qu'on voit (le point jaune, le radeau, la plage).
+
+Choix pris en l'assemblant dans le jeu (`games/ilot/tools/sea.py`), les plus simples à chaque fois :
+
+- **La barque de l'épave est visible dès le premier jour**, crevée, à côté de l'épave ; on ne peut la réparer qu'au deuxième matin. Réparée, elle glisse d'elle-même à l'eau.
+- **Regarder suffit pour le signe** : sur la plage, les yeux tournés vers le radeau une seconde, et la vue se resserre dessus. Pas de touche à trouver.
+- **On rame dans la baie, pas autour de l'île** : le courant ramène à 110 m du milieu de la baie, un peu avant le récif.
+- **Maëlle descend juste après le joueur**, sans touche en plus, dès qu'il y a du sable à portée. Près du radeau, elle reste à bord.
+- **« R : débarquer » ne s'affiche que près de la plage.** Contre le radeau, la touche marche aussi : on peut y poser le pied, et remonter.
 
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 

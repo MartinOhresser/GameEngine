@@ -2,26 +2,25 @@
 who rows, then walking up the beach.
 
 A mood is a set of animations, an item of the game's animation_set list; an action takes her from one to the next.
-Three come from the game:
+Four come from the game:
 
     maelle_comes    she may come aboard: she takes the free place of the boat (its tag boat_place)
     maelle_leaves   the boat is home: she gets off onto the nearest dry ground (refused while there is none, and she
-                    then waits for the next one), and walks to the entity tagged maelle_spot
+                    then waits for the next one)
+    maelle_goes     what there was to say is said: she walks to the entity tagged maelle_spot
     maelle_sees     raised here when what she looks for is near: the raft can answer to it too
 
-and three say what became of it: maelle_boards, maelle_lands, maelle_there (she has reached her spot).
+and four say what became of it: maelle_boards, maelle_lands, maelle_there (she has reached her spot), and maelle_stays
+(she could not: no free place near enough, or no ground).
 
 She is a prefab of two entities, both facing -Z like everything that walks here: her body (tag maelle), whose
 Position is its middle, and her model (tag maelle_model), whose feet are half a body lower. Put it on the raft, with
-raft_place(); the boat has a part with boat_place(). The game lists TAGS, ACTIONS and MOODS, and the modules ride3d
-(before fps3d) and animation3d."""
+raft_place(); the boat has a part with boat_place(). The game lists MOODS, and the modules ride3d (before fps3d)
+and animation3d."""
 
 from kit import entity, on, press, tag, watch, xyz
 
 MOODS = ["adrift", "rises", "calls", "boards", "rides", "ashore"]
-TAGS = ["maelle", "maelle_model", "maelle_spot", "raft_place", "boat_place"]
-ACTIONS = ["maelle_comes", "maelle_leaves", "maelle_sees", "maelle_calls", "maelle_boards", "maelle_sits",
-           "maelle_lands", "maelle_there"]
 SET, TURN, MOVING = "animation3d.Animator.set", "animation3d.Heading.turn", "animation3d.Animator.moving"
 RISES, BOARDS = 175, 165  # ticks: the end of the gestures redresser and embarquer, 3 s and 2.8 s
 TURNS = 110         # degrees a second
@@ -41,9 +40,9 @@ def prefab(player="walker", sees=45, when=None):
         "fps3d.Walk": {"speed": WALKS, "acceleration": 5, "braking": 8, "jump_height": 0},
         "fps3d.WalkTo": {"target": "maelle_spot", "on": False, "stop": 0.3, "arrived_action": "maelle_there"},
         "ride3d.Rider": {"board": "maelle_comes", "leave": "maelle_leaves", "seat": "boat_place",
-                         "starts_on": "raft_place", "range": 8, "sit": round(SIT, 3), "step_out": 3, "drop": 1.6,
+                         "starts_on": "raft_place", "range": 14, "sit": round(SIT, 3), "step_out": 3, "drop": 1.6,
                          "turned": "transform3d.Rotation.yaw",
-                         "seated_action": "maelle_boards", "left_action": "maelle_lands"},
+                         "seated_action": "maelle_boards", "left_action": "maelle_lands", "refused_action": "maelle_stays"},
         "animation3d.Heading": {"turn": TURNS, "yaw": 180, "toward": player, "within": sees}, **when},
         "parts": [entity(None, {
             "transform3d.Position": {}, "transform3d.Attach": {**xyz(0, -TALL / 2, 0), "yaw": 180},
@@ -80,5 +79,5 @@ def moods():
         becomes("boards", "maelle_boards"), entity(None, on("maelle_boards", "maelle", TURN, 0)),
         entity(None, press("maelle_boards", "maelle_sits", BOARDS)), becomes("rides", "maelle_sits"),
         becomes("ashore", "maelle_lands"), entity(None, on("maelle_lands", "maelle", TURN, TURNS)),
-        entity(None, on("maelle_lands", "maelle", "fps3d.WalkTo.on", 1)),
+        entity(None, on("maelle_goes", "maelle", "fps3d.WalkTo.on", 1)),
     ]

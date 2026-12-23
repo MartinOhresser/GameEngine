@@ -20,6 +20,7 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 import ambiance  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
+import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
 import story  # noqa: E402
 from gamekit import fonts, sounds  # noqa: E402
@@ -30,8 +31,8 @@ START_Z = 34.0
 YAW = -9  # north, a little east, as the concept looks
 
 MODULES = [
-    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "postfx", "collision3d", "rigid3d", "fps3d",
-    "interact3d", "bind", "toggle", "terrain3d", "water3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
+    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "postfx", "collision3d", "rigid3d", "ride3d", "fps3d",
+    "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
     "animation3d", "saved_game",
@@ -259,6 +260,9 @@ ACTION_FIELDS = {
     "build3d.Bringer": ("action", "brought_action", "empty_action"),
     "saved_game.Save": ("action", "saved", "failed", "taken_up"),
     "saved_game.Load": ("action", "found", "unreadable", "newer"),
+    "ride3d.Rider": ("board", "leave", "seated_action", "left_action", "refused_action"),
+    "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
+    "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
     "build3d.Site": ("supplied_action", "stage_action", "built_action"),
 }
 
@@ -293,7 +297,7 @@ def manifest(entities, prefabs):
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "fishes, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
-                       "the first survivor and lights a beacon that another raft answers. In first person, made of the "
+                       "the wreck, rows to the raft of the first survivor and brings her home, then lights a beacon that another raft answers. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 7},
@@ -304,9 +308,9 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan"],
+            "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat"],
             "material": ["wood", "frame", "trunk"], "resource": resources,
-            "animation_set": story.MOODS, "model_part": ["allume", "eteint"]},
+            "animation_set": maelle.MOODS, "model_part": ["allume", "eteint", "rames_rangees"]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
     }, entities))

@@ -1,0 +1,45 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "maelle",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "transform3d.Velocity": {},
+    "tag.Tag": {"tag": "maelle"},
+    "collision3d.Capsule": {"radius": 0.35, "height": 1.7},
+    "collision3d.Contacts": {},
+    "fps3d.Walk": {"speed": 1.4, "acceleration": 5, "braking": 8, "jump_height": 0},
+    "fps3d.WalkTo": {"target": "maelle_spot", "on": false, "stop": 0.3, "arrived_action": "maelle_there"},
+    "ride3d.Rider": {
+      "board": "maelle_comes",
+      "leave": "maelle_leaves",
+      "seat": "boat_place",
+      "starts_on": "raft_place",
+      "range": 14,
+      "sit": 0.49,
+      "step_out": 3,
+      "drop": 1.6,
+      "turned": "transform3d.Rotation.yaw",
+      "seated_action": "maelle_boards",
+      "left_action": "maelle_lands",
+      "refused_action": "maelle_stays"
+    },
+    "animation3d.Heading": {"turn": 110, "yaw": 180, "toward": "walker", "within": 45},
+    "toggle.ActiveBy": {"toggle": "raft_there"},
+    "toggle.ShownBy": {"toggle": "raft_there"}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": -0.85, "z": 0, "yaw": 180},
+        "model3d.Model": {"model": "maelle"},
+        "animation3d.Animator": {"set": "adrift"},
+        "tag.Tag": {"tag": "maelle_model"},
+        "toggle.ActiveBy": {"toggle": "raft_there"},
+        "toggle.ShownBy": {"toggle": "raft_there"}
+      }
+    }
+  ]
+}

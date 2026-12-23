@@ -14,7 +14,8 @@ Décidée le 23 décembre 2026. Ce qui suit vaut pour le jeu et pour tous ses ba
 | Courir, sauter | Maj gauche, Espace | stick gauche enfoncé, A |
 | Utiliser, ramasser, parler | E | X |
 | Geste de l'outil (frapper, pêcher), poser un plan | clic gauche | gâchette droite |
-| Ramener, annuler | clic droit ou R | B |
+| Ramer, virer (assis dans la barque) | ZQSD ou WASD ; clic gauche au début du coup, en rythme | stick gauche ; gâchette droite |
+| Ramener, annuler, débarquer | clic droit ou R | B |
 | Outils | 1 hachette, 2 canne, 3 pioche, 4 marteau, Tab le suivant | Y |
 | Carnet des plans | B ; pages aux flèches gauche et droite | croix haut ; croix gauche et droite |
 | Tourner un plan | molette ou T | boutons d'épaule |
@@ -31,8 +32,6 @@ Décidée le 23 décembre 2026. Ce qui suit vaut pour le jeu et pour tous ses ba
 - Plonger vient plus tard : les planches et la corde se prennent à pied ou dans l'eau peu profonde.
 - On ne peut ni mourir ni se perdre : l'île reste visible et la barque ne quitte pas le lagon.
 
-Tant que le sauvetage n'est pas branché, Maëlle arrive sur la plage au deuxième matin.
-
 ## D'où vient chaque chose
 
 Une seule source ; le jeu la reprend sans en faire une variante.
@@ -40,7 +39,8 @@ Une seule source ; le jeu la reprend sans en faire une variante.
 | Quoi | Source |
 | --- | --- |
 | Affichage, menus, dialogues | `tools/gamekit` |
-| Textes | `games/ilot/tools/words.py` |
+| Textes | `games/ilot/tools/words.py`, et `words_sea.py` pour le sauvetage |
+| La barque, le radeau et la traversée | `games/ilot/tools/sea.py` ; la barque vient de `games/gestes3d` |
 | Lumière et couleurs de chaque heure | `ambiance.sky()`, dans `games/ile3d/tools/ambiance.py` |
 | Île, lagon, nature | `games/ile3d/tools/make_island.py` |
 | Pêche et construction | `games/gestes3d` |

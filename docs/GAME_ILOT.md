@@ -1,6 +1,6 @@
 # Îlot, l'âge 0
 
-Un naufragé se réveille sur une plage. Il taille une hachette, allume un feu, pêche, abat des palmiers, bâtit une cabane, passe une première nuit, rencontre Maëlle, répare sa barque et dresse un grand feu que quelqu'un, au large, finira par voir. C'est le premier âge du jeu décrit dans [`docs/ilot/`](ilot/GDD.md), et le jeu de référence d'une **histoire complète à la première personne**.
+Un naufragé se réveille sur une plage. Il taille une hachette, allume un feu, pêche, abat des palmiers, bâtit une cabane, passe une première nuit, répare la barque de l'épave, rame jusqu'au radeau de Maëlle, la ramène et dresse un grand feu que quelqu'un, au large, finira par voir. C'est le premier âge du jeu décrit dans [`docs/ilot/`](ilot/GDD.md), et le jeu de référence d'une **histoire complète à la première personne**.
 
 ```
 geplay games/ilot/game.json
@@ -15,7 +15,8 @@ gerun games/ilot/game.json --test
 | Marcher, courir, sauter | ZQSD ou WASD, Maj gauche, Espace | stick gauche, son bouton, bouton du bas |
 | Se servir de ce qu'on regarde, ramasser, parler | E | bouton de gauche |
 | Se servir de ce qu'on tient (frapper, lancer, poser) | clic gauche | gâchette droite |
-| Rentrer la ligne, refermer le carnet | clic droit ou R | bouton de droite |
+| Ramer et virer, assis dans la barque | ZQSD ou WASD ; clic gauche au début du coup pour aller plus vite | stick gauche, gâchette droite |
+| Rentrer la ligne, refermer le carnet, débarquer | clic droit ou R | bouton de droite |
 | Changer d'outil | 1 (hachette), 2 (canne), Tab (le suivant) | bouton du haut |
 | Le carnet des plans et ses pages | B, puis flèches gauche et droite | croix haut, puis croix gauche et droite |
 | Tourner un plan | molette ou T | boutons d'épaule |
@@ -30,26 +31,28 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | Script (`games/ilot/tools/`) | Ce qu'il écrit |
 | --- | --- |
 | `make_game.py` | le manifeste, les deux scènes (`title`, `age_0`), les modèles et les sons utilisés ; à lancer dans WSL (les polices viennent de `/usr/share/fonts`) |
-| `story.py` | les étapes, les lieux, les plans de la cabane et du grand feu, la barque, Maëlle, la fin |
+| `story.py` | les étapes, les lieux, les plans de la cabane et du grand feu, la barque à réparer, la fin |
+| `sea.py`, `maelle.py` | le sauvetage : le signe au large, la barque qui navigue, le radeau, les gestes de Maëlle |
 | `hands.py` | la hachette, la canne et le carnet ; la pêche vient de `games/gestes3d` |
-| `hud.py`, `words.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
+| `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
 
 L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
 
 ### Les étapes
 
-`wake`, `axe`, `fire`, `rod`, `fish`, `wood`, `cabin`, `night`, `maelle`, `boat`, `beacon`, `end`. Chacune a une bascule `step_<nom>` (`toggle.Toggle`), l'action `begin_<nom>` qui l'ouvre et l'action `done_<nom>` qui la finit et commence la suivante. Ce qui n'existe que pendant une étape y est lié par `toggle.ShownBy` ou `toggle.ActiveBy`. Chaque étape a son heure : le soleil y glisse, personne n'est pressé par la nuit.
+`wake`, `axe`, `fire`, `rod`, `fish`, `wood`, `cabin`, `night`, `sign`, `boat`, `sail`, `raft`, `home`, `beacon`, `end`. Chacune a une bascule `step_<nom>` (`toggle.Toggle`), l'action `begin_<nom>` qui l'ouvre et l'action `done_<nom>` qui la finit et commence la suivante. Ce qui n'existe que pendant une étape y est lié par `toggle.ShownBy` ou `toggle.ActiveBy`. Chaque étape a son heure : le soleil y glisse, personne n'est pressé par la nuit.
 
 ### Ce qu'on voit, et ce qui le fait
 
 | Ce qu'on voit | Ce qui le fait |
 | --- | --- |
 | Ce qu'on porte, et ce qu'une construction demande | `reserve.Reserve`, une par matière |
-| Les mains : vides, hachette, canne, ligne à l'eau, plan | une seule `phase.Phase`, et des `phase.Transition` désactivées tant qu'un outil n'est pas trouvé |
+| Les mains : vides, hachette, canne, ligne à l'eau, plan, rames | une seule `phase.Phase`, et des `phase.Transition` désactivées tant qu'un outil n'est pas trouvé |
 | Le palmier qu'on abat, ses rondins posés sur la pente | `strike3d` (étapes et résistance), `terrain3d.OnGround` sur des morceaux attachés |
 | La cabane et le grand feu, vus en transparence puis bâtis | `build3d`, `model3d.Model.opacity` |
 | La mer, les ombres, les heures du jour | `water3d`, `postfx.Effects.film`, `blend` |
+| La barque, le radeau, Maëlle à bord | `boat3d`, `ride3d`, `water3d` ([GESTES.md](GESTES.md#naviguer)) |
 | Maëlle et ses réponses, les pensées | `dialogue` |
 | L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
 
@@ -68,10 +71,10 @@ python games/ilot/tools/play.py build/dev/runner/gerun            # tous
 python games/ilot/tools/play.py build/dev/runner/gerun first_palm # un seul
 ```
 
-Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_play_goes_on` quitte par la pause et reprend ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
+Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_rescue` joue le deuxième matin, du point jaune au retour de Maëlle ; `the_play_goes_on` et `the_play_goes_on_at_sea` quittent par la pause et reprennent, le second au milieu du lagon, Maëlle à bord ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
 
 ## Limites connues
 
 - Pas de commandes tactiles.
-- Maëlle arrive par la plage ; son sauvetage en mer, décidé depuis ([REFERENCE.md](ilot/REFERENCE.md)), reste à faire.
+- Une fois à terre, Maëlle va près du camp et y reste : on ne peut pas encore lui reparler.
 - La durée pour un joueur n'est pas mesurée ; le robot, qui ne regarde rien, met moins de cinq minutes.

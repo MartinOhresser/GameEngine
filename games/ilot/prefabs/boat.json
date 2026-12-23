@@ -3,76 +3,202 @@
   "schema_version": 1,
   "name": "boat",
   "components": {
+    "tag.Tag": {"tag": "boat"},
     "transform3d.Position": {},
     "transform3d.Rotation": {},
-    "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
-    "collision3d.Sensor": {},
-    "scatter3d.Clearing": {"radius": 2.8000000000000003},
-    "build3d.Site": {
-      "stages": 3,
-      "work": 4,
-      "width": 2.0,
-      "depth": 4.4,
-      "supplied_action": "supplied",
-      "stage_action": "stage_done",
-      "built_action": "boat_built"
+    "transform3d.Velocity": {},
+    "water3d.Floats": {"offset": -0.26, "span": 2.6, "lean": 0.8},
+    "water3d.Foam": {"width": 0.94, "depth": 3.96, "front": 0, "back": 0.52, "dry": true, "reach": 0.28, "strength": 0.75},
+    "water3d.Wake": {
+      "width": 0.6,
+      "step": 0.5,
+      "life": 5,
+      "grow": 0.18,
+      "strength": 0.8,
+      "full_speed": 2.6,
+      "offset_z": 1.7,
+      "touch": 0.5
     },
-    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
-    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
-    "tag.Tag": {"tag": "boat"},
-    "toggle.ActiveBy": {"toggle": "maelle_here"}
+    "boat3d.Hull": {"length": 3.9, "width": 1.6, "aground_action": "aground", "bump_action": "bump"},
+    "boat3d.Oars": {"action": "act", "manned": false, "stroke_action": "stroke", "beat_action": "in_time"},
+    "boat3d.Within": {"x": 60, "z": 15, "radius": 110, "soft": 12, "limit_action": "turned_back"},
+    "ride3d.Seat": {"y": 0.5, "z": 0.62},
+    "collision3d.Box": {"width": 1.4, "height": 0.8, "depth": 3.7},
+    "collision3d.Solid": {},
+    "toggle.ActiveBy": {"toggle": "boat_ready"},
+    "toggle.ShownBy": {"toggle": "boat_ready"}
   },
   "parts": [
-    {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 3}}},
-    {"components": {"build3d.Supply": {"stage": 2, "kind": "plank", "amount": 3}}},
-    {"components": {"build3d.Supply": {"stage": 2, "kind": "rope", "amount": 1}}},
     {
-      "name": "boat_waits",
-      "components": {"tag.Tag": {"tag": "boat_waits"}, "build3d.Supply": {"stage": 0, "kind": "story", "amount": 1}}
-    },
-    {
-      "name": "stove_in",
+      "name": "boat_drawn",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": -0.1, "z": 0, "around": false, "roll": 20, "pitch": -4},
-        "build3d.InStage": {"first": 1, "last": 1},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {},
-        "model3d.Model": {"model": "barque_a"}
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0, "yaw": 180, "around": false},
+        "model3d.Model": {"model": "barque"},
+        "model3d.Switch": {"off": "rames_rangees"},
+        "bind.Bind": {"source": "ride3d.Seat.taken", "target": "model3d.Switch.on", "from": "boat", "copy": true},
+        "toggle.ActiveBy": {"toggle": "boat_ready"},
+        "toggle.ShownBy": {"toggle": "boat_ready"}
       }
     },
     {
-      "name": "planked",
+      "name": "bench",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": -0.05, "z": 0, "around": false, "roll": 8},
-        "build3d.InStage": {"first": 2, "last": 2},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {},
-        "model3d.Model": {"model": "barque_b"}
+        "transform3d.Attach": {"x": 0.0, "y": 0.0, "z": 0.0, "yaw": 180, "around": false},
+        "tag.Tag": {"tag": "boat_place"},
+        "ride3d.Seat": {"x": 0.0, "y": 0.545, "z": 1.05, "yaw": 0}
       }
     },
     {
-      "name": "afloat",
+      "name": "boat_board",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "build3d.InStage": {"first": 3},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {},
-        "model3d.Model": {"model": "barque"}
+        "transform3d.Attach": {"x": 0, "y": 0.5, "z": 0, "yaw": 0, "around": false},
+        "tag.Tag": {"tag": "board"},
+        "collision3d.Box": {"width": 1.7, "height": 1.1, "depth": 4.1},
+        "interact3d.Usable": {"prompt": "do.board", "action": "board", "range": 3.2},
+        "toggle.ActiveBy": {"toggle": "boat_ready", "also": "rowing", "also_inverse": true}
       }
     },
     {
-      "name": "hull",
+      "name": "oar_right",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 0.4, "z": 0},
-        "build3d.InStage": {"first": 1},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {},
-        "collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
-        "collision3d.Solid": {}
+        "transform3d.Attach": {"x": 0.738, "y": 0.741, "z": 0.14, "yaw": 0, "around": false},
+        "water3d.Wake": {
+          "width": 0.35,
+          "step": 0.25,
+          "life": 2.2,
+          "grow": 0.15,
+          "strength": 0.75,
+          "full_speed": 1.2,
+          "offset_x": 1.5,
+          "touch": 0.02
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 14,
+          "action": "stroke",
+          "lifetime": 0.55,
+          "lifetime_spread": 0.4,
+          "speed": 1.6,
+          "speed_spread": 0.6,
+          "pitch": 75,
+          "spread": 70,
+          "gravity": 7,
+          "size": 0.05,
+          "end_size": 0.03,
+          "area_z": 0.3,
+          "offset_x": 1.5,
+          "red": 235,
+          "green": 245,
+          "blue": 248,
+          "end_red": 235,
+          "end_green": 245,
+          "end_blue": 248
+        },
+        "tag.Tag": {"tag": "oar_right"},
+        "model3d.Model": {"model": "rame_vue_d"},
+        "bind.ShownWhen": {"min": 1, "max": 1, "source": "ride3d.Seat.taken", "from": "boat"}
+      }
+    },
+    {
+      "name": "oar_right_sweeps",
+      "components": {
+        "bind.Bind": {
+          "source": "boat3d.Oars.right",
+          "target": "transform3d.Attach.yaw",
+          "from": "boat",
+          "onto": "oar_right",
+          "low": -1,
+          "high": 1,
+          "out_low": 14,
+          "out_high": -34
+        }
+      }
+    },
+    {
+      "name": "oar_right_dips",
+      "components": {
+        "bind.Bind": {
+          "source": "boat3d.Oars.right_dip",
+          "target": "transform3d.Attach.roll",
+          "from": "boat",
+          "onto": "oar_right",
+          "out_low": 3,
+          "out_high": -20
+        }
+      }
+    },
+    {
+      "name": "oar_left",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.738, "y": 0.741, "z": 0.14, "yaw": 180, "around": false},
+        "water3d.Wake": {
+          "width": 0.35,
+          "step": 0.25,
+          "life": 2.2,
+          "grow": 0.15,
+          "strength": 0.75,
+          "full_speed": 1.2,
+          "offset_x": 1.5,
+          "touch": 0.02
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 14,
+          "action": "stroke",
+          "lifetime": 0.55,
+          "lifetime_spread": 0.4,
+          "speed": 1.6,
+          "speed_spread": 0.6,
+          "pitch": 75,
+          "spread": 70,
+          "gravity": 7,
+          "size": 0.05,
+          "end_size": 0.03,
+          "area_z": 0.3,
+          "offset_x": 1.5,
+          "red": 235,
+          "green": 245,
+          "blue": 248,
+          "end_red": 235,
+          "end_green": 245,
+          "end_blue": 248
+        },
+        "tag.Tag": {"tag": "oar_left"},
+        "model3d.Model": {"model": "rame_vue_g"},
+        "bind.ShownWhen": {"min": 1, "max": 1, "source": "ride3d.Seat.taken", "from": "boat"}
+      }
+    },
+    {
+      "name": "oar_left_sweeps",
+      "components": {
+        "bind.Bind": {
+          "source": "boat3d.Oars.left",
+          "target": "transform3d.Attach.yaw",
+          "from": "boat",
+          "onto": "oar_left",
+          "low": -1,
+          "high": 1,
+          "out_low": 166,
+          "out_high": 214
+        }
+      }
+    },
+    {
+      "name": "oar_left_dips",
+      "components": {
+        "bind.Bind": {
+          "source": "boat3d.Oars.left_dip",
+          "target": "transform3d.Attach.roll",
+          "from": "boat",
+          "onto": "oar_left",
+          "out_low": 3,
+          "out_high": -20
+        }
       }
     }
   ]

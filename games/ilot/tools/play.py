@@ -320,15 +320,22 @@ def sleeps(p):
     p.go(x + 5, z + 4, 1).go(x + 5, z - 5, 1).to("fire", 1.7, 0.4)
     p.press("use", 2, 30).press("use", 2, 30).on("fire_fed")
     p.go(x + 5, z - 5, 1).go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z)
-    return p.press("use").on("step_maelle")
+    return p.press("use").on("step_sign")
 
 
-def talks(p):
-    """Asks what her trade is, then goes straight on to the boat."""
-    p.to("maelle", 2.0, 1.1).press("use").wait(60)
-    answers = iter((0, 1))
-    for _ in range(30):
-        if p.is_on("step_boat"):
+def sees(p):
+    """Goes out of the cabin to the shore, and looks at the yellow dot."""
+    x, z = CABIN
+    at = p.places["mark_lookout"]
+    p.go(x, z + 5, 1).go(x + 5, z + 4, 1).go(at["x"], at["z"], 1)
+    return p.look(*RAFT_AT).on("sign_seen").on("step_boat")
+
+
+def talks(p, until, answers=()):
+    """Listens, and gives these answers when asked, until this toggle is on."""
+    answers = iter(answers)
+    for _ in range(40):
+        if p.is_on(until):
             break
         if p.see("talk.dialogue.Conversation.state") == 3:
             for _ in range(next(answers)):
@@ -336,7 +343,7 @@ def talks(p):
             p.press("accept", 2, 60)
         else:  # the rest of the line, then the next one
             p.press("talk_on", 2, 90)
-    return p.on("step_boat")
+    return p.on(until)
 
 
 def mends(p):
@@ -347,16 +354,72 @@ def mends(p):
         p.to(f"board_{i}", 1.6, 0.1)
         strikes(p, 6)
     p.on("has_planks").take("rope_wreck")
-    at, said = p.places["boat"], None
+    at, said = p.places["wreck_boat"], None
     for _ in range(30):
         p.go(at["x"], at["z"], 2.6)
         p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
         strikes(p, 4)
-        if not said and p.see("plank.reserve.Reserve.amount") < 6 and not p.is_on("step_beacon"):
+        if not said and p.see("plank.reserve.Reserve.amount") < 6 and p.is_on("step_boat"):
             said = p.reached("boat_plank", 6, "plank")
-        if p.is_on("step_beacon"):
-            return p
-    return p.on("step_beacon")
+        if p.is_on("boat_ready"):
+            break
+    return p.on("step_sail")
+
+
+# ---------------------------------------------------------------------------------------- at sea
+HULL = ("boat.transform3d.Position.x", "boat.transform3d.Position.z", "boat.transform3d.Rotation.yaw")
+
+
+def boards(p):
+    x, z, _ = p.see(*HULL)
+    p.go(x, z, 3).look(x, p.height("boat") + 0.6, z).press("use")
+    return p.until("walker.ride3d.Rider.stage", lambda stage: stage == 2).on("rows").wait(20)
+
+
+def rows(p, x, z, near, done=None, step=48):
+    """Rows to a point, a look at the heading every now and then, in rhythm where the way is straight."""
+    p.set("move_y", -1)
+    turned, ahead = 0, -1
+    for _ in range(400):
+        px, pz, yaw = p.see(*HULL)
+        if math.hypot(x - px, z - pz) < near or (done and p.see(done)):
+            break
+        aside = (math.degrees(math.atan2(px - x, pz - z)) - yaw + 180) % 360 - 180
+        turn = round(max(-1.0, min(1.0, -aside / 25)), 2) if abs(aside) > 4 else 0
+        go = 0 if abs(aside) > 60 else -1  # a sharp turn is made on the spot
+        if turn != turned:
+            p.set("move_x", turn)
+        if go != ahead:
+            p.set("move_y", go)
+        turned, ahead = turn, go
+        left = 96 - p.see("boat.boat3d.Oars.time") * 60
+        if 0 < left < step and abs(aside) < 20:  # the next stroke starts: a press in time
+            p.wait(max(1, int(left)))
+            p.press("act", 2, max(1, step - int(left)))
+        else:
+            p.wait(step)
+    else:
+        p.fail(f"never within {near} of {x}, {z} (at {p.see(*HULL)})")
+    p.set("move_x", 0)
+    p.set("move_y", 0)
+    return p
+
+
+def rescues(p):
+    """Out to the raft, a talk, and she comes aboard."""
+    boards(p).on("step_raft")
+    rows(p, RAFT_AT[0], RAFT_AT[2], 5.4).on("raft_reached").wait(60)
+    p.look(RAFT_AT[0] + 0.2, 1.15, RAFT_AT[2] + 0.1).press("use").wait(60)
+    return talks(p, "step_home", (0, 1)).on("maelle_aboard").then("her_raft.ride3d.Seat.taken == false")
+
+
+def rows_home(p):
+    """Back to the beach by the camp: the player gets off, she follows, and they say what comes next."""
+    p.wait(200)
+    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("home")
+    p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(60)
+    talks(p, "step_beacon")
+    return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
 def burns(p):
@@ -377,10 +440,11 @@ def ends(p):
 
 
 CABIN, BEACON = (17.0, 27.5), (21.0, 8.0)
+RAFT_AT = (150.0, 1.5, 44.0)
 PALMS = iter([f"palm_to_fell_{i}" for i in range(3, 9)])
 WHOLE = [gathers, knaps, lights, makes_rod, eats,
          lambda p: fells(p, "palm_to_fell_1", "palm_to_fell_2").on("step_cabin"),
-         houses, sleeps, talks, mends, burns, ends]
+         houses, sleeps, sees, mends, rescues, rows_home, burns, ends]
 
 
 def the_first_morning(gerun):
@@ -410,6 +474,40 @@ def the_play_goes_on(gerun):
     if math.dist(before, after) > 0.05:
         p.fail(f"left at {before}, back at {after}")
     return lights(p).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
+
+
+def skips_to(p, step, *made):
+    """The steps before this one taken as done, as if they had been played, with what they give the hands."""
+    p.wait(240)
+    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail"]
+    for action in made:
+        p.press(action)
+    for name in names[:names.index(step)]:
+        p.on(f"step_{name}").press("slept" if name == "night" else f"done_{name}")
+    return p.on(f"step_{step}")
+
+
+def the_rescue(gerun):
+    """The second morning: the yellow dot, the boat mended and pushed out, the raft, and Maelle brought home."""
+    p = skips_to(Player(gerun, "the_rescue", "The yellow dot, the boat pushed out, the raft, and Maelle brought home."),
+                 "sign", "axe_made")
+    at = p.places["mark_lookout"]
+    p.wait(120).go(at["x"], at["z"], 1).look(*RAFT_AT).on("sign_seen").on("step_boat")
+    return rows_home(rescues(mends(p))).written()
+
+
+def the_play_goes_on_at_sea(gerun):
+    """Back to the title from the middle of the lagoon with Maelle aboard, then Continue: they row home."""
+    p = skips_to(Player(gerun, "the_play_goes_on_at_sea", "Saved half way home, taken up aboard, and brought in."),
+                 "boat", "axe_made")
+    rescues(mends(p)).wait(200)
+    rows(p, 100, 36, 4).wait(30)
+    before = p.see(*HULL)
+    after = comes_back(leaves(p)).see(*HULL)
+    if math.dist(before, after) > 1.5:
+        p.fail(f"left at {before}, back at {after}")
+    p.then("walker.ride3d.Rider.stage == 2").then("maelle.ride3d.Rider.stage == 2").then("boat.boat3d.Oars.manned == true")
+    return rows_home(p).written()
 
 
 def the_first_palm(gerun):

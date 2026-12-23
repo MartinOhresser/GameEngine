@@ -8,14 +8,17 @@ import json
 import math
 
 import ambiance
+import maelle
 import make_island as isle
+import sea
 
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 
 # name, the hour the day goes to (it goes on counting: 30 is 6 the next morning), ticks after the step before
 STEPS = [
     ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("rod", 8.2, 150), ("fish", 9.6, 70), ("wood", 12.0, 150),
-    ("cabin", 15.4, 60), ("night", 20.9, 160), ("maelle", 30.9, 60), ("boat", 33.5, 40), ("beacon", 38.8, 160),
+    ("cabin", 15.4, 60), ("night", 20.9, 160), ("sign", 31.2, 60), ("boat", 33.5, 40), ("sail", 34.4, 40), ("raft", 35.4, 20),
+    ("home", 37.0, 20), ("beacon", 38.8, 60),
     ("end", 43.6, 1),
 ]
 NAMES = [name for name, _, _ in STEPS]
@@ -113,7 +116,7 @@ def places(start):
     return {
         "bench": (x - 3.6, z - 11.4), "fire": isle.hearth(start),
         "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
-        "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 5, 0.8), z - 5),
+        "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
         "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5),
     }
 
@@ -190,7 +193,7 @@ def ropes(at, wreck):
     return [
         found("rope_ashore", "debris_d", "rope", at, there_while("step_rod"), scale=1.3),
         mark("rope", at, 1.2, there_while("step_rod", False, "has_rope", True)), flag("has_rope", "got_rope"),
-        found("rope_wreck", "debris_d", "rope", (wreck[0] - 5.5, wreck[1] + 7.5), there_while("maelle_here"), scale=1.3),
+        found("rope_wreck", "debris_d", "rope", (wreck[0] - 5.5, wreck[1] + 7.5), there_while("step_boat"), scale=1.3),
         mark("rope_wreck", (wreck[0] - 5.5, wreck[1] + 7.5), 1.2, there_while("step_boat", False, "has_rope_wreck", True)),
         flag("has_rope_wreck", "got_rope", "slept"),
     ]
@@ -382,17 +385,15 @@ def beacon():
 
 
 def boat():
-    """Maelle's boat, once she is there: stove in, planked again, then afloat. Its first stage waits for
-    her: nothing is seen, and only the story moves it on."""
-    made = site("boat", (2.0, 4.4), 1.4, 4, [{}, {"plank": 3}, {"plank": 3, "rope": 1}], [
-        entity("boat_waits", tag("boat_waits"), {"build3d.Supply": {"stage": 0, "kind": "story", "amount": 1}}),
-        modelled("stove_in", "barque_a", 1, 1, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
-        modelled("planked", "barque_b", 2, 2, (0, -0.05, 0), {"roll": 8}),
-        modelled("afloat", "barque", 3),
-        piece("hull", 1, None, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
-                                               "collision3d.Solid": {}}),
+    """The boat of the wreck, stove in, that lies there from the first day; planked again when its step comes. Once it is
+    mended its site is empty, and the one that floats (sea.boat) is there instead."""
+    made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": 3}, {"plank": 3, "rope": 1}], [
+        modelled("stove_in", "barque_a", 0, 0, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
+        modelled("planked", "barque_b", 1, 1, (0, -0.05, 0), {"roll": 8}),
+        piece("hull", 0, 1, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
+                                            "collision3d.Solid": {}}),
     ], "boat_built")
-    made["components"] |= tag("boat") | while_on("maelle_here")
+    made["components"] |= tag("wreck_boat") | during("boat")
     return made
 
 
@@ -451,51 +452,12 @@ def gulls():
             for far, up, turn in ((26, 17, 0.0), (31, 21, 0.5), (22, 24, 2.4))]}
 
 
-# How Maelle holds herself: a set of clips each, in the order of the game's list.
-MOODS = ["waits", "hails", "stands"]
-
-
-def moods():
-    """She sits on the sand; when someone comes she gets up, turns to them and waves; then she stands, breathing,
-    her eyes on them."""
-    def clip(mood, animation, **more):
-        return entity(None, {"animation3d.Clip": {"set": mood, "animation": animation, **more}})
-
-    def becomes(mood, action):
-        return entity(None, on(action, "maelle", "animation3d.Animator.set", MOODS.index(mood)))
-
+def wreck_boat(at):
     return [
-        clip("waits", "asseoir", undo=True), clip("hails", "saluer", fade=0.35), clip("stands", "repos", fade=0.4),
-        *[clip(mood, "marche", priority=1, field="animation3d.Animator.moving", min=0.25) for mood in MOODS],
-        entity(None, watch("maelle", "animation3d.Heading.near", "maelle_sees", 1)), becomes("hails", "maelle_sees"),
-        entity(None, press("maelle_sees", "maelle_waved", 330)), becomes("stands", "maelle_waved"),
-        becomes("stands", "talk"),
-    ]
-
-
-def maelle(at, boat_at):
-    """She is there at the second dawn, by her boat."""
-    return [
-        flag("maelle_here", "slept"),
-        entity("maelle", on_ground(at), {
-            "transform3d.Rotation": {"yaw": -75}, "model3d.Model": {"model": "maelle"},
-            "animation3d.Animator": {"set": MOODS[0]},
-            "animation3d.Heading": {"turn": 110, "toward": "walker", "within": 13},
-            "collision3d.Capsule": {"radius": 0.35, "height": 1.7}, "collision3d.Solid": {}},
-            tag("maelle"), there_while("maelle_here")),
-        *moods(),
-        usable("talk", "talk", at, while_on("step_maelle", False, "talking", True), height=1.1, range=4),
-        mark("maelle", at, 2.3, there_while("step_maelle", False, "talking", True)),
-        flag("talking", "talk", "talked"),
-        entity(None, press("talked", "let_go")), entity(None, press("talked", "done_maelle")),
-        # Her boat, that waited out of sight for her.
-        {"name": "boat", "prefab": "boat", "components": {
-            "transform3d.Position": xyz(boat_at[0], 0.0, boat_at[1]), "transform3d.Rotation": {"yaw": 80}}},
-        entity(None, on("slept", "boat_waits", "build3d.Supply.brought", 1)),
-        entity(None, press("slept", "boat_comes", 3)), entity(None, on("boat_comes", "boat", "build3d.Site.effort", 50)),
-        entity(None, press("boat_built", "done_boat", 40)), flag("has_planks", "planks_ready"),
-        entity(None, watch("plank", AMOUNT, "planks_ready", 6), during("boat")),
-        mark("boat", boat_at, 2.0, there_while("step_boat", False, "has_planks")),
+        {"name": "wreck_boat", "prefab": "wreck_boat", "components": {
+            "transform3d.Position": xyz(at[0], 0.0, at[1]), "transform3d.Rotation": {"yaw": 90}}},
+        flag("has_planks", "planks_ready"), entity(None, watch("plank", AMOUNT, "planks_ready", 6), during("boat")),
+        mark("boat", at, 2.0, there_while("step_boat", False, "has_planks")),
     ]
 
 
@@ -573,7 +535,7 @@ def thread():
 
 
 def prefabs():
-    return [young_palm(), board(), cabin(), beacon(), boat(), gulls(),
+    return [young_palm(), board(), cabin(), beacon(), boat(), sea.boat(), maelle.prefab(when=there_while("raft_there")), gulls(),
             plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu")]
 
 
@@ -581,7 +543,8 @@ def everything(start):
     at = places(start)
     return [
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
-        *DAYLIGHT_HOURS, *palms(start), *boards(at["wreck"]), *maelle(at["maelle"], at["boat"]), *ending(start),
+        *DAYLIGHT_HOURS, *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
+        *ending(start),
         mark("shore", at["shore"], 1.8, there_while("step_fish", False, "caught_enough", True), near=6),
         {"name": "gulls", "prefab": "gulls",
          "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
