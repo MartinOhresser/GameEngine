@@ -19,6 +19,7 @@
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <stb_image.h>
 #include <string>
 #include <utility>
@@ -303,6 +304,12 @@ public:
         frame3d_ = true;
     }
 
+    void draw_posed_model(const app::ModelCommand& model, std::span<const Mat4> pose) override {
+        draw_model(model);
+        model_draws_.back().pose = static_cast<int>(poses_.size());
+        poses_.insert(poses_.end(), pose.begin(), pose.end());
+    }
+
     /// How the 3D is drawn: "gpu (<api>)" on the graphics card, "geometry" by the processor
     /// through SDL_RenderGeometry, empty before a frame drew any.
     [[nodiscard]] std::string way_3d() const {
@@ -402,6 +409,7 @@ public:
         meshes_.clear();
         model_draws_.clear();
         waters_.clear();
+        poses_.clear();
         view3d_.reset();
         scene3d_ = {};
         frame3d_ = false;
@@ -499,7 +507,8 @@ private:
             return;
         }
         const Frame3D frame{&meshes_, &model_draws_, &models_, view3d_.value_or(app::View3D{}),
-                            scene3d_, effects_,      quality_, &waters_};
+                            scene3d_, effects_,      quality_, &waters_,
+                            &poses_};
         const float width = half_width_ * 2.0F;
         const float height = half_height_ * 2.0F;
         if (session_->gpu && !gpu3d_tried_) {
@@ -1465,7 +1474,8 @@ private:
     std::vector<app::MeshCommand> meshes_;
     std::vector<app::ModelCommand> model_draws_;
     std::vector<app::WaterCommand> waters_;
-    ModelAssets models_; ///< The game's models, by index.
+    std::vector<Mat4> poses_; ///< Of the copies whose nodes move (ModelCommand::pose).
+    ModelAssets models_;      ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;
     bool frame3d_ = false; ///< The frame has 3D: a shape or a view.

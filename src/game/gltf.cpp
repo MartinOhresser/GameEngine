@@ -8,9 +8,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <map>
-#include <set>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -433,7 +434,7 @@ bool mirrors(const Mat4& matrix) {
 }
 
 /// What the model keeps of a node: its name and where it is in its parent.
-app::ModelNode node_of(const json::Value& node, int parent) {
+app::ModelNode node_of(const json::Value& node, int parent, const Mat4& local, const Mat4& place) {
     app::ModelNode made;
     if (const json::Value* name = node.find("name"); name != nullptr) {
         made.name = name->as_string();
@@ -446,6 +447,8 @@ app::ModelNode node_of(const json::Value& node, int parent) {
     static_cast<void>(reals_of(node, "scale", s));
     made.translation = {t[0], t[1], t[2]};
     made.scale = {s[0], s[1], s[2]};
+    made.local = local;
+    made.from_model = inverse(place);
     return made;
 }
 
@@ -457,7 +460,8 @@ struct Builder {
     std::map<std::pair<std::size_t, std::uint32_t>, std::vector<std::uint32_t>>
         by_material_and_node;
     std::size_t plain = std::numeric_limits<std::size_t>::max(); ///< The default material.
-    std::set<std::int64_t> visited;                              ///< The nodes already placed.
+    /// The nodes already placed: by number in the file, their index in the model.
+    std::map<std::int64_t, std::uint32_t> placed;
 
     /// The material of a primitive: one of the file, or a plain white one made once.
     std::size_t material_of(const json::Value& primitive) {
@@ -573,15 +577,19 @@ struct Builder {
             return reader->fail("a node is missing, or the nodes loop");
         }
         // glTF's nodes are a tree: a node held twice would be visited without end.
-        if (!visited.insert(index).second) {
+        const auto own = static_cast<std::uint32_t>(model->nodes.size());
+        if (!placed.emplace(index, own).second) {
             return reader->fail("a node is held twice: the nodes must form a tree");
         }
-        const Mat4 place = parent * local_of(*node);
-        const auto own = static_cast<std::uint32_t>(model->nodes.size());
-        model->nodes.push_back(node_of(*node, up));
+        const Mat4 local = local_of(*node);
+        const Mat4 place = parent * local;
+        model->nodes.push_back(node_of(*node, up, local, place));
+        if (node->find("skin") != nullptr) {
+            return reader->fail("skins are not read: give each bone its own rigid mesh (ADR 0020)");
+        }
         if (const json::Value* name = node->find("name");
             name != nullptr && name->as_string().starts_with("socket_")) {
-            model->sockets.push_back(app::ModelSocket{name->as_string().substr(7), place});
+            model->sockets.push_back(app::ModelSocket{name->as_string().substr(7), place, own});
         }
         const json::Value* mesh = reader->item("meshes", int_of(*node, "mesh", -1));
         const json::Value* primitives = mesh != nullptr ? mesh->find("primitives") : nullptr;
@@ -602,6 +610,111 @@ struct Builder {
         return true;
     }
 };
+
+/// The moments and values of a track, from its sampler.
+bool read_sampler(Reader& reader, const json::Value& sampler, app::ModelTrack& track) {
+    const json::Value* way = sampler.find("interpolation");
+    const std::string kind = way != nullptr && way->is_string() ? way->as_string() : "LINEAR";
+    if (kind != "LINEAR" && kind != "STEP") {
+        return reader.fail("an animation goes from key to key by " + kind +
+                           ": only LINEAR and STEP are read, bake it");
+    }
+    track.steps = kind == "STEP";
+    const std::size_t width = track.moves == app::ModelTrack::Moves::Rotation ? 4U : 3U;
+    std::size_t one = 1U;
+    std::size_t numbers = width;
+    std::vector<float> values;
+    if (!reader.accessor(int_of(sampler, "input", -1), one, track.times) ||
+        !reader.accessor(int_of(sampler, "output", -1), numbers, values)) {
+        return false;
+    }
+    if (track.times.empty() || values.size() != track.times.size() * width) {
+        return reader.fail("an animation needs one value a moment");
+    }
+    if (track.times.front() < 0.0F ||
+        std::ranges::adjacent_find(track.times, std::greater_equal<>{}) != track.times.end()) {
+        return reader.fail("the moments of an animation must grow from 0");
+    }
+    for (std::size_t i = 0; i < track.times.size(); i += 1U) {
+        std::array<float, 4> value{};
+        for (std::size_t c = 0; c < width; c += 1U) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): c is below 4.
+            value[c] = values[(i * width) + c];
+        }
+        track.values.push_back(value);
+    }
+    return true;
+}
+
+/// One channel of an animation: a track of the node it moves, none when it moves no node of the
+/// model (glTF then says to leave it).
+bool read_channel(Reader& reader, const Builder& builder, const json::Value& channel,
+                  const json::Value* samplers, app::ModelAnimation& animation) {
+    const json::Value* target = channel.find("target");
+    const std::int64_t number = target != nullptr ? int_of(*target, "node", -1) : -1;
+    const auto node = builder.placed.find(number);
+    if (node == builder.placed.end()) {
+        return true;
+    }
+    const json::Value* path = target->find("path");
+    const std::string moves = path != nullptr && path->is_string() ? path->as_string() : "";
+    app::ModelTrack track;
+    track.node = node->second;
+    if (moves == "translation") {
+        track.moves = app::ModelTrack::Moves::Translation;
+    } else if (moves == "scale") {
+        track.moves = app::ModelTrack::Moves::Scale;
+    } else if (moves != "rotation") {
+        return reader.fail("an animation moves \"" + moves +
+                           "\": only translation, rotation and scale are read");
+    }
+    if (reader.item("nodes", number)->find("matrix") != nullptr) {
+        return reader.fail("an animated node must be placed by translation, rotation and scale, "
+                           "not by a matrix");
+    }
+    const std::int64_t sampler = int_of(channel, "sampler", -1);
+    if (samplers == nullptr || !samplers->is_array() || sampler < 0 ||
+        static_cast<std::size_t>(sampler) >= samplers->items().size()) {
+        return reader.fail("a sampler of an animation is missing");
+    }
+    if (!read_sampler(reader, samplers->items()[static_cast<std::size_t>(sampler)], track)) {
+        return false;
+    }
+    animation.duration = std::max(animation.duration, track.times.back());
+    animation.tracks.push_back(std::move(track));
+    return true;
+}
+
+/// The animations of the file (ADR 0023), by the names it gives them.
+bool read_animations(Reader& reader, const Builder& builder, app::ModelData& model) {
+    const json::Value* animations = reader.root->find("animations");
+    if (animations == nullptr) {
+        return true;
+    }
+    for (const json::Value& object : animations->items()) {
+        app::ModelAnimation animation;
+        const json::Value* name = object.find("name");
+        animation.name = name != nullptr && name->is_string() ? name->as_string() : "";
+        if (animation.name.empty() || model.animation(animation.name) >= 0) {
+            return reader.fail("every animation needs a name of its own");
+        }
+        if (const json::Value* extras = object.find("extras"); extras != nullptr) {
+            const json::Value* loop = extras->find("loop");
+            animation.loops = loop == nullptr || !loop->is_bool() || loop->as_bool();
+            animation.speed = std::max(real_of(*extras, "speed", 0.0F), 0.0F);
+            animation.hit = real_of(*extras, "hit", -1.0F);
+        }
+        if (const json::Value* channels = object.find("channels"); channels != nullptr) {
+            for (const json::Value& channel : channels->items()) {
+                if (!read_channel(reader, builder, channel, object.find("samplers"), animation)) {
+                    return false;
+                }
+            }
+        }
+        model.animations.push_back(std::move(animation));
+    }
+    return true;
+}
 
 /// The nodes a model starts from: those of its scene, or else every node nobody holds.
 std::vector<std::int64_t> roots_of(const Reader& reader) {
@@ -701,7 +814,8 @@ std::optional<app::ModelData> read_glb(std::string_view bytes, std::string& erro
             }
         }
         if (reader.error.empty()) {
-            static_cast<void>(finish(reader, builder, model));
+            static_cast<void>(finish(reader, builder, model) &&
+                              read_animations(reader, builder, model));
         }
     }
     if (!reader.error.empty()) {
