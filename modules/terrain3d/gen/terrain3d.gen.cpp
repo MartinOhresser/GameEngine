@@ -526,7 +526,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &raise_ground, "terrain3d.raise_ground", ::ge::app::Order::between({}, {"transform3d.integrate"}));
-    app.add_system(::ge::app::Stage::FixedUpdate, &stand, "terrain3d.stand", ::ge::app::Order::between({"terrain3d.raise_ground", "transform3d.integrate"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &stand, "terrain3d.stand", ::ge::app::Order::between({"terrain3d.raise_ground", "transform3d.integrate", "transform3d.attach"}, {}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "terrain3d.draw");
 }
 

@@ -95,6 +95,17 @@ TEST_CASE("phase: an entity shown in some phases is hidden in the others") {
     CHECK(scene.app.world().has<transform2d::Hidden>(banner));
 }
 
+TEST_CASE("phase: a transition that is switched off does nothing") {
+    Scene scene;
+    const auto locked = scene.with_transition(0, 0, true, won);
+    CHECK(scene.app.world().insert(locked, transform2d::Disabled{}));
+    scene.press("win");
+    CHECK(scene.current() == play);
+    CHECK(scene.app.world().remove<transform2d::Disabled>(locked));
+    scene.press("win");
+    CHECK(scene.current() == won);
+}
+
 TEST_CASE("phase: an entity active in some phases is switched off in the others") {
     Scene scene;
     scene.with_transition(0, 0, true, won);

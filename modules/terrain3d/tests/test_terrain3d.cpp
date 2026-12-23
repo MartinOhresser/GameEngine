@@ -248,6 +248,25 @@ TEST_CASE("terrain3d: OnGround keeps an entity on the ground and leans it with t
     CHECK(near(up.y, normal.y));
 }
 
+TEST_CASE("terrain3d: a part goes where its owner takes it, and lies on the ground there") {
+    ge::app::App app = game();
+    add_terrain(app, flat());
+    add_shape(app, {0U, 36.0F, 36.0F, 12.0F, 0.0F, false, 0});
+    const ge::ecs::Entity trunk = app.world().spawn();
+    CHECK(app.world().insert(trunk, transform3d::Position{12.0F, 0.0F, 0.0F}));
+    const ge::ecs::Entity log = app.world().spawn();
+    CHECK(app.world().insert(log, transform3d::Position{}));
+    CHECK(app.world().insert(log, transform2d::Owner{trunk.to_link()}));
+    transform3d::Attach held;
+    held.x = -4.0F;
+    CHECK(app.world().insert(log, held));
+    CHECK(app.world().insert(log, terrain3d::OnGround{0.2F, 0.0F}));
+    app.run_frames(2);
+    const auto* at = app.world().get<transform3d::Position>(log);
+    CHECK(near(at->x, 8.0F));
+    CHECK(near(at->y, height(app, 8.0F, 0.0F) + 0.2F));
+}
+
 TEST_CASE("terrain3d: a body falls on a Solid relief, stands on it and slides down its slope") {
     ge::app::App app = game();
     const ge::ecs::Entity ground = add_terrain(app, flat());
