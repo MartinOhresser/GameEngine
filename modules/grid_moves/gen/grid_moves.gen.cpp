@@ -644,7 +644,12 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_6_fields{{{"grid", "u32", "grid", false}, {"what", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Mover", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pattern", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Guard", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Side", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"MoveRequest", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Picker", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Marker", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Mover", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Mover>}, {"Pattern", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Pattern>}, {"Guard", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Guard>}, {"Side", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Side>}, {"MoveRequest", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<MoveRequest>}, {"Picker", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Picker>}, {"Marker", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Marker>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"grid2d.GridCursor", "grid_moves.Mover", "grid_moves.Pattern", "turns.Team", "turns.Turn", "grid2d.GridPos"};
 constexpr std::array<std::string_view, 2> system_0_writes{"grid_moves.Picker", "grid_moves.MoveRequest"};

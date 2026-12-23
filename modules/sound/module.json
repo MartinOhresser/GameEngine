@@ -105,5 +105,6 @@
       "reads": ["transform2d.Disabled", "Heard"],
       "writes": ["Loop"]
     }
-  ]
+  ],
+  "state": ["Looping"]
 }

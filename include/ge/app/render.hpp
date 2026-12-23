@@ -4,6 +4,7 @@
 #include "ge/app/water.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -187,6 +188,8 @@ struct AtlasInfo {
 /// cell, in pixels from the middle of the cell (x to the right, y down). A resource of the world,
 /// made from the game's files: what follows a point of a picture reads it.
 struct AtlasPoints {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     struct Atlas {
         int cell_width = 0;
         int cell_height = 0;
@@ -212,6 +215,8 @@ struct AtlasPoints {
 /// how much it is enlarged. Without a camera, one world unit is one pixel and
 /// the world's origin is the top left corner of the screen.
 struct CameraView {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     float x = 0.0F;
     float y = 0.0F;
     float zoom = 1.0F;
@@ -318,6 +323,8 @@ struct ModelCommand {
 
 /// Where the 3D view looks from and how.
 struct View3D {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     Vec3 eye{0.0F, 0.0F, 10.0F};
     Vec3 target{};
     Vec3 up{0.0F, 1.0F, 0.0F};
@@ -654,6 +661,8 @@ private:
 /// renderer is attached.
 class RenderBackend {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     RenderBackend() : renderer_(std::make_shared<NullRenderer>()) {}
     explicit RenderBackend(std::shared_ptr<Renderer> renderer) : renderer_(std::move(renderer)) {}
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 
 #include <cstddef>
@@ -30,6 +31,19 @@ public:
     /// Hashes every slot's generation and liveness, and the free list in order
     /// (it decides which slot the next entity gets).
     void hash(Hasher& hasher) const;
+
+    /// Writes every slot as it is: a handle, and a link kept in a component, stay right in the
+    /// allocator read back, and the next entities get the same slots.
+    void save(StateWriter& writer) const;
+
+    /// Takes the slots `save` wrote; the reader fails when they do not hold together.
+    void load(StateReader& reader);
+
+    /// The live entity in slot `index`, or the null entity.
+    [[nodiscard]] Entity at(std::uint32_t index) const noexcept {
+        return index < alive_.size() && alive_[index] != 0 ? Entity{index, generations_[index]}
+                                                           : Entity{};
+    }
 
 private:
     std::vector<std::uint32_t> generations_;

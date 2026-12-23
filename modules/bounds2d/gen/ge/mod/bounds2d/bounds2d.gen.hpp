@@ -5,6 +5,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/module.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstdint>

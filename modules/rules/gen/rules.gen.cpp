@@ -788,7 +788,12 @@ bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_8_fields{{{"sequence", "u32", "tag", false}, {"order", "u32", "", false}, {"action", "u32", "action", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Watch", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Change", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"OnAction", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Once", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Press", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Number", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Chance", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Sequence", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"Step", false, component_8_fields, insert_component_8, read_component_8, write_component_8}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Watch", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Watch>}, {"Change", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Change>}, {"OnAction", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<OnAction>}, {"Once", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Once>}, {"Press", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Press>}, {"Number", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Number>}, {"Chance", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Chance>}, {"Sequence", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Sequence>}, {"Step", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<Step>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"rules.Watch", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"rules.Watch", "rules.Change"};

@@ -125,7 +125,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"key", "u32", "record", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"best", "i64", "", false}, {"last", "i64", "", false}, {"loaded", "bool", "", false}, {"restore", "bool", "", false}, {"current", "bool", "", false}, {"forget", "u32", "action", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Record", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Record", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Record>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"tag.Tag"};
 constexpr std::array<std::string_view, 1> system_0_writes{"records.Record"};

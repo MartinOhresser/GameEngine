@@ -173,7 +173,7 @@ Format et exemples : [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## Tester un jeu sans fenêtre
 
-Des scénarios (entrées scriptées + vérifications) rejouent une partie et contrôlent ce que le jeu a fait ; chaque scénario est joué deux fois pour vérifier le déterminisme.
+Des scénarios (entrées scriptées + vérifications) rejouent une partie et contrôlent ce que le jeu a fait ; chaque scénario est joué deux fois pour vérifier le déterminisme, et la seconde partie est coupée au milieu puis reprise à partir d'une copie du monde.
 
 ```bash
 ./build/dev/runner/gerun games/pilot/game.json --test

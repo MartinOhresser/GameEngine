@@ -219,6 +219,14 @@ std::string bound_literal(const json::Value& bound, const char* absent) {
     return bound.is_number() ? json::format_real(bound.as_real()) : absent;
 }
 
+std::string joined(const std::vector<std::string>& names) {
+    std::string out;
+    for (const std::string& name : names) {
+        out += out.empty() ? name : ", " + name;
+    }
+    return out;
+}
+
 std::string stage_enum(const std::string& stage) {
     return "::ge::app::Stage::" + stage;
 }
@@ -234,6 +242,7 @@ std::string header_text(const ModuleSpec& module) {
            "#include \"ge/app/app.hpp\"\n"
            "#include \"ge/app/module.hpp\"\n"
            "#include \"ge/core/hash.hpp\"\n"
+           "#include \"ge/core/state.hpp\"\n"
            "#include \"ge/ecs/world.hpp\"\n\n"
            "#include <cstdint>\n\n";
     out += "namespace ge::mod::" + module.name + " {\n\n";
@@ -241,7 +250,12 @@ std::string header_text(const ModuleSpec& module) {
     if (!module.params.empty()) {
         out += "/// Settings of the module, filled from the game's manifest. Read them with\n"
                "/// `world.resource<Params>()`.\n";
-        out += struct_text("Params", param_fields(module));
+        std::string params = struct_text("Params", param_fields(module));
+        const std::string opening = "struct Params {\n";
+        params.insert(opening.size(), "    /// The game gives them, not the course of a play.\n"
+                                      "    static constexpr ::ge::AfterLoad after_load = "
+                                      "::ge::AfterLoad::Outside;\n\n");
+        out += params;
     }
 
     for (const ComponentSpec& component : module.components) {
@@ -260,6 +274,11 @@ std::string header_text(const ModuleSpec& module) {
         out += "void " + system.name + "(::ge::ecs::World& world);\n\n";
     }
 
+    if (!module.state.empty()) {
+        out += "/// Tells the app how to read back the resources of this module that hold state\n"
+               "/// (`app.keep_state<R>()`): " +
+               comment_text(joined(module.state)) + ".\nvoid keep_state(::ge::app::App& app);\n\n";
+    }
     out += "/// What this module declares, for the catalog and for `App::add_module`.\n"
            "[[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;\n\n"
            "/// Records the module in the app and registers its systems.\n"
@@ -292,6 +311,11 @@ std::string components_text(const ModuleSpec& module) {
         }
         out += component.fields.empty() ? "};\n\n" : "}};\n\n";
     }
+    if (!module.components.empty()) {
+        out += "template <typename T>\n"
+               "std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {\n"
+               "    return world.entities_with<T>();\n}\n\n";
+    }
     out += "constexpr std::array<::ge::app::ComponentInfo, " +
            std::to_string(module.components.size()) + "> components{";
     for (std::size_t i = 0; i < module.components.size(); ++i) {
@@ -306,7 +330,9 @@ std::string components_text(const ModuleSpec& module) {
         out += index;
         out += ", write_component_";
         out += index;
-        out += "}";
+        out += ", &entities_with<";
+        out += module.components[i].name;
+        out += ">}";
     }
     out += module.components.empty() ? "};\n\n" : "}};\n\n";
     return out;
@@ -358,6 +384,9 @@ std::string install_text(const ModuleSpec& module) {
     std::string out = "void install(::ge::app::App& app) {\n    app.add_module(info());\n";
     if (!module.params.empty()) {
         out += "    app.world().insert_resource(Params{});\n";
+    }
+    if (!module.state.empty()) {
+        out += "    keep_state(app);\n";
     }
     for (const SystemSpec& system : module.systems) {
         out += "    app.add_system(" + stage_enum(system.stage) + ", &" + system.name + ", " +

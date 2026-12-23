@@ -197,7 +197,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 17> component_0_fields{{{"cell", "f32", "", false}, {"detail", "u32", "", false}, {"weight", "f32", "", false}, {"light_weight", "f32", "", false}, {"layers", "u32", "layer", true}, {"anchored", "bool", "", false}, {"piece", "u32", "prefab", false}, {"crumbs", "u32", "", false}, {"crumble", "u32", "", false}, {"buried", "bool", "", false}, {"bury_in", "u32", "layer", true}, {"kick", "f32", "", false}, {"away_from", "u32", "tag", false}, {"post", "f32", "", false}, {"cells", "u32", "", false}, {"stands", "f32", "", false}, {"ticket", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Body>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 5> system_0_writes{"cellbody2d.Body", "terrain2d.Digger", "transform2d.Position", "sprite2d.Sprite", "collision2d.Collider"};
@@ -217,6 +222,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &carve, "cellbody2d.carve");
     app.add_system(::ge::app::Stage::Update, &draw, "cellbody2d.draw");
 }

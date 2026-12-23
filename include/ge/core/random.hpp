@@ -1,8 +1,10 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstdint>
+#include <string_view>
 
 namespace ge {
 
@@ -45,6 +47,10 @@ public:
 
     [[nodiscard]] std::uint64_t state() const noexcept { return state_; }
     [[nodiscard]] std::uint64_t stream() const noexcept { return (increment_ - 1U) >> 1U; }
+
+    static constexpr std::string_view saved_as = "app.Random";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
 
     void hash(Hasher& hasher) const {
         hasher.add(state_);

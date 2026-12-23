@@ -464,7 +464,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_2_fields{{{"field", "u32", "field", false}, {"share", "f32", "", false}, {"compound", "bool", "", false}, {"every_ticks", "u32", "", false}, {"from_ticks", "u32", "", false}, {"by_wave", "bool", "", false}, {"wave", "u32", "", false}, {"most", "f32", "", false}, {"factor", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"WaveGroup", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"WaveController", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Growth", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"WaveGroup", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<WaveGroup>}, {"WaveController", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<WaveController>}, {"Growth", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Growth>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform2d.Owner", "tag.Tag"};
 constexpr std::array<std::string_view, 4> system_0_writes{"waves.WaveController", "waves.WaveGroup", "waves.Growth", "transform2d.Position"};

@@ -521,7 +521,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"radius", "f32", "", false}, {"heat", "f32", "", false}, {"done", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Beam", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Heat", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Filter", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blast", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Beam", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Beam>}, {"Heat", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Heat>}, {"Filter", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Filter>}, {"Blast", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Blast>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"beam2d.Filter", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"};
 constexpr std::array<std::string_view, 2> system_0_writes{"beam2d.Beam", "beam2d.Heat"};

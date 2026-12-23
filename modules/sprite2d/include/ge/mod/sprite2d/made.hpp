@@ -2,6 +2,7 @@
 
 #include "ge/app/render.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstdint>
@@ -19,6 +20,8 @@ namespace ge::mod::sprite2d {
 ///
 /// Presentation only: it takes no part in the world fingerprint.
 struct MadePictures {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     int next = app::Renderer::first_made_image;
     std::map<std::uint64_t, int> of_entity; ///< By the entity's link.
 

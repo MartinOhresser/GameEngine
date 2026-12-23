@@ -13,6 +13,8 @@ using ge::ecs::World;
 namespace {
 
 struct Position {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     int x;
     int y;
 };
@@ -51,7 +53,17 @@ private:
     int* destroyed_;
 };
 
+struct Label {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
+    Label(std::size_t count, char letter) : text(count, letter) {}
+
+    std::string text;
+};
+
 struct Gravity {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     float value;
 };
 
@@ -302,11 +314,11 @@ TEST_CASE("world: resources are stored by type") {
 
 TEST_CASE("world: emplace_resource constructs in place") {
     World world;
-    const auto& text = world.emplace_resource<std::string>(std::size_t{2}, 'q');
-    CHECK(text.size() == 2);
-    const std::string* stored = world.resource<std::string>();
+    const auto& made = world.emplace_resource<Label>(std::size_t{2}, 'q');
+    CHECK(made.text.size() == 2);
+    const auto* stored = world.resource<Label>();
     REQUIRE(stored != nullptr);
-    CHECK(stored->size() == 2);
+    CHECK(stored->text.size() == 2);
 }
 
 TEST_CASE("world: resources and components do not share ids") {

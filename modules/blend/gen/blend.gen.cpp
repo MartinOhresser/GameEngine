@@ -137,7 +137,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"of", "u32", "tag", false}, {"at", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Blend", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Key", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Blend", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Blend>}, {"Key", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Key>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"blend.Key", "tag.Tag"};
 constexpr std::array<std::string_view, 1> system_0_writes{"blend.Blend"};

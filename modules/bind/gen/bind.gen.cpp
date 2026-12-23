@@ -308,7 +308,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"also", "u32", "field", false}, {"also_from", "u32", "tag", false}, {"also_min", "f32", "", false}, {"also_max", "f32", "", false}, {"cycle", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"ShownWhen", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Bind>}, {"ShownWhen", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<ShownWhen>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"bind.Bind", "tag.Tag", "transform2d.Owner", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

@@ -107,7 +107,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"toward_x", "f32", "", false}, {"toward_y", "f32", "", false}, {"scale", "f32", "", false}, {"origin", "f32", "", false}, {"started", "bool", "", false}, {"distance", "f32", "", false}, {"score", "i32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Progress", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Progress", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Progress>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"progress.Progress"};

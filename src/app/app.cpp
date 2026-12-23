@@ -8,6 +8,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/save.hpp"
+#include "ge/app/saved_game.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
@@ -242,6 +243,7 @@ App::App() {
     world_.insert_resource(HostInfo{});
     world_.insert_resource(RuntimeLists{});
     world_.insert_resource(SaveData{});
+    world_.insert_resource(SavedGame{});
     world_.insert_resource(Settings{});
     world_.insert_resource(ListNames{});
     world_.insert_resource(EntityNames{});
@@ -251,6 +253,14 @@ App::App() {
     world_.insert_resource(RenderBackend{});
     world_.insert_resource(AudioBackend{});
     set_tick_rate(60);
+    keep_state<Time>();
+    keep_state<Random>();
+    keep_state<Actions>();
+    keep_state<ScriptedInput>();
+    keep_state<SceneRequest>();
+    keep_state<SpawnRequests>();
+    keep_state<CurrentScene>();
+    keep_state<EntityNames>();
 }
 
 void App::set_tick_rate(std::uint32_t ticks_per_second) {
@@ -302,6 +312,11 @@ void App::record_fields(const ModuleInfo& info) {
 bool App::has_module(std::string_view name) const noexcept {
     return std::any_of(modules_.begin(), modules_.end(),
                        [name](const ModuleInfo& module) { return module.name == name; });
+}
+
+const SavedStateType* App::saved_state(std::string_view name) const noexcept {
+    const auto found = std::ranges::find(saved_states_, name, &SavedStateType::name);
+    return found == saved_states_.end() ? nullptr : &*found;
 }
 
 std::vector<std::string> App::module_names() const {

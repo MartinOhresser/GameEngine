@@ -239,7 +239,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"per_second", "f32", "", false}, {"carry", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Health", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Damage", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Dead", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Mend", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Health", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Health>}, {"Damage", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Damage>}, {"Dead", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Dead>}, {"Mend", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Mend>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"health.Dead"};
 constexpr std::array<std::string_view, 2> system_0_writes{"health.Mend", "health.Health"};

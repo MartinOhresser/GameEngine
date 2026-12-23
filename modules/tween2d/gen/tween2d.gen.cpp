@@ -593,7 +593,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 26> component_3_fields{{{"field", "u32", "field", false}, {"onto", "u32", "tag", false}, {"start", "u32", "action", false}, {"smooth", "bool", "", false}, {"curve", "bool", "", false}, {"keys", "u32", "", false}, {"t0", "u32", "", false}, {"v0", "f32", "", false}, {"t1", "u32", "", false}, {"v1", "f32", "", false}, {"t2", "u32", "", false}, {"v2", "f32", "", false}, {"t3", "u32", "", false}, {"v3", "f32", "", false}, {"t4", "u32", "", false}, {"v4", "f32", "", false}, {"t5", "u32", "", false}, {"v5", "f32", "", false}, {"end_action", "u32", "action", false}, {"loop", "bool", "", false}, {"let_go", "bool", "", false}, {"clock", "u32", "field", false}, {"started", "bool", "", false}, {"elapsed", "u32", "", false}, {"done", "bool", "", false}, {"more", "u32", "tag", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Tween", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Settle", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Punch", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Track", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Tween", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Tween>}, {"Settle", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Settle>}, {"Punch", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Punch>}, {"Track", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Track>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"tween2d.Tween", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_0_writes{"tween2d.Tween"};

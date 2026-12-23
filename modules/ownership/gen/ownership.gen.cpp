@@ -353,7 +353,12 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_4_fields{{{"owner", "u32", "tag", false}, {"category", "u32", "asset_category", false}, {"total", "f64", "", false}, {"share", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Asset", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Price", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Stockpile", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Estate", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Tally", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Asset", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Asset>}, {"Price", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Price>}, {"Stockpile", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Stockpile>}, {"Estate", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Estate>}, {"Tally", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Tally>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"ownership.Price", "tag.Tag", "reserve.Reserve", "transform2d.Owner"};
 constexpr std::array<std::string_view, 4> system_0_writes{"ownership.Asset", "ownership.Stockpile", "ownership.Estate", "ownership.Tally"};

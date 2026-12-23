@@ -128,7 +128,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"command", "u32", "host_command", false}, {"action", "u32", "action", false}, {"argument", "u32", "", false}, {"list", "u32", "runtime_list", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Quit", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Call", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Quit", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Quit>}, {"Call", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Call>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"host.Quit", "host.Call"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

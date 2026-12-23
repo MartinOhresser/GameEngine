@@ -5,6 +5,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/module.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstdint>
@@ -14,6 +15,9 @@ namespace ge::mod::transform3d {
 /// Settings of the module, filled from the game's manifest. Read them with
 /// `world.resource<Params>()`.
 struct Params {
+    /// The game gives them, not the course of a play.
+    static constexpr ::ge::AfterLoad after_load = ::ge::AfterLoad::Outside;
+
     float snap_distance = 20.0F;
 
     void hash(::ge::Hasher& hasher) const {

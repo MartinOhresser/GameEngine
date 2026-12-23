@@ -269,6 +269,9 @@ struct LoopOptions {
     /// Called after every frame (drawing included): a player of the game uses it
     /// to write the save data when it changed. Nothing when empty.
     std::function<void(app::App&)> after_frame;
+    /// Called after `after_frame`: true ends the loop there, for its caller to do something else
+    /// (start another run of the game). Nothing when empty.
+    std::function<bool(app::App&)> leave;
     /// Called once the ticks of a frame have run, before it is drawn on the screen: a caller that
     /// keeps only some frames chooses here. Nothing when empty.
     std::function<void(app::App&)> before_draw;

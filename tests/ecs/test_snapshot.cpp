@@ -23,14 +23,28 @@ struct Position {
 };
 
 struct Health {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::int32_t points = 0;
 };
 
+/// Presentation: it takes no part in the fingerprint.
+struct Drawn {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Remade;
+
+    int pictures = 0;
+    void hash(ge::Hasher& /*hasher*/) const noexcept {}
+};
+
 struct Opaque {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::shared_ptr<int> value; // copyable, but not Hashable
 };
 
 struct MoveOnly {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::unique_ptr<int> value;
 };
 
@@ -119,6 +133,19 @@ TEST_CASE("fingerprint: does not depend on storage order") {
     CHECK(a1 == b1);
     CHECK(a2 == b2);
     CHECK(a.fingerprint() == b.fingerprint());
+}
+
+TEST_CASE("fingerprint: what is no longer there does not count") {
+    World a;
+    World b;
+    const Entity in_a = a.spawn_with(Health{1});
+    static_cast<void>(b.spawn_with(Health{1}));
+    CHECK(a.insert(in_a, Position{1.0F, 2.0F}));
+    CHECK(a.fingerprint() != b.fingerprint());
+    CHECK(a.remove<Position>(in_a));
+    CHECK(a.fingerprint() == b.fingerprint());
+    a.insert_resource(Drawn{3});
+    CHECK(a.fingerprint() == b.fingerprint()); // nor a resource that gives nothing to hash
 }
 
 TEST_CASE("fingerprint: knows when it does not cover every value") {

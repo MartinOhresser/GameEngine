@@ -803,7 +803,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"wood_colour", "f32", "", false}, {"leaf_colour", "f32", "", false}, {"glow_colour", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Plant", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Palette", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Plant", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Plant>}, {"Palette", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Palette>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 2> system_0_writes{"plant2d.Plant", "sprite2d.Sprite"};

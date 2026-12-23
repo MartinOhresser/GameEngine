@@ -209,7 +209,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"path", "u32", "path", false}, {"speed", "f32", "", false}, {"index", "u32", "", false}, {"progress", "f32", "", false}, {"end_target", "u32", "tag", false}, {"end_damage", "i32", "", false}, {"reached_action", "u32", "action", false}, {"loop", "bool", "", false}, {"turn", "bool", "", false}, {"waiting", "f32", "", false}, {"mark", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Waypoint", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"PathFollower", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Waypoint", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Waypoint>}, {"PathFollower", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<PathFollower>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"path2d.Waypoint", "tag.Tag", "transform2d.SpeedScale", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 4> system_0_writes{"path2d.PathFollower", "transform2d.Position", "transform2d.Rotation", "health.Damage"};

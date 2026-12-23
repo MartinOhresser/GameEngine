@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/app/module.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 
@@ -24,6 +25,8 @@ struct FieldEntry {
 /// (see `Game::ref_names`) has the same names in the same order: that is how a
 /// text or a bar shows a number of the game (a score, a life) without code.
 struct FieldTable {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<FieldEntry> entries;
 };
 

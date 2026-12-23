@@ -145,7 +145,7 @@ TEST_CASE("runner: --play obeys what it reads, one answer a command") {
     std::stringbuf said("see ship.transform2d.Position.x\nset move_x 1\n"
                         "run 2 ship.transform2d.Velocity.x\nrun 28\n\n"
                         "see ship.transform2d.Velocity.x nobody.transform2d.Position.x\r\n"
-                        "dance\nset move_x\nrun\nsee ship\n");
+                        "dance\nset move_x\nrun\nrun -1\nsee ship\n");
     std::streambuf* before = std::cin.rdbuf(&said);
     const Run run = gerun({pilot, "--play"});
     std::cin.rdbuf(before);
@@ -153,6 +153,7 @@ TEST_CASE("runner: --play obeys what it reads, one answer a command") {
     CHECK(has(run.out, "0 100.0\n0\n1 120.0\n2 120.0\n30\n"));
     CHECK(has(run.out, "\n30 120.0 none\nerror unknown command \"dance\"\n"));
     CHECK(has(run.out, "error set needs an action and a number\nerror run needs a number"));
+    CHECK(has(run.out, "error run takes at most 1000000 ticks\n"));
     CHECK(has(run.out, "error \"ship\" is not"));
 }
 

@@ -53,6 +53,12 @@ L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game
 | Maëlle et ses réponses, les pensées | `dialogue` |
 | L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
 
+## La sauvegarde
+
+La partie est gardée au début de chaque étape, et quand on revient au titre par la pause ([PLATFORM.md](PLATFORM.md)) ; « Continuer » la reprend au même endroit, au même moment du jour. Fermer la fenêtre rend la dernière étape commencée. « Nouvelle partie » demande confirmation, et n'efface rien tant que la première étape n'est pas finie.
+
+Le retour au titre a son action à lui, `leave` : la pause demande la sauvegarde, et part quand elle est écrite. Ce qui attend au moment de sauver est sauvé aussi, donc rien ne doit être en train de partir vers une autre scène à ce moment-là.
+
 ## Les scénarios
 
 `play.py` lance `gerun --play` ([TESTING.md](TESTING.md#écrire-un-scénario-en-jouant--gerun---play)) et joue pour de vrai : il lit la position des choses, marche, vise, pêche, bâtit, répond à Maëlle, puis écrit les entrées qu'il a données. Après un changement de placement ou de réglage, on le relance au lieu de corriger des ticks à la main :
@@ -62,10 +68,10 @@ python games/ilot/tools/play.py build/dev/runner/gerun            # tous
 python games/ilot/tools/play.py build/dev/runner/gerun first_palm # un seul
 ```
 
-Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
+Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_play_goes_on` quitte par la pause et reprend ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
 
 ## Limites connues
 
-- Pas encore de sauvegarde : quitter fait tout recommencer. Pas de commandes tactiles.
+- Pas de commandes tactiles.
 - Maëlle arrive par la plage ; son sauvetage en mer, décidé depuis ([REFERENCE.md](ilot/REFERENCE.md)), reste à faire.
 - La durée pour un joueur n'est pas mesurée ; le robot, qui ne regarde rien, met moins de cinq minutes.

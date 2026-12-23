@@ -145,12 +145,33 @@ def away():
             entity(None, press("let_go", "resume"))]
 
 
+def paused():
+    """The pause of the kit; to go back to the title is to save first, and to leave once it is written."""
+    made = kit.pause(touch=False)
+    # An action of its own: the end of the chapter leaves on to_title too, and a play saved while it does would
+    # leave again as soon as it is taken up.
+    for one in made:
+        parts = one["components"]
+        for part in ("ui.Button", "sound.Sound"):
+            if parts.get(part, {}).get("action") == "to_title":
+                parts[part]["action"] = "leave"
+        if one["name"] == "pause_to_title_way":
+            parts["scene_switch.GoToScene"]["action"] = "left"
+    return made + [
+        # What was saved behind the menu is taken up without it, and the picture lights up.
+        entity("saves_and_leaves", {"saved_game.Save": {
+            "action": "leave", "saved": "left", "failed": "left", "taken_up": "resume"}}),
+        entity("saves", {"saved_game.Save": {
+            "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
+        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"]]
+
+
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hud.stores(STORES),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
         *hud.time("day", "blend.Blend.now"), *goals(), *works(), *news()]) + [
-        *away(), *thoughts(), *talk(), *curtain(), *kit.pause(touch=False),
+        *away(), *thoughts(), *talk(), *curtain(), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]
 
@@ -161,7 +182,8 @@ def title(scene):
         **hud.text("hud.space", 20, pivot=(0.5, 0.5)), **kit.on_title(),
         **hud.frame("veil", (0, 0), width=300 + 130 * step, height=260 + 90 * step, layer=1, alpha=120)})
         for step in range(3)]
-    return [*dark, *kit.title(scene, name="title.game")]
+    return [*dark, *kit.title(scene, name="title.game", saved=True), entity("saved_game", {"saved_game.Load": {
+        "action": "load_game", "found": "save_found", "unreadable": "save_unreadable", "newer": "save_newer"}})]
 
 
 def bindings(own):

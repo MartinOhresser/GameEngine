@@ -2,6 +2,7 @@
 // edge against the ground, the other bodies and solid boxes.
 
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -73,6 +74,8 @@ struct Held {
 /// The masses of the rigid bodies, by the link of their entity, and the edges of the bodies that
 /// hold. Derived from their cells.
 struct Masses {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::map<std::uint64_t, Mass> of;
     std::map<std::uint64_t, Held> held;
     void hash(Hasher& /*hasher*/) const noexcept {}

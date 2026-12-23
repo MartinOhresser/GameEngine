@@ -5,6 +5,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/module.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstdint>
@@ -155,6 +156,10 @@ void trigger(::ge::ecs::World& world);
 /// Starts the Loops that are wanted, fades them towards their volumes, and fades out and stops the ones no longer wanted.
 /// Runs in FixedUpdate, even while paused.
 void loops(::ge::ecs::World& world);
+
+/// Tells the app how to read back the resources of this module that hold state
+/// (`app.keep_state<R>()`): Looping.
+void keep_state(::ge::app::App& app);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

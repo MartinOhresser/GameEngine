@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -23,6 +24,10 @@ namespace ge::app {
 /// remembers the previous values so `pressed` and `released` know what changed.
 class Actions {
 public:
+    static constexpr std::string_view saved_as = "app.Actions";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     /// Sets the value of an action. A name is lower_snake_case by convention.
     void set(std::string_view action, float value);
 
@@ -79,6 +84,10 @@ struct InputEvent {
 /// is tick 0), after `begin_tick`.
 class ScriptedInput {
 public:
+    static constexpr std::string_view saved_as = "app.ScriptedInput";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     /// Adds an event. Events may be added in any order; ties keep insertion order.
     void add(std::uint64_t tick, std::string action, float value);
 
@@ -104,6 +113,8 @@ private:
 /// and `released` see a key on the tick it changed, exactly as with a script.
 class LiveInput {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     /// The value the player is giving to this action.
     void set(std::string_view action, float value);
 

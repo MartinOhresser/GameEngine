@@ -4,6 +4,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/app/time.hpp"
 #include "ge/mod/sound/sound.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
@@ -330,4 +331,22 @@ TEST_CASE("sound: Loops of one sound heard from two places make one, from betwee
     CHECK(scene.audio->started()[0].pan < 0.0F);
     scene.app.run_frames(60);
     CHECK(std::fabs(scene.audio->started()[0].pan - 1.0F) < 1e-4F);
+}
+
+TEST_CASE("sound: a Loop goes on as loud when the game is taken up again") {
+    Scene scene;
+    sound::Loop loop;
+    loop.sound = music;
+    loop.music = true;
+    loop.fade = 2.0F;
+    static_cast<void>(scene.spawn(loop));
+    scene.app.run_frames(30); // a quarter of the way
+    Scene next;
+    CHECK(ge::app::restore_snapshot(next.app, ge::app::take_snapshot(scene.app).bytes).ok());
+    scene.app.run_frames(1);
+    next.app.run_frames(1);
+    CHECK(next.app.world().fingerprint() == scene.app.world().fingerprint());
+    REQUIRE(next.audio->started().size() == 1U);
+    CHECK(next.audio->started()[0].volume == scene.audio->started()[0].volume);
+    CHECK(next.audio->started()[0].volume > 0.2F);
 }

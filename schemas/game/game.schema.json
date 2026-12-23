@@ -102,6 +102,7 @@
           "rigid2d",
           "rigid3d",
           "rules",
+          "saved_game",
           "scatter2d",
           "scatter3d",
           "scene_switch",
@@ -565,6 +566,11 @@
           "additionalProperties": false
         },
         "rules": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "saved_game": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

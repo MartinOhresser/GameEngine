@@ -2,6 +2,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/particles2d/particles2d.gen.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -63,6 +64,8 @@ struct Cloud {
 
 /// Every cloud, by emitter. Presentation only: left out of the world fingerprint.
 struct Clouds {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::map<std::uint64_t, Cloud> clouds;
     /// The scene they were let out in: another scene starts without them.
     std::uint32_t scene = 0;

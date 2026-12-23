@@ -299,7 +299,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 12> component_1_fields{{{"action", "u32", "action", false}, {"full", "f32", "", false}, {"swing", "bool", "", false}, {"min", "f32", "", false}, {"released", "u32", "action", false}, {"short_action", "u32", "action", false}, {"cancel", "u32", "action", false}, {"power", "f32", "", false}, {"load", "f32", "", false}, {"charging", "bool", "", false}, {"held", "f32", "", false}, {"times", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Swipe", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Charge", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Swipe", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Swipe>}, {"Charge", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Charge>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"gesture.Swipe"};

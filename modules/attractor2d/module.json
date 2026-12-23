@@ -48,5 +48,6 @@
       "writes": ["Attractor", "transform2d.Velocity", "reserve.Reserve"],
       "before": ["transform2d.integrate"]
     }
-  ]
+  ],
+  "state": ["Kept"]
 }

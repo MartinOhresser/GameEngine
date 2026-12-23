@@ -233,7 +233,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 21> component_0_fields{{{"speed", "f32", "", false}, {"action", "u32", "action", false}, {"coyote_time", "f32", "", false}, {"buffer_time", "f32", "", false}, {"cut", "f32", "", false}, {"air_jumps", "u32", "", false}, {"jumps", "u32", "", false}, {"since_ground", "f32", "", false}, {"since_press", "f32", "", false}, {"air_jumps_used", "u32", "", false}, {"holding", "bool", "", false}, {"charge_time", "f32", "", false}, {"charge_low", "f32", "", false}, {"charge_high", "f32", "", false}, {"wobble", "f32", "", false}, {"full_action", "u32", "action", false}, {"charge", "f32", "", false}, {"full_jumps", "u32", "", false}, {"local", "bool", "", false}, {"glide_speed", "f32", "", false}, {"gliding", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Jumper", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Jumper", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Jumper>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Blocked", "transform2d.Disabled", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 2> system_0_writes{"jump.Jumper", "transform2d.Velocity"};

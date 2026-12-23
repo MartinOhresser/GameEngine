@@ -527,7 +527,12 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"mood", "f32", "", false}, {"leave_below", "f32", "", false}, {"patience", "f32", "", false}, {"left_action", "u32", "action", false}, {"people", "f32", "", false}, {"persons", "u32", "", false}, {"homeless", "u32", "", false}, {"happiness", "f32", "", false}, {"left", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Person", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Home", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Need", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Arrivals", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Block", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Census", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Person", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Person>}, {"Home", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Home>}, {"Need", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Need>}, {"Arrivals", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Arrivals>}, {"Block", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Block>}, {"Census", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Census>}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"population.Need", "clock.Clock", "transform2d.Position", "transform2d.Owner", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 6> system_0_writes{"population.Person", "population.Home", "population.Arrivals", "population.Block", "population.Census", "reserve.Reserve"};

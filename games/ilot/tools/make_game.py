@@ -34,7 +34,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d",
+    "animation3d", "saved_game",
 ]
 
 BINDINGS = {
@@ -257,6 +257,8 @@ ACTION_FIELDS = {
     "tug.Tug": ("start", "stop", "pull", "won_action", "broken_action", "slipped_action", "surge_action"),
     "build3d.Builder": ("place", "turn_left", "turn_right", "next", "previous", "placed_action", "refused_action"),
     "build3d.Bringer": ("action", "brought_action", "empty_action"),
+    "saved_game.Save": ("action", "saved", "failed", "taken_up"),
+    "saved_game.Load": ("action", "found", "unreadable", "newer"),
     "build3d.Site": ("supplied_action", "stage_action", "built_action"),
 }
 

@@ -7,6 +7,7 @@
 #include "ge/core/hash.hpp"
 #include "ge/core/height_field.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 
@@ -21,6 +22,8 @@ namespace ge::mod::transform3d {
 /// The reliefs of the world, each with the entity it belongs to. A resource made again from the
 /// components of its entities whenever they change: it takes no part in the fingerprint.
 struct Ground {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     struct Relief {
         ecs::Entity entity;
         std::shared_ptr<const HeightField> field;

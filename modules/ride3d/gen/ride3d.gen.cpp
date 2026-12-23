@@ -389,7 +389,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 29> component_1_fields{{{"board", "u32", "action", false}, {"leave", "u32", "action", false}, {"seat", "u32", "tag", false}, {"starts_on", "u32", "tag", false}, {"range", "f32", "", false}, {"sit", "f32", "", false}, {"move_time", "f32", "", false}, {"turned", "u32", "field", false}, {"face", "bool", "", false}, {"step_out", "f32", "", false}, {"drop", "f32", "", false}, {"rise", "f32", "", false}, {"seated_action", "u32", "action", false}, {"left_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"seated", "bool", "", false}, {"can_leave", "bool", "", false}, {"stage", "u32", "", false}, {"on", "u64", "", false}, {"begun", "bool", "", false}, {"moved", "bool", "", false}, {"spent", "f32", "", false}, {"last_yaw", "f32", "", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"from_z", "f32", "", false}, {"to_x", "f32", "", false}, {"to_y", "f32", "", false}, {"to_z", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Seat", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Rider", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Seat", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Seat>}, {"Rider", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Rider>}}};
 
 constexpr std::array<std::string_view, 13> system_0_reads{"ride3d.Seat", "ride3d.Rider", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform2d.Owner", "transform2d.Disabled", "transform2d.Hidden", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation"};
 constexpr std::array<std::string_view, 6> system_0_writes{"ride3d.Seat", "ride3d.Rider", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Velocity"};

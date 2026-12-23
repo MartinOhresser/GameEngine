@@ -1,6 +1,9 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <cstdint>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -35,6 +38,10 @@ struct SpawnRequest {
 /// prefab spawner, so nothing appears in the middle of a tick; a scene change
 /// drops the requests that were not served yet.
 struct SpawnRequests {
+    static constexpr std::string_view saved_as = "app.SpawnRequests";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     std::vector<SpawnRequest> queue;
 
     void spawn(std::uint32_t prefab, float x, float y) {

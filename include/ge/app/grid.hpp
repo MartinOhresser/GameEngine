@@ -4,6 +4,7 @@
 // a ground, where something grows and how densely, a painted map.
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -58,6 +59,8 @@ private:
 /// The game's tables, in the order of the manifest: the index a field with `"ref": "grid"` holds.
 /// Data of the game, the same all along: not part of the fingerprint.
 struct NumberGrids {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<NumberGrid> grids;
 
     [[nodiscard]] const NumberGrid* find(std::size_t index) const noexcept {

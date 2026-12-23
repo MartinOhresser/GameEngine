@@ -69,6 +69,17 @@ bool Random::chance(float probability) noexcept {
     return unit_float() < probability;
 }
 
+void Random::save(StateWriter& writer) const {
+    writer.number(state());
+    writer.number(stream());
+}
+
+void Random::load(StateReader& reader) {
+    const std::uint64_t state = reader.number();
+    const std::uint64_t stream = reader.number();
+    *this = from_state(state, stream);
+}
+
 Random Random::split() noexcept {
     const std::uint64_t seed = next_u64();
     const std::uint64_t stream = next_u64();

@@ -476,7 +476,12 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_6_fields{{{"most", "f32", "", false}, {"last_x", "f32", "", false}, {"last_y", "f32", "", false}, {"known", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Carries", true, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Collider>}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Body>}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Contacts>}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Blocked>}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Pushable>}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Shape>}, {"Carries", true, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Carries>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Collider", "collision2d.Body", "transform2d.Velocity"};
 constexpr std::array<std::string_view, 2> system_0_writes{"collision2d.Carries", "transform2d.Position"};

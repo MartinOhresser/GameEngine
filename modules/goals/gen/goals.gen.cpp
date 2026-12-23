@@ -308,7 +308,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 19> component_1_fields{{{"seeker", "u32", "tag", false}, {"priority", "i32", "", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"from", "f32", "", false}, {"to", "f32", "", false}, {"gate_source", "u32", "tag", false}, {"gate_field", "u32", "field", false}, {"gate_min", "f32", "", false}, {"gate_max", "f32", "", false}, {"place", "u32", "tag", false}, {"reach", "f32", "", false}, {"hold", "u32", "action", false}, {"press", "u32", "action", false}, {"every", "f32", "", false}, {"waited", "f32", "", false}, {"wanted", "bool", "", false}, {"followed", "bool", "", false}, {"times", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Seeker", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Goal", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Seeker", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Seeker>}, {"Goal", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Goal>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"tag.Tag", "grid2d.Grid", "transform2d.Disabled", "transform2d.Position"};
 constexpr std::array<std::string_view, 3> system_0_writes{"goals.Seeker", "goals.Goal", "nav2d.Walker"};

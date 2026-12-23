@@ -1,6 +1,7 @@
 // The pictures of bodies made of cells, as their cells are now.
 
 #include "ge/app/render.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/sprite2d/made.hpp"
@@ -21,6 +22,8 @@ namespace {
 
 /// The pictures shown, by the link of their body: its number, its size and the change it shows.
 struct Shown {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     struct Entry {
         int image = 0;
         int width = 0;

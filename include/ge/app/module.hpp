@@ -65,6 +65,9 @@ using ParamsApply = void (*)(ecs::World&, std::span<const FieldValue>);
 /// when the entity has no such component or the component no such field.
 using ComponentWrite = bool (*)(ecs::World&, ecs::Entity, std::string_view, const Scalar&);
 
+/// The entities that have the component, in the order `World::each` goes through them.
+using ComponentEntities = std::span<const ecs::Entity> (*)(const ecs::World&);
+
 struct ComponentInfo {
     std::string_view name;
     bool replicable = false;
@@ -72,6 +75,7 @@ struct ComponentInfo {
     ComponentInsert insert = nullptr;
     ComponentRead read = nullptr;
     ComponentWrite write = nullptr;
+    ComponentEntities entities = nullptr;
 };
 
 struct SystemInfo {

@@ -137,7 +137,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"strength", "f32", "", false}, {"vanish", "bool", "", false}, {"breaks", "bool", "", false}, {"fall_speed", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Bouncer", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Bouncy", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Bouncer", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Bouncer>}, {"Bouncy", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Bouncy>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"bounce2d.Bouncy", "collision2d.Collider"};
 constexpr std::array<std::string_view, 3> system_0_writes{"bounce2d.Bouncer", "transform2d.Position", "transform2d.Velocity"};

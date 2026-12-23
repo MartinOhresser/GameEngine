@@ -12,6 +12,8 @@ using ge::ecs::World;
 namespace {
 
 struct Log {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::vector<std::string> lines;
 };
 
@@ -26,6 +28,8 @@ App app_with_log() {
 }
 
 struct Counter {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     int value = 0;
 };
 

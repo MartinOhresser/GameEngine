@@ -373,6 +373,20 @@ private:
     Clock::time_point since_ = Clock::now();
 };
 
+/// The back sources that leave the game. One the game binds to one of its own actions is the game's
+/// (Escape for its pause menu): it no longer leaves.
+std::vector<std::string> leaving_sources(const InputMap& map, const LoopOptions& options) {
+    std::vector<std::string> sources;
+    for (const std::string& source : options.back_sources) {
+        const auto& bound = map.bindings();
+        if (std::none_of(bound.begin(), bound.end(),
+                         [&source](const auto& binding) { return binding.source == source; })) {
+            sources.push_back(source);
+        }
+    }
+    return sources;
+}
+
 } // namespace
 
 LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
@@ -383,17 +397,7 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         time->interpolate = true; // real time: draw between ticks
     }
 
-    // A back source the game binds to one of its own actions is the game's (Escape for its
-    // pause menu): it no longer leaves.
-    std::vector<std::string> back_sources;
-    for (const std::string& source : options.back_sources) {
-        const auto& bound = map.bindings();
-        if (std::none_of(bound.begin(), bound.end(),
-                         [&source](const auto& binding) { return binding.source == source; })) {
-            back_sources.push_back(source);
-        }
-    }
-
+    const std::vector<std::string> back_sources = leaving_sources(map, options);
     AppliedSettings settings(map, options.apply_display);
     LoopResult result;
     RawState raw;
@@ -441,6 +445,9 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         capture_pointer(app, backend, captured);
         if (options.after_frame) {
             options.after_frame(app);
+        }
+        if (options.leave && options.leave(app)) {
+            break;
         }
         if (const auto* quit = app.world().resource<app::QuitRequest>();
             quit != nullptr && quit->requested) {

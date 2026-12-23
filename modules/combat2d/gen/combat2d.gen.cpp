@@ -395,7 +395,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"table", "u32", "drop_table", false}, {"prefab", "u32", "prefab", false}, {"chance", "f32", "", false}, {"count", "u32", "", false}, {"scatter", "f32", "", false}, {"times", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"ContactDamage", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Projectile", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Drop", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"DropItem", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"ContactDamage", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<ContactDamage>}, {"Projectile", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Projectile>}, {"Drop", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Drop>}, {"DropItem", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<DropItem>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"combat2d.Projectile", "health.Health", "collision2d.Collider", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Velocity"};

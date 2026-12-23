@@ -1,11 +1,13 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <string_view>
 #include <vector>
 
 namespace ge::mod::cellbody2d {
@@ -76,6 +78,10 @@ struct Grid {
 /// The cells of every Body, by the link of its entity; those of pieces asked for and not spawned
 /// yet, by their ticket.
 struct Grids {
+    static constexpr std::string_view saved_as = "cellbody2d.Grids";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     std::map<std::uint64_t, Grid> of;
     std::map<std::uint32_t, Grid> waiting;
     std::uint32_t next_ticket = 1;

@@ -389,6 +389,29 @@ def the_first_morning(gerun):
     return p.on("step_rod").then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
 
 
+def leaves(p):
+    """Goes back to the title by the pause, which saves the play first."""
+    p.press("pause", 2, 20).press("menu_down").press("menu_down").press("accept")
+    return p.on("has_save")
+
+
+def comes_back(p):
+    """Continue, the first button of the title."""
+    p.press("accept", 2, 60).until("walker.transform3d.Position.y", lambda y: True)
+    return p.wait(60) if not p.is_on("pause") else p.fail("the pause is still there")
+
+
+def the_play_goes_on(gerun):
+    """The hatchet made, the title and back: the walker is where they were, and lights their fire."""
+    p = knaps(gathers(Player(gerun, "the_play_goes_on", "Back to the title by the pause, then Continue.")))
+    p.on("step_fire").wait(60)
+    before = p.body()
+    after = comes_back(leaves(p)).body()
+    if math.dist(before, after) > 0.05:
+        p.fail(f"left at {before}, back at {after}")
+    return lights(p).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
+
+
 def the_first_palm(gerun):
     """The hatchet as soon as it is made: a young palm falls, which gives its wood and its leaves."""
     p = fells(knaps(gathers(Player(gerun, "the_first_palm", "A young palm, felled with the hatchet."))), "palm_to_fell_1")

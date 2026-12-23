@@ -542,7 +542,12 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 14> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}, {"with", "u32", "ability", false}, {"toggle", "bool", "", false}, {"asked", "bool", "", false}, {"latched", "bool", "", false}, {"hide", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Slot", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Kit>}, {"Slot", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Slot>}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Combo>}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Shortcut>}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Ability>}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"loadout.Kit", "loadout.Combo", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel", "transform2d.Owner"};
 constexpr std::array<std::string_view, 8> system_0_writes{"loadout.Kit", "loadout.Slot", "loadout.Ability", "transform2d.Disabled", "transform2d.Hidden", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
