@@ -569,7 +569,34 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
+void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Riding component;
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Riding* component = world.get<Riding>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    return std::nullopt;
+}
+
+bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Riding* component = world.get<Riding>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 0> component_8_fields{};
+
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"Riding", false, component_8_fields, insert_component_8, read_component_8, write_component_8}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform3d.Velocity", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Position"};

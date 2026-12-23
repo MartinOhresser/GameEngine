@@ -192,6 +192,12 @@
           "default": false
         }
       ]
+    },
+    {
+      "name": "Riding",
+      "description": "The entity is on something that takes it along (a boat, a cart, a lift): where it goes is not where it steps. What carries it adds this and removes it (ride3d does). What watches an entity go takes it, and the parts attached to it, for standing still (animation3d: it neither walks nor turns towards where it goes).",
+      "replicable": false,
+      "fields": []
     }
   ],
   "systems": [

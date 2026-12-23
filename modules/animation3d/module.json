@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Animator",
-      "description": "Plays, on the entity's model3d.Model, the Clip of set (an item of the game's \"animation_set\" list) that its state asks for (see Clip), by its model3d.Pose, which it is given if it has none. speed multiplies the pace of the clips that do not follow the ground. moving is how fast the entity goes along the ground, in units a second, however it is moved (a velocity, a path, a character walked by the player): a number for the Clips to look at (field \"animation3d.Animator.moving\"). acted is on for the tick when the clip reaches its moment (see Clip.action_at). clip (which Clip plays, by its place among them), undoing (it is played backwards before it is left), last_x, last_z and known are its memory. A transform2d.Disabled entity stays on its moment.",
+      "description": "Plays, on the entity's model3d.Model, the Clip of set (an item of the game's \"animation_set\" list) that its state asks for (see Clip), by its model3d.Pose, which it is given if it has none. speed multiplies the pace of the clips that do not follow the ground. moving is how fast the entity goes along the ground, in units a second, however it is moved (a velocity, a path, a character walked by the player; 0 while it is transform3d.Riding): a number for the Clips to look at (field \"animation3d.Animator.moving\"). acted is on for the tick when the clip reaches its moment (see Clip.action_at). clip (which Clip plays, by its place among them), undoing (it is played backwards before it is left), last_x, last_z and known are its memory. A transform2d.Disabled entity stays on its moment.",
       "replicable": true,
       "fields": [
         { "name": "set", "type": "u32", "default": 0, "ref": "animation_set" },
@@ -52,7 +52,7 @@
     },
     {
       "name": "Heading",
-      "description": "Turns the entity (the yaw of its transform3d.Rotation, given if it has none) towards where it goes, by at most turn degrees a second; when it stops it keeps looking that way. An entity of the 2D plane that has a transform2d.Rotation looks where that one says (its transform3d.OnPlane then needs turn off). A model faces +Z; yaw is added for one that faces another way. toward names a tag: while the oldest entity with that tag is within units away, near is on, and an entity that stands still turns to it (someone who greets whoever comes, a guard, a flower). last_x, last_z and known are its memory.",
+      "description": "Turns the entity (the yaw of its transform3d.Rotation, given if it has none) towards where it goes, by at most turn degrees a second; when it stops it keeps looking that way. An entity of the 2D plane that has a transform2d.Rotation looks where that one says (its transform3d.OnPlane then needs turn off). A model faces +Z; yaw is added for one that faces another way. toward names a tag: while the oldest entity with that tag is within units away, near is on, and an entity that stands still turns to it (someone who greets whoever comes, a guard, a flower). One that is transform3d.Riding stands still: it stays as what carries it turns it, unless it turns to someone. last_x, last_z and known are its memory.",
       "replicable": true,
       "fields": [
         { "name": "turn", "type": "f32", "default": 540 },
@@ -71,7 +71,7 @@
       "name": "head",
       "description": "Turns every Heading, and says whether what it looks for is near.",
       "stage": "FixedUpdate",
-      "reads": ["tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"],
+      "reads": ["tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform3d.Riding", "transform3d.Attach", "transform2d.Owner", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"],
       "writes": ["Heading", "transform3d.Rotation"],
       "after": ["transform2d.integrate", "transform3d.integrate"]
     },
@@ -79,7 +79,7 @@
       "name": "animate",
       "description": "Measures how fast every Animator goes, gives it the clip its state asks for, and plays it by one tick (by less in a slow motion, transform2d.WorldSpeed).",
       "stage": "FixedUpdate",
-      "reads": ["Clip", "model3d.Model", "transform3d.Position", "transform3d.Scale", "transform3d.OnPlane", "transform2d.Position", "transform2d.Disabled", "transform2d.WorldSpeed"],
+      "reads": ["Clip", "model3d.Model", "transform3d.Position", "transform3d.Scale", "transform3d.OnPlane", "transform3d.Riding", "transform3d.Attach", "transform2d.Owner", "transform2d.Position", "transform2d.Disabled", "transform2d.WorldSpeed"],
       "writes": ["Animator", "model3d.Pose", "model3d.Held"],
       "after": ["head", "transform2d.integrate", "transform3d.integrate"]
     }
