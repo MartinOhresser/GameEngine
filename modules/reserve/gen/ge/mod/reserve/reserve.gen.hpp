@@ -159,6 +159,25 @@ struct Ladder {
     [[nodiscard]] friend bool operator==(const Ladder&, const Ladder&) = default;
 };
 
+/// A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. When put is pressed, everything that the stocks of its owner (the shared stocks without one) hold above their floor goes into it, as far as it has room; when take is pressed, it all goes back, and what does not fit stays. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.
+struct Stash {
+    std::uint32_t put = 4294967295U;
+    std::uint32_t take = 4294967295U;
+    std::uint32_t put_action = 4294967295U;
+    std::uint32_t take_action = 4294967295U;
+    float held = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(put);
+        hasher.add(take);
+        hasher.add(put_action);
+        hasher.add(take_action);
+        hasher.add(held);
+    }
+
+    [[nodiscard]] friend bool operator==(const Stash&, const Stash&) = default;
+};
+
 /// Gives what every Gain brings, takes what every Reserve and Drain uses, keeps each amount between its floor and its max, updates fill, and presses the empty_action of a Reserve that has just run out.
 /// Runs in FixedUpdate.
 void flow(::ge::ecs::World& world);
@@ -170,6 +189,10 @@ void climb(::ge::ecs::World& world);
 /// Moves what every Transfer moves, makes the Purchases whose action is pressed, and keeps what each one costs.
 /// Runs in FixedUpdate.
 void trade(::ge::ecs::World& world);
+
+/// Puts stocks into the Stashes and takes them back.
+/// Runs in FixedUpdate.
+void stow(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;
