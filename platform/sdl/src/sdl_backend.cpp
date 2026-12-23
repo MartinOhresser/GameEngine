@@ -363,6 +363,9 @@ public:
         }
     }
 
+    /// Whether the frames presented from now on are read back.
+    void set_capture(bool on) noexcept { capture_ = on; }
+
     /// How fine the 3D picture is (app::setting::graphics_quality).
     void set_quality(int level) noexcept { quality_ = level; }
 
@@ -1985,6 +1988,7 @@ struct SdlBackend::Impl {
     std::uint64_t start_ns = 0;
     bool headless = false;
     bool capture = false;
+    bool keeping = true;   ///< With capture: frames are read back.
     bool software = false; ///< Drawn by the processor, never on a GPU device.
     bool vsync = true;
     bool quit = false;
@@ -2282,8 +2286,8 @@ std::pair<int, int> SdlBackend::view_size() const {
 }
 
 void SdlBackend::reset_assets() {
-    impl_->renderer =
-        std::make_shared<SdlRenderer>(impl_->session, impl_->capture, impl_->width, impl_->height);
+    impl_->renderer = std::make_shared<SdlRenderer>(
+        impl_->session, impl_->capture && impl_->keeping, impl_->width, impl_->height);
     impl_->audio = std::make_shared<SdlAudio>(impl_->session);
 }
 
@@ -2562,6 +2566,12 @@ std::string SdlBackend::way_3d() const {
 std::string SdlBackend::render_driver() const {
     const char* name = SDL_GetRendererName(impl_->session->renderer);
     return name == nullptr ? std::string() : std::string(name);
+}
+
+void SdlBackend::keep_frames(bool on) {
+    // Kept for the renderer made anew when the window changes.
+    impl_->keeping = on;
+    impl_->renderer->set_capture(impl_->capture && on);
 }
 
 bool SdlBackend::save_frame_bmp(const std::string& path, std::string& error) const {

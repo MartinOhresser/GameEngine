@@ -389,6 +389,9 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         const Clock::time_point before = Clock::now();
         app.advance(now - last);
         const Clock::time_point simulated = Clock::now();
+        if (options.before_draw) {
+            options.before_draw(app);
+        }
         app.world().resource<app::RenderBackend>()->renderer().end_frame();
         if (options.stats != nullptr) {
             const Clock::time_point drawn = Clock::now();

@@ -258,10 +258,14 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
             extra(running);
         };
     }
+    loop.before_draw = options.before_draw;
     result.started = true;
     result.loop = run_loop(app, backend, loaded.game.input, loop);
     write_save(app, options.save_path, err);
     result.ticks = app.tick_count();
+    if (options.at_end) {
+        options.at_end(app);
+    }
     return result;
 }
 

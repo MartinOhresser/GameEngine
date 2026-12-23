@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Fixed
 
+- `geplay --screenshot` relisait chaque image, ce qui divisait la vitesse par trois en 1080p : seules les images écrites le sont (avec `--shots` ou non).
 - `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
 
 ### Added

@@ -618,6 +618,26 @@ TEST_CASE("sdl: a frame is drawn, captured and saved") {
     CHECK(error.find("cannot write") != std::string::npos);
 }
 
+TEST_CASE("sdl: only the frames that are kept are read back") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    backend->keep_frames(false);
+    renderer->draw({"square", 100.0F, 50.0F, 20.0F, 0xFF8000FFU});
+    renderer->end_frame();
+    CHECK(backend->frames_presented() == 1U);
+    CHECK(backend->last_frame().pixels.empty());
+
+    backend->keep_frames(true);
+    renderer->draw({"square", 100.0F, 50.0F, 20.0F, 0xFF8000FFU});
+    renderer->end_frame();
+    CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
+
+    backend->keep_frames(false);
+    renderer->end_frame(); // an empty frame, not read back
+    CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
+}
+
 namespace {
 std::string test_atlas() {
     return std::string(GE_SOURCE_DIR) + "/tests/platform/sdl/data/atlas.png";
