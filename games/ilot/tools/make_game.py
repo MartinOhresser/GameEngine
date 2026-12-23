@@ -261,7 +261,7 @@ ACTION_FIELDS = {
     "build3d.Builder": ("place", "turn_left", "turn_right", "next", "previous", "placed_action", "refused_action"),
     "build3d.Bringer": ("action", "brought_action", "empty_action"),
     "saved_game.Save": ("action", "saved", "failed", "taken_up"),
-    "saved_game.Load": ("action", "found", "unreadable", "newer"),
+    "saved_game.Load": ("action", "found", "unreadable", "older", "newer"),
     "ride3d.Rider": ("board", "leave", "seated_action", "left_action", "refused_action"),
     "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
     "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
@@ -297,6 +297,8 @@ def manifest(entities, prefabs):
     resources = list(dict.fromkeys(every(data, "reserve.Reserve", "kind") + every(data, "build3d.Supply", "kind")))
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
+        # To be raised when the story changes too much for a play already begun: it is then refused, and said.
+        "save_edition": 1,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "fishes, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

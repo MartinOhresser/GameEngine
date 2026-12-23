@@ -217,7 +217,7 @@ def title(scene):
         **hud.frame("veil", (0, 0), width=300 + 130 * step, height=260 + 90 * step, layer=1, alpha=120)})
         for step in range(3)]
     return [*dark, *kit.title(scene, name="title.game", saved=True), entity("saved_game", {"saved_game.Load": {
-        "action": "load_game", "found": "save_found", "unreadable": "save_unreadable", "newer": "save_newer"}})]
+        "action": "load_game", "found": "save_found", "unreadable": "save_unreadable", "older": "save_older", "newer": "save_newer"}})]
 
 
 def bindings(own):

@@ -4,6 +4,7 @@
 #include "ge/app/grid.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/model_library.hpp"
+#include "ge/app/saved_game.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
@@ -511,6 +512,7 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     const Manifest& manifest = game.manifest;
     app.set_tick_rate(manifest.tick_rate);
     app.world().insert_resource(Random{manifest.seed});
+    app.world().resource<app::SavedGame>()->edition = manifest.save_edition;
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
     app.world().insert_resource(atlas_points_of(game));

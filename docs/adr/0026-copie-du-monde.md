@@ -74,4 +74,5 @@ Le jeu **demande**, le programme qui le joue **fait**. Le module `saved_game` tr
 
 - **Reprendre une partie commence un jeu neuf**, puis y pose la copie : ce que les modules gardent pour dessiner ou faire entendre repart de zéro. Les images et les modèles déjà chargés servent encore.
 - **Le fichier** (`platform::SavedGameFile`) est écrit à côté, puis renommé ; le précédent est gardé et relu si le dernier est abîmé. L'écriture se fait sur un autre fil, sauf sur le web, où elle est immédiate.
+- **Un jeu peut refuser ses anciennes parties** : `save_edition` de son manifeste est écrit devant la copie, et une partie d'une autre édition n'est pas reprise. La copie sait relire un vieux monde, mais ne sait pas si son histoire tient encore debout : cela, seul le jeu le sait.
 - **Rien n'est effacé tout seul** : ni un fichier illisible, ni celui d'une version plus récente, ni celui d'avant quand on commence une nouvelle partie. La sauvegarde suivante le remplace.

@@ -17,7 +17,8 @@ namespace ge::app {
 enum class SavedGameAnswer : std::uint8_t {
     Found,      ///< there is one, and it can be taken up
     Missing,    ///< there is none
-    Unreadable, ///< there is one, but it is damaged or too old
+    Unreadable, ///< there is one, but it is damaged
+    Older,      ///< it was written by a version of the game too old to go on with
     Newer,      ///< it was written by a newer version of the game
     Saved,
     Failed,  ///< it could not be written
@@ -35,6 +36,9 @@ struct SavedGame {
     bool save = false; ///< asks for the play to be saved as it is
     bool load = false; ///< asks for the saved play to replace this one
     std::vector<SavedGameAnswer> answers;
+    /// Which plays go on in this game (`save_edition` of its manifest): one saved with another
+    /// number is refused, older or newer. Zero: every play that can be read.
+    std::uint32_t edition = 0U;
 
     void hash(Hasher& /*hasher*/) const noexcept {}
 };

@@ -44,7 +44,7 @@
     },
     {
       "name": "Load",
-      "description": "On its first tick, looks for a saved game and presses found when it can be taken up, unreadable when it is damaged or too old, newer when a newer version of the game wrote it; nothing when there is none. When the action named by action is pressed, the saved game replaces the play, scene included: what this scene was to do next is gone, so fade to black before. When it cannot be read after all, unreadable or newer is pressed and the play goes on. looked is where it stands: put it back to false to look again.",
+      "description": "On its first tick, looks for a saved game and presses found when it can be taken up, unreadable when it is damaged, older when the version of the game that wrote it is too old to go on with (save_edition of the manifest; left out: unreadable is pressed), newer when a newer one wrote it; nothing when there is none. When the action named by action is pressed, the saved game replaces the play, scene included: what this scene was to do next is gone, so fade to black before. When it cannot be read after all, one of these is pressed and the play goes on. looked is where it stands: put it back to false to look again.",
       "replicable": false,
       "fields": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "name": "newer",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "older",
           "type": "u32",
           "default": 4294967295,
           "ref": "action"
