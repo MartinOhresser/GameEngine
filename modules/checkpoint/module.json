@@ -36,5 +36,6 @@
       "reads": ["Saved", "tag.Tag"],
       "writes": ["Checkpoint"]
     }
-  ]
+  ],
+  "state": ["Kept"]
 }

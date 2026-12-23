@@ -20,7 +20,21 @@ struct Ping {
     int id = 0;
 };
 
+struct Marked {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
+    std::size_t count = 0;
+};
+
+struct Reader {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
+    EventCursor cursor;
+};
+
 struct Seen {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::vector<int> per_tick;
 };
 
@@ -40,13 +54,13 @@ TEST_CASE("app: commands are applied after each system") {
         [](World& world) {
             std::size_t marked = 0;
             world.each<const Mark>([&marked](Entity, const Mark&) { ++marked; });
-            world.insert_resource(marked);
+            world.insert_resource(Marked{marked});
         },
         "counter", ge::app::Order::after({"spawner"}));
     app.update();
-    CHECK(*app.world().resource<std::size_t>() == 1U);
+    CHECK(app.world().resource<Marked>()->count == 1U);
     app.update();
-    CHECK(*app.world().resource<std::size_t>() == 2U);
+    CHECK(app.world().resource<Marked>()->count == 2U);
 }
 
 TEST_CASE("app: despawning from inside each works through commands") {
@@ -100,7 +114,7 @@ TEST_CASE("app: a reader with a cursor sees every event exactly once") {
     App app;
     app.add_event<Ping>();
     app.insert_resource(Seen{});
-    app.insert_resource(EventCursor{});
+    app.insert_resource(Reader{});
     app.add_system(Stage::FixedUpdate, [](World& world) {
         world.resource<Events<Ping>>()->send(
             Ping{static_cast<int>(world.resource<ge::app::Time>()->tick)});
@@ -108,7 +122,7 @@ TEST_CASE("app: a reader with a cursor sees every event exactly once") {
     app.add_system(Stage::FixedUpdate, [](World& world) {
         auto* seen = world.resource<Seen>();
         world.resource<Events<Ping>>()->read(
-            *world.resource<EventCursor>(),
+            world.resource<Reader>()->cursor,
             [seen](const Ping& ping) { seen->per_tick.push_back(ping.id); });
     });
     app.run_frames(4);

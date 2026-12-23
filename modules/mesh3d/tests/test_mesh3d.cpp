@@ -40,12 +40,12 @@ TEST_CASE("mesh3d: a box is placed, sized and coloured as its entity says") {
     CHECK(app.world().insert(entity, transform3d::Position{1.0F, 2.0F, 3.0F}));
     CHECK(app.world().insert(entity, transform3d::Scale{2.0F, 1.0F, 1.0F}));
     CHECK(app.world().insert(entity, mesh3d::Box{4.0F, 1.0F, 2.0F}));
-    CHECK(app.world().insert(entity, mesh3d::Material{255U, 0U, 128U, 0.0F, true}));
+    CHECK(app.world().insert(entity, mesh3d::Material{255U, 0U, 128U, 0.0F, true, 128U}));
     app.run_frames(1);
     REQUIRE(renderer->meshes().size() == 1U);
     const ge::app::MeshCommand& mesh = renderer->meshes()[0];
     CHECK(mesh.shape == ge::app::Shape3D::Box);
-    CHECK(mesh.color == 0xFF0080FFU);
+    CHECK(mesh.color == 0xFF008080U);
     CHECK(mesh.glow == 0x000000FFU);
     CHECK(mesh.lit);
     // The corner (0.5, 0.5, 0.5) of the unit cube: 8 by 1 by 2 around (1, 2, 3).
@@ -61,7 +61,7 @@ TEST_CASE("mesh3d: every shape is sent, a hidden entity is not, glow brightens t
     CHECK(app.world().insert(entity, mesh3d::Cylinder{}));
     CHECK(app.world().insert(entity, mesh3d::Cone{}));
     CHECK(app.world().insert(entity, mesh3d::Ramp{}));
-    CHECK(app.world().insert(entity, mesh3d::Material{100U, 200U, 50U, 2.0F, false}));
+    CHECK(app.world().insert(entity, mesh3d::Material{100U, 200U, 50U, 2.0F, false, 255U}));
     const ge::ecs::Entity hidden = app.world().spawn();
     CHECK(app.world().insert(hidden, transform3d::Position{}));
     CHECK(app.world().insert(hidden, mesh3d::Box{}));

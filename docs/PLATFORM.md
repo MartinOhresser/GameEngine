@@ -89,6 +89,8 @@ geplay games/lueur/game.json --headless --scenario NOM --frames 150 --shots 40 -
 
 Ce que le jeu garde d'une partie à l'autre (un meilleur score : `SaveData`, voir [DOODLE_JUMP.md](DOODLE_JUMP.md)) est lu dans un fichier texte au démarrage et réécrit dès qu'il change. Par défaut ce fichier est `save.txt` dans le dossier de données de l'utilisateur, un sous-dossier par jeu (`~/.local/share/ge/NOM/` sous Linux, `~/Library/Application Support/ge/NOM/` sous macOS, `%APPDATA%\ge\NOM\` sous Windows) ; `--save FICHIER` en choisit un autre. Avec `--headless`, rien n'est lu ni écrit sauf si `--save` est donné.
 
+Une **partie entière** (module `saved_game`, [ADR 0026](adr/0026-copie-du-monde.md)) est gardée à côté, dans `world.sav` : le monde complet, écrit quand le jeu le demande, relu quand le joueur continue. L'écriture se fait sur un autre fil, dans `world.sav.new`, qui prend la place de l'ancien fichier une fois complet ; l'ancien devient `world.sav.previous` et sert de secours si le dernier est abîmé. Un fichier illisible ou trop récent n'est jamais effacé tout seul. `--stats` écrit combien l'image a attendu à chaque sauvegarde.
+
 ## Mesurer le dessin : `gebench`
 
 ```

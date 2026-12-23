@@ -470,7 +470,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_1_fields{{{"strength", "f32", "", false}, {"yield", "f32", "", false}, {"calm_min", "f32", "", false}, {"calm_max", "f32", "", false}, {"surge_min", "f32", "", false}, {"surge_max", "f32", "", false}, {"wander", "f32", "", false}, {"pace", "f32", "", false}, {"stamina", "f32", "", false}, {"worn", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Tug", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Rival", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Tug", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Tug>}, {"Rival", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Rival>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"tug.Rival", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"tug.Tug"};

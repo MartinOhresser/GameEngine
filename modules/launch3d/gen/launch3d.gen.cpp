@@ -287,7 +287,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 27> component_0_fields{{{"action", "u32", "action", false}, {"from", "u32", "tag", false}, {"aim", "u32", "tag", false}, {"lift", "f32", "", false}, {"power", "f32", "", false}, {"min_speed", "f32", "", false}, {"max_speed", "f32", "", false}, {"gravity", "f32", "", false}, {"drag", "f32", "", false}, {"surface", "f32", "", false}, {"reach", "f32", "", false}, {"flight_max", "f32", "", false}, {"back", "u32", "action", false}, {"back_speed", "f32", "", false}, {"drawn", "f32", "", false}, {"dip", "f32", "", false}, {"thrown_action", "u32", "action", false}, {"landed_action", "u32", "action", false}, {"surface_action", "u32", "action", false}, {"held_action", "u32", "action", false}, {"state", "u32", "", false}, {"distance", "f32", "", false}, {"flown", "f32", "", false}, {"throws", "u32", "", false}, {"rest_x", "f32", "", false}, {"rest_y", "f32", "", false}, {"rest_z", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Thrown", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Thrown", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Thrown>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"tag.Tag", "transform2d.Disabled", "transform3d.Rotation", "transform3d.Orientation"};
 constexpr std::array<std::string_view, 3> system_0_writes{"launch3d.Thrown", "transform3d.Position", "transform3d.Velocity"};

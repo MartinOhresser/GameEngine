@@ -212,7 +212,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 1> component_2_fields{{{"reach", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Wind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Sway", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Parter", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Wind", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Wind>}, {"Sway", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Sway>}, {"Parter", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Parter>}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 3> system_0_writes{"wind2d.Wind", "wind2d.Sway", "sprite2d.Sprite"};

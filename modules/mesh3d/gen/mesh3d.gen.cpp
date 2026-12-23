@@ -277,6 +277,8 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.glow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lit") {
             component.lit = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "alpha") {
+            component.alpha = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -302,6 +304,9 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "lit") {
         return ::ge::app::Scalar{static_cast<bool>(component->lit)};
+    }
+    if (field == "alpha") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->alpha)};
     }
     return std::nullopt;
 }
@@ -333,12 +338,21 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->lit = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "alpha") {
+        component->alpha = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_5_fields{{{"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"glow", "f32", "", false}, {"lit", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_5_fields{{{"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"glow", "f32", "", false}, {"lit", "bool", "", false}, {"alpha", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Box", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Sphere", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Cylinder", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Cone", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ramp", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Material", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Box", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Box>}, {"Sphere", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Sphere>}, {"Cylinder", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Cylinder>}, {"Cone", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Cone>}, {"Ramp", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Ramp>}, {"Material", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Material>}}};
 
 constexpr std::array<std::string_view, 11> system_0_reads{"mesh3d.Box", "mesh3d.Sphere", "mesh3d.Cylinder", "mesh3d.Cone", "mesh3d.Ramp", "mesh3d.Material", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

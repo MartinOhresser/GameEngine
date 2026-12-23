@@ -4,6 +4,7 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/sound/sound.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -193,8 +194,42 @@ void repeats(const Context& context, const tag::Tagged& tags, float delta) {
     });
 }
 
-/// The looping sounds being heard, by sound: kept from one scene to the next.
+/// The looping sounds being heard, by sound: kept from one scene to the next. How loud each is
+/// heard is part of the play; its voice is not: a game taken up again starts it anew, as loud.
 struct Looping {
+    static constexpr std::string_view saved_as = "sound.Looping";
+
+    void save(StateWriter& writer) const {
+        writer.number(entries.size());
+        for (const Entry& entry : entries) {
+            writer.ref("sound", entry.sound);
+            writer.real(entry.level);
+            writer.real(entry.fade);
+            writer.boolean(entry.music);
+            writer.boolean(entry.placed);
+            writer.real(entry.pan);
+        }
+    }
+
+    void load(StateReader& reader) {
+        entries.clear();
+        constexpr std::size_t least_bytes = 15U;
+        const std::size_t count = reader.count(least_bytes);
+        for (std::size_t i = 0; i < count && reader.ok(); i += 1U) {
+            const std::optional<std::uint32_t> sound = reader.ref("sound");
+            Entry entry;
+            entry.level = reader.real();
+            entry.fade = reader.real();
+            entry.music = reader.boolean();
+            entry.placed = reader.boolean();
+            entry.pan = reader.real();
+            if (sound.has_value()) {
+                entry.sound = *sound;
+                entries.push_back(entry);
+            }
+        }
+    }
+
     struct Entry {
         std::uint32_t sound = 0;
         app::Voice voice = 0;
@@ -287,6 +322,10 @@ Context context_of(ecs::World& world) {
 }
 
 } // namespace
+
+void keep_state(app::App& app) {
+    app.keep_state<Looping>();
+}
 
 void trigger(ecs::World& world) {
     const Context context = context_of(world);

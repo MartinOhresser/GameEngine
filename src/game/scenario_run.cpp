@@ -3,12 +3,19 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/save.hpp"
+#include "ge/app/saved_game.hpp"
+#include "ge/app/settings.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/game/scenario.hpp"
 #include "ge/platform/backend.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <memory>
+#include <optional>
+#include <utility>
 
 namespace ge::game {
 
@@ -177,22 +184,13 @@ void evaluate(const Run& run, const Check& check, std::vector<std::string>& fail
     }
 }
 
-/// Runs the scenario once. Checks are only evaluated when `failures` is given.
-/// Returns the fingerprint at the end, or nothing if the game did not start.
-std::optional<std::uint64_t> run_once(const Game& game, const ScenarioData& scenario,
-                                      std::span<const ModuleEntry> modules,
-                                      std::vector<std::string>* failures,
-                                      std::vector<std::string>& setup_problems) {
-    Run run;
-    Game started = game;
-    if (!scenario.scene.empty()) {
-        started.manifest.start_scene = scenario.scene;
-    }
+/// The game as the scenario starts it: its scene, its screen, its lists.
+bool set_up(Run& run, const Game& started, const ScenarioData& scenario,
+            std::span<const ModuleEntry> modules) {
     run.game = &started;
     run.setup = setup_game(run.app, started, modules);
     if (!run.setup.ok()) {
-        setup_problems = run.setup.problems;
-        return std::nullopt;
+        return false;
     }
     if (scenario.screen_width > 0 && started.manifest.window_adapt) {
         // The drawing area takes the shape of the screen, as the window of a player does.
@@ -210,16 +208,158 @@ std::optional<std::uint64_t> run_once(const Game& game, const ScenarioData& scen
             lists->set(list.first, list.second);
         }
     }
-    if (auto* save = run.app.world().resource<app::SaveData>(); save != nullptr) {
+    return true;
+}
+
+/// Gives `to` what the program around the game keeps from one run to the next, which is not in a
+/// copy of the world.
+template <typename... Rs>
+void hand_over(const app::App& from, app::App& to) {
+    const auto one = [&from, &to]<typename R>(const R* kept) {
+        static_cast<void>(from);
+        if (kept != nullptr) {
+            to.world().insert_resource(R(*kept));
+        }
+    };
+    (one(from.world().resource<Rs>()), ...);
+}
+
+/// The first field of a component that is not the same in two worlds, or nothing.
+std::string different_in(const app::ModuleInfo& module, const app::ComponentInfo& component,
+                         const ecs::World& a, const ecs::World& b) {
+    const std::string name = std::string(module.name) + "." + std::string(component.name);
+    if (component.entities(a).size() != component.entities(b).size()) {
+        return name + ", which not as many entities have";
+    }
+    for (const ecs::Entity entity : component.entities(a)) {
+        for (const app::FieldInfo& field : component.fields) {
+            if (component.read(a, entity, field.name) != component.read(b, entity, field.name)) {
+                return name + "." + std::string(field.name);
+            }
+        }
+    }
+    return {};
+}
+
+/// The fingerprint of every resource, by the name it is saved under; those that are not saved
+/// count together.
+std::map<std::string_view, std::uint64_t> resources_of(const ecs::World& world) {
+    std::map<std::string_view, std::uint64_t> found;
+    world.each_resource([&found](std::string_view name, AfterLoad fate, const auto& resource) {
+        const std::string_view remade =
+            fate == AfterLoad::Remade ? "a resource that is Remade" : "a resource that is Outside";
+        if (name.empty()) {
+            const std::uint64_t nothing = Hasher{}.value();
+            const std::uint64_t digest = resource.digest().value_or(nothing);
+            found[remade] += digest == nothing ? 0U : digest;
+            return;
+        }
+        StateWriter writer; // what it writes: some give nothing to hash
+        resource.save(writer);
+        Hasher hasher;
+        hasher.add_bytes(writer.bytes());
+        found[name] = hasher.value();
+    });
+    return found;
+}
+
+/// What two worlds that should be the same first differ by, to tell where to look.
+std::string difference_of(const app::App& a, const app::App& b) {
+    for (const app::ModuleInfo& module : a.modules()) {
+        for (const app::ComponentInfo& component : module.components) {
+            std::string found = different_in(module, component, a.world(), b.world());
+            if (!found.empty()) {
+                return found;
+            }
+        }
+    }
+    if (a.world().entities() != b.world().entities()) {
+        return "the entities alive";
+    }
+    const auto in_b = resources_of(b.world());
+    for (const auto& [name, digest] : resources_of(a.world())) {
+        const auto other = in_b.find(name);
+        if (other == in_b.end() || other->second != digest) {
+            return std::string(name);
+        }
+    }
+    return "the free entities";
+}
+
+/// Goes on with a new run of the game, started from nothing and given a copy of the world of this
+/// one, as a player who takes a saved game up again. Returns what went wrong, or nothing.
+std::string take_up_again(std::unique_ptr<Run>& run, const Game& started,
+                          const ScenarioData& scenario, std::span<const ModuleEntry> modules) {
+    const app::Snapshot copy = app::take_snapshot(run->app);
+    if (!copy.ok()) {
+        return "the world cannot be copied: " + copy.problems.front();
+    }
+    auto next = std::make_unique<Run>();
+    if (!set_up(*next, started, scenario, modules)) {
+        return "the game does not start a second time"; // GCOVR_EXCL_LINE
+    }
+    hand_over<app::SaveData, app::SavedGame, app::Settings, app::RuntimeLists, app::QuitRequest,
+              app::HostRequests>(run->app, next->app);
+    const app::SnapshotRead read = app::restore_snapshot(next->app, copy.bytes);
+    if (!read.ok() || !read.notes.empty()) {
+        return "the copy of the world cannot be read back: " +
+               (read.ok() ? read.notes.front() : read.error);
+    }
+    if (app::take_snapshot(next->app).bytes != copy.bytes) {
+        return "the copy of the world is not the same world, by " +
+               difference_of(run->app, next->app);
+    }
+    next->setup.named = run->setup.named;
+    run = std::move(next);
+    return {};
+}
+
+/// What a run of a scenario is given and gives back.
+struct Outcome {
+    /// The fingerprint at the end, or nothing if the game did not start.
+    std::optional<std::uint64_t> fingerprint;
+    std::vector<std::string> setup_problems;
+    /// What went wrong when the world was copied and taken up again.
+    std::string cut_problem;
+    /// The game as the run left it.
+    std::unique_ptr<Run> run;
+};
+
+/// Goes on from the saved game the play asked for, `done` ticks after the start of the scenario:
+/// what the scenario presses after that comes at the same moment all the same.
+void load_saved_game(std::unique_ptr<Run>& run, const Game& started, const ScenarioData& scenario,
+                     std::span<const ModuleEntry> modules, std::span<const std::byte> copy,
+                     std::uint64_t done) {
+    auto next = std::make_unique<Run>();
+    if (!set_up(*next, started, scenario, modules) || !app::take_up(next->app, run->app, copy)) {
+        return;
+    }
+    next->app.world().insert_resource(inputs_after(scenario, done, next->app.tick_count()));
+    run = std::move(next);
+}
+
+/// Runs the scenario once. Checks are only evaluated when `failures` is given. With `cut_at`, the
+/// game is stopped at that tick and taken up again by a new one, from a copy of its world.
+Outcome run_once(const Game& game, const ScenarioData& scenario,
+                 std::span<const ModuleEntry> modules, std::vector<std::string>* failures,
+                 std::optional<std::uint64_t> cut_at) {
+    Outcome outcome;
+    auto run = std::make_unique<Run>();
+    Game started = game;
+    if (!scenario.scene.empty()) {
+        started.manifest.start_scene = scenario.scene;
+    }
+    if (!set_up(*run, started, scenario, modules)) {
+        outcome.setup_problems = run->setup.problems;
+        return outcome;
+    }
+    if (auto* save = run->app.world().resource<app::SaveData>(); save != nullptr) {
         for (const auto& [key, value] : scenario.save) {
             save->set(key, value);
         }
         save->mark_clean();
     }
-    auto* script = run.app.world().resource<app::ScriptedInput>();
-    for (const ScenarioInput& input : scenario.inputs) {
-        script->add(input.tick, input.action, input.value);
-    }
+    run->app.world().insert_resource(inputs_after(scenario, 0U, 0U));
     std::vector<const Check*> ordered;
     ordered.reserve(scenario.checks.size());
     for (const Check& check : scenario.checks) {
@@ -229,42 +369,80 @@ std::optional<std::uint64_t> run_once(const Game& game, const ScenarioData& scen
                      [](const Check* a, const Check* b) { return a->at < b->at; });
 
     std::uint64_t done = 0;
-    const auto run_until = [&run, &done](std::uint64_t tick) {
-        run.app.run_frames(static_cast<std::uint32_t>(tick - done));
-        done = tick;
+    app::MemoryStore store; // the scenario's own saved game, none at first
+    const auto run_until = [&](std::uint64_t tick) {
+        while (true) {
+            if (cut_at == done) {
+                cut_at.reset();
+                outcome.cut_problem = take_up_again(run, started, scenario, modules);
+            }
+            if (done >= tick) {
+                return;
+            }
+            run->app.run_frames(1);
+            done += 1U;
+            if (const auto copy = app::serve_saved_game(run->app, store); copy.has_value()) {
+                load_saved_game(run, started, scenario, modules, *copy, done);
+            }
+        }
     };
     for (const Check* check : ordered) {
         run_until(check->at);
         if (failures != nullptr) {
-            evaluate(run, *check, *failures);
+            evaluate(*run, *check, *failures);
         }
     }
     run_until(scenario.ticks);
-    return run.app.world().fingerprint();
+    outcome.fingerprint = run->app.world().fingerprint();
+    outcome.run = std::move(run);
+    return outcome;
 }
 
 } // namespace
+
+app::ScriptedInput inputs_after(const ScenarioData& scenario, std::uint64_t done,
+                                std::uint64_t now) {
+    app::ScriptedInput script;
+    for (const ScenarioInput& input : scenario.inputs) {
+        if (input.tick >= done) {
+            script.add(input.tick - done + now, input.action, input.value);
+        }
+    }
+    return script;
+}
 
 ScenarioReport run_scenario(const Game& game, const ScenarioData& scenario,
                             std::span<const ModuleEntry> modules) {
     ScenarioReport report;
     report.name = scenario.name;
-    std::vector<std::string> setup_problems;
-    const std::optional<std::uint64_t> first =
-        run_once(game, scenario, modules, &report.failures, setup_problems);
-    if (!first) {
-        report.failures = std::move(setup_problems);
+    Outcome first = run_once(game, scenario, modules, &report.failures, std::nullopt);
+    if (!first.fingerprint) {
+        report.failures = std::move(first.setup_problems);
         return report;
     }
-    report.fingerprint = *first;
-    std::vector<std::string> ignored;
-    const std::optional<std::uint64_t> second = run_once(game, scenario, modules, nullptr, ignored);
-    if (second != first) {
+    report.fingerprint = *first.fingerprint;
+    first.run.reset(); // one world at a time in memory
+    // The second run is stopped in the middle and taken up again from a copy of its world: it
+    // must end in the same state all the same.
+    const Outcome second = run_once(game, scenario, modules, nullptr, scenario.ticks / 2U);
+    if (second.fingerprint == first.fingerprint && second.cut_problem.empty()) {
+        return report;
+    }
+    // Is it the copy, or the game itself?
+    const Outcome whole = run_once(game, scenario, modules, nullptr, std::nullopt);
+    if (whole.fingerprint != first.fingerprint) {
         report.failures.push_back("not deterministic: two runs of the scenario ended in "
                                   "different states (" +
-                                  format_fingerprint(*first) + " and " +
-                                  format_fingerprint(second.value_or(0)) + ")");
+                                  format_fingerprint(*first.fingerprint) + " and " +
+                                  format_fingerprint(whole.fingerprint.value_or(0)) + ")");
+        return report;
     }
+    report.failures.push_back(
+        "stopped at tick " + std::to_string(scenario.ticks / 2U) + " and taken up again, " +
+        (second.cut_problem.empty()
+             ? "it ended in another state, by " + difference_of(whole.run->app, second.run->app) +
+                   ": something that is not in the copy of the world counts"
+             : second.cut_problem));
     return report;
 }
 

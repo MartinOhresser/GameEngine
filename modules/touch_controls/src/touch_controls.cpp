@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/touch_controls/touch_controls.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -20,6 +21,8 @@ namespace {
 
 /// Whether a finger was ever seen: the controls of a game that runs on a computer appear with it.
 struct TouchSeen {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     bool seen = false;
     // Only what is drawn depends on it, not the simulation: nothing to hash.
     void hash(::ge::Hasher& /*hasher*/) const noexcept {}

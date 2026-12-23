@@ -2,12 +2,15 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/checkpoint/checkpoint.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -20,6 +23,36 @@ constexpr std::uint32_t none = 0xFFFFFFFFU;
 /// What was kept: for each Saved entity, the number of each of its fields (by its index in the
 /// field table).
 struct Kept {
+    static constexpr std::string_view saved_as = "checkpoint.Kept";
+
+    void save(StateWriter& writer) const {
+        writer.number(entities.size());
+        for (const auto& [link, numbers] : entities) {
+            writer.number(link);
+            writer.number(numbers.size());
+            for (const auto& [field, value] : numbers) {
+                writer.ref("field", field);
+                writer.real(value);
+            }
+        }
+    }
+
+    void load(StateReader& reader) {
+        entities.clear();
+        const std::size_t count = reader.count(2U);
+        for (std::size_t i = 0; i < count && reader.ok(); i += 1U) {
+            auto& numbers = entities[reader.number()];
+            const std::size_t size = reader.count(9U);
+            for (std::size_t n = 0; n < size && reader.ok(); n += 1U) {
+                const std::optional<std::uint32_t> field = reader.ref("field");
+                const double value = reader.real_double();
+                if (field.has_value()) {
+                    numbers.emplace_back(*field, value);
+                }
+            }
+        }
+    }
+
     std::map<std::uint64_t, std::vector<std::pair<std::uint32_t, double>>> entities;
 
     void hash(Hasher& hasher) const {
@@ -75,6 +108,9 @@ void load(ecs::World& world, const app::FieldTable& table, const Kept& kept) {
             continue;
         }
         for (const auto& [index, value] : numbers) {
+            if (index >= table.entries.size()) {
+                continue;
+            }
             const app::FieldEntry& entry = table.entries[index];
             if (entry.component != nullptr && entry.component->write != nullptr) {
                 static_cast<void>(
@@ -98,6 +134,10 @@ std::optional<double> watched(ecs::World& world, const Checkpoint& checkpoint,
 }
 
 } // namespace
+
+void keep_state(app::App& app) {
+    app.keep_state<Kept>();
+}
 
 void keep(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();

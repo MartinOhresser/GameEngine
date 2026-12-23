@@ -30,6 +30,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "vary") {
             component.vary = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "opacity") {
+            component.opacity = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glow") {
+            component.glow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lod") {
             component.lod = ::ge::app::scalar_as<float>(field.value);
         }
@@ -60,6 +64,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "vary") {
         return ::ge::app::Scalar{static_cast<double>(component->vary)};
+    }
+    if (field == "opacity") {
+        return ::ge::app::Scalar{static_cast<double>(component->opacity)};
+    }
+    if (field == "glow") {
+        return ::ge::app::Scalar{static_cast<double>(component->glow)};
     }
     if (field == "lod") {
         return ::ge::app::Scalar{static_cast<double>(component->lod)};
@@ -98,6 +108,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->vary = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "opacity") {
+        component->opacity = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glow") {
+        component->glow = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "lod") {
         component->lod = ::ge::app::scalar_as<float>(value);
         return true;
@@ -105,7 +123,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}, {"lod", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}, {"opacity", "f32", "", false}, {"glow", "f32", "", false}, {"lod", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -443,7 +461,12 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 5> component_4_fields{{{"model", "u32", "model", false}, {"socket", "u32", "model_socket", false}, {"grip", "u32", "model_socket", false}, {"scale", "f32", "", false}, {"shown", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Pose", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Held", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Model>}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<InView>}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Switch>}, {"Pose", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Pose>}, {"Held", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Held>}}};
 
 constexpr std::array<std::string_view, 10> system_0_reads{"model3d.Model", "model3d.InView", "model3d.Switch", "model3d.Pose", "model3d.Held", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

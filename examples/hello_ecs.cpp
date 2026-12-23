@@ -20,6 +20,8 @@ struct Velocity {
 };
 
 struct FrameCounter {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     unsigned frames = 0;
 };
 

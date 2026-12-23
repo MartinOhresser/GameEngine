@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/nav2d/nav2d.gen.hpp"
@@ -14,6 +15,7 @@
 #include <numbers>
 #include <optional>
 #include <queue>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -44,9 +46,14 @@ struct Route {
     std::uint32_t grid = 0;
 };
 
-/// The maps and the ways found. Both are worked out again from the entities (a way from the
-/// cell a walker is in), so they stay out of the fingerprint of the world.
+/// The maps and the ways found. They stay out of the fingerprint of the world, but a way being
+/// followed is state (found again from the middle, it could be another one): it is saved, with
+/// what each map was made from. The costs of the maps are not: they are laid again.
 struct Ways {
+    static constexpr std::string_view saved_as = "nav2d.Ways";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     /// Where each walker driven by a Velocity last stood on a cell that can be crossed.
     std::map<std::uint64_t, transform2d::Position> stood;
     std::map<std::uint32_t, Map> maps;
@@ -54,6 +61,71 @@ struct Ways {
 
     void hash(Hasher& /*hasher*/) const noexcept {}
 };
+
+void Ways::save(StateWriter& writer) const {
+    writer.number(stood.size());
+    for (const auto& [link, at] : stood) {
+        writer.number(link);
+        writer.real(at.x);
+        writer.real(at.y);
+    }
+    writer.number(maps.size());
+    for (const auto& [grid, map] : maps) {
+        writer.number(grid);
+        writer.number(map.signature);
+        writer.number(map.version);
+        writer.real(map.layout.center_x);
+        writer.real(map.layout.center_y);
+        writer.real(map.layout.cell_width);
+        writer.real(map.layout.cell_height);
+    }
+    writer.number(routes.size());
+    for (const auto& [link, route] : routes) {
+        writer.number(link);
+        writer.number(route.version);
+        writer.number(route.grid);
+        writer.number(route.next);
+        writer.number(route.cells.size());
+        for (const std::int32_t cell : route.cells) {
+            writer.signed_number(cell);
+        }
+    }
+}
+
+void Ways::load(StateReader& reader) {
+    *this = Ways{};
+    const std::size_t standing = reader.count(9U);
+    for (std::size_t i = 0; i < standing && reader.ok(); i += 1U) {
+        auto& at = stood[reader.number()];
+        at.x = reader.real();
+        at.y = reader.real();
+    }
+    const std::size_t known = reader.count(19U);
+    for (std::size_t i = 0; i < known && reader.ok(); i += 1U) {
+        Map& map = maps[reader.number_as<std::uint32_t>()];
+        map.signature = reader.number();
+        map.version = reader.number();
+        map.layout.center_x = reader.real();
+        map.layout.center_y = reader.real();
+        map.layout.cell_width = reader.real();
+        map.layout.cell_height = reader.real();
+    }
+    const std::size_t followed = reader.count(5U);
+    for (std::size_t i = 0; i < followed && reader.ok(); i += 1U) {
+        Route& route = routes[reader.number()];
+        route.version = reader.number();
+        route.grid = reader.number_as<std::uint32_t>();
+        const std::uint64_t next = reader.number();
+        route.cells.resize(reader.count());
+        for (std::int32_t& cell : route.cells) {
+            cell = reader.whole();
+        }
+        if (next > route.cells.size()) {
+            reader.fail();
+        }
+        route.next = static_cast<std::size_t>(next);
+    }
+}
 
 Ways& ways_of(ecs::World& world) {
     if (auto* ways = world.resource<Ways>(); ways != nullptr) {
@@ -142,7 +214,6 @@ void rebuild(ecs::World& world, Map& map) {
             map.cheapest = cost;
         }
     }
-    map.version += 1U;
 }
 
 /// The map of this board, laid again when what it is made from has changed.
@@ -159,6 +230,8 @@ Map* map_of(ecs::World& world, Ways& ways, std::uint32_t grid, std::uint64_t tic
         return nullptr;
     }
     const std::uint64_t signature = signature_of(world, *layout);
+    // A map read back from a copy of the world has no costs yet, but is the same map.
+    const bool read_back = map.cost.empty() && map.version != 0U && signature == map.signature;
     const bool moved = map.layout.center_x != layout->center_x ||
                        map.layout.center_y != layout->center_y ||
                        map.layout.cell_width != layout->cell_width ||
@@ -167,6 +240,14 @@ Map* map_of(ecs::World& world, Ways& ways, std::uint32_t grid, std::uint64_t tic
         map.layout = *layout;
         map.signature = signature;
         rebuild(world, map);
+        map.version += read_back && !moved ? 0U : 1U;
+        // Ways that were read back go through this map: none may leave it.
+        std::erase_if(ways.routes, [&map, grid](const auto& entry) {
+            return entry.second.grid == grid &&
+                   std::ranges::any_of(entry.second.cells, [&map](std::int32_t cell) {
+                       return cell < 0 || static_cast<std::size_t>(cell) >= map.cost.size();
+                   });
+        });
     }
     return &map;
 }
@@ -375,6 +456,10 @@ bool can_stand(const Map& map, float x, float y) {
 }
 
 } // namespace
+
+void keep_state(app::App& app) {
+    app.keep_state<Ways>();
+}
 
 void walk(ecs::World& world) {
     Ways& ways = ways_of(world);

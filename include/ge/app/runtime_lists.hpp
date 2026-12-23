@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -23,6 +25,8 @@ namespace ge::app {
 /// writes it, a button that "acts on the selection" reads it).
 class RuntimeLists {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     /// The value of `selected` for a list that has no selection.
     static constexpr std::uint32_t none = 4294967295U;
 

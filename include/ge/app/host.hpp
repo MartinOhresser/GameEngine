@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -12,6 +13,8 @@ namespace ge::app {
 /// closes it; a launcher goes back to its list. The simulation does not stop by
 /// itself, and the request is not part of the world's state.
 struct QuitRequest {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     bool requested = false;
 };
 
@@ -21,6 +24,8 @@ struct QuitRequest {
 /// system sets it every frame; hosts without a mouse ignore it. It is not part of the world's
 /// state.
 struct PointerCapture {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     bool wanted = false;
 
     void hash(Hasher& /*hasher*/) const noexcept {}
@@ -37,12 +42,16 @@ struct HostRequest {
 /// one): the game only leaves requests, and the host reads and clears them
 /// between frames. The game decides nothing about what a command does.
 struct HostRequests {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<HostRequest> pending;
 };
 
 /// What the host tells the game about itself. A mobile host closes applications
 /// by itself (a "Quit" button is useless there, and iOS forbids it).
 struct HostInfo {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     bool mobile = false;
 };
 

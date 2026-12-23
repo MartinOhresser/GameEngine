@@ -296,7 +296,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_3_fields{{{"grid", "u32", "grid", false}, {"speed", "f32", "", false}, {"goal_col", "i32", "", false}, {"goal_row", "i32", "", false}, {"go", "bool", "", false}, {"state", "u32", "", false}, {"steps", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Ground", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Region", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Cost", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Walker", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Ground", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Ground>}, {"Region", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Region>}, {"Cost", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Cost>}, {"Walker", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Walker>}}};
 
 constexpr std::array<std::string_view, 8> system_0_reads{"nav2d.Ground", "nav2d.Region", "nav2d.Cost", "grid2d.Grid", "grid2d.GridPos", "grid2d.Blocked", "transform2d.Velocity", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 3> system_0_writes{"nav2d.Walker", "transform2d.Position", "transform2d.Rotation"};
@@ -316,6 +321,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &walk, "nav2d.walk", ::ge::app::Order::between({"grid2d.place"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &fence, "nav2d.fence", ::ge::app::Order::between({"transform2d.integrate"}, {}));
 }

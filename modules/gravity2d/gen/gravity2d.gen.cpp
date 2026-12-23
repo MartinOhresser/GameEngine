@@ -386,7 +386,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"side", "i32", "", false}, {"away_from", "u32", "tag", false}, {"accel", "f32", "", false}, {"rest", "f32", "", false}, {"bounce", "f32", "", false}, {"turning", "f32", "", false}, {"falling", "bool", "", false}, {"lying", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Gravity", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Well", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Orbit", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Topple", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Gravity", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Gravity>}, {"Well", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Well>}, {"Orbit", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Orbit>}, {"Topple", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Topple>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"tag.Tag", "transform2d.Disabled", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 2> system_0_writes{"gravity2d.Orbit", "transform2d.Position"};

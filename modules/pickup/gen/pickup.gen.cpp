@@ -191,7 +191,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}, {"action", "u32", "action", false}, {"pulled", "u64", "", false}, {"needs_room", "bool", "", false}, {"refused", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Collector", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pickup", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Collector", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Collector>}, {"Pickup", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Pickup>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"reserve.Yield", "transform2d.Position"};
 constexpr std::array<std::string_view, 4> system_0_writes{"pickup.Collector", "pickup.Pickup", "reserve.Reserve", "transform2d.Position"};

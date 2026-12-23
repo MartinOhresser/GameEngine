@@ -383,7 +383,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 12> component_2_fields{{{"atlas", "u32", "atlas", false}, {"disc", "u32", "", false}, {"segment", "u32", "", false}, {"layer", "i32", "", false}, {"appear", "f32", "", false}, {"wobble", "f32", "", false}, {"sparks", "u32", "", false}, {"spark_speed", "f32", "", false}, {"spark_life", "f32", "", false}, {"spark_size", "f32", "", false}, {"spark_color", "u32", "", false}, {"age", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Sketch", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Placed", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Look", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Sketch", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Sketch>}, {"Placed", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Placed>}, {"Look", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Look>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform2d.Disabled", "reserve.Reserve"};
 constexpr std::array<std::string_view, 6> system_0_writes{"sketch2d.Sketch", "sketch2d.Placed", "sketch2d.Look", "collision2d.Shape", "transform2d.Position", "reserve.Reserve"};

@@ -262,5 +262,6 @@
       "writes": ["Clearance"],
       "after": ["collide"]
     }
-  ]
+  ],
+  "state": ["Cells"]
 }

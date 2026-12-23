@@ -18,10 +18,14 @@ using std::chrono::seconds;
 namespace {
 
 struct Log {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     std::vector<std::string> lines;
 };
 
 struct Counter {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
     int value = 0;
 };
 

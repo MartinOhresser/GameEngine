@@ -2,6 +2,7 @@
 
 #include "ge/app/render.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <cstdint>
@@ -17,6 +18,8 @@ namespace ge::mod::sprite2d {
 ///
 /// Presentation only: it takes no part in the world fingerprint.
 struct LayeredDraws {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     struct Item {
         std::int32_t layer = 0;
         app::DrawCommand command;

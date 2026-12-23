@@ -176,17 +176,6 @@ std::string save_path_of(const Arguments& arguments, const std::string& game_nam
     return directory.empty() ? std::string() : directory + "save.txt";
 }
 
-/// Where the player's options live: beside the save data, in "settings.txt" (nowhere when the
-/// save data lives nowhere).
-std::string settings_path_of(const std::string& save_path) {
-    if (save_path.empty()) {
-        return {};
-    }
-    const std::size_t slash = save_path.find_last_of("/\\");
-    return (slash == std::string::npos ? std::string() : save_path.substr(0, slash + 1)) +
-           "settings.txt";
-}
-
 } // namespace
 
 int run_geplay(const std::vector<std::string>& args, std::span<const game::ModuleEntry> modules,
@@ -213,7 +202,11 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     play.window_width = arguments.window_width;
     play.window_height = arguments.window_height;
     play.save_path = save_path_of(arguments, loaded.game.manifest.name);
-    play.settings_path = settings_path_of(play.save_path);
+    play.settings_path = beside(play.save_path, "settings.txt");
+    // A scenario starts with no saved game, and leaves that of the player alone.
+    if (arguments.scenario.empty()) {
+        play.saved_game_path = beside(play.save_path, "world.sav");
+    }
     play.stats = arguments.stats ? &out : nullptr;
     const auto [width, height] = window_size_of(loaded, play);
 

@@ -857,6 +857,9 @@
                   },
                   "rests": {
                     "type": "boolean"
+                  },
+                  "holds": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -6541,6 +6544,11 @@
                   },
                   "lit": {
                     "type": "boolean"
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -6572,6 +6580,12 @@
                     "maximum": 4294967295
                   },
                   "vary": {
+                    "type": "number"
+                  },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "glow": {
                     "type": "number"
                   },
                   "lod": {
@@ -9322,6 +9336,64 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "saved_game.Save": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "saved": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "failed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "taken_up": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "asked": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "saved_game.Load": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "found": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "unreadable": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "newer": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "looked": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

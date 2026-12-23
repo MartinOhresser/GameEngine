@@ -44,5 +44,6 @@
       "stage": "Update",
       "reads": ["Body", "sprite2d.Sprite"]
     }
-  ]
+  ],
+  "state": ["Grids"]
 }

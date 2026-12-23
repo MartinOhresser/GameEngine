@@ -13,6 +13,18 @@ using ge::ecs::World;
 
 namespace {
 
+struct Log {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
+    std::vector<std::string> lines;
+};
+
+struct Counter {
+    static constexpr ge::AfterLoad after_load = ge::AfterLoad::Outside;
+
+    int runs = 0;
+};
+
 void nothing(World& /*world*/) {}
 
 std::vector<std::string> names(const Schedule& schedule, Stage stage = Stage::Update) {
@@ -62,9 +74,6 @@ TEST_CASE("order: chains are followed through") {
 
 TEST_CASE("order: constraints apply when the schedule runs") {
     App app;
-    struct Log {
-        std::vector<std::string> lines;
-    };
     app.insert_resource(Log{});
     const auto record = [](const char* text) {
         return [text](World& world) { world.resource<Log>()->lines.emplace_back(text); };
@@ -80,9 +89,6 @@ TEST_CASE("order: constraints apply when the schedule runs") {
 
 TEST_CASE("order: adding a system after the schedule ran is taken into account") {
     App app;
-    struct Log {
-        std::vector<std::string> lines;
-    };
     app.insert_resource(Log{});
     const auto record = [](const char* text) {
         return [text](World& world) { world.resource<Log>()->lines.emplace_back(text); };
@@ -126,9 +132,6 @@ TEST_CASE("order: problems reports duplicate names") {
 
 TEST_CASE("order: problems reports a cycle, and every system still runs once") {
     App app;
-    struct Counter {
-        int runs = 0;
-    };
     app.insert_resource(Counter{});
     const auto count = [](World& world) { ++world.resource<Counter>()->runs; };
     app.add_system(Stage::Update, count, "a", Order::after({"b"}));

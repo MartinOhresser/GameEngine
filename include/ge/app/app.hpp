@@ -4,6 +4,7 @@
 #include "ge/app/spawn.hpp"
 #include "ge/app/stage.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/ecs/events.hpp"
 #include "ge/ecs/world.hpp"
@@ -105,6 +106,14 @@ private:
 
 class App;
 
+/// A resource that is written in the copies of the world (`take_snapshot`).
+struct SavedStateType {
+    std::string_view name;
+    /// Reads it into `next`, starting from the one `current` has (what `load` does not read stays
+    /// as it was).
+    void (*load)(ecs::World& next, const ecs::World& current, StateReader& reader) = nullptr;
+};
+
 /// A plugin is an object with `void build(App&)`, or any callable taking `App&`.
 template <typename P>
 concept PluginLike = requires(P& plugin, App& app) { plugin.build(app); } ||
@@ -168,6 +177,24 @@ public:
     [[nodiscard]] const std::vector<std::string>& module_problems() const noexcept {
         return module_problems_;
     }
+
+    /// Tells how to read the resource `R` back from a copy of the world. A module whose systems
+    /// keep something in a resource of their own calls it from its `keep_state` function (see
+    /// `state` in `module.json`); a copy says so when it is missing.
+    template <SavedState R>
+    App& keep_state() {
+        if (saved_state(R::saved_as) == nullptr) {
+            saved_states_.push_back(SavedStateType{
+                R::saved_as, [](ecs::World& next, const ecs::World& current, StateReader& reader) {
+                    const R* now = current.resource<R>();
+                    next.insert_resource(now != nullptr ? R(*now) : R{}).load(reader);
+                }});
+        }
+        return *this;
+    }
+
+    /// How to read the resource saved under this name, or null.
+    [[nodiscard]] const SavedStateType* saved_state(std::string_view name) const noexcept;
 
     /// Registers the event type `T`: stores an `Events<T>` resource and ends
     /// its generation once `domain` has run (after each fixed tick for
@@ -241,6 +268,7 @@ private:
     std::array<std::vector<System>, stage_count> hooks_;
     std::vector<ModuleInfo> modules_;
     std::vector<std::string> module_problems_;
+    std::vector<SavedStateType> saved_states_;
     std::uint64_t frames_ = 0;
     std::uint64_t step_ns_ = 0;
     std::uint64_t accumulator_ns_ = 0;

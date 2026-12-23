@@ -8,6 +8,7 @@
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
@@ -61,6 +62,8 @@ struct PosesAt {
 /// The poses of the last two ticks the drawing saw, kept by the `remember` system. A resource
 /// that takes no part in the fingerprint (presentation).
 struct Trail {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     PosesAt latest;
     PosesAt older;
     /// A move longer than this in one tick is a jump (a respawn): drawn at once.

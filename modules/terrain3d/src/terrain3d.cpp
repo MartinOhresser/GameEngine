@@ -4,6 +4,7 @@
 #include "ge/core/hash.hpp"
 #include "ge/core/height_field.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/terrain3d/terrain3d.gen.hpp"
@@ -30,6 +31,8 @@ namespace {
 
 /// What every relief was made from, as one number: the same, nothing to do. A resource.
 struct Raised {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::uint64_t key = 0;
     bool done = false;
 
@@ -114,6 +117,8 @@ struct DrawnRelief {
 };
 
 struct DrawnReliefs {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<DrawnRelief> reliefs;
 
     void hash(Hasher& /*hasher*/) const noexcept {}

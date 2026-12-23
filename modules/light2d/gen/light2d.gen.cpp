@@ -182,7 +182,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"radius", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"intensity", "f32", "", false}, {"flicker", "f32", "", false}, {"flicker_speed", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Ambient", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Light", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Ambient", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Ambient>}, {"Light", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Light>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"light2d.Ambient", "light2d.Light", "transform2d.Position", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

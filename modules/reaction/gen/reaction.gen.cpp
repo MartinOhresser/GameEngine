@@ -260,7 +260,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 24> component_0_fields{{{"start", "u32", "action", false}, {"stop", "u32", "action", false}, {"press", "u32", "action", false}, {"wait_min", "f32", "", false}, {"wait_max", "f32", "", false}, {"pace", "f32", "", false}, {"window", "f32", "", false}, {"feints", "u32", "", false}, {"again", "bool", "", false}, {"early_ends", "bool", "", false}, {"cue_action", "u32", "action", false}, {"feint_action", "u32", "action", false}, {"hit_action", "u32", "action", false}, {"early_action", "u32", "action", false}, {"late_action", "u32", "action", false}, {"state", "u32", "", false}, {"left", "f32", "", false}, {"open", "f32", "", false}, {"sharp", "f32", "", false}, {"hits", "u32", "", false}, {"misses", "u32", "", false}, {"early", "u32", "", false}, {"feints_left", "u32", "", false}, {"feint_at", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Cue", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Cue", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Cue>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"reaction.Cue"};

@@ -5,6 +5,7 @@
 
 #include "ge/app/model.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -20,6 +21,8 @@ namespace ge::app {
 /// fingerprint.
 class ModelLibrary {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     ModelLibrary() = default;
     /// `animations` and `sockets` are the game's "model_animation" and "model_socket" lists: what
     /// a field with one of these refs holds is an index into them, whatever the model.

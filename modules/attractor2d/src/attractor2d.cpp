@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/attractor2d/attractor2d.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -10,9 +11,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
+#include <string_view>
 #include <vector>
 
 namespace ge::mod::attractor2d {
@@ -23,6 +27,36 @@ constexpr std::uint32_t none = 0xFFFFFFFFU;
 
 /// What the wells that give when they stop are keeping, by well and by kind.
 struct Kept {
+    static constexpr std::string_view saved_as = "attractor2d.Kept";
+
+    void save(StateWriter& writer) const {
+        writer.number(wells.size());
+        for (const auto& [link, kinds] : wells) {
+            writer.number(link);
+            writer.number(kinds.size());
+            for (const auto& [kind, amount] : kinds) {
+                writer.ref("resource", kind);
+                writer.real(amount);
+            }
+        }
+    }
+
+    void load(StateReader& reader) {
+        wells.clear();
+        const std::size_t count = reader.count(2U);
+        for (std::size_t i = 0; i < count && reader.ok(); i += 1U) {
+            auto& kinds = wells[reader.number()];
+            const std::size_t size = reader.count(5U);
+            for (std::size_t k = 0; k < size && reader.ok(); k += 1U) {
+                const std::optional<std::uint32_t> kind = reader.ref("resource");
+                const float amount = reader.real();
+                if (kind.has_value()) {
+                    kinds.insert_or_assign(*kind, amount);
+                }
+            }
+        }
+    }
+
     std::map<std::uint64_t, std::map<std::uint32_t, float>> wells;
 
     void hash(Hasher& hasher) const {
@@ -124,6 +158,10 @@ void release(ecs::World& world, const Well& well, Kept& kept) {
 }
 
 } // namespace
+
+void keep_state(app::App& app) {
+    app.keep_state<Kept>();
+}
 
 void pull(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -22,6 +24,8 @@ struct FontInfo {
 /// language in use (index n is item n of the game's `string` list) and the
 /// fonts (index n is atlas n). The game runtime fills it; text modules read it.
 struct TextTable {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<std::string> texts;
     std::vector<FontInfo> fonts;
     /// Every language of the game, in the manifest's order of its strings files: the texts of

@@ -587,7 +587,12 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"x_action", "u32", "action", false}, {"y_action", "u32", "action", false}, {"ground_x", "u32", "action", false}, {"ground_y", "u32", "action", false}, {"height", "f32", "", false}, {"scale", "f32", "", false}, {"hit", "bool", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Target", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"LookAt", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orbit", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Shake", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Pointer", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Camera>}, {"Target", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Target>}, {"LookAt", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<LookAt>}, {"Orbit", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Orbit>}, {"Shake", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Shake>}, {"Pointer", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Pointer>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"camera3d.Orbit", "camera3d.Target", "camera3d.LookAt", "transform3d.Position"};
 constexpr std::array<std::string_view, 3> system_0_writes{"camera3d.Orbit", "transform3d.Position", "transform3d.Rotation"};

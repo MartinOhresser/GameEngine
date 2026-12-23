@@ -6,6 +6,7 @@
 
 #include "ge/app/lists.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <algorithm>
@@ -21,6 +22,8 @@ namespace ge::mod::model3d {
 /// For every model of the game, itself and its two lighter versions (the last one it has where
 /// one is missing). A resource made once from the game's list; not part of the fingerprint.
 struct ModelLevels {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::vector<std::array<std::uint32_t, 3>> levels;
 
     void hash(Hasher& /*hasher*/) const noexcept {}

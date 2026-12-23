@@ -34,6 +34,9 @@ public:
     /// Whether `digest` covers the component values (false: presence only).
     [[nodiscard]] virtual bool hashable() const noexcept = 0;
 
+    /// How many entities have the component.
+    [[nodiscard]] virtual std::size_t entity_count() const noexcept = 0;
+
     /// Hash of the storage that does not depend on storage order, so the same
     /// entities and values give the same digest however they got there.
     [[nodiscard]] virtual std::uint64_t digest() const = 0;
@@ -125,6 +128,7 @@ public:
     }
 
     [[nodiscard]] std::size_t size() const noexcept { return data_.size(); }
+    [[nodiscard]] std::size_t entity_count() const noexcept override { return data_.size(); }
 
     /// Entities that have this component, in storage order.
     [[nodiscard]] std::span<const Entity> entities() const noexcept { return entities_; }

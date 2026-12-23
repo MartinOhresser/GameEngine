@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/state.hpp"
+
 #include <cstdint>
 #include <map>
 #include <string>
@@ -22,6 +24,9 @@ namespace ge::app {
 /// of the game can change its defaults.
 class Settings {
 public:
+    /// They have their own file.
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     /// The value under `key`: the player's choice, else the game's default, else empty.
     [[nodiscard]] std::string_view get(std::string_view key) const;
 

@@ -578,7 +578,12 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_4_fields{{{"volume", "f32", "", false}, {"pan", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Sound", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"OnChange", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Repeat", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Loop", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Heard", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Sound", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Sound>}, {"OnChange", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<OnChange>}, {"Repeat", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Repeat>}, {"Loop", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Loop>}, {"Heard", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Heard>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"tag.Tag", "sound.Heard"};
 constexpr std::array<std::string_view, 3> system_0_writes{"sound.Sound", "sound.OnChange", "sound.Repeat"};
@@ -598,6 +603,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &trigger, "sound.trigger", ::ge::app::Order::between({}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &loops, "sound.loops", ::ge::app::Order::between({}, {}).while_paused());
 }

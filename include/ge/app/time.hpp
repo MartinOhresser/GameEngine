@@ -1,8 +1,10 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstdint>
+#include <string_view>
 
 namespace ge::app {
 
@@ -13,6 +15,10 @@ namespace ge::app {
 /// presentation (smooth movement, animation) and must not influence the
 /// simulation.
 struct Time {
+    static constexpr std::string_view saved_as = "app.Time";
+    void save(StateWriter& writer) const;
+    void load(StateReader& reader);
+
     /// Fixed ticks completed so far.
     std::uint64_t tick = 0;
     /// Fixed ticks per second. Change it with `App::set_tick_rate`.

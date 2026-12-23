@@ -467,7 +467,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"draw", "u32", "tag", false}, {"seconds", "f32", "", false}, {"drawn", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Lot", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Need", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Draw", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Reveal", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Lot", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Lot>}, {"Need", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Need>}, {"Draw", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Draw>}, {"Reveal", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Reveal>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"lottery.Need", "tag.Tag", "transform2d.Owner", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"lottery.Lot", "lottery.Draw"};

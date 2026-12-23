@@ -70,5 +70,6 @@
       "writes": ["transform2d.Position"],
       "after": ["transform2d.integrate"]
     }
-  ]
+  ],
+  "state": ["Ways"]
 }

@@ -1,0 +1,77 @@
+# Îlot, l'âge 0
+
+Un naufragé se réveille sur une plage. Il taille une hachette, allume un feu, pêche, abat des palmiers, bâtit une cabane, passe une première nuit, rencontre Maëlle, répare sa barque et dresse un grand feu que quelqu'un, au large, finira par voir. C'est le premier âge du jeu décrit dans [`docs/ilot/`](ilot/GDD.md), et le jeu de référence d'une **histoire complète à la première personne**.
+
+```
+geplay games/ilot/game.json
+gerun games/ilot/game.json --test
+```
+
+## Jouer
+
+| Action | Clavier et souris | Manette |
+| --- | --- | --- |
+| Regarder | souris | stick droit |
+| Marcher, courir, sauter | ZQSD ou WASD, Maj gauche, Espace | stick gauche, son bouton, bouton du bas |
+| Se servir de ce qu'on regarde, ramasser, parler | E | bouton de gauche |
+| Se servir de ce qu'on tient (frapper, lancer, poser) | clic gauche | gâchette droite |
+| Rentrer la ligne, refermer le carnet | clic droit ou R | bouton de droite |
+| Changer d'outil | 1 (hachette), 2 (canne), Tab (le suivant) | bouton du haut |
+| Le carnet des plans et ses pages | B, puis flèches gauche et droite | croix haut, puis croix gauche et droite |
+| Tourner un plan | molette ou T | boutons d'épaule |
+| Pause | Échap | Start |
+
+L'objectif du moment est toujours écrit en haut à droite, et un point doré marque ce qu'il faut rejoindre. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
+
+## Comment il est fait
+
+Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
+
+| Script (`games/ilot/tools/`) | Ce qu'il écrit |
+| --- | --- |
+| `make_game.py` | le manifeste, les deux scènes (`title`, `age_0`), les modèles et les sons utilisés ; à lancer dans WSL (les polices viennent de `/usr/share/fonts`) |
+| `story.py` | les étapes, les lieux, les plans de la cabane et du grand feu, la barque, Maëlle, la fin |
+| `hands.py` | la hachette, la canne et le carnet ; la pêche vient de `games/gestes3d` |
+| `hud.py`, `words.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
+| `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
+
+L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
+
+### Les étapes
+
+`wake`, `axe`, `fire`, `rod`, `fish`, `wood`, `cabin`, `night`, `maelle`, `boat`, `beacon`, `end`. Chacune a une bascule `step_<nom>` (`toggle.Toggle`), l'action `begin_<nom>` qui l'ouvre et l'action `done_<nom>` qui la finit et commence la suivante. Ce qui n'existe que pendant une étape y est lié par `toggle.ShownBy` ou `toggle.ActiveBy`. Chaque étape a son heure : le soleil y glisse, personne n'est pressé par la nuit.
+
+### Ce qu'on voit, et ce qui le fait
+
+| Ce qu'on voit | Ce qui le fait |
+| --- | --- |
+| Ce qu'on porte, et ce qu'une construction demande | `reserve.Reserve`, une par matière |
+| Les mains : vides, hachette, canne, ligne à l'eau, plan | une seule `phase.Phase`, et des `phase.Transition` désactivées tant qu'un outil n'est pas trouvé |
+| Le palmier qu'on abat, ses rondins posés sur la pente | `strike3d` (étapes et résistance), `terrain3d.OnGround` sur des morceaux attachés |
+| La cabane et le grand feu, vus en transparence puis bâtis | `build3d`, `model3d.Model.opacity` |
+| La mer, les ombres, les heures du jour | `water3d`, `postfx.Effects.film`, `blend` |
+| Maëlle et ses réponses, les pensées | `dialogue` |
+| L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
+
+## La sauvegarde
+
+La partie est gardée au début de chaque étape, et quand on revient au titre par la pause ([PLATFORM.md](PLATFORM.md)) ; « Continuer » la reprend au même endroit, au même moment du jour. Fermer la fenêtre rend la dernière étape commencée. « Nouvelle partie » demande confirmation, et n'efface rien tant que la première étape n'est pas finie.
+
+Le retour au titre a son action à lui, `leave` : la pause demande la sauvegarde, et part quand elle est écrite. Ce qui attend au moment de sauver est sauvé aussi, donc rien ne doit être en train de partir vers une autre scène à ce moment-là.
+
+## Les scénarios
+
+`play.py` lance `gerun --play` ([TESTING.md](TESTING.md#écrire-un-scénario-en-jouant--gerun---play)) et joue pour de vrai : il lit la position des choses, marche, vise, pêche, bâtit, répond à Maëlle, puis écrit les entrées qu'il a données. Après un changement de placement ou de réglage, on le relance au lieu de corriger des ticks à la main :
+
+```
+python games/ilot/tools/play.py build/dev/runner/gerun            # tous
+python games/ilot/tools/play.py build/dev/runner/gerun first_palm # un seul
+```
+
+Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_play_goes_on` quitte par la pause et reprend ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
+
+## Limites connues
+
+- Pas de commandes tactiles.
+- Maëlle arrive par la plage ; son sauvetage en mer, décidé depuis ([REFERENCE.md](ilot/REFERENCE.md)), reste à faire.
+- La durée pour un joueur n'est pas mesurée ; le robot, qui ne regarde rien, met moins de cinq minutes.

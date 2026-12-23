@@ -6,6 +6,7 @@ add_executable(
   core/test_math3d.cpp
   core/test_path.cpp
   core/test_random.cpp
+  core/test_state.cpp
   core/test_swell.cpp
   core/test_version.cpp
   game/test_animations.cpp
@@ -34,6 +35,8 @@ add_executable(
   app/test_commands_events.cpp
   app/test_image3d.cpp
   app/test_input.cpp
+  app/test_saved_game_file.cpp
+  app/test_snapshot.cpp
   app/test_text.cpp
   app/test_render.cpp
   app/test_determinism.cpp
@@ -58,7 +61,7 @@ foreach(module_name IN LISTS all_modules)
 endforeach()
 target_compile_definitions(ge_tests PRIVATE GE_EXPECTED_VERSION="${PROJECT_VERSION}")
 if(GE_BUILD_TOOLS)
-  target_sources(ge_tests PRIVATE tools/test_gectl.cpp tools/test_export.cpp tools/test_export_android.cpp runner/test_runner.cpp)
+  target_sources(ge_tests PRIVATE tools/test_gectl.cpp tools/test_export.cpp tools/test_export_android.cpp runner/test_runner.cpp runner/test_snapshot_games.cpp)
   target_link_libraries(ge_tests PRIVATE gectl_lib ge::runner)
   target_include_directories(ge_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/gectl")
   target_compile_definitions(ge_tests PRIVATE GE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")

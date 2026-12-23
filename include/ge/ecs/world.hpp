@@ -2,15 +2,18 @@
 
 #include "ge/core/assert.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/entity_allocator.hpp"
 #include "ge/ecs/sparse_set.hpp"
 #include "ge/ecs/type_id.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <memory>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -56,6 +59,17 @@ public:
 
     /// Hash of the value, or nothing when the type is not `Hashable`.
     [[nodiscard]] virtual std::optional<std::uint64_t> digest() const = 0;
+
+    /// The name it is written under in a copy of the world, or an empty text (`SavedState`).
+    [[nodiscard]] virtual std::string_view saved_as() const noexcept = 0;
+
+    /// What becomes of it when it is not written.
+    [[nodiscard]] virtual AfterLoad after_load() const noexcept = 0;
+
+    virtual void save(StateWriter& writer) const = 0;
+
+    /// A new one, as it was before anything happened; null when it is not written.
+    [[nodiscard]] virtual std::unique_ptr<ResourceBase> fresh() const = 0;
 };
 
 template <typename R>
@@ -79,6 +93,36 @@ struct ResourceBox final : ResourceBase {
         }
     }
 
+    [[nodiscard]] std::string_view saved_as() const noexcept override {
+        if constexpr (SavedState<R>) {
+            return R::saved_as;
+        } else {
+            return {};
+        }
+    }
+
+    [[nodiscard]] AfterLoad after_load() const noexcept override {
+        if constexpr (SavedState<R>) {
+            return AfterLoad::Remade;
+        } else {
+            return R::after_load;
+        }
+    }
+
+    void save([[maybe_unused]] StateWriter& writer) const override {
+        if constexpr (SavedState<R>) {
+            value.save(writer);
+        }
+    }
+
+    [[nodiscard]] std::unique_ptr<ResourceBase> fresh() const override {
+        if constexpr (SavedState<R>) {
+            return std::make_unique<ResourceBox<R>>();
+        } else {
+            return nullptr;
+        }
+    }
+
     R value;
 };
 
@@ -86,9 +130,10 @@ struct ResourceBox final : ResourceBase {
 
 /// Container for every entity, component and resource of a simulation.
 ///
-/// Any movable type is a component or a resource: there is nothing to derive
-/// from, register or declare. Adding a component type to a game is defining a
-/// struct and inserting it.
+/// Any movable type is a component: there is nothing to derive from, register
+/// or declare. Adding a component type to a game is defining a struct and
+/// inserting it. A resource only says what becomes of it when a copy of the
+/// world is put back (`DeclaredState`), so that no state is lost in silence.
 ///
 /// Structural changes (adding or removing components, destroying entities) are
 /// not allowed from inside an `each` callback, because they would invalidate
@@ -146,14 +191,19 @@ public:
     [[nodiscard]] std::uint64_t fingerprint() const {
         std::uint64_t storages_sum = 0;
         for (const auto& storage : storages_) {
-            if (storage != nullptr) {
+            // A component that no entity has any more is as one that was never used.
+            if (storage != nullptr && storage->entity_count() != 0U) {
                 storages_sum += storage->digest();
             }
         }
         std::uint64_t resources_sum = 0;
+        const std::uint64_t nothing = Hasher{}.value();
         for (const auto& resource : resources_) {
-            if (resource != nullptr) {
-                resources_sum += resource->digest().value_or(0);
+            // One that gives nothing to hash (presentation) is as one that is not there.
+            const std::uint64_t digest =
+                resource == nullptr ? nothing : resource->digest().value_or(nothing);
+            if (digest != nothing) {
+                resources_sum += digest;
             }
         }
         Hasher hasher;
@@ -177,6 +227,54 @@ public:
             }
         }
         return true;
+    }
+
+    /// Writes the entities as they are: which are alive, their generations, the free slots.
+    void save_entities(StateWriter& writer) const { allocator_.save(writer); }
+
+    /// Takes the entities `save_entities` wrote, in a world that has none yet.
+    void load_entities(StateReader& reader) {
+        GE_ASSERT(allocator_.size() == 0);
+        allocator_.load(reader);
+    }
+
+    /// Calls `visit(name, after_load, resource)` for every resource: the name it is saved under
+    /// (or an empty text), what becomes of it otherwise, and `save(StateWriter&)`.
+    template <typename F>
+    void each_resource(const F& visit) const {
+        for (const auto& resource : resources_) {
+            if (resource != nullptr) {
+                visit(resource->saved_as(), resource->after_load(), *resource);
+            }
+        }
+    }
+
+    /// How many component types at least one entity has.
+    [[nodiscard]] std::size_t component_type_count() const noexcept {
+        return static_cast<std::size_t>(std::ranges::count_if(storages_, [](const auto& storage) {
+            return storage != nullptr && storage->entity_count() != 0U;
+        }));
+    }
+
+    /// Becomes the world that `next` is a copy of: its entities, components and saved resources
+    /// replace those of this one. A saved resource `next` does not have starts again; those that
+    /// are not saved are forgotten or kept, as they say (`AfterLoad`).
+    void become(World next) {
+        GE_ASSERT(iterating_ == 0);
+        allocator_ = std::move(next.allocator_);
+        storages_ = std::move(next.storages_);
+        resources_.resize(std::max(resources_.size(), next.resources_.size()));
+        next.resources_.resize(resources_.size());
+        for (std::size_t id = 0; id < resources_.size(); ++id) {
+            auto& mine = resources_[id];
+            if (next.resources_[id] != nullptr) {
+                mine = std::move(next.resources_[id]);
+            } else if (mine != nullptr && !mine->saved_as().empty()) {
+                mine = mine->fresh();
+            } else if (mine != nullptr && mine->after_load() == AfterLoad::Remade) {
+                mine.reset();
+            }
+        }
     }
 
     // ---- entities ------------------------------------------------------------
@@ -213,6 +311,11 @@ public:
     }
 
     [[nodiscard]] std::size_t entity_count() const noexcept { return allocator_.size(); }
+
+    /// The live entity in slot `index`, or the null entity.
+    [[nodiscard]] Entity entity_at(std::uint32_t index) const noexcept {
+        return allocator_.at(index);
+    }
 
     /// Snapshot of every live entity.
     [[nodiscard]] std::vector<Entity> entities() const { return allocator_.alive(); }
@@ -261,6 +364,13 @@ public:
     template <typename T>
     [[nodiscard]] bool has(Entity entity) const noexcept {
         return get<T>(entity) != nullptr;
+    }
+
+    /// The entities carrying a component of type `T`, in the order `each` goes through them.
+    template <typename T>
+    [[nodiscard]] std::span<const Entity> entities_with() const noexcept {
+        const auto* storage = find_storage<T>();
+        return storage != nullptr ? storage->entities() : std::span<const Entity>{};
     }
 
     /// Number of entities carrying a component of type `T`.
@@ -317,6 +427,9 @@ public:
     /// Constructs the resource of type `R`, replacing the previous one.
     template <typename R, typename... Args>
     R& emplace_resource(Args&&... args) {
+        static_assert(DeclaredState<R>,
+                      "a resource says what becomes of it when a game is taken up again: "
+                      "`saved_as` with `save` and `load`, or `after_load` (ge/core/state.hpp)");
         const std::size_t id = type_id<R>();
         if (id >= resources_.size()) {
             resources_.resize(id + 1);

@@ -377,7 +377,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"dx", "f32", "", false}, {"dy", "f32", "", false}, {"thickness", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"screen", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Square", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Rect", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Circle", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Line", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Square", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Square>}, {"Rect", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Rect>}, {"Circle", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Circle>}, {"Line", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Line>}}};
 
 constexpr std::array<std::string_view, 7> system_0_reads{"debug_draw.Square", "debug_draw.Rect", "debug_draw.Circle", "debug_draw.Line", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

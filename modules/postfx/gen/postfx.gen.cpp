@@ -350,7 +350,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 34> component_0_fields{{{"bloom", "f32", "", false}, {"vignette", "f32", "", false}, {"vignette_size", "f32", "", false}, {"vignette_red", "u32", "", false}, {"vignette_green", "u32", "", false}, {"vignette_blue", "u32", "", false}, {"edge_glow", "f32", "", false}, {"edge_glow_size", "f32", "", false}, {"edge_glow_red", "u32", "", false}, {"edge_glow_green", "u32", "", false}, {"edge_glow_blue", "u32", "", false}, {"grain", "f32", "", false}, {"tint_red", "u32", "", false}, {"tint_green", "u32", "", false}, {"tint_blue", "u32", "", false}, {"lift_red", "u32", "", false}, {"lift_green", "u32", "", false}, {"lift_blue", "u32", "", false}, {"letterbox", "f32", "", false}, {"rays", "f32", "", false}, {"rays_x", "f32", "", false}, {"rays_y", "f32", "", false}, {"rays_length", "f32", "", false}, {"blur", "f32", "", false}, {"paused_blur", "f32", "", false}, {"film", "bool", "", false}, {"exposure", "f32", "", false}, {"saturation", "f32", "", false}, {"contrast", "f32", "", false}, {"gain_red", "f32", "", false}, {"gain_green", "f32", "", false}, {"gain_blue", "f32", "", false}, {"bloom_threshold", "f32", "", false}, {"bloom_radius", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Effects", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Effects", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Effects>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"postfx.Effects"};
 constexpr std::array<std::string_view, 0> system_0_writes{};

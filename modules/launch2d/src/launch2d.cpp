@@ -2,6 +2,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/area2d/area2d.gen.hpp"
 #include "ge/mod/area2d/zone.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -218,6 +219,8 @@ Path foreseen(ecs::World& world, ecs::Entity body, const Thrown& thrown, std::ui
 
 /// The last flight of every Trace: presentation, so no part of the fingerprint.
 struct Flights {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     struct Flight {
         ecs::Entity entity;
         std::uint32_t throws = 0;

@@ -341,7 +341,12 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 17> component_3_fields{{{"grid", "u32", "grid", false}, {"kind", "u32", "resource", false}, {"prefab", "u32", "prefab", false}, {"price", "i32", "", false}, {"selected", "u64", "", false}, {"upgrade_price", "i32", "", false}, {"sell_value", "i32", "", false}, {"placed_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"selected_action", "u32", "action", false}, {"final_action", "u32", "action", false}, {"deselected_action", "u32", "action", false}, {"upgrade_action", "u32", "action", false}, {"sell_action", "u32", "action", false}, {"reselect_col", "i32", "", false}, {"reselect_row", "i32", "", false}, {"reselect_in", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Bounty", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Upgradable", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Sellable", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Placer", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Bounty", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Bounty>}, {"Upgradable", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Upgradable>}, {"Sellable", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Sellable>}, {"Placer", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Placer>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"economy.Bounty", "health.Dead"};
 constexpr std::array<std::string_view, 2> system_0_writes{"reserve.Reserve", "economy.Bounty"};

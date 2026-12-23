@@ -671,7 +671,12 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_6_fields{{{"grid", "u32", "grid", false}, {"col", "i32", "", false}, {"row", "i32", "", false}, {"columns", "u32", "", false}, {"rows", "u32", "", false}, {"match_field", "u32", "field", false}, {"match_value", "f32", "", false}, {"action", "u32", "action", false}, {"entered", "u64", "", false}, {"count", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Grid", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"GridPos", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Blocked", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"GridCursor", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Press", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"SpawnOnEmpty", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Zone", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Grid", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Grid>}, {"GridPos", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<GridPos>}, {"Blocked", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Blocked>}, {"GridCursor", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<GridCursor>}, {"Press", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Press>}, {"SpawnOnEmpty", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<SpawnOnEmpty>}, {"Zone", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Zone>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"grid2d.Grid", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"grid2d.GridPos", "transform2d.Position"};

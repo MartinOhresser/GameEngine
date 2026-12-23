@@ -446,7 +446,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"turn", "f32", "", false}, {"yaw", "f32", "", false}, {"toward", "u32", "tag", false}, {"within", "f32", "", false}, {"near", "bool", "", false}, {"last_x", "f32", "", false}, {"last_z", "f32", "", false}, {"known", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Animator", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Clip", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Heading", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Animator", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Animator>}, {"Clip", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Clip>}, {"Heading", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Heading>}}};
 
 constexpr std::array<std::string_view, 9> system_0_reads{"tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform3d.Riding", "transform3d.Attach", "transform2d.Owner", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"animation3d.Heading", "transform3d.Rotation"};

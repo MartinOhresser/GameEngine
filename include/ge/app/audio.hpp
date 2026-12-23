@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -72,6 +73,9 @@ public:
     /// Stops a sound at once. Nothing for a voice that ended or is unknown.
     virtual void stop(Voice voice) { (void)voice; }
 
+    /// Stops every sound at once (another play begins).
+    virtual void stop_all() {}
+
     /// The player's volumes, 0 to 1: of everything, of the music, of the other sounds.
     virtual void set_mix(float master, float music, float effects) {
         (void)master;
@@ -128,6 +132,12 @@ public:
         }
     }
 
+    void stop_all() override {
+        for (Started& item : started_) {
+            item.stopped = true;
+        }
+    }
+
     void set_mix(float master, float music, float effects) override {
         mix_ = {master, music, effects};
     }
@@ -166,6 +176,8 @@ private:
 /// the world fingerprint, for the same reason as `RenderBackend`.
 class AudioBackend {
 public:
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     AudioBackend() : device_(std::make_shared<NullAudio>()) {}
     explicit AudioBackend(std::shared_ptr<AudioDevice> device) : device_(std::move(device)) {}
 

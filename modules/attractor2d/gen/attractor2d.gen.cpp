@@ -236,7 +236,12 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"mass", "f32", "", false}, {"toughness", "f32", "", false}, {"eaten", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Attractor", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Absorbable", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Attractor", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Attractor>}, {"Absorbable", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Absorbable>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"attractor2d.Absorbable", "collision2d.Collider", "reserve.Yield", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 3> system_0_writes{"attractor2d.Attractor", "transform2d.Velocity", "reserve.Reserve"};
@@ -254,6 +259,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &pull, "attractor2d.pull", ::ge::app::Order::between({}, {"transform2d.integrate"}));
 }
 

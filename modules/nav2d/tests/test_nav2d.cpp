@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/nav2d/nav2d.gen.hpp"
@@ -216,4 +217,24 @@ TEST_CASE("nav2d: a walker driven by a velocity gives up its way and stays on th
     board.app.run_frames(200);
     CHECK(board.at(walker).x < 3.5F);
     CHECK(board.at(walker).y < 1.5F);
+}
+
+TEST_CASE("nav2d: a way being followed is the same once the game is taken up again") {
+    Board whole;
+    const auto entity = whole.walker(0.0F, 0.0F, 9, 4);
+    whole.region(3, 0, 1, 4, 0.0F);
+    const auto stopped_in = whole.app.world().spawn();
+    CHECK(whole.app.world().insert(stopped_in, transform2d::Position{1.0F, 1.0F}));
+    whole.app.run_frames(37); // between two cells
+
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole.app);
+    CHECK(copy.ok());
+    Board again;
+    CHECK(ge::app::restore_snapshot(again.app, copy.bytes).ok());
+    for (int tick = 0; tick < 200; tick += 1) {
+        whole.app.run_frames(1);
+        again.app.run_frames(1);
+        CHECK(again.at(entity) == whole.at(entity));
+    }
+    CHECK(again.app.world().fingerprint() == whole.app.world().fingerprint());
 }

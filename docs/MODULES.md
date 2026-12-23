@@ -49,6 +49,7 @@ Le dossier porte le même nom que le module. Les modules sont des bibliothèques
 | --- | --- |
 | `name`, `version` | Nom en `snake_case` et version `x.y.z`. |
 | `depends` | Modules utilisés. Ils doivent être installés avant celui-ci. |
+| `state[]` | Les ressources du module qui tiennent de l'état, par le nom de leur type (`"Kept"` pour `Kept::saved_as = "checkpoint.Kept"`). Le code généré appelle alors `void keep_state(app::App&)`, à définir dans le module. Rare : l'état va d'abord dans des composants. |
 | `params[]` | Réglages que le manifeste d'un jeu peut changer : `name`, `type`, `default` (obligatoire), `min` et `max` optionnels (types numériques). |
 | `components[].replicable` | Obligatoire : le composant fait-il partie de l'état qu'un jeu en réseau répliquerait ? |
 | `components[].fields[]` | `name`, `type` (`i32 u32 i64 u64 f32 f64 bool`), `default` optionnel (zéro sinon), `ref` optionnel (champ `u32` seulement, `snake_case`) : le champ désigne un élément d'une liste du jeu (`"ref": "atlas"` pour un atlas) ; les fichiers de jeu peuvent écrire son nom au lieu de son numéro ; `ref_set` est le même principe pour un ensemble de noms (un masque de 32 bits au plus : des couches, des catégories), écrit comme un tableau de noms. |
@@ -123,6 +124,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 ### Simulation et dessin
 
 - **La simulation** (`FixedUpdate`) ne lit que `Time`, `Random` et les actions. **Le dessin** (`Update`, `PostUpdate`) peut garder ses propres ressources ; il les exclut de l'empreinte du monde par un `hash` vide (`particles2d`, `transform2d::Trail`). Ainsi la vérification du déterminisme ne dépend pas de ce qui est dessiné.
+- **Une ressource dit ce qu'elle devient** quand une partie est reprise, sinon elle ne compile pas ([ADR 0026](adr/0026-copie-du-monde.md)). Ce qui se refait à partir des composants : `static constexpr AfterLoad after_load = AfterLoad::Remade;`. Ce qui appartient à la fenêtre ou au son (un numéro d'image) : `Outside`. Ce qui est de l'état : `saved_as`, `save` et `load`, son nom dans la clé `"state"` du `module.json`, et `app.keep_state<R>()` dans la fonction `keep_state` du module. Exemples : `checkpoint`, `terrain2d`. Le plus simple reste de garder l'état dans un composant : il est écrit tout seul.
 - **Prévoir sans mentir.** Un module qui montre l'avenir (le tracé d'un tir, `launch2d.Forecast`) rejoue les pas mêmes de la simulation, pas une formule à côté : ces pas vivent dans des en-têtes sans effet de bord (`gravity2d/fall.hpp`, `gravity2d/orbits.hpp`, `area2d/zone.hpp`) que le système et la prévision appellent tous deux. Un test exige l'égalité au bit près, tick par tick.
 - **Le renderer** reçoit des `DrawCommand` ; un module de dessin n'appelle jamais SDL. Lumière, effets d'écran, couches : voir [RENDERING.md](RENDERING.md).
 

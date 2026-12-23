@@ -101,7 +101,7 @@
     },
     {
       "name": "Material",
-      "description": "The colour of the entity's shapes: red, green and blue from 0 to 255. glow makes them give off light in that colour whatever lights them (0: none, 1: their full colour, more: brighter than it; a ball of light, an ember, a crystal). With lit false they show their colour as it is, neither shaded by the sun nor lit by the lights (a sky dome, a flat sign); the fog still covers them.",
+      "description": "The colour of the entity's shapes: red, green and blue from 0 to 255. glow makes them give off light in that colour whatever lights them (0: none, 1: their full colour, more: brighter than it; a ball of light, an ember, a crystal). With lit false they show their colour as it is, neither shaded by the sun nor lit by the lights (a sky dome, a flat sign); the fog still covers them. alpha, from 0 (unseen) to 255 (solid), lets what is behind show through on a graphics card: a window, shallow water, a ghost.",
       "replicable": false,
       "fields": [
         {
@@ -128,6 +128,11 @@
           "name": "lit",
           "type": "bool",
           "default": true
+        },
+        {
+          "name": "alpha",
+          "type": "u32",
+          "default": 255
         }
       ]
     }

@@ -5,6 +5,7 @@
 
 #include "ge/app/lists.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 
 #include <algorithm>
@@ -18,6 +19,8 @@ namespace ge::app {
 /// back when it is done (`give_back`). A resource of the world; presentation only: not part of
 /// the fingerprint.
 struct MadeModels {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     int next = -1;
     std::vector<int> free;
 

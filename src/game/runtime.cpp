@@ -482,8 +482,8 @@ app::AtlasPoints atlas_points_of(const Game& game) {
 
 app::ListNames list_names_of(const Game& game) {
     app::ListNames result;
-    for (const char* built_in : {"atlas", "string", "scene", "action", "field", "prefab", "model",
-                                 "model_animation", "model_socket", "grid"}) {
+    for (const char* built_in : {"atlas", "point", "string", "scene", "action", "field", "prefab",
+                                 "model", "model_animation", "model_socket", "grid"}) {
         result.lists.emplace_back(built_in, game.ref_names(built_in));
     }
     for (const auto& list : game.manifest.lists) {

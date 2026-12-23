@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ge/app/input.hpp"
 #include "ge/game/game.hpp"
 #include "ge/game/runtime.hpp"
 
@@ -28,9 +29,17 @@ struct ScenarioReport {
     [[nodiscard]] bool passed() const noexcept { return failures.empty(); }
 };
 
+/// What the scenario presses from its tick `done` on, for a game that is at its tick `now` then
+/// (a saved game taken up in the middle is not at the tick of the scenario).
+[[nodiscard]] app::ScriptedInput inputs_after(const ScenarioData& scenario, std::uint64_t done,
+                                              std::uint64_t now);
+
 /// Runs a scenario headless: starts the game, feeds the scripted inputs, runs
-/// the ticks and evaluates the checks. The scenario then runs a second time
-/// and must end in the same state, which is how a loss of determinism shows up.
+/// the ticks and evaluates the checks. The scenario then runs a second time,
+/// stopped in the middle and taken up again by a new game from a copy of its world
+/// (`app::take_snapshot`): it must end in the same state, which is how a loss of
+/// determinism, or a state that a saved game would lose, shows up. The game that asks for it
+/// (`app::SavedGame`) saves in memory and takes it up again: the ticks of the scenario go on.
 [[nodiscard]] ScenarioReport run_scenario(const Game& game, const ScenarioData& scenario,
                                           std::span<const ModuleEntry> modules);
 

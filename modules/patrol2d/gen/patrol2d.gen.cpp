@@ -98,7 +98,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"patrol_x", "bool", "", false}, {"min_x", "f32", "", false}, {"max_x", "f32", "", false}, {"patrol_y", "bool", "", false}, {"min_y", "f32", "", false}, {"max_y", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Patrol", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Patrol", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Patrol>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"patrol2d.Patrol"};
 constexpr std::array<std::string_view, 2> system_0_writes{"transform2d.Position", "transform2d.Velocity"};

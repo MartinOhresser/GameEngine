@@ -571,7 +571,7 @@ LoadResult load_module(std::string_view text, std::string_view file) {
     }
     reader.reject_unknown(*root, "",
                           {"$schema", "schema_version", "name", "version", "description", "depends",
-                           "params", "components", "systems"});
+                           "params", "components", "systems", "state"});
 
     if (const json::Value* version = root->find("schema_version"); version == nullptr) {
         reader.error("", "missing required key \"schema_version\"");
@@ -618,6 +618,10 @@ LoadResult load_module(std::string_view text, std::string_view file) {
         for (std::size_t i = 0; i < systems->items().size(); ++i) {
             read_system(reader, systems->items()[i], Reader::index_path("systems", i), module);
         }
+    }
+    module.state = reader.strings_at(*root, "state", "");
+    for (std::size_t i = 0; i < module.state.size(); ++i) {
+        check_name(reader, Reader::index_path("state", i), module.state[i], true);
     }
     check_local_references(reader, module);
     return result;
@@ -816,6 +820,9 @@ json::Value catalog_entry(const ModuleSpec& module) {
     entry.set("params", std::move(params));
     entry.set("components", std::move(components));
     entry.set("systems", std::move(systems));
+    if (!module.state.empty()) {
+        entry.set("state", strings(module.state));
+    }
     return entry;
 }
 

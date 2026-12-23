@@ -109,6 +109,7 @@ int run_player(const std::vector<std::string>& args, std::span<const game::Modul
     PlayOptions play;
     play.max_frames = arguments.frames;
     play.save_path = save_path_of(arguments, loaded.game.manifest.name);
+    play.saved_game_path = beside(play.save_path, "world.sav");
     const auto [width, height] = window_size_of(loaded, play);
     WindowOptions window;
     window.title = player_title(loaded);

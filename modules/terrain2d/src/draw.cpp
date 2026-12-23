@@ -4,6 +4,7 @@
 
 #include "ge/app/render.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/state.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/sprite2d/made.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
@@ -108,6 +109,8 @@ void repaint_if_recoloured(Drawn& drawn, const Look& look, Window& window) {
 
 /// The pictures of every terrain, by the link of its entity. Presentation: not hashed.
 struct Pictures {
+    static constexpr AfterLoad after_load = AfterLoad::Outside;
+
     std::map<std::uint64_t, Drawn> drawn;
     std::map<std::uint64_t, Drawn> wet; ///< The pictures of the liquids.
     void hash(Hasher& /*hasher*/) const noexcept {}

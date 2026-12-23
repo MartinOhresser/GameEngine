@@ -7,6 +7,7 @@
 
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 
 #include <algorithm>
@@ -29,6 +30,8 @@ struct Obstacle {
 /// The obstacles of the world. A resource made again from the components of its entities whenever
 /// they change: it takes no part in the fingerprint.
 struct Obstacles {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     /// Those of one entity, sorted by the square of the world they are in.
     class Group {
     public:

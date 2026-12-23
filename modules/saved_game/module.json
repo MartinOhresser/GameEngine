@@ -1,0 +1,95 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "saved_game",
+  "version": "0.1.0",
+  "description": "Saves a whole play and takes it up again later, as it was: every entity, every number, the scene (module `records` keeps a few numbers instead, whatever the play). There is one saved game; each save takes the place of the one before. A game says when, by an action, and is told what happened by actions; where the saved game is kept belongs to the program that runs the game (geplay writes it to the player's application-data folder and keeps the one before to fall back on; a scenario starts with none and keeps it in memory).",
+  "depends": [],
+  "components": [
+    {
+      "name": "Save",
+      "description": "When the action named by action is pressed, the play is saved as it is at the end of that tick. Then the action saved is pressed once it is kept, or failed when it could not be (the disk is full). What waits to happen is saved too: to save and then leave, leave on saved, or the play taken up would leave at once. taken_up is pressed when this play has just been taken up again: the time to close the menu it was saved from, or to light the screen. Only the entity that asked is told: a save at each step and a save on leaving can each have their own; asked is where it stands. Save when the game is worth going back to: at the start of a step, not in the middle of a fall.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "saved",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "failed",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "taken_up",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "asked",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "Load",
+      "description": "On its first tick, looks for a saved game and presses found when it can be taken up, unreadable when it is damaged or too old, newer when a newer version of the game wrote it; nothing when there is none. When the action named by action is pressed, the saved game replaces the play, scene included: what this scene was to do next is gone, so fade to black before. When it cannot be read after all, unreadable or newer is pressed and the play goes on. looked is where it stands: put it back to false to look again.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "found",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "unreadable",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "newer",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "looked",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "ask",
+      "description": "Each tick, presses the actions of what became of the last asks, then passes on what a Save or a Load asks (app::SavedGame). The program that runs the game does it between two frames.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": [],
+      "writes": [
+        "Save",
+        "Load"
+      ]
+    }
+  ]
+}

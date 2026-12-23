@@ -98,7 +98,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"side_x", "f32", "", false}, {"side_y", "f32", "", false}, {"margin", "f32", "", false}, {"action", "u32", "action", false}, {"despawn", "bool", "", false}, {"fired", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"OutOfView", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"OutOfView", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<OutOfView>}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"bounds2d.OutOfView", "camera2d.Camera", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"bounds2d.OutOfView"};

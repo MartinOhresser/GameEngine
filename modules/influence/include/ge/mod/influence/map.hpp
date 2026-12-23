@@ -4,6 +4,7 @@
 // only, so that a module that depends on influence reads them without a call into it.
 
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 
@@ -35,6 +36,8 @@ struct LayerMap {
 /// The maps of the game, by layer. They are worked out from the entities (Sources, Mixes), so
 /// they stay out of the fingerprint of the world.
 struct Maps {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     std::map<std::uint32_t, LayerMap> layers;
 
     void hash(Hasher& /*hasher*/) const noexcept {}

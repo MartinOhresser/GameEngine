@@ -239,7 +239,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_2_fields{{{"recipe", "u32", "recipe", false}, {"drive", "u32", "field", false}, {"per_unit", "f32", "", false}, {"base", "f32", "", false}, {"limit", "f32", "", false}, {"effort", "f32", "", false}, {"progress", "f32", "", false}, {"made", "u32", "", false}, {"blocked", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Recipe", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Ingredient", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Producer", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+template <typename T>
+std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
+    return world.entities_with<T>();
+}
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Recipe", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Recipe>}, {"Ingredient", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Ingredient>}, {"Producer", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Producer>}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"production.Recipe", "production.Ingredient", "transform2d.Disabled", "transform2d.Owner"};
 constexpr std::array<std::string_view, 2> system_0_writes{"production.Producer", "reserve.Reserve"};

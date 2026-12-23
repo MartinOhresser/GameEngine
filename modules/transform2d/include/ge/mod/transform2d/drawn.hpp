@@ -9,6 +9,7 @@
 
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -43,6 +44,8 @@ struct PositionsAt {
 /// The positions of the last two ticks the drawing saw, kept by the `remember` system. A resource
 /// of the world that takes no part in its fingerprint (it is presentation, not simulation).
 struct Trail {
+    static constexpr AfterLoad after_load = AfterLoad::Remade;
+
     PositionsAt latest;
     PositionsAt older;
     /// A move longer than this in one tick is a jump (a teleport, a wrap around the screen, a new
