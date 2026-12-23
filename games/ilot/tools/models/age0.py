@@ -15,7 +15,7 @@ from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, 
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
                     Material, Mesh, Model, T, fish, kit, lin, merge, noise, palm_crown, palm_trunk, pieces,
                     plank_wall, thatch_roof)
-from modelkit import weld
+from modelkit import noise, weld
 
 TAGS = ("age0",)
 
@@ -266,16 +266,28 @@ def put(node, parts, *at):
         node.add(mesh, mat, *at)
 
 
-@kit.model("epave", lods=2, ground=1.1, tags=TAGS + ("epave",))
-def epave(v):
-    """The ship that brought the player: her stern lies on her side in the sand, the bow torn away;
-    splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,
-    slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her."""
+# What each state of the wreck keeps, as it is taken apart for its wood, ropes and canvas.
+WRECK_STATES = (
+    None,                                                                       # the whole wreck
+    ("fond", "membrures", "quille", "lisses", "pont", "gaillard", "tableau", "vitres", "mat", "cale",
+     "planches", "cargaison", "epars", "ancre", "sable"),                      # the planking taken off
+    ("fond", "membrures", "quille", "tableau", "souche", "planches", "epars", "ancre", "sable"),   # the decks too
+    ("quille", "chicots", "souche", "ancre", "sable", "copeaux"),              # the keel and a few ribs
+)
+
+
+def wreck(v, name: str, state: int) -> Model:
+    """The wreck in one of its states. Every state draws the same numbers and is moved as the whole
+    one is: each part stands where it stood."""
     g = v.gen
     close = v.lod == 0
     L, B, D = 20.0, 6.2, 4.2
     half_beam, gunwale = pieces.hull_shape(L, B, D)
     ship = Model("coque")
+    groups = []                                  # one name per part of the ship, then of the wreck
+
+    def mark(group, parts=ship.root.parts):
+        groups.extend([group] * (len(parts) - len(groups)))
 
     def on_hull(x, s, inset=0.0):
         return np.array((x, gunwale(x) * abs(s) ** 2.2 + inset * (1 - abs(s)),
@@ -303,7 +315,9 @@ def epave(v):
                 (weed if a < 0.3 else dark if k in (7,) else pale).append(plank)
     ship.add(merge(*pale), PLANCHE)
     ship.add(merge(*dark), PLANCHE_SOMBRE)
+    mark("bordage")
     ship.add(merge(*weed).painted((0.66, 0.78, 0.6)), PLANCHE_SOMBRE)
+    mark("fond")
     # Ribs, bare and broken past the planking, and the keel.
     ribs = []
     for k, x in enumerate(np.arange(-L * 0.44, L * 0.43, v.detail(1.05, 2.1))):
@@ -319,8 +333,10 @@ def epave(v):
             radius[-1] = 0.02 if x > L * 0.1 else 0.085
             ribs.append(pieces.sweep(path, radius, sides=4, start=0.125))
     ship.add(merge(*ribs).shaded(g, 0.16), MEMBRURE)
+    mark("membrures")
     ship.add(pieces.beam((-L / 2, 0.02, 0), (L * 0.4, 0.02, 0), 0.36).shaded(g, 0.1), PLANCHE_SOMBRE)
     ship.add(pieces.beam((L * 0.39, 0.02, 0), (L * 0.47, 0.7, 0.1), 0.3, top_scale=0.3), PLANCHE_SOMBRE)
+    mark("quille")
     # Gunwale rails and the wale, following the lines of the hull up to where they broke.
     rails = []
     for side, stop in ((-1, 0.11), (1, -0.04)):
@@ -328,6 +344,7 @@ def epave(v):
             xs = np.linspace(-L / 2, L * (stop if s_ == 1.0 else stop + 0.03), v.detail(12, 6))
             rails.append(pieces.sweep([on_hull(x, side * s_, inset=-0.05) for x in xs], r, sides=4, start=0.125))
     ship.add(merge(*rails).shaded(g, 0.1), PLANCHE_SOMBRE)
+    mark("lisses")
     # The main deck: beams across, some still planked.
     beams, deck = [], []
     for k, x in enumerate(np.arange(-L * 0.24, L * 0.14, 1.25)):
@@ -341,6 +358,7 @@ def epave(v):
                     .moved((x1 - L * 0.24) / 2, gunwale(-3) * 0.6 + 0.12, z).shaded(g, 0.12))
     ship.add(merge(*beams).shaded(g, 0.12), PLANCHE_SOMBRE)
     ship.add(merge(*deck), PLANCHE_CLAIRE)
+    mark("pont")
     # The quarterdeck: its floor, its front wall with a door, a rail with balusters.
     xa, xb = -L * 0.5 + 0.1, -L * 0.26
     floor = gunwale(xb) * 0.9
@@ -364,11 +382,13 @@ def epave(v):
                 balusters.append(pieces.beam(base, base + (0, 0.95, 0), 0.09, sides=5))
         balusters.append(pieces.sweep(top[:6 if side > 0 else 9], 0.09, sides=4, start=0.125))
     ship.add(merge(*balusters).shaded(g, 0.12), POTEAU)
+    mark("gaillard")
     # The transom, its three windows and the rudder.
     sx = np.linspace(-1, 1, 15)
     outline = [(half_beam(xa) * u, gunwale(xa) * abs(u) ** 2.2) for u in sx]
     outline.append((0.0, gunwale(xa) + 0.25))
     ship.add(pieces.section(outline, 0.22).shaded(g, 0.1), PLANCHE, T.translate(xa - 0.1, 0, 0))
+    mark("tableau")
     frames, panes = [], []
     for z in (-1.35, 0.0, 1.35):
         wy = gunwale(xa) * 0.7
@@ -381,7 +401,9 @@ def epave(v):
     ship.add(merge(*frames).shaded(g, 0.1), PLANCHE_CLAIRE)
     ship.add(pieces.box(0.1, 0.55, 3.6, bevel=0.03).moved(xa - 0.24, gunwale(xa) * 0.3, 0).shaded(g, 0.1),
              Material("plaque", 0x2F5A62, roughness=0.7))
+    mark("vitres")
     ship.add(pieces.box(0.22, 3.4, 1.2, bevel=0.04).shaded(g, 0.1), PLANCHE_SOMBRE, T.translate(xa - 0.55, 0.15, 0))
+    mark("tableau")
     # The broken mast, its splinters, the yard with its torn sail and the rigging.
     mx = -L * 0.1
     head = np.array((mx, gunwale(mx) + 6.6, 0.0))
@@ -415,11 +437,13 @@ def epave(v):
         lines.append(pieces.rope((mx - 0.3, yard_y, z), (mx - 0.2 + g.uniform(-0.4, 0.4), yard_y - length, z * 1.05),
                                  0.028, sag=0.15, segments=v.detail(6, 3), sides=4))
     ship.add(merge(*lines), CORDE)
+    mark("mat")
     # Cargo left in the hold.
     for x, z, turn in ((-3.6, -1.1, 0.3), (-2.6, -1.5, -0.5), (-3.3, -0.3, 1.1)):
         put(ship.root, crate(g, 0.95), T.translate(x, gunwale(x) * 0.28, z), T.rotate_y(turn))
     for x, z, lay in ((-0.9, -0.9, 0.0), (0.4, -1.2, 1.4)):
         put(ship.root, barrel(g), T.translate(x, gunwale(x) * 0.3, z), T.rotate_z(lay))
+    mark("cale")
 
     # Lay her on her side, half buried: the decks face +z.
     m = Model("epave")
@@ -428,6 +452,7 @@ def epave(v):
     tilt = T.translate(0, -1.0 - lowest, 0) @ tilt                  # one metre of her is in the sand
     for mesh, mat in ship.root.parts:
         m.add(mesh, mat, tilt)
+    laid = m.root.parts
 
     # On the sand: planks torn from the bow, cargo, the fallen topmast, the anchor, weed, drifts.
     for k in range(v.detail(11, 6)):
@@ -435,14 +460,17 @@ def epave(v):
         m.add(p, PLANCHE if k % 3 else PLANCHE_CLAIRE,
               T.translate(g.uniform(1.0, 8.5), g.uniform(0.0, 0.08), g.uniform(-3.5, 4.5)), T.rotate_y(g.uniform(0, TAU)),
               T.rotate_x(g.uniform(-0.1, 0.1)), T.rotate_z(g.uniform(-0.12, 0.12)))
+    mark("planches", laid)
     put(m.root, barrel(g), T.translate(2.6, 0.22, 5.2), T.rotate_y(0.7), T.rotate_z(math.pi / 2), T.translate(0, -0.4, 0))
     put(m.root, crate(g, 0.85), T.translate(-1.6, -0.12, 5.4), T.rotate_y(0.5), T.rotate_z(0.14))
     put(m.root, crate(g, 0.6), T.translate(-0.6, -0.1, 5.9), T.rotate_y(-0.3), T.rotate_x(-0.1))
+    mark("cargaison", laid)
     m.add(pieces.beam((1.0, 0.22, 3.4), (7.6, 0.16, 4.9), 0.34, sides=v.sides(8), top_scale=0.6).shaded(g, 0.1),
           PLANCHE_SOMBRE)
     m.add(merge(pieces.rope((2.0, 0.35, 3.6), (4.0, 0.06, 6.0), 0.03, sag=0.1),
                 pieces.rope((4.0, 0.06, 6.0), (6.8, 0.3, 4.7), 0.03, sag=0.12),
                 *[pieces.torus(0.34 - k * 0.02, 0.035, 14, 4).moved(-3.2, 0.04 + k * 0.055, 5.0) for k in range(4)]), CORDE)
+    mark("epars", laid)
     # The anchor, leaning against a drift.
     a = Model("ancre")
     a.add(pieces.beam((0, 0, 0), (0, 1.9, 0), 0.15, sides=6), FER)
@@ -455,6 +483,7 @@ def epave(v):
     for mesh, mat in a.root.parts:
         m.add(mesh.shaded(g, 0.15), mat, T.translate(-7.3, -0.18, 5.0), T.rotate_y(0.35), T.rotate_z(-0.42),
               T.rotate_x(-0.18))
+    mark("ancre", laid)
     drifts = []
     for x, z, w, h, d in ((-8.4, 1.9, 4.6, 0.34, 2.8), (-5.4, 2.4, 5.6, 0.45, 3.2), (-2.0, 2.6, 5.0, 0.34, 2.8),
                           (1.0, 1.8, 4.0, 0.24, 2.6), (-7.4, 4.8, 2.6, 0.16, 2.0), (-9.6, -0.6, 3.0, 0.42, 3.6),
@@ -463,6 +492,7 @@ def epave(v):
                       .at(T.translate(x, -0.06, z), T.scale(w / 2, h, d / 2)).displaced(
                           lambda p: np.where(p[:, 1:2] < -0.12, p * (1, 0, 1) - (0, 0.12, 0), p)))
     m.add(merge(*drifts).shaded(g, 0.025), SABLE)
+    mark("sable", laid)
     strands = []
     for k in range(v.detail(46, 16)):
         x = g.uniform(-9.5, 0.5)
@@ -471,8 +501,71 @@ def epave(v):
         strands.append(blade.at(T.translate(*root), T.rotate_y(g.uniform(0, TAU)), T.rotate_x(math.pi * 0.93))
                        .shaded(g, 0.2))
     m.add(merge(*strands), ALGUE)
-    m.socket("carnet", T.translate(*T.apply(tilt, np.array(((-6.2, gunwale(-6.2) * 0.9 + 0.15, -0.4),)))[0]))
-    return m.rest(sink=-float(m.bounds()[0][1]), centre=True)         # centred, the sand stays at y = 0
+    mark("algues", laid)
+    if state == 0:
+        m.socket("carnet", T.translate(*T.apply(tilt, np.array(((-6.2, gunwale(-6.2) * 0.9 + 0.15, -0.4),)))[0]))
+    lo, hi = m.bounds()
+    m.rest(sink=-float(lo[1]), centre=True)                           # centred, the sand stays at y = 0
+    if state == 0:
+        return m
+
+    other = Model(name)
+    settle = T.scale(1.0, (1.0, 1.0, 0.45, 0.3)[state], 1.0)          # less sand heaped as the hull goes
+    other.root.parts = [(mesh.transformed(settle) if group == "sable" else mesh, mat)
+                        for (mesh, mat), group in zip(m.root.parts, groups) if group in WRECK_STATES[state]]
+    move = T.translate(-(lo[0] + hi[0]) / 2, 0.0, -(lo[2] + hi[2]) / 2)
+    cut = noise.rng(5)                                                # what the saw leaves: its own numbers
+
+    def add(mesh, mat):
+        other.add(mesh, mat, move)
+
+    if state >= 2:                                                    # the mast is felled: a stump stays
+        add(pieces.beam((mx, 0.2, 0), (mx, 1.9 if state == 2 else 0.9, 0), 0.44, sides=v.sides(9), top_scale=0.92)
+            .at(tilt).shaded(cut, 0.1), PLANCHE_SOMBRE)
+    if state == 3:
+        stubs, chips = [], []
+        for x in np.arange(-L * 0.42, L * 0.4, 2.1):
+            for side in (-1, 1):
+                top = cut.uniform(0.2, 0.75)
+                path = [on_hull(x, side * u, inset=0.2) for u in np.linspace(0.03, top, v.detail(7, 4))]
+                stubs.append(pieces.sweep(path, np.linspace(0.15, 0.11, len(path)), sides=4, start=0.125))
+        add(merge(*stubs).at(tilt).shaded(cut, 0.16), MEMBRURE)
+        for _ in range(v.detail(26, 10)):
+            chip = pieces.plank(cut.uniform(0.2, 0.7), cut.uniform(0.07, 0.16), 0.05, cut, wobble=0.05)
+            chips.append(chip.at(T.translate(cut.uniform(-7.5, 4.0), 0.03, cut.uniform(0.6, 5.5)),
+                                 T.rotate_y(cut.uniform(0, TAU))).shaded(cut, 0.15))
+        add(merge(*chips), PLANCHE_CLAIRE)
+    return other
+
+
+WRECK_SEED = sum((i + 1) * ord(c) for i, c in enumerate("epave"))
+
+
+@kit.model("epave", lods=2, ground=1.1, tags=TAGS + ("epave",))
+def epave(v):
+    """The ship that brought the player: her stern lies on her side in the sand, the bow torn away;
+    splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,
+    slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her. The
+    first of four states, all with the same origin."""
+    return wreck(v, "epave", 0)
+
+
+@kit.model("epave_sans_bordage", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
+def epave_sans_bordage(v):
+    """The wreck once her planking is taken off: bare ribs over the deck, the mast still standing."""
+    return wreck(v, "epave_sans_bordage", 1)
+
+
+@kit.model("epave_sans_pont", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
+def epave_sans_pont(v):
+    """The wreck without her decks, mast felled: ribs, keel and stern."""
+    return wreck(v, "epave_sans_pont", 2)
+
+
+@kit.model("epave_quille", lods=2, ground=1.1, seed=WRECK_SEED, tags=TAGS + ("epave",))
+def epave_quille(v):
+    """What is left in the end: the keel, the stumps of a few ribs, the anchor, chips on the sand."""
+    return wreck(v, "epave_quille", 3)
 
 
 @kit.model("debris", variants=4, ground=0.05, tags=TAGS + ("epave", "ressource"))

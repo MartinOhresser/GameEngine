@@ -1,0 +1,414 @@
+"""The end of age 0: the house of dry stone, the pot on the fire, the gourd and the heaps of the
+reserves. See docs/adr/0020-modeles-generes.md."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from age0 import put
+from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
+                    POTEAU, TAU, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
+
+TAGS = ("age0",)
+
+PIERRE_CHAUDE = M("pierre_chaude", 0xB09C80, 0.9)
+TERRE_BATTUE = M("terre_battue", 0x8A6E50, 0.95)
+SUIE = M("suie", 0x241E1A, 0.95)
+FONTE = M("fonte", 0x3A3632, 0.5, 0.6)
+EAU_MARMITE = M("eau_marmite", 0x5E9C9A, 0.08)
+ECUME = M("ecume", 0xDCEDEA, 0.4)
+VAPEUR = M("vapeur", 0xEDEDE8, 1.0, emissive=0x55554E, double_sided=True)
+CALEBASSE = M("calebasse", 0xC08A3E, 0.55)
+
+# ---------------------------------------------------------------------- the stone house
+W, D, WALL, H, RISE = 5.0, 4.0, 0.36, 2.42, 1.25       # outside; walls; eaves; ridge above them
+COURSE = 0.22
+DOOR = (-1.15, -0.15, 0.0, 1.98)                        # x0, x1, y0, y1 in the front wall
+WINDOW = (0.72, 1.56, 0.88, 1.54)
+
+
+def stone(g, u0, u1, y0, y1, w0, w1, jitter: float = 0.022):
+    """A rough block: u along the wall, y up, w outwards; its outer face bulges."""
+    pts = [np.array((u, y, w)) + g.uniform(-jitter, jitter, 3) for u in (u0, u1) for y in (y0, y1) for w in (w0, w1)]
+    pts.append(np.array(((u0 + u1) / 2 + g.uniform(-0.05, 0.05), (y0 + y1) / 2 + g.uniform(-0.03, 0.03), w1 + 0.035)))
+    return pieces.hull(pts)
+
+
+def cut(length: float, openings, y0: float, y1: float) -> list:
+    """The spans of a course that the openings leave."""
+    spans = [(-length / 2, length / 2)]
+    for ox0, ox1, oy0, oy1 in openings:
+        if y1 > oy0 + 1e-6 and y0 < oy1 - 1e-6:
+            spans = [s for a, b in spans for s in ((a, min(b, ox0)), (max(a, ox1), b)) if s[1] - s[0] > 0.08]
+    return spans
+
+
+class Masonry:
+    """Courses of dry stone in two colours over a dark core that closes the joints."""
+
+    def __init__(self, gen, size: float):
+        self.g, self.size = gen, size
+        self.stones = {PIERRE: [], PIERRE_CHAUDE: []}
+        self.core = []
+
+    def add(self, mesh, place):
+        g = self.g
+        tone = float(g.uniform(0.78, 1.14))
+        warm = g.random() < 0.55
+        self.stones[PIERRE_CHAUDE if warm else PIERRE].append(mesh.at(place).painted((tone,) * 3).shaded(g, 0.12))
+
+    def course(self, length: float, y0: float, y1: float, place, openings=()):
+        g = self.g
+        for a, b in cut(length, openings, y0, y1):
+            u = a
+            while b - u > 1e-3:
+                run = float(g.uniform(0.28, 0.62)) * self.size
+                end = b if b - u - run < 0.2 else u + run
+                self.add(stone(g, u + 0.01, end - 0.01, y0 + 0.006, y1 - 0.006, -WALL / 2, WALL / 2 - 0.02), place)
+                u = end
+            self.core.append(pieces.box(b - a - 0.06, y1 - y0, WALL * 0.45).at(place, T.translate((a + b) / 2, y0, 0)))
+
+    def put(self, m):
+        for material, meshes in self.stones.items():
+            if meshes:
+                m.add(merge(*meshes), material)
+        if self.core:
+            m.add(merge(*self.core).painted((0.5,) * 3), PIERRE_SOMBRE)
+
+
+FRONT = T.translate(0, 0, D / 2 - WALL / 2)
+BACK = T.compose(T.translate(0, 0, -(D / 2 - WALL / 2)), T.rotate_y(math.pi))
+RIGHT = T.compose(T.translate(W / 2 - WALL / 2, 0, 0), T.rotate_y(math.pi / 2))
+LEFT = T.compose(T.translate(-(W / 2 - WALL / 2), 0, 0), T.rotate_y(-math.pi / 2))
+
+
+def walls(masonry, courses: int, front_openings):
+    """The four walls, their corners bound by taking them turn about."""
+    for k in range(courses):
+        y0, y1 = k * masonry.rise, (k + 1) * masonry.rise
+        long_front = k % 2 == 0
+        front = W if long_front else W - 2 * WALL
+        side = D - 2 * WALL if long_front else D
+        masonry.course(front, y0, y1, FRONT, front_openings)
+        masonry.course(front, y0, y1, BACK)
+        masonry.course(side, y0, y1, RIGHT)
+        masonry.course(side, y0, y1, LEFT)
+
+
+def gables(masonry):
+    y = H
+    while True:
+        half = D / 2 * (1 - (y - H + masonry.rise * 0.7) / RISE)
+        if half < 0.2:
+            return
+        for place in (RIGHT, LEFT):
+            masonry.course(2 * half, y, y + masonry.rise, place)
+        y += masonry.rise
+
+
+def chimney(masonry, m):
+    """On the left gable, out through the roof."""
+    g = masonry.g
+    x0, x1, half = -W / 2 - 0.02, -W / 2 + 0.6, 0.38
+    y, k = H, 0
+    top = H + RISE + 0.6
+    while y < top - 1e-6:
+        y1 = min(y + masonry.rise, top)
+        mid = g.uniform(-0.08, 0.08)
+        if k % 2:
+            blocks = ((x0, x1, -half, mid), (x0, x1, mid, half))
+        else:
+            blocks = ((x0, (x0 + x1) / 2 + mid, -half, half), ((x0 + x1) / 2 + mid, x1, -half, half))
+        for a, b, c, d in blocks:
+            pts = [np.array((px, py, pz)) + g.uniform(-0.02, 0.02, 3) for px in (a + 0.008, b - 0.008)
+                   for py in (y + 0.006, y1 - 0.006) for pz in (c + 0.008, d - 0.008)]
+            masonry.add(pieces.hull(pts), T.identity())
+        y, k = y1, k + 1
+    mid = (x0 + x1) / 2
+    for dx in (-0.2, 0.2):
+        for dz in (-0.25, 0.25):
+            masonry.add(pieces.box(0.12, 0.16, 0.12, bevel=0.02), T.translate(mid + dx, top, dz))
+    m.add(pieces.box(0.78, 0.09, 0.92, bevel=0.03).moved(mid, top + 0.16, 0).shaded(g, 0.1), PIERRE_SOMBRE)
+    m.socket("fumee", T.translate(mid, top + 0.35, 0))
+
+
+def stone_heap(g, count: int, radius: float) -> list:
+    """Loose stones, heaped: [mesh]."""
+    meshes, placed, layer, left = [], 0, 0, count
+    while left > 0:
+        reach = radius * (1 - 0.28 * layer)
+        n = min(left, max(1, int(round((reach / 0.19) ** 2 * 0.95))))
+        for k in range(n):
+            a = k * 2.4 + layer
+            r = reach * math.sqrt((k + 0.4) / n)
+            size = g.uniform((0.24, 0.15, 0.2), (0.36, 0.22, 0.3))
+            x, z = r * math.cos(a), r * math.sin(a)
+            block = stone(g, -size[0] / 2, size[0] / 2, 0.0, size[1], -size[2] / 2, size[2] / 2, 0.03)
+            tone = float(g.uniform(0.78, 1.14))
+            meshes.append(block.at(T.translate(x, layer * 0.15, z), T.rotate_y(g.uniform(0, TAU)),
+                                   T.rotate_z(g.uniform(-0.12, 0.12))).painted((tone,) * 3).shaded(g, 0.14))
+            placed += 1
+        left, layer = left - n, layer + 1
+    return meshes
+
+
+def heap_into(m, g, count: int, radius: float, *at):
+    meshes = stone_heap(g, count, radius)
+    m.add(merge(*meshes[::2]), PIERRE_CHAUDE, *at)
+    if meshes[1:]:
+        m.add(merge(*meshes[1::2]), PIERRE, *at)
+
+
+def house_floor(m, g, paved: bool):
+    inner_w, inner_d = W - 2 * WALL, D - 2 * WALL
+    m.add(pieces.box(inner_w + 0.1, 0.05, inner_d + 0.1).shaded(g, 0.12), TERRE_BATTUE)
+    if not paved:
+        return
+    flags = []
+    for i in range(7):
+        for j in range(5):
+            x0 = -inner_w / 2 + i * inner_w / 7
+            z0 = -inner_d / 2 + j * inner_d / 5
+            pts = [(x + g.uniform(-0.04, 0.04), y, z + g.uniform(-0.04, 0.04))
+                   for x in (x0 + 0.035, x0 + inner_w / 7 - 0.035) for y in (0.03, 0.08)
+                   for z in (z0 + 0.035, z0 + inner_d / 5 - 0.035)]
+            tone = float(g.uniform(0.82, 1.1))
+            flags.append(pieces.hull(pts).painted((tone,) * 3))
+    m.add(merge(*flags), PIERRE)
+
+
+def lintels(masonry):
+    for x0, x1, _, y1 in (DOOR, WINDOW):
+        masonry.add(stone(masonry.g, x0 - 0.17, x1 + 0.17, y1 + 0.005, y1 + 0.215, -WALL / 2, WALL / 2 + 0.01, 0.012), FRONT)
+
+
+def hearth(m, g):
+    x = -W / 2 + WALL
+    jambs = [stone(g, -0.12, 0.12, k * 0.2, (k + 1) * 0.2, 0.0, 0.34, 0.014).at(T.translate(x, 0.05, z), T.rotate_y(math.pi / 2))
+             for z in (-0.52, 0.52) for k in range(4)]
+    m.add(merge(*jambs).shaded(g, 0.12), PIERRE_CHAUDE)
+    m.add(pieces.box(0.03, 0.78, 0.8).moved(x + 0.02, 0.08, 0), SUIE)
+    m.add(pieces.beam((x + 0.2, 0.92, -0.72), (x + 0.2, 0.92, 0.72), 0.2, 0.13).shaded(g, 0.1), PLANCHE_SOMBRE)
+    m.add(pieces.box(0.7, 0.07, 1.15, bevel=0.02).moved(x + 0.36, 0.05, 0).shaded(g, 0.1), PIERRE_SOMBRE)
+    m.socket("foyer", T.translate(x + 0.32, 0.13, 0))
+
+
+def roof_timbers(m, g):
+    top = H + RISE - 0.14
+    parts = [pieces.beam((-W / 2 - 0.25, top, 0), (W / 2 + 0.25, top, 0), 0.13)]
+    for z in (-D / 2 + 0.18, D / 2 - 0.18):
+        parts.append(pieces.beam((-W / 2 - 0.1, H + 0.05, z), (W / 2 + 0.1, H + 0.05, z), 0.13))
+    for x in np.linspace(-W / 2 + 0.75, W / 2 - 0.2, 5):
+        for side in (-1, 1):
+            parts.append(pieces.beam((x, H - 0.3, side * (D / 2 + 0.22)), (x, top - 0.05, -side * 0.03), 0.09, sides=6))
+    m.add(merge(*parts).shaded(g, 0.14), POTEAU)
+
+
+def door_and_window(m, g):
+    zf = D / 2 - 0.12
+    x0, x1, _, y1 = DOOR
+    posts = [pieces.beam((x, 0.0, zf), (x, y1, zf), 0.08) for x in (x0 + 0.03, x1 - 0.03)]
+    posts.append(pieces.beam((x0, y1 - 0.04, zf), (x1, y1 - 0.04, zf), 0.08))
+    m.add(merge(*posts).shaded(g, 0.1), PLANCHE_SOMBRE)
+    wide = x1 - x0 - 0.12
+    door = m.child("porte", T.translate(x0 + 0.06, 0.09, zf))          # hinged at its left edge
+    boards = [pieces.box(wide / 5 - 0.008, y1 - 0.16, 0.05, bevel=0.01).moved((k + 0.5) * wide / 5, 0, 0).shaded(g, 0.12)
+              for k in range(5)]
+    door.add(merge(*boards), PLANCHE)
+    battens = [pieces.box(wide - 0.04, 0.11, 0.035).moved(wide / 2, y, 0.04) for y in (0.28, 1.4)]
+    battens.append(pieces.beam((0.08, 0.36, 0.04), (wide - 0.08, 1.4, 0.04), 0.09, 0.03))
+    door.add(merge(*battens).shaded(g, 0.1), PLANCHE_SOMBRE)
+    door.add(pieces.box(0.05, 0.14, 0.05).moved(wide - 0.12, 0.92, 0.06), FER)
+    a, b, lo, hi = WINDOW
+    z = D / 2 - 0.06
+    frame = [pieces.beam((a, y, z), (b, y, z), 0.07) for y in (lo + 0.035, hi - 0.035)]
+    frame += [pieces.beam((x, lo, z), (x, hi, z), 0.07) for x in (a + 0.035, (a + b) / 2, b - 0.035)]
+    m.add(merge(*frame).shaded(g, 0.1), PLANCHE_CLAIRE)
+    m.add(pieces.box(b - a + 0.2, 0.07, 0.24, bevel=0.015).moved((a + b) / 2, lo - 0.06, D / 2 - 0.04).shaded(g, 0.1),
+          PIERRE_SOMBRE)
+    shutter = merge(*[pieces.box((b - a) / 4 - 0.008, hi - lo, 0.04).moved((k + 0.5) * (b - a) / 4, 0, 0).shaded(g, 0.12)
+                      for k in range(4)], pieces.box(b - a - 0.08, 0.08, 0.03).moved((b - a) / 2, 0.14, 0.035),
+                    pieces.box(b - a - 0.08, 0.08, 0.03).moved((b - a) / 2, hi - lo - 0.2, 0.035))
+    m.add(shutter, PLANCHE, T.translate(b + 0.02, lo, D / 2 + 0.05), T.rotate_y(-0.35))
+
+
+@kit.model("maison_pierre", variants=4, lods=2, ground=0.05, tags=TAGS + ("batiment", "chantier"))
+def maison_pierre(v):
+    """The work that ends age 0: a squat house of dry stone under palm thatch, one door (node
+    'porte', hinged at its left edge), one window, a chimney; one walks in. In four stages: a (the
+    footings, stakes and cords, the stones waiting), b (the walls and lintels), c (gables, chimney
+    and roof timbers), d (finished). Outside 5.0 x 4.0 m, walls 0.36 m, door 1.0 m wide at x -0.65."""
+    g = v.gen
+    stage = v.index
+    m = Model("maison_pierre")
+    masonry = Masonry(g, v.detail(1.0, 2.0))
+    masonry.rise = COURSE * v.detail(1, 2) if stage > 0 else COURSE
+    house_floor(m, g, paved=stage >= 1 and v.lod == 0)
+    step = stone(g, -0.62, 0.62, 0.0, 0.1, 0.0, 0.55, 0.02)
+    if stage == 0:
+        walls(masonry, 1, [DOOR])
+        for place in (FRONT, BACK):                       # the corners are started first
+            for x in (-W / 2 + 0.3, W / 2 - 0.3):
+                masonry.add(stone(g, x - 0.28, x + 0.28, COURSE, 2 * COURSE, -WALL / 2, WALL / 2, 0.02), place)
+        masonry.put(m)
+        stakes, cords = [], []
+        corners = [(sx * (W / 2 + 0.3), sz * (D / 2 + 0.3)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for k, (x, z) in enumerate(corners):
+            nx, nz = corners[(k + 1) % 4]
+            stakes.append(pieces.beam((x, 0, z), (x + g.uniform(-0.03, 0.03), 0.6, z), 0.08, sides=5))
+            cords.append(pieces.rope((x, 0.52, z), (nx, 0.52, nz), 0.012, sag=0.05, segments=6, sides=3))
+        m.add(merge(*stakes).shaded(g, 0.15), POTEAU)
+        m.add(merge(*cords), CORDE)
+        heap_into(m, g, v.detail(24, 12), 0.75, T.translate(W / 2 + 1.0, 0, 0.4))
+        heap_into(m, g, v.detail(9, 5), 0.45, T.translate(-0.4, 0, D / 2 + 1.1))
+        return m
+    full = int(round(H / masonry.rise))
+    door_head = (DOOR[0] - 0.17, DOOR[1] + 0.17, DOOR[3], DOOR[3] + 0.22)
+    window_head = (WINDOW[0] - 0.17, WINDOW[1] + 0.17, WINDOW[3], WINDOW[3] + 0.22)
+    walls(masonry, full, [DOOR, WINDOW, door_head, window_head])
+    lintels(masonry)
+    if stage >= 2:
+        gables(masonry)
+        chimney(masonry, m)
+    masonry.put(m)
+    m.add(step.at(T.translate(-0.65, 0, D / 2)).shaded(g, 0.1), PIERRE_SOMBRE)
+    hearth(m, g)
+    if stage == 1:
+        heap_into(m, g, v.detail(12, 6), 0.6, T.translate(W / 2 + 0.9, 0, 0.6))
+        leaning = [pieces.beam((x, 0.0, D / 2 + 0.75), (x + 0.1, 1.9, D / 2 + 0.02), 0.2, 0.05) for x in (1.9, 2.15)]
+        m.add(merge(*leaning).shaded(g, 0.15), PLANCHE_CLAIRE)
+        return m
+    roof_timbers(m, g)
+    if stage == 2:
+        heap_into(m, g, v.detail(5, 3), 0.4, T.translate(W / 2 + 0.8, 0, 0.8))
+        bundles = [pieces.cylinder(0.14, 1.3, 8, top=0.06).at(T.translate(1.4 + 0.3 * k, 0.14, D / 2 + 0.6 + 0.1 * (k % 2)),
+                                                              T.rotate_z(math.pi / 2 + g.uniform(-0.1, 0.1)))
+                   for k in range(3)]
+        m.add(merge(*bundles).shaded(g, 0.2), CHAUME_TOIT)
+        return m
+    thatch, poles, ties = thatch_roof(g, W, D, RISE, overhang=0.4, rows=v.detail(5, 3), bundle=v.detail(0.17, 0.46),
+                                      straws=v.detail(90, 0), stems=v.detail(4, 0))
+    m.add(thatch, CHAUME_TOIT, T.translate(0, H, 0))
+    m.add(poles.shaded(g, 0.1), POTEAU, T.translate(0, H, 0))
+    m.add(ties, CORDE, T.translate(0, H, 0))
+    door_and_window(m, g)
+    bench = [pieces.box(1.25, 0.07, 0.34, bevel=0.015).moved(1.15, 0.42, D / 2 + 0.38).shaded(g, 0.1)]
+    m.add(merge(*bench), PLANCHE_CLAIRE)
+    feet = [stone(g, x - 0.13, x + 0.13, 0.0, 0.42, D / 2 + 0.24, D / 2 + 0.5, 0.02) for x in (0.68, 1.62)]
+    m.add(merge(*feet).shaded(g, 0.15), PIERRE)
+    m.socket("porte", T.translate(-0.65, 0.09, D / 2 + 0.1))
+    m.socket("lanterne", T.translate(0.18, 1.8, D / 2 + 0.16))
+    m.socket("lit", T.translate(1.3, 0.08, -0.7))
+    return m
+
+
+# ---------------------------------------------------------------------- the pot
+@kit.model("marmite", lods=2, tags=TAGS + ("camp",))
+def marmite(v):
+    """An iron pot from the wreck under a tripod of branches, to set where the camp fire is (same
+    origin). Nodes: 'eau' (the water in it) and 'bouillons' (bubbles and steam): neither when
+    empty, the first when full, both when it boils."""
+    g = v.gen
+    m = Model("marmite")
+    apex = np.array((0.0, 1.5, 0.0))
+    legs = []
+    for k in range(3):
+        a = k * TAU / 3 + 0.5
+        foot = np.array((0.82 * math.cos(a), 0.0, 0.82 * math.sin(a)))
+        out = (apex - foot) / np.linalg.norm(apex - foot)
+        legs.append(pieces.sweep([foot, (foot + apex) / 2 + g.uniform(-0.015, 0.015, 3), apex + out * 0.18],
+                                 (0.038, 0.032, 0.026), sides=v.sides(7)))
+    m.add(merge(*legs).shaded(g, 0.14), POTEAU)
+    ties = [pieces.torus(0.055, 0.013, 10, 4).moved(0, apex[1] + dy, 0) for dy in (-0.03, 0.0, 0.03)]
+    m.add(merge(*ties), CORDE)
+    bottom, height, radius = 0.6, 0.3, 0.24
+    pot = pieces.lathe([(0.0, 0.0), (radius * 0.66, 0.012), (radius * 0.98, 0.09), (radius, 0.17), (radius * 0.84, 0.26),
+                        (radius * 0.92, height), (radius * 0.8, height), (radius * 0.74, 0.25), (radius * 0.86, 0.15),
+                        (radius * 0.6, 0.05), (0.0, 0.045)], v.sides(12))
+    m.add(pot.moved(0, bottom, 0).shaded(g, 0.08), FONTE)
+    bail = pieces.curve([(-radius * 0.9, bottom + height - 0.02, 0), (-radius * 0.6, bottom + height + 0.17, 0),
+                         (0, bottom + height + 0.24, 0), (radius * 0.6, bottom + height + 0.17, 0),
+                         (radius * 0.9, bottom + height - 0.02, 0)], 4)
+    m.add(pieces.sweep(bail, 0.012, sides=4), FER)
+    m.add(pieces.rope((0, bottom + height + 0.24, 0), (0, apex[1] - 0.03, 0), 0.012, segments=2, sides=4), CORDE)
+    level = bottom + 0.245
+    m.child("eau").add(pieces.cylinder(radius * 0.775, 0.012, v.sides(12)).moved(0, level, 0), EAU_MARMITE)
+    boil = m.child("bouillons")
+    bubbles = [pieces.icosphere(g.uniform(0.018, 0.034), 0).moved(r * math.cos(a), level + 0.014, r * math.sin(a))
+               for r, a in zip(np.sqrt(g.uniform(0, 1, 11)) * radius * 0.66, g.uniform(0, TAU, 11))]
+    boil.add(merge(*bubbles), ECUME)
+    wisps = []
+    for k in range(v.detail(4, 2)):
+        a = k * TAU / 4 + 0.3
+        t = np.linspace(0, 1, 6)
+        path = np.stack((0.09 * math.cos(a) + 0.05 * np.sin(t * 6 + k), level + 0.12 + 0.12 * k % 0.3 + 0.45 * t,
+                         0.09 * math.sin(a) + 0.04 * np.cos(t * 5 + k)), axis=1)
+        wisps.append(pieces.sweep(path, 0.022 * np.array((0.2, 0.8, 1.0, 0.75, 0.45, 0.05)), sides=5))
+    boil.add(merge(*wisps), VAPEUR)
+    m.socket("vapeur", T.translate(0, level + 0.15, 0))
+    return m
+
+
+# ---------------------------------------------------------------------- the gourd
+def gourd(g, sides: int) -> list:
+    """A calabash with its neck, cord and stopper, standing on y = 0, 0.27 m tall: [(mesh, material)]."""
+    body = pieces.lathe([(0.0, 0.0), (0.05, 0.008), (0.078, 0.052), (0.074, 0.098), (0.038, 0.14), (0.03, 0.155),
+                         (0.046, 0.182), (0.042, 0.208), (0.019, 0.232), (0.017, 0.252), (0.0, 0.252)], sides)
+    cords = merge(pieces.torus(0.033, 0.006, 12, 4).moved(0, 0.147, 0), pieces.torus(0.033, 0.006, 12, 4).moved(0, 0.159, 0),
+                  pieces.sweep(pieces.curve([(0.036, 0.152, 0), (0.105, 0.14, 0), (0.105, 0.06, 0), (0.082, 0.05, 0)], 5),
+                               0.0055, sides=4))
+    stopper = pieces.cylinder(0.019, 0.03, 7, top=0.015).moved(0, 0.248, 0)
+    return [(body.shaded(g, 0.12), CALEBASSE), (cords, CUIR), (stopper, PLANCHE_SOMBRE)]
+
+
+@kit.model("gourde", ground=0.01, tags=TAGS + ("ressource",))
+def gourde(v):
+    """A water gourd standing."""
+    m = Model("gourde")
+    put(m.root, gourd(v.gen, v.sides(12)))
+    return m
+
+
+@kit.model("gourde_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
+def gourde_vue(v):
+    """The gourd held, seen in first person (nodes 'outil' and 'main')."""
+    g = v.gen
+    m = Model("gourde_vue")
+    put(m.child("outil"), gourd(g, v.sides(14)), T.translate(0, -0.165, 0))
+    put(m.child("main"), hand(g, 0.034, 0.0))
+    m.socket("grip", T.identity())
+    return m
+
+
+# ---------------------------------------------------------------------- the heaps of the reserves
+@kit.model("tas_pierres", variants=3, ground=0.05, tags=TAGS + ("ressource",))
+def tas_pierres(v):
+    """Stones gathered for building, in three sizes: a (small), b, c (large)."""
+    m = Model("tas_pierres")
+    count, radius = ((6, 0.36), (16, 0.55), (34, 0.8))[v.index]
+    heap_into(m, v.gen, count, radius)
+    return m
+
+
+@kit.model("tas_planches", variants=3, tags=TAGS + ("ressource",))
+def tas_planches(v):
+    """Planks from the wreck, stacked on two battens, in three sizes: a (small), b, c (large)."""
+    g = v.gen
+    m = Model("tas_planches")
+    layers, across = ((2, 3), (4, 4), (6, 5))[v.index]
+    battens = [pieces.beam((x, 0.04, -across * 0.14), (x, 0.04, across * 0.14), 0.09, 0.08) for x in (-0.65, 0.65)]
+    m.add(merge(*battens).shaded(g, 0.1), PLANCHE_SOMBRE)
+    pale, brown = [], []
+    for layer in range(layers):
+        count = across - (1 if layer == layers - 1 else 0)
+        for k in range(count):
+            board = pieces.plank(g.uniform(1.7, 2.05), 0.24, 0.055, g, wobble=0.03)
+            z = (k - (across - 1) / 2) * 0.265 + g.uniform(-0.015, 0.015)
+            board = board.at(T.translate(g.uniform(-0.1, 0.1), 0.08 + layer * 0.064, z),
+                             T.rotate_y(g.uniform(-0.035, 0.035))).shaded(g, 0.13)
+            (pale if (layer + k) % 3 else brown).append(board)
+    m.add(merge(*pale), PLANCHE_CLAIRE)
+    m.add(merge(*brown), PLANCHE)
+    return m

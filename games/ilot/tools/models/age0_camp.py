@@ -446,7 +446,8 @@ def sechoir_poisson(v):
 
 @kit.model("recuperateur_pluie", lods=2, tags=TAGS + ("camp", "batiment"))
 def recuperateur_pluie(v):
-    """A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water."""
+    """A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water
+    (node 'eau': hide it when the barrel is empty)."""
     g = v.gen
     m = Model("recuperateur_pluie")
     R, H = 0.95, 1.75
@@ -488,7 +489,7 @@ def recuperateur_pluie(v):
     m.add(cloth.shaded(g, 0.08), VOILE_SALE)
     m.add(pieces.sweep([corners[k % 4] for k in range(4)], 0.014, sides=4, closed_path=True), CORDE)
     put(m.root, barrel(g), T.scale(1.15))
-    m.add(pieces.cylinder(0.3, 0.012, 14).moved(0, 0.875, 0), EAU_DOUCE)
+    m.child("eau").add(pieces.cylinder(0.3, 0.012, 14).moved(0, 0.875, 0), EAU_DOUCE)   # hidden when empty
     m.socket("eau", T.translate(0, 0.9, 0))
     return m
 
