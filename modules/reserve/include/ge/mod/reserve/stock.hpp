@@ -8,7 +8,8 @@
 // that entity: on the entity itself, or on an entity that belongs to it (transform2d.Owner), and
 // failing that the one of the entity it belongs to, and so on up the line of owners. When none of
 // them has a Reserve of the kind (or by is the null entity), the oldest Reserve of the kind is
-// used: a game with one stock of each kind shares it with everyone.
+// used: a game with one stock of each kind shares it with everyone. The Reserves of a Stash are
+// left out of all this: they serve no one until they are taken back.
 
 #include "ge/ecs/world.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
@@ -60,6 +61,9 @@ inline constexpr std::size_t most_owners = 8;
             if (line.at(i) == entity || line.at(i) == owner) {
                 level = i;
             }
+        }
+        if (level == line.size() && (world.has<Stash>(entity) || world.has<Stash>(owner))) {
+            return; // what is stashed serves nobody else
         }
         if (found == nullptr || level < rank) {
             found = &stock;

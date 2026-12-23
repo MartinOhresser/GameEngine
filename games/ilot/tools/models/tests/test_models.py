@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 import make_models  # noqa: E402,F401  (registers every age)
 import make_portraits  # noqa: E402
 from common import OUT, kit  # noqa: E402
-from modelkit import Glb  # noqa: E402
+from modelkit import Glb, gait  # noqa: E402
 
 # Largest triangle count of the first level of detail, by tag (the first one of this table a model has).
 BUDGETS = {"merveille": 45000, "poisson": 600, "monument": 28000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
@@ -64,6 +64,18 @@ class ModelsTest(unittest.TestCase):
                 self.assertEqual(len(glb.json["materials"]), 1, model["name"])
                 for socket in ("main_droite", "main_gauche", "charge", "tete"):
                     self.assertIn(socket, variant["sockets"], model["name"])
+
+    def test_planted_feet_do_not_slide(self):
+        for model in self.manifest["models"]:
+            if "habitant" not in model["tags"]:
+                continue
+            for variant in model["variants"]:
+                glb = Glb.load(OUT / variant["files"][0]["file"])
+                for clip in ("marche", "porter", "course"):
+                    steps = gait.slide(glb, clip, ("pied_g", "pied_d"))
+                    where = f"{variant['files'][0]['file']} {clip}: {[round(x * 100, 1) for x in steps]} cm"
+                    self.assertEqual(len(steps), 2, where)
+                    self.assertLess(max(steps), 0.03, where)
 
     def test_portraits_are_up_to_date(self):
         for mood in make_portraits.MOODS:

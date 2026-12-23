@@ -34,6 +34,10 @@ python3 -m unittest discover tools/modelkit/tests
 
 Sous Windows, numpy n'est que dans WSL : lancer ces commandes dans WSL.
 
+## La marche
+
+`gait.py` sert aux animations qui avancent : `foot_path` donne la place d'un pied (posé, puis ramené en avant), `reach` les angles d'une jambe à deux os qui l'atteint, et `slide` mesure sur un `.glb` de combien les pieds posés glissent quand le clip est joué à la `speed` qu'il annonce.
+
 ## L'aperçu
 
 Une page three.js charge les modèles d'un manifeste sous la lumière des images de concept d'Îlot (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une planche de contact. three.js vient de jsDelivr : il faut le réseau.

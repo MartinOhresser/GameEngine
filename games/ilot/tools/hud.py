@@ -27,11 +27,7 @@ class words:
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {
-        "say.too_big": ("Trop gros pour cette hachette. Un plus jeune fera l'affaire.", "Too big for this hatchet. A younger one will do."),
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
-        "say.fish_ready": ("C'est cuit !", "It is done!"),
-        "think.dusk.1": ("Le soleil descend. Je ne dormirai pas à la belle étoile.", "The sun is going down. I shall not sleep in the open."),
-        "hud.lacks": ("Il manque", "Missing"), "goal.fish.cook": ("Cuits sur le feu : {value} / 2", "Cooked over the fire: {value} / 2"),
         "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
         "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
         "goal.wood.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),

@@ -117,3 +117,54 @@ TEST_CASE("checkpoint: a change of the watched number keeps the numbers again") 
     run.tap("load");
     CHECK(run.app.world().get<transform2d::Position>(hero)->x == 40.0F);
 }
+
+TEST_CASE("checkpoint: a Return brings the one it names to the open Spot of highest rank") {
+    Run run;
+    run.app.world().resource<ge::app::ActionNames>()->names = {"save", "load", "faint", "woke"};
+    const auto spot = [&run](int rank, float x, float y) {
+        const ge::ecs::Entity entity = run.app.world().spawn();
+        CHECK(run.app.world().insert(entity, checkpoint::Spot{rank}));
+        CHECK(run.app.world().insert(entity, transform2d::Position{x, y}));
+        return entity;
+    };
+    spot(0, 1.0F, 2.0F);
+    const ge::ecs::Entity hut = spot(1, 10.0F, 20.0F);
+    spot(1, 30.0F, 40.0F); // as good, but made after
+    const ge::ecs::Entity house = spot(2, 50.0F, 60.0F);
+    CHECK(run.app.world().insert(house, transform2d::Disabled{})); // not built yet
+    const ge::ecs::Entity hero = run.app.world().spawn();
+    CHECK(run.app.world().insert(hero, transform2d::Position{0.0F, 0.0F}));
+    CHECK(run.app.world().insert(hero, tag::Tag{level_tag}));
+    checkpoint::Return made;
+    made.action = 2U;
+    made.source = level_tag;
+    made.x = run.field("transform2d.Position.x");
+    made.y = run.field("transform2d.Position.y");
+    made.done_action = 3U;
+    const ge::ecs::Entity back = run.app.world().spawn();
+    CHECK(run.app.world().insert(back, made));
+
+    run.tap("faint");
+    CHECK(run.app.world().get<transform2d::Position>(hero)->x == 10.0F);
+    CHECK(run.app.world().get<transform2d::Position>(hero)->y == 20.0F);
+    CHECK(run.app.world().get<checkpoint::Return>(back)->rank == 1);
+
+    CHECK(run.app.world().remove<transform2d::Disabled>(house));
+    run.tap("faint");
+    CHECK(run.app.world().get<transform2d::Position>(hero)->x == 50.0F);
+    CHECK(run.app.world().get<checkpoint::Return>(back)->rank == 2);
+    CHECK(run.app.world().get<transform2d::Position>(hut)->x == 10.0F); // the spots stay put
+}
+
+TEST_CASE("checkpoint: with no open Spot a Return brings nobody") {
+    Run run;
+    run.app.world().resource<ge::app::ActionNames>()->names = {"faint"};
+    const ge::ecs::Entity hero = run.app.world().spawn();
+    CHECK(run.app.world().insert(hero, transform2d::Position{7.0F, 8.0F}));
+    checkpoint::Return made;
+    made.action = 0U;
+    made.x = run.field("transform2d.Position.x");
+    CHECK(run.app.world().insert(hero, made)); // no source: itself
+    run.tap("faint");
+    CHECK(run.app.world().get<transform2d::Position>(hero)->x == 7.0F);
+}

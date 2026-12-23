@@ -4,7 +4,7 @@
   "name": "checkpoint",
   "version": "0.1.0",
   "description": "Points to start again from: the numbers of chosen entities (where they are, what they hold, how they are set) are kept at a moment of the game and put back later. The start of a level or of a step of a tutorial, a flag passed, a save point before a fight; what was destroyed or made in between is not undone.",
-  "depends": ["tag"],
+  "depends": ["tag", "transform2d"],
   "components": [
     {
       "name": "Checkpoint",
@@ -22,6 +22,26 @@
       ]
     },
     {
+      "name": "Spot",
+      "description": "A place one may be brought back to: the start of a level, a camp fire, a house, a base. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open ones, a Return picks the one with the highest rank.",
+      "replicable": true,
+      "fields": [{ "name": "rank", "type": "i32", "default": 0 }]
+    },
+    {
+      "name": "Return",
+      "description": "When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot: the numbers that x, y and z name (\"transform2d.Position.x\", \"transform3d.Position.y\"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "x", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "y", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "z", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "done_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "rank", "type": "i32", "default": 0 }
+      ]
+    },
+    {
       "name": "Saved",
       "description": "The numbers of this entity are kept and put back by the Checkpoint.",
       "replicable": true,
@@ -35,6 +55,14 @@
       "stage": "FixedUpdate",
       "reads": ["Saved", "tag.Tag"],
       "writes": ["Checkpoint"]
+    },
+    {
+      "name": "send",
+      "description": "Brings whoever a Return names to the best open Spot.",
+      "stage": "FixedUpdate",
+      "after": ["keep"],
+      "reads": ["Spot", "tag.Tag", "transform2d.Disabled"],
+      "writes": ["Return"]
     }
   ],
   "state": ["Kept"]
