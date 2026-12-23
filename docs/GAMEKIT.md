@@ -42,7 +42,8 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 
 | Méthode | Ce qu'elle fait |
 | --- | --- |
-| `title(start, resume, name, more)` | Continuer (grisé sans sauvegarde), Nouvelle partie (demande avant d'effacer), Options, Quitter. `resume` : une scène, ou la liste des niveaux (il reprend après le dernier gagné). Sans `resume` : un seul bouton « Jouer ». |
+| `title(start, resume, name, more)` | Continuer (grisé sans sauvegarde), Nouvelle partie (demande avant d'effacer), Options, Quitter. `resume` : une scène, ou la liste des niveaux (il reprend après le dernier gagné). Sans `resume` : un seul bouton « Jouer ». `saved=True`, à la place de `resume` : la partie entière est gardée (voir « La sauvegarde »). |
+| `save_sign(at, dy)` | « Partie sauvegardée », quelques secondes en haut de l'écran, quand l'action `game_saved` est levée ; une phrase plus longue sur `save_failed`. |
 | `pause(restart, levels, title)` | Pause sur Échap, P, Start ou le bouton du coin ; les options s'ouvrent par-dessus. |
 | `level_end(level, restart, following, levels, stars)` | Le jeu déclenche l'action `win` ou `lose` ; l'écran vient `delay` ticks plus tard, et la progression est gardée. `stars` : le tag et le champ qui comptent les étoiles (0 à 3). |
 | `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
@@ -84,6 +85,18 @@ pieces[0]["components"]["rules.OnAction"] = {  # gagner ajoute les pièces ramas
 ```
 
 L'entité répond au tag `kept_coins`, et son nombre est `rules.Number.value` : un `bind.Bind` le montre ou s'en sert (vitesse, dégâts), un `rules.OnAction` le change. La même ligne dans deux scènes donne le même nombre. La boutique de `kit_demo` (fonction `shop`) achète ainsi une amélioration. Une partie en cours (position, monstres) se garde avec `phase.Keep`, pas avec le kit : voir [MODULES.md](MODULES.md).
+
+### Une partie entière
+
+`kit.title(scène, saved=True)` et `kit.save_sign()` font les écrans d'une partie gardée d'un bloc. Le kit ne sait pas qui l'écrit : ils se parlent par des actions.
+
+| Action | Qui la lève | Effet |
+| --- | --- | --- |
+| `save_found` | ce qui garde la partie, à l'ouverture du titre | « Continuer » apparaît, déjà choisi ; sans elle, il n'y est pas |
+| `save_unreadable`, `save_newer` | le même, à l'ouverture ou si la lecture échoue | une phrase sous les boutons ; « Continuer » s'en va et l'écran se rallume |
+| `load_game` | « Continuer », une fois l'écran noir | la partie est relue, sa scène avec : le kit n'en change pas |
+| `new_game` | « Nouvelle partie » | la scène du départ ; une confirmation la précède dès qu'il y a un fichier, même illisible |
+| `game_saved`, `save_failed` | ce qui garde la partie, en jeu | les mots de `save_sign` |
 
 ## Les sons
 
