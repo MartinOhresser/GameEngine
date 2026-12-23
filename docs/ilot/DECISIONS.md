@@ -33,8 +33,8 @@ Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape
 | 1 | Le nom du jeu | **Îlot** (titre de travail). Autres idées : *De l'île à l'empire*, *Naufrage & Fortune*, *Archipel* | court, contemplatif |
 | 2 | Le monde extérieur | **Il avance avec l'île**, comme dans un jeu de civilisation : à l'âge du fer, les navires du monde sont des voiliers | sinon, pourquoi l'île passerait-elle par l'âge du fer si le monde est moderne ? C'est aussi ce qui donne un classement des fortunes à chaque âge |
 | 3 | Le dernier rival du classement | **Un milliardaire de la tech fictif**, sans nom réel | mettre une personne réelle (Elon Musk) dans un jeu publié expose à des ennuis (nom, image) et vieillit mal ; un rival fictif peut avoir un visage, une voix, des répliques. On peut laisser un clin d'œil évident |
-| 4 | L'ordre des titres | naufragé, chef de famille, chef de village, maire, gouverneur, **roi** (âge 4), **empereur ou premier consul** (choix à l'âge 5), **président** (âge 6), magnat | l'ordre de l'idée de départ (président, roi, empereur) ne suit pas l'histoire ; on garde tous les titres, et un choix de régime à l'âge 5 rend la suite personnelle |
-| 5 | Guerre et conquête | **Non** : l'empire est commercial (flottes, comptoirs, rachats), et les risques sont des tempêtes, des pirates ou des krachs, jamais des batailles jouées | garde le ton contemplatif et évite un second jeu entier |
+| 4 | L'ordre des titres | naufragé, chef de famille, chef de village, maire, **roi** (âge 4), **empereur** (âge 5), **président** (âge 6), magnat (revu par Martin le 23 décembre 2026) | l'ordre de l'idée de départ (président, roi, empereur) ne suit pas l'histoire ; la révolution de la fin de l'âge 5 fait passer de l'empire à la république |
+| 5 | Guerre et conquête | **Pas de conquête**, mais une défense à tous les âges (Martin, 23 décembre 2026) : l'empire est commercial (flottes, comptoirs, rachats), et les risques sont des tempêtes, des pirates ou des krachs, jamais des batailles jouées | garde le ton contemplatif et évite un second jeu entier |
 | 6 | Échec | **Pas de défaite.** Des habitants malheureux partent, une mauvaise gestion ralentit | pilier contemplatif |
 | 7 | Durée | **environ 20 h** pour l'histoire, puis le jeu libre | assez pour neuf âges sans remplissage |
 | 8 | Les plateformes | **PC d'abord**, puis Android et iOS en qualité réduite. Le web n'est pas prévu : SDL GPU n'y existe pas (ADR 0016) et le repli ne tient pas une ville | |
@@ -119,3 +119,22 @@ Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglai
 - **On devient Chef de village par un vote**, le soir du cercle de pierres. Le joueur n'a rien demandé.
 - **Rien ne se perd** : une colline mal replantée glisse et le dit, personne ne meurt et personne ne part fâché.
 - **Laissé de côté** : tout ce qui dépend de la place des huttes, que Martin doit trancher, et le temps accéléré, dont la commande n'est pas choisie.
+
+## Le plan des âges revu par Martin (23 décembre 2026)
+
+Martin a rempli le tableau des âges. [AGES.md](AGES.md) le suit. Ce qui change :
+
+- **Chaque âge finit par une œuvre très coûteuse**, qui ouvre l'âge suivant : la maison en pierre, la forge, la banque et son coffre-fort, le port et le grand navire, la gare et le train, puis la centrale, l'internet et l'argent.
+- **L'âge 0 s'allonge** : l'eau à faire bouillir, deux cabanes, l'épave presque entièrement démontée, les premières tâches confiées à Maëlle, une semaine de réserves, une troisième personne attirée par le grand feu, et la maison en pierre.
+- **La population est bien plus grande** : 40 habitants à la fin de l'âge 1, et 5 millions à la fin de l'âge 7.
+- **Titres** : ni Gouverneur ni Premier consul. La révolution de l'âge 5 remplace le choix du régime.
+- **Une puissance militaire** protège l'île à tous les âges.
+
+Conséquences, réglées par défaut :
+
+- **Le cercle de pierres, le phare et l'arsenal ne sont plus des œuvres de fin d'âge.** Leurs modèles existent : le phare reste un point de vue, l'arsenal sert à la défense, et le cercle de pierres devient facultatif. Les textes de l'âge 1 (`words_age1.py`) qui parlent du cercle et des douze personnes sont à reprendre avant de construire cet âge.
+- **La troisième personne est Basile**, venu sur le deuxième radeau, comme l'écrivent déjà les textes de l'âge 1.
+- **L'âge 0 vise 1 h 30** au lieu de 45 minutes (Martin), puisque son contenu a plus que doublé. La durée sera mesurée avec un joueur.
+- **Les quantités de l'âge 0** sont proposées dans AGES.md. Celles des autres âges se fixeront quand on les construira.
+
+À trancher par Martin, plus tard : les attaques contre l'île se jouent-elles à la première personne, ou se règlent-elles comme les autres crises ?
