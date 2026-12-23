@@ -448,6 +448,19 @@ def gathers_wood(p, wood, leaves=0):
     return p
 
 
+def too_soon(p):
+    """A blow on her ship before she agrees: it lands, says whose it is, and takes nothing."""
+    p.on("step_settle").press("take_axe")
+    x, z = p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"]
+    middle = p.places["wreck"]
+    p.go(x, z, 1.6).look(middle["x"] - 4, p.height("wreck") + 1.5, middle["z"] + 2)
+    before = p.see("arm.strike3d.Swing.hits")
+    strikes(p, 1)
+    if p.see("arm.strike3d.Swing.hits") != before + 1 or p.see("wreck.strike3d.Sturdy.taken") != 0:
+        return p.fail("a blow on the wreck, before Maelle agrees, should be told apart and take nothing")
+    return p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("wreck.strike3d.Sturdy.taken == 0")
+
+
 def salvages(p):
     """Her leave first, then the wreck, load after load."""
     meets(p, "wreck_told", (2,)).then("wreck_down.toggle.Toggle.on == false")
@@ -557,7 +570,7 @@ def settling_in(p):
 def the_settling_in(gerun):
     """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
     p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.", long=True)
-    return settling_in(skips_to(p, "sail")).written()
+    return settles(too_soon(rows_home(rescues(skips_to(p, "sail"))))).written()
 
 
 def the_first_night(gerun):

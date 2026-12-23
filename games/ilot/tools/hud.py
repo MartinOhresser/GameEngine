@@ -21,10 +21,7 @@ class words:
     THOUGHTS = {action: "think_answer" if action == "begin_end" else thought
                 for action, thought in words_home.THOUGHTS.items() if action != "raft_answers"}
     CHATTER = words_home.CHATTER
-    # Maelle thanks once one comes to her, not from the other end of the beach.
-    MEETINGS = {("talk_cabin_two" if action == "cabin_two_built" else action): talk
-                for action, talk in words_home.MEETINGS.items()} | {
-        "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
+    MEETINGS = words_home.MEETINGS | {"talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
     WORDS = {language: {**texts, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
@@ -143,6 +140,7 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("coconut", "got_coconut"),
+        *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("built", "cabin_built"), *great("fed_up", "eats"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
