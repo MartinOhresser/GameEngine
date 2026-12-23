@@ -2,6 +2,7 @@
 #include "ge/app/host.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/action_control/action_control.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -128,6 +129,39 @@ TEST_CASE("backend: the game draws and plays through the backend's devices") {
     CHECK(backend.drawn().frames() == 4U);
     REQUIRE(backend.heard().played().size() == 4U);
     CHECK(backend.heard().played()[0] == "beep");
+}
+
+TEST_CASE("backend: no picture of a scene is shown before it has run its first ticks") {
+    ge::app::App app;
+    // What the scene holds is put right by its systems, in two ticks: "bare" until then.
+    int steps = 0;
+    app.set_scene_loader([&steps](ge::app::App&, std::uint32_t) { steps = 0; });
+    app.begin_scene();
+    app.add_system(ge::app::Stage::FixedUpdate, [&steps](ge::ecs::World& world) {
+        if (world.resource<ge::app::Time>()->tick == 4U) {
+            world.resource<ge::app::SceneRequest>()->scene = 1U;
+        }
+        ++steps;
+    });
+    app.add_system(ge::app::Stage::Update, [&steps](ge::ecs::World& world) {
+        const char* what = steps >= 2 ? "ready" : "bare";
+        world.resource<ge::app::RenderBackend>()->renderer().draw({what, 0.0F, 0.0F});
+    });
+    ScriptedBackend backend(60, 10);
+    int drawn = 0;
+    ge::platform::LoopOptions options;
+    options.before_draw = [&drawn](ge::app::App&) { ++drawn; };
+    ge::platform::run_loop(app, backend, InputMap{}, options);
+
+    // Held: the first tick of the run, then the change of scene and the tick after it.
+    CHECK(backend.drawn().frames() == 7U);
+    CHECK(drawn == 7);
+    REQUIRE(backend.drawn().commands().size() == 7U);
+    for (const ge::app::DrawCommand& command : backend.drawn().commands()) {
+        CHECK(command.what == "ready");
+    }
+    CHECK(backend.waited().count() > 0); // a held frame sleeps until the next tick
+    CHECK(app.tick_count() == 10U);      // the ticks are those of a loop that shows everything
 }
 
 TEST_CASE("backend: max_frames stops a loop the backend would not stop") {

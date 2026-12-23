@@ -41,6 +41,8 @@ Les valeurs de `LiveInput` sont posées sur `Actions` **au début de chaque tick
 
 La simulation ne change pas : pas fixe, déterministe, et la logique de jeu ne lit que des actions.
 
+**Jamais d'image d'une scène avant ses premiers ticks** : au lancement et à chaque changement de scène, les systèmes n'ont encore rien caché, attaché ni ancré. Tant que la scène n'a pas joué `App::scene_settle_ticks` ticks (2, soit 33 ms), la boucle jette ce qui a été dessiné (`Renderer::drop_frame`) et la fenêtre garde l'image précédente (`App::scene_ready`) ; les ressources chargées au premier dessin le sont donc pendant qu'elle est encore affichée. Les ticks, eux, ne changent pas, ni les scénarios.
+
 Entre deux images, la boucle applique aussi les **options du joueur** (la ressource `app::Settings`) chaque fois qu'elles changent : `Backend::apply_display` (plein écran, fenêtré ou sans bordure, taille, VSync), le nombre d'images par seconde au plus (`Backend::wait`), et les touches choisies par le joueur à la place de celles du fichier d'entrées (`rebound`). Elle remplit la liste d'exécution `display_sizes` avec les tailles de l'écran (`Backend::display_sizes`). Quand le jeu attend une touche (`Settings::request_capture`), la première touche ou le premier bouton de souris pressé devient la touche du contrôle et le jeu ne le voit pas ; Échap abandonne. `LoopOptions::apply_display` à `false` laisse la fenêtre telle quelle (`geplay --size` ou `--window`). Le détail : [SETTINGS.md](SETTINGS.md).
 
 ### Sortir de la boucle

@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -237,6 +238,16 @@ public:
     using SceneLoader = std::function<void(App&, std::uint32_t)>;
     void set_scene_loader(SceneLoader loader) { scene_loader_ = std::move(loader); }
 
+    /// The ticks a new scene runs before a picture of it is shown (`scene_ready`): one for its
+    /// systems to hide, attach and anchor what it holds, one for what follows from that.
+    static constexpr std::uint64_t scene_settle_ticks = 2;
+    /// Says that a scene was just made. `App` says it after a `SceneRequest`; whoever makes the
+    /// first scene of a game says it too.
+    void begin_scene() noexcept { scene_made_at_ = tick_count(); }
+    /// False while the scene has not run its first ticks: what a frame drew of it is not to be
+    /// shown, and a host keeps the previous picture. True when no scene was ever announced.
+    [[nodiscard]] bool scene_ready() const noexcept;
+
     /// What creates an entity when a system leaves a `SpawnRequest` in the
     /// `SpawnRequests` resource: it is called for each request, in order,
     /// between two ticks (and at the end of a frame). The game runtime installs
@@ -274,6 +285,7 @@ private:
     std::uint64_t accumulator_ns_ = 0;
     std::uint32_t max_catch_up_ticks_ = 8;
     bool started_ = false;
+    std::optional<std::uint64_t> scene_made_at_; ///< the tick count when the scene was made
     SceneLoader scene_loader_;
     PrefabSpawner prefab_spawner_;
 };
