@@ -194,9 +194,41 @@ void repeats(const Context& context, const tag::Tagged& tags, float delta) {
     });
 }
 
-/// The looping sounds being heard, by sound: kept from one scene to the next.
+/// The looping sounds being heard, by sound: kept from one scene to the next. How loud each is
+/// heard is part of the play; its voice is not: a game taken up again starts it anew, as loud.
 struct Looping {
-    static constexpr AfterLoad after_load = AfterLoad::Outside;
+    static constexpr std::string_view saved_as = "sound.Looping";
+
+    void save(StateWriter& writer) const {
+        writer.number(entries.size());
+        for (const Entry& entry : entries) {
+            writer.ref("sound", entry.sound);
+            writer.real(entry.level);
+            writer.real(entry.fade);
+            writer.boolean(entry.music);
+            writer.boolean(entry.placed);
+            writer.real(entry.pan);
+        }
+    }
+
+    void load(StateReader& reader) {
+        entries.clear();
+        constexpr std::size_t least_bytes = 15U;
+        const std::size_t count = reader.count(least_bytes);
+        for (std::size_t i = 0; i < count && reader.ok(); i += 1U) {
+            const std::optional<std::uint32_t> sound = reader.ref("sound");
+            Entry entry;
+            entry.level = reader.real();
+            entry.fade = reader.real();
+            entry.music = reader.boolean();
+            entry.placed = reader.boolean();
+            entry.pan = reader.real();
+            if (sound.has_value()) {
+                entry.sound = *sound;
+                entries.push_back(entry);
+            }
+        }
+    }
 
     struct Entry {
         std::uint32_t sound = 0;
@@ -281,20 +313,6 @@ bool fade_towards(Looping::Entry& entry, float target, float delta, const Contex
     return true;
 }
 
-/// The sounds that Loops say are heard when nothing plays yet: the game was just taken up again
-/// from a copy of its world. They go on from there, instead of rising again from silence.
-void take_up(ecs::World& world, Looping& looping) {
-    world.each<const Loop>([&looping](ecs::Entity, const Loop& loop) {
-        const bool known =
-            std::any_of(looping.entries.begin(), looping.entries.end(),
-                        [&loop](const Looping::Entry& entry) { return entry.sound == loop.sound; });
-        if (loop.audible > 0.0F && !known) {
-            looping.entries.push_back(Looping::Entry{loop.sound, 0, false, loop.audible, loop.fade,
-                                                     loop.music, false, 0.0F});
-        }
-    });
-}
-
 Context context_of(ecs::World& world) {
     const auto* audio = world.resource<app::AudioBackend>();
     const auto* time = world.resource<app::Time>();
@@ -304,6 +322,10 @@ Context context_of(ecs::World& world) {
 }
 
 } // namespace
+
+void keep_state(app::App& app) {
+    app.keep_state<Looping>();
+}
 
 void trigger(ecs::World& world) {
     const Context context = context_of(world);
@@ -322,7 +344,6 @@ void loops(ecs::World& world) {
     auto* looping = world.resource<Looping>();
     if (looping == nullptr) {
         looping = &world.insert_resource(Looping{});
-        take_up(world, *looping);
     }
     const std::map<std::uint32_t, Wanted> wanted = wanted_loops(world);
     const auto* time = world.resource<app::Time>();

@@ -157,6 +157,10 @@ void trigger(::ge::ecs::World& world);
 /// Runs in FixedUpdate, even while paused.
 void loops(::ge::ecs::World& world);
 
+/// Tells the app how to read back the resources of this module that hold state
+/// (`app.keep_state<R>()`): Looping.
+void keep_state(::ge::app::App& app);
+
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;
 

@@ -603,6 +603,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    keep_state(app);
     app.add_system(::ge::app::Stage::FixedUpdate, &trigger, "sound.trigger", ::ge::app::Order::between({}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &loops, "sound.loops", ::ge::app::Order::between({}, {}).while_paused());
 }
