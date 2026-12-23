@@ -148,6 +148,12 @@ class Kit:
             shade["over_texts"] = True
         return self.picture(name, "kit_plain", (0.5, 0.5), 0, 0, big, big, layer, extra, **shade)
 
+    @staticmethod
+    def _unseen(entity):
+        """Words a Track will bring: it writes nothing before its first key."""
+        entity["components"]["text2d.Text"]["alpha"] = 0
+        return entity
+
     def heading(self, name, words, at, dy, extra, size=None):
         theme = self.theme
         return self.label(name, words, at, 0, dy, size or theme.heading_size, extra=extra,
@@ -274,15 +280,19 @@ class Kit:
 
     # --- the title ----------------------------------------------------------------------------
 
-    def title(self, start, resume=None, name="kit.title", more=(), quits=True):
+    def title(self, start, resume=None, name="kit.title", more=(), quits=True, saved=False):
         """The title: the name of the game (words of the game) and its buttons. start is the scene
         of a new game. resume is where Continue goes: a scene (the choice of a level, a hub), or a
         list of scenes that follow each other in the manifest, the one after the levels won; none:
         a single button, Play. more adds buttons (words, action) before Quit. The game draws what
-        is behind, and gives kit.on_title() to its own words that a page must hide."""
+        is behind, and gives kit.on_title() to its own words that a page must hide.
+        saved, in place of resume: what keeps the game keeps all of it, and is spoken to by actions. It raises
+        save_found (Continue is there only then), save_unreadable or save_newer (said under the buttons);
+        Continue raises load_game, once the screen is dark."""
         theme = self.theme
         keys = self.level_keys() + self.keys
         buttons = ([("kit.continue", "load_game"), ("kit.new_game", "ask_new_game")] if resume
+                   else [("kit.continue", "continue_game"), ("kit.new_game", "ask_new_game")] if saved
                    else [("kit.play", "new_game")])
         buttons += [("kit.options", "open_options"), *more]
         buttons += [("kit.quit", "quit")] if quits else []
@@ -296,6 +306,8 @@ class Kit:
             made += self._resumes(made, keys)
             ways["load_game"] = resume if isinstance(resume, str) else resume[0]
         made += self.go("title", ways)
+        if saved:
+            made += self._keeps_all(made, len(buttons))
         if resume and not isinstance(resume, str):
             made.append(self._goes_on(resume))
         made += [self._saved(key, forget=True) for key in keys]
@@ -319,29 +331,85 @@ class Kit:
                 item["components"]["bind.Bind"] = {
                     "source": "toggle.Toggle.on", "from": "has_save",
                     "target": "text2d.Text.alpha", "out_low": 80, "out_high": 255}
-        page = shown("confirm")
-        theme = self.theme
-        step = theme.button[1] + theme.button_gap
-        asked = int(theme.heading_size * 0.75)
         return [
             self.thing("has_save", {"tag.Tag": {"tag": "has_save"},
                                     "toggle.Toggle": {"turn_on": "save_found"}}),
             *[self.thing(f"finds_{key}", {"rules.Watch": {
                 "own": False, "source": f"saved_{key}", "field": "records.Record.best", "min": 1,
                 "action": "save_found"}}) for key in keys],
+            *self._confirms("has_save", "kit.erase")]
+
+    def _keeps_all(self, made, buttons):
+        """Continue is there once a saved game is found, and goes away if it cannot be read after all; a new game
+        asks first as soon as there is a file, even one that cannot be read."""
+        for item in made:
+            if item["name"].startswith("title_continue_game"):
+                item["components"].update(shown("has_save"))
+        theme, ticks = self.theme, max(self.theme.fade, 1)
+
+        def leads(start, action, **more):
+            return self.thing(f"{start}_{action}", {"rules.Press": {
+                "start": start, "action": action, "ticks": 1, **more}})
+        curtain = {"field": "sprite2d.Sprite.alpha", "onto": "title_curtain", "keys": 2, "let_go": True}
+        below = (theme.button[1] + theme.button_gap) * buttons / 2
+        left = (theme.button[0] / 2 - 24) if theme.align == "left" else 0
+        fails = leads("save_lost", "load_failed")
+        fails["components"].update(active("loading"))
+        parts = [
+            self.thing("has_save", {"tag.Tag": {"tag": "has_save"}, "toggle.Toggle": {
+                "turn_on": "save_found", "off": "save_lost"}}),
+            self.thing("has_file", {"tag.Tag": {"tag": "has_file"}, "toggle.Toggle": {"turn_on": "file_found"}}),
+            leads("save_unreadable", "save_lost"), leads("save_newer", "save_lost"),
+            leads("save_found", "file_found"), leads("save_lost", "file_found"),
+            # The screen darkens, then the game is read; it lights up again if that fails.
+            leads("continue_game", "load_game", delay=ticks),
+            self.thing("loading", {"tag.Tag": {"tag": "loading"}, "toggle.Toggle": {
+                "turn_on": "continue_game", "off": "load_failed"}}), fails,
+            *([self.thing("load_darkens", {"tween2d.Track": {
+                **curtain, "start": "continue_game", "t1": max(ticks - 1, 1), "v1": 255}}),
+               self.thing("load_lights_up", {"tween2d.Track": {
+                   **curtain, "start": "load_failed", "v0": 255, "t1": ticks}})] if theme.fade else [])]
+        for order, says in enumerate(("save_unreadable", "save_newer")):
+            page = shown(says, also="options", also_inverse=True)
+            parts += [self.thing(says, {"tag.Tag": {"tag": says}, "toggle.Toggle": {
+                "turn_on": says, "off": "ask_new_game"}}),
+                self.label(f"{says}_words", ("kit.unreadable", "kit.newer")[order], theme.menu_at, -left,
+                           below + theme.row_text * 1.2, theme.row_text, (0 if left else 0.5, 0.5), extra=page)]
+        return parts + self._confirms("has_file", "kit.new_over", "kit.new_over.line")
+
+    def _confirms(self, has, words, line=None):
+        """Asks before a new game takes the place of what is kept (while the toggle has is on)."""
+        page = shown("confirm")
+        theme = self.theme
+        step = theme.button[1] + theme.button_gap
+        asked = int(theme.heading_size * 0.75)
+        wide = max(asked * len(COMMON[words][0]) * 0.7, theme.row_text * len(COMMON[line][0]) * 0.6 + 80 if line else 0)
+        room = theme.row_text * 2.6 if line else 0
+        said = [self.label("confirm_line", line, (0.5, 0.5), 0, asked * 0.7 + theme.row_text * 0.9 - step - 20 - room / 2, theme.row_text,
+                           extra=page)] if line else []
+        return [
             # Nothing to erase: it starts at once.
             self.thing("starts_at_once", {"rules.Press": {
                 "start": "ask_new_game", "action": "new_game", "ticks": 1},
-                **active("has_save", True)}),
+                **active(has, True)}),
             self.thing("confirm", {"tag.Tag": {"tag": "confirm"}, "toggle.Toggle": {
-                "action": "ask_new_game", "off": "back"}, **active("has_save")}),
+                "action": "ask_new_game", "off": "back"}, **active(has)}),
             self._curtain("confirm_shade", theme.shade, 0, page),
-            *self._panel("confirm", max(theme.button[0] + 160, asked * len(COMMON["kit.erase"][0]) *
-                                        0.7), 2 * step + 150, 0, page),
-            self.heading("confirm_title", "kit.erase", (0.5, 0.5), -step - 20, page, asked),
+            *self._panel("confirm", max(theme.button[0] + 160, wide), 2 * step + 150 + room, 0, page),
+            self.heading("confirm_title", words, (0.5, 0.5), -step - 20 - room / 2, page, asked), *said,
             self._controller("confirm"),
             *self.column("confirm", [("kit.no", "back"), ("kit.yes", "new_game")], (0.5, 0.5),
-                         step / 2, page)]
+                         step / 2 + room / 2, page)]
+
+    def save_sign(self, at=(0.5, 0), dy=30):
+        """A few quiet words over the game that goes on: it was saved (the action game_saved), or could not be
+        (save_failed), which stays longer."""
+        theme = self.theme
+        return [self.label(name, words, at, 0, dy, theme.row_text, extra={"tween2d.Track": {
+            "field": "text2d.Text.alpha", "start": action, "keys": 4, "v0": 0, "t1": 15, "v1": high, "t2": stays,
+            "v2": high, "t3": stays + 40, "v3": 0}}, alpha=0)
+            for name, words, action, high, stays in (("saved_sign", "kit.saved", "game_saved", 210, 110),
+                                                     ("save_failed_sign", "kit.save_failed", "save_failed", 255, 330))]
 
     def _goes_on(self, scenes):
         """Continue goes to the level after the last one won."""
@@ -587,10 +655,10 @@ class Kit:
         dark = tuple(self.theme.fade_colour)
         return [
             self._curtain(f"{name}_dark", (*dark, 255), -20),
-            self.heading(f"{name}_words", words, (0.5, 0.45), 0, {"tween2d.Track": {
-                **rise, "t0": 6, "t1": 46, "t2": ticks - 36}}),
-            self.label(f"{name}_line", line, (0.5, 0.45), 0, self.theme.heading_size, self.theme.row_text, extra={
-                "tween2d.Track": {**rise, "t0": 36, "t1": 76, "t2": ticks - 36}}),
+            self._unseen(self.heading(f"{name}_words", words, (0.5, 0.45), 0, {"tween2d.Track": {
+                **rise, "t0": 6, "t1": 46, "t2": ticks - 36}})),
+            self._unseen(self.label(f"{name}_line", line, (0.5, 0.45), 0, self.theme.heading_size, self.theme.row_text,
+                                    extra={"tween2d.Track": {**rise, "t0": 36, "t1": 76, "t2": ticks - 36}})),
             self.thing(f"{name}_ends", {"scene_switch.GoToScene": {"scene": to, "after_ticks": ticks}}),
             *[self.thing(f"{name}_{action}", {"scene_switch.GoToScene": {
                 "scene": to, "use_action": True, "action": action}}) for action in ("accept", "menu_click")]]
@@ -613,14 +681,15 @@ class Kit:
             self.thing("ended", {"tag.Tag": {"tag": "ended"}, "toggle.Toggle": {"turn_on": opens}}),
             self.thing(f"{name}_opens", {"rules.Press": {
                 "start": action, "action": opens, "delay": max(delay, 1), "ticks": 1}}),
-            shade, self.heading(f"{name}_title", words, at, 0, {**page, **comes(10)}),
-            self.label(f"{name}_line", line, at, 0, theme.heading_size * 0.95, theme.row_text,
-                       extra={**page, **comes(40)})]
+            shade, self._unseen(self.heading(f"{name}_title", words, at, 0, {**page, **comes(10)})),
+            self._unseen(self.label(f"{name}_line", line, at, 0, theme.heading_size * 0.95, theme.row_text,
+                                    extra={**page, **comes(40)}))]
         down = theme.heading_size * 0.95 + theme.row_text * 2.4
         for order, (said, tag, field) in enumerate(tallies):
-            made.append(self.label(f"{name}_tally_{order}", said, at, 0, down, theme.row_text,
-                                   extra={**page, **comes(80 + 20 * order), "bind.Bind": {
-                                       "source": field, "from": tag, "target": "text2d.Text.value", "copy": True}}))
+            made.append(self._unseen(self.label(
+                f"{name}_tally_{order}", said, at, 0, down, theme.row_text, extra={
+                    **page, **comes(80 + 20 * order), "bind.Bind": {
+                        "source": field, "from": tag, "target": "text2d.Text.value", "copy": True}})))
             down += theme.row_text * 1.55
         step = theme.button[1] + theme.button_gap
         made += [self._controller(name), *self.column(

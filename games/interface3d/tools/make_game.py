@@ -329,7 +329,7 @@ def title():
         "transform3d.Position": {"x": x, "y": round(y, 2), "z": z}, "transform3d.Rotation": {"yaw": 6, "pitch": 1},
         "camera3d.Camera": {"fov": 58, "near_clip": 0.05, "far_clip": 900}, "tween2d.Track": {
             "field": "transform3d.Position.x", "keys": 3, "t0": 0, "v0": x, "t1": 1500, "v1": x + 2.2, "t2": 3000,
-            "v2": x, "loop": True}}), *kit.title("dawn", name="game.name")]
+            "v2": x, "loop": True}}), *kit.title("dawn", name="game.name", saved=True)]
 
 
 def survived():
@@ -489,6 +489,21 @@ def plays():
     begins.press("menu_down", 60).press("accept", 80).expect("options.toggle.Toggle.on == true", 100)
     begins.press("back", 140).expect("options.toggle.Toggle.on == false", 160).press("menu_up", 170)
     begins.press("accept", 190).expect("scene is dawn", 230).expect("scene is beach", 460).lasts(480)
+    # Nothing keeps this bench: the scenarios say what would (docs/GAMEKIT.md).
+    kept = Play("a_kept_game", "title", "A game was kept: Continue comes first; it cannot be read after all, and says so.")
+    kept.expect("has_save.toggle.Toggle.on == false", 5).press("save_found", 10)
+    kept.expect("title_continue_game.ui.Button.focused == true", 40).press("accept", 50)
+    kept.expect("title_curtain.sprite2d.Sprite.alpha >= 250", 80).press("save_unreadable", 90)
+    kept.expect("title_curtain.sprite2d.Sprite.alpha == 0", 130).expect("has_save.toggle.Toggle.on == false", 130)
+    kept.expect("save_unreadable.toggle.Toggle.on == true", 130)
+    kept.expect("title_ask_new_game.ui.Button.focused == true", 130).press("accept", 200)
+    kept.expect("confirm.toggle.Toggle.on == true", 210).expect("scene is title", 280).press("accept", 290)
+    kept.expect("confirm.toggle.Toggle.on == false", 300).press("accept", 310).press("menu_down", 330)
+    kept.press("accept", 350).expect("scene is dawn", 390).lasts(400)
+    signs = Play("it_is_saved", "beach", "Two quiet words when the game is saved, a longer line when it could not be.")
+    signs.press("game_saved", 60).expect("saved_sign.text2d.Text.alpha >= 200", 120)
+    signs.expect("saved_sign.text2d.Text.alpha == 0", 240).press("save_failed", 260)
+    signs.expect("save_failed_sign.text2d.Text.alpha == 255", 500).lasts(520)
     paused = Play("a_pause", "beach", "Escape stops everything, hour included; Resume goes on.")
     paused.press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
     paused.expect("hud_away.toggle.Toggle.on == true", 70).expect("hud_away.toggle.Toggle.on == false", 160)
@@ -504,7 +519,7 @@ def plays():
     held.wait(20).go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5).tap("use", 30).tap("use", 30).tap("use", 60)
     held.then("hud_away.toggle.Toggle.on == true").then("ended.toggle.Toggle.on == true").then("held.toggle.Toggle.on == true").wait(240)
     held.tap("accept", 90).then("scene is title")
-    return [begins, talk, paused, night, held, on_a_phone()]
+    return [begins, kept, signs, talk, paused, night, held, on_a_phone()]
 
 
 def on_a_phone():
@@ -556,7 +571,8 @@ def main():
         hud, over = screen(which)
         scenes[which] = [*beach(which), *walker(), *happens(), runs("wakes", 0, 1, 60, end_action="wakes"),
                          *hud.speakers({"maelle": (255, 207, 154), "me": (191, 224, 234)}),
-                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over, *kit.pause(touch=False), kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
+                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over, *kit.pause(touch=False), *kit.save_sign(),
+                         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
                          *(survived() if which == "night" else [])]
     hud.save_art()
     kit.save_game({

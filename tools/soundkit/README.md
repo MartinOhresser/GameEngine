@@ -9,13 +9,14 @@ Pour des menus ou des sons simples sans numpy, `tools/gamekit/sounds.py` suffit.
 ## Une banque
 
 ```python
-from soundkit import Bank, boats, gestures, nature
+from soundkit import Bank, boats, crafts, gestures, nature
 
 bank = Bank("games/mon_jeu/sounds", seed=7)
 bank.loop("surf", nature.surf, loud=-27, waves=4)             # une boucle, niveau moyen en LUFS
 bank.loop("fire", nature.fire, loud=-30, flat=True)           # sur un canal : elle vient d'un point du monde
 bank.takes("step_sand", gestures.step_sand, 5, loud=-32)      # step_sand_1 à step_sand_5
 bank.takes("oar_pull", boats.oar_pull, 4, loud=-28)           # rames, coque, toile : boats
+bank.takes("dig", crafts.dig, 4, loud=-25)                    # pierre, terre, argile, filet, chèvres : crafts
 bank.write()
 bank.report()
 ```

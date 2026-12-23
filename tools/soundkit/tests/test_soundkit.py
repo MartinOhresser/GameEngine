@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
-from soundkit import RATE, Bank, boats, dsp, gestures, listen, measure, nature, wav  # noqa: E402
+from soundkit import RATE, Bank, boats, crafts, dsp, gestures, listen, measure, nature, wav  # noqa: E402
 
 
 def sine(pitch, time=1.0, loud=0.5):
@@ -60,7 +60,8 @@ class Sounds(unittest.TestCase):
                               (nature.brook, {"time": 4}), (nature.lapping, {"time": 4, "laps": 3}),
                               (nature.birds, {"time": 6, "calls": 3}), (gestures.reel, {}),
                               (gestures.strain, {}), (boats.hull_laps, {"time": 4, "laps": 3}),
-                              (boats.cloth, {"time": 4})):
+                              (boats.cloth, {"time": 4}),
+                              (crafts.kiln, {"time": 4}), (crafts.embers, {"time": 4}), (crafts.hamlet, {"time": 8, "tasks": 3})):
             with self.subTest(make.__name__):
                 made = make(rng, **numbers)
                 self.assertTrue(np.isfinite(made).all())
@@ -76,7 +77,10 @@ class Sounds(unittest.TestCase):
                      gestures.eat, gestures.ignite, gestures.quench, gestures.cast,
                      gestures.splash, gestures.bite, gestures.snap, gestures.catch, gestures.swim,
                      boats.oar_in, boats.oar_pull, boats.creak, boats.nail, boats.beached,
-                     boats.flap):
+                     boats.flap, crafts.flint, crafts.stone_drag, crafts.stone_stands, crafts.dig,
+                     crafts.plant, crafts.pour, crafts.step_earth, crafts.clay, crafts.pot,
+                     crafts.post_driven, crafts.basket, crafts.grind, crafts.net_throw,
+                     crafts.net_haul, crafts.goat, crafts.gate):
             with self.subTest(make.__name__):
                 made = dsp.trimmed(make(rng))
                 self.assertTrue(np.isfinite(made).all())

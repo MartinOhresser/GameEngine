@@ -1,5 +1,6 @@
 """Sounds made by a script, with numpy: places (water, wind, rain, fire, insects, birds),
-gestures (steps, tools, things taken, fishing) and boats (oars, hull, cloth), measured and written as small .wav files.
+gestures (steps, tools, things taken, fishing), boats (oars, hull, cloth) and crafts (stone, earth,
+clay, a net, goats), measured and written as small .wav files.
 
     from soundkit import Bank, gestures, nature
     bank = Bank("games/my_game/sounds", seed=7)
@@ -16,10 +17,10 @@ import zlib
 
 import numpy as np
 
-from . import boats, dsp, gestures, measure, nature, wav
+from . import boats, crafts, dsp, gestures, measure, nature, wav
 from .dsp import RATE
 
-__all__ = ["Bank", "RATE", "boats", "dsp", "gestures", "measure", "nature", "wav"]
+__all__ = ["Bank", "RATE", "boats", "crafts", "dsp", "gestures", "measure", "nature", "wav"]
 
 
 _bank = None  # in the processes that make the sounds

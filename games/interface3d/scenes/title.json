@@ -568,17 +568,17 @@
       }
     },
     {
-      "name": "title_new_game",
+      "name": "title_continue_game",
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 386.4
+          "y": 356.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": 0,
-          "offset_y": -60.0
+          "offset_y": -90.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -591,7 +591,74 @@
         "ui.Button": {
           "menu": "title",
           "order": 0,
-          "action": "new_game",
+          "action": "continue_game",
+          "width": 320,
+          "height": 52,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "has_save"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "title_continue_game_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 120.0,
+          "y": 356.4
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.2,
+          "anchor_y": 0.62,
+          "offset_x": -136.0,
+          "offset_y": -90.0
+        },
+        "text2d.Text": {
+          "string": "kit.continue",
+          "font": "font",
+          "size": 30,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "has_save"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "title_ask_new_game",
+      "components": {
+        "transform2d.Position": {
+          "x": 256.0,
+          "y": 416.4
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.2,
+          "anchor_y": 0.62,
+          "offset_x": 0,
+          "offset_y": -30.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_button",
+          "width": 348,
+          "height": 80,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "title",
+          "order": 1,
+          "action": "ask_new_game",
           "width": 320,
           "height": 52,
           "normal_frame": 0,
@@ -607,20 +674,20 @@
       }
     },
     {
-      "name": "title_new_game_label",
+      "name": "title_ask_new_game_label",
       "components": {
         "transform2d.Position": {
           "x": 120.0,
-          "y": 386.4
+          "y": 416.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": -136.0,
-          "offset_y": -60.0
+          "offset_y": -30.0
         },
         "text2d.Text": {
-          "string": "kit.play",
+          "string": "kit.new_game",
           "font": "font",
           "size": 30,
           "pivot_x": 0,
@@ -643,13 +710,13 @@
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 446.4
+          "y": 476.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": 0,
-          "offset_y": 0.0
+          "offset_y": 30.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -661,7 +728,7 @@
         },
         "ui.Button": {
           "menu": "title",
-          "order": 1,
+          "order": 2,
           "action": "open_options",
           "width": 320,
           "height": 52,
@@ -682,13 +749,13 @@
       "components": {
         "transform2d.Position": {
           "x": 120.0,
-          "y": 446.4
+          "y": 476.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": -136.0,
-          "offset_y": 0.0
+          "offset_y": 30.0
         },
         "text2d.Text": {
           "string": "kit.options",
@@ -714,13 +781,13 @@
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 506.4
+          "y": 536.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": 0,
-          "offset_y": 60.0
+          "offset_y": 90.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -732,7 +799,7 @@
         },
         "ui.Button": {
           "menu": "title",
-          "order": 2,
+          "order": 3,
           "action": "quit",
           "width": 320,
           "height": 52,
@@ -753,13 +820,13 @@
       "components": {
         "transform2d.Position": {
           "x": 120.0,
-          "y": 506.4
+          "y": 536.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.2,
           "anchor_y": 0.62,
           "offset_x": -136.0,
-          "offset_y": 60.0
+          "offset_y": 90.0
         },
         "text2d.Text": {
           "string": "kit.quit",
@@ -838,6 +905,523 @@
         "tag.Tag": {
           "tag": "title_curtain"
         }
+      }
+    },
+    {
+      "name": "has_save",
+      "components": {
+        "tag.Tag": {
+          "tag": "has_save"
+        },
+        "toggle.Toggle": {
+          "turn_on": "save_found",
+          "off": "save_lost"
+        }
+      }
+    },
+    {
+      "name": "has_file",
+      "components": {
+        "tag.Tag": {
+          "tag": "has_file"
+        },
+        "toggle.Toggle": {
+          "turn_on": "file_found"
+        }
+      }
+    },
+    {
+      "name": "save_unreadable_save_lost",
+      "components": {
+        "rules.Press": {
+          "start": "save_unreadable",
+          "action": "save_lost",
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "save_newer_save_lost",
+      "components": {
+        "rules.Press": {
+          "start": "save_newer",
+          "action": "save_lost",
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "save_found_file_found",
+      "components": {
+        "rules.Press": {
+          "start": "save_found",
+          "action": "file_found",
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "save_lost_file_found",
+      "components": {
+        "rules.Press": {
+          "start": "save_lost",
+          "action": "file_found",
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "continue_game_load_game",
+      "components": {
+        "rules.Press": {
+          "start": "continue_game",
+          "action": "load_game",
+          "ticks": 1,
+          "delay": 30
+        }
+      }
+    },
+    {
+      "name": "loading",
+      "components": {
+        "tag.Tag": {
+          "tag": "loading"
+        },
+        "toggle.Toggle": {
+          "turn_on": "continue_game",
+          "off": "load_failed"
+        }
+      }
+    },
+    {
+      "name": "save_lost_load_failed",
+      "components": {
+        "rules.Press": {
+          "start": "save_lost",
+          "action": "load_failed",
+          "ticks": 1
+        },
+        "toggle.ActiveBy": {
+          "toggle": "loading"
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "load_darkens",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "title_curtain",
+          "keys": 2,
+          "let_go": true,
+          "start": "continue_game",
+          "t1": 29,
+          "v1": 255
+        }
+      }
+    },
+    {
+      "name": "load_lights_up",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "title_curtain",
+          "keys": 2,
+          "let_go": true,
+          "start": "load_failed",
+          "v0": 255,
+          "t1": 30
+        }
+      }
+    },
+    {
+      "name": "save_unreadable",
+      "components": {
+        "tag.Tag": {
+          "tag": "save_unreadable"
+        },
+        "toggle.Toggle": {
+          "turn_on": "save_unreadable",
+          "off": "ask_new_game"
+        }
+      }
+    },
+    {
+      "name": "save_unreadable_words",
+      "components": {
+        "transform2d.Position": {
+          "x": 120.0,
+          "y": 595.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.2,
+          "anchor_y": 0.62,
+          "offset_x": -136.0,
+          "offset_y": 148.8
+        },
+        "text2d.Text": {
+          "string": "kit.unreadable",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "save_unreadable",
+          "also": "options",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "save_newer",
+      "components": {
+        "tag.Tag": {
+          "tag": "save_newer"
+        },
+        "toggle.Toggle": {
+          "turn_on": "save_newer",
+          "off": "ask_new_game"
+        }
+      }
+    },
+    {
+      "name": "save_newer_words",
+      "components": {
+        "transform2d.Position": {
+          "x": 120.0,
+          "y": 595.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.2,
+          "anchor_y": 0.62,
+          "offset_x": -136.0,
+          "offset_y": 148.8
+        },
+        "text2d.Text": {
+          "string": "kit.newer",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "save_newer",
+          "also": "options",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "starts_at_once",
+      "components": {
+        "rules.Press": {
+          "start": "ask_new_game",
+          "action": "new_game",
+          "ticks": 1
+        },
+        "toggle.ActiveBy": {
+          "toggle": "has_file",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "confirm",
+      "components": {
+        "tag.Tag": {
+          "tag": "confirm"
+        },
+        "toggle.Toggle": {
+          "action": "ask_new_game",
+          "off": "back"
+        },
+        "toggle.ActiveBy": {
+          "toggle": "has_file"
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "confirm_shade",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 360.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_plain",
+          "width": 2560,
+          "height": 2560,
+          "screen": true,
+          "unlit": true,
+          "layer": 900,
+          "red": 10,
+          "green": 14,
+          "blue": 22,
+          "alpha": 150
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_panel",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 360.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_panel_confirm",
+          "width": 784.8,
+          "height": 360.4,
+          "screen": true,
+          "unlit": true,
+          "layer": 905
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_title",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 248.8
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": -111.2
+        },
+        "text2d.Text": {
+          "string": "kit.new_over",
+          "font": "font",
+          "size": 43,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 236,
+          "blue": 205,
+          "spacing": 6
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_line",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 300.5
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": -59.5
+        },
+        "text2d.Text": {
+          "string": "kit.new_over.line",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_menu",
+      "components": {
+        "ui.Menu": {
+          "group": "confirm",
+          "up": "menu_up",
+          "down": "menu_down",
+          "accept": "accept",
+          "use_pointer": true,
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y",
+          "click": "menu_click",
+          "focused": 0,
+          "left": "menu_left",
+          "right": "menu_right"
+        }
+      }
+    },
+    {
+      "name": "confirm_back",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 391.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 31.2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_button",
+          "width": 348,
+          "height": 80,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "confirm",
+          "order": 0,
+          "action": "back",
+          "width": 320,
+          "height": 52,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_back_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 504.0,
+          "y": 391.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -136.0,
+          "offset_y": 31.2
+        },
+        "text2d.Text": {
+          "string": "kit.no",
+          "font": "font",
+          "size": 30,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_new_game",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 451.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 91.2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_button",
+          "width": 348,
+          "height": 80,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "confirm",
+          "order": 1,
+          "action": "new_game",
+          "width": 320,
+          "height": 52,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "confirm_new_game_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 504.0,
+          "y": 451.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -136.0,
+          "offset_y": 91.2
+        },
+        "text2d.Text": {
+          "string": "kit.yes",
+          "font": "font",
+          "size": 30,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "confirm"
+        },
+        "transform2d.Hidden": {}
       }
     },
     {
@@ -2871,11 +3455,20 @@
       }
     },
     {
-      "name": "title_sound_new_game",
+      "name": "title_sound_continue_game",
       "components": {
         "sound.Sound": {
           "sound": "ui_accept",
-          "action": "new_game"
+          "action": "continue_game"
+        }
+      }
+    },
+    {
+      "name": "title_sound_ask_new_game",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "ask_new_game"
         }
       }
     },
@@ -2894,6 +3487,15 @@
         "sound.Sound": {
           "sound": "ui_accept",
           "action": "quit"
+        }
+      }
+    },
+    {
+      "name": "title_sound_new_game",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "new_game"
         }
       }
     },
