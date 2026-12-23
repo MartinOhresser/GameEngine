@@ -1,0 +1,129 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "dryer",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "collision3d.Box": {"width": 3.0, "height": 4, "depth": 1.8},
+    "collision3d.Sensor": {},
+    "scatter3d.Clearing": {"radius": 2.1},
+    "build3d.Site": {
+      "stages": 2,
+      "work": 4,
+      "width": 3.0,
+      "depth": 1.8,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "dryer_built"
+    },
+    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 6}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "rope", "amount": 2}}},
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.3, "y": 0.3, "z": -0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.3, "y": 0.3, "z": 0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.3, "y": 0.3, "z": -0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.3, "y": 0.3, "z": 0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "poles",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 1, "last": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "bois_flotte_a"}
+      }
+    },
+    {
+      "name": "rack",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "model3d.Model": {"model": "sechoir_poisson"},
+        "model3d.Switch": {"part": "poissons"},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "bind.Bind": {"source": "rules.Number.value", "target": "model3d.Switch.on", "from": "on_rack"}
+      }
+    },
+    {
+      "name": "trestles",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.8, "z": 0},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 2.4, "height": 1.6, "depth": 0.5},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "hang",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.hang", "action": "hangs", "range": 4},
+        "toggle.ActiveBy": {"toggle": "rack_free", "also": "some_dried", "also_inverse": true}
+      }
+    },
+    {
+      "name": "full",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.hang", "action": "rack_is_full", "range": 4},
+        "toggle.ActiveBy": {"toggle": "rack_full", "also": "some_dried", "also_inverse": true}
+      }
+    },
+    {
+      "name": "unhook",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.unhook", "action": "unhooks", "range": 4},
+        "toggle.ActiveBy": {"toggle": "some_dried"}
+      }
+    }
+  ]
+}

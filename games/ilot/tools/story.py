@@ -2,100 +2,45 @@
 it gives. Each step is a toggle, `step_<name>`, on from the action `begin_<name>` to `done_<name>`; the words
 on the screen (hud.py), the marks in the world and the things to use follow it.
 
-The day follows the story: each step has its hour, and the sun slides there while the player works."""
+The day follows the story: each step has its hour, and the sun slides there while the player works. Once Maelle is home
+(None) it goes by on its own (days.py)."""
 
 import json
 import math
 import random
 
 import ambiance
+import days
 import maelle
 import make_island as isle
 import sea
 import settle
+import stores
+import water
 
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
+from pieces import (AMOUNT, VALUE, burst, flag, found, in_stage, mark, modelled, number, on_ground, piece, site, spark, spend,
+                    stakes, store, usable, wall)
 
 # name, the hour the day goes to (it goes on counting: 30 is 6 the next morning), ticks after the step before
 STEPS = [
-    ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("rod", 8.2, 150), ("fish", 9.6, 70),
+    ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("water", 8.0, 150), ("rod", 8.6, 100), ("fish", 9.6, 70),
     ("shelter", 17.8, 150), ("camp", 20.9, 160),
     ("wood", 36.0, 60), ("cabin", 39.4, 60), ("night", 44.9, 160),
     ("sign", 55.2, 60), ("boat", 57.5, 40), ("sail", 58.4, 40), ("raft", 59.4, 20), ("home", 61.0, 20),
-    ("settle", 63.4, 60), ("beacon", 64.4, 60), ("end", 67.6, 1),
+    ("settle", None, 60), ("beacon", None, 60), ("end", 67.6, 1),
 ]
 DAWN = 5.7              # the hour of the morning one wakes up at
 EVENING = 16.9          # when it is said that the sun goes down
 NAMES = [name for name, _, _ in STEPS]
 WAKES_AT = 6.1
-AMOUNT = "reserve.Reserve.amount"
-VALUE = "rules.Number.value"
 
 
 def during(name):
     return while_on(f"step_{name}")
 
 
-def on_ground(at, height=0.0, **more):
-    return {"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": height, **more}}
-
-
-def usable(prompt, action, at, *more, radius=0.8, height=0.4, **fields):
-    """Something to look at and to use: a point over the ground with a prompt."""
-    return entity(None, on_ground(at, height), {
-        "collision3d.Sphere": {"radius": radius},
-        "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, **fields}}, *more)
-
-
-def store(kind, amount=0, top=99):
-    return entity(kind, tag(kind), {"reserve.Reserve": {"kind": kind, "amount": amount, "max": top}})
-
-
-def spend(action, kind, price, done, refused="lacking"):
-    return {"reserve.Purchase": {"action": action, "kind": kind, "price": price, "done_action": done,
-                                 "refused_action": refused}}
-
-
-def number(name):
-    return entity(name, tag(name), {"rules.Number": {}})
-
-
-def flag(name, turned_on, off=None):
-    return entity(name, tag(name), toggle(turned_on, off))
-
-
-def spark(near=4.0):
-    """The look of a mark: a small golden ball, that goes out once whoever it calls is near."""
-    return {"mesh3d.Sphere": {"radius": 0.075}, "mesh3d.Material": {**rgb(0xFFD25A), "glow": 1.3},
-            "collision3d.Sphere": {"radius": near}, "collision3d.Sensor": {},
-            **bind("collision3d.Sensor.inside", "mesh3d.Material.alpha", out_low=255, out_high=0)}
-
-
-def mark(name, at, height, *when, near=4.0):
-    """A golden point that floats over what the step is about."""
-    return entity(f"mark_{name}", on_ground(at, height), {
-        **spark(near),
-        "tween2d.Track": {"field": "terrain3d.OnGround.offset", "keys": 3, "t0": 0, "v0": height, "t1": 50,
-                          "v1": height + 0.18, "t2": 100, "v2": height, "loop": True}}, *when)
-
-
-def burst(name, at, height, action, count, **fields):
-    """A handful of particles when an action comes."""
-    return entity(name, on_ground(at, height), {"particles3d.Emitter": {
-        "action": action, "burst": count, "rate": 0, **fields}})
-
-
 # --------------------------------------------------------------------------- what lies on the sand
-def found(name, model, kind, at, *more, scale=1.0, yaw=0, radius=0.55):
-    """Something to pick up: it swells a little when looked at."""
-    return entity(name, on_ground(at, lean=1), {
-        "transform3d.Rotation": {"yaw": yaw}, "model3d.Model": {"model": model, "scale": scale},
-        "collision3d.Sphere": {"radius": radius},
-        "interact3d.Usable": {"prompt": f"do.{kind}", "action": f"got_{kind}", "vanish": True, "source": kind,
-                              "field": AMOUNT}},
-        bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=scale, out_high=round(scale * 1.15, 3)), *more)
-
-
 def washed_up(start):
     """Wood and stones along the beach, the first ones right before the eyes."""
     x, z = start
@@ -105,15 +50,20 @@ def washed_up(start):
         wood.append((isle.coast(z + along, 3.5 + 2.5 * (i % 3)), z + along))
         stones.append((isle.coast(z + along + 3, 2 + 3 * (i % 2)), z + along + 3))
     stones += strewn(start)
-    nuts = [(x - 0.9, z - 7.6), (x - 7.4, z - 12.5), (x - 9, z - 25), (x - 6, z + 8)]
     return [
         *[found(f"driftwood_{i + 1}", f"bois_flotte_{'abcd'[i % 4]}", "wood", at, scale=1.05, yaw=47 * i, radius=0.8)
           for i, at in enumerate(wood)],
-        *[found(f"stone_{i + 1}", f"galets_{'abc'[i % 3]}", "stone", at, scale=1.5, yaw=80 * i)
+        *[found(f"stone_{i + 1}", f"caillou_{'abc'[i % 3]}", "stone", at, scale=1.7, yaw=80 * i)
           for i, at in enumerate(stones)],
-        *[found(f"coconut_{i + 1}", f"noix_de_coco_{'abc'[i % 3]}", "coconut", at, scale=1.2, yaw=60 * i, radius=0.5)
-          for i, at in enumerate(nuts)],
     ]
+
+
+def come_back(start):
+    """Where coconuts fall, and where the tide leaves its wood."""
+    x, z = start
+    nuts = [(-0.9, -7.6), (-7.4, -12.5), (-9, -25), (-6, 8), (-12, 4), (-11, -18), (-6.5, 15), (-7, -36)]
+    return [(x + right, z + along) for right, along in nuts], [
+        (isle.coast(z + along, 2.5), z + along) for along in (-24, -33, 6, 17)]
 
 
 def strewn(start, count=34):
@@ -134,7 +84,7 @@ def places(start):
         "bench": (x - 3.6, z - 11.4), "fire": isle.hearth(start),
         "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
         "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
-        "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5),
+        "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
     }
 
 
@@ -147,7 +97,7 @@ def bench(at):
             mark(f"bench_{name}", at, 1.5, there_while(*when)), number(f"knapped_{name}"),
             entity(None, add(f"knap_{name}", f"knapped_{name}", VALUE, 1)),
             entity(None, watch(f"knapped_{name}", VALUE, f"{name}_made", 3)),
-            entity(None, press(f"{name}_made", f"done_{name}")),
+            entity(None, press(f"{name}_made", f"done_{name}"), during(name)),
         ]
     return [
         entity("bench", on_ground(at, -0.1), {
@@ -165,7 +115,7 @@ def bench(at):
 
 def fire(at):
     """The hearth: two logs, a spark that is rubbed for, then flames that cook and that keep the night away."""
-    burning = there_while("fire_lit")
+    burning = there_while("fire_lit", False, "fire_low", True)     # low: days.storm has its flames
     flames = ambiance.fire(at)
     for one in flames:
         if "blend.Key" not in one["components"]:
@@ -203,8 +153,8 @@ def fire(at):
 
 
 COOKS = 25 * 60         # ticks a fish takes over the fire
-SPIT = 0.92             # how high it hangs, in metres
-ON_SPIT = {1: -0.27, 2: 0.27}   # the fish, along the spit
+SPIT = 0.915            # how high it hangs, in metres
+ON_SPIT = {1: -0.25, 2: 0.25}   # the fish, along the spit
 
 
 def cooking(at):
@@ -216,7 +166,7 @@ def cooking(at):
         # The first goes on the free side.
         entity(None, press("grills", "puts_1"), while_on("on_spit_1", True)),
         entity(None, press("grills", "puts_2"), while_on("on_spit_1", False, "on_spit_2", True)),
-        flag("spit_up", "grills"), {"name": "spit", "prefab": "spit", "components": on_ground(at)},
+        flag("spit_up", "grills", "pot_on"), {"name": "spit", "prefab": "spit", "components": on_ground(at)},
         number("cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", len(ON_SPIT))),
         entity(None, press("well_fed", "done_fish", 50)),
     ]
@@ -227,29 +177,21 @@ def cooking(at):
                    track(None, VALUE, f"puts_{one}", [(0, 0), (COOKS, 1)], smooth=False, end_action=f"cooked_{one}")),
             entity(None, press(f"cooked_{one}", "fish_ready")), entity(None, press(f"eats_{one}", "eats")),
             *[entity(None, bind(VALUE, f"model3d.Model.{channel}", f"cooks_{one}", f"spit_fish_{one}", low=0.15, out_low=255,
-                                out_high=brown)) for channel, brown in (("red", 176), ("green", 104), ("blue", 52))],
+                                out_high=brown)) for channel, brown in (("red", 226), ("green", 178), ("blue", 132))],
         ]
     return [*made, entity(None, add("fish_ready", "cooked", VALUE, 1)), entity(None, add("eats", "eaten", VALUE, 1))]
 
 
 def spit():
-    """Two forked sticks and a third across, over the hearth, with a place for each fish."""
+    """The spit over the hearth, and a place for each fish: it browns there, and is golden once it is done."""
     part = {"transform3d.Position": {}}
-    bark, seen = {"mesh3d.Material": {**rgb(0x6B4A30)}}, there_while("spit_up")
-
-    def stick(at, length, thick=0.025, **turned):
-        return entity(None, part, seen, bark, {
-            "transform3d.Attach": {**xyz(*at), "around": False, **turned}, "mesh3d.Cylinder": {"radius": thick, "height": length}})
-
-    parts = [stick((0, SPIT, 0), 1.9, 0.018, roll=90)]
-    for side in (-1, 1):
-        parts += [stick((side * 0.8, SPIT / 2, 0), SPIT), stick((side * 0.8, SPIT + 0.05, 0.05), 0.18, 0.018, pitch=35),
-                  stick((side * 0.8, SPIT + 0.05, -0.05), 0.18, 0.018, pitch=-35)]
+    parts = [entity(None, part, there_while("spit_up"), {"transform3d.Attach": {}, "model3d.Model": {"model": "broche"}})]
     for one, along in ON_SPIT.items():
+        hangs = {"transform3d.Attach": {**xyz(along, SPIT, 0), "around": False}}
         parts += [
-            entity(f"spit_fish_{one}", part, tag(f"spit_fish_{one}"), {
-                "transform3d.Attach": {**xyz(along, SPIT - 0.09, 0), "around": False, "yaw": 90},
-                "model3d.Model": {"model": "dorade", "scale": 1.1}}, there_while(f"on_spit_{one}")),
+            entity(f"spit_fish_{one}", part, hangs, tag(f"spit_fish_{one}"), {
+                "model3d.Model": {"model": "dorade_broche_crue"}}, there_while(f"on_spit_{one}", False, f"done_{one}", True)),
+            entity(None, part, hangs, {"model3d.Model": {"model": "dorade_broche_doree"}}, there_while(f"done_{one}")),
             entity(None, part, {
                 "transform3d.Attach": xyz(along, SPIT + 0.1, 0), "particles3d.Emitter": {
                     "rate": 0, "lifetime": 1.8, "speed": 0.6, "spread": 14, "size": 0.12, "end_size": 0.42, "size_spread": 0.35,
@@ -295,7 +237,11 @@ def palms(start):
 
 
 GROWS, UNSEEN = 600, 25  # seconds for a palm to come back, and how far the player has to be, in metres
-YOUNG = 0.8  # how big the palms that are felled are, next to the tall ones
+YOUNG = 0.45  # how big the palms that are felled are, next to the tall ones
+TRUNKS = {"palmier_a": "jeune_cocotier", "souche": "jeune_cocotier_souche", "rondin": "jeune_cocotier_rondin_a",
+          **{f"palmier_entaille_{cut}": f"jeune_cocotier_entaille_{cut}" for cut in "ab"}}
+UP = {"log_1": 0.65, "log_2": 1.8, "log_3": 2.95, "palm_crown": 3.7, "palm_dust_far": 3.5,       # metres up its trunk
+      **{f"shaken_{i}": 3.7 for i in (1, 2, 3)}}
 
 
 def scaled(parts, by):
@@ -355,66 +301,29 @@ def young_palm():
             its["collision3d.Sensor"].update(source="wood", field=AMOUNT, value=2)
             # It may have fallen across a slope: it lies on it, and is taken from a step away.
             its["terrain3d.OnGround"] = {"offset": 0.16 / YOUNG}
-            its["collision3d.Box"].update(width=2.2, depth=2.2)
+            its["collision3d.Box"].update(width=1.76 / YOUNG, depth=1.76 / YOUNG)
         parts.append(one)
     del shaken["particles3d.Emitter"]["action"]
     parts += [entity(f"shaken_{i + 1}", json.loads(json.dumps(shaken)), {
         "strike3d.Stage": {"over": left - 0.2, "upto": left}}, unseen) for i, left in enumerate((0.8, 0.55, 0.3))]
-    made["parts"] = scaled(parts, YOUNG) + [
+    for one in scaled(parts, YOUNG):
+        looks, name = one["components"].get("model3d.Model"), one.get("name", "")
+        if name in UP:
+            one["components"]["transform3d.Attach"]["y"] = UP[name]
+        if looks:       # drawn at its own size
+            looks.update(model=TRUNKS[looks["model"]], scale=1)
+        leaves = one["components"].get("particles3d.Emitter", {})
+        if leaves.get("shape") == 3:        # they fall before one's eyes
+            leaves.update(size=0.09, end_size=0.09)
+        if "collision3d.Capsule" in one["components"]:
+            one["components"]["collision3d.Capsule"]["radius"] = 0.2      # thicker than it is: one aims at it
+    made["parts"] = parts + [
         {"components": {"strike3d.Yield": {"source": "leaf", "field": AMOUNT, "amount": 2, "high": 2}}}]
     root["terrain3d.OnGround"]["offset"] = round(root["terrain3d.OnGround"]["offset"] * YOUNG, 3)
     return made
 
 
 # ------------------------------------------------------------------------------- what is built
-def needs(*stages):
-    return [{"components": {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount}}}
-            for stage, kinds in enumerate(stages) for kind, amount in kinds.items()]
-
-
-def in_stage(first, last=None):
-    made = {"build3d.InStage": {"first": first} | ({} if last is None else {"last": last})}
-    if first > 0:
-        made |= {"transform2d.Hidden": {}, "transform2d.Disabled": {}}
-    return made
-
-
-def piece(name, first, last=None, at=(0, 0, 0), **more):
-    return entity(name, {"transform3d.Position": {}, "transform3d.Attach": xyz(*at)}, in_stage(first, last), more)
-
-
-def modelled(name, model, first, last=None, at=(0, 0, 0), turned=None, **look):
-    made = piece(name, first, last, at, **{"model3d.Model": {"model": model, **look}})
-    if turned:
-        made["components"]["transform3d.Attach"] |= {"around": False, **turned}
-    return made
-
-
-def wall(first, at, size):
-    return piece(None, first, None, at, **{
-        "collision3d.Box": {"width": size[0], "height": size[1], "depth": size[2]}, "collision3d.Solid": {}})
-
-
-def stakes(half_x, half_z):
-    return [piece(None, 0, 0, (sx * half_x, 0.3, sz * half_z), **{
-        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08}, "mesh3d.Material": rgb(0xB48C5C)})
-        for sx in (-1, 1) for sz in (-1, 1)]
-
-
-def site(name, ground, height, work, stages, parts, built):
-    """Something built in stages. Around it, a zone that hands and hatchet reach but that stops no one; each
-    blow puts its power into the work."""
-    return {"schema_version": 1, "name": name, "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {},
-        "collision3d.Box": {"width": ground[0], "height": 2 * height, "depth": ground[1]}, "collision3d.Sensor": {},
-        "scatter3d.Clearing": {"radius": max(ground) / 2 + 0.6},
-        "build3d.Site": {"stages": len(stages), "work": work, "width": ground[0], "depth": ground[1],
-                         "supplied_action": "supplied", "stage_action": "stage_done", "built_action": built},
-        "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
-        "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
-        "parts": needs(*stages) + parts}
-
-
 def shelter():
     """The first roof: palm leaves on a frame of branches. One sleeps there the first night."""
     part, by = {"transform3d.Position": {}}, SHELTER
@@ -456,6 +365,9 @@ def cabin_parts(name):
     return [
         *stakes(2.3, 2.2), modelled("floor", "cabane_a", 1, 1), modelled("frame", "cabane_b", 2, 2),
         modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *walls,
+        entity("air", part, tag(f"{name}_air"), {
+            "transform3d.Attach": xyz(0, 1.7, 0), "collision3d.Box": {"width": 3.9, "height": 2.4, "depth": 3.2},
+            "collision3d.Sensor": {}}, in_stage(3)),
         entity("daylight", part, {"transform3d.Attach": xyz(0, 1.9, 0), "light3d.PointLight": {"radius": 6}},
                {field.replace("__", "."): value for field, value in DAYLIGHT[name][0].items()}, in_stage(3)),
         entity("lamp", part, {
@@ -474,6 +386,9 @@ def cabin():
         entity("sleep", part, {
             "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "sleep", "range": 4.5}}, while_on(*ready)),
+        entity("rest", part, {
+            "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
+            "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("may_rest")),
         entity("mark_cabin", part, {
             "transform3d.Attach": xyz(0, 3.2, 2.6), **spark()}, there_while(*ready)),
     ], "cabin_built")
@@ -482,9 +397,11 @@ def cabin():
 def cabin_two():
     """The same for Maelle, of planks, that the wreck gives."""
     third = settle.CABIN_PLANKS // 3
-    return site("cabin_two", (5.2, 5.4), 3.4, 6, [
+    made = site("cabin_two", (5.2, 5.4), 3.4, 6, [
         {"plank": third, "wood": 4}, {"plank": third, "wood": 4, "rope": 1}, {"plank": third, "leaf": 6, "rope": 1}],
         cabin_parts("cabin_two"), "cabin_two_built")
+    made["components"] |= tag("cabin_two")
+    return made
 
 
 def her():
@@ -637,9 +554,9 @@ def thread():
         made.append(entity(f"step_{name}", tag(f"step_{name}"), toggle(f"begin_{name}", f"done_{name}", **first)))
         if i > 0:
             made.append(entity(None, press(f"done_{NAMES[i - 1]}", f"begin_{name}", wait)))
-            made.append(entity(None, on(f"begin_{name}", "day", "tween2d.Settle.toward", hour)))
+            made += [entity(None, on(f"begin_{name}", "day", "tween2d.Settle.toward", hour))] if hour else []
     return made + [
-        *[store(kind) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut")],
+        *[store(kind) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried")],
         # Three pieces of wood, and two stones.
         flag("wood_found", "found_wood"), entity(None, watch("wood", AMOUNT, "found_wood", 3), during("wake")),
         entity(None, watch("stone", AMOUNT, "done_wake", 2), while_on("step_wake", False, "wood_found")),
@@ -651,47 +568,51 @@ def thread():
         entity(None, press("shelter_built", "done_shelter", 90)),
         entity(None, watch("day", "blend.Blend.now", "evening_nears", EVENING), during("shelter")),
         # What is placed is told step by step.
-        entity(None, press("placed", "cabin_placed"), during("cabin")), flag("cabin_sited", "cabin_placed"),
+        entity(None, press("placed", "shelter_placed"), during("shelter")), entity(None, press("placed", "cabin_placed"), during("cabin")), flag("cabin_sited", "cabin_placed"),
         flag("wood_ready", "enough_wood"), entity(None, watch("wood", AMOUNT, "enough_wood", 10), during("wood")),
         entity(None, watch("leaf", AMOUNT, "done_wood", 4), while_on("step_wood", False, "wood_ready")),
         # The notebook, whenever there is something to place from it.
-        flag("book_due", "opens_book", "placed"), flag("may_plan", "shows_book", "hides_book"),
+        # (There is one page at a time, but while settling in: it stays open until all is placed.)
+        flag("book_due", "opens_book", "book_done"), flag("may_plan", "shows_book", "hides_book"),
+        entity(None, press("placed", "book_done"), while_on("step_settle", True)), entity(None, press("none_to_place", "book_done")),
         *[entity(None, press(start, end)) for start, end in (
-            ("opens_book", "shows_book"), ("placed", "hides_book"), ("hold_still", "hides_book"))],
+            ("opens_book", "shows_book"), ("book_done", "hides_book"), ("hold_still", "hides_book"))],
+        # It is spoken of until something is placed.
+        flag("book_asked", "opens_book", "placed"), flag("book_calls", "calls_book", "calls_no_more"),
+        *[entity(None, press(start, end)) for start, end in (
+            ("opens_book", "calls_book"), ("placed", "calls_no_more"), ("hold_still", "calls_no_more"))],
+        entity(None, press("let_go", "calls_book"), while_on("book_asked")),
         entity(None, press("let_go", "shows_book"), while_on("book_due")),
         entity(None, press("begin_cabin", "opens_book")),
         entity(None, press("logs_ready", "opens_book")),
         flag("has_cabin", "cabin_built"), entity(None, press("cabin_built", "done_cabin", 90)),
         flag("has_beacon", "beacon_built"),
-        # The night comes faster once all is ready for it, and the beacon waits for the dark.
+        # The night comes faster once all is ready for it, and the beacon waits for the dark (days.py).
         *[entity(None, on(when, "day", "tween2d.Settle.rate", rate)) for when, rate in (
-            ("begin_shelter", 0.0003), ("begin_camp", 0.0025), ("camp_slept", 0.0006), ("begin_night", 0.0025), ("slept", 0.0006),
-            ("beacon_built", 0.006))],
-        entity(None, on("beacon_built", "day", "tween2d.Settle.toward", 67.2)),
-        flag("night_falls", "beacon_waited"), entity(None, press("beacon_built", "beacon_waited", 420)),
+            ("begin_shelter", 0.0003), ("begin_camp", 0.0025), ("camp_slept", 0.0006), ("begin_night", 0.0025), ("slept", 0.0006))],
+        flag("night_falls", "beacon_waited"),
         flag("has_logs", "logs_ready"), entity(None, watch("wood", AMOUNT, "logs_ready", BEACON_WOOD), during("beacon")),
-        # Something is being built.
-        flag("building", "work_begins", "work_ends"),
-        *[entity(None, press(start, end)) for start, end in (
-            ("placed", "work_begins"), ("begin_boat", "work_begins"), ("shelter_built", "work_ends"), ("cabin_built", "work_ends"),
-            ("boat_built", "work_ends"), ("cabin_two_built", "work_ends"), ("beacon_built", "work_ends"))],
         flag("evening", "dusk", "dawn"),
-        *[entity(None, press(start, end)) for start, end in (("begin_camp", "dusk"), ("begin_night", "dusk"), ("begin_beacon", "dusk"),
+        *[entity(None, press(start, end)) for start, end in (("begin_camp", "dusk"), ("begin_night", "dusk"),
                                                              ("camp_slept", "dawn"), ("slept", "dawn"), ("last_view", "dawn"))],
         # A night under the palm leaves, and the next in the cabin.
-        *[one for sleep, slept, done, days in (("camp_sleep", "camp_slept", "done_camp", 1), ("sleep", "slept", "done_night", 2))
+        *[one for sleep, slept, done, nights in (("camp_sleep", "camp_slept", "done_camp", 1), ("sleep", "slept", "done_night", 2))
           for one in (
             entity(None, press(sleep, "hold_still")), entity(None, press(sleep, "go_dark")), entity(None, press(sleep, slept, 110)),
-            entity(None, on(slept, "day", "blend.Blend.now", 24 * days + DAWN)),
-            entity(None, on(slept, "day", "tween2d.Settle.toward", 24 * days + DAWN + 0.7)),
+            entity(None, on(slept, "day", "blend.Blend.now", 24 * nights + DAWN)),
+            entity(None, on(slept, "day", "tween2d.Settle.toward", 24 * nights + DAWN + 0.7)),
             entity(None, press(slept, "go_light", 40)), entity(None, press(slept, "let_go", 90)), entity(None, press(slept, done, 100)))],
     ]
 
 
 def prefabs():
     return [young_palm(), board(), spit(), shelter(), cabin(), cabin_two(), beacon(), boat(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
-            plan("shelter", 3, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER), plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
-            plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", "settle", 0.9)]
+            plan("shelter", 5, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER),
+            plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
+            plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", "settle", 0.9),
+            plan("rainwater", 3, (3.2, 3.2), 2, "recuperateur_pluie", "settle"),
+            plan("dryer", 4, (3.0, 1.8), 1.9, "sechoir_poisson", "settle"),
+            water.rainwater(), stores.dryer(), stores.week_pile(), stores.coconut(), stores.flotsam()]
 
 
 def everything(start):
@@ -699,11 +620,11 @@ def everything(start):
     return [
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
-        *settle.everything(at["wreck"], mark),
+        *settle.everything(at["wreck"], mark), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
+        *stores.everything(at["pile"], *come_back(start)),
         *ending(start),
         mark("shore", at["shore"], 1.8, there_while("step_fish", False, "caught_enough", True), near=6),
         {"name": "gulls", "prefab": "gulls",
          "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
-        {"name": "plan_shelter", "prefab": "plan_shelter"}, {"name": "plan_cabin", "prefab": "plan_cabin"}, {"name": "plan_beacon", "prefab": "plan_beacon"},
-        {"name": "plan_cabin_two", "prefab": "plan_cabin_two"},
+        *[{"name": f"plan_{name}", "prefab": f"plan_{name}"} for name in ("shelter", "cabin", "beacon", *settle.PLACED)],
     ]

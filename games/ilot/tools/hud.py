@@ -6,6 +6,7 @@ import os
 
 import hands
 import settle
+import stores
 import story
 import words_home
 import words_sea
@@ -18,13 +19,22 @@ class words:
     """What is said of the whole age (words_home.py), as far as the game goes: it ends with the great fire, for now."""
 
     SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
-    TALKS = {"think_dusk": ([(None, "think.dusk.1")], []), **words_home.TALKS}
-    THOUGHTS = {"evening_nears": "think_dusk"} | {action: "think_answer" if action == "begin_end" else thought
-                for action, thought in words_home.THOUGHTS.items() if action != "raft_answers"}
+    # (the fire is told as one looks for water: the rock pools, which should tell it, are not there yet)
+    TALKS = {**{name: talk for name, talk in words_home.TALKS.items() if name != "think_shells"},
+             "think_dusk": ([(None, "think.dusk.1")], []),
+             "think_water": (words_home.TALKS["think_shells"][0][:1] + words_home.TALKS["think_water"][0], [])}
+    THOUGHTS = {"evening_nears": "think_dusk"} | {
+        action: "think_answer" if action == "begin_end" else thought
+        for action, thought in words_home.THOUGHTS.items() if action not in ("raft_answers", "begin_shells")}
     CHATTER = words_home.CHATTER
-    MEETINGS = words_home.MEETINGS | {"talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
+    MEETINGS = words_home.MEETINGS | {
+        "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
+        "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle"}
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
+    # Under those of the step: what the pile still lacks, for who stands by it, and the fire in the storm.
+    ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
+             "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
@@ -38,6 +48,17 @@ class words:
 
 
 GOLD = 0xFFD88A
+ASIDE = 330                         # pixels from the top: under the goals of "settle"
+icons.ICONS["water"] = [
+    ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
+    ([(50, 8), (26, 44), (20, 66), (32, 86), (50, 60)], 0x86CBEE), ([(50, 93), (68, 86), (80, 66), (50, 60)], 0x2F7DB4)]
+icons.ICONS["canvas"] = [
+    ([(14, 30), (74, 18), (88, 34), (86, 78), (26, 88), (14, 74)], 0xE9DFC4), ([(14, 30), (74, 18), (88, 34), (28, 46)], 0xF8F1DD),
+    ([(28, 46), (26, 88), (14, 74), (14, 30)], 0xC9BC98), ([(50, 42), (58, 40), (56, 83), (48, 84)], 0xB08A58)]
+icons.ICONS["dried"] = [
+    *icons.line([(50, 4), (50, 24)], 5, 0xC39C66), ([(50, 22), (68, 46), (62, 70), (50, 76), (38, 70), (32, 46)], 0xC98A4E),
+    ([(50, 22), (32, 46), (38, 70), (50, 76)], 0xE3AE70), ([(50, 74), (72, 96), (50, 90), (28, 96)], 0xA66A38),
+    *icons.line([(40, 44), (60, 44)], 3, 0x8A5630), *icons.line([(41, 56), (59, 56)], 3, 0x8A5630)]
 
 
 def pen(*lines, width=2.4):
@@ -56,10 +77,17 @@ SKETCHES = {        # the drawings of the notebook, in a frame of 160 by 100
         [(24, 92), (138, 91)], width=3),
     "cabin_two": [([(30, 52), (80, 16), (130, 52)], 0xB98F5C), ([(40, 50), (120, 50), (120, 86), (40, 86)], 0xE2CDA6)] + _HOUSE + pen(
         [(42, 58), (68, 58)], [(42, 68), (68, 68)], [(42, 77), (68, 77)], [(92, 58), (118, 58)], [(92, 68), (118, 68)], [(92, 77), (118, 77)], width=1.4),
+    "rainwater": [([(34, 26), (126, 26), (90, 58), (70, 58)], 0xF1E8D0), ([(66, 62), (94, 62), (92, 88), (68, 88)], 0xB98F5C)] + pen(
+        [(34, 26), (126, 26), (90, 58), (70, 58), (34, 26)], [(34, 26), (32, 88)], [(126, 26), (128, 88)],
+        [(66, 62), (94, 62), (92, 88), (68, 88), (66, 62)], [(20, 90), (142, 90)]) + pen(
+        [(60, 4), (57, 14)], [(80, 4), (77, 14)], [(100, 4), (97, 14)], [(70, 12), (67, 21)], [(90, 12), (87, 21)], width=1.6),
+    "dryer": [shape for x in (54, 74, 94, 112) for shape in (
+        ([(x, 34), (x + 7, 48), (x, 66), (x - 7, 48)], 0xC98A4E), ([(x, 64), (x + 7, 74), (x - 7, 74)], 0xA66A38))] + pen(
+        [(30, 88), (42, 26), (54, 88)], [(108, 88), (120, 26), (132, 88)], [(34, 30), (128, 30)], [(18, 90), (144, 90)]),
 }
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 LACKING = "build3d.Shortage.lacking"
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "fish", "plank", "rope")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water")}
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
@@ -79,16 +107,17 @@ GOALS = {
     "rod": [("wood", "wood", AMOUNT, 1), ("rope", "rope", AMOUNT, 1), ("tie", "knapped_rod", NUMBER, 3)],
     "fish": [("fish", "fish", AMOUNT, 2), ("cook", "cooked", NUMBER, 2), ("eat", "eaten", NUMBER, 2)],
     "shelter": [("fell", "shelter_ready", ON, 1), *words.GOALS["shelter"]],
+    "water": [*words.GOALS["water"][:-1], ("wood", "wood", AMOUNT, 1), words.GOALS["water"][-1]],
     "wood": [("fell", "cabin_ready", ON, 1), ("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
     "cabin": [("place", "cabin_sited", ON, 1), ("build", "carrier", "build3d.Bringer.share", 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
-    **{step: rows for step, rows in words.GOALS.items() if step != "shelter"},
+    **{step: rows for step, rows in words.GOALS.items() if step not in ("shelter", "water")},
 }
 
 
 # What it takes, for what has no step of its own: said from the day it is wished for until it is placed.
-RECIPES = {"cabin_two": [(kind, kind, AMOUNT, many) for kind, many in settle.CABIN_TAKES.items()]}
-FED = {"logs", "camp_logs", "night_logs"}       # counts of wood
+RECIPES = {work: [(kind, kind, AMOUNT, many) for kind, many in takes.items()] for work, takes in settle.TAKES.items()}
+FED = {"logs", "camp_logs", "night_logs", "storm_logs"}       # counts of wood
 
 
 def said(number, language):
@@ -112,7 +141,7 @@ def goals():
     def line(step, name, counted):
         if not counted:
             return f"goal.{step}.{name}"
-        kind = "wood" if counted[0] in FED else counted[0]
+        kind = "wood" if counted[0] in FED else counted[0].removeprefix("week_")
         return (f"goal.{step}.{name}", *counted, *([STORES[kind]] if kind in STORES else []))
 
     def panels(steps, toggles, titles, **where):
@@ -120,13 +149,15 @@ def goals():
                           for step, rows in steps.items()}, **where)
 
     top = hud.look.edge_gap     # nothing is over them: the hour is read in the sky
-    return panels(GOALS, "step_{}", "goal.{}", top=top) + panels(RECIPES, "wants_{}", "plan.{}", top=top + 130)
+    return panels(GOALS, "step_{}", "goal.{}", top=top) + panels(RECIPES, "wants_{}", "plan.{}", top=ASIDE) + panels(
+        {"week": words.ASIDE["week"]}, "step_{}", "goal.{}", top=ASIDE + 180) + panels(
+        {"storm": words.ASIDE["storm"]}, "step_{}", "goal.{}", top=ASIDE + 180)
 
 
 def works():
     """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
     it is."""
-    on = ("building", ON, 1, 1)
+    on = ("carrier", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
     site = hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
     trough, bar, _ = hud.gauge("hud.strike", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
@@ -152,7 +183,7 @@ def works():
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
 
 
-BUILT_OF = ("wood", "leaf", "plank", "rope")
+BUILT_OF = ("wood", "leaf", "plank", "rope", "canvas")
 GOLD_INK = (255, 216, 138)
 
 
@@ -160,7 +191,7 @@ def notebook():
     """The page of what is chosen, while the notebook is open: its drawing and what it takes."""
     wood, leaf = (lambda many, kind=kind: {kind: (kind, many)} for kind in ("wood", "leaf"))
     takes = {"shelter": wood(4) | leaf(6), "cabin": wood(10) | leaf(4), "beacon": wood(story.BEACON_WOOD),
-             "cabin_two": {kind: (kind, many) for kind, many in settle.CABIN_TAKES.items()}}
+             **{work: {kind: (kind, many) for kind, many in made.items()} for work, made in settle.TAKES.items()}}
     made = hud.notebook([(name, f"plan.{name}", f"plan.{name}.words", needs) for name, needs in takes.items()], page="no_page")
     for one in made:    # each is told by its own plan, not by a number
         shown = one["components"].get("bind.ShownWhen", {})
@@ -228,19 +259,21 @@ def news():
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("coconut", "got_coconut"),
+        *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
+        *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
+        *great("storm", "storm_comes"), *great("week", "week_ready"),
         *helps(),
         # Said large for a moment, then small in a corner until something is placed.
-        *hud.news("help.book", "shows_book", size=26, seconds=4, at=(0.5, 0.62)),
+        *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
         entity("help_book", on_screen(0, 1, 40, -24), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
-               hud.when("may_plan", ON, also=("hands", "phase.Phase.current", 0, 2))),
+               hud.when("book_calls", ON, also=("hands", "phase.Phase.current", 0, 2))),
     ]
 
 
@@ -289,14 +322,15 @@ def paused():
         *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"],
         # Settling in is long: each thing done there is kept.
         *[entity(None, press(done, "save_game", 30)) for done in (
-            "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built")]]
+            "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
+            "storm_over", "morning_comes", "week_half", "week_ready")]]
 
 
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hud.stores(STORES),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
-        *goals(), *works(), *news()]) + notebook() + [
+        *goals(), *works(), *notebook(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]

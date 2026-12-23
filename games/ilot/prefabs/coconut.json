@@ -1,0 +1,21 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "coconut",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": 0, "lean": 1},
+    "model3d.Model": {"model": "noix_de_coco_a", "scale": 1.2},
+    "collision3d.Sphere": {"radius": 0.5},
+    "interact3d.Usable": {
+      "prompt": "do.take_coconut",
+      "action": "got_coconut",
+      "vanish": true,
+      "source": "coconut",
+      "field": "reserve.Reserve.amount"
+    },
+    "bind.Bind": {"source": "interact3d.Usable.aimed", "target": "model3d.Model.scale", "out_low": 1.2, "out_high": 1.38}
+  },
+  "parts": []
+}

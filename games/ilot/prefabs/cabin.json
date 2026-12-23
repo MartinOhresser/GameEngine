@@ -183,6 +183,19 @@
       }
     },
     {
+      "name": "air",
+      "components": {
+        "transform3d.Position": {},
+        "tag.Tag": {"tag": "cabin_air"},
+        "transform3d.Attach": {"x": 0, "y": 1.7, "z": 0},
+        "collision3d.Box": {"width": 3.9, "height": 2.4, "depth": 3.2},
+        "collision3d.Sensor": {},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
       "name": "daylight",
       "components": {
         "transform3d.Position": {},
@@ -213,6 +226,16 @@
         "collision3d.Sphere": {"radius": 1.0},
         "interact3d.Usable": {"prompt": "do.sleep", "action": "sleep", "range": 4.5},
         "toggle.ActiveBy": {"toggle": "step_night", "also": "fire_fed"}
+      }
+    },
+    {
+      "name": "rest",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.5, "z": 1.7},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5},
+        "toggle.ActiveBy": {"toggle": "may_rest"}
       }
     },
     {
