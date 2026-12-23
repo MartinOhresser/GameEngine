@@ -90,7 +90,7 @@ Le premier jalon jouable doit déjà être beau, puisque c'est le pari du projet
 
 - L'île de départ (terrain, eau, végétation), le cycle du jour, l'aube et l'heure dorée, les ombres, le halo.
 - Le joueur en vue FPS : marcher, nager, ramasser, pêcher (un mini-jeu doux), allumer le feu, bâtir la cabane.
-- L'épave du récif à réparer, la barque, Maëlle.
+- L'épave à démonter, la barque à réparer, Maëlle, les deux cabanes, l'eau à faire bouillir, les premières tâches confiées, le grand feu et la maison en pierre ([AGES.md](AGES.md)).
 - Sons, musique, particules (feu, embruns), le ressenti des gestes.
 - Des scénarios sans fenêtre pour la pêche, la construction et la fin de l'âge.
 - **Critère** : 45 minutes jouables du début à la fin de l'âge 0, et une capture qui tient la comparaison avec l'image de concept de l'âge 0.
@@ -99,7 +99,7 @@ Le premier jalon jouable doit déjà être beau, puisque c'est le pari du projet
 
 - Construire avec le carnet (fantôme, chantier), trois épaves, de nouveaux habitants qui marchent, travaillent et dorment.
 - La délégation « montrer », les compétences, le troc.
-- **Critère** : 12 habitants qui vivent seuls pendant que le joueur pêche.
+- **Critère** : 40 habitants qui vivent seuls pendant que le joueur pêche.
 
 ### J3 — Le village : l'âge 2 et les ateliers (T8)
 
