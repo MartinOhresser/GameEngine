@@ -275,3 +275,28 @@ TEST_CASE("bind: one that rests writes nothing while its entity is Disabled") {
     app.run_frames(1);
     CHECK(app.world().get<transform2d::Velocity>(self)->x == 5.0F);
 }
+
+TEST_CASE("bind: a target that holds stays at its end once it came there") {
+    ge::app::App app = game();
+    const ge::ecs::Entity self = app.world().spawn();
+    CHECK(app.world().insert(self, transform2d::Position{1.0F, 0.0F}));
+    bind::Bind count;
+    count.source = field_index(app, "transform2d.Position.x");
+    count.target = field_index(app, "transform2d.Position.y");
+    count.high = 3.0F;
+    count.out_high = 3.0F;
+    count.step = 1.0F;
+    count.holds = true;
+    CHECK(app.world().insert(self, count));
+    const auto shows = [&app, self](float source, float target) {
+        app.world().get<transform2d::Position>(self)->x = source;
+        app.run_frames(1);
+        return near(app.world().get<transform2d::Position>(self)->y, target);
+    };
+    CHECK(shows(2.0F, 2.0F));
+    CHECK(shows(1.0F, 1.0F)); // not there yet: it follows both ways
+    CHECK(shows(5.0F, 3.0F));
+    CHECK(shows(0.0F, 3.0F)); // it was reached
+    app.world().get<transform2d::Position>(self)->y = 0.0F;
+    CHECK(shows(1.0F, 1.0F));
+}

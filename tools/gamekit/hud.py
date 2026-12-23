@@ -243,8 +243,9 @@ class Hud:
 
     def goals(self, steps, top=None):
         """The step that is on, in the other corner: {tag of its toggle: (title, [line...])}. A line is its
-        words, or (words, tag, field, how many): its {value} counts up to it, and its circle becomes a tick. A step
-        is seen while the number toggle.Toggle.on of its tag is 1."""
+        words, or (words, tag, field, how many): its {value} counts up to it, and its circle becomes a tick; both stay
+        until the step is over, even if what was gathered is spent. A step is seen while the toggle.Toggle of its tag
+        is on. The entity of the line "goal.fire.logs" is named hud_goal_fire_logs."""
         look = self.look
         made = []
         for step, (title, lines) in steps.items():
@@ -255,22 +256,27 @@ class Hud:
             made += [panel, entity, self.item(head, 0, self.sprite("diamond", 15, look.gold), on),
                      self.item(head, 1, self.text(title, look.goal, look.gold), on)]
             for order, line in enumerate(lines, 1):
-                made += self._goal_line(tag, order, line, on)
+                made += self._goal_line(tag, order, line, on, step)
         return made
 
-    def _goal_line(self, tag, order, line, on):
+    def _goal_line(self, tag, order, line, on, step):
         look = self.look
         row, entity = self.inner(tag, order, on, gap=9)
         words, source, field, most = (line, None, None, 0) if isinstance(line, str) else line
-        name = self._name("goal")
+        name = f"hud_{words.replace('.', '_')}"
         made = [entity, self.item(row, 1, self.text(words, look.line), on, tag=name)]
         if not source:
             return [*made, self.item(row, 0, self.sprite("todo", 16, look.pale), on)]
-        # A step that is off hides its lines; one that is on shows a circle or a tick by the count.
-        made.append(self.item(row, 0, self.sprite("todo", 16, look.pale), on, {"bind.Bind": {
-            "source": field, "from": source, "target": "sprite2d.Sprite.frame", "low": most - 0.02, "high": most - 0.01,
-            "out_low": SIGNS.index("todo"), "out_high": SIGNS.index("done")}}))
-        made.append(self.follow(source, field, "text2d.Text.value", name, high=most, out_high=most, step=1))
+        # Reached is said until the end of the step: counted only while it is on, or what an earlier one gathered
+        # would be reached already.
+        made.append(self.item(row, 0, self.sprite("todo", 16, look.pale), on, tag=f"{name}_sign"))
+        counts = {"from": source, "source": field, "holds": True, "rests": True}
+        for part, onto, curve in (
+                ("sign", f"{name}_sign", {"target": "sprite2d.Sprite.frame", "low": most - 0.02, "high": most - 0.01,
+                                          "out_low": SIGNS.index("todo"), "out_high": SIGNS.index("done")}),
+                ("count", name, {"target": "text2d.Text.value", "high": most, "out_high": most, "step": 1})):
+            made.append(self.kit.thing(f"{name}_{part}s", {"bind.Bind": {**counts, "onto": onto, **curve},
+                                                           **active(step)}))
         return made
 
     def time(self, source, field, words="hud.time", length=24, day=(6, 19)):

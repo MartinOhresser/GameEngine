@@ -162,6 +162,12 @@ class Player:
             self.to(name).press("use")
         return self
 
+    def reached(self, line, most, spent):
+        """This objective still says it was reached, though what it counted was spent since."""
+        if self.see(f"{spent}.reserve.Reserve.amount") >= most:
+            self.fail(f"{spent} was not spent")
+        return self.then(f"hud_goal_{line}.text2d.Text.value == {most}")
+
     # ------------------------------------------------------------------ the end
     def then(self, check, at=None):
         self.expect.append({"at": self.now if at is None else at, "check": check})
@@ -245,7 +251,7 @@ def eats(p):
     p.go(shore["x"] - 1, shore["z"], 0.8)
     p.look(shore["x"] + 12, 0, shore["z"])
     catches(p, 2)
-    p.to("fire", 1.7, 0.4).press("use").wait(230).look(*fire_over(p)).press("use")
+    p.to("fire", 1.7, 0.4).press("use").reached("fish_fish", 2, "fish").wait(230).look(*fire_over(p)).press("use")
     return p.on("step_wood", 400)
 
 
@@ -341,11 +347,13 @@ def mends(p):
         p.to(f"board_{i}", 1.6, 0.1)
         strikes(p, 6)
     p.on("has_planks").take("rope_wreck")
-    at = p.places["boat"]
+    at, said = p.places["boat"], None
     for _ in range(30):
         p.go(at["x"], at["z"], 2.6)
         p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
         strikes(p, 4)
+        if not said and p.see("plank.reserve.Reserve.amount") < 6 and not p.is_on("step_beacon"):
+            said = p.reached("boat_plank", 6, "plank")
         if p.is_on("step_beacon"):
             return p
     return p.on("step_beacon")
@@ -357,6 +365,7 @@ def burns(p):
         fells(p, next(PALMS))
     builds(p, x, z, (-4, 3), "has_beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
+    p.reached("beacon_beacon_wood", 8, "wood")
     p.look(x, ground(x, z) + 1.2, z).on("night_falls").press("use")
     return p.on("step_end", 1000)
 
