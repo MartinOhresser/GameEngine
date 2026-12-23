@@ -497,6 +497,7 @@ namespace {
 /// The models of the game for the simulation and the drawing modules.
 app::ModelLibrary model_library_of(const Game& game) {
     std::vector<std::shared_ptr<const app::ModelData>> models;
+    models.reserve(game.models.size());
     for (const ModelFile& model : game.models) {
         models.push_back(model.data);
     }
