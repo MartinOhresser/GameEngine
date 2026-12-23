@@ -91,14 +91,16 @@ def notebook(v):
     put(m.child("tool"), [(merge(*leather).shaded(g, 0.06), cover), (merge(*paper), pages), (merge(*lines), ink)])
 
     edge = -wide - 0.006
-    flesh = [pieces.icosphere(1.0, 1).at(T.scale(0.036, 0.017, 0.05)).at(T.translate(edge + 0.004, -0.026, 0.045))]
+    flesh = [pieces.icosphere(1.0, 1).at(T.scale(0.036, 0.017, 0.05)).at(T.translate(edge + 0.004, -0.026, 0.045)),
+             # the ball of the thumb, that the edge of the book rests against
+             pieces.icosphere(1.0, 1).at(T.scale(0.024, 0.024, 0.044)).at(T.translate(edge - 0.018, -0.012, 0.074))]
     for k in range(4):
         z, thick = 0.066 - k * 0.0215, 0.0113 - 0.0008 * abs(k - 2)
         flesh.append(pieces.sweep([(edge, -0.03, z), (edge + 0.04, -0.025, z - 0.006), (edge + 0.075, -0.019, z - 0.012),
                                    (edge + 0.1, -0.015, z - 0.016)], [thick * f for f in (1.1, 1.05, 0.95, 0.75)], sides=6))
-    flesh.append(pieces.sweep([(edge - 0.012, -0.022, 0.07), (edge - 0.02, 0.006, 0.05), (edge - 0.002, 0.034, 0.028),
-                               (edge + 0.03, 0.036, 0.008), (edge + 0.05, 0.033, -0.002)],
-                              (0.019, 0.0165, 0.0135, 0.012, 0.0085), sides=6))
+    flesh.append(pieces.sweep([(edge - 0.018, -0.012, 0.075), (edge - 0.016, 0.01, 0.052), (edge - 0.001, 0.029, 0.034),
+                               (edge + 0.025, 0.033, 0.018), (edge + 0.045, 0.031, 0.008)],
+                              (0.023, 0.019, 0.0145, 0.013, 0.0095), sides=6))
     wrist, way = np.array((edge - 0.004, -0.026, 0.085)), np.array((-0.3, 0.0, 0.95))
     way /= np.linalg.norm(way)
     flesh.append(pieces.sweep([wrist - way * 0.015, wrist + way * 0.07, wrist + way * 0.27], (0.027, 0.03, 0.044),

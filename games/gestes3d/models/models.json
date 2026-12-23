@@ -71,7 +71,7 @@
      "files": [
       {
        "file": "notebook.glb",
-       "triangles": 856
+       "triangles": 936
       }
      ],
      "min": [
@@ -81,7 +81,7 @@
      ],
      "max": [
       0.159,
-      0.047,
+      0.045,
       0.544
      ],
      "sockets": []
