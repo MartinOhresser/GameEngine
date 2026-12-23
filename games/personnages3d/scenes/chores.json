@@ -12,7 +12,7 @@
     {"name": "yard", "components": {"transform2d.Position": {"x": 0.0, "y": 0.0}, "grid2d.Grid": {"id": "yard", "columns": 17, "rows": 11, "cell_width": 1, "cell_height": 1}}},
     {"name": "wall", "components": {"nav2d.Region": {"grid": "yard", "col": 8, "row": 2, "columns": 1, "rows": 7, "cost": 0}, "transform3d.Position": {"x": 0.0, "y": 0.4, "z": 0.0}, "mesh3d.Box": {"width": 0.8, "height": 0.8, "depth": 7.0}, "mesh3d.Material": {"red": 150, "green": 138, "blue": 118}}},
     {"name": "pond", "components": {"transform3d.Position": {"x": 6.6, "y": 0.0, "z": 3.0}, "mesh3d.Cylinder": {"radius": 1.2, "height": 0.08}, "mesh3d.Material": {"red": 58, "green": 118, "blue": 132}}},
-    {"name": "cart", "components": {"transform3d.Position": {"x": -5.6, "y": 0.0, "z": 0.0}, "model3d.Model": {"model": "charrette_a"}, "transform3d.Rotation": {"yaw": 90}}},
+    {"name": "cart", "components": {"transform3d.Position": {"x": -6.8, "y": 0.0, "z": 0.0}, "model3d.Model": {"model": "charrette_a"}, "transform3d.Rotation": {"yaw": 90}}},
     {"name": "wood_store", "components": {"transform2d.Position": {"x": -3.0, "y": -2.0}, "reserve.Reserve": {"kind": "wood", "amount": 0, "max": 4}, "jobs.Demand": {}}},
     {"name": "wood_basket", "components": {"transform3d.Position": {"x": -3.65, "y": 0.0, "z": -2.0}, "model3d.Model": {"model": "panier_a"}}},
     {"name": "fish_store", "components": {"transform2d.Position": {"x": -3.0, "y": 2.0}, "reserve.Reserve": {"kind": "fish", "amount": 0, "max": 4}, "jobs.Demand": {}}},

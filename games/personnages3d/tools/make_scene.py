@@ -423,7 +423,7 @@ def chores():
                transform3d__Position={"x": 6.6, "y": 0.0, "z": 3.0},
                mesh3d__Cylinder={"radius": 1.2, "height": 0.08},
                mesh3d__Material={"red": 58, "green": 118, "blue": 132}),
-        prop("cart", "charrette_a", -5.6, 0.0, 90),
+        prop("cart", "charrette_a", -6.8, 0.0, 90),
     ]
     # The props stand beside the places, where she does not: who is sent to a place stands on it.
     # The stores come before the places of work: the first stock of a kind is everyone's.
