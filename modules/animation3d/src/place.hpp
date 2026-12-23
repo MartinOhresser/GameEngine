@@ -30,4 +30,15 @@ struct Place {
     return position == nullptr ? std::nullopt : std::optional(Place{position->x, position->z});
 }
 
+/// Whether something takes `entity` along, or what it is a part of: it moves without a step.
+[[nodiscard]] inline bool is_riding(const ecs::World& world, ecs::Entity entity) {
+    if (world.has<transform3d::Riding>(entity)) {
+        return true;
+    }
+    const auto* owner =
+        world.has<transform3d::Attach>(entity) ? world.get<transform2d::Owner>(entity) : nullptr;
+    return owner != nullptr &&
+           world.has<transform3d::Riding>(ecs::Entity::from_link(owner->entity));
+}
+
 } // namespace ge::mod::animation3d

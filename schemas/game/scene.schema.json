@@ -3667,6 +3667,37 @@
                 },
                 "additionalProperties": false
               },
+              "fps3d.WalkTo": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "stop": {
+                    "type": "number"
+                  },
+                  "slack": {
+                    "type": "number"
+                  },
+                  "run": {
+                    "type": "boolean"
+                  },
+                  "arrived_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "arrived": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "fps3d.Eye": {
                 "type": "object",
                 "properties": {
@@ -3701,6 +3732,18 @@
                   },
                   "step_dip": {
                     "type": "number"
+                  },
+                  "heave_ease": {
+                    "type": "number"
+                  },
+                  "lag": {
+                    "type": "number"
+                  },
+                  "last_height": {
+                    "type": "number"
+                  },
+                  "followed": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -12658,6 +12701,11 @@
                     "type": "boolean"
                   }
                 },
+                "additionalProperties": false
+              },
+              "transform3d.Riding": {
+                "type": "object",
+                "properties": {},
                 "additionalProperties": false
               },
               "transform3d.ToPlane": {

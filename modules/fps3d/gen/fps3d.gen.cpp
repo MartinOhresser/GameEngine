@@ -400,6 +400,99 @@ constexpr std::array<::ge::app::FieldInfo, 23> component_1_fields{{{"move_x", "u
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    WalkTo component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "target") {
+            component.target = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "on") {
+            component.on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "stop") {
+            component.stop = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "slack") {
+            component.slack = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "run") {
+            component.run = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "arrived_action") {
+            component.arrived_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "arrived") {
+            component.arrived = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const WalkTo* component = world.get<WalkTo>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "target") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->target)};
+    }
+    if (field == "on") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on)};
+    }
+    if (field == "stop") {
+        return ::ge::app::Scalar{static_cast<double>(component->stop)};
+    }
+    if (field == "slack") {
+        return ::ge::app::Scalar{static_cast<double>(component->slack)};
+    }
+    if (field == "run") {
+        return ::ge::app::Scalar{static_cast<bool>(component->run)};
+    }
+    if (field == "arrived_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->arrived_action)};
+    }
+    if (field == "arrived") {
+        return ::ge::app::Scalar{static_cast<bool>(component->arrived)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    WalkTo* component = world.get<WalkTo>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "target") {
+        component->target = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "on") {
+        component->on = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "stop") {
+        component->stop = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "slack") {
+        component->slack = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "run") {
+        component->run = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "arrived_action") {
+        component->arrived_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "arrived") {
+        component->arrived = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 7> component_2_fields{{{"target", "u32", "tag", false}, {"on", "bool", "", false}, {"stop", "f32", "", false}, {"slack", "f32", "", false}, {"run", "bool", "", false}, {"arrived_action", "u32", "action", false}, {"arrived", "bool", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Eye component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "body") {
@@ -422,12 +515,20 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.step_side = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "step_dip") {
             component.step_dip = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "heave_ease") {
+            component.heave_ease = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lag") {
+            component.lag = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "last_height") {
+            component.last_height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "followed") {
+            component.followed = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Eye* component = world.get<Eye>(entity);
     if (component == nullptr) {
@@ -463,10 +564,22 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     if (field == "step_dip") {
         return ::ge::app::Scalar{static_cast<double>(component->step_dip)};
     }
+    if (field == "heave_ease") {
+        return ::ge::app::Scalar{static_cast<double>(component->heave_ease)};
+    }
+    if (field == "lag") {
+        return ::ge::app::Scalar{static_cast<double>(component->lag)};
+    }
+    if (field == "last_height") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_height)};
+    }
+    if (field == "followed") {
+        return ::ge::app::Scalar{static_cast<bool>(component->followed)};
+    }
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Eye* component = world.get<Eye>(entity);
@@ -513,12 +626,28 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->step_dip = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "heave_ease") {
+        component->heave_ease = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "lag") {
+        component->lag = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "last_height") {
+        component->last_height = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "followed") {
+        component->followed = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_2_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}, {"step_side", "f32", "", false}, {"step_dip", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_3_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}, {"step_side", "f32", "", false}, {"step_dip", "f32", "", false}, {"heave_ease", "f32", "", false}, {"lag", "f32", "", false}, {"last_height", "f32", "", false}, {"followed", "bool", "", false}}};
 
-void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Carried component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -539,7 +668,7 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Carried* component = world.get<Carried>(entity);
     if (component == nullptr) {
@@ -566,7 +695,7 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Carried* component = world.get<Carried>(entity);
@@ -600,19 +729,19 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"eye", "u32", "tag", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"z", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"eye", "u32", "tag", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"z", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
     return world.entities_with<T>();
 }
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Look", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Look>}, {"Walk", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Walk>}, {"Eye", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Eye>}, {"Carried", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Carried>}}};
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Look", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Look>}, {"Walk", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Walk>}, {"WalkTo", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<WalkTo>}, {"Eye", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Eye>}, {"Carried", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Carried>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"fps3d.Look", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"fps3d.Look", "transform3d.Rotation"};
-constexpr std::array<std::string_view, 8> system_1_reads{"fps3d.Walk", "fps3d.Look", "collision3d.Contacts", "collision3d.Capsule", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 2> system_1_writes{"fps3d.Walk", "transform3d.Velocity"};
+constexpr std::array<std::string_view, 10> system_1_reads{"fps3d.Walk", "fps3d.WalkTo", "fps3d.Look", "tag.Tag", "collision3d.Contacts", "collision3d.Capsule", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 3> system_1_writes{"fps3d.Walk", "fps3d.WalkTo", "transform3d.Velocity"};
 constexpr std::array<std::string_view, 4> system_2_reads{"fps3d.Walk", "collision3d.Contacts", "collision3d.Capsule", "collision3d.Solid"};
 constexpr std::array<std::string_view, 3> system_2_writes{"fps3d.Walk", "transform3d.Position", "transform3d.Velocity"};
 constexpr std::array<std::string_view, 5> system_3_reads{"fps3d.Eye", "fps3d.Carried", "fps3d.Look", "fps3d.Walk", "tag.Tag"};

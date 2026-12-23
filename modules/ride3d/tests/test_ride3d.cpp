@@ -160,6 +160,37 @@ TEST_CASE("ride3d: a rider takes a seat, goes where it goes, and gets off beside
     CHECK(scene.heard["refused"] == 0);
 }
 
+TEST_CASE("ride3d: a rider is Riding from its seat to its feet, and a tick more") {
+    Scene scene;
+    const auto carried = [&] { return scene.app.world().has<transform3d::Riding>(scene.body); };
+    scene.rider().move_time = 0.2F;
+    scene.run(1);
+    CHECK(!carried());
+    scene.tap("board");
+    CHECK(scene.rider().stage == 1U && carried());
+    scene.run(30);
+    CHECK(scene.rider().stage == 2U && carried());
+    scene.tap("leave");
+    CHECK(scene.rider().stage == 3U && carried());
+    int late = 0;
+    for (int i = 0; i < 60 && carried(); ++i) {
+        late += scene.rider().stage == 0U ? 1 : 0;
+        scene.run(1);
+    }
+    CHECK(scene.rider().stage == 0U && !carried());
+    CHECK(late == 1);
+}
+
+TEST_CASE("ride3d: a rider whose seat goes is no longer Riding") {
+    Scene scene;
+    scene.tap("board");
+    CHECK(scene.app.world().has<transform3d::Riding>(scene.body));
+    CHECK(scene.app.world().despawn(scene.cart));
+    scene.run(3);
+    CHECK(scene.rider().stage == 0U);
+    CHECK(!scene.app.world().has<transform3d::Riding>(scene.body));
+}
+
 TEST_CASE("ride3d: a seat too far, taken or Disabled is refused") {
     Scene scene;
     scene.at().x = 10.0F;

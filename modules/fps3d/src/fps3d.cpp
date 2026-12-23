@@ -57,6 +57,18 @@ struct Input {
     }
 };
 
+/// Raises actions of the game.
+struct Raise {
+    app::Actions* actions = nullptr;
+    const app::ActionNames* names = nullptr;
+
+    void operator()(std::uint32_t action) const {
+        if (actions != nullptr && names != nullptr && action < names->names.size()) {
+            actions->raise(names->names[action]);
+        }
+    }
+};
+
 Input input_of(const ecs::World& world) {
     return Input{world.resource<app::Actions>(), world.resource<app::ActionNames>()};
 }
@@ -137,6 +149,33 @@ Vec3 wished(const Walk& walk, const Input& input, float yaw) {
     return ((right * x) + (front * -y)) * (running ? walk.run_speed : walk.speed);
 }
 
+/// The way to where `goal` leads this tick along the ground: the velocity there, none once it has
+/// arrived.
+Vec3 led(const ecs::World& world, ecs::Entity entity, const Walk& walk, WalkTo& goal,
+         const tag::Tagged& tagged, const Raise& raise) {
+    const auto* from = world.get<transform3d::Position>(entity);
+    const ecs::Entity target = tagged.find(goal.target);
+    const auto* to = goal.on && world.is_alive(target) && target != entity
+                         ? world.get<transform3d::Position>(target)
+                         : nullptr;
+    if (from == nullptr || to == nullptr) {
+        goal.arrived = false;
+        return {};
+    }
+    const Vec3 way{to->x - from->x, 0.0F, to->z - from->z};
+    const float distance = length(way);
+    const float near = std::max(goal.stop, 0.0F);
+    if (distance <= near + (goal.arrived ? std::max(goal.slack, 0.0F) : slack)) {
+        if (!goal.arrived) {
+            goal.arrived = true;
+            raise(goal.arrived_action);
+        }
+        return {};
+    }
+    goal.arrived = false;
+    return way * ((goal.run ? walk.run_speed : walk.speed) / distance);
+}
+
 /// Jumps if the press is kept and the ground is good (or was a moment ago).
 bool try_jump(Walk& walk, Vec3& velocity, float step) {
     walk.held = std::max(0.0F, walk.held - step);
@@ -193,11 +232,10 @@ Vec3 keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk, V
     return {0.0F, 0.0F, 0.0F};
 }
 
-/// The velocity of one Walk for this tick.
+/// The velocity of one Walk for this tick, which would go at `target` along the ground.
 void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d::Velocity& speed,
-           const Input& input, float step, float ground) {
+           Vec3 target, float step, float ground) {
     Vec3 velocity{speed.x, speed.y, speed.z};
-    const Vec3 target = wished(walk, input, yaw_of(world, entity));
     const bool asked = dot(target, target) > 0.0F;
     Vec3 flat{velocity.x, 0.0F, velocity.z};
     if (walk.grounded) {
@@ -209,9 +247,6 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     walk.wish_x = flat.x;
     walk.wish_z = flat.z;
     flat = off_steep(world, entity, flat, ground);
-    if (input.pressed(walk.jump, "jump")) {
-        walk.held = std::max(walk.buffer, step);
-    }
     if (try_jump(walk, velocity, step)) {
         velocity = {flat.x, velocity.y, flat.z};
     } else if (walk.grounded) {
@@ -374,6 +409,22 @@ void add_rotations(ecs::World& world,
     }
 }
 
+/// Holds the eye back from the height of a carried body; hands what is left to the offset that
+/// settles once the body moves by itself.
+void ride_out(Eye& eye, bool carried, float height, float step) {
+    if (!carried) {
+        eye.offset += eye.lag;
+        eye.lag = 0.0F;
+    } else if (eye.followed && eye.heave_ease > 0.0F) {
+        eye.lag += eye.last_height - height;
+        eye.lag *= 1.0F - std::min(step / eye.heave_ease, 1.0F);
+    } else {
+        eye.lag = 0.0F;
+    }
+    eye.last_height = height;
+    eye.followed = true;
+}
+
 /// Puts one Eye at the eyes of its body.
 void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Position& at,
                float step, std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
@@ -401,14 +452,15 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     if (walk != nullptr) {
         eye.offset -= walk->stepped;
     }
+    ride_out(eye, velocity == nullptr, position->y, step);
     eye.offset *= 1.0F - std::clamp(eye.settle, 0.0F, 1.0F);
     const float yaw = look != nullptr ? look->yaw : 0.0F;
     const float pitch = look != nullptr ? look->pitch : 0.0F;
     const float dip = eye.bob * eye.step_dip;
     const float side = 0.5F * eye.bob * eye.step_side;
     const Vec3 right = cross(front_of(yaw), up);
-    const Vec3 place =
-        transform3d::vec(*position) + (up * (eye.height + eye.offset - dip)) + (right * side);
+    const Vec3 place = transform3d::vec(*position) +
+                       (up * (eye.height + eye.lag + eye.offset - dip)) + (right * side);
     at = {place.x, place.y, place.z};
     turn(world, entity, transform3d::Rotation{yaw, pitch, 0.0F}, unturned);
 }
@@ -464,15 +516,25 @@ void walk(ecs::World& world) {
     const Input input = input_of(world);
     const float step = world.resource<app::Time>()->fixed_delta;
     const float ground = ground_of(world);
-    world.each<Walk, transform3d::Velocity>(
-        [&](ecs::Entity entity, Walk& walk, transform3d::Velocity& speed) {
-            if (world.has<transform2d::Disabled>(entity)) {
-                // Frozen where it is: nothing stops a disabled body, so it must not drift.
-                speed = transform3d::Velocity{};
-                return;
-            }
-            steer(world, entity, walk, speed, input, step, ground);
-        });
+    const Raise raise{world.resource<app::Actions>(), world.resource<app::ActionNames>()};
+    const tag::Tagged tagged = tag::tagged(world);
+    world.each<Walk, transform3d::Velocity>([&](ecs::Entity entity, Walk& walk,
+                                                transform3d::Velocity& speed) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            // Frozen where it is: nothing stops a disabled body, so it must not drift.
+            speed = transform3d::Velocity{};
+            return;
+        }
+        if (auto* goal = world.get<WalkTo>(entity); goal != nullptr) {
+            steer(world, entity, walk, speed, led(world, entity, walk, *goal, tagged, raise), step,
+                  ground);
+            return;
+        }
+        if (input.pressed(walk.jump, "jump")) {
+            walk.held = std::max(walk.buffer, step);
+        }
+        steer(world, entity, walk, speed, wished(walk, input, yaw_of(world, entity)), step, ground);
+    });
     // Carried by something else, a body has no speed of its own: its walk starts anew after.
     world.each<Walk>([&](ecs::Entity entity, Walk& walk) {
         if (!world.has<transform3d::Velocity>(entity)) {

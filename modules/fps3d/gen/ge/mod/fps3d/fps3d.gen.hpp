@@ -102,7 +102,30 @@ struct Walk {
     [[nodiscard]] friend bool operator==(const Walk&, const Walk&) = default;
 };
 
-/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset, phase, step_side and step_dip are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, where it is in its steps, and the sway of the step itself: step_side from -1, left, to 1, right, and step_dip from 0 to 1, down). The last two move with the walk even with bob 0: bind them to sway what is held in view, a lamp's light or a part of the screen.
+/// Leads the entity's Walk to a place instead of the actions, which it no longer hears: straight to the entity that answers to target (a tag.Tag; the oldest when several do), at the Walk's speed, or its run_speed with run. It stops stop world units from it (measured along the ground, from the middle of one to the middle of the other), is then arrived, and raises arrived_action; it sets off again when the target is more than slack further than that. While on is off, or nothing answers to target, it stands still. It finds no way around: it slides along what stops it, so give it a clear way, or places to go to one after the other. A walk down a beach, a companion who follows, a guide, a creature that comes closer. A body that shows where it goes is turned by something else (animation3d.Heading).
+struct WalkTo {
+    std::uint32_t target = 4294967295U;
+    bool on = true;
+    float stop = 1.0F;
+    float slack = 0.5F;
+    bool run = false;
+    std::uint32_t arrived_action = 4294967295U;
+    bool arrived = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(target);
+        hasher.add(on);
+        hasher.add(stop);
+        hasher.add(slack);
+        hasher.add(run);
+        hasher.add(arrived_action);
+        hasher.add(arrived);
+    }
+
+    [[nodiscard]] friend bool operator==(const WalkTo&, const WalkTo&) = default;
+};
+
+/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). While the body is carried (it has no transform3d.Velocity: a seat in a boat, a cart, a horse), the eye does not stick to its height: it joins it over about heave_ease seconds (0: at once), so that a swell or a gait is felt and its jolts are not. Sideways and ahead it stays exact, and what carries never rolls or pitches the view. What is left of that delay when the body walks again is taken as a step is, by settle. lag, last_height and followed keep that delay. sway, offset, phase, step_side and step_dip are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, where it is in its steps, and the sway of the step itself: step_side from -1, left, to 1, right, and step_dip from 0 to 1, down). The last two move with the walk even with bob 0: bind them to sway what is held in view, a lamp's light or a part of the screen.
 struct Eye {
     std::uint32_t body = 4294967295U;
     float height = 0.7F;
@@ -114,6 +137,10 @@ struct Eye {
     float phase = 0.0F;
     float step_side = 0.0F;
     float step_dip = 0.0F;
+    float heave_ease = 0.2F;
+    float lag = 0.0F;
+    float last_height = 0.0F;
+    bool followed = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(body);
@@ -126,6 +153,10 @@ struct Eye {
         hasher.add(phase);
         hasher.add(step_side);
         hasher.add(step_dip);
+        hasher.add(heave_ease);
+        hasher.add(lag);
+        hasher.add(last_height);
+        hasher.add(followed);
     }
 
     [[nodiscard]] friend bool operator==(const Eye&, const Eye&) = default;
@@ -156,7 +187,7 @@ struct Carried {
 /// Runs in FixedUpdate.
 void look(::ge::ecs::World& world);
 
-/// Sets the Velocity of every Walk from its actions, its ground and its gravity, and makes it jump.
+/// Sets the Velocity of every Walk from its actions, or from its WalkTo, its ground and its gravity, and makes it jump.
 /// Runs in FixedUpdate.
 void walk(::ge::ecs::World& world);
 

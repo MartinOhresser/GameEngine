@@ -453,9 +453,9 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 
 constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Animator", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Animator>}, {"Clip", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Clip>}, {"Heading", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Heading>}}};
 
-constexpr std::array<std::string_view, 6> system_0_reads{"tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 9> system_0_reads{"tag.Tag", "transform3d.Position", "transform3d.OnPlane", "transform3d.Riding", "transform3d.Attach", "transform2d.Owner", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"animation3d.Heading", "transform3d.Rotation"};
-constexpr std::array<std::string_view, 8> system_1_reads{"animation3d.Clip", "model3d.Model", "transform3d.Position", "transform3d.Scale", "transform3d.OnPlane", "transform2d.Position", "transform2d.Disabled", "transform2d.WorldSpeed"};
+constexpr std::array<std::string_view, 11> system_1_reads{"animation3d.Clip", "model3d.Model", "transform3d.Position", "transform3d.Scale", "transform3d.OnPlane", "transform3d.Riding", "transform3d.Attach", "transform2d.Owner", "transform2d.Position", "transform2d.Disabled", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 3> system_1_writes{"animation3d.Animator", "model3d.Pose", "model3d.Held"};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"animation3d.head", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"animation3d.animate", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 

@@ -571,6 +571,33 @@ constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"height", "f3
 
 void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Riding component;
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Riding* component = world.get<Riding>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    return std::nullopt;
+}
+
+bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Riding* component = world.get<Riding>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 0> component_8_fields{};
+
+void insert_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     ToPlane component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "scale") {
@@ -580,7 +607,7 @@ void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_9(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const ToPlane* component = world.get<ToPlane>(entity);
     if (component == nullptr) {
@@ -592,7 +619,7 @@ std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     ToPlane* component = world.get<ToPlane>(entity);
@@ -606,14 +633,14 @@ bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_8_fields{{{"scale", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 1> component_9_fields{{{"scale", "f32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
     return world.entities_with<T>();
 }
 
-constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Position>}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Velocity>}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Rotation>}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Orientation>}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Scale>}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Attach>}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Flex>}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<OnPlane>}, {"ToPlane", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<ToPlane>}}};
+constexpr std::array<::ge::app::ComponentInfo, 10> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Position>}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Velocity>}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Rotation>}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Orientation>}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Scale>}, {"Attach", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Attach>}, {"Flex", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Flex>}, {"OnPlane", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<OnPlane>}, {"Riding", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<Riding>}, {"ToPlane", false, component_9_fields, insert_component_9, read_component_9, write_component_9, &entities_with<ToPlane>}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform3d.Velocity", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Position"};
