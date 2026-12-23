@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 MODELS = ROOT / "games/ilot/models"
-PARTS = ["lumieres", "lumiere"]
+PARTS = ["lumieres", "lumiere", "rames_rangees"]
 
 # The light of the concept images (the presets of the preview), in the engine's units: three.js
 # divides a light by pi, the engine does not.
@@ -53,13 +53,15 @@ class Showcase:
         self.entities.append({"name": name, "components": components} if name else {"components": components})
 
     def place(self, name: str, x: float, z: float, yaw: float = 0.0, index: int = 0, y: float = 0.0,
-              lit: bool = False, lod: int = 0, vary: float = 0.0) -> None:
+              lit: bool = False, lod: int = 0, vary: float = 0.0, hide: str = "") -> None:
         files = self.variant(name, index)["files"]
         file = files[min(lod, len(files) - 1)]["file"]
         self.files.add(file)
         components = {"transform3d.Position": {"x": round(x, 2), "y": round(y, 2), "z": round(z, 2)},
                       "model3d.Model": {"model": file.removesuffix(".glb"), "vary": vary},
                       "model3d.Switch": {"on": lit, "part": PARTS[0], "part2": PARTS[1]}}
+        if hide:
+            components["model3d.Switch"] = {"on": True, "off": hide}
         if yaw:
             components["transform3d.Rotation"] = {"yaw": yaw}
         self.add(components)
@@ -203,6 +205,20 @@ class Showcase:
         self.place("maelle", -0.8, 0.0, 160)
         self.place("joss", 1.6, -0.6, 200)
 
+    def seat(self, boat: str, z: float = -0.62, at=(0.0, 0.35, 1.6), fov: float = 75) -> None:
+        """A rowboat seen by who sits in it, and Maelle's raft ahead."""
+        self.world("jour", (0.0, 1.17, z), (at[0], at[1], z + at[2]), fov=fov)
+        oars = boat == "barque"
+        self.place(boat, 0.0, 0.0, 0, hide="rames_rangees" if oars else "")
+        for name, x, turn in (("rame_vue_g", 0.738, -28), ("rame_vue_d", -0.738, 208)) if oars else ():
+            self.place(name, x, -0.14, turn, y=0.696)
+        self.place("radeau", 0.6, 5.2, 25)
+
+    def raft(self) -> None:
+        """Maelle's raft seen from the boat coming alongside."""
+        self.world("jour", (0.0, 1.17, 3.3), (0.0, 0.4, 0.0), fov=65)
+        self.place("radeau", 0.0, 0.0, 25)
+
     def felling(self) -> None:
         """The palm and its two notched states, the notch seen nearly in profile."""
         self.world("jour", (0.0, 1.5, 3.0), (0.0, 1.2, 0.0), fov=55)
@@ -258,7 +274,7 @@ def write(out: Path) -> None:
     (out / "scenarios").mkdir(exist_ok=True)
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
-              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "oeuvres": lambda s: s.works(),
+              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()
