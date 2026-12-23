@@ -41,11 +41,6 @@ def _told(tag, before=False):
     return {"dialogue.Condition": {"source": tag, "field": "dialogue.Line.times", **({"min": 0, "max": 0} if before else {})}}
 
 
-def _has(flag):
-    """For a line that is only said once that toggle is on (its opposite: _until)."""
-    return {"dialogue.Condition": {"source": flag, "field": "toggle.Toggle.on"}}
-
-
 def _in_turn(who, keys):
     """A talk said again and again: the first of keys the first time, then the next, and the last from then on."""
     def said(key):
@@ -68,15 +63,14 @@ TALKS = {
         ("shell", 1), ("water", 2), ("spring", 1), ("pot", 1), ("drunk", 1), ("camp", 2), ("settle", 2), ("salvage", 1),
         ("bowl_two", 1), ("letter", 1), ("keel", 1), ("cabin_two", 3), ("rainwater", 3), ("drops", 1), ("storm", 1),
         ("held", 1), ("dryer", 3), ("dried", 1), ("tasks", 2), ("helped", 1), ("pile", 1), ("week", 2), ("stored", 1),
-        ("beacon", 3), ("answer", 2), ("house", 3), ("wall", 1))},
+        ("beacon", 3), ("answer", 2), ("house", 3), ("wall", 1),
+        ("dusk", 1))},
     # A step may be missing, and each cuts the thought of the one before: what comes first is said by whichever is first.
     "think_shells": ([(None, "think.lit.1", {"tag.Tag": {"tag": "fire_told"}}), (None, "think.lit.2"),
                       (None, "think.shells.1")], []),
     "think_rod": ([(None, "think.rod.1", _told("fire_told", before=True)), (None, "think.rod.2", _told("fire_told", before=True)),
                    (None, "think.rod.3", _until("has_rope"))], []),
     "think_boat": ([(None, "think.boat.1"), (None, "think.boat.2"), (None, "think.boat.3")], []),
-    # The evening, once: there is no clock, the sky says the rest.
-    "think_evening": ([(None, "think.evening.1", _until("has_shelter")), (None, "think.evening.2", _has("has_shelter"))], []),
     "think_shelter": ([(None, "think.meal.1", {"tag.Tag": {"tag": "meal_told"}}), (None, "think.shelter.1"),
                        (None, "think.shelter.2", {"tag.Tag": {"tag": "notebook_told"}}),
                        (None, "think.shelter.3")], []),
@@ -136,7 +130,8 @@ TALKS = {
 THOUGHTS = {
     **sea.THOUGHTS, **{f"begin_{step}": f"think_{step}" for step in (*STEPS, *WORKS)
                         if step not in ("wake", "home")},
-    "first_shell": "think_shell", "evening_comes": "think_evening",
+    "first_shell": "think_shell", 
+    "evening_nears": "think_dusk",          # there is no clock on the screen: this says it, while the shelter is built
     "spring_seen": "think_spring", "pot_filled": "think_pot", "first_drink": "think_drunk",
     "found_bowl": "think_bowl_two", "found_letter": "think_letter",     # what the wreck gives, beside its planks
     "keel_reached": "think_keel",           # all that could be taken off the wreck is off
@@ -190,11 +185,8 @@ GOALS = {
     "house": [("stone", "stone", AMOUNT, 60), ("plank", "plank", AMOUNT, 20), ("wood", "wood", AMOUNT, 12),
               ("leaf", "leaf", AMOUNT, 8), ("build", "carrier", SHARE, 1)],
 }
-# What each thing takes, by kind, all its stages together: a thought says it as the step begins, and each kind has its line,
-# goal.<step>.<kind>. lacks.<kind> is what a work begun still waits for, under hud.lacks.
-KINDS = {"wood": ("Bois", "Wood"), "stone": ("Pierres", "Stones"), "leaf": ("Palmes", "Palm leaves"),
-         "plank": ("Planches", "Planks"), "rope": ("Cordes", "Ropes"), "canvas": ("Toile", "Canvas"), "fish": ("Poissons", "Fish")}
-ONE = {"rope": ("Corde", "Rope")}         # said so when there is only one
+# What each thing takes, by kind, all its stages together. A thought says it as the step begins; hud.py writes the lines that
+# count it, with the names of gain.<kind>.
 RECIPES = {
     "axe": {"wood": 1, "stone": 2}, "fire": {"wood": 2}, "rod": {"wood": 1, "rope": 1}, "shelter": {"wood": 4, "leaf": 6},
     "cabin": {"wood": 10, "leaf": 4}, "boat": {"plank": 12, "rope": 1},
@@ -208,8 +200,7 @@ _WORDS = {
     "think.lit.1": words._WORDS["think.rod.1"], "think.lit.2": words._WORDS["think.rod.2"],
     "think.shells.1": ("Du feu, et rien à mettre dessus. Voyons les flaques.",
                        "A fire, and nothing to put on it. Let us try the rock pools."),
-    "think.evening.1": ("Le soleil baisse. Il me faut un abri.", "The sun is going down. I need a shelter."),
-    "think.evening.2": ("Le soleil baisse. Restons près du feu.", "The sun is going down. Let us stay by the fire."),
+    "think.dusk.1": ("Le soleil baisse. Il me faut un abri.", "The sun is going down. I need a shelter."),
     "think.shell.1": ("Il était fermé. J'ai insisté poliment, avec une pierre.",
                       "It was closed. I insisted politely, with a stone."),
     "think.meal.1": words._WORDS["think.wood.1"],
@@ -460,6 +451,12 @@ _WORDS = {
     "gain.water": ("+{value}  Eau", "+{value}  Water"), "gain.canvas": ("+{value}  Toile", "+{value}  Canvas"),
     "gain.dried": ("+{value}  Poisson séché", "+{value}  Dried fish"),
     # --- what just happened
+    "hud.lacks": ("Il manque", "Still missing"),
+    "say.fish_ready": ("C'est cuit, et presque pas brûlé.", "It is done, and hardly burnt."),
+    "say.too_big": words._WORDS["say.tough"],
+    "goal.fish.cook": ("Les cuire sur la broche : {value} / 2", "Cook them on the spit: {value} / 2"),
+    "goal.cabin": ("Des murs avant la nuit", "Walls before night"),
+    "goal.night": ("Une nuit au sec", "A night in the dry"),
     "say.big_rock": ("Trop lourd pour moi. Une plus petite fera l'affaire.", "Too heavy for me. A smaller one will do."),
     "say.salty": ("Salée. Évidemment.", "Salty. Of course."),
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
@@ -490,13 +487,7 @@ _WORDS = {
 
 _LANDS = ("basile.", "name.basile", "think.basile.", "ask.basile", "me.three", "me.about", "goal.basile", "do.talk_basile")
 _LATER = ("basile.works", "basile.season", "basile.thirteen")       # what he says in age 1 only
-_LACKS = {"hud.lacks": ("Il manque", "Still missing"),
-          **{f"lacks.{kind}": tuple(f"{name}{colon} {{value}}" for name, colon in zip(names, (" :", ":")))
-             for kind, names in KINDS.items()}}
-_TAKES = {f"goal.{step}.{kind}": tuple(f"{name}{colon} {{value}} / {many}" for name, colon
-                                       in zip((ONE if many == 1 else KINDS).get(kind, KINDS[kind]), (" :", ":")))
-          for step, takes in RECIPES.items() for kind, many in takes.items()}
-KEPT = {**_LACKS, **_TAKES, **sea.KEPT, **{key: pair for key, pair in age1._WORDS.items() if key.startswith(_LANDS) and key not in _LATER},
+KEPT = {**sea.KEPT, **{key: pair for key, pair in age1._WORDS.items() if key.startswith(_LANDS) and key not in _LATER},
         **_WORDS}
 WORDS = {language: {key: pair[number] for key, pair in KEPT.items()} for number, language in enumerate(("fr", "en"))}
 
@@ -511,7 +502,7 @@ def problems():
     said = {key for lines, answers in TALKS.values() for key in [line[1] for line in lines] + [answer[0] for answer in answers]}
     found += [f"{key} is {len(text)} letters long" for key in said & set(_WORDS) for text in _WORDS[key]
               if len(text) > words.LONGEST]
-    shown = ("goal", "do", "gain", "say", "plan", "title")
+    shown = ("goal", "do", "gain", "say", "plan", "title", "hud")
     found += [f"nobody says {key}" for key in _WORDS if key.split(".")[0] not in shown and key not in said]
     reached = set(opened.values()) | {talk for talks in AGAIN.values() for talk, _ in talks} | {
         to for lines, answers in TALKS.values() for to in [answer[1] for answer in answers] + [
@@ -519,11 +510,9 @@ def problems():
     found += [f"nothing opens {talk}" for talk in TALKS if talk not in reached and talk in _OWN]
     found += [f"goal.{step}{line} has no words" for step, lines in GOALS.items()
               for line in ("", *(f".{name}" for name, *_ in lines)) if f"goal.{step}{line}" not in KEPT]
-    # What a line counts, and what it says, is what the recipe takes.
+    # What a line counts is what the recipe takes.
     found += [f"goal.{step}.{name} counts {most[2]}, its recipe is another" for step, lines in GOALS.items()
               for name, *most in lines if most and RECIPES.get(step, {}).get(name, most[2]) != most[2]]
-    found += [f"{key} has not the number of its recipe" for key, pair in _TAKES.items() for number, text in enumerate(pair)
-              if not KEPT[key][number].endswith(text[text.index("{value}"):])]
     found += [f"plan.{plan}{more} has no words" for plan in PLANS for more in ("", ".words")
               if f"plan.{plan}{more}" not in KEPT]
     found += [f"goal.settle has no line {work}" for work in WORKS if work not in [name for name, *_ in GOALS["settle"]]]
