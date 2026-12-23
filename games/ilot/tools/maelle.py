@@ -6,8 +6,8 @@ Four come from the game:
 
     maelle_comes    she may come aboard: she takes the free place of the boat (its tag boat_place)
     maelle_leaves   the boat is home: she gets off onto the nearest dry ground (refused while there is none, and she
-                    then waits for the next one)
-    maelle_goes     what there was to say is said: she walks to the entity tagged maelle_spot
+                    then waits for the next one), and walks to the entity tagged maelle_spot
+    maelle_listens  she is spoken to on her raft: she lowers her arms
     maelle_sees     raised here when what she looks for is near: the raft can answer to it too
 
 and four say what became of it: maelle_boards, maelle_lands, maelle_there (she has reached her spot), and maelle_stays
@@ -20,7 +20,7 @@ and animation3d."""
 
 from kit import entity, on, press, tag, watch, xyz
 
-MOODS = ["adrift", "rises", "calls", "boards", "rides", "ashore"]
+MOODS = ["adrift", "rises", "calls", "boards", "rides", "stands"]
 SET, TURN, MOVING = "animation3d.Animator.set", "animation3d.Heading.turn", "animation3d.Animator.moving"
 RISES, BOARDS = 175, 165  # ticks: the end of the gestures redresser and embarquer, 3 s and 2.8 s
 TURNS = 110         # degrees a second
@@ -71,13 +71,13 @@ def moods():
     return [
         clip("adrift", "epuise"), clip("rises", "redresser", fade=0.25), clip("calls", "appeler", fade=0.25),
         clip("boards", "embarquer", fade=0.3), clip("rides", "assis", fade=0.4),
-        clip("ashore", "repos", fade=0.5), clip("ashore", "marche", priority=1, field=MOVING, min=0.25),
+        clip("stands", "repos", fade=0.5), clip("stands", "marche", priority=1, field=MOVING, min=0.25),
         entity(None, watch("maelle", "animation3d.Heading.near", "maelle_sees", 1)),
         becomes("rises", "maelle_sees"),
         entity(None, press("maelle_sees", "maelle_calls", RISES)), becomes("calls", "maelle_calls"),
         # In the boat, her seat turns her: she no longer turns by herself.
         becomes("boards", "maelle_boards"), entity(None, on("maelle_boards", "maelle", TURN, 0)),
         entity(None, press("maelle_boards", "maelle_sits", BOARDS)), becomes("rides", "maelle_sits"),
-        becomes("ashore", "maelle_lands"), entity(None, on("maelle_lands", "maelle", TURN, TURNS)),
-        entity(None, on("maelle_goes", "maelle", "fps3d.WalkTo.on", 1)),
+        becomes("stands", "maelle_listens"), becomes("stands", "maelle_lands"), entity(None, on("maelle_lands", "maelle", TURN, TURNS)),
+        entity(None, on("maelle_lands", "maelle", "fps3d.WalkTo.on", 1)),
     ]

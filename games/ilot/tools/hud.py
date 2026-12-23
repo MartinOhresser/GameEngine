@@ -108,10 +108,9 @@ def helps():
 
 def ashore():
     """The way out of the boat, said only near the shore and where there is ground to step on."""
-    seen = lambda: hud.when("walker", "ride3d.Rider.can_leave", also=("near_shore", ON, 1, 1))
+    seen = lambda: hud.when("may_step", ON)
     stack, pill = hud.stack("ashore", (0.5, 1), 0, -66, (0.5, 0.5), {**hud.frame("pill", (12, 8), height=46), **seen()}, gap=12)
-    on_keys = ("walker", "ride3d.Rider.can_leave", 1, 1)
-    return [pill, *hud.key(stack, 0, "key.leave", "key.leave_pad", also=on_keys),
+    return [pill, *hud.key(stack, 0, "key.leave", "key.leave_pad", also=("may_step", ON, 1, 1)),
             hud.item(stack, 1, hud.text("do.ashore", hud.look.prompt), seen())]
 
 

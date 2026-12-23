@@ -57,7 +57,7 @@ THOUGHTS = {
 # action: what is said on the way back
 CHATTER = {"begin_home": "home_smoke", "home_half": "home_fish", "home_near": "home_sand"}
 # action that opens a talk held with her, the player still: the raft reached (E), then the sand under both feet
-MEETINGS = {"talk": "raft", "maelle_lands": "landing"}
+MEETINGS = {"talk": "raft", "maelle_speaks": "landing"}
 
 # step: its lines, in the shape of hud.py: (line, tag, field, how many), or a line that is
 # only said. sign_seen, aboard, raft_reached, maelle_aboard and landed (on at maelle_lands) are flags (toggle.Toggle) of

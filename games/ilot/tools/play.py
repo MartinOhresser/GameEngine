@@ -417,8 +417,10 @@ def rows_home(p):
     """Back to the beach by the camp: the player gets off, she follows, and they say what comes next."""
     p.wait(200)
     rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("home")
-    p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(60)
-    talks(p, "step_beacon")
+    p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
+    for _ in range(4):  # the eyes follow her up the beach
+        p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
+    talks(p.on("held_still"), "step_beacon")
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
@@ -482,6 +484,8 @@ def skips_to(p, step):
     names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail"]
     ends = {"axe": "axe_made", "night": "slept"}  # these end their step by themselves
     for name in names[:names.index(step)]:
+        if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
+            p.on("step_cabin").on("may_plan").press("placed")
         p.on(f"step_{name}").press(ends.get(name, f"done_{name}"))
     return p.on(f"step_{step}")
 

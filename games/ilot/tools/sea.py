@@ -18,6 +18,7 @@ CLOSER = 28             # the angle of view the eyes narrow to, on the yellow do
 SLIDES = 4.2            # metres, from where the boat is mended to where it floats
 HALF_WAY, HOME = 105, 70  # the x of the middle of the lagoon, and the one under which the shore is near
 REACHED = 7.5           # metres from the raft: near enough to talk, and to step across
+TO_BEACH = 90           # the yaw of who looks from the sea to the beach
 
 
 def flag(name, turned_on, off=None, *more):
@@ -120,10 +121,12 @@ def raft():
         entity("raft_heard", {
             "transform3d.Position": xyz(x, 2, z), "sound.Loop": {"sound": "sail", "fade": 2},
             "sound3d.Source": {"full": 4, "reach": 70}}, there),
-        # The hull comes near, whoever is in it.
-        entity("raft_near", {"transform3d.Position": xyz(x, 0, z), "collision3d.Sphere": {"radius": REACHED - 2},
-                             "collision3d.Sensor": {"action": "comes_near"}}, during("raft")),
-        flag("raft_reached", "reaches_raft"), entity(None, press("comes_near", "reaches_raft"), during("raft")),
+        # How far the player is, seated or not: a seated body is no moving one, and no Sensor notices it.
+        entity("raft_near", tag("raft_near"), {
+            "transform3d.Position": xyz(x, 0, z), "transform3d.Rotation": {},
+            "animation3d.Heading": {"turn": 0, "toward": "walker", "within": REACHED - 1.5}}),
+        entity(None, watch("raft_near", "animation3d.Heading.near", "reaches_raft", 1), during("raft")),
+        flag("raft_reached", "reaches_raft"),
         entity("stranger", {
             "transform3d.Position": xyz(x + 0.2, 1.15, z + 0.1), "collision3d.Sphere": {"radius": 1.1},
             "interact3d.Usable": {"prompt": "do.talk", "action": "talk", "range": REACHED}},
@@ -141,6 +144,7 @@ def her(spot):
         entity("maelle_spot", tag("maelle_spot"), {"transform3d.Position": xyz(spot[0], 0, spot[1])}),
         *maelle.moods(), flag("maelle_aboard", "maelle_boards"), flag("landed", "maelle_lands"),
         entity(None, press("talked", "let_go")),
+        entity(None, press("hold_still", "maelle_listens"), during("raft")),
         entity(None, press("talked", "maelle_comes", 10), during("raft")),
         entity(None, press("talked", "done_raft"), during("raft")),
         # The boat was a little too far: she tries again.
@@ -152,10 +156,19 @@ def her(spot):
         flag("may_land", "lets_her_land", "boarded"),
         entity(None, press("ashore", "lets_her_land"), while_on("near_shore", False, "maelle_aboard")),
         entity(None, press("lets_her_land", "maelle_leaves", 40), while_on("landed", True)),
+        # She gets off where she looks: to the beach, not to the open sea she was turned to.
+        entity(None, on("lets_her_land", "maelle", "transform3d.Rotation.yaw", TO_BEACH)),
+        # Where to get off is said near the shore only: there is ground under the raft too.
+        flag("may_step", "finds_ground", "loses_ground"),
+        entity(None, watch("walker", "ride3d.Rider.can_leave", "finds_ground", 1, once=False), while_on("near_shore")),
+        entity(None, watch("walker", "ride3d.Rider.can_leave", "loses_ground", 0, 0, once=False)),
         entity(None, watch("maelle", "ride3d.Rider.can_leave", "maelle_leaves", 1, once=False),
                while_on("may_land", False, "landed", True)),
         entity(None, press("talked", "done_home"), during("home", "landed")),
-        entity(None, press("done_home", "maelle_goes", 20)),
+        # She walks up the beach and turns round; in case something stops her, she speaks from there.
+        entity(None, press("maelle_lands", "maelle_late", 600)),
+        *[entity(None, press(action, "maelle_speaks"), during("home", "held_still", True))
+          for action in ("maelle_there", "maelle_late")],
     ]
 
 
@@ -189,13 +202,15 @@ def heard():
 def everything(boat_at, spot, mark):
     """boat_at: where it is mended; spot: where Maelle goes to on the beach; mark: story.mark."""
     x, z = RAFT
-    gold = {"mesh3d.Sphere": {"radius": 0.3}, "mesh3d.Material": {**rgb(0xFFD25A), "glow": 1.3}}
+    def gold(radius):
+        return {"mesh3d.Sphere": {"radius": radius}, "mesh3d.Material": {**rgb(0xFFD25A), "glow": 1.3}}
+
     return [
         *sign(boat_at), *launched(boat_at), *raft(), *her(spot), *crossing(), *heard(),
         mark("lookout", (isle.coast(27, 1.5), 27), 1.5, there_while("step_sign", False, "sign_seen", True), near=6),
         mark("board", (boat_at[0] + SLIDES, boat_at[1]), 2.4, there_while("step_sail", False, "aboard", True), near=3),
-        entity("mark_raft", {"transform3d.Position": xyz(x, 5.2, z), **gold},
+        entity("mark_raft", {"transform3d.Position": xyz(x, 5.2, z), **gold(0.3)},
                there_while("step_raft", False, "raft_reached", True)),
-        entity("mark_home", {"transform3d.Position": xyz(isle.coast(27, 2), 3, 27), **gold},
-               there_while("step_home", False, "maelle_aboard")),
+        entity("mark_home", {"transform3d.Position": xyz(spot[0], 3.4, spot[1]), **gold(0.22)},
+               there_while("step_home", False, "rowing")),
     ]
