@@ -1,0 +1,21 @@
+// Keyboard and mouse: W A S D or Z Q S D (and the arrows) walk, the mouse looks, Shift runs, Space
+// jumps, Escape gives the pointer back. Gamepad: the left stick walks, the right one looks.
+{
+  "schema_version": 1,
+  "bindings": [
+    { "action": "move_x",
+      "sources": { "key:d": 1, "key:right": 1, "key:a": -1, "key:q": -1, "key:left": -1,
+                   "pad:left_x": 1 } },
+    { "action": "move_y",
+      "sources": { "key:w": -1, "key:z": -1, "key:up": -1, "key:s": 1, "key:down": 1,
+                   "pad:left_y": 1 } },
+    { "action": "look_x", "sources": { "mouse:dx": 1 } },
+    { "action": "look_y", "sources": { "mouse:dy": 1 } },
+    { "action": "turn_x", "sources": { "pad:right_x": 1 } },
+    { "action": "turn_y", "sources": { "pad:right_y": 1 } },
+    { "action": "run",
+      "sources": { "key:left_shift": 1, "key:right_shift": 1, "pad:left_stick": 1 } },
+    { "action": "jump", "sources": { "key:space": 1, "pad:south": 1 } },
+    { "action": "menu", "sources": { "key:escape": 1, "pad:start": 1 } },
+  ],
+}

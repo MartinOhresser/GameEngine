@@ -49,7 +49,7 @@ public:
               std::span<const app::WaterCommand> waters, const WaterFrame& frame) const;
 
 private:
-    /// How deep the ground is under still water at one height.
+    /// How deep the ground is under still water at one height (`level`), and near enough to it.
     struct Map {
         std::shared_ptr<const HeightField> ground;
         float level = 0.0F;

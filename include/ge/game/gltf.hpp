@@ -3,9 +3,9 @@
 // The reader of 3D models (ADR 0017): binary glTF 2.0 files (`.glb`), as far as the engine's
 // contract goes. Indexed triangles with POSITION and NORMAL (TEXCOORD_0 and COLOR_0 if given),
 // metal-roughness materials with their textures, a hierarchy of nodes (flattened: every mesh
-// placed where its node puts it) and `socket_<name>` nodes. Skins, animations, morph targets,
-// cameras and lights are ignored; sparse accessors, other primitive modes, external buffers and
-// required extensions are refused, with a reason.
+// placed where its node puts it), `socket_<name>` nodes, animations of nodes (ADR 0023). Morph
+// targets, cameras and lights are ignored; sparse accessors, other primitive modes, external
+// buffers and required extensions are refused, with a reason.
 
 #include "ge/app/model.hpp"
 

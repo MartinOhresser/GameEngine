@@ -10,7 +10,7 @@ Conventions : Y en haut, mètres, origine au centre de la base, l'avant vers +z 
 
 ## Les personnages
 
-`habitant` (6 allures), `enfant` (2), `maelle` et `joss` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
+`habitant` (6 allures), `enfant` (2), `maelle`, `joss` et `matelot` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
 
 ```
 habitant > hanches > torse > tete
@@ -51,7 +51,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | `essieu_1` à `essieu_3` | `locomotive`, `wagon` | les essieux, autour de leur axe x |
 | `ballon` | `ballon_captif` | monte et descend (`socket_nacelle` pour y tenir) |
 | `cloche` | `usine_gaz` | la cloche du gazomètre, monte et descend |
-| `outil`, `main` | `canne_peche_vue`, `hachette_pierre_vue`, `maillet_vue`, `poisson_vue`, `rame_vue_g`, `rame_vue_d`, `filet_vue` | l'outil et la main du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre`, `maillet`, `rame`, `filet` |
+| `outil`, `main` | `canne_peche_vue`, `hachette_pierre_vue`, `maillet_vue`, `poisson_vue`, `rame_vue_g`, `rame_vue_d`, `filet_vue`, `epervier_vue`, `epervier_plein_vue` | l'outil et la main du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre`, `maillet`, `rame`, `filet` |
 | `rames_rangees` | `barque` | les rames posées sur les bancs, à cacher quand on rame |
 | `degats` / `reparation` | `epave_nord_1` à `_3` | montrer `degats` tant que l'épave n'est pas réparée, puis `reparation` |
 | `lumiere` | `fumoir`, `four_argile` | les braises et les flammes, quand le feu est pris |
@@ -66,6 +66,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 - **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
 - **Âge 1** : `potager_a` (semé), puis `potager_b`, puis `potager` ; `cercle_pierres_a` (cinq pierres levées), puis `cercle_pierres` (même origine). Les huttes sont `maison_1`. `chemin` (2 m le long de z) se met bout à bout par `socket_avant` et `socket_arriere`. Les chèvres (`chevre`, tête haute ; `chevre_broute`, tête basse, même bête au même indice) se posent sur les `socket_chevre_1` à `_3` de l'`enclos`. Autres places : `socket_porte`, `socket_fumee` (fumoir, four), `socket_travail` (potager, filon), `socket_chantier` (épaves du nord), `socket_echelle` et `socket_vue` (`grand_arbre`, plateforme à 6 m), `socket_saison_1` à `_4` (cercle).
+- **Les deux filets** : l'épuisette (`filet`, `filet_vue`, `filets_sechage`) et l'épervier, qu'on jette et remonte : `epervier` (en tas sur le sable), `epervier_vue` (roulé dans les mains, avant le lancer), `epervier_ouvert` (en l'air, origine au centre à hauteur du bord), `epervier_pose` (à plat, origine à la surface de l'eau), `epervier_plein_vue` (relevé à deux mains), `epervier_plein` (ramené sur le sable). `socket_corde` : là où part la ligne.
 - **La barque et ses rames** : `socket_dame_g` (bâbord, +x) et `socket_dame_d` (tribord, demi-tour compris) reçoivent l'origine de `rame`, ou de `rame_vue_g` / `rame_vue_d` avec la main du joueur. Places (on regarde vers leur +z) : `socket_rameur_avant` (face à l'étrave), `socket_rameur` (face à la poupe), `socket_passager` (à l'avant, face à la poupe), `socket_passager_arriere` (banc arrière, face à l'étrave). Sur `radeau`, `socket_naufrage` : là où Maëlle attend, assise.
 - **Parcelle** : `maison_1`, `maison_2` et `maison_3` tiennent sur la même emprise (environ 6 × 5,5 m) : on remplace l'une par l'autre.
 - **Rues et port** : `rue_pavee` (carré de 4 m, bordures le long de x), `quai` et `quai_escalier` (4 m, l'eau vers +z, `socket_pont` au niveau du sol à 2,67 m), `digue` (8 m à mettre bout à bout le long de x).

@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -84,6 +85,8 @@ struct Frame3D {
     app::ScreenEffects effects; ///< Its exposure, grade and glow (ADR 0018).
     int quality = 2;            ///< `app::setting::graphics_quality`.
     const std::vector<app::WaterCommand>* waters = nullptr;
+    const std::vector<Mat4>* poses =
+        nullptr; ///< Of the copies whose nodes move (ModelCommand::pose).
 };
 
 /// Paints the sky, the shapes and the models with SDL_RenderGeometry into the renderer's current
@@ -171,11 +174,13 @@ private:
         std::uint64_t hidden = 0;
         bool shadow = true;
         bool blended = false; ///< Seen through: blended after what is solid.
+        int node = -1;        ///< Above -1: the copies' nodes move, and it draws one of them.
 
         /// Whether `next` can be drawn in the same go.
         [[nodiscard]] bool joins(const Batch& next) const noexcept {
             return model == next.model && in_view == next.in_view && fov == next.fov &&
-                   hidden == next.hidden && shadow == next.shadow && blended == next.blended;
+                   hidden == next.hidden && shadow == next.shadow && blended == next.blended &&
+                   node == next.node;
         }
     };
 
@@ -205,6 +210,10 @@ private:
 
     /// The copies of a frame, model after model, and the batches that draw them.
     [[nodiscard]] std::vector<Instance> gather(const Frame3D& frame);
+    /// Adds copies of one model drawn alike: in one batch (the last one when it `joins` it), or in
+    /// one a node when their nodes move.
+    void gather_alike(const Frame3D& frame, std::span<const app::ModelCommand* const> alike,
+                      bool blended, bool joins, std::vector<Instance>& copies);
     /// Makes room on the GPU for `count` copies.
     [[nodiscard]] bool reserve_instances(std::size_t count);
     /// The casters of a cascade, seen from the sun (render3d_shadows.cpp).

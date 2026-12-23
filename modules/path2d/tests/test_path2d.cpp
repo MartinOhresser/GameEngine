@@ -143,3 +143,36 @@ TEST_CASE("path2d: a Disabled follower waits") {
     scene.app.run_frames(30);
     CHECK(scene.where(walker).x > 29.0F);
 }
+
+TEST_CASE("path2d: a follower waits at a point with its mark, turns, and goes round again") {
+    Scene scene;
+    const Entity first = scene.point(0U, 0U, 0.0F, 0.0F);
+    const Entity bench = scene.point(0U, 1U, 0.0F, 60.0F);
+    scene.app.world().get<path2d::Waypoint>(bench)->wait = 1.0F;
+    scene.app.world().get<path2d::Waypoint>(bench)->mark = 3U;
+    CHECK(scene.app.world().insert(bench, transform2d::Rotation{180.0F}));
+    CHECK(!first.is_null());
+    const Entity walker = scene.app.world().spawn();
+    path2d::PathFollower follower;
+    follower.speed = 60.0F;
+    follower.loop = true;
+    follower.turn = true;
+    CHECK(scene.app.world().insert(walker, follower));
+    CHECK(scene.app.world().insert(walker, transform2d::Position{}));
+    CHECK(scene.app.world().insert(walker, transform2d::Rotation{}));
+    scene.app.run_frames(30);
+    const auto* own = scene.app.world().get<path2d::PathFollower>(walker);
+    REQUIRE(own != nullptr);
+    CHECK(own->mark == 0U);
+    CHECK(std::abs(scene.app.world().get<transform2d::Rotation>(walker)->angle - 90.0F) < 0.01F);
+    scene.app.run_frames(60); // arrived at 60, half its second is over
+    CHECK(own->mark == 3U);
+    CHECK(own->waiting > 0.0F);
+    CHECK(scene.app.world().get<transform2d::Rotation>(walker)->angle == 180.0F);
+    CHECK(scene.app.world().get<transform2d::Position>(walker)->y == 60.0F);
+    scene.app.run_frames(60);
+    CHECK(own->mark == 0U);
+    CHECK(scene.app.world().get<transform2d::Position>(walker)->y < 60.0F);
+    scene.app.run_frames(300);
+    CHECK(scene.app.world().get<path2d::PathFollower>(walker) != nullptr);
+}

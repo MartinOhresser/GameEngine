@@ -36,6 +36,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | **Une interface discrète en vue à la première personne** : viseur et invite, stocks, gain au ramassage, objectif à coches, heure, carnet, pensées, dialogue avec réponses, tactile | `games/interface3d` | [HUD.md](HUD.md) |
 | Faire parler quelqu'un : répliques, choix, conditions, pensées | module `dialogue` | [DIALOGUES.md](DIALOGUES.md) |
 | **Les gestes à la première personne** : lancer, attendre une touche, répondre à temps, tenir une tension ; frapper en rythme avec le bon outil, abattre, casser, récolter ; choisir un plan, le poser et le bâtir par étapes ; un tirage pondéré par le lieu et l'heure ; des scénarios qui répondent au jeu | `games/gestes3d` | [GESTES.md](GESTES.md) |
+| **Des personnages 3D vivants** : ils marchent sans que leurs pieds glissent, travaillent avec un outil en main, s'assoient, saluent quand on approche ; une foule de cent ou trois cents pour mesurer | `games/personnages3d` | [RENDERING_3D.md](RENDERING_3D.md#donner-vie-à-un-modèle) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 
 ## Les images

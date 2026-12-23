@@ -214,7 +214,7 @@ void Gpu3D::draw_model_shadows(SDL_GPUCommandBuffer* command, SDL_GPURenderPass*
         SDL_BindGPUVertexBuffers(pass, 0U, buffers.data(), 2U);
         const SDL_GPUBufferBinding indices{made.indices, 0U};
         SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
-        for (const app::ModelPart& part : made.source->drawn_parts(batch.hidden)) {
+        for (const app::ModelPart& part : made.source->drawn_parts(batch.hidden, batch.node)) {
             const app::ModelMaterial& material = made.source->materials[part.material];
             const SDL_GPUTextureSamplerBinding base{texture_of(made, material.base_texture),
                                                     sampler_};

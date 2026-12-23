@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace ge::app {
@@ -49,6 +50,9 @@ struct ModelMaterial {
     float alpha_cutoff = 0.5F;
     /// Both faces of its triangles are drawn (a leaf, a sail); off, only the front ones.
     bool double_sided = false;
+    /// How much of the sun a thin or leafy matter lets through to where it does not light it
+    /// (a canopy seen against the sun, cloth): 0 none. glTF's KHR_materials_diffuse_transmission.
+    float through = 0.0F;
     /// The tint of a copy colours it. A file marks such materials with `extras.tint` (leaves,
     /// cloth, roofs); when it marks none, every material takes the tint.
     bool tintable = false;
@@ -78,6 +82,8 @@ struct ModelNode {
     Vec3 translation;
     std::array<float, 4> rotation{0.0F, 0.0F, 0.0F, 1.0F}; ///< x, y, z, w.
     Vec3 scale{1.0F, 1.0F, 1.0F};
+    Mat4 local;      ///< The same as a matrix (a file may give only that one).
+    Mat4 from_model; ///< From the model's space to the node's, as the file places it.
 
     friend bool operator==(const ModelNode&, const ModelNode&) = default;
 };
@@ -87,8 +93,36 @@ struct ModelNode {
 struct ModelSocket {
     std::string name; ///< Without "socket_".
     Mat4 transform;
+    std::uint32_t node = 0; ///< Its index in the model's nodes: it moves with them.
 
     friend bool operator==(const ModelSocket&, const ModelSocket&) = default;
+};
+
+/// How one node moves during an animation: its translation, rotation or scale at given moments,
+/// and straight on from one to the next.
+struct ModelTrack {
+    enum class Moves : std::uint8_t { Translation, Rotation, Scale };
+    std::uint32_t node = 0; ///< Its index in the model's nodes.
+    Moves moves = Moves::Rotation;
+    bool steps = false;       ///< Holds each value until the next moment instead of going to it.
+    std::vector<float> times; ///< Seconds, growing.
+    /// By moment: x, y, z of a translation or a scale, x, y, z, w of a rotation.
+    std::vector<std::array<float, 4>> values;
+
+    friend bool operator==(const ModelTrack&, const ModelTrack&) = default;
+};
+
+/// An animation of a model (ADR 0023): how its nodes move together. What no track moves stays
+/// where the file puts it.
+struct ModelAnimation {
+    std::string name;
+    float duration = 0.0F; ///< Seconds.
+    bool loops = true;     ///< `extras.loop` of the file; false: it stays on its last moment.
+    float speed = 0.0F;    ///< `extras.speed`: units a second it walks at (0: it goes nowhere).
+    float hit = -1.0F;     ///< `extras.hit`: the second of its blow, its landing; below 0: none.
+    std::vector<ModelTrack> tracks;
+
+    friend bool operator==(const ModelAnimation&, const ModelAnimation&) = default;
 };
 
 /// A whole model, in its own space (Y up, one unit a metre, the origin at the middle of its
@@ -101,8 +135,19 @@ struct ModelData {
     std::vector<ModelImage> images;
     std::vector<ModelSocket> sockets;
     std::vector<ModelNode> nodes;
+    std::vector<ModelAnimation> animations;
     Vec3 low;  ///< The smallest corner of the box around it.
     Vec3 high; ///< The largest one.
+
+    /// The index of the animation with this name, -1 for none.
+    [[nodiscard]] int animation(std::string_view name) const noexcept {
+        for (std::size_t i = 0; i < animations.size(); i += 1U) {
+            if (animations[i].name == name) {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    }
 
     /// The socket with this name, or null.
     [[nodiscard]] const ModelSocket* socket(const std::string& name) const noexcept {
@@ -137,11 +182,13 @@ struct ModelData {
     }
 
     /// What is drawn of a copy that hides the parts marked by `hidden` (bits as in `switches`):
-    /// the other parts, those of one material that follow each other joined into one.
-    [[nodiscard]] std::vector<ModelPart> drawn_parts(std::uint64_t hidden) const {
+    /// the other parts, those of one material that follow each other joined into one. With a
+    /// `node`, only the parts of that node (a copy whose nodes move is drawn node by node).
+    [[nodiscard]] std::vector<ModelPart> drawn_parts(std::uint64_t hidden, int node = -1) const {
         std::vector<ModelPart> drawn;
         for (const ModelPart& part : parts) {
-            if ((part.switches & hidden) != 0U) {
+            if ((part.switches & hidden) != 0U ||
+                (node >= 0 && part.node != static_cast<std::uint32_t>(node))) {
                 continue;
             }
             if (!drawn.empty() && drawn.back().material == part.material &&

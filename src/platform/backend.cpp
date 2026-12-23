@@ -342,6 +342,37 @@ void keep_pace(Backend& backend, std::chrono::nanoseconds frame_time,
     }
 }
 
+/// Adds up what frames take and writes their mean every `every` of them
+/// (LoopOptions::stats).
+class FrameTimes {
+public:
+    using Clock = std::chrono::steady_clock;
+
+    void add(std::ostream& out, std::uint32_t every, Clock::time_point before,
+             Clock::time_point simulated) {
+        const Clock::time_point drawn = Clock::now();
+        simulated_ms_ += std::chrono::duration<double, std::milli>(simulated - before).count();
+        drawn_ms_ += std::chrono::duration<double, std::milli>(drawn - simulated).count();
+        measured_ += 1;
+        if (measured_ < every) {
+            return;
+        }
+        const double seconds = std::chrono::duration<double>(drawn - since_).count();
+        out << "frame: simulation " << simulated_ms_ / measured_ << " ms, drawing "
+            << drawn_ms_ / measured_ << " ms, " << measured_ / seconds << " frames a second\n";
+        simulated_ms_ = 0.0;
+        drawn_ms_ = 0.0;
+        measured_ = 0;
+        since_ = drawn;
+    }
+
+private:
+    double simulated_ms_ = 0.0;
+    double drawn_ms_ = 0.0;
+    std::uint32_t measured_ = 0;
+    Clock::time_point since_ = Clock::now();
+};
+
 } // namespace
 
 LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
@@ -370,10 +401,7 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
     std::vector<RawEvent> held; // releases that wait for the next frame
     std::chrono::nanoseconds last = backend.now();
     using Clock = std::chrono::steady_clock;
-    double simulated_ms = 0.0;
-    double drawn_ms = 0.0;
-    std::uint32_t measured = 0;
-    Clock::time_point window_start = Clock::now();
+    FrameTimes times;
     std::chrono::nanoseconds due = last;
     bool captured = false; // whether the backend was asked to capture the pointer
     while (options.max_frames == 0 || result.frames < options.max_frames) {
@@ -400,22 +428,12 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         const Clock::time_point before = Clock::now();
         app.advance(now - last);
         const Clock::time_point simulated = Clock::now();
+        if (options.before_draw) {
+            options.before_draw(app);
+        }
         app.world().resource<app::RenderBackend>()->renderer().end_frame();
         if (options.stats != nullptr) {
-            const Clock::time_point drawn = Clock::now();
-            simulated_ms += std::chrono::duration<double, std::milli>(simulated - before).count();
-            drawn_ms += std::chrono::duration<double, std::milli>(drawn - simulated).count();
-            measured += 1;
-            if (measured >= options.stats_every) {
-                const double seconds = std::chrono::duration<double>(drawn - window_start).count();
-                *options.stats << "frame: simulation " << simulated_ms / measured << " ms, drawing "
-                               << drawn_ms / measured << " ms, " << measured / seconds
-                               << " frames a second\n";
-                simulated_ms = 0.0;
-                drawn_ms = 0.0;
-                measured = 0;
-                window_start = drawn;
-            }
+            times.add(*options.stats, options.stats_every, before, simulated);
         }
         last = now;
         ++result.frames;

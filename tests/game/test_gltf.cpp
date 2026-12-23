@@ -45,7 +45,9 @@ std::string nested_glb() {
                                                     "COLOR_0": 3}, "indices": 4, "material": 0}]}],
         "materials": [{"alphaMode": "MASK", "alphaCutoff": 0.3, "doubleSided": true,
                        "emissiveFactor": [1, 0.5, 0],
-                       "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": 4}}}],
+                       "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": 4},
+                                      "KHR_materials_diffuse_transmission":
+                                          {"diffuseTransmissionFactor": 0.4}}}],
         "buffers": [{"byteLength": 112}],
         "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 36},
                         {"buffer": 0, "byteOffset": 36, "byteLength": 36},
@@ -116,6 +118,7 @@ TEST_CASE("gltf: nodes place their meshes, sockets are kept, colours and uv are 
     CHECK(material.mask);
     CHECK(near(material.alpha_cutoff, 0.3F));
     CHECK(material.double_sided);
+    CHECK(near(material.through, 0.4F));
     CHECK(near(material.emissive, {4.0F, 2.0F, 0.0F}));
     CHECK(material.tintable); // the file marks none, so all take the tint
 }

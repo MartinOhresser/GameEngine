@@ -38,7 +38,7 @@ Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, t
 
 ### De plus légers au loin
 
-Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
+Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, `model3d.Model.lod` (une distance, 0 : jamais) fait de même pour une entité, et un module qui dessine des modèles par `ge/mod/model3d/lod.hpp`.
 
 ### Un objet tenu en vue
 
@@ -65,6 +65,32 @@ Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres all
 ```
 
 Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
+
+### Donner vie à un modèle
+
+Un fichier peut porter des **animations** de ses nœuds (marcher, frapper, s'ouvrir, tourner), sans squelette à peau : une maille rigide par nœud ([ADR 0023](adr/0023-animations-des-modeles.md)). Le module **`animation3d`** les joue. Un jeu décrit des **jeux d'animations** (sa liste `animation_set`), une entité `Clip` par règle : quelle animation, quand, et dans quel ordre de priorité.
+
+```json
+{ "name": "walk", "components": { "animation3d.Clip": {
+    "set": "villager", "animation": "walk", "priority": 2,
+    "field": "animation3d.Animator.moving", "min": 0.25 } } },
+{ "name": "chop", "components": { "animation3d.Clip": {
+    "set": "villager", "animation": "strike", "priority": 4,
+    "field": "path2d.PathFollower.mark", "min": 2, "max": 2,
+    "hold": "axe", "socket": "right_hand", "grip": "grip" } } },
+{ "name": "someone", "components": {
+    "transform3d.Position": {}, "model3d.Model": { "model": "villager", "lod": 25 },
+    "animation3d.Animator": { "set": "villager" },
+    "animation3d.Heading": { "toward": "player", "within": 3 } } }
+```
+
+- Les noms d'animations viennent des fichiers (`gectl validate` les vérifie), et `field` est n'importe quel champ de l'entité : sa vitesse au sol (`Animator.moving`, mesurée quel que soit ce qui la déplace), son travail, sa vie, une porte ouverte.
+- Le passage d'une animation à l'autre est un fondu (`fade`). Une animation qui avance (le fichier dit sa vitesse, ou `stride`) suit la distance parcourue : les pieds ne glissent pas, même quand on ralentit.
+- `hold` met un modèle à un point d'accroche `socket_<nom>` le temps de l'animation. `action` lève une action au moment du coup. `undo` joue l'animation à l'envers avant de la quitter (se relever). `scatter` décale les copies d'une foule.
+- `Heading` tourne l'entité vers là où elle va, ou vers qui s'approche (`toward`), et dit s'il est proche (`near`).
+- Un jeu peut aussi se passer d'`animation3d` et écrire lui-même `model3d.Pose` (une animation, un moment) et `model3d.Held` (une chose tenue).
+
+Les personnes qui vont d'un endroit à l'autre et y font quelque chose suivent un chemin de `path2d` : `Waypoint.wait` les y arrête, `Waypoint.mark` dit ce qu'elles y font. `games/personnages3d` montre le tout : une place où vingt personnes marchent, travaillent, pêchent, s'assoient et saluent, et les mêmes à cent et à trois cents.
 
 ## Le relief
 
@@ -125,8 +151,8 @@ Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un
 - **Les vagues** : hauteur (`swell`), longueur, direction, crêtes (`chop`), vitesse. Elles meurent là où le fond du relief affleure, et s'arrêtent avec la pause.
 - **Flotter** : `water3d.Floats` pose l'entité sur la surface et la penche ; les vagues plus courtes que `span` passent dessous. Sous `draft` d'eau, elle repose sur le fond.
 - **L'écume** : le long du rivage (`foam`), et autour des entités `water3d.Foam` (un rocher, un ponton, une coque), que le relief ne connaît pas.
+- **Un bateau** : `Foam.front` et `Foam.back` resserrent le contour (0 : la pointe d'une étrave), et `Foam.dry` en retire l'eau, sans quoi la mer remplit une coque ouverte. `water3d.Wake` laisse derrière un point de l'entité (la poupe, une pelle de rame, les jambes de qui patauge) une écume qui s'étale et s'efface ; `Foam.life` et `Foam.grow` font la même chose pour une éclaboussure posée à la main.
 - **Pour un module** : `ge/mod/water3d/surface.hpp` donne la hauteur, la profondeur et la normale de l'eau en un point, maintenant ou quelques secondes plus tard (nager, pêcher, ramer).
-
 - **L'aspect** : `clarity` dit jusqu'à quelle épaisseur d'eau on voit le fond, `red`… et `red2`… sont les couleurs de l'eau peu profonde et profonde, `ripple` la force des rides, `roughness` la largeur de la traînée du soleil. Les ombres du soleil et l'image de film s'y appliquent quand la scène les demande.
 - **Sans GPU**, elle est peinte en carrés plats, sans vagues ni reflets. Le relief ne s'y reflète qu'à partir de la qualité 2 (`graphics_quality`).
 
@@ -278,4 +304,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.
+Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes à peau (`skins`), textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.
