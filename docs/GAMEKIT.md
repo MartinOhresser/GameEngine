@@ -98,6 +98,8 @@ L'entité répond au tag `kept_coins`, et son nombre est `rules.Number.value` : 
 | `new_game` | « Nouvelle partie » | la scène du départ ; une confirmation la précède dès qu'il y a un fichier, même illisible |
 | `game_saved`, `save_failed` | ce qui garde la partie, en jeu | les mots de `save_sign` |
 
+Pour sauver en quittant depuis la pause : `kit.pause(leaves=("leave", "left"))`. Le bouton « Écran titre » lève `leave`, le jeu écrit la partie, puis lève `left`, qui change de scène. Ne pas y mettre `to_title` si le jeu a un `chapter_end` : la partie relue garderait ce départ en attente et retournerait au titre.
+
 ## Les sons
 
 ```python
