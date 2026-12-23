@@ -1,3 +1,5 @@
+#define SHADOW_TEXTURE t0
+#define SHADOW_SLOT s0
 #include "scene.hlsli"
 
 cbuffer Material : register(b1, space3)
@@ -19,7 +21,10 @@ float4 main(Input input) : SV_Target0
     if (glow.w > 0.5) {
         float3 n = normalize(input.normal);
         float3 light = lerp(ambient_ground.rgb, ambient_sky.rgb, n.y * 0.5 + 0.5);
-        light += sun_color.rgb * sun_direction.w * max(0.0, dot(n, -sun_direction.xyz));
+        float facing_sun = max(0.0, dot(n, -sun_direction.xyz));
+        if (facing_sun > 0.0) {
+            light += sun_color.rgb * sun_direction.w * facing_sun * sun_visibility(input.world, n);
+        }
         int count = (int)fog.w;
         for (int i = 0; i < 8; i++) {
             if (i < count) {
@@ -35,5 +40,5 @@ float4 main(Input input) : SV_Target0
         color = color * light + sky_horizon.rgb * edge * fog.z;
     }
     color += glow.rgb;
-    return float4(fogged(color, input.world), 1.0);
+    return written(fogged(color, input.world), 1.0);
 }

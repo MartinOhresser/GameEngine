@@ -53,6 +53,7 @@ TEST_CASE("postfx: the oldest Effects reach the renderer, kept within their rang
     look.letterbox = 0.2F;
     look.rays = 3.0F; // more than 1: 1
     look.rays_x = 0.25F;
+    look.film = true;
     const ge::app::ScreenEffects effects = told(look);
     CHECK(effects.rays == 1.0F);
     CHECK(effects.rays_x == 0.25F);
@@ -62,6 +63,8 @@ TEST_CASE("postfx: the oldest Effects reach the renderer, kept within their rang
     CHECK(effects.vignette_size == 0.5F);
     CHECK(effects.grain == 0.1F);
     CHECK(effects.letterbox == 0.2F);
+    CHECK(effects.film);
+    CHECK(!told(postfx::Effects{}).film);
 }
 
 TEST_CASE("postfx: the blur of a paused game replaces the usual one") {

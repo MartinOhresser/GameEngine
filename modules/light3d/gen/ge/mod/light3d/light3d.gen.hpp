@@ -11,7 +11,7 @@
 
 namespace ge::mod::light3d {
 
-/// The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).
+/// The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. On a graphics card, clouds (0 to 1) covers that much of it with drifting clouds of colour cloud_*, lit by the sun, cloud_scale times their size, at cloud_speed (ADR 0018). Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).
 struct Sky {
     std::uint32_t top_red = 79U;
     std::uint32_t top_green = 134U;
@@ -23,6 +23,12 @@ struct Sky {
     std::uint32_t bottom_red = 60U;
     std::uint32_t bottom_green = 64U;
     std::uint32_t bottom_blue = 72U;
+    float clouds = 0.0F;
+    std::uint32_t cloud_red = 255U;
+    std::uint32_t cloud_green = 240U;
+    std::uint32_t cloud_blue = 232U;
+    float cloud_scale = 1.0F;
+    float cloud_speed = 0.02F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(top_red);
@@ -35,12 +41,18 @@ struct Sky {
         hasher.add(bottom_red);
         hasher.add(bottom_green);
         hasher.add(bottom_blue);
+        hasher.add(clouds);
+        hasher.add(cloud_red);
+        hasher.add(cloud_green);
+        hasher.add(cloud_blue);
+        hasher.add(cloud_scale);
+        hasher.add(cloud_speed);
     }
 
     [[nodiscard]] friend bool operator==(const Sky&, const Sky&) = default;
 };
 
-/// The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white.
+/// The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white. On a graphics card the sun casts shadows (ADR 0018) when shadows is true, out to shadow_distance world units from the eye, their edges shadow_softness times as soft; disc (0 to 1) shows the sun and its glow in the sky.
 struct Sun {
     float yaw = 30.0F;
     float elevation = 50.0F;
@@ -55,6 +67,10 @@ struct Sun {
     std::uint32_t ground_green = 70U;
     std::uint32_t ground_blue = 65U;
     float rim = 0.0F;
+    float disc = 0.0F;
+    bool shadows = false;
+    float shadow_distance = 150.0F;
+    float shadow_softness = 1.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(yaw);
@@ -70,6 +86,10 @@ struct Sun {
         hasher.add(ground_green);
         hasher.add(ground_blue);
         hasher.add(rim);
+        hasher.add(disc);
+        hasher.add(shadows);
+        hasher.add(shadow_distance);
+        hasher.add(shadow_softness);
     }
 
     [[nodiscard]] friend bool operator==(const Sun&, const Sun&) = default;
