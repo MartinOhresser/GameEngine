@@ -151,7 +151,7 @@ def fire(at):
         "light3d__PointLight": {"radius": 9 + 4 * night, "intensity": 1.0 + 2.0 * night}})
     return [
         *[spot(name, at, round(height, 2), particles3d__Emitter=fields)
-          for name, (height, fields) in blaze(0.5, 1.1).items()],
+          for name, (height, fields) in blaze(0.55, 1.3).items()],
         spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF9444), "flicker": 0.25}, **follows), *keys,
     ]
 
@@ -174,7 +174,7 @@ def fireflies(at):
 
 def heard(at_fire, shore, jungle):
     """The sea along its shore, the leaves and the insects of the jungle, the fire: each fades into
-    the next as the player walks."""
+    the next as the player walks. The jungle carries as far as the camp."""
     follows, keys = by_the_hour("crickets", lambda night: {
         "sound__Loop": {"sound": "crickets", "volume": night}})
 
@@ -184,10 +184,10 @@ def heard(at_fire, shore, jungle):
 
     return [
         loop("surf", shore, 1.0, {"full": 3, "reach": 60, "half_x": 12, "half_z": 120, "width": 0.6}),
-        loop("leaves", jungle, 1.0, {"full": 2, "reach": 45, "half_x": 40, "half_y": 8, "half_z": 120,
-                                      "width": 0.6}),
-        loop("crickets", jungle, 0.0, {"full": 2, "reach": 35, "half_x": 40, "half_y": 8, "half_z": 120,
-                                       "width": 0.8}, **follows),
+        loop("leaves", jungle, 1.0, {"full": 2, "reach": 70, "falloff": 1, "half_x": 40, "half_y": 8,
+                                      "half_z": 120, "width": 0.6}),
+        loop("crickets", jungle, 0.0, {"full": 2, "reach": 70, "falloff": 1, "half_x": 40, "half_y": 8,
+                                       "half_z": 120, "width": 0.8}, **follows),
         *keys,
         loop("fire", at_fire, 1.0, {"full": 1.5, "reach": 18}),
     ]

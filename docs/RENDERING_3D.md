@@ -156,7 +156,7 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 | Effet | Réglages qui comptent |
 | --- | --- |
 | Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `opacity` 0,13 vers `opacity_end` 0, une vingtaine par seconde, `wind` 0,4 |
-| Flammes | `shape` 5 (une goutte qui pointe là où elle va et ne montre que sa lueur), `glow` 1,7, `opacity` 0,8 vers 0,15, `gather` 0,75 (elles se penchent les unes vers les autres), de l'orange au rouge ; un second émetteur plus petit et plus clair en fait le cœur |
+| Flammes | `shape` 5 (une goutte qui pointe là où elle va et ne montre que sa lueur, plus rouge et plus transparente vers sa pointe), `glow` 1,7, `opacity` 0,8 vers 0,15, `gather` 0,75 (elles se penchent les unes vers les autres), de l'orange au rouge ; un second émetteur plus petit et plus clair en fait le cœur |
 | Étincelles | `glow` 1, `size` 0,03, `stretch` 0,02, `wander` 4 : un trait de lumière qui voltige |
 | Éclaboussure | `rate` 0, `burst` 70, `action`, `gravity` 9,8, `stretch` |
 | Copeaux, miettes | `shape` 2 (un éclat), `spin` 900, `gravity` 9,8, `lands` |

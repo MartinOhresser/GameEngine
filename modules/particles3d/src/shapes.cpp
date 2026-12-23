@@ -158,7 +158,7 @@ std::array<std::uint8_t, 4> burnt(float height) {
     const auto left = [up](float at_point) {
         return static_cast<std::uint8_t>(std::lround(255.0F * (1.0F + ((at_point - 1.0F) * up))));
     };
-    return {255U, left(0.35F), left(0.25F), left(0.2F)};
+    return {255U, left(0.35F), left(0.25F), left(0.4F)};
 }
 
 /// Its triangles in one white, rough material.
