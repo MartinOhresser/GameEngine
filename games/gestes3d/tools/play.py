@@ -558,7 +558,7 @@ def on_board(player, tick=5):
     return player.first("player.ride3d.Rider.stage", lambda v: v == SEATED, near + 10, 120)
 
 
-def row_to(player, tick, target, within, step=40):
+def row_to(player, tick, target, within, step=70):
     """Rows to a point, a look at the heading every step ticks; the tick it is that near."""
     player.do(tick, "move_y", -1)
     for now in range(tick + 1, tick + 6000, step):
@@ -575,10 +575,28 @@ def row_to(player, tick, target, within, step=40):
     return sys.exit("%s: never within %s of %s" % (player.name, within, target))
 
 
+def look_at(player, tick, who, height):
+    """Turns the eyes to height metres above an entity, as a mouse does."""
+    fields = ["%s.transform3d.%s" % (one, part) for one, part in [
+        ("eye", "Position.x"), ("eye", "Position.y"), ("eye", "Position.z"), (who, "Position.x"),
+        (who, "Position.y"), (who, "Position.z"), ("eye", "Rotation.yaw"), ("eye", "Rotation.pitch")]]
+    x, y, z, there_x, there_y, there_z, yaw, pitch = \
+        (v[tick] for v in player.see(fields, tick, tick).values())
+    way = (there_x - x, there_y + height - y, there_z - z)
+    aside = (math.degrees(math.atan2(-way[0], -way[2])) - yaw + 180) % 360 - 180
+    lift = math.degrees(math.atan2(way[1], math.hypot(way[0], way[2]))) - pitch
+    # 0.12 degree a pixel.
+    player.do(tick, "look_x", round(-aside / 0.12))
+    player.do(tick, "look_y", round(-lift / 0.12))
+    player.do(tick + 1, "look_x", 0)
+    player.do(tick + 1, "look_y", 0)
+
+
 def someone_fetched(gerun):
     player = Player(gerun, "someone_is_fetched_from_a_raft", scene="cove")
     seated = on_board(player)
     there = row_to(player, seated + 20, RAFT, 5.2)
+    look_at(player, there + 80, "guest", 0.7)
     tap(player, there + 90, "use")
     taken = player.first("raft.ride3d.Seat.taken?", lambda v: v == 0, there + 90, 200)
     back = row_to(player, taken + 30, (0, 14), 6.2)
@@ -592,7 +610,52 @@ def someone_fetched(gerun):
     player.keep(back + 290, "Out to the raft, someone comes aboard, and both get off on the beach.")
 
 
-PLAYED = [someone_fetched, built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
+def rowed_in_rhythm(gerun):
+    player = Player(gerun, "rowed_in_rhythm", scene="cove")
+    seated = on_board(player)
+    player.do(seated + 10, "move_y", -1)
+    # A stroke lasts 1.6 seconds, 96 ticks: a press as each one starts.
+    for stroke in range(1, 4):
+        tap(player, seated + 10 + 96 * stroke, "act")
+    end = seated + 10 + 96 * 4
+    player.expect = [{"at": end - 60, "check": "boat.boat3d.Oars.combo == 3"},
+                     {"at": end - 60, "check": "boat.boat3d.Hull.speed > 1.8"},
+                     "boat.transform3d.Position.z < 2"]
+    player.keep(end, "A press as each stroke starts, and the boat goes faster and faster.")
+
+
+def no_way_off(gerun):
+    player = Player(gerun, "no_way_off_at_sea", scene="cove")
+    seated = on_board(player)
+    there = row_to(player, seated + 20, (-14, -14), 6)
+    tap(player, there + 20, "home")
+    player.expect = [{"at": seated + 10, "check": "player.ride3d.Rider.can_leave == true"},
+                     "player.ride3d.Rider.can_leave == false", "player.ride3d.Rider.stage == 2",
+                     "boat.ride3d.Seat.taken == true"]
+    player.keep(there + 60, "Out where the water is deep, no one gets off.")
+
+
+def boat_on_a_phone(gerun):
+    player = Player(gerun, "rowed_on_a_phone", scene="cove", screen=(2400, 1080))
+    use = Hand(player, (1300, 510))
+    near = 110
+    player.do(5, "move_y", -1)
+    player.do(near, "move_y", 0)
+    use.hold(near + 10, True)
+    use.hold(near + 16, False)
+    seated = player.first("player.ride3d.Rider.stage", lambda v: v == SEATED, near + 10, 120)
+    # A finger on the stick, up and a little to the right.
+    player.do(seated + 10, "touch_x", 140)
+    player.do(seated + 10, "touch_y", 580)
+    player.do(seated + 10, "touch_down", 1)
+    player.do(seated + 14, "touch_x", 165)
+    player.do(seated + 14, "touch_y", 520)
+    player.expect = ["boat.transform3d.Position.z < 5", "boat.transform3d.Rotation.yaw < -5",
+                     "boat.boat3d.Oars.strokes > 2"]
+    player.keep(seated + 280, "On a touch screen: a button gets in, the stick rows and turns.")
+
+
+PLAYED = [rowed_in_rhythm, no_way_off, boat_on_a_phone, someone_fetched, built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
           brought_home, on_dry_land,
           tree_felled, tree_by_holding, rock_and_tool, wreck_apart, blow_at_nothing,
           one_tool_at_a_time, tree_on_a_phone,

@@ -1,0 +1,27 @@
+// Played by tools/play.py. On a touch screen: a button gets in, the stick rows and turns.
+{
+  "schema_version": 1,
+  "name": "rowed_on_a_phone",
+  "scene": "cove",
+  "ticks": 444,
+  "long": true,
+  "screen": {"width": 2400, "height": 1080},
+  "inputs": [
+    {"tick": 5, "action": "move_y", "value": -1},
+    {"tick": 110, "action": "move_y", "value": 0},
+    {"tick": 120, "action": "touch_x", "value": 1300},
+    {"tick": 120, "action": "touch_y", "value": 510},
+    {"tick": 120, "action": "touch_down", "value": 1},
+    {"tick": 126, "action": "touch_down", "value": 0},
+    {"tick": 174, "action": "touch_x", "value": 140},
+    {"tick": 174, "action": "touch_y", "value": 580},
+    {"tick": 174, "action": "touch_down", "value": 1},
+    {"tick": 178, "action": "touch_x", "value": 165},
+    {"tick": 178, "action": "touch_y", "value": 520}
+  ],
+  "expect": [
+    "boat.transform3d.Position.z < 5",
+    "boat.transform3d.Rotation.yaw < -5",
+    "boat.boat3d.Oars.strokes > 2"
+  ]
+}

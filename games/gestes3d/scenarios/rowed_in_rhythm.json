@@ -1,0 +1,26 @@
+// Played by tools/play.py. A press as each stroke starts, and the boat goes faster and faster.
+{
+  "schema_version": 1,
+  "name": "rowed_in_rhythm",
+  "scene": "cove",
+  "ticks": 546,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "move_y", "value": -1},
+    {"tick": 99, "action": "move_y", "value": 0},
+    {"tick": 109, "action": "use", "value": 1},
+    {"tick": 112, "action": "use", "value": 0},
+    {"tick": 162, "action": "move_y", "value": -1},
+    {"tick": 258, "action": "act", "value": 1},
+    {"tick": 261, "action": "act", "value": 0},
+    {"tick": 354, "action": "act", "value": 1},
+    {"tick": 357, "action": "act", "value": 0},
+    {"tick": 450, "action": "act", "value": 1},
+    {"tick": 453, "action": "act", "value": 0}
+  ],
+  "expect": [
+    {"at": 486, "check": "boat.boat3d.Oars.combo == 3"},
+    {"at": 486, "check": "boat.boat3d.Hull.speed > 1.8"},
+    "boat.transform3d.Position.z < 2"
+  ]
+}

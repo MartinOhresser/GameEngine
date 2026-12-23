@@ -776,6 +776,210 @@
           },
           "additionalProperties": false
         },
+        "boat3d.Hull": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "glide": {
+              "type": "number"
+            },
+            "keel": {
+              "type": "number"
+            },
+            "turn_drag": {
+              "type": "number"
+            },
+            "squat": {
+              "type": "number"
+            },
+            "heel": {
+              "type": "number"
+            },
+            "aground_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bump_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speed": {
+              "type": "number"
+            },
+            "drift": {
+              "type": "number"
+            },
+            "turn": {
+              "type": "number"
+            },
+            "aground": {
+              "type": "boolean"
+            },
+            "bump": {
+              "type": "number"
+            },
+            "push": {
+              "type": "number"
+            },
+            "twist": {
+              "type": "number"
+            },
+            "push_x": {
+              "type": "number"
+            },
+            "push_z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "boat3d.Oars": {
+          "type": "object",
+          "properties": {
+            "move_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "move_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "manned": {
+              "type": "boolean"
+            },
+            "paddle": {
+              "type": "boolean"
+            },
+            "pull": {
+              "type": "number"
+            },
+            "recover": {
+              "type": "number"
+            },
+            "force": {
+              "type": "number"
+            },
+            "reverse": {
+              "type": "number"
+            },
+            "twist": {
+              "type": "number"
+            },
+            "beat": {
+              "type": "number"
+            },
+            "bonus": {
+              "type": "number"
+            },
+            "combo_max": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "stroke_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "beat_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "left": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "left_dip": {
+              "type": "number"
+            },
+            "right_dip": {
+              "type": "number"
+            },
+            "time": {
+              "type": "number"
+            },
+            "combo": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "strokes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "power": {
+              "type": "number"
+            },
+            "ahead": {
+              "type": "number"
+            },
+            "aside": {
+              "type": "number"
+            },
+            "timed": {
+              "type": "boolean"
+            },
+            "spoiled": {
+              "type": "boolean"
+            },
+            "side": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "boat3d.Within": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "x": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "soft": {
+              "type": "number"
+            },
+            "force": {
+              "type": "number"
+            },
+            "limit_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "outside": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "bounce2d.Bouncer": {
           "type": "object",
           "properties": {
@@ -14162,6 +14366,210 @@
                     "maximum": 4294967295
                   },
                   "at": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "boat3d.Hull": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "glide": {
+                    "type": "number"
+                  },
+                  "keel": {
+                    "type": "number"
+                  },
+                  "turn_drag": {
+                    "type": "number"
+                  },
+                  "squat": {
+                    "type": "number"
+                  },
+                  "heel": {
+                    "type": "number"
+                  },
+                  "aground_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bump_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "drift": {
+                    "type": "number"
+                  },
+                  "turn": {
+                    "type": "number"
+                  },
+                  "aground": {
+                    "type": "boolean"
+                  },
+                  "bump": {
+                    "type": "number"
+                  },
+                  "push": {
+                    "type": "number"
+                  },
+                  "twist": {
+                    "type": "number"
+                  },
+                  "push_x": {
+                    "type": "number"
+                  },
+                  "push_z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "boat3d.Oars": {
+                "type": "object",
+                "properties": {
+                  "move_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "move_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "manned": {
+                    "type": "boolean"
+                  },
+                  "paddle": {
+                    "type": "boolean"
+                  },
+                  "pull": {
+                    "type": "number"
+                  },
+                  "recover": {
+                    "type": "number"
+                  },
+                  "force": {
+                    "type": "number"
+                  },
+                  "reverse": {
+                    "type": "number"
+                  },
+                  "twist": {
+                    "type": "number"
+                  },
+                  "beat": {
+                    "type": "number"
+                  },
+                  "bonus": {
+                    "type": "number"
+                  },
+                  "combo_max": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "stroke_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "beat_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "left": {
+                    "type": "number"
+                  },
+                  "right": {
+                    "type": "number"
+                  },
+                  "left_dip": {
+                    "type": "number"
+                  },
+                  "right_dip": {
+                    "type": "number"
+                  },
+                  "time": {
+                    "type": "number"
+                  },
+                  "combo": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "strokes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "power": {
+                    "type": "number"
+                  },
+                  "ahead": {
+                    "type": "number"
+                  },
+                  "aside": {
+                    "type": "number"
+                  },
+                  "timed": {
+                    "type": "boolean"
+                  },
+                  "spoiled": {
+                    "type": "boolean"
+                  },
+                  "side": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "boat3d.Within": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number"
+                  },
+                  "soft": {
+                    "type": "number"
+                  },
+                  "force": {
+                    "type": "number"
+                  },
+                  "limit_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "outside": {
                     "type": "number"
                   }
                 },

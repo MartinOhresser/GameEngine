@@ -986,11 +986,15 @@ def guest():
         return (name, {"transform3d.Position": {}, "transform3d.Attach": xyz(0, y, 0), "mesh3d.Material": material(color), **shape})
     return prefab("guest", {
         "tag.Tag": {"tag": "guest"}, "transform3d.Position": {}, "transform3d.Rotation": {},
-        "collision3d.Capsule": {"radius": 0.5, "height": 2.2},
         "ride3d.Rider": {"board": "invite", "leave": "invite", "seat": "bench", "starts_on": "raft",
-                         "range": 6, "drop": 1.4, "step_out": 2.6, "seated_action": "guest_on",
+                         "range": 6, "sit": -0.36, "drop": 1.4, "step_out": 2.6,
+                         "seated_action": "guest_on",
                          "left_action": "guest_off", "refused_action": "no_ground"},
-        "interact3d.Usable": {"prompt": "do.invite", "action": "invite", "range": 5}}, named([
+    }, named([
+        # What is looked at to ask: around the chest, a shape being centred on its Position.
+        ("guest_ask", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.65, 0),
+                       "collision3d.Capsule": {"radius": 0.4, "height": 1.3},
+                       "interact3d.Usable": {"prompt": "do.invite", "action": "invite", "range": 5}}),
         drawn("guest_body", 0.42, {"mesh3d.Cylinder": {"radius": 0.24, "height": 0.84}}, cloth),
         drawn("guest_head", 0.98, {"mesh3d.Sphere": {"radius": 0.17}}, skin),
     ]))
