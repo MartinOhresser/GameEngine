@@ -3875,6 +3875,206 @@
    ]
   },
   {
+   "name": "epervier_ouvert",
+   "about": "The cast net in flight, open in a round with its weights at the rim, its middle above. Its\n    origin is the middle of the round, at the height of the rim. Socket 'corde' on top.",
+   "tags": [
+    "age1",
+    "outil",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier_ouvert.glb",
+       "triangles": 1796
+      },
+      {
+       "file": "epervier_ouvert.lod1.glb",
+       "triangles": 1196
+      }
+     ],
+     "min": [
+      -1.703,
+      -0.039,
+      -1.772
+     ],
+     "max": [
+      1.815,
+      0.69,
+      1.77
+     ],
+     "sockets": [
+      "corde"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epervier_pose",
+   "about": "The cast net just fallen on the water (at y = 0), flat, its rim going under. Socket\n    'corde' at its middle.",
+   "tags": [
+    "age1",
+    "outil",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier_pose.glb",
+       "triangles": 1796
+      },
+      {
+       "file": "epervier_pose.lod1.glb",
+       "triangles": 1196
+      }
+     ],
+     "min": [
+      -1.85,
+      -0.051,
+      -1.926
+     ],
+     "max": [
+      1.971,
+      0.14,
+      1.923
+     ],
+     "sockets": [
+      "corde"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epervier",
+   "about": "The cast net laid by, in a round heap on the sand, its line coiled beside it.",
+   "tags": [
+    "age1",
+    "outil",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier.glb",
+       "triangles": 1516
+      }
+     ],
+     "min": [
+      -0.368,
+      0.0,
+      -0.367
+     ],
+     "max": [
+      0.634,
+      0.202,
+      0.359
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "epervier_vue",
+   "about": "The cast net rolled, ready to throw: its neck in the right hand (socket 'grip'), a fold of\n    the rim in the left.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier_vue.glb",
+       "triangles": 2810
+      }
+     ],
+     "min": [
+      -0.455,
+      -0.533,
+      -0.136
+     ],
+     "max": [
+      0.395,
+      0.141,
+      0.324
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epervier_plein",
+   "about": "The cast net drawn up full on the sand: fish under the meshes, the line leading away to +z.\n    Socket 'corde' where one takes it.",
+   "tags": [
+    "age1",
+    "outil",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier_plein.glb",
+       "triangles": 3038
+      }
+     ],
+     "min": [
+      -0.649,
+      0.0,
+      -0.524
+     ],
+     "max": [
+      0.649,
+      0.33,
+      1.303
+     ],
+     "sockets": [
+      "corde"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "epervier_plein_vue",
+   "about": "The full net held up in both hands, the fish bulging at its bottom (socket 'grip' at its\n    neck).",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epervier_plein_vue.glb",
+       "triangles": 3432
+      }
+     ],
+     "min": [
+      -0.599,
+      -0.595,
+      -0.154
+     ],
+     "max": [
+      0.599,
+      0.137,
+      0.306
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "maison_1",
    "about": "Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door\n    towards +z. Fits the footprint of maison_2, which replaces it on the same plot.",
    "tags": [
