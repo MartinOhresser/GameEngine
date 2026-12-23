@@ -312,6 +312,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
             extra(running);
         };
     }
+    loop.before_draw = options.before_draw;
     result.started = true;
     // A scenario is played as it was written: the mouse that passes over the window, say, would
     // turn the eyes of its player.
@@ -364,6 +365,9 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     }
     write_save(*app, options.save_path, err);
     result.ticks = app->tick_count();
+    if (options.at_end) {
+        options.at_end(*app);
+    }
     return result;
 }
 

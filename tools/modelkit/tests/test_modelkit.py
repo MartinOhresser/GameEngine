@@ -19,7 +19,7 @@ from modelkit import Glb, Kit, Material, Model, T, check, merge, noise, pieces, 
 
 WOOD = Material("bois", 0x8a6444)
 GLOW = Material("flamme", 0x110800, emissive=0xFF9A30, emissive_strength=6.0)
-LEAF = Material("feuille", 0x4F8A3A, double_sided=True, tint=True)
+LEAF = Material("feuille", 0x4F8A3A, double_sided=True, tint=True, through=0.4)
 
 
 def solids():
@@ -161,9 +161,12 @@ class GltfTest(unittest.TestCase):
         np.testing.assert_allclose(lo, mlo, atol=2e-4)
         np.testing.assert_allclose(hi, mhi, atol=2e-4)
         self.assertEqual(sorted(glb.nodes_named("socket_")), ["socket_dessus", "socket_main"])
-        self.assertEqual(glb.json["extensionsUsed"], ["KHR_materials_emissive_strength"])
+        self.assertEqual(glb.json["extensionsUsed"],
+                         ["KHR_materials_emissive_strength", "KHR_materials_diffuse_transmission"])
         mats = {m["name"]: m for m in glb.json["materials"]}
         self.assertTrue(mats["feuille"]["doubleSided"])
+        self.assertEqual(mats["feuille"]["extensions"]["KHR_materials_diffuse_transmission"],
+                         {"diffuseTransmissionFactor": 0.4})
         self.assertEqual(mats["feuille"]["extras"], {"tint": True})
         self.assertIn("emissiveFactor", mats["flamme"])
         # sRGB 0x8a6444 is stored linear.

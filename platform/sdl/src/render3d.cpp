@@ -354,6 +354,16 @@ Vec3 from_linear(Vec3 color, bool film) {
     return film ? color : app::srgb_from_linear(color);
 }
 
+/// What a thin or leafy matter of colour `albedo` lets through of the sun where the sun does not
+/// light it, as `surface_light` of scene.hlsli adds it.
+Vec3 let_through(const app::Scene3D& scene, Vec3 albedo, float through, Vec3 normal,
+                 bool film) noexcept {
+    const float facing = dot(normalize(normal), -normalize(scene.sun_direction));
+    const float share =
+        through * (1.0F - std::max(facing, 0.0F)) * (0.6F + (0.4F * std::abs(facing)));
+    return scaled(albedo, light_of(scene.sun_color, film) * (scene.sun_intensity * share));
+}
+
 /// Where the nodes of a copy are moved, or null when they stay where the file puts them.
 const Mat4* pose_of(const Frame3D& frame, const app::ModelCommand& command,
                     const app::ModelData& model) {
@@ -401,7 +411,10 @@ void paint_model(const Painter& painter, const app::ModelCommand& command, const
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
                 const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), painted);
-                colors[i] = painter.developed(shade(*painter.scene, color, emissive + glow, true,
+                const Vec3 passed =
+                    let_through(*painter.scene, color, material.through, normal, film);
+                const Vec3 lamp = emissive + scaled(glow, rgb_of_bytes(corner[i]->color));
+                colors[i] = painter.developed(shade(*painter.scene, color, lamp + passed, true,
                                                     world[i], normal, painter.view->eye, film));
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
@@ -538,6 +551,7 @@ struct ModelMaterialUniforms {
     std::array<float, 4> base_color{};
     std::array<float, 4> emissive{};
     std::array<float, 4> surface{};
+    std::array<float, 4> matter{};
 };
 
 static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.hlsl");
@@ -569,6 +583,7 @@ ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material, bool
     made.emissive = four(film ? material.emissive : app::srgb_from_linear(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
                     material.mask ? material.alpha_cutoff : 0.0F, material.tintable ? 1.0F : 0.0F};
+    made.matter = {material.through, 0.0F, 0.0F, 0.0F};
     return made;
 }
 

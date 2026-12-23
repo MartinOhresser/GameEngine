@@ -15,6 +15,7 @@ cbuffer Material : register(b1, space3)
     float4 emissive; // rgb: light given off; w: 1 when lit
     float4 surface;  // x: metalness, y: roughness, z: alpha below which nothing is drawn,
                      // w: 1 when the tint of the copy colours it
+    float4 matter;   // x: how much of the sun it lets through
 };
 
 struct Input
@@ -52,8 +53,11 @@ float4 main(Input input) : SV_Target0
     }
     float3 color = albedo.rgb;
     if (emissive.w > 0.5) {
-        color = surface_light(albedo.rgb, metallic, roughness, n, input.world);
+        color = surface_light(albedo.rgb, metallic, roughness, n, input.world, matter.x);
     }
-    color += emissive.rgb + input.light.rgb;
-    return written(fogged(color, input.world), input.light.a);
+    // The vertices colour the glow of a copy too, and fade a copy seen through: a flame can go
+    // from yellow to red and vanish at its tip.
+    color += emissive.rgb + input.light.rgb * input.color.rgb;
+    float alpha = input.light.a < 1.0 ? input.light.a * input.color.a : input.light.a;
+    return written(fogged(color, input.world), alpha);
 }

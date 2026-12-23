@@ -6,7 +6,7 @@ import numpy as np
 
 from .gltf import ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER, FLOAT, UNSIGNED_INT, UNSIGNED_SHORT, Glb
 
-ALLOWED_EXTENSIONS = {"KHR_materials_emissive_strength"}
+ALLOWED_EXTENSIONS = {"KHR_materials_emissive_strength", "KHR_materials_diffuse_transmission"}
 ALLOWED_ATTRIBUTES = {"POSITION", "NORMAL", "COLOR_0", "TEXCOORD_0"}
 
 
