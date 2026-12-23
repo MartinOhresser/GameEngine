@@ -3219,6 +3219,9 @@
             "step_height": {
               "type": "number"
             },
+            "min_ground": {
+              "type": "number"
+            },
             "grounded": {
               "type": "boolean"
             },
@@ -3275,6 +3278,12 @@
               "type": "number"
             },
             "phase": {
+              "type": "number"
+            },
+            "step_side": {
+              "type": "number"
+            },
+            "step_dip": {
               "type": "number"
             }
           },
@@ -9429,6 +9438,9 @@
               "maximum": 4294967295
             },
             "at": {
+              "type": "number"
+            },
+            "every": {
               "type": "number"
             },
             "crosses": {
@@ -16247,6 +16259,9 @@
                   "step_height": {
                     "type": "number"
                   },
+                  "min_ground": {
+                    "type": "number"
+                  },
                   "grounded": {
                     "type": "boolean"
                   },
@@ -16303,6 +16318,12 @@
                     "type": "number"
                   },
                   "phase": {
+                    "type": "number"
+                  },
+                  "step_side": {
+                    "type": "number"
+                  },
+                  "step_dip": {
                     "type": "number"
                   }
                 },
@@ -22457,6 +22478,9 @@
                     "maximum": 4294967295
                   },
                   "at": {
+                    "type": "number"
+                  },
+                  "every": {
                     "type": "number"
                   },
                   "crosses": {

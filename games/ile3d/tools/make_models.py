@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The plants of games/ile3d that no other kit has: what covers a hill seen from its foot.
+"""The models of games/ile3d that no other kit has: what covers a hill seen from its foot, and what a
+felled palm leaves.
 
     python3 games/ile3d/tools/make_models.py      # needs numpy (WSL); writes models/*.glb
 """
@@ -27,6 +28,9 @@ LEAVES = [Material(f"leaves_{i}", color, roughness=0.85, tint=True)
           for i, color in enumerate((0x5C9E48, 0x72B056, 0x4C9660, 0x7BAA58))]
 LOW = [Material(f"low_{i}", color, roughness=0.85, tint=True, double_sided=True) for i, color in enumerate((0x7DB554, 0x64A24C))]
 PRINT = Material("wet_print", 0xA8936E, roughness=0.8)
+BARK = Material("palm_bark", 0x966C48, roughness=0.9)
+CUT = Material("cut_wood", 0xE2C08E, roughness=0.8)
+HEART = Material("heart_wood", 0xC1935C, roughness=0.8)
 
 
 def sprays(gen, count, radius, size, low=-0.27):
@@ -90,6 +94,31 @@ def footprint(v):
                (0.03, -0.14), (0.05, -0.08), (0.035, 0.02), (0.045, 0.09), (0.03, 0.13)]
     foot = pieces.extrude(outline, 0.004)
     return Model("footprint").add(foot, PRINT)
+
+
+def cut(y, radius):
+    """A sawn face seen at y: the pale wood and the darker heart."""
+    return (pieces.cylinder(radius, 0.012, 9).moved(0, y - 0.006, 0),
+            pieces.cylinder(radius * 0.4, 0.018, 7).moved(0, y - 0.009, 0))
+
+
+@kit.model("rondin", ground=None)
+def log(v):
+    """A length of palm trunk, along y around its middle, cut at both ends."""
+    bark = pieces.cylinder(0.23, 1.3, 9, caps=True).moved(0, -0.65, 0)
+    made = Model("rondin").add(bark.shaded(v.gen, 0.18), BARK)
+    for end in (-0.65, 0.65):
+        face, heart = cut(end, 0.19)
+        made.add(face, CUT).add(heart, HEART)
+    return made
+
+
+@kit.model("souche")
+def stump(v):
+    """What a felled palm leaves: the flared foot of its trunk, its cut face on top."""
+    bark = pieces.lathe([(0.36, 0.0), (0.255, 0.28), (0.245, 0.65)], 9)
+    face, heart = cut(0.65, 0.21)
+    return Model("souche").add(bark.shaded(v.gen, 0.18), BARK).add(face, CUT).add(heart, HEART)
 
 
 if __name__ == "__main__":

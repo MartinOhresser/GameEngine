@@ -32,6 +32,8 @@ constexpr Vec3 up{0.0F, 1.0F, 0.0F};
 constexpr float slack = 0.002F;
 /// How much bigger than the body the shape is that finds the steep surfaces it leans on.
 constexpr float skin = 0.02F;
+/// A Walk.min_ground this low is no limit at all.
+constexpr float no_min_ground = -100000.0F;
 
 /// The actions of the game, as the systems read them.
 struct Input {
@@ -149,6 +151,48 @@ bool try_jump(Walk& walk, Vec3& velocity, float step) {
     return true;
 }
 
+/// Whether there is ground (no steeper than `ground`) less than `depth` under `point`, the first
+/// Solid straight down. Under the middle of a body that rolls over the edge of a step, it is the
+/// next step.
+bool ground_under(const ecs::World& world, Vec3 point, float depth, float ground,
+                  ecs::Entity self) {
+    const std::optional<collision3d::RayHit> hit = collision3d::raycast(
+        world, point, Vec3{0.0F, -1.0F, 0.0F}, depth, [&world, self](ecs::Entity entity) {
+            return entity != self && world.has<collision3d::Solid>(entity);
+        });
+    return hit.has_value() && hit->normal.y >= ground;
+}
+
+/// Whether some Solid but `self` lies under (x, z) of `from`, no lower than `lowest`.
+bool ground_above(const ecs::World& world, Vec3 from, float lowest, ecs::Entity self) {
+    return from.y > lowest && ground_under(world, from, from.y - lowest, -1.0F, self);
+}
+
+/// `flat`, the walker's way, without what would take it where the ground under its next step is
+/// lower than min_ground (a water too deep, a pit): it slides along that edge. One already beyond
+/// it walks as it likes. To be asked before the way is laid along the ground: a velocity cut after
+/// that would leave the collisions to push the body down the slope.
+Vec3 keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk, Vec3 flat,
+                float step) {
+    const auto* position = world.get<transform3d::Position>(entity);
+    if (position == nullptr || walk.min_ground <= no_min_ground) {
+        return flat;
+    }
+    const Vec3 center = transform3d::vec(*position);
+    const Vec3 ahead{center.x + (flat.x * step), center.y, center.z + (flat.z * step)};
+    if (!ground_above(world, center, walk.min_ground, entity) ||
+        ground_above(world, ahead, walk.min_ground, entity)) {
+        return flat;
+    }
+    if (ground_above(world, {ahead.x, center.y, center.z}, walk.min_ground, entity)) {
+        return {flat.x, 0.0F, 0.0F};
+    }
+    if (ground_above(world, {center.x, center.y, ahead.z}, walk.min_ground, entity)) {
+        return {0.0F, 0.0F, flat.z};
+    }
+    return {0.0F, 0.0F, 0.0F};
+}
+
 /// The velocity of one Walk for this tick.
 void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d::Velocity& speed,
            const Input& input, float step, float ground) {
@@ -161,6 +205,7 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     } else if (asked) {
         flat = approach(flat, target, walk.acceleration * std::max(walk.air, 0.0F) * step);
     }
+    flat = keep_above(world, entity, walk, flat, step);
     walk.wish_x = flat.x;
     walk.wish_z = flat.z;
     flat = off_steep(world, entity, flat, ground);
@@ -223,18 +268,6 @@ bool on_ground(const ecs::World& world, collision3d::Shape body, float ground, e
     return std::ranges::any_of(found, [ground](const collision3d::Overlap& overlap) {
         return overlap.hit.normal.y >= ground;
     });
-}
-
-/// Whether there is ground (no steeper than `ground`) less than `depth` under `point`, the first
-/// Solid straight down. Under the middle of a body that rolls over the edge of a step, it is the
-/// next step.
-bool ground_under(const ecs::World& world, Vec3 point, float depth, float ground,
-                  ecs::Entity self) {
-    const std::optional<collision3d::RayHit> hit = collision3d::raycast(
-        world, point, Vec3{0.0F, -1.0F, 0.0F}, depth, [&world, self](ecs::Entity entity) {
-            return entity != self && world.has<collision3d::Solid>(entity);
-        });
-    return hit.has_value() && hit->normal.y >= ground;
 }
 
 /// Lifts the body onto what stopped it if that is a step: something no higher than step_height
@@ -363,14 +396,16 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     const float pi = std::numbers::pi_v<float>;
     eye.phase = std::remainder(eye.phase + (pi * pace * step / std::max(eye.step_length, 0.01F)),
                                2.0F * pi);
+    eye.step_side = eye.sway * std::sin(eye.phase);
+    eye.step_dip = eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
     if (walk != nullptr) {
         eye.offset -= walk->stepped;
     }
     eye.offset *= 1.0F - std::clamp(eye.settle, 0.0F, 1.0F);
     const float yaw = look != nullptr ? look->yaw : 0.0F;
     const float pitch = look != nullptr ? look->pitch : 0.0F;
-    const float dip = eye.bob * eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
-    const float side = 0.5F * eye.bob * eye.sway * std::sin(eye.phase);
+    const float dip = eye.bob * eye.step_dip;
+    const float side = 0.5F * eye.bob * eye.step_side;
     const Vec3 right = cross(front_of(yaw), up);
     const Vec3 place =
         transform3d::vec(*position) + (up * (eye.height + eye.offset - dip)) + (right * side);

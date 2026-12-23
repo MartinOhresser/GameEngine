@@ -1,0 +1,17 @@
+// The walker heads east into the sea and stops where the water is one metre deep
+// (fps3d.Walk.min_ground): its middle stays 0.9 above the bed.
+{
+  "schema_version": 1,
+  "name": "the_sea_stops_at_the_waist",
+  "scene": "beach",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 60, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    "walker.collision3d.Contacts.grounded == true",
+    "walker.transform3d.Position.x > 28.00",
+    "walker.transform3d.Position.y > -0.15",
+    "walker.transform3d.Position.y < 0.4",
+  ],
+}
