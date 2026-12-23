@@ -215,9 +215,22 @@ def coverage(lines, width, height, rows=6):
     return cover
 
 
-def save_font(directory, name, font="DejaVuSans", size=48, glyphs=GLYPHS):
+def _thick(lines, width, height, more):
+    """The coverage of the lines, more points thicker on every side."""
+    whole = coverage(lines, width, height)
+    if more <= 0 or not lines:
+        return whole
+    for dx, dy in ((-1, 0), (1, 0), (0, -0.7), (0, 0.7), (-0.7, -0.5), (0.7, -0.5), (-0.7, 0.5),
+                   (0.7, 0.5)):
+        moved = [[(x + dx * more, y + dy * more) for x, y in line] for line in lines]
+        whole = [max(a, b) for a, b in zip(whole, coverage(moved, width, height))]
+    return whole
+
+
+def save_font(directory, name, font="DejaVuSans", size=48, glyphs=GLYPHS, bold=0.0):
     """Writes the atlas directory/name.png and .json, its letters drawn for lines size points
-    high: texts of that size or smaller are sharp."""
+    high: texts of that size or smaller are sharp. bold thickens every stroke by that share of the
+    height (0.02: a medium weight), for a font that has a single one."""
     face = TrueType(find_font(font))
     missing = [g for g in glyphs if g not in BLANKS and face.glyph(g) == 0]
     if missing:
@@ -227,7 +240,7 @@ def save_font(directory, name, font="DejaVuSans", size=48, glyphs=GLYPHS):
     advances, outlines = [], []
     for character in glyphs:
         glyph = face.glyph(character) or face.glyph(" ")
-        advances.append(face.advance(glyph) * scale)
+        advances.append(face.advance(glyph) * scale + bold * size)
         outlines.append([] if character in BLANKS else face.outline(glyph))
     cell_w = math.ceil(max(advances)) + 4
     # A letter may lean out of its own width: the cell has room for the widest of them.
@@ -238,10 +251,10 @@ def save_font(directory, name, font="DejaVuSans", size=48, glyphs=GLYPHS):
     cell_h = size + 2
     cells = []
     for advance, lines in zip(advances, outlines):
-        left = (cell_w - advance) / 2
+        left = (cell_w - advance + bold * size) / 2
         placed = [[(left + x * scale, baseline - y * scale) for x, y in line] for line in lines]
         cell = Picture(cell_w, cell_h)
-        for i, share in enumerate(coverage(placed, cell_w, cell_h)):
+        for i, share in enumerate(_thick(placed, cell_w, cell_h, bold * size / 2)):
             cell.data[4 * i:4 * i + 4] = bytes((255, 255, 255, int(min(share, 1.0) * 255 + 0.5)))
         cells.append(cell)
     save_atlas(directory, name, cells, columns=16, extra={

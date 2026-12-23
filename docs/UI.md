@@ -56,6 +56,14 @@ Un champ d'action laissé de côté vaut « aucune » : il ne fait rien.
     "text2d.Text": { "string": "menu.play" } } }
 ```
 
+## Ranger selon la vraie taille
+
+Un texte n'a pas la même largeur en français et en anglais, ni avec 9 ou 99. `ui.Stack` range des choses en ligne (ou en colonne avec `vertical`) d'après leur taille réelle, `gap` entre elles ; `pivot_x` et `pivot_y` disent quel point de la pile reste en place. Chaque chose est une entité avec `ui.StackItem` : la pile (`stack`, une étiquette) et son rang (`order`). Une pile peut être une chose d'une autre. Ce qui est caché, ou une image d'alpha 0, ne prend pas de place.
+
+`ui.Frame` dessine une boîte autour du texte ou de la pile de son entité, `pad_x` et `pad_y` plus grande : neuf cases d'un atlas, dont les coins gardent leur forme. `ui.Gain` montre ce qu'un nombre vient de gagner (« +2 »), puis l'efface ; des gains rapprochés s'additionnent.
+
+`tools/gamekit/hud.py` assemble tout cela : [HUD.md](HUD.md).
+
 ## Ranger en grille
 
 Une barre d'objets, un inventaire, une liste de boutons ou un tableau sont des **grilles de `grid2d`**, comme un échiquier (ADR 0014 : une seule grille pour tout le moteur). Avec `"screen": true`, la grille est en pixels de la fenêtre :

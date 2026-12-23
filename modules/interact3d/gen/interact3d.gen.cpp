@@ -281,7 +281,7 @@ constexpr std::array<std::string_view, 12> system_0_reads{"interact3d.Aim", "int
 constexpr std::array<std::string_view, 2> system_0_writes{"interact3d.Aim", "interact3d.Usable"};
 constexpr std::array<std::string_view, 3> system_1_reads{"interact3d.Aim", "interact3d.Usable", "interact3d.Prompt"};
 constexpr std::array<std::string_view, 1> system_1_writes{"text2d.Text"};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"interact3d.aim", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"interact3d.prompt", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};
+constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"interact3d.aim", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"interact3d.prompt", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
 constexpr std::array<std::string_view, 5> depends{"collision3d", "tag", "text2d", "transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -296,7 +296,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &aim, "interact3d.aim");
-    app.add_system(::ge::app::Stage::Update, &prompt, "interact3d.prompt");
+    app.add_system(::ge::app::Stage::FixedUpdate, &prompt, "interact3d.prompt", ::ge::app::Order::between({"interact3d.aim"}, {}));
 }
 
 } // namespace ge::mod::interact3d
