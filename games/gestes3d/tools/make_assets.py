@@ -1363,6 +1363,7 @@ def main():
         "schema_version": 1,
         "name": "gestes3d",
         "title": "Gestes",
+        "listed": False,
         "description": "What a first-person player does with their hands, to try and to test: on a "
                        "jetty, a line is thrown, a bite is felt and answered, and what bit is "
                        "brought in without breaking the line; on the beach, trees are felled, "

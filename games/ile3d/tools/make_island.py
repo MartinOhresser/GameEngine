@@ -596,11 +596,8 @@ def sounds():
 
 
 def texts():
-    """The font (promenade3d's) and the few words of the screen."""
-    for folder in ("art", "text"):
-        (GAME / folder).mkdir(exist_ok=True)
-    for name in ("font.json", "font.png"):
-        shutil.copyfile(GAME.parent / "promenade3d" / "art" / name, GAME / "art" / name)
+    """The few words of the screen; their font is in art/."""
+    (GAME / "text").mkdir(exist_ok=True)
     for locale, wood in (("fr", "Bois : {value}"), ("en", "Wood: {value}")):
         (GAME / "text" / f"{locale}.json").write_text(
             json.dumps({"schema_version": 1, "locale": locale, "entries": {"ile.wood": wood, "ile.dot": "·"}},

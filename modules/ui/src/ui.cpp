@@ -397,6 +397,18 @@ std::uint32_t wheel_pick(const Wheel& wheel, float px, float py) {
 
 } // namespace
 
+void wheel_slow(ecs::World& world) {
+    auto* params = world.resource<transform2d::Params>();
+    if (params == nullptr) {
+        return;
+    }
+    world.each<const Wheel>([params](ecs::Entity, const Wheel& ring) {
+        if (ring.open) {
+            params->speed_scale = ring.restore * ring.slow;
+        }
+    });
+}
+
 void wheel(ecs::World& world) {
     const auto* actions = world.resource<app::Actions>();
     const auto* names = world.resource<app::ActionNames>();
@@ -424,7 +436,7 @@ void wheel(ecs::World& world) {
             ring.open = false;
             params->speed_scale = ring.restore;
         }
-        if (ring.open) { // every tick: a game taken up again while it is open is slowed too
+        if (ring.open) {
             params->speed_scale = ring.restore * ring.slow;
         }
         ring.choice = ring.open ? wheel_pick(ring, px, py) : 4294967295U;

@@ -2,6 +2,7 @@
   "schema_version": 1,
   "name": "ile3d",
   "title": "Île 3D",
+  "listed": false,
   "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, with the jungle, palms, rocks and shells that rules sow on it, a wreck and a camp on its beach, from dawn to night. The reference of terrain3d and scatter3d.",
   "modules": [
     "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "strike3d", "bind", "rules", "tween2d", "toggle", "sprite2d", "text2d", "touch_controls",

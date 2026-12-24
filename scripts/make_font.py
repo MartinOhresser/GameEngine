@@ -22,7 +22,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 COLUMNS = 16
 GLYPHS = (
     "".join(chr(code) for code in range(32, 127))
-    + "àâäçéèêëîïôöùûüÿœÀÉÈÊÇ«»€°…’"
+    + "àâäçéèêëîïôöùûüÿœÀÉÈÊÇ«»€°…’ÂÄËÎÏÔÖÙÛÜŸŒ"
 )
 
 
