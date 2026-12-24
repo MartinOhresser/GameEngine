@@ -435,13 +435,15 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 
 constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Scatter", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Scatter>}, {"Choice", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Choice>}, {"Clearing", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Clearing>}}};
 
-constexpr std::array<std::string_view, 6> system_0_reads{"scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 1> system_0_writes{"scatter3d.Scatter"};
-constexpr std::array<std::string_view, 7> system_1_reads{"scatter3d.Scatter", "scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<std::string_view, 8> system_2_reads{"scatter3d.Scatter", "scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Hidden", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 7> system_0_reads{"scatter3d.Scatter", "scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 0> system_0_writes{};
+constexpr std::array<std::string_view, 6> system_1_reads{"scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_1_writes{"scatter3d.Scatter"};
+constexpr std::array<std::string_view, 7> system_2_reads{"scatter3d.Scatter", "scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_2_writes{};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"scatter3d.sow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"scatter3d.root", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"scatter3d.draw", ::ge::app::Stage::PostUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 8> system_3_reads{"scatter3d.Scatter", "scatter3d.Choice", "scatter3d.Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Hidden", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 0> system_3_writes{};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"scatter3d.recall", ::ge::app::Stage::PreUpdate, system_0_reads, system_0_writes}, {"scatter3d.sow", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"scatter3d.root", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"scatter3d.draw", ::ge::app::Stage::PostUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 4> depends{"model3d", "tag", "transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -455,6 +457,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::PreUpdate, &recall, "scatter3d.recall", ::ge::app::Order::between({"transform3d.remember"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &sow, "scatter3d.sow", ::ge::app::Order::between({"transform3d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &root, "scatter3d.root", ::ge::app::Order::between({}, {"transform3d.integrate"}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "scatter3d.draw");

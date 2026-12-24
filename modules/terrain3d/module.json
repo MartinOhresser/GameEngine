@@ -78,6 +78,13 @@
   ],
   "systems": [
     {
+      "name": "recall",
+      "description": "Makes the ground again for a game taken up where it was, before its first tick: it is not in a copy of the world, and what walks or falls on it in that tick must find it.",
+      "stage": "PreUpdate",
+      "reads": ["Terrain", "Shape", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "before": ["transform3d.remember"]
+    },
+    {
       "name": "raise_ground",
       "description": "Makes the relief of every Terrain, again when it or a Shape changed, and publishes it as the world's ground.",
       "stage": "FixedUpdate",

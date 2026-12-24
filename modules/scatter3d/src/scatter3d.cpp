@@ -303,6 +303,15 @@ void root(ecs::World& world) {
     rooted->keys = std::move(keys);
 }
 
+void recall(ecs::World& world) {
+    // (As the ground they stand on: not in a copy of the world, and met from the first tick on by
+    // what walks into them before `root` has run.)
+    const auto* time = world.resource<app::Time>();
+    if (time != nullptr && time->tick > 0 && world.resource<transform3d::Obstacles>() == nullptr) {
+        root(world);
+    }
+}
+
 void draw(ecs::World& world) {
     auto* backend = world.resource<app::RenderBackend>();
     const auto* ground = world.resource<transform3d::Ground>();

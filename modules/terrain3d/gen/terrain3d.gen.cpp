@@ -512,11 +512,13 @@ constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Terrain", false,
 
 constexpr std::array<std::string_view, 5> system_0_reads{"terrain3d.Terrain", "terrain3d.Shape", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
-constexpr std::array<std::string_view, 2> system_1_reads{"terrain3d.OnGround", "transform3d.Rotation"};
-constexpr std::array<std::string_view, 2> system_1_writes{"transform3d.Position", "transform3d.Orientation"};
-constexpr std::array<std::string_view, 3> system_2_reads{"terrain3d.Terrain", "terrain3d.Layer", "transform2d.Hidden"};
-constexpr std::array<std::string_view, 0> system_2_writes{};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"terrain3d.raise_ground", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"terrain3d.stand", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"terrain3d.draw", ::ge::app::Stage::PostUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 5> system_1_reads{"terrain3d.Terrain", "terrain3d.Shape", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 0> system_1_writes{};
+constexpr std::array<std::string_view, 2> system_2_reads{"terrain3d.OnGround", "transform3d.Rotation"};
+constexpr std::array<std::string_view, 2> system_2_writes{"transform3d.Position", "transform3d.Orientation"};
+constexpr std::array<std::string_view, 3> system_3_reads{"terrain3d.Terrain", "terrain3d.Layer", "transform2d.Hidden"};
+constexpr std::array<std::string_view, 0> system_3_writes{};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"terrain3d.recall", ::ge::app::Stage::PreUpdate, system_0_reads, system_0_writes}, {"terrain3d.raise_ground", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"terrain3d.stand", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"terrain3d.draw", ::ge::app::Stage::PostUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -530,6 +532,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::PreUpdate, &recall, "terrain3d.recall", ::ge::app::Order::between({}, {"transform3d.remember"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &raise_ground, "terrain3d.raise_ground", ::ge::app::Order::between({}, {"transform3d.integrate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &stand, "terrain3d.stand", ::ge::app::Order::between({"terrain3d.raise_ground", "transform3d.integrate", "transform3d.attach"}, {}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "terrain3d.draw");
