@@ -224,6 +224,18 @@
       }
     },
     {
+      "name": "her_door",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 2.75},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0},
+        "tag.Tag": {"tag": "her_door"},
+        "jobs.Workplace": {"reach": 0.6},
+        "toggle.ActiveBy": {"toggle": "she_turns_in"}
+      }
+    },
+    {
       "components": {
         "rules.Watch": {
           "source": "cabin_two",

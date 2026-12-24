@@ -33,7 +33,7 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": -0.85, "z": 0, "yaw": 180},
-        "model3d.Model": {"model": "habitant_a"},
+        "model3d.Model": {"model": "basile"},
         "animation3d.Animator": {"set": "basile_waves"},
         "tag.Tag": {"tag": "basile_model"},
         "toggle.ActiveBy": {"toggle": "raft_comes"},

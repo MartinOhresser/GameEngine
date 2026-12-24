@@ -25,9 +25,9 @@
       "left_action": "maelle_lands",
       "refused_action": "maelle_stays"
     },
-    "animation3d.Heading": {"turn": 110, "yaw": 180, "toward": "walker", "within": 45},
-    "toggle.ActiveBy": {"toggle": "raft_there"},
-    "toggle.ShownBy": {"toggle": "raft_there"}
+    "animation3d.Heading": {"turn": 110, "yaw": 180, "toward": "maelle_looks", "within": 45},
+    "toggle.ActiveBy": {"toggle": "raft_there", "also": "she_is_in", "also_inverse": true},
+    "toggle.ShownBy": {"toggle": "raft_there", "also": "she_is_in", "also_inverse": true}
   },
   "parts": [
     {
@@ -37,8 +37,8 @@
         "model3d.Model": {"model": "maelle"},
         "animation3d.Animator": {"set": "adrift"},
         "tag.Tag": {"tag": "maelle_model"},
-        "toggle.ActiveBy": {"toggle": "raft_there"},
-        "toggle.ShownBy": {"toggle": "raft_there"}
+        "toggle.ActiveBy": {"toggle": "raft_there", "also": "she_is_in", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "raft_there", "also": "she_is_in", "also_inverse": true}
       }
     },
     {
@@ -77,6 +77,20 @@
         "bind.Bind": {"source": "collision3d.Sensor.inside", "target": "mesh3d.Material.alpha", "out_low": 255, "out_high": 0},
         "toggle.ActiveBy": {"toggle": "cabin_two_waits"},
         "toggle.ShownBy": {"toggle": "cabin_two_waits"}
+      }
+    },
+    {
+      "name": "mark_tasks",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.35, "z": 0},
+        "mesh3d.Sphere": {"radius": 0.075},
+        "mesh3d.Material": {"red": 255, "green": 210, "blue": 90, "glow": 1.3},
+        "collision3d.Sphere": {"radius": 2.5},
+        "collision3d.Sensor": {},
+        "bind.Bind": {"source": "collision3d.Sensor.inside", "target": "mesh3d.Material.alpha", "out_low": 255, "out_high": 0},
+        "toggle.ActiveBy": {"toggle": "may_task", "also": "tasks_told", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "may_task", "also": "tasks_told", "also_inverse": true}
       }
     },
     {
