@@ -147,6 +147,17 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **Ce que demande le prochain ouvrage est affiché un par un** : la cabane de Maëlle, puis le récupérateur, puis le séchoir. On peut les bâtir dans un autre ordre.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 3).
 
+### Les tâches de Maëlle (24 décembre 2026, session ilot-habitants)
+
+- **Quand** : dès qu'un chantier est fini pour elle ou avec elle (sa cabane, la bâche à pluie ou le séchoir). Un point doré la signale jusqu'à la première demande.
+- **Une tâche continue** : elle refait le trajet jusqu'à ce qu'on lui demande autre chose, ou de se reposer. On peut lui parler n'importe où, elle s'arrête pour répondre ; ce qu'elle porte est toujours déposé d'abord.
+- **Où et combien** : le bois au tronc couché, au nord du camp (2 par voyage) ; une noix de coco et 2 palmes au petit palmier du sud ; un poisson au bord de l'eau. Un voyage dure de 55 à 80 secondes : elle aide, sans remplacer le joueur.
+- **Le dépôt** est à la caisse du camp, avec un panier. Le compteur du joueur monte au moment où elle y arrive.
+- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
+- **Son coup de main n'est pas obligatoire** : la ligne de l'objectif se coche au premier retour, mais l'étape finit sans elle.
+- **Ses phrases de retour** ne se disent que si le joueur est à moins de 14 mètres, et au plus toutes les 90 secondes.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 4).
+
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 
 Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.

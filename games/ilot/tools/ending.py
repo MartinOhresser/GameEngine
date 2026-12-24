@@ -11,6 +11,7 @@ import ambiance
 import maelle
 import make_island as isle
 import settle
+import tasks
 from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, mark, modelled, number, on_ground, piece, site, spark, stakes,
                     wall)
@@ -150,7 +151,7 @@ def welcome(start):
         entity("basile_spot", tag("basile_spot"), {"transform3d.Position": xyz(spot[0], 0, spot[1])}),
         clip("basile_waves", "appeler"), clip("basile_stands", "repos", fade=0.5),
         clip("basile_stands", "marche", priority=1, field=maelle.MOVING, min=0.25),
-        entity(None, on("basile_lands", "basile_model", SET, len(maelle.MOODS) + 1)),
+        entity(None, on("basile_lands", "basile_model", SET, len(maelle.MOODS + tasks.MOODS) + 1)),
         entity(None, on("basile_lands", "basile", "fps3d.WalkTo.on", 1)),
         entity(None, press("last_view", "basile_comes", 5)),
         entity(None, press("raft_lands", "basile_leaves", 60)), entity(None, press("basile_stays", "basile_leaves", 60)),

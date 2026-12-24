@@ -31,6 +31,7 @@ Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée 
 | `porter` | 1,1 s | boucle | marche avec un colis sur `socket_charge` ; `speed` 0,95 m/s |
 | `frapper` | 1,2 s | boucle | hachette en main droite ; `hit` à 0,72 s |
 | `pecher` | 3,6 s | boucle | canne en main droite, à deux mains |
+| `cueillir` | 2,8 s | boucle | main droite en l'air, tire, puis pose au creux du bras gauche |
 | `saluer` | 1,6 s | boucle | bras droit |
 | `asseoir` | 1,5 s | une fois | finit assis par terre ; à rejouer à l'envers pour se relever |
 | `epuise` | 5,2 s | boucle | assis par terre, effondré, la tête qui dodeline |

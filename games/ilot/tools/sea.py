@@ -9,6 +9,7 @@ import make_island as isle
 
 import hands
 import maelle
+import tasks
 from kit import (bind, entity, goes, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 
 # On the way from the beach to OFFING, before the gap in the reef: alone on the horizon, and half a minute from the shore.
@@ -144,7 +145,7 @@ def her(spot):
     return [
         # At the raft from the start: elsewhere, she could see the player close by before she is on it.
         {"name": "maelle", "prefab": "maelle", "components": {"transform3d.Position": xyz(x, 1, z)}},
-        entity("maelle_spot", tag("maelle_spot"), {"transform3d.Position": xyz(spot[0], 0, spot[1])}),
+        entity("maelle_spot", tag("maelle_spot"), {"transform3d.Position": xyz(spot[0], 0, spot[1])}, tasks.spot()),
         *maelle.moods(), flag("maelle_aboard", "maelle_boards"), flag("landed", "maelle_lands"),
         entity(None, press("talked", "let_go")),
         entity(None, press("hold_still", "maelle_listens"), during("raft")),

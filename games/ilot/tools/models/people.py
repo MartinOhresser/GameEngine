@@ -404,6 +404,15 @@ def animate(m: Model, scale: float) -> None:
     times, poses = keyed(3.6, [(0.0, hold), (1.2, calm), (2.3, hold), (2.7, lift), (3.0, lift), (3.6, hold)], 36)
     add_clip(m, scale, "pecher", times, poses)
 
+    # A hand up in the leaves, a pull, and what came goes into the crook of the other arm.
+    under = {"jambe_g": (-8, 0, 4), "tibia_g": (8, 0, 0), "jambe_d": (5, 0, -4), "tibia_d": (4, 0, 0), "torse": (2, 0, 0),
+             "tete": (-6, 0, 0), "bras_g": (-26, 0, -4), "avant_bras_g": (-78, 0, -22), "bras_d": (-60, 0, -8), "avant_bras_d": (-50, 0, 0)}
+    up_there = {**under, "torse": (-7, 8, 0), "tete": (-20, -4, 0), "bras_d": (-158, 0, -10), "avant_bras_d": (-14, 0, 0)}
+    pulls = {**up_there, "torse": (-1, 4, 0), "tete": (-14, -2, 0), "bras_d": (-128, 0, -8), "avant_bras_d": (-48, 0, 0)}
+    lays = {**under, "torse": (9, 10, 0), "tete": (14, 8, 0), "bras_d": (-38, 0, 10), "avant_bras_d": (-70, 0, 34)}
+    times, poses = keyed(2.8, [(0.0, under), (0.7, up_there), (0.95, up_there), (1.2, pulls), (1.8, lays), (2.15, lays), (2.8, under)], 36)
+    add_clip(m, scale, "cueillir", times, poses)
+
     times, phases = cycle(1.6, 24)
     poses = [{**rest_arms, "torse": (-2, 0, 3), "tete": (-4, -6, 6), "bras_d": (-14, 0, -132 - 6 * math.sin(2 * p)),
               "avant_bras_d": (0, 0, -30 - 30 * math.sin(2 * p))} for p in phases]

@@ -25,6 +25,7 @@ import hud  # noqa: E402
 import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
 import story  # noqa: E402
+import tasks  # noqa: E402
 from gamekit import fonts, sounds  # noqa: E402
 from kit import bind, entity, laid_out, one_line_each, press, tag, there_while, while_on  # noqa: E402
 
@@ -37,7 +38,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game", "renew", "production", "stats",
+    "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs",
 ]
 
 BINDINGS = {
@@ -249,6 +250,7 @@ def every(data, component, *fields):
     return list(dict.fromkeys(found))
 
 
+GRIDS = ("heights", "forest", "palms")
 FIRES = ("feu_de_camp", "grand_feu")
 
 
@@ -256,7 +258,7 @@ def models(data):
     """The files of the models the game names, those of the island's nature copied next to its own (a game only
     reads its own folder)."""
     names = every(data, "model3d.Model", "model") + every(data, "scatter3d.Choice", "model") + every(
-        data, "particles3d.Emitter", "model")
+        data, "particles3d.Emitter", "model") + every(data, "animation3d.Clip", "hold")
     copies = GAME / "models" / "nature"
     shutil.rmtree(copies, ignore_errors=True)
     copies.mkdir()
@@ -301,7 +303,7 @@ ACTION_FIELDS = {
     "ride3d.Rider": ("board", "leave", "seated_action", "left_action", "refused_action"),
     "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
     "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
-    "build3d.Site": ("supplied_action", "stage_action", "built_action"),
+    "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "stage_action", "built_action"),
 }
 
 
@@ -344,14 +346,16 @@ def manifest(entities, prefabs):
         "simulation": {"tick_rate": 60, "seed": 7},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
-        "grids": [f"grids/{name}.json" for name in ("heights", "forest", "palms")],
+        "grids": [f"grids/{name}.json" for name in GRIDS],
         "models": models(data),
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat"],
             "material": ["wood", "frame", "trunk", "stone"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *ending.MOODS], "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"], "recipe": ["drying"]},
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*GRIDS, tasks.BOARD], "trade": tasks.TRADES,
+            "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
+            "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
     }, entities))

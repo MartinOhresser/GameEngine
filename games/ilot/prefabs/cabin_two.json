@@ -222,6 +222,18 @@
         "toggle.ActiveBy": {"toggle": "evening", "also": "has_cabin_two"},
         "toggle.ShownBy": {"toggle": "evening", "also": "has_cabin_two"}
       }
+    },
+    {
+      "name": "her_door",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 2.75},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0},
+        "tag.Tag": {"tag": "her_door"},
+        "jobs.Workplace": {"reach": 0.6},
+        "toggle.ActiveBy": {"toggle": "she_turns_in"}
+      }
     }
   ]
 }

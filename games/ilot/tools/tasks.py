@@ -1,0 +1,331 @@
+"""What Maelle does for the player, in games/ilot: once a first thing was built for her, one talks to her and chooses wood,
+coconuts and palm leaves, fish, or rest. She goes there, works where one sees her, and brings what she got into the stores
+of the player, again and again until she is told something else. At night she goes home.
+
+Nothing here is hers alone: a place of work is a jobs.Workplace on the board "camp" (nav2d), a store that is filled has a
+jobs.Demand. Whoever comes later works the same way: one more walker, one more place.
+
+Who walks the board is not her but maelle_way, that nobody sees: it finds the way and does the rounds, and she follows it
+on her own feet (maelle_spot is where it is, fps3d.WalkTo), so that she climbs, and stops against what is solid, like anyone.
+It waits for her when she falls behind.
+
+Flags that the screen reads too: may_task (she may be asked), task_back (she came back once)."""
+
+import json
+
+import make_island as isle
+import maelle
+from kit import add, bind, entity, on, press, tag, there_while, track, watch, while_on, xyz
+from pieces import AMOUNT, VALUE, flag, on_ground
+
+X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
+FLAT_X, FLAT_Y = "transform2d.Position.x", "transform2d.Position.y"
+SPEED, TO, SET = "nav2d.Walker.speed", "fps3d.WalkTo.on", maelle.SET
+
+BOARD = "camp"
+WEST, NORTH, COLUMNS, ROWS = 8, -14, 26, 72     # the first cell, and how many of a metre a side
+DRY, HIGH, STEEP, WOODED = 0.35, 2.2, 0.5, 0.12  # where one walks: metres over the sea, metres a metre, share of palms
+AHEAD, CREEPS, HURRIES = 1.5, 0.35, 1.9         # how far maelle_way goes ahead, and its pace without her and with her
+LOADED = 1.1                                    # metres a second, with a basket
+BEFORE = 90 * 60                                # ticks between two things she says as she comes back
+DOOR = 2.75                                     # metres from the middle of her cabin to its doorstep
+
+TRADES = ["rest", "wood", "pick", "fish"]
+# trade: (the store it fills, how many a round, seconds for each, where she stands, what she looks at, mood)
+WORK = {
+    "wood": ("wood", 2, 14, (14, 4), (12.9, 4.0), "chops"),
+    "pick": ("coconut", 1, 26, (15, 33), (13.75, 33.0), "picks"),
+    "fish": ("fish", 1, 34, (24, 31), (34.0, 31.0), "fishes"),
+}
+LEAVES = 2                                      # that come with each coconut
+DEPOT, CRATE = (18, 12), (15.2, 10.9)
+MOODS = ["chops", "picks", "fishes", "carries"]
+FIRST_HELP = ("cabin_two_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
+
+
+def mood(name):
+    return (maelle.MOODS + MOODS).index(name)
+
+
+def flat(at):
+    return {"transform2d.Position": {"x": at[0], "y": at[1]}}
+
+
+# ------------------------------------------------------------------------------- where one walks
+def grid(name):
+    text = (isle.GAME / "grids" / f"{name}.json").read_text(encoding="utf-8")
+    return json.loads("\n".join(line for line in text.splitlines() if not line.startswith("//")))["rows"]
+
+
+def read(rows, x, z):
+    """What a grid of the island says there."""
+    across, down = x / isle.STEP + (len(rows[0]) - 1) / 2, z / isle.STEP + (len(rows) - 1) / 2
+    i, j = int(across), int(down)
+    u, v = across - i, down - j
+    return (rows[j][i] * (1 - u) + rows[j][i + 1] * u) * (1 - v) + (rows[j + 1][i] * (1 - u) + rows[j + 1][i + 1] * u) * v
+
+
+def open_cells(solids):
+    """The cells of the board one walks on: dry sand, away from the palms and from what stands there, (x, z, radius)."""
+    heights, palms = grid("heights"), grid("palms")
+
+    def is_open(x, z):
+        up = read(heights, x, z)
+        slope = max(abs(read(heights, x + 0.5, z) - read(heights, x - 0.5, z)), abs(read(heights, x, z + 0.5) - read(heights, x, z - 0.5)))
+        return DRY <= up <= HIGH and slope <= STEEP and read(palms, x, z) <= WOODED and all(
+            (x - ax) ** 2 + (z - az) ** 2 > (radius + 0.5) ** 2 for ax, az, radius in solids)
+
+    return [[is_open(WEST + col, NORTH + row) for col in range(COLUMNS)] for row in range(ROWS)]
+
+
+def regions(cells):
+    """These cells as few rectangles."""
+    made, going = [], {}
+    for row, line in enumerate([*cells, []]):
+        runs, start = [], None
+        for col, is_open in enumerate([*line, False]):
+            if is_open and start is None:
+                start = col
+            elif not is_open and start is not None:
+                runs.append((start, col - start))
+                start = None
+        for run in [run for run in going if run not in runs]:
+            made.append((*run, going.pop(run), row))
+        for run in runs:
+            going.setdefault(run, row)
+    return [{"nav2d.Region": {"grid": BOARD, "col": col, "row": first, "columns": wide, "rows": last - first}}
+            for col, wide, first, last in made]
+
+
+def board(solids):
+    return [
+        entity("camp_board", flat((WEST + (COLUMNS - 1) / 2, NORTH + (ROWS - 1) / 2)), {"grid2d.Grid": {
+            "id": BOARD, "columns": COLUMNS, "rows": ROWS, "cell_width": 1, "cell_height": 1}}),
+        entity(None, {"nav2d.Ground": {"grid": BOARD, "cost": 0}}),
+        *[entity(None, one) for one in regions(open_cells(solids))],
+    ]
+
+
+def stands_there(name, side, placed):
+    """What the player placed is walked around from then on: a square `side` metres wide, whichever way it is turned."""
+    reach, under = round(side / 2), f"under_{name}"
+    moves = [("Position.x", "x"), ("Position.y", "z")]
+    return [
+        entity(under, tag(under), flat((-500, -500)), {
+            "grid2d.GridPos": {"grid": BOARD, "col": -90, "row": -90},
+            "nav2d.Cost": {"cost": 0, "columns": 2 * reach + 1, "rows": 2 * reach + 1}}),
+        *[entity(None, on(placed, under, f"transform2d.{field}", 0, **{"from": "planner", "from_field": f"build3d.Builder.{own}"}))
+          for field, own in moves],
+        entity(None, press(placed, f"{under}_1", 1)), entity(None, press(placed, f"{under}_2", 2)),
+        *[entity(None, add(f"{under}_1", under, f"transform2d.{field}", -reach)) for field, _ in moves],
+        entity(None, on(f"{under}_2", under, "grid2d.GridPos.from_position", 1)),
+    ]
+
+
+# ------------------------------------------------------------------------------------- the rounds
+def wanted(kind):
+    """What a store of the player wears when others fill it too."""
+    return {**flat(DEPOT), "jobs.Demand": {}} if kind in [store for store, *_ in WORK.values()] else {}
+
+
+def places_of_work():
+    made = []
+    for trade, (kind, many, seconds, stands, _, _) in WORK.items():
+        made += [
+            entity(f"her_{trade}", tag(f"her_{trade}"), flat(stands), {
+                "reserve.Reserve": {"kind": kind, "amount": 0, "max": many},
+                "jobs.Workplace": {"trade": trade, "reach": 0.6, "bring": many, "priority": 1},
+                "production.Producer": {"recipe": f"by_her_{trade}", "drive": "jobs.Workplace.effort"}}, while_on("she_works")),
+            entity(None, {"production.Recipe": {"recipe": f"by_her_{trade}", "work": seconds}}),
+            entity(None, {"production.Ingredient": {"recipe": f"by_her_{trade}", "kind": kind, "amount": 1, "makes": True}}),
+        ]
+    return made
+
+
+def rounds(home):
+    """Who does the rounds, and where it rests; she walks behind."""
+    follows = ("she_enters", True, "house_over", True)
+    return [
+        entity("maelle_way", tag("maelle_way"), flat(home), {
+            "nav2d.Walker": {"grid": BOARD, "speed": HURRIES}, "jobs.Worker": {"trade": "rest", "capacity": 5}}),
+        entity("her_place", tag("her_place"), flat(home), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_works", True, "she_turns_in", True)),
+        *places_of_work(),
+        # Where it is, she goes; and it waits for her.
+        *[entity(None, bind(flat_axis, axis, "maelle_way", "maelle_spot", copy=True, rests=True), while_on(*follows))
+          for flat_axis, axis in ((FLAT_X, X), (FLAT_Y, Z))],
+        entity(None, bind("collision3d.Sensor.inside", SPEED, "maelle_spot", "maelle_way", out_low=CREEPS, out_high=HURRIES, rests=True),
+               while_on("held_still", True)),
+        # Spoken to, she stops.
+        entity(None, on("hold_still", "maelle", TO, 0), while_on("she_is_home")),
+        entity(None, on("let_go", "maelle", TO, 1), while_on("she_is_home")),
+        entity(None, press("hold_still", "way_waits", 2)), entity(None, on("way_waits", "maelle_way", SPEED, 0), while_on("held_still")),
+        flag("she_is_home", "done_home"),
+        # Her cabin has its place: it is there that she rests from then on, on the side of the sea.
+        *[entity(None, on("cabin_two_placed", "her_place", f"transform2d.Position.{field}", 0,
+                          **{"from": "planner", "from_field": f"build3d.Builder.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
+        entity(None, press("she_comes_to_see", "she_moves", 1)),
+        *[entity(None, on("she_moves", "maelle_way", f"jobs.Worker.{field}", 0), while_on("she_works", True)) for field in ("state", "place")],
+    ]
+
+
+def spot():
+    """What maelle_spot wears: it notices her when she is close enough behind."""
+    return {"terrain3d.OnGround": {"offset": maelle.TALL / 2}, "collision3d.Sphere": {"radius": AHEAD}, "collision3d.Sensor": {}}
+
+
+# --------------------------------------------------------------------------------- what one sees
+def gestures():
+    def clip(name, animation, **more):
+        return entity(None, {"animation3d.Clip": {"set": name, "animation": animation, "fade": 0.3, **more}})
+
+    hand = {"socket": "main_droite", "grip": "grip"}
+    looks = ("she_is_at_it", True)
+    made = [
+        clip("chops", "frapper", hold="hachette_pierre", action="her_blow", **hand), clip("picks", "cueillir"),
+        clip("fishes", "pecher", hold="canne_peche", **hand), clip("carries", "porter", hold="panier_a", socket="charge"),
+        *[clip(name, "marche", priority=1, field=maelle.MOVING, min=0.25) for name in MOODS if name != "carries"],
+        # Never played: a mood that may hold something is one that lets go of what it does not hold.
+        clip("stands", "porter", hold="panier_a", socket="charge", priority=-1),
+        # She turns to whoever comes, and to her work while she is at it.
+        entity("maelle_looks", tag("maelle_looks"), {"transform3d.Position": {}}),
+        *[entity(None, bind(axis, axis, "walker", "maelle_looks", copy=True, rests=True), while_on(*looks)) for axis in (X, Y, Z)],
+        flag("she_is_at_it", "she_is_there", "she_leaves_it"),
+    ]
+    for trade, (_, _, _, _, (x, z), does) in WORK.items():
+        working = "jobs.Workplace.working"
+        made += [
+            entity(None, watch(f"her_{trade}", working, f"works_{trade}", 1, once=False), while_on("she_is_home")),
+            entity(None, watch(f"her_{trade}", working, f"leaves_{trade}", -1, 0, once=False), while_on("she_is_home")),
+            entity(None, press(f"works_{trade}", "she_is_there")), entity(None, press(f"leaves_{trade}", "she_leaves_it")),
+            entity(None, press(f"works_{trade}", f"faces_{trade}", 3)),
+            entity(None, on(f"faces_{trade}", "maelle_looks", X, x)), entity(None, on(f"faces_{trade}", "maelle_looks", Z, z)),
+            entity(None, on(f"works_{trade}", "maelle_model", SET, mood(does))),
+        ]
+    carry = "jobs.Worker.carry"
+    return made + [
+        entity(None, on("she_leaves_it", "maelle_model", SET, mood("stands"))),
+        entity(None, watch("maelle_way", carry, "she_lifts", 0.01, once=False), while_on("she_is_home")),
+        entity(None, watch("maelle_way", carry, "she_puts_down", -1, 0, once=False), while_on("she_is_home")),
+        entity(None, press("she_lifts", "she_carries", 3)),
+        entity(None, on("she_carries", "maelle_model", SET, mood("carries"))),
+        entity(None, on("she_puts_down", "maelle_model", SET, mood("stands"))),
+        entity(None, on("she_carries", "maelle", "fps3d.Walk.speed", LOADED)),
+        entity(None, on("she_puts_down", "maelle", "fps3d.Walk.speed", maelle.WALKS)),
+    ]
+
+
+def props():
+    """The trunk she cuts up, the low palm she picks from, and the baskets by the crate of the camp."""
+    says = lambda action: {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
+    trunk, low = WORK["wood"][4], WORK["pick"][4]
+    return [
+        entity("her_trunk", on_ground((trunk[0] - 0.4, trunk[1]), -0.03), {
+            "transform3d.Rotation": {"yaw": 82}, "model3d.Model": {"model": "palmier_tronc_couche", "scale": 0.5},
+            "collision3d.Capsule": {"radius": 0.3, "height": 1.0}, "collision3d.Solid": {}}, says("too_big")),
+        entity("her_blows", on_ground(trunk, 0.4), {
+            "sound.Sound": {"sound": "axe_1", "action": "her_blow", "variants": 4, "volume": 0.8, "pitch_spread": 0.05},
+            "sound3d.Source": {"full": 3, "reach": 40}}),
+        entity("her_palm", on_ground(low, -0.05), {
+            "transform3d.Rotation": {"yaw": 60}, "model3d.Model": {"model": "palmier_jeune_a", "scale": 0.68},
+            "collision3d.Capsule": {"radius": 0.2, "height": 2.0}, "collision3d.Solid": {}}, says("too_thin")),
+        entity("her_basket", on_ground(CRATE), {"model3d.Model": {"model": "panier_a"}}, there_while("task_back")),
+    ]
+
+
+def solids(start, at):
+    """What stands on the beach from the first day, (x, z, how wide)."""
+    rocks = [one["components"]["transform3d.Position"] for one in isle.camp(start) if one.get("name", "").startswith("boulder_")]
+    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (*at["fire"], 0.9), (*at["bench"], 0.7), (start[0] - 3.9, start[1] - 22, 0.6),
+            (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
+
+
+# ----------------------------------------------------------------------------- what she is told
+def asked():
+    """She may be asked once something was built for her; a task is kept until another is given."""
+    told = [f"task_{trade}" for trade in WORK]
+    return [
+        flag("may_task", "may_help"), *[entity(None, press(built, "may_help")) for built in FIRST_HELP],
+        entity(None, watch("may_task", "toggle.Toggle.on", "first_help", 1)), entity(None, press("first_help", "begin_tasks", 420)),
+        # The first time she has something to say; from then on she asks for the next.
+        flag("tasks_told", "talk_tasks"),
+        entity(None, press("small_talk", "talk_tasks"), while_on("may_task", False, "tasks_told", True)),
+        entity(None, press("small_talk", "asks_task"), while_on("may_task", False, "tasks_told")),
+        *[entity(None, on(f"task_{trade}", "maelle_way", "jobs.Worker.trade", i)) for i, trade in enumerate(TRADES)],
+        *[entity(None, press(action, "task_given")) for action in told],
+        flag("tasked", "task_given", "task_rest"), flag("just_asked", "task_given", "tells_task"),
+        entity(None, press("talked", "tells_task"), while_on("just_asked")),
+        # By day she is at it; at night, or told to rest, she goes home, what she carries put down first.
+        flag("she_works", "she_sets_off", "she_goes_home"),
+        entity(None, press("tells_task", "she_sets_off"), while_on("is_night", True)),
+        entity(None, press("she_sets_off", "task_begun", 240)),
+        entity(None, press("morning_comes", "she_sets_off", 150), while_on("tasked")),
+        *[entity(None, press(when, "she_goes_home")) for when in ("night_comes", "task_rest")],
+    ]
+
+
+def brought():
+    """What she puts down, and what she says of it to who is near, not each time."""
+    coming = "jobs.Demand.coming"
+    made = [
+        entity("earshot", tag("earshot"), {
+            "transform3d.Position": {}, "transform3d.Rotation": {},
+            "animation3d.Heading": {"turn": 0, "toward": "walker", "within": 14}}),
+        *[entity(None, bind(axis, axis, "maelle", "earshot", copy=True)) for axis in (X, Y, Z)],
+        entity("in_earshot", tag("in_earshot"), {"toggle.Toggle": {}}, bind("animation3d.Heading.near", "toggle.Toggle.on", "earshot")),
+        flag("she_said", "she_says", "she_may_say"), entity(None, press("she_says", "she_may_say", BEFORE)),
+        flag("task_back", "task_over"), entity(None, press("task_over", "task_done", 20), while_on("in_earshot", True)),
+        # Night came before she had anything.
+        flag("she_is_loaded", "she_lifts", "she_puts_down"),
+        entity(None, press("night_comes", "comes_empty"), while_on("she_works", False, "she_is_loaded", True)),
+        entity(None, press("comes_empty", "brings_nothing", 90), while_on("in_earshot")),
+    ]
+    for trade, (kind, *_) in WORK.items():
+        made += [
+            entity(None, watch(kind, coming, f"{trade}_on_its_way", 0.01, once=False)),
+            entity(None, watch(kind, coming, f"{trade}_arrives", -1, 0, once=False)),
+            flag(f"{trade}_comes", f"{trade}_on_its_way", f"puts_{trade}"),
+            entity(None, press(f"{trade}_arrives", f"puts_{trade}"), while_on(f"{trade}_comes")),
+            entity(None, press(f"puts_{trade}", "task_over")),
+            entity(None, press(f"puts_{trade}", f"brings_{trade}", 20), while_on("in_earshot", False, "she_said", True)),
+            entity(None, press(f"brings_{trade}", "she_says")),
+        ]
+    return [*made, entity(None, add("puts_pick", "leaf", AMOUNT, LEAVES))]
+
+
+# -------------------------------------------------------------------------------------- the night
+def door():
+    """In her cabin: its doorstep, where she goes for the night."""
+    return entity("her_door", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, DOOR), "transform3d.ToPlane": {}},
+                  flat((0, 0)), tag("her_door"), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_turns_in"))
+
+
+def nights():
+    """She goes into her cabin for the night, once it stands; before, and for the great fire, she stays outside."""
+    alpha = "model3d.Model.opacity"
+    return [
+        flag("she_turns_in", "turns_in", "morning_comes"),
+        entity(None, press("night_comes", "turns_in", 2), while_on("has_cabin_two", False, "has_beacon", True)),
+        entity(None, press("night_comes", "turns_in", 2), while_on("step_house", False, "house_over", True)),
+        # The house stands: she leaves what she does, or her bed, and is with the others from then on.
+        flag("house_over", "house_gathers"), entity(None, press("house_gathers", "she_goes_home")),
+        entity(None, on("house_gathers", "maelle_model", alpha, 1)),
+        # The last steps, up to the door, are hers alone.
+        flag("she_enters", "she_is_at_door", "morning_comes"),
+        entity(None, watch("her_door", "jobs.Workplace.working", "she_is_at_door", 1, once=False), while_on("she_turns_in")),
+        entity(None, press("she_is_at_door", "she_steps_in", 3)),
+        *[entity(None, on("she_steps_in", "maelle_spot", axis, 0, **{"from": "her_door", "from_field": axis})) for axis in (X, Z)],
+        entity(None, press("she_is_at_door", "she_fades", 200)), entity(None, press("she_fades", "she_is_inside", 40)),
+        flag("she_is_in", "she_is_inside", "morning_comes"),
+        entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)])),
+        entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)]), while_on("she_is_in")),
+    ]
+
+
+def everything(start, at, home):
+    built = [("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
+             ("house", 6.2)]
+    return [
+        *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *brought(), *nights(),
+        entity(None, press("placed", "beacon_placed"), while_on("step_beacon")),
+        *[one for name, side in built for one in stands_there(name, side, f"{name}_placed")],
+    ]
