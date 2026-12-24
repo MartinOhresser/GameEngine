@@ -589,8 +589,10 @@
     "tag": [
       "day",
       "forest",
+      "forest_steep",
       "palms",
       "hill_palms",
+      "hill_palms_steep",
       "young_palms",
       "great_ferns",
       "undergrowth",
@@ -600,6 +602,7 @@
       "coral",
       "weed",
       "hill_rocks",
+      "hill_rocks_steep",
       "shells",
       "wind",
       "crickets",

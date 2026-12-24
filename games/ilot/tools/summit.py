@@ -16,6 +16,7 @@ TRAIL = [(-8.0, 35.0), (-14.0, 39.5), (-21.5, 41.6), (-28.0, 43.3), (-35.0, 44.8
          (-57.0, 46.0), (-61.5, 42.5), (-60.0, 36.0), (-57.0, 27.0), (-53.0, 18.5), (-49.0, 10.0), (-46.0, 2.0), (-43.8, -6.0), (-42.5, -14.0)]
 KNOLL = 5.0                         # how much higher the top is made, metres
 BROW = [((-26.0, -12.0), 15), ((-24.0, 2.0), 12), ((-20.0, -24.0), 12)]
+TREES = ("forest", "forest_steep", "hill_palms", "hill_palms_steep")
 # What one walks to, then a few smaller ones: where, model, scale, yaw. The first stops who walks.
 ROCKS = [((-45.2, -22.6), "rocher_grand_a", 1.5, 60), ((-46.6, -20.6), "rocher_c", 1.5, 10),
          ((-43.6, -24.6), "rocher_b", 1.2, 200), ((-37.6, -17.6), "rocher_d", 1.1, 90)]
@@ -62,9 +63,9 @@ def top():
     return [
         entity("knoll", {"transform3d.Position": xyz(TOP[0], 0, TOP[1]), "terrain3d.Shape": {
             "length_x": 30, "length_z": 34, "height": KNOLL, "flat": 0.12}}),
-        *bare(TOP, 12), *bare(TOP, 19, "forest", "hill_palms"),
+        *bare(TOP, 12), *bare(TOP, 19, *TREES),
         # Down the steep side, for the bay and the wreck to be seen from up there.
-        *[one for at, radius in BROW for one in bare(at, radius, "forest", "hill_palms")],
+        *[one for at, radius in BROW for one in bare(at, radius, *TREES)],
         *[entity("summit_rock" if i == 0 else None, on_ground(at, -0.3 * scale, lean=0.3), {
             "transform3d.Rotation": {"yaw": yaw}, "model3d.Model": {"model": model, "scale": scale, **rgb(0xB4AAA2)}},
             rock if i == 0 else {}) for i, (at, model, scale, yaw) in enumerate(ROCKS)],
