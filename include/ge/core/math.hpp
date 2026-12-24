@@ -153,7 +153,9 @@ struct Reduced {
     return base - (((x * (odd + even)) - rest) - x);
 }
 
-constexpr double ln2_high = 6.93147180369123816490e-01; // (its last bits are 0)
+// The logarithm of 2 in two pieces, the first with its last bits at 0.
+// NOLINTNEXTLINE(modernize-use-std-numbers)
+constexpr double ln2_high = 6.93147180369123816490e-01;
 constexpr double ln2_low = 1.90821492927058770002e-10;
 
 /// e to the power x, for a result that a float can hold (0 below, infinite above).
@@ -182,7 +184,7 @@ constexpr double ln2_low = 1.90821492927058770002e-10;
     // x = 2 to the power count, times a number near 1 (from sqrt(1/2) to sqrt(2)).
     const auto bits = std::bit_cast<std::uint64_t>(x);
     auto count = static_cast<std::int64_t>(bits >> 52U) - 1023;
-    double near = std::bit_cast<double>((bits & 0x000fffffffffffffULL) | 0x3ff0000000000000ULL);
+    auto near = std::bit_cast<double>((bits & 0x000fffffffffffffULL) | 0x3ff0000000000000ULL);
     if (near > std::numbers::sqrt2) {
         near *= 0.5;
         count += 1;
