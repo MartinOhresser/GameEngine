@@ -39,6 +39,7 @@ class words:
     MEANWHILE = {
         "do.lift": ("Soulever le rocher", "Lift the rock"),
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
+        "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
         "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
         "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
         "goal.wood.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
@@ -128,7 +129,7 @@ def said(number, language):
     made = {key: pair[number] for key, pair in words.MEANWHILE.items()}
     for step, rows in (GOALS | RECIPES).items():
         for name, *counted in rows:
-            if counted and counted[0] in words.THINGS:
+            if counted and counted[0] in words.THINGS and f"goal.{step}.{name}" not in made:
                 made[f"goal.{step}.{name}"] = f"{words.THINGS[counted[0]][number]} : {{value}} / {counted[2]}".replace(
                     " :", ":" if language == "en" else " :")
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
