@@ -39,7 +39,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS["fr"]}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
@@ -233,7 +233,8 @@ def thoughts():
             entity(None, press(f"lost_{step}", f"lost_{step}", LOST_AFTER), while_on(f"step_{step}")),
             *[entity(f"starts_{said}", while_on(f"step_{step}", False, "held_still", True), {
                 "dialogue.Start": {"action": f"lost_{step}", "talk": said, "on": "thoughts", "priority": len(rows) - i},
-                **({"dialogue.Condition": {"source": flag, "field": ON, "min": 0, "max": 0}} if flag else {})})
+                **({"dialogue.Condition": {"source": flag.removeprefix("not "), "field": ON, **dict.fromkeys(
+                    ("min", "max"), int(flag.startswith("not ")))}} if flag else {})})
               for i, (flag, said) in enumerate(rows)])],
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
@@ -278,7 +279,8 @@ def ashore():
 
 def news():
     great = lambda name, action: hud.news(f"say.{name}", action)
-    small = lambda name, action: hud.news(f"say.{name}", action, size=27, seconds=1.4, at=(0.5, 0.36),
+    # Why something is not done, long enough to be read.
+    small = lambda name, action: hud.news(f"say.{name}", action, size=27, seconds=2.4, at=(0.5, 0.36),
                                           colour=(236, 232, 222))
     return [
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
@@ -287,7 +289,7 @@ def news():
         *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
+        *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),

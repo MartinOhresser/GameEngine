@@ -222,7 +222,8 @@ def scene():
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT),
+        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT,
+                               (isle.coast(start[1] - 32) + 62, start[1] - 32)),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),

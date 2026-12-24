@@ -6,6 +6,7 @@ Flags that the screen reads too: has_pot, spring_found, pot_full, has_drunk, has
 import math
 
 import atmosphere
+import make_island as isle
 import settle
 from kit import add, bind, entity, press, tag, there_while, while_on, xyz
 from pieces import AMOUNT, flag, mark, modelled, on_ground, piece, site, spend, stakes, usable
@@ -15,6 +16,7 @@ LEVEL = 12.8                        # how high the ground is made level under it
 WAY = [(4.0, 23.0), (-5.0, 29.0)]   # golden points on the way up
 FOOT = (9.0, 20.5)                  # where the way leaves the beach
 A_POT, A_RAIN = 3, 7                # measures of water
+SHORE = range(-50, 48, 4)           # along the beach, where the sea is tasted
 
 
 def pot(wreck):
@@ -57,6 +59,7 @@ def spring():
         flag("spring_found", "spring_seen"),
         usable("fill", "fills_pot", SPRING, while_on("has_pot", False, "pot_full", True), radius=1.7, height=0.5, range=4),
         usable("fill", "no_pot", SPRING, while_on("has_pot", True), radius=1.7, height=0.5, range=4),
+        {"name": "raw_spring", **usable("drink", "raw", SPRING, while_on("pot_full"), radius=1.7, height=0.5, range=4)},
         flag("pot_full", "fills_pot", "pot_on"), entity(None, press("fills_pot", "pot_filled")),
         mark("spring", SPRING, 2.3, unseen, near=6),
         *[mark(f"way_{i + 1}", at, 1.9, unseen, near=6) for i, at in enumerate(WAY)],
@@ -74,6 +77,8 @@ def boiling(fire):
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
         entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
+        # Too soon: it does not boil yet.
+        flag("pot_raw", "pot_on", "boiled"), {"name": "raw_pot", **usable("drink", "raw", fire, while_on("pot_raw"), height=0.9)},
         entity("pot_on_fire", on_ground(fire, lean=1), {
             "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", "part2": "bouillons"}},
             there_while("pot_there")),
@@ -86,6 +91,15 @@ def boiling(fire):
             ("first_drink", 0), ("pot_taken", 1), ("done_water", 60))],
         mark("fire_pot", fire, 1.9, there_while("step_water", False, "pot_full")),
     ]
+
+
+def sea(start_z):
+    """The edge of the sea, for who is thirsty and has found nothing better yet."""
+    return [entity(f"sea_edge_{i + 1}", {
+        "transform3d.Position": xyz(isle.coast(start_z + along, -1.9), 0.05, start_z + along),
+        "collision3d.Box": {"width": 4, "height": 0.1, "depth": 4},
+        "interact3d.Usable": {"prompt": "do.drink", "action": "salty"}}, while_on("step_water"))
+        for i, along in enumerate(SHORE)]
 
 
 # -------------------------------------------------------------------------------------- the rain
@@ -109,7 +123,7 @@ def rainwater():
 
 def everything(wreck, fire):
     return [
-        *pot(wreck), *trail(), *spring(), *boiling(fire),
+        *pot(wreck), *trail(), *spring(), *boiling(fire), *sea(fire[1]),
         flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_fills", "draws"),
         entity(None, add("draws", "water", AMOUNT, A_RAIN)),
     ]

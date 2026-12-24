@@ -8,6 +8,7 @@ before the house: whoever has something else to do lets it go) and time_flies (t
 import json
 
 import ambiance
+import atmosphere
 import maelle
 import make_island as isle
 import settle
@@ -77,6 +78,7 @@ def beacon():
             burning, y=1.2),
         one("beacon_light", {"light3d.PointLight": {**rgb(0xFF8A3A), "radius": 34, "intensity": 2.4, "flicker": 0.2}},
             burning, y=3.2),
+        *atmosphere.great_fire(),
     ], "beacon_built")
 
 
@@ -134,7 +136,7 @@ def him():
         ear("talk_basile", "basile_waits", False, "held_still", True),
         ear("chats_with_basile", "basile_home", False, "held_still", True),
         entity("mark_basile", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, spark(2.5),
-               there_while("basile_waits"))]
+               there_while("basile_waits")), atmosphere.steps_of("basile", 0.92)]
     return made
 
 
@@ -243,6 +245,7 @@ def house():
             x=0.18, y=1.9, z=2.5),
         one("house_hearth", {"light3d.PointLight": {**rgb(0xFF8A40), "radius": 5, "intensity": 1.2, "flicker": 0.3}}, lit,
             x=-1.4, y=0.8),
+        atmosphere.house_hearth(),
         one("house_smoke", {"particles3d.Emitter": {
             "rate": 6, "lifetime": 5, "lifetime_spread": 1, "speed": 0.8, "spread": 10, "size": 0.2, "end_size": 1.0, "wind": 0.6,
             "shape": 4, "appear": 0.2, "vanish": 0.5, "opacity": 0.35, "opacity_end": 0.0,

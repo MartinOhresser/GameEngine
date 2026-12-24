@@ -391,3 +391,15 @@ def boil(rng, time=12, hard=0.6):
     made += noise(rng, count, band(160, 520)) * roll * 0.05
     lid = [ring(length(0.08), [(p, 0.018, 1), (p * 2.4, 0.010, 0.5)], 0.0005) for p in rng.uniform(900, 1500, 6)]
     return made + shower(rng, count, lid, 1.6 * hard * roll, 0.5) * 0.07
+
+
+def days_pass(rng, time=7.6, days=1):
+    """Days gone by in a few seconds: a night of insects sinks under the birds of the morning, day after day, on a breath of wind."""
+    count = length(time)
+    turn = np.arange(count) / count * days
+    day = (0.5 - 0.5 * np.cos(2 * np.pi * turn))[:, None]
+    ends = curve(((0, 0), (0.5, 1), (time - 1.3, 1), (time, 0)), count)[:, None]
+    insects, singers = crickets(rng, time + 1)[:count], birds(rng, time + 1, 9 * days)[:count]
+    air = noise(rng, count, band(140, 900, 1), 2) * (0.35 + 0.65 * day) * drift(rng, count, 0.9, 0.6, 1)[:, None]
+    loudest = lambda made: made / (np.abs(made).max() + 1e-9)
+    return (loudest(insects) * (1 - day) ** 1.5 * 0.5 + loudest(singers) * day ** 1.5 * 0.8 + loudest(air) * 0.28) * ends

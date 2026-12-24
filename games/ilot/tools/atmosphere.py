@@ -18,7 +18,7 @@ from kit import bind, entity, on, press, rgb, tag, there_while, toggle, track, w
 
 VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
-ROOMS = ("cabin", "cabin_two")
+ROOMS = ("cabin", "cabin_two", "house")
 
 
 def flag(name, turned_on, off=None, **more):
@@ -85,11 +85,11 @@ def steps():
     ]
 
 
-def her_steps():
-    """Those of Maelle, a part of her."""
-    return entity("her_steps", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, -0.8, 0), "sound.OnChange": {
-        "sound": "step_sand_1", "variants": 5, "source": "maelle", "field": "fps3d.Walk.stride", "every": 1.5, "at": 0.7,
-        "pitch": 1.12, "pitch_spread": 0.06}}, from_there(2, 20))
+def steps_of(who, pitch=1.12):
+    """Those of Maelle or of Basile, a part of them."""
+    return entity(f"steps_of_{who}", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, -0.8, 0), "sound.OnChange": {
+        "sound": "step_sand_1", "variants": 5, "source": who, "field": "fps3d.Walk.stride", "every": 1.5, "at": 0.7,
+        "pitch": pitch, "pitch_spread": 0.06}}, from_there(2, 20))
 
 
 # --------------------------------------------------------------------------------------- the birds
@@ -345,6 +345,37 @@ def works(name, ground, stages):
     return made
 
 
+# --------------------------------------------------------------------------- the great fire, the raft, the house
+def great_fire():
+    """Its logs burst while it burns, and its embers are heard until they are cold. Parts of it (ending.beacon)."""
+    part, burns = {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.2, 0)}, while_on("beacon_lit", False, "beacon_out", True)
+    return [
+        *[entity(f"logs_burst_{i}", part, again("log_cracks_1", every, 3, volume, first, pitch, 0.1), from_there(4, 60), burns)
+          for i, (every, first, volume, pitch) in enumerate(((5.3, 4, 1.0, 1.0), (8.7, 7, 0.8, 0.82)), 1)],
+        entity("embers_heard", part, {"sound.Loop": {"sound": "embers", "fade": 2}}, from_there(2, 16), while_on("beacon_out"))]
+
+
+def house_hearth():
+    """The fire of the house, from the first evening. A part of it (ending.house)."""
+    return entity("hearth_heard", {"transform3d.Position": {}, "transform3d.Attach": xyz(-1.4, 0.8, 0), "sound.Loop": {
+        "sound": "fire", "volume": 0.55, "fade": 1.5}}, from_there(1.5, 13), while_on("evening", False, "has_house"))
+
+
+def ending(raft_from):
+    """From the sea a shell answers the fire; a raft comes in, someone jumps down; then the days that go by, and what is written."""
+    at_sea = {"transform3d.Position": xyz(raft_from[0], 1, raft_from[1])}
+    return [
+        once("horn", "raft_answers", 1, 1, 1, 0, at_sea, from_there(70, 260), name="horn_heard"),
+        entity("his_raft_heard", tag("his_raft_heard"), at_sea, {"sound.Loop": {"sound": "hull_laps", "volume": 1.4, "fade": 2}},
+               again("oar_in_1", 2.3, 4, 1.2, 1.0), from_there(5, 70), while_on("raft_comes", False, "beacon_out", True)),
+        *[entity(f"his_raft_heard_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "basile_place", "his_raft_heard", copy=True))
+          for axis in "xz"],
+        once("boat_sand_1", "raft_lands", 3, 1, name="raft_beaches"), once("step_water_1", "basile_lands", 5, 1.2, 0.9, name="basile_jumps"),
+        once("days_pass", "days_fly", spread=0, name="days_heard"),
+        entity(None, press("title_end", "name_written", 40)), once("written", "name_written", spread=0, name="name_heard"),
+    ]
+
+
 # --------------------------------------------------------------------------------- what hands do
 PIECES = (("wood", "put_wood_1", 3, 0.8), ("plank", "put_wood_1", 3, 0.9), ("stone", "put_stone_1", 3, 0.9), ("leaf", "leaves_laid_1", 3, 0.45),
           ("rope", "take_leaf_1", 3, 1.0), ("canvas", "sail_flap_1", 4, 0.8), ("water", "pour_1", 2, 0.7), ("coconut", "take_fruit_1", 3, 0.9),
@@ -387,6 +418,6 @@ def weathered(around):
     return [*made, entity("fire_sinks_heard", bind("toggle.Toggle.on", VOLUME, "fire_low", "heard_fire", out_low=1, out_high=0.3))]
 
 
-def everything(start, fire, wreck_at, spring_at, jungle, night):
+def everything(start, fire, wreck_at, spring_at, jungle, night, raft_from):
     return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(), *hearth(fire),
-            *spring(spring_at), *wreck(wreck_at), *hands()]
+            *spring(spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]

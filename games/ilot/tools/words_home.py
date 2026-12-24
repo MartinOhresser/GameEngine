@@ -33,10 +33,11 @@ SAYS = {"line": {"hold": 2.6}}      # goes on by itself: the hands are busy
 LOST = {
     step: [(flag, f"lost_{step}_{number + 1}") for number, flag in enumerate(flags)] for step, flags in (
         ("wake", ("wood_found", None)), ("axe", (None,)), ("fire", ("two_logs", None)),
-        ("water", ("has_pot", "spring_found", None)), ("rod", ("has_rope", None)), ("fish", ("caught_enough", None)),
+        ("shells", ("shells_found", None)), ("water", ("has_pot", "spring_found", None)), ("rod", ("has_rope", None)), ("fish", ("caught_enough", None)),
         ("shelter", ("shelter_ready", None)), ("camp", ("camp_fed", None)), ("wood", (None,)), ("cabin", ("cabin_sited", None)),
         ("night", ("fire_fed", None)), ("sign", (None,)), ("boat", ("has_planks", "has_rope_wreck", None)), ("sail", (None,)),
-        ("raft", (None,)), ("home", (None,)), ("settle", ("wreck_told", None)), ("beacon", ("has_logs", "has_beacon", None)))}
+        ("raft", (None,)), ("home", (None,)), ("settle", ("wreck_told", None)), ("beacon", ("has_logs", "has_beacon", None)),
+        ("basile", (None,)), ("house", ("has_house_site", "not wants_stones", None)))}
 # answer: the action it raises, for the story to send her there
 TASKS = {"wood": "task_wood", "pick": "task_pick", "fish": "task_fish", "rest": "task_rest"}
 
@@ -177,15 +178,15 @@ AGAIN = {
 
 # step: its lines, as in words_sea.py. Those with ON are flags of the story. "week" is no step: it details one line of
 # "settle", for when the player is near the stores. "storm" is there while the fire has to be saved.
-ON, AMOUNT, SHARE, NUMBER = sea.ON, sea.AMOUNT, "build3d.Bringer.share", "rules.Number.value"
+ON, AMOUNT, NUMBER = sea.ON, sea.AMOUNT, "rules.Number.value"
 GOALS = {
     **sea.GOALS,
-    "shells": [("shell", "shell", AMOUNT, 3)],
+    "shells": [("shell", "shell", AMOUNT, 3), ("eat", "eaten_shells", NUMBER, 3)],
     "water": [("pot", "has_pot", ON, 1), ("spring", "spring_found", ON, 1), ("fill", "pot_full", ON, 1),
               ("boil", "has_drunk", ON, 1)],
-    "shelter": [("wood", "wood", AMOUNT, 4), ("leaf", "leaf", AMOUNT, 6), ("build", "carrier", SHARE, 1)],
+    "shelter": [("wood", "wood", AMOUNT, 4), ("leaf", "leaf", AMOUNT, 6), ("build", "has_shelter", ON, 1)],
     "camp": [("logs", "camp_logs", NUMBER, 2), ("sleep",)],
-    "boat": [("plank", "plank", AMOUNT, 12), ("rope", "rope", AMOUNT, 1), ("mend",)],
+    "boat": [("plank", "boat_planks", NUMBER, 12), ("rope", "rope", AMOUNT, 1), ("mend", "wreck_boat", "build3d.Site.stage", 3)],
     "settle": [("salvage", "wreck_down", ON, 1), ("cabin_two", "has_cabin_two", ON, 1), ("rainwater", "has_rainwater", ON, 1),
                ("dryer", "has_dryer", ON, 1), ("week", "has_week", ON, 1), ("tasks", "task_back", ON, 1)],
     "week": [("dried", "dried", AMOUNT, 10), ("coconut", "coconut", AMOUNT, 8), ("water", "water", AMOUNT, 14),
@@ -194,7 +195,7 @@ GOALS = {
     "beacon": [("beacon_wood", "wood", AMOUNT, 20), ("beacon_place", "has_beacon", ON, 1), ("beacon_light",)],
     "basile": [("talk",)],
     "house": [("stone", "stone", AMOUNT, 60), ("plank", "plank", AMOUNT, 20), ("wood", "wood", AMOUNT, 12),
-              ("leaf", "leaf", AMOUNT, 8), ("build", "carrier", SHARE, 1)],
+              ("leaf", "leaf", AMOUNT, 8), ("build", "has_house", ON, 1)],
 }
 # What each thing takes, by kind, all its stages together. A thought says it as the step begins; hud.py writes the lines that
 # count it, with the names of gain.<kind>.
@@ -428,6 +429,8 @@ _WORDS = {
     "goal.camp.logs": ("Nourrir le feu : {value} / 2", "Feed the fire: {value} / 2"),
     "goal.camp.sleep": ("Dormir sous l'abri", "Sleep under the shelter"),
     "goal.night": ("La nuit", "The night"),
+    "goal.shells.eat": ("Les manger près du feu : {value} / 3", "Eat them by the fire: {value} / 3"),
+    "goal.boat.mend": ("Réparer la coque : {value} / 3", "Mend the hull: {value} / 3"),
     "goal.boat.plank": ("Planches de l'épave : {value} / 12", "Planks from the wreck: {value} / 12"),
     "goal.settle": ("S'installer", "Settling in"),
     "goal.settle.salvage": ("Démonter l'épave, si Maëlle veut bien", "Take the wreck apart, if Maëlle agrees"),
@@ -460,6 +463,10 @@ _WORDS = {
                           "Two pieces of wood on the hearth, under the golden point."),
     "think.lost.fire.2": ("Frotter vite, et sans s'arrêter. La braise n'attend pas.",
                           "Rub fast, and do not stop. Embers do not wait."),
+    "think.lost.shells.1": ("Des flaques, entre le feu et l'épave. Les coquillages s'y croient cachés.",
+                            "Rock pools, between the fire and the wreck. Shellfish think they hide well."),
+    "think.lost.shells.2": ("Près du feu, je les ouvre avec une pierre. Puis je ferme les yeux.",
+                            "By the fire, I open them with a stone. Then I close my eyes."),
     "think.lost.water.1": ("Une marmite a roulé près de l'épave. C'est par là, le long de l'eau.",
                            "A pot has rolled near the wreck. That way, along the water."),
     "think.lost.water.2": ("Un sentier monte dans la colline. J'entends couler, là-haut.",
@@ -511,7 +518,16 @@ _WORDS = {
                             "The notebook, a bit of beach, and all this wood in a single pile."),
     "think.lost.beacon.3": ("Il faut attendre la nuit pour l'allumer. Lui et moi, nous patientons.",
                             "It must be lit at night. We are waiting, the two of us."),
+    "think.lost.basile.1": ("Quelqu'un attend sur la plage, au nord du feu. Allons lui dire bonjour.",
+                            "Someone is waiting on the beach, north of the fire. Let us say hello."),
+    "think.lost.house.1": ("Au sud de la plage, il y a de la place. J'y pose la maison, avec le carnet.",
+                           "There is room south of the beach. The house goes there, with the notebook."),
+    "think.lost.house.2": ("Des pierres ? Les rochers fendus de la plage, au sud, et ma hachette.",
+                           "Stones? The cracked rocks of the beach, to the south, and my hatchet."),
+    "think.lost.house.3": ("Je reste près de la maison, j'y apporte tout, puis je frappe.",
+                           "I stay by the house, bring everything there, then strike."),
     # --- what the hands can do
+    "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),
     "do.shell": ("Ramasser le coquillage", "Pick up the shellfish"), "do.pot": ("Prendre la marmite", "Take the pot"),
     "do.take_coconut": ("Ramasser la noix de coco", "Pick up the coconut"),
     "do.fill": ("Remplir la marmite", "Fill the pot"), "do.boil": ("Mettre la marmite sur le feu", "Put the pot on the fire"),
@@ -542,6 +558,11 @@ _WORDS = {
     "do.lift": ("Soulever le rocher", "Lift the rock"),
     "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),
     "say.big_rock": ("Trop lourd pour moi. Une plus petite fera l'affaire.", "Too heavy for me. A smaller one will do."),
+    "say.shells": ("De quoi tenir jusqu'à midi", "Enough to last until noon"),
+    "say.hull_1": ("Le fond est refait. Au tour des flancs.", "The bottom is whole. Now for the sides."),
+    "say.hull_2": ("Plus un trou. Restent les bancs et la corde.", "Not a hole left. Now the benches and the rope."),
+    "say.cracked": ("Fendu, mais trop lourd. À la hachette, il fera de belles pierres.",
+                    "Cracked, but too heavy. With the hatchet, it will make fine stones."),
     "say.salty": ("Salée. Évidemment.", "Salty. Of course."),
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
     "say.boiled": ("L'eau est bonne à boire", "The water is fit to drink"),
