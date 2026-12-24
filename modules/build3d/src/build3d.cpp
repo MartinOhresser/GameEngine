@@ -658,18 +658,22 @@ void take_down(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
     commands.despawn(site);
 }
 
-/// The Site in front, within range; null when what is in front is not one.
+/// The Site in front, within range; null when what is in front is not one, or one that is Disabled.
 ecs::Entity site_in_front(const ecs::World& world, ecs::Entity self, float range) {
     const std::optional<Gaze> gaze = gaze_of(world, self);
     if (!gaze) {
         return {};
     }
+    const auto site_of = [&world](ecs::Entity entity) {
+        const ecs::Entity site = holder_of<Site>(world, entity);
+        return world.has<transform2d::Disabled>(site) ? ecs::Entity{} : site;
+    };
     const auto met =
         collision3d::raycast(world, gaze->from, gaze->way, range, [&](ecs::Entity entity) {
-            return entity != self && (!world.has<collision3d::Sensor>(entity) ||
-                                      !holder_of<Site>(world, entity).is_null());
+            return entity != self &&
+                   (!world.has<collision3d::Sensor>(entity) || !site_of(entity).is_null());
         });
-    return met ? holder_of<Site>(world, met->entity) : ecs::Entity{};
+    return met ? site_of(met->entity) : ecs::Entity{};
 }
 
 /// Brings one load to what is missing; how much was brought.

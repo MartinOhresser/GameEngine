@@ -696,3 +696,17 @@ TEST_CASE("build3d: taken down, it gives a share back; a worker brings without a
     CHECK(yard.scene.heard["demolished"] == 1);
     CHECK(world.get<build3d::Bringer>(yard.scene.eye)->site == 0U);
 }
+
+TEST_CASE("build3d: a site that does not work yet is not one for a Bringer") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    CHECK(world.insert(yard.site, transform2d::Disabled{}));
+    world.get<build3d::Bringer>(yard.scene.eye)->wanted = true;
+    yard.scene.run(20);
+    CHECK(world.get<build3d::Bringer>(yard.scene.eye)->site == 0U);
+    CHECK(world.get<build3d::Bringer>(yard.scene.eye)->brought == 0.0F);
+    CHECK(world.remove<transform2d::Disabled>(yard.site));
+    yard.scene.run(20);
+    CHECK(world.get<build3d::Bringer>(yard.scene.eye)->site == yard.site.to_link());
+    CHECK(world.get<build3d::Bringer>(yard.scene.eye)->brought == 2.0F);
+}
