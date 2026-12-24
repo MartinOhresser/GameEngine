@@ -800,12 +800,13 @@ def skips_to(p, step):
 
 def skips(p, names):
     # These end their step by themselves; the boat has to be there for what comes next.
-    ends = {"axe": "axe_made", "rod": "rod_made", "camp": "camp_slept", "night": "slept", "boat": "boat_built", "beacon": "raft_lands"}
+    ends = {"axe": "axe_made", "rod": "rod_made", "camp": "camp_slept", "night": "slept", "boat": "boat_built"}
     for name in names:
         if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
             p.on("step_cabin").on("may_plan").press("placed")
-        if name == "beacon":  # the raft is on its way
-            p.on("step_beacon").press("last_view")
+        if name == "beacon":  # the raft comes, and ends the step as it lands
+            p.on("step_beacon").press("last_view").on("step_basile", 1500)
+            continue
         p.on(f"step_{name}").press(ends.get(name, f"done_{name}"))
     return p
 

@@ -363,7 +363,7 @@ def main():
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
-    ending.enough(story.PLANKS)
+    ending.enough(story.PLANKS, story.BOAT_PLANKS)
     prefabs = [*story.prefabs(), *hands.species()]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)

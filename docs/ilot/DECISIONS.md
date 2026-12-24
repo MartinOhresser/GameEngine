@@ -153,6 +153,15 @@ Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglai
 - **Rien ne se perd** : une colline mal replantée glisse et le dit, personne ne meurt et personne ne part fâché.
 - **Laissé de côté** : tout ce qui dépend de la place des huttes, que Martin doit trancher, et le temps accéléré, dont la commande n'est pas choisie.
 
+### La fin de l'âge 0 (24 décembre 2026)
+
+- **Le grand feu brûle une nuit.** On l'allume au crépuscule. L'image passe au noir, puis on regarde la mer depuis la plage du réveil : la nuit est complète, une lumière répond au large, un radeau approche, le jour se lève. Au matin il reste des braises qui fument.
+- **Basile débarque près du camp**, marche jusqu'à la plage et attend qu'on lui parle. On lui parle encore ensuite, comme à Maëlle.
+- **La maison en pierre** demande 60 pierres, 20 planches, 12 bois et 8 palmes, en quatre étapes : fondations (20 pierres), murs (40 pierres), charpente (20 planches, 12 bois), toit (8 palmes). Le sol est aplani au début du chantier ; un mètre dix de dénivelé est admis. L'objectif compte ce qu'on porte et ce qui est déjà dans les murs.
+- **Des rochers à fendre** : douze le long de la plage, cinq pierres chacun, à la hachette. À la main, le jeu dit quoi faire. Un rocher fendu revient au bout d'un quart d'heure, quand on n'est pas à côté.
+- **On ne peut pas être bloqué.** Les pierres, le bois et les palmes reviennent. Les planches ne reviennent pas : l'épave et les débris en donnent 66, tout ce qui se bâtit en demande 60, et rien d'autre n'en dépense. `ending.enough()` refuse de fabriquer le jeu si ce compte change.
+- **Le changement d'âge** : le soir venu, les trois sont devant la porte. Les jours défilent sur la maison, puis sur la plage entière, et le titre est donné : « Chef de famille ».
+
 ## Le plan des âges revu par Martin (23 décembre 2026)
 
 Martin a rempli le tableau des âges. [AGES.md](AGES.md) le suit. Ce qui change :

@@ -11,7 +11,7 @@ import ambiance
 import maelle
 import make_island as isle
 import settle
-from kit import (add, bind, entity, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
+from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, mark, modelled, number, on_ground, piece, site, spark, stakes,
                     wall)
 
@@ -221,6 +221,9 @@ def house():
         *[modelled(f"house_{letter}", f"maison_pierre_{letter}", stage, last, (0, 0.02, 0))
           for letter, stage, last in (("a", 1, 1), ("b", 2, 2), ("c", 3, 3), ("d", 4, None))],
         *solid,
+        # Indoors: what is heard there is not the same (as in the cabin).
+        one("house_air", tag("house_air"), {"collision3d.Box": {"width": 4.2, "height": 2.6, "depth": 3.2}, "collision3d.Sensor": {}},
+            while_on("has_house"), y=1.4),
         # Nothing tall before its door.
         one(None, {"scatter3d.Clearing": {"radius": 4.5}}, z=5),
         one("house_lamp", {"light3d.PointLight": {**rgb(0xFFB060), "radius": 8, "intensity": 1.3, "flicker": 0.12}}, lit,
@@ -232,7 +235,7 @@ def house():
             "shape": 4, "appear": 0.2, "vanish": 0.5, "opacity": 0.35, "opacity_end": 0.0,
             **rgb(0xC8C2C0), **rgb(0xE0DCDA, "end_")}}, there_while("has_house"), x=-2.21, y=4.6),
         # Where each one stands for the last talk, and where it is seen from.
-        *[one(name, tag(name), x=x, y=2.2, z=z) for name, x, z in (
+        *[one(name, tag(name), x=x, y=4, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
         # What is brought is counted with what is carried.
         *[entity(None, {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount},
@@ -279,6 +282,8 @@ def gathering():
     return made + [
         entity(None, on("house_gathers", "walker", YAW, 0, **{"from": "house", "from_field": "transform3d.Rotation.yaw"})),
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
+        # What is in the hand is put away.
+        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan"], "empty")) for action in ("house_gathers", "days_fly")],
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),
         entity(None, watch("turn", VALUE, "grows_late", EVENING, 1000, once=False)),
@@ -306,9 +311,9 @@ def lapse(start):
     ]
 
 
-def enough(planks):
+def enough(planks, boat):
     """Planks are all the wreck has: what is built of them must not take more than there are."""
-    taken = 12 + sum(made.get("plank", 0) for made in settle.TAKES.values()) + HOUSE["plank"]
+    taken = boat + sum(made.get("plank", 0) for made in settle.TAKES.values()) + HOUSE["plank"]
     assert taken <= planks, f"{taken} planks are asked for, and there are {planks}"
 
 
