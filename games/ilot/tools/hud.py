@@ -12,7 +12,7 @@ import words_home
 import words_sea
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
+from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
 
 
 class words:
@@ -27,6 +27,7 @@ class words:
         action: "think_answer" if action == "begin_end" else thought
         for action, thought in words_home.THOUGHTS.items() if action not in ("raft_answers", "begin_shells")}
     CHATTER = words_home.CHATTER
+    LOST = {step: rows for step, rows in words_home.LOST.items() if step in story.NAMES}
     MEETINGS = words_home.MEETINGS | {
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
         "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle"}
@@ -43,6 +44,7 @@ class words:
 
 
 GOLD = 0xFFD88A
+LOST_AFTER = 120 * 60               # ticks
 ASIDE = 330                         # pixels from the top: under the goals of "settle"
 icons.ICONS["water"] = [
     ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
@@ -215,6 +217,14 @@ def thoughts():
         *[entity(f"starts_{thought}", {"dialogue.Start": {"action": action, "talk": thought, "on": "thoughts",
                                                           "once": True, "busy": 2}})
           for action, thought in words.THOUGHTS.items()],
+        # At the same step for two minutes, and nothing being said: the first of its rows that is still to be done.
+        *[one for step, rows in words.LOST.items() for one in (
+            entity(None, press("wakes" if step == "wake" else f"begin_{step}", f"lost_{step}", LOST_AFTER)),
+            entity(None, press(f"lost_{step}", f"lost_{step}", LOST_AFTER), while_on(f"step_{step}")),
+            *[entity(f"starts_{said}", while_on(f"step_{step}", False, "held_still", True), {
+                "dialogue.Start": {"action": f"lost_{step}", "talk": said, "on": "thoughts", "priority": len(rows) - i},
+                **({"dialogue.Condition": {"source": flag, "field": ON, "min": 0, "max": 0}} if flag else {})})
+              for i, (flag, said) in enumerate(rows)])],
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
@@ -263,7 +273,7 @@ def news():
     return [
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
-        *small("tough", "glanced"), *small("lacking", "lacking"), *small("nothing_left", "nothing_left"),
+        *small("tough", "glanced"), *small("lacking", "lacking"), *small("no_wood", "no_wood"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),

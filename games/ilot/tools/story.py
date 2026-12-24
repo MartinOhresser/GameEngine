@@ -126,7 +126,7 @@ def fire(at):
             bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")),
         *flames, flag("fire_lit", "lights"), flag("two_logs", "logs_laid"), flag("fire_fed", "night_is_fed", "slept"),
         # Lighting it.
-        entity(None, spend("feed", "wood", 1, "fed")), number("logs"), entity(None, add("fed", "logs", VALUE, 1)),
+        entity(None, spend("feed", "wood", 1, "fed", "no_wood")), number("logs"), entity(None, add("fed", "logs", VALUE, 1)),
         entity(None, watch("logs", VALUE, "logs_laid", 2)),
         usable("feed", "feed", at, while_on("step_fire", False, "two_logs", True)),
         entity("ember", tag("ember"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "max": 1, "drain": 0.12}}),

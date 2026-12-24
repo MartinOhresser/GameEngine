@@ -67,7 +67,7 @@ def boiling(fire):
             ("lights", "fire_free"), ("enough_fish", "fire_wanted"), ("well_fed", "fire_free"), ("begin_camp", "fire_wanted"),
             ("camp_is_fed", "fire_free"), ("camp_slept", "fire_free"), ("begin_night", "fire_wanted"), ("night_is_fed", "fire_free"), ("slept", "fire_free"), ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
-        entity(None, spend("boils", "wood", 1, "pot_on")),
+        entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
         entity("pot_on_fire", on_ground(fire, lean=1), {
             "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", "part2": "bouillons"}},
