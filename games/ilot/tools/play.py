@@ -709,9 +709,18 @@ def settles(p):
     return p.on("step_beacon", 1200).then("settled.rules.Number.value == 5")
 
 
+def past_the_cabins(p, z):
+    """By the edge of the sea, when both cabins and the rack stand between here and there: not in by a door."""
+    for one in (43, 31, 17)[::1 if p.body()[2] > z else -1]:
+        if min(p.body()[2], z) < one < max(p.body()[2], z):
+            p.go(24.5, one, 1)
+    return p
+
+
 def burns(p):
     x, z = BEACON
     gathers_wood(p, 20)
+    past_the_cabins(p, z)
     builds(p, x, z, (-4, 3), "has_beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
     p.reached("beacon_beacon_wood", 20, "wood")
