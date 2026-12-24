@@ -293,20 +293,18 @@ TEST_CASE("tween2d: a Track plays again each time its action comes, only with ag
         track.v1 = 100.0F;
         track.again = again;
         CHECK(app.world().insert(entity, track));
-        auto* actions = app.world().resource<ge::app::Actions>();
-        const auto go = [&] {
-            actions->set("go", 1.0F);
-            app.run_frames(1);
-            actions->set("go", 0.0F);
-        };
-        go();
-        app.run_frames(6);
+        auto* input = app.world().resource<ge::app::ScriptedInput>();
+        for (const std::uint32_t tick : {0U, 8U, 11U}) {
+            input->add(tick, "go", 1.0F);
+            input->add(tick + 1U, "go", 0.0F);
+        }
+        app.run_frames(8);
         CHECK(x_of(app, entity) == 100.0F);
-        go(); // once it is done
+        app.run_frames(1); // called once it is done
         CHECK(x_of(app, entity) == (again ? 0.0F : 100.0F));
         app.run_frames(2);
         CHECK(x_of(app, entity) == (again ? 50.0F : 100.0F));
-        go(); // on its way
+        app.run_frames(1); // called on its way
         CHECK(x_of(app, entity) == (again ? 0.0F : 100.0F));
         app.run_frames(6);
         CHECK(x_of(app, entity) == 100.0F);
