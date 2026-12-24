@@ -35,6 +35,7 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `sea.py`, `maelle.py` | le sauvetage : le signe au large, la barque qui navigue, le radeau, les gestes de Maëlle |
 | `hands.py` | la hachette, la canne et le carnet ; la pêche vient de `games/gestes3d` |
 | `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
+| `atmosphere.py` | ce qu'on entend et ce qui bouge autour de l'histoire : l'orage, les pas selon le sol, les oiseaux, la source et la marmite, l'épave, les chantiers |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
 
 L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
@@ -55,6 +56,14 @@ L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game
 | La barque, le radeau, Maëlle à bord | `boat3d`, `ride3d`, `water3d` ([GESTES.md](GESTES.md#naviguer)) |
 | Maëlle et ses réponses, les pensées | `dialogue` |
 | L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
+
+### L'orage et les sons
+
+Deux nombres de 0 à 1 mènent l'orage. `weather` est la pluie qui tombe. `front`, plus lent, est ce qui l'accompagne : nuages, brume, vent, houle, palmiers. Il monte avant la première goutte et redescend après la dernière. Tout le reste les suit par des `bind.Bind` : pour changer l'orage, changer une borne dans `atmosphere.front()`.
+
+- **Un chantier sonne tout seul.** `pieces.site()` ajoute à la fin de chaque étape son bruit et sa poussière, choisis d'après ce que l'étape coûte (pierre, toile, palmes, bois). Chaque étape lève aussi l'action `<nom>_up_<numéro>`.
+- **Une pièce fermée** donne à son air le tag `<nom>_air` et s'ajoute à `atmosphere.ROOMS` : on y marche sur des planches, et la pluie y tape sur le toit.
+- Les sons viennent de `make_sounds.py`, qui les mesure et écrit leur page d'écoute ([soundkit](../tools/soundkit/)).
 
 ## La sauvegarde
 

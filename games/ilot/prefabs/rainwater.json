@@ -5,6 +5,7 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "rainwater"},
     "collision3d.Box": {"width": 3.2, "height": 4, "depth": 3.2},
     "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 2.2},
@@ -104,6 +105,165 @@
         "collision3d.Sphere": {"radius": 0.9},
         "interact3d.Usable": {"prompt": "do.draw", "action": "draws", "range": 4},
         "toggle.ActiveBy": {"toggle": "barrel_full"}
+      }
+    },
+    {
+      "name": "leaps_on_canvas",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.35, "z": 0},
+        "particles3d.Emitter": {
+          "rate": 60,
+          "lifetime": 0.3,
+          "lifetime_spread": 0.06,
+          "speed": 1.5,
+          "speed_spread": 0.6,
+          "spread": 90,
+          "gravity": 9,
+          "area_x": 0.8,
+          "area_z": 0.8,
+          "size": 0.026,
+          "end_size": 0.014,
+          "appear": 0.01,
+          "vanish": 0.3,
+          "shape": 0,
+          "opacity": 0.8,
+          "opacity_end": 0.5,
+          "glow": 0.5,
+          "glow_end": 0.4,
+          "max": 30,
+          "red": 210,
+          "green": 230,
+          "blue": 240,
+          "end_red": 210,
+          "end_green": 230,
+          "end_blue": 240
+        },
+        "toggle.ActiveBy": {"toggle": "raining", "also": "has_rainwater"}
+      }
+    },
+    {
+      "name": "drips_in",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.35, "z": 0},
+        "sound.Repeat": {
+          "sound": "plop_1",
+          "variants": 3,
+          "field": "sound.Repeat.volume",
+          "low": 0.02,
+          "every": 0.55,
+          "first": 0.2,
+          "volume": 0.7,
+          "pitch": 1.4,
+          "pitch_spread": 0.25
+        },
+        "sound3d.Source": {"full": 1.5, "reach": 14},
+        "toggle.ActiveBy": {"toggle": "raining", "also": "has_rainwater"}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "rainwater",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "rainwater_up_1",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "rainwater_up_1", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "rainwater_up_1",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 2.8800000000000003,
+          "area_z": 2.8800000000000003,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "rainwater",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 2,
+          "action": "rainwater_up_2",
+          "once": true,
+          "max": 2
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "sail_flap_1", "action": "rainwater_up_2", "volume": 0.9, "variants": 4, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "rainwater_up_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 2.8800000000000003,
+          "area_z": 2.8800000000000003,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
       }
     }
   ]

@@ -57,7 +57,8 @@ class Sounds(unittest.TestCase):
         for make, numbers in ((nature.surf, {"time": 6, "waves": 1}), (nature.wind, {"time": 5}),
                               (nature.leaves, {"time": 5}), (nature.fire, {"time": 4}),
                               (nature.crickets, {"time": 4}), (nature.rain, {"time": 4}),
-                              (nature.brook, {"time": 4}), (nature.lapping, {"time": 4, "laps": 3}),
+                              (nature.brook, {"time": 4}), (nature.rain_roof, {"time": 4}),
+                              (nature.drips, {"time": 5}), (nature.boil, {"time": 4}), (nature.lapping, {"time": 4, "laps": 3}),
                               (nature.birds, {"time": 6, "calls": 3}), (gestures.reel, {}),
                               (gestures.strain, {}), (boats.hull_laps, {"time": 4, "laps": 3}),
                               (boats.cloth, {"time": 4}),
@@ -80,7 +81,8 @@ class Sounds(unittest.TestCase):
                      boats.flap, crafts.flint, crafts.stone_drag, crafts.stone_stands, crafts.dig,
                      crafts.plant, crafts.pour, crafts.step_earth, crafts.clay, crafts.pot,
                      crafts.post_driven, crafts.basket, crafts.grind, crafts.net_throw,
-                     crafts.net_haul, crafts.goat, crafts.gate):
+                     crafts.net_haul, crafts.goat, crafts.gate, crafts.fill, crafts.beam_set,
+                     crafts.leaves_laid, crafts.stones_set, crafts.planks_fall, crafts.fire_takes):
             with self.subTest(make.__name__):
                 made = dsp.trimmed(make(rng))
                 self.assertTrue(np.isfinite(made).all())

@@ -18,11 +18,14 @@ ISLAND = GAME.parent / "ile3d"
 sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
+import atmosphere  # noqa: E402
+import days  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
 import story  # noqa: E402
+import water  # noqa: E402
 from gamekit import fonts, sounds  # noqa: E402
 from kit import bind, entity, laid_out, one_line_each, press, tag, there_while, while_on  # noqa: E402
 
@@ -62,13 +65,13 @@ def written(path, data):
 # ------------------------------------------------------------------------------------- the world
 def sky():
     """The light of the island (ambiance.sky), as it is; the story says which hour it goes to."""
-    return ambiance.sky(now=story.WAKES_AT, tween2d__Settle={
-        "field": "blend.Blend.now", "toward": story.STEPS[0][1], "rate": 0.0006})
+    return atmosphere.keys_named(ambiance.sky(now=story.WAKES_AT, tween2d__Settle={
+        "field": "blend.Blend.now", "toward": story.STEPS[0][1], "rate": 0.0006}))
 
 
 def sea():
     """The swell comes in from the south, to the beach."""
-    return [{"name": "sea", "components": {"transform3d.Position": {}, "water3d.Water": {
+    return [{"name": "sea", "components": {**tag("sea"), "transform3d.Position": {}, "water3d.Water": {
         "swell": 0.35, "length": 16, "yaw": 15, "clarity": 8, "foam": 0.45}}}]
 
 
@@ -120,8 +123,8 @@ def nature():
     return made
 
 
-def heard(start):
-    """The sea, the leaves, the birds and the insects."""
+def heard(start, storms=False):
+    """The sea, the leaves, the birds and the insects; the storm changes them (atmosphere.py)."""
     shore = (isle.coast(start[1] - 18), start[1] - 18)
     jungle = (start[0] - 60, start[1] - 18)
     follows, keys = ambiance.by_the_hour("birds", lambda night: {
@@ -136,7 +139,7 @@ def heard(start):
     for one in around:
         if one["name"] == "heard_fire":
             one["components"].update(there_while("fire_lit"))
-    return around
+    return atmosphere.weathered(around) if storms else around
 
 
 def hands_heard():
@@ -144,15 +147,14 @@ def hands_heard():
     heard_once = [
         *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
         ("taken", "take_wood_1", 3, 1), ("got_coconut", "take_fruit_1", 3, 1),
-        ("got_pot", "put_stone_1", 3, 0.8), ("fills_pot", "pour_1", 2, 1), ("draws", "pour_1", 2, 1), ("pot_on", "sizzle", 1, 0.25),
+        ("got_pot", "put_stone_1", 3, 0.8), ("draws", "pour_1", 2, 1), ("pot_on", "sizzle", 1, 0.25),
         ("drinks", "drink_1", 2, 1), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
-        ("thunders", "thunder_1", 3, 1), ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
-        ("load_3", "boat_creak_1", 4, 1), ("load_6", "boat_creak_1", 4, 1), ("keel_reached", "boat_creak_1", 4, 1),
-        ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("glanced", "knock_1", 2, 0.6),
+        ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
+               ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("glanced", "knock_1", 2, 0.6),
         ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
-        ("snapped", "line_snap", 1, 1), ("brought", "put_wood_1", 3, 0.8), ("rub", "whoosh", 1, 0.3),
-        ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("lights_beacon", "ignite", 1, 1),
+        ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
+        ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
         ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
@@ -166,9 +168,7 @@ def hands_heard():
     made += [entity(f"heard_{sound}", {"sound.Loop": {"sound": sound, "volume": 0, "fade": 0.1}},
                     bind(field, "sound.Loop.volume", "catcher", out_high=1), while_on("fight"))
              for sound, field in (("reel", "tug.Tug.tension"), ("strain", "tug.Tug.strain"))]
-    return made + [entity("footsteps", {"sound.OnChange": {
-        "sound": "step_sand_1", "variants": 5, "source": "walker", "volume": 0.8, "field": "fps3d.Walk.stride",
-        "every": 2.1, "at": 1.05, "pitch_spread": 0.06}})]
+    return made
 
 
 def world(start):
@@ -182,7 +182,7 @@ def world(start):
             "collision3d.Solid": {"friction": 6}}},
         *isle.LAYERS, *nature(), *camp(start),
         entity("wind", tag("wind"), {"wind3d.Wind": {"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}}),
-        entity("limit", {"particles3d.Budget": {"max": 1900}}), *sea(),
+        entity("limit", {"particles3d.Budget": {"max": 2700}}), *sea(),
     ]
 
 
@@ -215,7 +215,8 @@ def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [
-        *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start), *hands_heard(),
+        *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
+        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
@@ -329,7 +330,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 3,
+        "save_edition": 4,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

@@ -5,6 +5,7 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "beacon"},
     "collision3d.Box": {"width": 4.2, "height": 6, "depth": 4.2},
     "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 2.7},
@@ -267,6 +268,58 @@
         "toggle.ShownBy": {"toggle": "beacon_lit"},
         "transform3d.Attach": {"x": 0, "y": 3.2, "z": 0},
         "light3d.PointLight": {"red": 255, "green": 138, "blue": 58, "radius": 34, "intensity": 2.4, "flicker": 0.2}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "beacon",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "beacon_up_1",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "beacon_up_1", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "beacon_up_1",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 3.7800000000000002,
+          "area_z": 3.7800000000000002,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
       }
     }
   ]

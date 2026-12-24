@@ -10,6 +10,7 @@ import math
 import random
 
 import ambiance
+import atmosphere
 import days
 import maelle
 import make_island as isle
@@ -409,7 +410,7 @@ def her():
     made = maelle.prefab(when=there_while("raft_there"))
     made["parts"] += [settle.ear(),
                       settle.over_her("ship", spark(2.5), there_while("step_settle", False, "wreck_told", True)),
-                      settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits"))]
+                      settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits")), atmosphere.her_steps()]
     return made
 
 
