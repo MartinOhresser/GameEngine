@@ -214,6 +214,15 @@ void raise_ground(ecs::World& world) {
     }
 }
 
+void recall(ecs::World& world) {
+    // (A new game raises its ground during its first tick. One taken up again stood on it already,
+    // and a copy of the world does not hold it: whatever asks for it first must find it.)
+    const auto* time = world.resource<app::Time>();
+    if (time != nullptr && time->tick > 0 && world.resource<transform3d::Ground>() == nullptr) {
+        raise_ground(world);
+    }
+}
+
 void stand(ecs::World& world) {
     std::vector<std::pair<ecs::Entity, transform3d::Orientation>> unturned;
     world.each<const OnGround, transform3d::Position>([&](ecs::Entity entity, const OnGround& on,

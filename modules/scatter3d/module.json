@@ -66,6 +66,13 @@
   ],
   "systems": [
     {
+      "name": "recall",
+      "description": "Publishes the obstacles again for a game taken up where it was, before its first tick (they are not in a copy of the world), once the ground is there.",
+      "stage": "PreUpdate",
+      "reads": ["Scatter", "Choice", "Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "after": ["transform3d.remember"]
+    },
+    {
       "name": "sow",
       "description": "Asks for the prefabs of every Scatter that starts, once there is ground under it.",
       "stage": "FixedUpdate",

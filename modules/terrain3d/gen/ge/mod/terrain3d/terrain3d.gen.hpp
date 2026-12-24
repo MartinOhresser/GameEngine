@@ -130,6 +130,10 @@ struct OnGround {
     [[nodiscard]] friend bool operator==(const OnGround&, const OnGround&) = default;
 };
 
+/// Makes the ground again for a game taken up where it was, before its first tick: it is not in a copy of the world, and what walks or falls on it in that tick must find it.
+/// Runs in PreUpdate.
+void recall(::ge::ecs::World& world);
+
 /// Makes the relief of every Terrain, again when it or a Shape changed, and publishes it as the world's ground.
 /// Runs in FixedUpdate.
 void raise_ground(::ge::ecs::World& world);
