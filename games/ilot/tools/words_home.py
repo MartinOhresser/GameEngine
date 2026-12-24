@@ -552,6 +552,8 @@ _WORDS = {
     "say.lacking": ("Je n'en ai plus sur moi.", "I have none left on me."),
     "say.nothing_left": ("Il me manque de quoi bâtir.", "I am short of something to build with."),
     "say.her_ship": ("C'est le bateau de Maëlle. Parlons-lui d'abord.", "This is Maëlle's ship. Let us ask her first."),
+    "say.wreck_solid": ("Cette coque est trop solide. Les planches tombées suffiront.",
+                        "This hull is too solid. The fallen planks will do."),
     "say.keel": ("La quille reste.", "The keel stays."),
     "say.shelter_built": ("L'abri est prêt", "The shelter is ready"), "say.storm": ("Un orage arrive.", "A storm is coming."),
     "say.cabin_two_built": ("La cabane de Maëlle est debout", "Maëlle's cabin stands"),

@@ -1524,11 +1524,7 @@
     "scenarios/the_settling_in.json",
     "scenarios/the_storm.json",
     "scenarios/the_tall_palm.json",
-    "scenarios/the_whole_age.json",
-    "scenarios/zz_idle.json",
-    "scenarios/zz_lost_0.json",
-    "scenarios/zz_lost_1.json",
-    "scenarios/zz_lost_2.json"
+    "scenarios/the_whole_age.json"
   ],
   "start_scene": "title",
   "strings": ["text/fr.json", "text/en.json"],
