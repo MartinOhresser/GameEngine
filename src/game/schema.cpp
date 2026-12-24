@@ -157,6 +157,7 @@ Value game_schema(const Catalog& catalog) {
     properties.set("name", name_schema());
     properties.set("description", type_only("string"));
     properties.set("title", type_only("string"));
+    properties.set("listed", type_only("boolean"));
     Value version = type_only("string");
     version.set("pattern", text("^[0-9]+\\.[0-9]+\\.[0-9]+$"));
     properties.set("version", std::move(version));
