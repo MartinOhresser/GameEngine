@@ -149,6 +149,9 @@
     "models/noix_de_coco_b.glb",
     "models/noix_de_coco_c.glb",
     "models/nature/notebook.glb",
+    "models/nature/notebook_cabin.glb",
+    "models/nature/notebook_other.glb",
+    "models/nature/notebook_shelter.glb",
     "models/palmier_a.glb",
     "models/palmier_a.lod1.glb",
     "models/palmier_a.lod2.glb",
@@ -961,7 +964,9 @@
       "plan_shelter",
       "plan_cabin",
       "plan_beacon",
-      "plan_cabin_two"
+      "plan_cabin_two",
+      "plan_rainwater",
+      "plan_dryer"
     ],
     "sound": [
       "surf",

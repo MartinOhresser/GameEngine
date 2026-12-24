@@ -62,33 +62,33 @@ def rod_handle(v):
     return m
 
 
+INK, PAGE_TILT = M("notebook_ink", 0x4A3B2C, 0.9), 0.09  # the pages of the notebook rise a little away from its spine
+
+
+def ink(side, *points):
+    """Strokes of ink along points of a page of the notebook, the left one with side -1 and the right one with 1:
+    each is how far it is from the spine, then towards the far edge."""
+    return [pieces.beam((side * a, 0.0178, -b), (side * c, 0.0178, -d), 0.0014, sides=4).at(T.rotate_z(side * PAGE_TILT))
+            for (a, b), (c, d) in zip(points, points[1:])]
+
+
 @kit.model("notebook", ground=None, tags=("tool", "in_view"))
 def notebook(v):
     """An open notebook lying on the left hand, its pages up: the thumb holds the left page, the
-    fingers are under the cover. Its far edge is towards -z, the forearm leaves towards +z."""
+    fingers are under the cover. The right page is blank: a notebook_<drawing> at the same place fills it. Its far edge is towards -z, the forearm leaves towards +z."""
     g = v.gen
     m = Model("notebook")
     wide, deep = 0.15, 0.215  # of one page
-    cover, pages, ink = M("notebook_cover", 0x6E3A22, 0.6), M("notebook_pages", 0xE9DCB8, 0.9), M("notebook_ink", 0x4A3B2C, 0.9)
+    cover, pages = M("notebook_cover", 0x6E3A22, 0.6), M("notebook_pages", 0xE9DCB8, 0.9)
     leather, paper, lines = [pieces.box(0.026, 0.01, deep + 0.012, bevel=0.003)], [], []
     for side in (-1, 1):
-        tilt = T.rotate_z(side * 0.09)  # the pages rise a little away from the spine
+        tilt = T.rotate_z(side * PAGE_TILT)
         leather.append(pieces.box(wide + 0.008, 0.007, deep + 0.012, bevel=0.002).moved(side * (wide / 2 + 0.006), 0, 0).at(tilt))
         paper.append(pieces.box(wide, 0.011, deep, bevel=0.002).moved(side * (wide / 2 + 0.002), 0.006, 0).at(tilt))
 
-    def line(side, *points):
-        """A stroke of ink along points (across the page from the spine, towards the far edge)."""
-        for (a, b), (c, d) in zip(points, points[1:]):
-            lines.append(pieces.beam((side * a, 0.0178, -b), (side * c, 0.0178, -d), 0.0014, sides=4).at(T.rotate_z(side * 0.09)))
-
     for k in range(6):  # a page of writing
-        line(-1, (0.022, 0.08 - k * 0.019), (0.128 - 0.035 * (k % 3 == 2), 0.08 - k * 0.019))
-    # The plan of a hut: its roof, its walls, its door and its ground.
-    line(1, (0.022, 0.03), (0.077, 0.082), (0.132, 0.03), (0.022, 0.03))
-    line(1, (0.036, 0.03), (0.036, -0.045), (0.118, -0.045), (0.118, 0.03))
-    line(1, (0.066, -0.045), (0.066, 0.0), (0.09, 0.0), (0.09, -0.045))
-    line(1, (0.022, -0.066), (0.132, -0.066))
-    put(m.child("tool"), [(merge(*leather).shaded(g, 0.06), cover), (merge(*paper), pages), (merge(*lines), ink)])
+        lines += ink(-1, (0.022, 0.08 - k * 0.019), (0.128 - 0.035 * (k % 3 == 2), 0.08 - k * 0.019))
+    put(m.child("tool"), [(merge(*leather).shaded(g, 0.06), cover), (merge(*paper), pages), (merge(*lines), INK)])
 
     edge = -wide - 0.006
     flesh = [pieces.icosphere(1.0, 1).at(T.scale(0.036, 0.017, 0.05)).at(T.translate(edge + 0.004, -0.026, 0.045)),
@@ -111,6 +111,49 @@ def notebook(v):
     put(m.child("hand"), [(merge(*flesh).painted(lin(SKINS[PLAYER_SKIN])).shaded(g, 0.05), PEAU),
                           (arm.painted(lin(0xD8CCB0)).shaded(g, 0.09), VETEMENT)])
     return m
+
+
+def drawing(name, *strokes):
+    """What is drawn on the right page of the notebook, with the origin of the notebook itself."""
+    m = Model(name)
+    m.add(merge(*[line for points in strokes for line in ink(1, *points)]), INK)
+    return m
+
+
+@kit.model("notebook_cabin", ground=None, tags=("in_view",))
+def notebook_cabin(v):
+    """The plan of a hut for the right page of the notebook: its roof, its walls, its door and its ground."""
+    return drawing("notebook_cabin", [(0.022, 0.03), (0.077, 0.082), (0.132, 0.03), (0.022, 0.03)],
+                   [(0.036, 0.03), (0.036, -0.045), (0.118, -0.045), (0.118, 0.03)],
+                   [(0.066, -0.045), (0.066, 0.0), (0.09, 0.0), (0.09, -0.045)], [(0.022, -0.066), (0.132, -0.066)])
+
+
+@kit.model("notebook_shelter", ground=None, tags=("in_view",))
+def notebook_shelter(v):
+    """The plan of a shelter for the right page of the notebook: a sloping roof of palm leaves on two posts."""
+    left, right = (lambda t: (0.042 - 0.02 * t, 0.078 - 0.07 * t)), (lambda t: (0.112 + 0.02 * t, 0.078 - 0.07 * t))
+    roof = [[left(0), right(0), right(1), left(1), left(0)]]
+    for share in (0.17, 0.5, 0.83):  # each leaf: its rib down the slope, and its leaflets
+        rib = lambda t: tuple(a + (b - a) * share for a, b in zip(left(t), right(t)))
+        roof.append([rib(0), rib(1)])
+        for t in (0.12, 0.38, 0.64):
+            (x, _), (_, low) = rib(t), rib(t + 0.24)
+            roof.append([(x - 0.012, low), rib(t), (x + 0.012, low)])
+    return drawing("notebook_shelter", *roof, [(0.04, 0.008), (0.04, -0.05)], [(0.114, 0.008), (0.114, -0.05)],
+                   [(0.022, -0.05), (0.132, -0.05)])
+
+
+@kit.model("notebook_other", ground=None, tags=("in_view",))
+def notebook_other(v):
+    """The plan of any work for the right page of the notebook: a square of ground, its middle and its two sizes."""
+    low, high, bottom, top = 0.048, 0.126, -0.02, 0.058
+    middle = ((low + high) / 2, (bottom + top) / 2)
+    ticks = [[(x - 0.004, bottom - 0.026), (x + 0.004, bottom - 0.018)] for x in (low, high)]
+    ticks += [[(low - 0.026, y - 0.004), (low - 0.018, y + 0.004)] for y in (bottom, top)]
+    return drawing("notebook_other", [(low, bottom), (high, bottom), (high, top), (low, top), (low, bottom)],
+                   [(low, bottom - 0.022), (high, bottom - 0.022)], [(low - 0.022, bottom), (low - 0.022, top)],
+                   [(middle[0] - 0.01, middle[1]), (middle[0] + 0.01, middle[1])],
+                   [(middle[0], middle[1] - 0.01), (middle[0], middle[1] + 0.01)], *ticks)
 
 
 if __name__ == "__main__":
