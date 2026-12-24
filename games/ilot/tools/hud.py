@@ -1,5 +1,5 @@
 """What games/ilot shows over the world: what is carried, what was just gained, what is asked, what can be used, the
-hour, what the castaway thinks and what is said. The look is that of tools/gamekit/hud.py; the steps and the
+page of the notebook, what the castaway thinks and what is said. The look is that of tools/gamekit/hud.py; the steps and the
 actions come from story.py. While the player is held still (a talk, the night, the last scene) only words stay."""
 
 import os
@@ -9,7 +9,7 @@ import settle
 import story
 import words_home
 import words_sea
-from gamekit import Kit, Theme
+from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
 from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
 
@@ -17,19 +17,48 @@ from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, tra
 class words:
     """What is said of the whole age (words_home.py), as far as the game goes: it ends with the great fire, for now."""
 
-    SPEAKERS, FACES, TALKS = words_home.SPEAKERS, words_home.FACES, words_home.TALKS
-    THOUGHTS = {action: "think_answer" if action == "begin_end" else thought
+    SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
+    TALKS = {"think_dusk": ([(None, "think.dusk.1")], []), **words_home.TALKS}
+    THOUGHTS = {"evening_nears": "think_dusk"} | {action: "think_answer" if action == "begin_end" else thought
                 for action, thought in words_home.THOUGHTS.items() if action != "raft_answers"}
     CHATTER = words_home.CHATTER
     MEETINGS = words_home.MEETINGS | {"talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
-    WORDS = {language: {**texts, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
-             for language, texts in words_home.WORDS.items()}
+    # Said here until words_home.py says it better: those it has come after, and win.
+    MEANWHILE = {
+        "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
+        "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
+        "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
+        "goal.wood.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
+    }
+    # The names of things, as they are said when one picks them up: "+{value}  Bois".
+    THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
+              for key in words_home.WORDS["fr"] if key.startswith("gain.")}
 
 
 GOLD = 0xFFD88A
+
+
+def pen(*lines, width=2.4):
+    return [shape for points in lines for shape in icons.line(points, width, 0x5E432C)]
+
+
+_HOUSE = pen([(40, 86), (40, 48), (120, 48), (120, 86)], [(30, 52), (80, 16), (130, 52)], [(70, 86), (70, 60), (90, 60), (90, 86)],
+             [(18, 88), (146, 88)], [(55, 34), (105, 34)])
+SKETCHES = {        # the drawings of the notebook, in a frame of 160 by 100
+    "shelter": [([(36, 20), (112, 20), (138, 84), (16, 84)], 0xA9B37A), ([(44, 26), (72, 26), (62, 78), (28, 78)], 0xC2C98F)] + pen(
+        [(36, 20), (112, 20), (138, 84), (16, 84), (36, 20)], [(62, 20), (54, 84)], [(88, 20), (100, 84)], [(26, 14), (122, 14)],
+        [(8, 88), (148, 88)]),
+    "cabin": [([(30, 52), (80, 16), (130, 52)], 0xA9B37A), ([(40, 50), (120, 50), (120, 86), (40, 86)], 0xD6B98A)] + _HOUSE,
+    "beacon": [([(80, 6), (96, 34), (90, 52), (70, 52), (62, 34)], 0xE79A4C), ([(80, 24), (88, 40), (82, 52), (74, 50)], 0xF6D27A)] + pen(
+        [(50, 88), (78, 40)], [(110, 88), (82, 40)], [(66, 90), (84, 42)], [(94, 90), (76, 42)], [(56, 78), (104, 78)],
+        [(24, 92), (138, 91)], width=3),
+    "cabin_two": [([(30, 52), (80, 16), (130, 52)], 0xB98F5C), ([(40, 50), (120, 50), (120, 86), (40, 86)], 0xE2CDA6)] + _HOUSE + pen(
+        [(42, 58), (68, 58)], [(42, 68), (68, 68)], [(42, 77), (68, 77)], [(92, 58), (118, 58)], [(92, 68), (118, 68)], [(92, 77), (118, 77)], width=1.4),
+}
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
+LACKING = "build3d.Shortage.lacking"
 STORES = {kind: kind for kind in ("wood", "stone", "leaf", "fish", "plank", "rope")}
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
@@ -40,45 +69,105 @@ kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_effects",
         "language"))
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
-hud = Hud(kit, STORES.values(), faces={name: FACES.format(file) for name, file in words.FACES.items()})
+hud = Hud(kit, STORES.values(), sketches=SKETCHES, faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
 # step: (what is counted, on what, how many) or a line that is only said
 GOALS = {
     "wake": [("wood", "wood", AMOUNT, 3), ("stone", "stone", AMOUNT, 2)],
-    "axe": [("knap", "knapped_axe", NUMBER, 3)],
+    "axe": [("wood", "wood", AMOUNT, 1), ("stone", "stone", AMOUNT, 2), ("knap", "knapped_axe", NUMBER, 3)],
     "fire": [("logs", "logs", NUMBER, 2), ("spark", "ember", AMOUNT, 1)],
-    "rod": [("rope", "rope", AMOUNT, 1), ("tie", "knapped_rod", NUMBER, 3)],
-    "fish": [("fish", "fish", AMOUNT, 2), ("eat", "cooked", "toggle.Toggle.times", 1)],
-    "wood": [("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
-    "cabin": [("place", "planner", "build3d.Builder.placed", 1), ("build", "carrier", "build3d.Bringer.share", 1)],
+    "rod": [("wood", "wood", AMOUNT, 1), ("rope", "rope", AMOUNT, 1), ("tie", "knapped_rod", NUMBER, 3)],
+    "fish": [("fish", "fish", AMOUNT, 2), ("cook", "cooked", NUMBER, 2), ("eat", "eaten", NUMBER, 2)],
+    "shelter": [("fell", "shelter_ready", ON, 1), *words.GOALS["shelter"]],
+    "wood": [("fell", "cabin_ready", ON, 1), ("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
+    "cabin": [("place", "cabin_sited", ON, 1), ("build", "carrier", "build3d.Bringer.share", 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
-    **words.GOALS,
+    **{step: rows for step, rows in words.GOALS.items() if step != "shelter"},
 }
 
 
+# What it takes, for what has no step of its own: said from the day it is wished for until it is placed.
+RECIPES = {"cabin_two": [(kind, kind, AMOUNT, many) for kind, many in settle.CABIN_TAKES.items()]}
+FED = {"logs", "camp_logs", "night_logs"}       # counts of wood
+
+
+def said(number, language):
+    """Every text of one language: what a thing is made of is told by its name and how many."""
+    made = {key: pair[number] for key, pair in words.MEANWHILE.items()}
+    for step, rows in (GOALS | RECIPES).items():
+        for name, *counted in rows:
+            if counted and counted[0] in words.THINGS:
+                made[f"goal.{step}.{name}"] = f"{words.THINGS[counted[0]][number]} : {{value}} / {counted[2]}".replace(
+                    " :", ":" if language == "en" else " :")
+    made |= {f"lacks.{kind}": f"{words.THINGS[kind][number]}{(' :', ':')[number]} {{value}}" for kind in BUILT_OF}
+    # What is counted here says how many: a text that does not is an older one.
+    counted = {f"goal.{step}.{name}" for step, rows in GOALS.items() for name, *what in rows if what and what[2] > 1}
+    better = {key: text for key, text in words_home.WORDS[language].items()
+              if key not in made or key not in counted or "{value}" in text}
+    return {**made, **better, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
+
+
 def goals():
-    return hud.goals({f"step_{step}": (f"goal.{step}", [
-        (f"goal.{step}.{line}", *counted) if counted else f"goal.{step}.{line}" for line, *counted in rows])
-        for step, rows in GOALS.items()})
+    """What is asked, each thing it takes with its picture and how many there are of it."""
+    def line(step, name, counted):
+        if not counted:
+            return f"goal.{step}.{name}"
+        kind = "wood" if counted[0] in FED else counted[0]
+        return (f"goal.{step}.{name}", *counted, *([STORES[kind]] if kind in STORES else []))
+
+    def panels(steps, toggles, titles, **where):
+        return hud.goals({toggles.format(step): (titles.format(step), [line(step, name, counted) for name, *counted in rows])
+                          for step, rows in steps.items()}, **where)
+
+    top = hud.look.edge_gap     # nothing is over them: the hour is read in the sky
+    return panels(GOALS, "step_{}", "goal.{}", top=top) + panels(RECIPES, "wants_{}", "plan.{}", top=top + 130)
 
 
 def works():
-    """What is being built: what it still lacks, or that it is time to strike, and how far it is."""
+    """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
+    it is."""
     on = ("building", ON, 1, 1)
-    trough, bar, lacks = hud.gauge("hud.missing", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112,
-                                   value=("carrier", "build3d.Bringer.missing"),
-                                   when=hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on))  # a link
-    lacks["components"].update(hud.when("carrier", "build3d.Bringer.missing", also=on))
+    site = hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
+    trough, bar, _ = hud.gauge("hud.strike", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
-    lacks["components"].update(pill())
     strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
         **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "carrier", out_high=255),
-        **hud.when("carrier", "build3d.Bringer.missing", 0, 0.5, on)})
-    return [trough, bar, lacks, strike, *[
+        **hud.when("lack_all", "build3d.Shortage.lacking_now", 0, 0.5, on)})
+    lacks = lambda kind: hud.when(f"lack_{kind}", LACKING, 0.5, also=on)
+    row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
+    made = [back, hud.item(row, 0, hud.text("hud.lacks", hud.look.line), lacks("all"))]
+    for order, (kind, picture) in enumerate(STORES.items(), 1):
+        if kind not in BUILT_OF:
+            continue
+        inner, one = hud.inner(row, order, lacks(kind), gap=6)
+        made += [one, hud.item(inner, 0, hud.sprite(picture, hud.look.icon), lacks(kind)),
+                 hud.item(inner, 1, hud.text(f"lacks.{kind}", hud.look.line, GOLD_INK), lacks(kind),
+                          bind(LACKING, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
+    counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
+        "from": "carrier", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
+    return [*counts, trough, bar, *made, strike, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
+
+
+BUILT_OF = ("wood", "leaf", "plank", "rope")
+GOLD_INK = (255, 216, 138)
+
+
+def notebook():
+    """The page of what is chosen, while the notebook is open: its drawing and what it takes."""
+    wood, leaf = (lambda many, kind=kind: {kind: (kind, many)} for kind in ("wood", "leaf"))
+    takes = {"shelter": wood(4) | leaf(6), "cabin": wood(10) | leaf(4), "beacon": wood(story.BEACON_WOOD),
+             "cabin_two": {kind: (kind, many) for kind, many in settle.CABIN_TAKES.items()}}
+    made = hud.notebook([(name, f"plan.{name}", f"plan.{name}.words", needs) for name, needs in takes.items()], page="no_page")
+    for one in made:    # each is told by its own plan, not by a number
+        shown = one["components"].get("bind.ShownWhen", {})
+        if shown.get("from") == "no_page":
+            shown.update({"from": f"plan_{list(takes)[shown['min']]}", "source": "build3d.Plan.shown", "min": 1, "max": 1})
+    return made + [entity("notebook_open", tag("notebook"), {"toggle.Toggle": {}},
+                          bind("build3d.Builder.plan", "toggle.Toggle.on", "planner"))]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -142,12 +231,15 @@ def news():
         *small("coconut", "got_coconut"),
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
-        *great("built", "cabin_built"), *great("fed_up", "eats"), *great("boat_built", "boat_built"),
+        *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
+        *small("too_big", "too_big"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *helps(),
-        entity("help_book", on_screen(0.5, 0.62), hud.text("help.book", 24, hud.look.gold, (0.5, 0.5)),
-               hud.frame("pill", (20, 9), layer=hud.look.layer - 1),
+        # Said large for a moment, then small in a corner until something is placed.
+        *hud.news("help.book", "shows_book", size=26, seconds=4, at=(0.5, 0.62)),
+        entity("help_book", on_screen(0, 1, 40, -24), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
+               hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("may_plan", ON, also=("hands", "phase.Phase.current", 0, 2))),
     ]
 
@@ -204,7 +296,7 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hud.stores(STORES),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
-        *hud.time("day", "blend.Blend.now"), *goals(), *works(), *news()]) + [
+        *goals(), *works(), *news()]) + notebook() + [
         *away(), *thoughts(), *talk(), *curtain(), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]
@@ -235,4 +327,5 @@ def finish(manifest, entities):
 
 
 def texts():
-    return kit.texts({language: {**Hud.WORDS[language], **own} for language, own in words.WORDS.items()})
+    return kit.texts({language: {**Hud.WORDS[language], **own} for language, own in (
+        (language, said(number, language)) for number, language in enumerate(("fr", "en")))})

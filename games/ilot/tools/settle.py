@@ -13,7 +13,8 @@ WRECK_YAW = 30
 LOADS, PLANKS = 9, 6                # the wreck gives its planks in so many times, so many each time
 ROPES = (2, 4, 6, 7, 8)             # the loads that bring a rope too
 FINDS = {2: "found_bowl", 5: "found_letter"}
-CABIN_PLANKS = 24                   # what her cabin takes
+CABIN_PLANKS = 24                   # what her cabin takes, with the rest
+CABIN_TAKES = {"plank": CABIN_PLANKS, "wood": 8, "leaf": 6, "rope": 2}
 BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 HER_SIDE = 4.6                      # metres from the middle of her cabin to where she looks at it, on the side of the sea
 
@@ -130,7 +131,7 @@ def everything(wreck_at, mark):
         # Each work has its word as it begins, whichever comes first.
         entity(None, press("begin_settle", "salvage_near", 660)),
         entity(None, press("salvage_near", "begin_salvage"), while_on("wreck_told", True, "held_still", True)),
-        entity(None, press("load_2", "begin_cabin_two", 260)),
+        entity(None, press("load_2", "begin_cabin_two", 260)), flag("wants_cabin_two", "begin_cabin_two", "cabin_two_placed"),
         # The notebook is spoken of once there are planks enough. Her cabin is placed: she comes to see, and stands on
         # the side of the sea.
         entity(None, press(f"load_{math.ceil(CABIN_PLANKS / PLANKS)}", "opens_book")),

@@ -831,6 +831,79 @@ void build(ecs::World& world) {
     }
 }
 
+// ----------------------------------------------------------------------------------- counting
+
+namespace {
+
+/// What a Site asks for of one kind, at all the stages to come and at this one.
+struct Asked {
+    std::uint32_t kind = 0;
+    float needed = 0.0F;
+    float now = 0.0F;
+};
+
+std::vector<Asked> asked_by(ecs::World& world, ecs::Entity entity, const Site& site) {
+    std::vector<Asked> kinds;
+    each_supply(world, entity, [&](const Supply& supply) {
+        const float lacks = supply.amount - supply.brought;
+        if (supply.stage < site.stage || lacks <= 0.0F) {
+            return;
+        }
+        auto of_kind = std::ranges::find(kinds, supply.kind, &Asked::kind);
+        if (of_kind == kinds.end()) {
+            of_kind = kinds.insert(kinds.end(), Asked{supply.kind});
+        }
+        of_kind->needed += lacks;
+        of_kind->now += supply.stage == site.stage ? lacks : 0.0F;
+    });
+    return kinds;
+}
+
+/// The Bringer a Shortage looks through; the null entity when there is none.
+ecs::Entity bringer_of(ecs::World& world, const Shortage& shortage) {
+    if (shortage.from != none) {
+        const ecs::Entity named = tag::find(world, shortage.from);
+        return world.has<Bringer>(named) ? named : ecs::Entity{};
+    }
+    ecs::Entity oldest;
+    world.each<const Bringer>([&](ecs::Entity entity, const Bringer& /*bringer*/) {
+        if (oldest.is_null()) {
+            oldest = entity;
+        }
+    });
+    return oldest;
+}
+
+} // namespace
+
+void count(ecs::World& world) {
+    world.each<Shortage>([&](ecs::Entity /*entity*/, Shortage& shortage) {
+        shortage.needed = 0.0F;
+        shortage.lacking = 0.0F;
+        shortage.lacking_now = 0.0F;
+        const ecs::Entity self = bringer_of(world, shortage);
+        const auto* bringer = world.get<Bringer>(self);
+        if (bringer == nullptr || bringer->site == 0U) {
+            return;
+        }
+        const ecs::Entity entity = ecs::Entity::from_link(bringer->site);
+        const auto* site = world.get<Site>(entity);
+        if (site == nullptr || site->built) {
+            return;
+        }
+        for (const Asked& asked : asked_by(world, entity, *site)) {
+            if (shortage.kind != none && shortage.kind != asked.kind) {
+                continue;
+            }
+            const reserve::Reserve* stock = reserve::stock_of(world, asked.kind, self);
+            const float held = stock == nullptr ? asked.needed : stock->amount;
+            shortage.needed += asked.needed;
+            shortage.lacking += std::max(asked.needed - held, 0.0F);
+            shortage.lacking_now += std::max(asked.now - held, 0.0F);
+        }
+    });
+}
+
 void show(ecs::World& world) {
     auto* commands = world.resource<ecs::Commands>();
     if (commands == nullptr) {

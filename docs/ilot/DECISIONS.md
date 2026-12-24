@@ -108,6 +108,20 @@ Choix pris en assemblant « S'installer » dans le jeu (`games/ilot/tools/settle
 - **Un palmier abattu revient en dix minutes**, souche et rondins oubliés compris, seulement quand le joueur est à plus de 25 m.
 - **Le grand feu demande 20 bois et la barque 12 planches**, comme dans le plan. Les autres lignes de « S'installer » (pluie, séchoir, réserves, tâches) arrivent avec leurs étapes ; l'âge finit encore au grand feu.
 
+### Les retours de Martin sur la démo 6 (23 décembre 2026)
+
+La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou couper répond, et l'écran dit ce qu'il faut, combien, et pour faire quoi. Choix pris en l'appliquant :
+
+- **L'objectif donne la recette** : chaque matière a son image et son compte (« Bois : 2 / 4 »). La cabane de Maëlle, qu'on fait quand on veut, a son propre panneau sous celui de l'étape.
+- **Le chantier dit ce qui manque**, matière par matière, une fois retiré ce qu'on porte. Quand tout y est, il dit de frapper.
+- **Le carnet montre la page de ce qu'on place**, avec son dessin et ce qu'il demande.
+- **L'abri se bâtit** le premier soir (4 bois, 6 palmes) et on y dort. La cabane passe au deuxième jour, et tout ce qui suit est décalé d'un jour.
+- **Aucune horloge** : le ciel dit l'heure, et une pensée prévient une fois que le soir approche.
+- **Les deux poissons cuisent sur une broche**, 25 secondes chacun : ils brunissent, fument, puis une phrase et un son disent que c'est prêt. On mange chacun là où il pend. La broche est provisoire, en attendant son modèle.
+- **Toute pierre de la taille d'un poing se ramasse** : celles du décor sont parties, remplacées par des pierres à prendre. Les rochers qui restent sont nettement plus gros.
+- **Un grand palmier répond à la hachette** : un son sourd et une phrase qui dit pourquoi il ne tombe pas.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 2) : l'ordre des étapes a changé.
+
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 
 Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.
