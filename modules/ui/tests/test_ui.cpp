@@ -3,6 +3,7 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
@@ -100,6 +101,27 @@ TEST_CASE("ui: a bar fills with its value, from its pivot") {
     const auto* tall = scene.app.world().get<sprite2d::Sprite>(vertical);
     CHECK(tall->width == 6.0F);
     CHECK(tall->height == 80.0F);
+}
+
+TEST_CASE("ui: a game taken up again while a wheel is open is slowed from its first tick") {
+    Scene whole;
+    ui::Wheel ring;
+    ring.action = accept;
+    ring.delay = 0.0F;
+    ring.slow = 0.25F;
+    ring.count = 2;
+    whole.spawn(ring);
+    const auto mover = whole.spawn(transform2d::Position{}, transform2d::Velocity{60.0F, 0.0F});
+    whole.app.world().resource<ge::app::Actions>()->set("accept", 1.0F);
+    whole.app.run_frames(5);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole.app);
+    CHECK(copy.ok());
+    Scene again;
+    CHECK(ge::app::restore_snapshot(again.app, copy.bytes).ok());
+    whole.app.run_frames(5);
+    again.app.run_frames(5);
+    CHECK(again.position(mover)->x == whole.position(mover)->x);
+    CHECK(again.app.world().fingerprint() == whole.app.world().fingerprint());
 }
 
 TEST_CASE("ui: a hidden button is not part of its menu") {
