@@ -180,7 +180,7 @@ def cooking(at):
         made += [
             flag(f"on_spit_{one}", f"puts_{one}", f"eats_{one}"), flag(f"done_{one}", f"cooked_{one}", f"eats_{one}"),
             entity(f"cooks_{one}", tag(f"cooks_{one}"), {"rules.Number": {}},
-                   track(None, VALUE, f"puts_{one}", [(0, 0), (COOKS, 1)], smooth=False, end_action=f"cooked_{one}")),
+                   track(None, VALUE, f"puts_{one}", [(0, 0), (COOKS, 1)], smooth=False, end_action=f"cooked_{one}", again=True)),
             entity(None, press(f"cooked_{one}", "fish_ready")), entity(None, press(f"eats_{one}", "eats")),
             *[entity(None, bind(VALUE, f"model3d.Model.{channel}", f"cooks_{one}", f"spit_fish_{one}", low=0.15, out_low=255,
                                 out_high=brown)) for channel, brown in (("red", 226), ("green", 178), ("blue", 132))],

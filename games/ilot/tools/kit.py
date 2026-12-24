@@ -90,7 +90,8 @@ def _pair(name, inverse, also, also_inverse):
 
 
 def track(onto, field, start, keys, smooth=True, **more):
-    """A number played along (tick, value) keys when an action comes (start None: as the scene starts)."""
+    """A number played along (tick, value) keys when an action comes (start None: as the scene starts); once, or with
+    again=True each time it comes."""
     made = {"field": field, "keys": len(keys), "smooth": smooth, "let_go": True}
     if onto:
         made["onto"] = onto

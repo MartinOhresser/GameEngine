@@ -316,8 +316,8 @@ def nights():
         *[entity(None, on("she_steps_in", "maelle_spot", axis, 0, **{"from": "her_door", "from_field": axis})) for axis in (X, Z)],
         entity(None, press("she_is_at_door", "she_fades", 200)), entity(None, press("she_fades", "she_is_inside", 40)),
         flag("she_is_in", "she_is_inside", "morning_comes"),
-        entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)])),
-        entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)]), while_on("she_is_in")),
+        entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)], again=True)),
+        entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)], again=True), while_on("she_is_in")),
     ]
 
 

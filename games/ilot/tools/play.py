@@ -777,9 +777,16 @@ def builds_in_stone(p):
 
 def ends(p):
     """All three before the house, the days that fly, the title that is given, and the first screen again."""
-    talks(p.on("held_still").wait(420), "step_end")
+    p.on("held_still").wait(420).then("maelle_model.model3d.Model.opacity == 1")    # whatever she was doing, she came
+    she_is_near(p, *p.see("house_maelle.transform3d.Position.x", "house_maelle.transform3d.Position.z"), 0.8)
+    talks(p, "step_end")
     p.on("ended", 1600).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
     return p.then("scene is title")
+
+
+def is_helped(p):
+    """Maelle is asked for wood, and goes on with it until the house stands."""
+    return works_at(asks(meets(p, "tasks_told"), "wood"), "wood")
 
 
 SHELTER = (13.0, 15.5)
@@ -788,7 +795,7 @@ STONE_HOUSE = (15.0, 50.0)
 FOOT = (9.0, 20.5)      # of the way to the spring
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [gathers, knaps, lights, eats_shells, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns,
+WHOLE = [gathers, knaps, lights, eats_shells, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, is_helped, burns,
          welcomes, builds_in_stone, ends]
 
 
@@ -981,8 +988,11 @@ def the_night_of_maelle(gerun):
     asks(meets(p, "tasks_told"), "pick")
     works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
     she_is_near(p, *p.stands["has_cabin_two"], 3.2)  # on the steps
-    p.wait(120).press("morning_comes").wait(60).then("she_is_in.toggle.Toggle.on == false")
-    return works_at(p, "pick").written()
+    for _ in range(2):      # the second night as the first
+        p.wait(120).then("maelle_model.model3d.Model.opacity <= 0.05").press("morning_comes").wait(60)
+        p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
+        works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
+    return p.press("morning_comes").wait(60).written()
 
 
 def the_settling_in(gerun):
