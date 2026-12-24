@@ -761,6 +761,24 @@ def the_first_water(gerun):
     return drinks(lights(p)).then("water.reserve.Reserve.amount == 2").written()
 
 
+def the_wrong_sips(gerun):
+    """A blow on the wreck, a taste of the sea, water that has not boiled: each says why not, and nothing is taken."""
+    p = skips_to(Player(gerun, "the_wrong_sips", "The wreck struck too early, the sea tasted, and water that has not boiled."), "fire")
+    p.take("driftwood_1", "driftwood_2", "driftwood_3")
+    lights(p).on("step_water").take("pot").on("has_pot").press("take_axe")
+    wreck, before = p.places["wreck"], p.see("arm.strike3d.Swing.hits")
+    p.go(p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"], 1.6)
+    strikes(p.look(wreck["x"] - 4, p.height("wreck") + 1.5, wreck["z"] + 2), 1)
+    p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("plank.reserve.Reserve.amount == 0").then("wreck.strike3d.Sturdy.share == 1")
+    _, _, z, *_ = p.body()
+    edge = min((name for name in p.places if name.startswith("sea_edge_") and p.places[name]["z"] > z + 10), key=lambda name: p.places[name]["z"])
+    at = p.places[edge]
+    p.go(at["x"] - 3.2, at["z"], 0.8).look(at["x"], at["y"], at["z"]).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
+    fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
+    boils(p).wait(30).look(*fire_over(p)).press("use").then("raw_pot.interact3d.Usable.uses == 1").then("water.reserve.Reserve.amount == 0")
+    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").on("step_rod").written()
+
+
 def the_storm(gerun):
     """The night after the canvas is up: it rains in the barrel, and on the fire."""
     p = skips_to(Player(gerun, "the_storm", "A canvas from the wreck, the first rain in it, and a fire to save."), "fire")

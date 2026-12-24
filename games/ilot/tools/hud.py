@@ -277,7 +277,8 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("no_wood", "no_wood"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
+        *[one for name, action in (("her_ship", "not_yet"), ("wreck_solid", "wreck_solid"), ("raw", "raw"), ("salty", "salty"))
+          for one in hud.news(f"say.{name}", action, size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222))],
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
