@@ -628,7 +628,7 @@ def draws(p):
 def brings(p):
     """Everything carried goes on the pile."""
     at = dict(zip("xz", p.see("week_pile.transform3d.Position.x", "week_pile.transform3d.Position.z")))
-    p.press("take_axe").go(at["x"] + 1.5, at["z"], 1.6).look(at["x"], ground(at["x"], at["z"]) + 0.3, at["z"])
+    p.press("take_axe").go(at["x"] + 1.5, at["z"], 0.6).look(at["x"], ground(at["x"], at["z"]) + 0.3, at["z"])
     before = -1
     while before != (now := p.see("carrier.build3d.Bringer.brought")):
         before = now
