@@ -235,7 +235,11 @@ def house():
             "rate": 6, "lifetime": 5, "lifetime_spread": 1, "speed": 0.8, "spread": 10, "size": 0.2, "end_size": 1.0, "wind": 0.6,
             "shape": 4, "appear": 0.2, "vanish": 0.5, "opacity": 0.35, "opacity_end": 0.0,
             **rgb(0xC8C2C0), **rgb(0xE0DCDA, "end_")}}, there_while("has_house"), x=-2.21, y=4.6),
-        # Where each one stands for the last talk, and where it is seen from.
+        # Where the last talk is seen from, a soft light on the faces: the house is turned as the player likes, and the
+        # low sun may well be behind it.
+        one("house_faces", {"light3d.PointLight": {**rgb(0xFFD2A6), "radius": 12, "intensity": 1.4}, "terrain3d.OnGround": {"offset": 2.1}},
+            there_while("they_gather"), x=-0.2, z=6.6),
+        # Where each one stands for that talk.
         *[one(name, tag(name), {"terrain3d.OnGround": {"offset": 0.92}}, x=x, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
         # What is brought is counted with what is carried.
@@ -286,6 +290,7 @@ def gathering():
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
         *[entity(None, goes(action, ["axe", "rod", "line_out", "plan"], "empty")) for action in ("house_gathers", "days_fly")],
+        flag("they_gather", "house_gathers", "whole_camp"),
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),
         entity(None, watch("turn", VALUE, "grows_late", EVENING, 1000, once=False)),

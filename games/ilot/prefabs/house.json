@@ -268,6 +268,17 @@
       }
     },
     {
+      "name": "house_faces",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.2, "y": 0, "z": 6.6},
+        "light3d.PointLight": {"red": 255, "green": 210, "blue": 166, "radius": 12, "intensity": 1.4},
+        "terrain3d.OnGround": {"offset": 2.1},
+        "toggle.ActiveBy": {"toggle": "they_gather"},
+        "toggle.ShownBy": {"toggle": "they_gather"}
+      }
+    },
+    {
       "name": "house_me",
       "components": {
         "transform3d.Position": {},
