@@ -25,7 +25,7 @@ def dryer():
     def seen(model, number, *more):
         """One fish at each place, while the number of them reaches it."""
         return [entity(f"{model}_{i + 1}", part, {
-            "transform3d.Attach": {**xyz(0.36 * (i - (RACK - 1) / 2), 1.36, 0), "around": False, "roll": 90},
+            "transform3d.Attach": {**xyz(0.36 * (i - (RACK - 1) / 2), 1.58, 0), "around": False, "roll": 90},
             "model3d.Model": {"model": f"dorade_broche_{model}", "scale": 0.95},
             "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry", "also_min": 0, "also_max": i}
                                                           if more else {})}, "transform2d.Hidden": {}}) for i in range(RACK)]

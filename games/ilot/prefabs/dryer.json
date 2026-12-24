@@ -86,7 +86,7 @@
       "name": "crue_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.72, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": -0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
         "bind.ShownWhen": {
           "source": "rules.Number.value",
@@ -104,7 +104,7 @@
       "name": "crue_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.36, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": -0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
         "bind.ShownWhen": {
           "source": "rules.Number.value",
@@ -122,7 +122,7 @@
       "name": "crue_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.0, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
         "bind.ShownWhen": {
           "source": "rules.Number.value",
@@ -140,7 +140,7 @@
       "name": "crue_4",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.36, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
         "bind.ShownWhen": {
           "source": "rules.Number.value",
@@ -158,7 +158,7 @@
       "name": "crue_5",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.72, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
         "bind.ShownWhen": {
           "source": "rules.Number.value",
@@ -176,7 +176,7 @@
       "name": "doree_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.72, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": -0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry", "min": 1},
         "transform2d.Hidden": {}
@@ -186,7 +186,7 @@
       "name": "doree_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.36, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": -0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry", "min": 2},
         "transform2d.Hidden": {}
@@ -196,7 +196,7 @@
       "name": "doree_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.0, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry", "min": 3},
         "transform2d.Hidden": {}
@@ -206,7 +206,7 @@
       "name": "doree_4",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.36, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry", "min": 4},
         "transform2d.Hidden": {}
@@ -216,7 +216,7 @@
       "name": "doree_5",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.72, "y": 1.36, "z": 0, "around": false, "roll": 90},
+        "transform3d.Attach": {"x": 0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
         "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry", "min": 5},
         "transform2d.Hidden": {}
