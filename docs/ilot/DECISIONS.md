@@ -108,6 +108,12 @@ Choix pris en assemblant « S'installer » dans le jeu (`games/ilot/tools/settle
 - **Un palmier abattu revient en dix minutes**, souche et rondins oubliés compris, seulement quand le joueur est à plus de 25 m.
 - **Le grand feu demande 20 bois et la barque 12 planches**, comme dans le plan. Les autres lignes de « S'installer » (pluie, séchoir, réserves, tâches) arrivent avec leurs étapes ; l'âge finit encore au grand feu.
 
+Choix pris pour le début rallongé (`games/ilot/tools/beginning.py`) :
+
+- **Trois flaques entre le camp et l'épave**, quatre coquillages dans chacune, et quelques-uns sur le sable plus loin. L'île n'en montre plus aucun qu'on ne puisse prendre ; ils reviennent en sept minutes, quand le joueur est loin.
+- **Le premier repas se mange près du feu**, crus, trois coquillages ouverts avec une pierre.
+- **La barque se répare en trois fois quatre planches** : le fond, les flancs, puis les bancs avec la corde. La coque change à chaque fois. L'objectif compte les planches trouvées, même celles qui sont déjà posées, et la coque dit ce qui manque.
+
 ### Les retours de Martin sur la démo 6 (23 décembre 2026)
 
 La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou couper répond, et l'écran dit ce qu'il faut, combien, et pour faire quoi. Choix pris en l'appliquant :

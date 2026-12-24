@@ -92,6 +92,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 - **En l'air et sur l'eau** : l'origine de `dirigeable` est sous la nacelle ; celle des bateaux sous la quille (`socket_flottaison` donne la ligne d'eau).
 - **Chemin de fer** : `rail` (droit de 4 m ou quart de cercle de 8 m de rayon) se raccorde par `socket_debut` et `socket_fin`, posés sur le dessus des rails. L'origine de `locomotive` et de `wagon` est au niveau du dessus des rails : on les pose sur ces points ; `socket_attelage` et `socket_tete` les attellent.
 - **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
+- **Une flaque** : `flaque_a` à `_c` (le creux de rocher, 2,8 m de large) et `flaque_eau` au même endroit, 0,15 m plus haut, à dessiner avec une opacité d'environ 0,3.
 
 ## Voir les modèles dans le moteur
 

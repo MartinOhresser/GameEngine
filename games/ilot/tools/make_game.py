@@ -18,6 +18,7 @@ ISLAND = GAME.parent / "ile3d"
 sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
+import beginning  # noqa: E402
 import ending  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
@@ -116,7 +117,9 @@ def nature():
             parts.update(answers("too_big"))
         elif one.get("name") == "young_palms":
             parts.update(answers("too_thin"))
-        if not skip:
+        # Those one sees are all to be taken: beginning.shore puts them.
+        shell = parts.get("scatter3d.Choice", {}).get("model", "").startswith("coquillage")
+        if not skip and not shell:
             made.append(one)
     return made
 
@@ -333,7 +336,7 @@ def manifest(entities, prefabs):
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
         "save_edition": 4,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
-                       "finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
+                       "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
                        "build her a cabin, a rain collector and a drying rack, puts by a week of stores, lights a beacon that another raft answers, welcomes who was on it, and builds a house of stone. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
@@ -363,7 +366,7 @@ def main():
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
-    ending.enough(story.PLANKS, story.BOAT_PLANKS)
+    ending.enough(story.PLANKS, beginning.PLANKS)
     prefabs = [*story.prefabs(), *hands.species()]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)

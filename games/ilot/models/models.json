@@ -3788,6 +3788,101 @@
    ]
   },
   {
+   "name": "flaque",
+   "about": "A hollow in a shelf of dark rock, that the tide leaves full: 2.4 m across, low enough to step over. What fills\n    it is flaque_eau, at the same place: drawn apart, one sees through it.",
+   "tags": [
+    "age0",
+    "pierre"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "flaque_a.glb",
+       "triangles": 571
+      }
+     ],
+     "min": [
+      -1.434,
+      -0.25,
+      -1.216
+     ],
+     "max": [
+      1.389,
+      0.342,
+      1.356
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "flaque_b.glb",
+       "triangles": 577
+      }
+     ],
+     "min": [
+      -1.377,
+      -0.25,
+      -1.733
+     ],
+     "max": [
+      1.369,
+      0.351,
+      1.281
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "flaque_c.glb",
+       "triangles": 573
+      }
+     ],
+     "min": [
+      -1.323,
+      -0.25,
+      -1.445
+     ],
+     "max": [
+      1.356,
+      0.342,
+      1.424
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "flaque_eau",
+   "about": "The water of a flaque, still: to be drawn with some opacity, 0.15 m over the foot of the rock.",
+   "tags": [
+    "age0"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "flaque_eau.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -0.924,
+      0.0,
+      -0.936
+     ],
+     "max": [
+      0.94,
+      0.01,
+      0.936
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "fumoir",
    "about": "The smokehouse: a small plank house on stones under thatch, its door ajar on the fish hanging\n    over the embers (node 'lumiere'), a louvre for the smoke on the ridge, a rack of smoked fish\n    and firewood outside. Sockets 'porte' and 'fumee'.",
    "tags": [

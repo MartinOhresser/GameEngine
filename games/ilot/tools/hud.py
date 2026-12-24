@@ -4,6 +4,7 @@ actions come from story.py. While the player is held still (a talk, the night, t
 
 import os
 
+import beginning
 import ending
 import hands
 import settle
@@ -19,12 +20,8 @@ class words:
     """What is said of the whole age (words_home.py), as far as the game goes."""
 
     SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
-    # (the fire is told as one looks for water: the rock pools, which should tell it, are not there yet)
-    TALKS = {**{name: talk for name, talk in words_home.TALKS.items() if name != "think_shells"},
-             "think_dusk": ([(None, "think.dusk.1")], []),
-             "think_water": (words_home.TALKS["think_shells"][0][:1] + words_home.TALKS["think_water"][0], [])}
-    THOUGHTS = {"evening_nears": "think_dusk"} | {
-        action: thought for action, thought in words_home.THOUGHTS.items() if action != "begin_shells"}
+    TALKS = {**words_home.TALKS, "think_dusk": ([(None, "think.dusk.1")], [])}
+    THOUGHTS = {"evening_nears": "think_dusk"} | words_home.THOUGHTS
     CHATTER = words_home.CHATTER
     # (the talk of the house waits until all three are before it)
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
@@ -41,8 +38,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {
-        **ending.WORDS,
+    MEANWHILE = ending.WORDS | beginning.WORDS | {
         "do.lift": ("Soulever le rocher", "Lift the rock"),
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
         "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
@@ -100,7 +96,7 @@ SKETCHES = {        # the drawings of the notebook, in a frame of 160 by 100
 }
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 LACKING = "build3d.Shortage.lacking"
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water", "shell")}
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
@@ -124,7 +120,8 @@ GOALS = {
     "wood": [("fell", "cabin_ready", ON, 1), ("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
     "cabin": [("place", "cabin_sited", ON, 1), ("build", "has_cabin", ON, 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
-    **{step: rows for step, rows in words.GOALS.items() if step not in ("shelter", "water")},
+    **beginning.GOALS,
+    **{step: rows for step, rows in words.GOALS.items() if step not in ("shelter", "water", *beginning.GOALS)},
 }
 
 
@@ -132,7 +129,7 @@ GOALS = {
 RECIPES = {work: [(kind, kind, AMOUNT, many) for kind, many in takes.items()] for work, takes in settle.TAKES.items()}
 # Their pictures are not known yet, or look like another: the word stays.
 NAMED = {"goal.fish.fish", "goal.shelter.leaf", "goal.rainwater.canvas", "goal.week.dried"}
-FED = {"logs", "camp_logs", "night_logs", "storm_logs"}       # counts of wood
+PICTURED = {**dict.fromkeys(("logs", "camp_logs", "night_logs", "storm_logs"), "wood"), "boat_planks": "plank"}    # counts of
 
 
 def said(number, language):
@@ -163,7 +160,7 @@ def goals():
     def line(step, name, counted):
         if not counted:
             return f"goal.{step}.{name}"
-        kind = "wood" if counted[0] in FED else counted[0].removeprefix("week_").removeprefix("house_")
+        kind = PICTURED.get(counted[0], counted[0].removeprefix("week_").removeprefix("house_"))
         return (f"goal.{step}.{name}", *counted, *([STORES[kind]] if kind in STORES else []))
 
     def panels(steps, toggles, titles, **where):
@@ -292,7 +289,7 @@ def news():
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
-        *helps(),
+        *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until something is placed.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
         entity("help_book", on_screen(0, 1, 40, -24), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),

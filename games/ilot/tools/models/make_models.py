@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import age0  # noqa: E402,F401  (registers its models)
 import age0_camp  # noqa: E402,F401
 import age0_house  # noqa: E402,F401
+import age0_shore  # noqa: E402,F401
 import age1  # noqa: E402,F401
 import age12  # noqa: E402,F401
 import age3  # noqa: E402,F401

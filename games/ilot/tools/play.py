@@ -232,6 +232,22 @@ def lights(p):
     return p.on("fire_lit")
 
 
+def eats_shells(p):
+    """Three from the nearest pools, opened and eaten by the fire."""
+    p.on("step_shells", 400)
+    while amount(p, "shell") < 3:
+        left = [name for name in p.places if name.startswith("shell_") and "ashore" not in name and p.see(f"{name}.renew.Spot.state") == 2]
+        x, _, z, *_ = p.body()
+        before = amount(p, "shell")
+        p.to(min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))).press("use")
+        if amount(p, "shell") != before + 1:
+            p.fail("this shell is not to be taken")
+    p.on("shells_found").to("fire", 1.7, 0.4)
+    for _ in range(3):
+        p.press("use", 2, 30)
+    return p.reached("shells_shell", 3, "shell")
+
+
 def drinks(p):
     """The pot by the wreck, the spring up the hill, a piece of wood under the pot, and a drink."""
     p.on("step_water").take("pot").on("has_pot")
@@ -428,22 +444,37 @@ def talks(p, until, answers=()):
 
 
 def mends(p):
-    p.press("take_axe")
-    for i in range(1, 7):
-        if p.is_on("has_planks"):
-            break
-        p.to(f"board_{i}", 1.6, 0.1)
-        strikes(p, 6)
-    p.on("has_planks").take("rope_wreck")
-    at, said = p.places["wreck_boat"], None
-    for _ in range(30):
-        p.go(at["x"], at["z"], 2.6)
-        p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
-        strikes(p, 4)
-        if not said and p.see("plank.reserve.Reserve.amount") < 12 and p.is_on("step_boat"):
-            said = p.reached("boat_plank", 12, "plank")
-        if p.is_on("boat_ready"):
-            break
+    """In three times: two boards of the wreck, then a third of the hull, which is seen to change each time."""
+    at = p.places["wreck_boat"]
+    stage = lambda: p.see("wreck_boat.build3d.Site.stage")
+    for third in (1, 2, 3):
+        p.press("take_axe")
+        for _ in range(12):
+            if p.see("boat_planks.rules.Number.value") >= 4 * third:
+                break
+            x, _, z, *_ = p.body()
+            left = [name for name in p.places if name.startswith("board_") and p.see(f"{name}.transform3d.Position.x") is not None]
+            name = min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))
+            for _ in range(6):
+                if p.see(f"{name}.transform3d.Position.x") is None:
+                    break
+                p.to(name, 1.6, 0.1)
+                strikes(p, 1)
+        if third == 3:
+            p.on("has_planks").take("rope_wreck").press("take_axe")
+        for _ in range(30):
+            p.go(at["x"], at["z"], 2.6)
+            p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
+            strikes(p, 2)
+            if stage() >= third or p.is_on("boat_ready"):
+                break
+        else:
+            p.fail(f"the hull stays at {stage()}")
+        if third < 3:
+            p.wait(10).then(f"wreck_boat.build3d.Site.stage == {third}")
+            found = p.see("boat_planks.rules.Number.value")     # 4 at least, more when a blow took two boards
+            p.then(f"hud_goal_boat_plank.text2d.Text.value == {found:g}")
+            p.then(f"hud_goal_boat_mend.text2d.Text.value == {third}")
     return p.on("step_sail")
 
 
@@ -757,14 +788,14 @@ STONE_HOUSE = (15.0, 50.0)
 FOOT = (9.0, 20.5)      # of the way to the spring
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [gathers, knaps, lights, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns,
+WHOLE = [gathers, knaps, lights, eats_shells, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns,
          welcomes, builds_in_stone, ends]
 
 
 def the_first_morning(gerun):
     p = Player(gerun, "the_first_morning", "Wood and stones, a hatchet, a fire: the first two minutes, from the title.")
     lights(knaps(gathers(p)))
-    return p.on("step_water").then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
+    return p.on("step_shells", 400).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
 
 
 def leaves(p):
@@ -793,7 +824,7 @@ def the_play_goes_on(gerun):
 def skips_to(p, step):
     """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon",
+    names = ["wake", "axe", "fire", "shells", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon",
              "basile", "house"]
     return skips(p, names[:names.index(step)]).on(f"step_{step}")
 
@@ -812,15 +843,22 @@ def skips(p, names):
 
 
 def skips_water(p):
-    """Someone who was not thirsty."""
-    return p.on("step_water").press("done_water")
+    """Someone who was neither hungry nor thirsty."""
+    return skips(p, ["shells", "water"])
+
+
+def the_first_shells(gerun):
+    """The rock pools: three shellfish, eaten by the fire."""
+    p = skips_to(Player(gerun, "the_first_shells", "Three shellfish from the rock pools, eaten by the fire."), "shells")
+    p.press("lights")       # (as if it burnt)
+    return eats_shells(p).on("step_water").then("eaten_shells.rules.Number.value == 3").then("shell.reserve.Reserve.amount == 0").written()
 
 
 def the_first_water(gerun):
     """The pot by the wreck, the spring on the hill, and what is drunk by the fire."""
     p = skips_to(Player(gerun, "the_first_water", "The pot, the spring up the hill, and a drink by the fire."), "fire")
     p.take("driftwood_1", "driftwood_2", "driftwood_3")
-    return drinks(lights(p)).then("water.reserve.Reserve.amount == 2").written()
+    return drinks(skips(lights(p), ["shells"])).then("water.reserve.Reserve.amount == 2").written()
 
 
 def the_storm(gerun):
@@ -828,7 +866,7 @@ def the_storm(gerun):
     p = skips_to(Player(gerun, "the_storm", "A canvas from the wreck, the first rain in it, and a fire to save."), "fire")
     p.take("driftwood_1", "driftwood_2", "driftwood_3")
     lights(p)
-    names = ["water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home"]
+    names = ["shells", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home"]
     skips(p, names).on("step_settle").press("wreck_is_told").press("take_axe")
     strikes_wreck(p, lambda: amount(p, "canvas") > 0)
     catches_rain(p).wait(60).press("night_comes")       # the night, as if the day had gone by
@@ -938,7 +976,7 @@ def the_line_on_the_sand(gerun):
 
 def the_first_noon(gerun):
     p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit and eaten.")
-    for part in WHOLE[:6]:
+    for part in WHOLE[:7]:
         part(p)
     return p.then("eaten.rules.Number.value == 2").then("step_shelter.toggle.Toggle.on == true").written()
 
