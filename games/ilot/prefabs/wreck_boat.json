@@ -5,6 +5,7 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "wreck_boat"},
     "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
     "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 2.8000000000000003},
@@ -19,7 +20,6 @@
     },
     "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
-    "tag.Tag": {"tag": "wreck_boat"},
     "toggle.ActiveBy": {"toggle": "step_boat"}
   },
   "parts": [
@@ -32,15 +32,26 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": -0.1, "z": 0, "around": false, "roll": 20, "pitch": -4},
-        "build3d.InStage": {"first": 0, "last": 1},
+        "build3d.InStage": {"first": 0, "last": 0},
         "model3d.Model": {"model": "barque_a"}
+      }
+    },
+    {
+      "name": "bottom",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": -0.08, "z": 0, "around": false, "roll": 14, "pitch": -2},
+        "build3d.InStage": {"first": 1, "last": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "barque_tiers_2"}
       }
     },
     {
       "name": "planked",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": -0.05, "z": 0, "around": false, "roll": 8},
+        "transform3d.Attach": {"x": 0, "y": -0.05, "z": 0, "around": false, "roll": 6},
         "build3d.InStage": {"first": 2, "last": 2},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
@@ -55,6 +66,162 @@
         "build3d.InStage": {"first": 0, "last": 2},
         "collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
         "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "wreck_boat",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "wreck_boat_up_1",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "wreck_boat_up_1", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "wreck_boat_up_1",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 1.8,
+          "area_z": 3.9600000000000004,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "wreck_boat",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 2,
+          "action": "wreck_boat_up_2",
+          "once": true,
+          "max": 2
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "wreck_boat_up_2", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "wreck_boat_up_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 1.8,
+          "area_z": 3.9600000000000004,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "wreck_boat",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 3,
+          "action": "wreck_boat_up_3",
+          "once": true,
+          "max": 3
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "wreck_boat_up_3", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "wreck_boat_up_3",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 1.8,
+          "area_z": 3.9600000000000004,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
       }
     }
   ]

@@ -385,6 +385,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.done = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "more") {
             component.more = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "again") {
+            component.again = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -473,6 +475,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "more") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->more)};
+    }
+    if (field == "again") {
+        return ::ge::app::Scalar{static_cast<bool>(component->again)};
     }
     return std::nullopt;
 }
@@ -588,10 +593,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->more = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "again") {
+        component->again = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 26> component_3_fields{{{"field", "u32", "field", false}, {"onto", "u32", "tag", false}, {"start", "u32", "action", false}, {"smooth", "bool", "", false}, {"curve", "bool", "", false}, {"keys", "u32", "", false}, {"t0", "u32", "", false}, {"v0", "f32", "", false}, {"t1", "u32", "", false}, {"v1", "f32", "", false}, {"t2", "u32", "", false}, {"v2", "f32", "", false}, {"t3", "u32", "", false}, {"v3", "f32", "", false}, {"t4", "u32", "", false}, {"v4", "f32", "", false}, {"t5", "u32", "", false}, {"v5", "f32", "", false}, {"end_action", "u32", "action", false}, {"loop", "bool", "", false}, {"let_go", "bool", "", false}, {"clock", "u32", "field", false}, {"started", "bool", "", false}, {"elapsed", "u32", "", false}, {"done", "bool", "", false}, {"more", "u32", "tag", false}}};
+constexpr std::array<::ge::app::FieldInfo, 27> component_3_fields{{{"field", "u32", "field", false}, {"onto", "u32", "tag", false}, {"start", "u32", "action", false}, {"smooth", "bool", "", false}, {"curve", "bool", "", false}, {"keys", "u32", "", false}, {"t0", "u32", "", false}, {"v0", "f32", "", false}, {"t1", "u32", "", false}, {"v1", "f32", "", false}, {"t2", "u32", "", false}, {"v2", "f32", "", false}, {"t3", "u32", "", false}, {"v3", "f32", "", false}, {"t4", "u32", "", false}, {"v4", "f32", "", false}, {"t5", "u32", "", false}, {"v5", "f32", "", false}, {"end_action", "u32", "action", false}, {"loop", "bool", "", false}, {"let_go", "bool", "", false}, {"clock", "u32", "field", false}, {"started", "bool", "", false}, {"elapsed", "u32", "", false}, {"done", "bool", "", false}, {"more", "u32", "tag", false}, {"again", "bool", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {

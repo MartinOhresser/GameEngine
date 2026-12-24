@@ -5,12 +5,14 @@ Flags that the screen reads too: has_pot, spring_found, pot_full, has_drunk, has
 
 import math
 
+import atmosphere
 import make_island as isle
 import settle
 from kit import add, bind, entity, press, tag, there_while, while_on, xyz
 from pieces import AMOUNT, flag, mark, modelled, on_ground, piece, site, spend, stakes, usable
 
 SPRING = (-14.0, 32.0)              # on the side of the hill, 15 metres over the beach
+LEVEL = 12.8                        # how high the ground is made level under it
 WAY = [(4.0, 23.0), (-5.0, 29.0)]   # golden points on the way up
 FOOT = (9.0, 20.5)                  # where the way leaves the beach
 A_POT, A_RAIN = 3, 7                # measures of water
@@ -43,7 +45,10 @@ def spring():
     """Where the pot is filled, as often as one likes."""
     unseen = there_while("has_pot", False, "spring_found", True)
     return [
-        entity("spring", on_ground(SPRING, 0.02, lean=1), {
+        # A niche in the slope: water lies flat.
+        entity(None, {"transform3d.Position": xyz(SPRING[0], 0, SPRING[1]), "terrain3d.Shape": {
+            "mode": 3, "height": LEVEL, "length_x": 9, "length_z": 9, "flat": 0.4}}),
+        entity("spring", on_ground(SPRING, 0.02), {
             "transform3d.Rotation": {"yaw": 90}, "model3d.Model": {"model": "source", "scale": 1.3},
             "collision3d.Box": {"width": 2.6, "height": 1.0, "depth": 2.0}, "collision3d.Solid": {},
             "scatter3d.Clearing": {"radius": 5}}),
@@ -112,6 +117,7 @@ def rainwater():
         entity("draw", part, {
             "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Sphere": {"radius": 0.9},
             "interact3d.Usable": {"prompt": "do.draw", "action": "draws", "range": 4}}, while_on("barrel_full")),
+        *atmosphere.barrel(),
     ], "rainwater_built")
 
 

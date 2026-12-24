@@ -1,0 +1,543 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "house",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "house"},
+    "collision3d.Box": {"width": 6.2, "height": 6.4, "depth": 5.2},
+    "collision3d.Sensor": {},
+    "scatter3d.Clearing": {"radius": 3.7},
+    "build3d.Site": {
+      "stages": 4,
+      "work": 6,
+      "width": 6.2,
+      "depth": 5.2,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "house_built"
+    },
+    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.8, "y": 0.3, "z": -2.3},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.8, "y": 0.3, "z": 2.3},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.8, "y": 0.3, "z": -2.3},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.8, "y": 0.3, "z": 2.3},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "earthworks",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "terrain3d.Shape": {
+          "mode": 3,
+          "height": 0,
+          "from_self": true,
+          "square": true,
+          "order": 10,
+          "length_x": 9.6,
+          "length_z": 9,
+          "flat": 0.7
+        }
+      }
+    },
+    {
+      "name": "house_a",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.02, "z": 0},
+        "build3d.InStage": {"first": 1, "last": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "maison_pierre_a"}
+      }
+    },
+    {
+      "name": "house_b",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.02, "z": 0},
+        "build3d.InStage": {"first": 2, "last": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "maison_pierre_b"}
+      }
+    },
+    {
+      "name": "house_c",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.02, "z": 0},
+        "build3d.InStage": {"first": 3, "last": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "maison_pierre_c"}
+      }
+    },
+    {
+      "name": "house_d",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.02, "z": 0},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "maison_pierre_d"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.21, "z": -1.82},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 5, "height": 2.42, "depth": 0.36},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.32, "y": 1.21, "z": 0},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 0.36, "height": 2.42, "depth": 4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.32, "y": 1.21, "z": 0},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 0.36, "height": 2.42, "depth": 4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.83, "y": 1.21, "z": 1.82},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.35, "height": 2.42, "depth": 0.36},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.18, "y": 1.21, "z": 1.82},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 2.65, "height": 2.42, "depth": 0.36},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.65, "y": 1.05, "z": 1.82},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.05, "height": 2.1, "depth": 0.14},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.0, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 5, "height": 0.16, "depth": 4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "house_air",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.4, "z": 0},
+        "tag.Tag": {"tag": "house_air"},
+        "collision3d.Box": {"width": 4.2, "height": 2.6, "depth": 3.2},
+        "collision3d.Sensor": {},
+        "toggle.ActiveBy": {"toggle": "has_house"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 5},
+        "scatter3d.Clearing": {"radius": 4.5}
+      }
+    },
+    {
+      "name": "house_lamp",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.18, "y": 1.9, "z": 2.5},
+        "light3d.PointLight": {"red": 255, "green": 176, "blue": 96, "radius": 8, "intensity": 1.3, "flicker": 0.12},
+        "toggle.ActiveBy": {"toggle": "evening", "also": "has_house"},
+        "toggle.ShownBy": {"toggle": "evening", "also": "has_house"}
+      }
+    },
+    {
+      "name": "house_hearth",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.4, "y": 0.8, "z": 0},
+        "light3d.PointLight": {"red": 255, "green": 138, "blue": 64, "radius": 5, "intensity": 1.2, "flicker": 0.3},
+        "toggle.ActiveBy": {"toggle": "evening", "also": "has_house"},
+        "toggle.ShownBy": {"toggle": "evening", "also": "has_house"}
+      }
+    },
+    {
+      "name": "house_smoke",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.21, "y": 4.6, "z": 0},
+        "particles3d.Emitter": {
+          "rate": 6,
+          "lifetime": 5,
+          "lifetime_spread": 1,
+          "speed": 0.8,
+          "spread": 10,
+          "size": 0.2,
+          "end_size": 1.0,
+          "wind": 0.6,
+          "shape": 4,
+          "appear": 0.2,
+          "vanish": 0.5,
+          "opacity": 0.35,
+          "opacity_end": 0.0,
+          "red": 200,
+          "green": 194,
+          "blue": 192,
+          "end_red": 224,
+          "end_green": 220,
+          "end_blue": 218
+        },
+        "toggle.ActiveBy": {"toggle": "has_house"},
+        "toggle.ShownBy": {"toggle": "has_house"}
+      }
+    },
+    {
+      "name": "house_me",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.2, "y": 0, "z": 7.4},
+        "tag.Tag": {"tag": "house_me"},
+        "terrain3d.OnGround": {"offset": 0.92}
+      }
+    },
+    {
+      "name": "house_maelle",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.9, "y": 0, "z": 3.8},
+        "tag.Tag": {"tag": "house_maelle"},
+        "terrain3d.OnGround": {"offset": 0.92}
+      }
+    },
+    {
+      "name": "house_basile",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.3, "y": 0, "z": 3.7},
+        "tag.Tag": {"tag": "house_basile"},
+        "terrain3d.OnGround": {"offset": 0.92}
+      }
+    },
+    {
+      "components": {
+        "build3d.Supply": {"stage": 0, "kind": "stone", "amount": 20},
+        "stats.Modifier": {"stat": "house_stone"},
+        "bind.Bind": {"source": "build3d.Supply.brought", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "components": {
+        "build3d.Supply": {"stage": 1, "kind": "stone", "amount": 40},
+        "stats.Modifier": {"stat": "house_stone"},
+        "bind.Bind": {"source": "build3d.Supply.brought", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "components": {
+        "build3d.Supply": {"stage": 2, "kind": "plank", "amount": 20},
+        "stats.Modifier": {"stat": "house_plank"},
+        "bind.Bind": {"source": "build3d.Supply.brought", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "components": {
+        "build3d.Supply": {"stage": 2, "kind": "wood", "amount": 12},
+        "stats.Modifier": {"stat": "house_wood"},
+        "bind.Bind": {"source": "build3d.Supply.brought", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "components": {
+        "build3d.Supply": {"stage": 3, "kind": "leaf", "amount": 8},
+        "stats.Modifier": {"stat": "house_leaf"},
+        "bind.Bind": {"source": "build3d.Supply.brought", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "house",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "house_up_1",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "stones_set_1", "action": "house_up_1", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "house_up_1",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 5.58,
+          "area_z": 4.680000000000001,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "house",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 2,
+          "action": "house_up_2",
+          "once": true,
+          "max": 2
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "stones_set_1", "action": "house_up_2", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "house_up_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 5.58,
+          "area_z": 4.680000000000001,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "house",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 3,
+          "action": "house_up_3",
+          "once": true,
+          "max": 3
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "house_up_3", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "house_up_3",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 5.58,
+          "area_z": 4.680000000000001,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "house",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 4,
+          "action": "house_up_4",
+          "once": true,
+          "max": 4
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "leaves_laid_1", "action": "house_up_4", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "house_up_4",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 5.58,
+          "area_z": 4.680000000000001,
+          "max": 60,
+          "shape": 3,
+          "size": 0.09,
+          "end_size": 0.09,
+          "lifetime": 2.6,
+          "speed": 1.4,
+          "speed_spread": 0.8,
+          "gravity": 1.6,
+          "drag": 1.2,
+          "wander": 2,
+          "spin": 360,
+          "offset_y": 2.2,
+          "wind": 0.5,
+          "red": 110,
+          "green": 138,
+          "blue": 60,
+          "end_red": 138,
+          "end_green": 138,
+          "end_blue": 70
+        }
+      }
+    }
+  ]
+}

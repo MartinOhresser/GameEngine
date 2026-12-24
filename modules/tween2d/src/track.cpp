@@ -169,8 +169,14 @@ void play_at_clock(ecs::World& world, const app::FieldTable* table, const tag::T
 
 /// Starts or counts a track one tick on; false when it has nothing to write this tick.
 bool count_on(const ecs::World& world, Track& track) {
+    const bool called = pressed(world, track.start);
+    if (track.started && track.again && called) {
+        track.elapsed = 0U;
+        track.done = false;
+        return true;
+    }
     if (!track.started) {
-        track.started = track.start == none || pressed(world, track.start);
+        track.started = track.start == none || called;
         return track.started;
     }
     if (!track.done) {

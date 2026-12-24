@@ -32,6 +32,9 @@ def places(bank):
     bank.loop("rain", n.rain, -29)
     for number, near in enumerate((0.9, 0.5, 0.15), 1):
         bank.one(f"thunder_{number}", n.thunder, -21, near=near)
+    bank.loop("rain_roof", n.rain_roof, -31)
+    bank.loop("drips", n.drips, -40)
+    bank.loop("boil", n.boil, -33, flat=True)
     for number, cries in enumerate((1, 2, 5, 6), 1):
         bank.one(f"gull_{number}", lambda rng, cries: n.far_off(rng, n.gull(rng, cries), 0.35), -29,
                  flat=True, cries=cries)
@@ -96,6 +99,16 @@ def boat(bank):
     bank.loop("sail", b.cloth, -31, flat=True)
 
 
+def works(bank):
+    """What is built and what comes apart."""
+    bank.takes("pot_fill", c.fill, 2, -27)
+    bank.takes("beam_set", c.beam_set, 3, -24)
+    bank.takes("leaves_laid", c.leaves_laid, 3, -27)
+    bank.takes("stones_set", c.stones_set, 3, -23)
+    bank.takes("planks_fall", c.planks_fall, 2, -21)
+    bank.one("fire_takes", c.fire_takes, -21)
+
+
 def hamlet(bank):
     """The age of stone."""
     bank.takes("flint", c.flint, 4, -24)
@@ -125,7 +138,8 @@ GROUPS = {
         ("surf", "Vagues sur la plage"), ("surf_storm", "Vagues de tempête"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
         ("brook", "La source"), ("wind", "Vent"), ("leaves", "Feuillages"), ("palms", "Palmes"),
         ("birds", "Oiseaux du jour"), ("crickets", "Grillons"), ("fire", "Feu de camp"),
-        ("fire_big", "Le grand feu"), ("rain", "Pluie")],
+        ("fire_big", "Le grand feu"), ("rain", "Pluie"),
+        ("rain_roof", "Pluie sous un toit de palmes"), ("drips", "Ça goutte après la pluie"), ("boil", "L'eau qui bout")],
     "Bêtes et ciel": [
         ("gull", "Mouette"), ("bird_whistle", "Oiseau siffleur"), ("bird_warbler", "Fauvette"),
         ("bird_dove", "Tourterelle"), ("bird_night", "Oiseau de nuit"), ("thunder", "Tonnerre")],
@@ -146,6 +160,10 @@ GROUPS = {
         ("cast", "Lancer la ligne"), ("plop", "Le bouchon se pose"), ("bite", "Ça mord"),
         ("reel", "Mouliner"), ("strain", "La ligne tire"), ("catch", "La prise"),
         ("line_snap", "La ligne casse"), ("splash", "Plonger")],
+    "Bâtir et démonter": [
+        ("beam_set", "Une poutre se pose"), ("leaves_laid", "Des palmes sur le toit"),
+        ("stones_set", "Un rang de pierres"), ("planks_fall", "Un bordé de l'épave tombe"),
+        ("pot_fill", "Remplir la marmite"), ("fire_takes", "Le grand feu prend")],
     "Le hameau (âge 1)": [
         ("flint", "Tailler la pierre"), ("dig", "Bêcher"), ("plant", "Planter"), ("pour", "Arroser"),
         ("clay", "Pétrir l'argile"), ("pot", "Poser une poterie"), ("kiln", "Le four d'argile"),
@@ -206,7 +224,16 @@ SCENES = {
         ("bird_night", 1, [5, 14]), ("ignite", 1, [0.5]), ("page", 1, [9, 11.5]),
         ("eat", 1, [17])],
     "L'orage arrive": [
-        ("rain", 1, None), ("wind", 1.6, None), ("surf_storm", 1, None), ("thunder", 1, [2, 10, 17])],
+        ("rain", 1, None), ("wind", 1.6, None), ("palms", 1, None), ("surf_storm", 1, None), ("thunder", 1, [2, 10, 17])],
+    "L'orage, de l'intérieur": [
+        ("rain_roof", 1, None), ("wind", 0.6, None), ("surf_storm", 0.5, None), ("thunder", 0.7, [4, 15])],
+    "Après la pluie": [("drips", 1, None), ("surf", 1, None), ("leaves", 0.6, None), ("crickets", 0.6, None)],
+    "À la source, puis au feu": [
+        ("brook", 1, None), ("leaves", 1, None), ("pot_fill", 1, [3]), ("fire", 1, None), ("put_wood", 1, [9]), ("boil", 1, None)],
+    "On démonte l'épave, on bâtit": [
+        ("surf", 1, None), ("axe", 1, [1, 2.1, 3.2]), ("planks_fall", 1, [4.2]), ("put_wood", 1, [9, 9.6, 10.2]),
+        ("hammer", 1, [11, 11.8, 12.6]), ("beam_set", 1, [13.4]), ("leaves_laid", 1, [16]), ("stones_set", 1, [18.5]),
+        ("fire_takes", 1, [21])],
     "Tout à la fois (le pire cas)": [
         (name, 1, None) for name in ("surf_storm", "wind", "leaves", "birds", "fire_big", "rain")] + [
         ("axe", 1, walk(1, 20, 1.1)), ("pickaxe", 1, walk(1, 20, 1.1)),
@@ -223,7 +250,7 @@ def main():
             print(f"{name:<36} peak {peak:6.1f} dB, {loud:6.1f} LUFS")
         return
     bank = Bank(directory, seed=21)
-    for make in (places, steps, tools, things, fishing, boat, hamlet):
+    for make in (places, steps, tools, things, fishing, boat, works, hamlet):
         make(bank)
     bank.write(only=sys.argv[1:])
     bank.report()

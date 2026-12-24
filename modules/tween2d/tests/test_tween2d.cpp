@@ -278,6 +278,41 @@ TEST_CASE("tween2d: a Track that lets go writes nothing once played: the number 
     CHECK(x_of(app, entity) == 70.0F); // and left alone (without let_go, it stays at 30)
 }
 
+TEST_CASE("tween2d: a Track plays again each time its action comes, only with again") {
+    for (const bool again : {false, true}) {
+        ge::app::App app = game();
+        app.world().insert_resource(ge::app::ActionNames{{"finished", "go"}});
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, transform2d::Position{0.0F, 0.0F}));
+        tween2d::Track track;
+        track.field = field_index(app, "transform2d.Position.x");
+        track.start = 1;
+        track.smooth = false;
+        track.let_go = true;
+        track.t1 = 4;
+        track.v1 = 100.0F;
+        track.again = again;
+        CHECK(app.world().insert(entity, track));
+        auto* actions = app.world().resource<ge::app::Actions>();
+        const auto go = [&] {
+            actions->set("go", 1.0F);
+            app.run_frames(1);
+            actions->set("go", 0.0F);
+        };
+        go();
+        app.run_frames(6);
+        CHECK(x_of(app, entity) == 100.0F);
+        go(); // once it is done
+        CHECK(x_of(app, entity) == (again ? 0.0F : 100.0F));
+        app.run_frames(2);
+        CHECK(x_of(app, entity) == (again ? 50.0F : 100.0F));
+        go(); // on its way
+        CHECK(x_of(app, entity) == (again ? 0.0F : 100.0F));
+        app.run_frames(6);
+        CHECK(x_of(app, entity) == 100.0F);
+    }
+}
+
 TEST_CASE("tween2d: a looping Track starts again from its first key, for ever") {
     ge::app::App app = game();
     tween2d::Track track;

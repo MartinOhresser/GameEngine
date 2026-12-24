@@ -5,6 +5,7 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "week_pile"},
     "collision3d.Box": {"width": 2.6, "height": 2.4, "depth": 1.8},
     "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 1.9},
@@ -18,8 +19,7 @@
       "built_action": "week_ready"
     },
     "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
-    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
-    "tag.Tag": {"tag": "week_pile"}
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
   },
   "parts": [
     {

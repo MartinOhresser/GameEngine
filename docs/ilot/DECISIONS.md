@@ -108,6 +108,12 @@ Choix pris en assemblant « S'installer » dans le jeu (`games/ilot/tools/settle
 - **Un palmier abattu revient en dix minutes**, souche et rondins oubliés compris, seulement quand le joueur est à plus de 25 m.
 - **Le grand feu demande 20 bois et la barque 12 planches**, comme dans le plan. Les autres lignes de « S'installer » (pluie, séchoir, réserves, tâches) arrivent avec leurs étapes ; l'âge finit encore au grand feu.
 
+Choix pris pour le début rallongé (`games/ilot/tools/beginning.py`) :
+
+- **Trois flaques entre le camp et l'épave**, quatre coquillages dans chacune, et quelques-uns sur le sable plus loin. L'île n'en montre plus aucun qu'on ne puisse prendre ; ils reviennent en sept minutes, quand le joueur est loin.
+- **Le premier repas se mange près du feu**, crus, trois coquillages ouverts avec une pierre.
+- **La barque se répare en trois fois quatre planches** : le fond, les flancs, puis les bancs avec la corde. La coque change à chaque fois. L'objectif compte les planches trouvées, même celles qui sont déjà posées, et la coque dit ce qui manque.
+
 ### Les retours de Martin sur la démo 6 (23 décembre 2026)
 
 La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou couper répond, et l'écran dit ce qu'il faut, combien, et pour faire quoi. Choix pris en l'appliquant :
@@ -141,6 +147,17 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **Ce que demande le prochain ouvrage est affiché un par un** : la cabane de Maëlle, puis le récupérateur, puis le séchoir. On peut les bâtir dans un autre ordre.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 3).
 
+### Les tâches de Maëlle (24 décembre 2026, session ilot-habitants)
+
+- **Quand** : dès qu'un chantier est fini pour elle ou avec elle (sa cabane, la bâche à pluie ou le séchoir). Un point doré la signale jusqu'à la première demande.
+- **Une tâche continue** : elle refait le trajet jusqu'à ce qu'on lui demande autre chose, ou de se reposer. On peut lui parler n'importe où, elle s'arrête pour répondre ; ce qu'elle porte est toujours déposé d'abord.
+- **Où et combien** : le bois au tronc couché, au nord du camp (2 par voyage) ; une noix de coco et 2 palmes au petit palmier du sud ; un poisson au bord de l'eau. Un voyage dure de 55 à 80 secondes : elle aide, sans remplacer le joueur.
+- **Le dépôt** est à la caisse du camp, avec un panier. Le compteur du joueur monte au moment où elle y arrive.
+- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
+- **Son coup de main n'est pas obligatoire** : la ligne de l'objectif se coche au premier retour, mais l'étape finit sans elle.
+- **Ses phrases de retour** ne se disent que si le joueur est à moins de 14 mètres, et au plus toutes les 90 secondes.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 4).
+
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 
 Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.
@@ -152,6 +169,15 @@ Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglai
 - **On devient Chef de village par un vote**, le soir du cercle de pierres. Le joueur n'a rien demandé.
 - **Rien ne se perd** : une colline mal replantée glisse et le dit, personne ne meurt et personne ne part fâché.
 - **Laissé de côté** : tout ce qui dépend de la place des huttes, que Martin doit trancher, et le temps accéléré, dont la commande n'est pas choisie.
+
+### La fin de l'âge 0 (24 décembre 2026)
+
+- **Le grand feu brûle une nuit.** On l'allume au crépuscule. L'image passe au noir, puis on regarde la mer depuis la plage du réveil : la nuit est complète, une lumière répond au large, un radeau approche, le jour se lève. Au matin il reste des braises qui fument.
+- **Basile débarque près du camp**, marche jusqu'à la plage et attend qu'on lui parle. On lui parle encore ensuite, comme à Maëlle.
+- **La maison en pierre** demande 60 pierres, 20 planches, 12 bois et 8 palmes, en quatre étapes : fondations (20 pierres), murs (40 pierres), charpente (20 planches, 12 bois), toit (8 palmes). Le sol est aplani au début du chantier ; un mètre dix de dénivelé est admis. L'objectif compte ce qu'on porte et ce qui est déjà dans les murs.
+- **Des rochers à fendre** : douze le long de la plage, cinq pierres chacun, à la hachette. À la main, le jeu dit quoi faire. Un rocher fendu revient au bout d'un quart d'heure, quand on n'est pas à côté.
+- **On ne peut pas être bloqué.** Les pierres, le bois et les palmes reviennent. Les planches ne reviennent pas : l'épave et les débris en donnent 66, tout ce qui se bâtit en demande 60, et rien d'autre n'en dépense. `ending.enough()` refuse de fabriquer le jeu si ce compte change.
+- **Le changement d'âge** : le soir venu, les trois sont devant la porte. Les jours défilent sur la maison, puis sur la plage entière, et le titre est donné : « Chef de famille ».
 
 ## Le plan des âges revu par Martin (23 décembre 2026)
 
