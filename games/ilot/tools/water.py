@@ -5,6 +5,7 @@ Flags that the screen reads too: has_pot, spring_found, pot_full, has_drunk, has
 
 import math
 
+import atmosphere
 import settle
 from kit import add, bind, entity, press, tag, there_while, while_on, xyz
 from pieces import AMOUNT, flag, mark, modelled, on_ground, piece, site, spend, stakes, usable
@@ -102,6 +103,7 @@ def rainwater():
         entity("draw", part, {
             "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Sphere": {"radius": 0.9},
             "interact3d.Usable": {"prompt": "do.draw", "action": "draws", "range": 4}}, while_on("barrel_full")),
+        *atmosphere.barrel(),
     ], "rainwater_built")
 
 

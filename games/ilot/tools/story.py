@@ -10,6 +10,7 @@ import math
 import random
 
 import ambiance
+import atmosphere
 import beginning
 import days
 import ending
@@ -415,7 +416,7 @@ def her():
     made["parts"] += [settle.ear(),
                       settle.over_her("ship", spark(2.5), there_while("step_settle", False, "wreck_told", True)),
                       settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits")),
-                      settle.over_her("tasks", spark(2.5), there_while("may_task", False, "tasks_told", True))]
+                      settle.over_her("tasks", spark(2.5), there_while("may_task", False, "tasks_told", True)), atmosphere.her_steps()]
     return made
 
 

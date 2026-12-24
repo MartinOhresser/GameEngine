@@ -70,8 +70,8 @@ def wreck_prefab():
                {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "not_yet"}}, at=at)
           for name, size, at in (("hull", (11.4, 4, 5.2), (-4.4, 1.6, -0.6)), ("ribs", (8, 2.4, 2.6), (5.4, 1, -0.9)))],
         *[part(f"dust_{i}", {"strike3d.Stage": {"over": round(over, 4), "upto": round(upto, 4)}, "particles3d.Emitter": {
-            "burst": 70, "rate": 0, "lifetime": 1.8, "speed": 1.6, "speed_spread": 1, "spread": 80, "gravity": 1.5,
-            "size": 0.12, "end_size": 0.4, "shape": 4, "area_x": 4.5, "area_y": 1, "area_z": 2, **rgb(0xB49A80),
+            "burst": 50, "rate": 0, "lifetime": 2.4, "speed": 1.2, "speed_spread": 0.8, "spread": 80, "gravity": 0.3,
+            "size": 0.3, "end_size": 1.3, "shape": 4, "opacity": 0.3, "opacity_end": 0, "wind": 0.6, "area_x": 4.5, "area_y": 1, "area_z": 2, **rgb(0xB49A80),
             **rgb(0xD0BEA8, "end_")}}, unseen, at=(-4, 1.4, -0.5)) for i, (_, over, upto) in enumerate(pictures) if i],
     ]}
 

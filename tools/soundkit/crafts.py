@@ -266,3 +266,83 @@ def hamlet(rng, time=32, tasks=10):
             spots = (length(at + turn * every * rng.uniform(0.94, 1.06)) + np.arange(len(one))) % count
             made[spots] += one
     return made + noise(rng, count, band(120, 900, 1), 2) * 0.0015
+
+
+# --- what is built, what comes apart
+
+def fill(rng, time=2.2):
+    """An iron pot held under a spring: the stream rings on the bottom, then its note rises as the pot fills."""
+    count = length(time + 0.35)
+    flow = curve(((0, 0), (0.12, 1), (time * 0.9, 0.9), (time, 0), (time + 0.35, 0)), count) * drift(rng, count, 8, 0.7, 1)
+    rises = curve(((0, 330), (time * 0.6, 620), (time, 1150), (time + 0.35, 1150)), count)
+    made = sweep(rng, count, rises, 0.22) * flow * 0.55 + noise(rng, count, band(900, 5200, 1)) * flow * 0.10
+    made += shower(rng, count, bubbles(rng, 420, 1500), 120 * flow, 0.5) * 0.13
+    empty = curve(((0, 1), (0.5, 0.35), (time * 0.6, 0), (time + 0.35, 0)), count)
+    made += shower(rng, count, [ring(length(0.09), POT, 0.0004)], 34 * flow * empty, 0.5) * 0.16
+    return _outside(rng, made, 0.12)
+
+
+def beam_set(rng):
+    """A beam put up: it knocks into its place, is driven home, and the frame takes the weight."""
+    count = length(1.5)
+    home = rng.uniform(0.24, 0.30)
+    made = _strike(rng, count, POST, 0.0010) * 0.7 + thump(count, 92, 0.05) * 0.2
+    made += _strike(rng, count, POST, 0.0006, home) + thump(count, 82, 0.06, home) * 0.3
+    made += _strike(rng, count, PLANK, 0.0008, home + rng.uniform(0.17, 0.22)) * 0.7
+    settles = bump(count, home + 0.42, 0.10, 0.16)
+    made += slip(rng, count, 34 * settles, PLANK, 0.4) * settles * 0.22
+    return _eased(_outside(rng, made, 0.22, 0.5), 9)
+
+
+def leaves_laid(rng):
+    """Armfuls of palm leaves thrown on a roof and spread: two rustles, a pat."""
+    count = length(1.4)
+    made, dry = np.zeros(count), grains(rng, 900, 5200, 0.001, 0.005)
+    for at, loud in ((0.10, 1.0), (rng.uniform(0.48, 0.58), 0.8)):
+        level = bump(count, at, 0.07, 0.13) * loud
+        made += noise(rng, count, band(700, 5200, 1)) * level * drift(rng, count, 28, 0.35, 1) * 0.42
+        made += shower(rng, count, dry, 1100 * level, 0.8) * 0.12 + noise(rng, count, band(180, 600)) * level * 0.16
+    return made + thump(count, 118, 0.04, rng.uniform(0.86, 0.94)) * 0.35
+
+
+def stones_set(rng, many=3):
+    """A course of a stone wall: heavy stones that land one on the other, grate and sit."""
+    count = length(1.9)
+    made, at = np.zeros(count), 0.02
+    for n in range(many):
+        made += _strike(rng, count, STONE, 0.0009, at, 0.12) + thump(count, rng.uniform(70, 90), 0.06, at) * 0.35
+        made += noise(rng, count, band(200, 1300, 1)) * bump(count, at + 0.01, 0.006, 0.05) * 0.5
+        rub = bump(count, at + 0.16, 0.05, 0.06)
+        made += noise(rng, count, band(500, 2600, 1)) * rub * drift(rng, count, 40, 0.2, 1) * 0.20
+        at += rng.uniform(0.38, 0.48)
+    level = bump(count, 0.3, 0.2, 0.5)
+    made += shower(rng, count, grains(rng, 1200, 5200, 0.0008, 0.003), 260 * level, 0.8) * 0.06
+    return _eased(_outside(rng, made, 0.25, 0.6), 9)
+
+
+def planks_fall(rng, time=3.0):
+    """A side of a ship that gives way: it groans, tears off its nails, and its planks come down one on the other."""
+    count = length(time)
+    gives = 0.75
+    pulls = curve(((0, 6), (gives * 0.7, 34), (gives, 80), (gives + 0.05, 0), (time, 0)), count)
+    made = slip(rng, count, pulls, POST, 0.5) * curve(((0, 0.15), (gives, 0.7), (gives + 0.06, 0), (time, 0)), count)
+    made += shower(rng, count, grains(rng, 1200, 6000, 0.001, 0.006), 420 * bump(count, gives, 0.02, 0.08), 0.9) * 0.26
+    at = gives + 0.22
+    for n in range(int(rng.integers(6, 9))):
+        loud = rng.uniform(0.5, 1.0) * 0.86 ** n
+        made += _strike(rng, count, PLANK, 0.0009, at, 0.22) * loud + thump(count, rng.uniform(70, 110), 0.07, at) * 0.7 * loud
+        at += rng.uniform(0.05, 0.24)
+    dust = bump(count, gives + 0.35, 0.12, 0.5)
+    made += noise(rng, count, band(60, 320)) * dust * 0.35
+    made += shower(rng, count, grains(rng, 800, 4200, 0.001, 0.005), 380 * dust, 1.0) * 0.12
+    return _eased(_outside(rng, made, 0.3, 0.8), 9)
+
+
+def fire_takes(rng, time=3.4):
+    """A great pile of wood that takes at once: the crackle runs up it, then the flames roar."""
+    count = length(time)
+    climbs = curve(((0, 0.05), (0.7, 0.35), (1.5, 1), (2.2, 0.8), (time, 0)), count)
+    made = noise(rng, count, band(45, 300, 1)) * climbs * drift(rng, count, 8, 0.5, 1) * 1.0
+    made += noise(rng, count, band(350, 2400, 1)) * climbs ** 1.6 * drift(rng, count, 13, 0.5, 1) * 0.34
+    snaps = grains(rng, 800, 5200, 0.0006, 0.004)
+    return made + shower(rng, count, snaps, curve(((0, 14), (0.9, 90), (2.0, 60), (time, 6)), count), 1.0) * 0.30
