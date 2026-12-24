@@ -65,7 +65,7 @@ Les tests abîment aussi des copies de vrais jeux, somme de contrôle recalculé
 
 - Ce qu'une mise à jour **ajoute à une scène déjà commencée** (un rocher, un personnage) n'apparaît pas dans une vieille copie : la scène n'est pas relue. Un jeu qui en a besoin le fait par ses règles, ou à la scène suivante.
 - **Renommer** un composant ou un champ perd sa valeur dans les vieilles copies. Une table des anciens noms pourra s'ajouter si le cas se présente.
-- Les `Params` viennent du jeu, pas de la copie : un réglage corrigé vaut aussi pour les parties commencées.
+- Les `Params` viennent du jeu, pas de la copie : un réglage corrigé vaut aussi pour les parties commencées. Un système qui en change un pendant la partie doit donc le tirer d'un composant et le reposer en `PreUpdate`, avant que le monde bouge : la roue de `ui.Wheel` ralentit ainsi dès le premier tick d'une partie reprise.
 - Les touches tenues sont dans la copie (la preuve l'exige) ; reprendre une partie les relâche (`app::take_up`).
 
 ## La partie sauvegardée

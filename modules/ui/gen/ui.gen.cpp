@@ -1198,24 +1198,26 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 constexpr std::array<::ge::app::ComponentInfo, 11> components{{{"Bar", false, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Bar>}, {"Menu", false, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Menu>}, {"Button", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Button>}, {"Stack", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Stack>}, {"StackItem", false, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<StackItem>}, {"Frame", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<Frame>}, {"Gain", false, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Gain>}, {"Wheel", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Wheel>}, {"Pager", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<Pager>}, {"Row", false, component_9_fields, insert_component_9, read_component_9, write_component_9, &entities_with<Row>}, {"RowButton", false, component_10_fields, insert_component_10, read_component_10, write_component_10, &entities_with<RowButton>}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"ui.Wheel"};
-constexpr std::array<std::string_view, 1> system_0_writes{"ui.Wheel"};
-constexpr std::array<std::string_view, 1> system_1_reads{"ui.Bar"};
-constexpr std::array<std::string_view, 1> system_1_writes{"sprite2d.Sprite"};
-constexpr std::array<std::string_view, 2> system_2_reads{"ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 4> system_2_writes{"ui.Menu", "ui.Button", "ui.Frame", "sprite2d.Sprite"};
-constexpr std::array<std::string_view, 3> system_3_reads{"ui.Pager", "ui.Row", "ui.RowButton"};
-constexpr std::array<std::string_view, 5> system_3_writes{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Button", "text2d.Dynamic"};
-constexpr std::array<std::string_view, 1> system_4_reads{"tag.Tag"};
-constexpr std::array<std::string_view, 4> system_4_writes{"ui.Gain", "ui.Frame", "text2d.Text", "sprite2d.Sprite"};
-constexpr std::array<std::string_view, 6> system_5_reads{"ui.StackItem", "ui.Frame", "text2d.Text", "sprite2d.Sprite", "tag.Tag", "transform2d.Hidden"};
-constexpr std::array<std::string_view, 3> system_5_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 6> system_6_reads{"ui.Frame", "ui.StackItem", "sprite2d.Sprite", "tag.Tag", "text2d.Text", "transform2d.Hidden"};
+constexpr std::array<std::string_view, 0> system_0_writes{};
+constexpr std::array<std::string_view, 1> system_1_reads{"ui.Wheel"};
+constexpr std::array<std::string_view, 1> system_1_writes{"ui.Wheel"};
+constexpr std::array<std::string_view, 1> system_2_reads{"ui.Bar"};
+constexpr std::array<std::string_view, 1> system_2_writes{"sprite2d.Sprite"};
+constexpr std::array<std::string_view, 2> system_3_reads{"ui.Button", "transform2d.Position"};
+constexpr std::array<std::string_view, 4> system_3_writes{"ui.Menu", "ui.Button", "ui.Frame", "sprite2d.Sprite"};
+constexpr std::array<std::string_view, 3> system_4_reads{"ui.Pager", "ui.Row", "ui.RowButton"};
+constexpr std::array<std::string_view, 5> system_4_writes{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Button", "text2d.Dynamic"};
+constexpr std::array<std::string_view, 1> system_5_reads{"tag.Tag"};
+constexpr std::array<std::string_view, 4> system_5_writes{"ui.Gain", "ui.Frame", "text2d.Text", "sprite2d.Sprite"};
+constexpr std::array<std::string_view, 6> system_6_reads{"ui.StackItem", "ui.Frame", "text2d.Text", "sprite2d.Sprite", "tag.Tag", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 3> system_6_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_7_reads{"ui.StackItem"};
+constexpr std::array<std::string_view, 6> system_7_reads{"ui.Frame", "ui.StackItem", "sprite2d.Sprite", "tag.Tag", "text2d.Text", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 3> system_7_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 5> system_8_reads{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Menu", "ui.Button"};
-constexpr std::array<std::string_view, 0> system_8_writes{};
-constexpr std::array<::ge::app::SystemInfo, 9> systems{{{"ui.wheel", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"ui.fill", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"ui.menu", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"ui.pager", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"ui.gain", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"ui.stack", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"ui.frame", ::ge::app::Stage::PostUpdate, system_6_reads, system_6_writes}, {"ui.put_back", ::ge::app::Stage::PostUpdate, system_7_reads, system_7_writes}, {"ui.select", ::ge::app::Stage::FixedUpdate, system_8_reads, system_8_writes}}};
+constexpr std::array<std::string_view, 1> system_8_reads{"ui.StackItem"};
+constexpr std::array<std::string_view, 3> system_8_writes{"ui.Stack", "ui.Button", "transform2d.Position"};
+constexpr std::array<std::string_view, 5> system_9_reads{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Menu", "ui.Button"};
+constexpr std::array<std::string_view, 0> system_9_writes{};
+constexpr std::array<::ge::app::SystemInfo, 10> systems{{{"ui.wheel_slow", ::ge::app::Stage::PreUpdate, system_0_reads, system_0_writes}, {"ui.wheel", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"ui.fill", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"ui.menu", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"ui.pager", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"ui.gain", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"ui.stack", ::ge::app::Stage::FixedUpdate, system_6_reads, system_6_writes}, {"ui.frame", ::ge::app::Stage::PostUpdate, system_7_reads, system_7_writes}, {"ui.put_back", ::ge::app::Stage::PostUpdate, system_8_reads, system_8_writes}, {"ui.select", ::ge::app::Stage::FixedUpdate, system_9_reads, system_9_writes}}};
 
 constexpr std::array<std::string_view, 4> depends{"transform2d", "sprite2d", "text2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -1229,6 +1231,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::PreUpdate, &wheel_slow, "ui.wheel_slow");
     app.add_system(::ge::app::Stage::FixedUpdate, &wheel, "ui.wheel");
     app.add_system(::ge::app::Stage::FixedUpdate, &fill, "ui.fill", ::ge::app::Order::between({}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &menu, "ui.menu", ::ge::app::Order::between({"transform2d.anchor", "ui.pager", "ui.stack"}, {}).while_paused());
