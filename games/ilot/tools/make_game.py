@@ -331,7 +331,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 3,
+        "save_edition": 4,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

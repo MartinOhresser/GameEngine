@@ -235,7 +235,7 @@ def house():
             "shape": 4, "appear": 0.2, "vanish": 0.5, "opacity": 0.35, "opacity_end": 0.0,
             **rgb(0xC8C2C0), **rgb(0xE0DCDA, "end_")}}, there_while("has_house"), x=-2.21, y=4.6),
         # Where each one stands for the last talk, and where it is seen from.
-        *[one(name, tag(name), x=x, y=4, z=z) for name, x, z in (
+        *[one(name, tag(name), {"terrain3d.OnGround": {"offset": 0.92}}, x=x, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
         # What is brought is counted with what is carried.
         *[entity(None, {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount},
@@ -280,6 +280,7 @@ def gathering():
         made += [entity(None, on("house_gathers", f"{who}_spot", field, 0, **{"from": f"house_{who}", "from_field": field}))
                  for field in (X, Z)]
     return made + [
+        entity(None, on("house_gathers", "maelle_model", SET, maelle.MOODS.index("stands"))),
         entity(None, on("house_gathers", "walker", YAW, 0, **{"from": "house", "from_field": "transform3d.Rotation.yaw"})),
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
@@ -300,14 +301,14 @@ def gathering():
 def lapse(start):
     """The days go by before the house, then over the whole camp, seen from the beach; and the title that is given."""
     x, z = start
-    view = ((X, isle.coast(z - 27) - 1), (Y, 3.0), (Z, z - 27), (YAW, 162), ("fps3d.Look.pitch", -6))
+    view = ((X, isle.coast(z - 27) - 1), (Y, 3.0), (Z, z - 27), (YAW, 162), ("fps3d.Look.pitch", -14))
     return [
         *[entity(None, press("begin_end", then, wait)) for then, wait in (
             ("hold_still", 0), ("hold_still", 4), ("days_fly", 20), ("go_dark", 380), ("whole_camp", 445), ("go_light", 455),
             ("title_end", 900), ("days_slow", 1080), ("done_end", 1100))],
         flag("time_flies", "days_fly"), *pace("days_fly", 24, 420), *pace("days_slow", 24, 9000),
         *[entity(None, on("whole_camp", "walker", field, round(value, 2))) for field, value in view],
-        entity(None, on("whole_camp", "eye", "fps3d.Eye.height", 4.2)),
+        entity(None, on("whole_camp", "eye", "fps3d.Eye.height", 9)),
     ]
 
 
