@@ -847,9 +847,14 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses, bool first) {
             return;
         }
         Mass& mass = masses.of[entity.to_link()];
-        const bool fresh = mass.mass <= 0.0F;
         if (mass.changed != grid->second.changed || mass.mass <= 0.0F) {
             mass = mass_of(grid->second, body);
+        }
+        // (What it did with its cells is told by the Rigid: the masses are made again for a game
+        // taken up where it was, which must not wake what rests nor tip it over once more.)
+        const bool fresh = rigid.weighed == 0U;
+        if (rigid.weighed != grid->second.changed) {
+            rigid.weighed = grid->second.changed;
             rigid.asleep = false;
             rigid.planted = false;
             rigid.still = 0U;

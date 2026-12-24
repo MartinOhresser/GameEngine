@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -102,6 +103,26 @@ TEST_CASE("rigid2d: a bar falls, lands on the ground, lies flat on it and rests"
     CHECK(std::abs(app.world().get<transform2d::Rotation>(log)->angle) < 2.0F);
     CHECK(app.world().get<rigid2d::Rigid>(log)->asleep);
     CHECK(app.world().get<rigid2d::Rigid>(log)->mass == 40.0F * 6.0F * 4.0F);
+}
+
+TEST_CASE("rigid2d: a game taken up again leaves at rest what rests, and tips nothing twice") {
+    auto whole = game();
+    ground(whole);
+    const auto log = rigid_at(whole, bar(40, 6), 300.0F, 100.0F);
+    whole.run_frames(200);
+    rigid2d::Rigid felled;
+    felled.tip = true;
+    const auto trunk = rigid_at(whole, bar(6, 40), 600.0F, 100.0F, felled);
+    whole.world().get<transform2d::Velocity>(trunk)->x = 60.0F;
+    whole.run_frames(10);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole);
+    CHECK(copy.ok());
+    auto again = game();
+    CHECK(ge::app::restore_snapshot(again, copy.bytes).ok());
+    whole.run_frames(1);
+    again.run_frames(1);
+    CHECK(again.world().get<rigid2d::Rigid>(log)->asleep);
+    CHECK(again.world().fingerprint() == whole.world().fingerprint());
 }
 
 TEST_CASE("rigid2d: a post standing on a narrow foot, heavier on one side, topples to that side") {
