@@ -25,6 +25,7 @@ SPEED, TO, SET = "nav2d.Walker.speed", "fps3d.WalkTo.on", maelle.SET
 BOARD = "camp"
 WEST, NORTH, COLUMNS, ROWS = 8, -14, 26, 72     # the first cell, and how many of a metre a side
 DRY, HIGH, STEEP, WOODED = 0.35, 2.2, 0.5, 0.12  # where one walks: metres over the sea, metres a metre, share of palms
+WET, SHORE, SPLASHES = -0.2, 7, 2               # and, from this z on, ankles in the sea at half the pace: round what is built
 AHEAD, CREEPS, HURRIES = 1.5, 0.35, 1.9         # how far maelle_way goes ahead, and its pace without her and with her
 LOADED = 1.1                                    # metres a second, with a basket
 BEFORE = 90 * 60                                # ticks between two things she says as she comes back
@@ -66,19 +67,23 @@ def read(rows, x, z):
 
 
 def open_cells(solids):
-    """The cells of the board one walks on: dry sand, away from the palms and from what stands there, (x, z, radius)."""
+    """The cells of the board one walks on, away from the palms and from what stands there (x, z, radius), by what they
+    cost: the dry sand, then the edge of the sea. The sand is narrow: a cabin or two across it would close the way."""
     heights, palms = grid("heights"), grid("palms")
 
-    def is_open(x, z):
+    def is_open(x, z, low, high):
         up = read(heights, x, z)
         slope = max(abs(read(heights, x + 0.5, z) - read(heights, x - 0.5, z)), abs(read(heights, x, z + 0.5) - read(heights, x, z - 0.5)))
-        return DRY <= up <= HIGH and slope <= STEEP and read(palms, x, z) <= WOODED and all(
+        return low <= up <= high and slope <= STEEP and read(palms, x, z) <= WOODED and all(
             (x - ax) ** 2 + (z - az) ** 2 > (radius + 0.5) ** 2 for ax, az, radius in solids)
 
-    return [[is_open(WEST + col, NORTH + row) for col in range(COLUMNS)] for row in range(ROWS)]
+    def cells(low, high, first):
+        return [[row >= first and is_open(WEST + col, NORTH + row, low, high) for col in range(COLUMNS)] for row in range(ROWS)]
+
+    return {1: cells(DRY, HIGH, 0), SPLASHES: cells(WET, DRY, SHORE - NORTH)}
 
 
-def regions(cells):
+def regions(cells, cost):
     """These cells as few rectangles."""
     made, going = [], {}
     for row, line in enumerate([*cells, []]):
@@ -93,7 +98,7 @@ def regions(cells):
             made.append((*run, going.pop(run), row))
         for run in runs:
             going.setdefault(run, row)
-    return [{"nav2d.Region": {"grid": BOARD, "col": col, "row": first, "columns": wide, "rows": last - first}}
+    return [{"nav2d.Region": {"grid": BOARD, "col": col, "row": first, "columns": wide, "rows": last - first, "cost": cost}}
             for col, wide, first, last in made]
 
 
@@ -102,7 +107,7 @@ def board(solids):
         entity("camp_board", flat((WEST + (COLUMNS - 1) / 2, NORTH + (ROWS - 1) / 2)), {"grid2d.Grid": {
             "id": BOARD, "columns": COLUMNS, "rows": ROWS, "cell_width": 1, "cell_height": 1}}),
         entity(None, {"nav2d.Ground": {"grid": BOARD, "cost": 0}}),
-        *[entity(None, one) for one in regions(open_cells(solids))],
+        *[entity(None, one) for cost, cells in open_cells(solids).items() for one in regions(cells, cost)],
     ]
 
 
@@ -316,8 +321,8 @@ def nights():
         *[entity(None, on("she_steps_in", "maelle_spot", axis, 0, **{"from": "her_door", "from_field": axis})) for axis in (X, Z)],
         entity(None, press("she_is_at_door", "she_fades", 200)), entity(None, press("she_fades", "she_is_inside", 40)),
         flag("she_is_in", "she_is_inside", "morning_comes"),
-        entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)], again=True)),
-        entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)], again=True), while_on("she_is_in")),
+        entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)])),
+        entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)]), while_on("she_is_in")),
     ]
 
 

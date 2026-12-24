@@ -3,7 +3,7 @@
 {
   "schema_version": 1,
   "name": "the_task_of_fishing",
-  "ticks": 14926,
+  "ticks": 14923,
   "long": true,
   "inputs": [
     {"tick": 60, "action": "accept", "value": 1},
@@ -310,6 +310,6 @@
     {"at": 9506, "check": "maelle.ride3d.Rider.stage == 0"},
     {"at": 9506, "check": "walker.ride3d.Rider.stage == 0"},
     {"at": 11346, "check": "fish.reserve.Reserve.amount == 0"},
-    {"at": 14925, "check": "task_back.toggle.Toggle.on == true"}
+    {"at": 14922, "check": "task_back.toggle.Toggle.on == true"}
   ]
 }
