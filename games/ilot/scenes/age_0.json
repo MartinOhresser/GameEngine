@@ -1040,7 +1040,7 @@
     {"components": {"reserve.Transfer": {"from": "dry", "to": "dried"}, "toggle.ActiveBy": {"toggle": "unhooking"}}},
     {"components": {"rules.OnAction": {"action": "unhooked", "source": "on_rack", "field": "rules.Number.value", "value": 0, "from": "hung", "from_field": "reserve.Reserve.amount"}}},
     {"components": {"rules.Press": {"start": "unhooked", "action": "first_dried", "delay": 30, "ticks": 1}}},
-    {"name": "week_pile", "prefab": "week_pile", "components": {"transform3d.Position": {"x": 14.0, "y": 0, "z": 64.0}, "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {}}},
+    {"name": "week_pile", "prefab": "week_pile", "components": {"transform3d.Position": {"x": 14.0, "y": 0, "z": 64.0}, "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {}, "toggle.ActiveBy": {"toggle": "step_settle"}}},
     {"name": "has_week", "components": {"tag.Tag": {"tag": "has_week"}, "toggle.Toggle": {"turn_on": "week_ready"}}},
     {"components": {"rules.Watch": {"source": "week_pile", "own": false, "field": "build3d.Site.share", "min": 0.5, "action": "week_half", "once": true}}},
     {"name": "by_the_pile", "components": {"tag.Tag": {"tag": "by_the_pile"}, "transform3d.Position": {"x": 14.0, "y": 0, "z": 64.0}, "terrain3d.OnGround": {"offset": 0.0}, "collision3d.Sphere": {"radius": 5}, "collision3d.Sensor": {}}},

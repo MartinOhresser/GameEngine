@@ -84,7 +84,8 @@ def week_pile():
     made = site("week_pile", (2.6, 1.8), 1.2, 1, [{}], [
         *[entity(f"week_{kind}", tag(f"week_{kind}"), {"build3d.Supply": {"stage": 0, "kind": kind, "amount": amount}})
           for kind, amount in WEEK.items()],
-        *stakes(1.2, 0.8),
+        # Marked out once stores are asked for: the shelter is there long before.
+        *stakes(1.2, 0.8, there_while("step_settle", False, "has_week", True)),
         seen("dried", 1, "panier_c", (-0.95, 0, 0.35), 20), seen("dried", 6, "panier_c", (-0.95, 0, -0.35), 80),
         seen("coconut", 1, "panier_b", (-0.35, 0, 0.4), 50), seen("coconut", 5, "panier_b", (-0.35, 0, -0.3), 10),
         seen("water", 1, "poterie_a", (0.15, 0, 0.4)), seen("water", 6, "poterie_a", (0.2, 0, -0.1), 60),
@@ -100,7 +101,8 @@ def week(at):
     zone = ("step_settle", False, "has_week", True)
     return [
         {"name": "week_pile", "prefab": "week_pile", "components": {
-            "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {}}},
+            "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {},
+            **while_on("step_settle")}},
         flag("has_week", "week_ready"), entity(None, watch("week_pile", "build3d.Site.share", "week_half", 0.5)),
         entity("by_the_pile", tag("by_the_pile"), on_ground(at), {
             "collision3d.Sphere": {"radius": 5}, "collision3d.Sensor": {}}),

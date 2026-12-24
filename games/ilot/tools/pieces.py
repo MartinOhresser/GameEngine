@@ -96,8 +96,9 @@ def wall(first, at, size):
         "collision3d.Box": {"width": size[0], "height": size[1], "depth": size[2]}, "collision3d.Solid": {}})
 
 
-def stakes(half_x, half_z):
-    return [piece(None, 0, 0, (sx * half_x, 0.3, sz * half_z), **{
+def stakes(half_x, half_z, when=None):
+    """The four corners of a site that waits, or of a place that is there while `when` says so."""
+    return [entity(None, {"transform3d.Position": {}, "transform3d.Attach": xyz(sx * half_x, 0.3, sz * half_z)}, when or in_stage(0, 0), {
         "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08}, "mesh3d.Material": rgb(0xB48C5C)})
         for sx in (-1, 1) for sz in (-1, 1)]
 

@@ -42,7 +42,8 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": -1.2, "y": 0.3, "z": -0.8},
-        "build3d.InStage": {"first": 0, "last": 0},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
         "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
         "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
       }
@@ -51,7 +52,8 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": -1.2, "y": 0.3, "z": 0.8},
-        "build3d.InStage": {"first": 0, "last": 0},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
         "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
         "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
       }
@@ -60,7 +62,8 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 1.2, "y": 0.3, "z": -0.8},
-        "build3d.InStage": {"first": 0, "last": 0},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
         "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
         "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
       }
@@ -69,7 +72,8 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 1.2, "y": 0.3, "z": 0.8},
-        "build3d.InStage": {"first": 0, "last": 0},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
         "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
         "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
       }
