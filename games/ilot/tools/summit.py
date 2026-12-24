@@ -21,7 +21,7 @@ TREES = ("forest", "forest_steep", "hill_palms", "hill_palms_steep")
 ROCKS = [((-45.2, -22.6), "rocher_grand_a", 1.5, 60), ((-46.6, -20.6), "rocher_c", 1.5, 10),
          ((-43.6, -24.6), "rocher_b", 1.2, 200), ((-37.6, -17.6), "rocher_d", 1.1, 90)]
 SMOKE = (-130.0, -330.0)            # out at sea, beyond the reef, where the hill hides it from the bay
-WORN = 0x9A9C74                     # what the colours of the earth are multiplied by: dull, next to the grass
+WORN = 0x9EB8BB                     # what the colours of the earth are multiplied by: dull, not orange, next to the grass
 EARTH = ("chemin_a", "chemin_b", "chemin_c")
 
 
@@ -47,7 +47,7 @@ def trail():
         if i % 5 == 3:              # it is lost for a while, then found again
             continue
         aside = 0.35 * math.sin(i * 2.4)
-        made.append(entity(None, on_ground((x + aside, z - aside), -0.015, lean=1), {
+        made.append(entity(None, on_ground((x + aside, z - aside), -0.02, lean=1), {
             "transform3d.Rotation": {"yaw": round(yaw + 14 * math.sin(i * 1.7), 1)},
             "model3d.Model": {"model": EARTH[i % 3], "scale": round(0.8 + 0.2 * math.sin(i * 3.1), 2), **rgb(WORN)}}))
     return made
