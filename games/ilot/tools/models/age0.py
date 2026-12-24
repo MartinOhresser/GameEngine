@@ -990,9 +990,9 @@ def barque_a(v):
     return rowboat(v, "barque_a", 0)
 
 
-# The planks go back in three loads, each one seen from the beach: the long plank of the big hole, then
-# the top planks of both sides, then the rest (barque_b, which also closes the gunwale).
-MENDED = ((1, 3), (1, 1), (1, 4), (-1, 4))
+# The planks go back in three loads: the bottom of the big hole, then the two widest gaps, then the rest
+# (barque_b, which also closes the gunwale).
+MENDED = ((1, 1), (1, 2), (1, 3), (-1, 4))
 
 
 @kit.model("barque_tiers_1", lods=2, tags=TAGS + ("bateau", "chantier"))
