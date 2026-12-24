@@ -471,7 +471,9 @@ def mends(p):
         else:
             p.fail(f"the hull stays at {stage()}")
         if third < 3:
-            p.wait(10).then(f"wreck_boat.build3d.Site.stage == {third}").then(f"hud_goal_boat_plank.text2d.Text.value == {4 * third}")
+            p.wait(10).then(f"wreck_boat.build3d.Site.stage == {third}")
+            found = p.see("boat_planks.rules.Number.value")     # 4 at least, more when a blow took two boards
+            p.then(f"hud_goal_boat_plank.text2d.Text.value == {found:g}")
             p.then(f"hud_goal_boat_mend.text2d.Text.value == {third}")
     return p.on("step_sail")
 
