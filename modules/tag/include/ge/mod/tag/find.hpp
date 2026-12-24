@@ -27,25 +27,28 @@ namespace ge::mod::tag {
 }
 
 /// Every tag in use and the entity that answers to it, read once for many look-ups in a tick.
+/// Sorted by tag: a game has hundreds of them and many systems read them every tick.
 class Tagged {
 public:
     explicit Tagged(ecs::World& world) {
         world.each<const Tag>([this](ecs::Entity entity, const Tag& item) {
-            if (find(item.tag).is_null()) {
-                entries_.emplace_back(item.tag, entity);
-            }
+            entries_.emplace_back(item.tag, entity);
         });
+        // Those of one tag stay in the order they were met: the first of them answers to it.
+        std::ranges::stable_sort(entries_, {}, &Entry::first);
+        const auto repeated = std::ranges::unique(entries_, {}, &Entry::first);
+        entries_.erase(repeated.begin(), repeated.end());
     }
 
     /// The entity that answers to this tag (the oldest), or the null entity.
     [[nodiscard]] ecs::Entity find(std::uint32_t name) const {
-        const auto entry =
-            std::ranges::find_if(entries_, [name](const auto& item) { return item.first == name; });
-        return entry == entries_.end() ? ecs::Entity{} : entry->second;
+        const auto entry = std::ranges::lower_bound(entries_, name, {}, &Entry::first);
+        return entry == entries_.end() || entry->first != name ? ecs::Entity{} : entry->second;
     }
 
 private:
-    std::vector<std::pair<std::uint32_t, ecs::Entity>> entries_;
+    using Entry = std::pair<std::uint32_t, ecs::Entity>;
+    std::vector<Entry> entries_;
 };
 
 /// Every tag in use and the entity that answers to it.

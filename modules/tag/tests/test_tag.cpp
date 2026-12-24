@@ -51,3 +51,16 @@ TEST_CASE("tag: when the oldest entity of a tag is gone, the next one answers") 
     CHECK(tag::find(app.world(), player) == second);
     CHECK(tag::tagged(app.world()).find(player) == second);
 }
+
+TEST_CASE("tag: many look-ups at once answer as each look-up alone does") {
+    ge::app::App app;
+    tag::install(app);
+    constexpr std::uint32_t names = 40U;
+    for (std::uint32_t i = 0U; i < 200U; i += 1U) {
+        static_cast<void>(tagged_entity(app, (i * 17U) % names));
+    }
+    const tag::Tagged all = tag::tagged(app.world());
+    for (std::uint32_t name = 0U; name <= names; name += 1U) {
+        CHECK(all.find(name) == tag::find(app.world(), name));
+    }
+}
