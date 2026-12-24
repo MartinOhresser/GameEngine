@@ -3,6 +3,7 @@
 #include "ge/app/grid.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/collision3d/query.hpp"
@@ -145,6 +146,26 @@ scatter3d::Scatter trees() {
 }
 
 } // namespace
+
+TEST_CASE("scatter3d: a game taken up again has its obstacles before its first tick runs") {
+    Game whole;
+    const ge::ecs::Entity trunks = whole.sow_trunks(1.0F, 4.0F, true);
+    whole.app.run_frames(3);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole.app);
+    CHECK(copy.ok());
+    Game again;
+    bool found = false;
+    again.app.add_system(
+        ge::app::Stage::FixedUpdate,
+        [&found, trunks](ge::ecs::World& world) {
+            const auto* obstacles = world.resource<transform3d::Obstacles>();
+            found = obstacles != nullptr && obstacles->of(trunks) != nullptr;
+        },
+        "first_to_ask", ge::app::Order::before({"scatter3d.root", "terrain3d.raise_ground"}));
+    CHECK(ge::app::restore_snapshot(again.app, copy.bytes).ok());
+    again.app.run_frames(1);
+    CHECK(found);
+}
 
 TEST_CASE("scatter3d: one thing in every square, on the ground, the same for the same seed") {
     Game game(true);

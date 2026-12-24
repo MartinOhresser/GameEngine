@@ -111,6 +111,10 @@ struct Clearing {
     [[nodiscard]] friend bool operator==(const Clearing&, const Clearing&) = default;
 };
 
+/// Publishes the obstacles again for a game taken up where it was, before its first tick (they are not in a copy of the world), once the ground is there.
+/// Runs in PreUpdate.
+void recall(::ge::ecs::World& world);
+
 /// Asks for the prefabs of every Scatter that starts, once there is ground under it.
 /// Runs in FixedUpdate.
 void sow(::ge::ecs::World& world);

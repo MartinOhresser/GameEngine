@@ -2,6 +2,7 @@
 #include "ge/app/grid.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/snapshot.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/collision3d/query.hpp"
 #include "ge/mod/rigid3d/rigid3d.gen.hpp"
@@ -84,6 +85,25 @@ TEST_CASE("terrain3d: a flat relief at the height of its entity, and none outsid
     CHECK(near(height(app, 29.9F, 19.0F), 2.0F));
     CHECK(!transform3d::ground_height(app.world(), -11.0F, 0.0F).has_value());
     CHECK(near(transform3d::ground_normal(app.world(), 10.0F, 0.0F).y, 1.0F));
+}
+
+TEST_CASE("terrain3d: a game taken up again has its ground before its first tick runs") {
+    ge::app::App whole = game();
+    add_terrain(whole, flat());
+    whole.run_frames(3);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole);
+    CHECK(copy.ok());
+    ge::app::App again = game();
+    bool found = false;
+    again.add_system(
+        ge::app::Stage::FixedUpdate,
+        [&found](ge::ecs::World& world) {
+            found = transform3d::ground_height(world, 0.0F, 0.0F).has_value();
+        },
+        "first_to_ask", ge::app::Order::before({"terrain3d.raise_ground"}));
+    CHECK(ge::app::restore_snapshot(again, copy.bytes).ok());
+    again.run_frames(1);
+    CHECK(found);
 }
 
 TEST_CASE("terrain3d: a ray meets the relief, and what stands on it before it") {
