@@ -36,14 +36,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {
-        "do.lift": ("Soulever le rocher", "Lift the rock"),
-        "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
-        "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
-        "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
-        "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
-        "goal.wood.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
-    }
+    MEANWHILE = {}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
