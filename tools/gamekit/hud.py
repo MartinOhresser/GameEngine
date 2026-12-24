@@ -295,24 +295,45 @@ class Hud:
                     "source": field, "from": source, "target": "text2d.Text.value", "copy": True}})]
 
     def gauge(self, words, source, field, high=1.0, low=0.0, when=None, at=(0.5, 1), dy=-178, length=220, colour=None,
-              value=None):
+              value=None, dx=0, picture=None, beats=None, size=24,
+              thick=6):
         """A bar that fills under a few words: a fire that burns down, something being built. when: components of what
         shows it (Hud.when), so that it is there only while it is of use. value: (tag, field) of the {value} of
-        the words, when they have one."""
+        the words, when they have one. dx: pixels aside of the point at. thick: how high the bar is. picture: a picture of icons.ICONS, size
+        pixels wide, at the left of the bar, instead of the words (words: None); it beats slowly while the number is
+        beats or under."""
         look = self.look
         when = when or {}
         says = {} if value is None else {"bind.Bind": {"source": value[1], "from": value[0],
                                                        "target": "text2d.Text.value", "copy": True, "step": 1}}
-        trough = {**self.frame("bar", (0, 0), width=length + 6, height=12), **when}
-        return [self.kit.place(self._name("gauge"), at, 0, dy, trough),
-                self.kit.place(self._name("gauge_bar"), at, -length / 2, dy, {
-                    "sprite2d.Sprite": {"atlas": "kit_plain", "width": 0, "height": 6, "pivot_x": 0, "screen": True,
+        trough = {**self.frame("bar", (0, 0), width=length + 6, height=2 * thick), **when}
+        bar = [self.kit.place(self._name("gauge"), at, dx, dy, trough),
+               self.kit.place(self._name("gauge_bar"), at, dx - length / 2, dy, {
+                    "sprite2d.Sprite": {"atlas": "kit_plain", "width": 0, "height": thick, "pivot_x": 0, "screen": True,
                                         "unlit": True, "layer": look.layer + 1, **_rgb(colour or look.mark)},
                     "bind.Bind": {"source": field, "from": source, "target": "sprite2d.Sprite.width", "low": low,
-                                  "high": high, "out_high": length}, **when}),
-                self.kit.place(self._name("gauge_words"), at, 0, dy - 30, {
-                    **self.text(words, look.small, pivot=(0.5, 0.5)), **self.frame("pill", (14, 5), layer=look.layer - 1),
-                    **says, **when})]
+                                  "high": high, "out_high": length}, **when})]
+        if picture:
+            return [*bar, self._beating(picture, size, at, dx - length / 2 - size / 2 - 9, dy, source, field, beats,
+                                        when)]
+        return [*bar, self.kit.place(self._name("gauge_words"), at, dx, dy - 30, {
+            **self.text(words, look.small, pivot=(0.5, 0.5)), **self.frame("pill", (14, 5), layer=look.layer - 1),
+            **says, **when})]
+
+    def _beating(self, picture, size, at, dx, dy, source, field, beats, when):
+        """The picture of a gauge: it swells and settles in a slow loop while the number is beats or under."""
+        if picture not in self.things:
+            self.things.append(picture)
+        name = self._name("gauge_picture")
+        parts = {**self.sprite(picture, size), **when}
+        if beats is not None:
+            parts.update({
+                "tag.Tag": {"tag": name}, "transform2d.Scale": {"factor": 1},
+                "tween2d.Track": {"field": "transform2d.Scale.factor", "keys": 3, "smooth": True, "loop": True,
+                                  "t0": 0, "v0": 1, "t1": 28, "v1": 1, "t2": 72, "v2": 1},
+                "bind.Bind": {"source": field, "from": source, "target": "tween2d.Track.v1", "onto": name,
+                              "low": beats, "high": beats + 0.5, "out_low": 1.35, "out_high": 1}})
+        return self.kit.place(name, at, dx, dy, parts)
 
     # --- what is said ----------------------------------------------------------------------------------------
 

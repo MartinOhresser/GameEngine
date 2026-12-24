@@ -21,6 +21,7 @@
     {"action": "turn_back", "sources": {"mouse:wheel": -6, "pad:right_shoulder": 1}},
     {"action": "next_page", "sources": {"key:right": 1, "pad:dpad_right": 1}},
     {"action": "last_page", "sources": {"key:left": 1, "pad:dpad_left": 1}},
+    {"action": "consume", "sources": {"key:c": 1, "pad:dpad_down": 1}},
     {"action": "pause", "sources": {"key:escape": 1, "key:p": 1, "key:ac_back": 1, "pad:start": 1}},
     {
       "action": "hud_by_keys",

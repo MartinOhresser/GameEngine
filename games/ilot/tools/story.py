@@ -15,6 +15,7 @@ import beginning
 import days
 import ending
 import maelle
+import needs as hunger
 import make_island as isle
 import sea
 import settle
@@ -520,19 +521,20 @@ def thread():
 
 
 def prefabs():
-    return [young_palm(), *beginning.prefabs(), spit(), shelter(), cabin(), cabin_two(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
+    return hunger.furnish([young_palm(), *beginning.prefabs(), spit(), shelter(), cabin(), cabin_two(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
             plan("shelter", 5, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER),
             plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
             plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", "settle", 0.9),
             plan("rainwater", 3, (3.2, 3.2), 2, "recuperateur_pluie", "settle"),
             plan("dryer", 4, (3.0, 1.8), 1.9, "sechoir_poisson", "settle"),
             plan("house", 6, ending.GROUND, 3.2, "maison_pierre_d", uneven=ending.UNEVEN, stand=0.5),
-            water.rainwater(), stores.dryer(), stores.week_pile(), stores.coconut(), stores.flotsam()]
+            water.rainwater(), stores.dryer(), stores.week_pile(), stores.coconut(), stores.flotsam()])
 
 
 def everything(start):
     at = places(start)
     return [
+        *hunger.everything({**at, "start": start}, mark),
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"], mark),
         *settle.everything(at["wreck"], mark), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
