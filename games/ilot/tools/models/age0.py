@@ -848,8 +848,8 @@ def patches(kept):
     return [(a, b) for a, b in zip(edges[::2], edges[1::2]) if b - a > 1e-6]
 
 
-def rowboat(v, name: str, stage: int) -> Model:
-    """The rowboat stove in (stage 0), planked again (1) or fitted out (2): the same hull and origin."""
+def rowboat(v, name: str, stage: int, patched=tuple(HOLES)) -> Model:
+    """The rowboat stove in (stage 0), planked again (1, where it is patched) or fitted out (2): the same hull and origin."""
     g = v.gen
     L, B, D = 3.9, 1.5, 0.62
     shape = dict(bow=1.9, stern=0.42, sheer=0.34, bottom=2.0)
@@ -878,7 +878,7 @@ def rowboat(v, name: str, stage: int) -> Model:
                 plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.032, stations=v.detail(14, 8), lap=0.022,
                                       **broken, **shape)
                 (paint if k == 4 else low).append(plank.painted((k_, k_, k_)).shaded(g, 0.05))
-            if stage == 1 and (side, k) in HOLES:
+            if stage == 1 and (side, k) in patched:
                 for start, end in patches(kept):
                     plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.033, stations=v.detail(8, 4), lap=0.024, **shape)
                     fresh.append(plank.shaded(g, 0.08))
@@ -983,6 +983,13 @@ def barque_a(v):
     """The rowboat as found, before the repair: hull stove in, ribs showing, planks missing. Same
     origin and footprint as barque."""
     return rowboat(v, "barque_a", 0)
+
+
+@kit.model("barque_fond", lods=2, tags=TAGS + ("bateau", "chantier"))
+def barque_fond(v):
+    """The rowboat a third repaired, between barque_a and barque_b: its bottom is whole again, its upper planks are still
+    missing. Same origin and footprint as barque."""
+    return rowboat(v, "barque_fond", 1, ((1, 1), (1, 2), (-1, 2)))
 
 
 @kit.model("barque_b", lods=2, tags=TAGS + ("bateau", "chantier"))

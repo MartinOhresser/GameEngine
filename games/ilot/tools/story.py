@@ -10,6 +10,7 @@ import math
 import random
 
 import ambiance
+import beginning
 import days
 import maelle
 import make_island as isle
@@ -24,7 +25,7 @@ from pieces import (AMOUNT, VALUE, burst, flag, found, in_stage, mark, modelled,
 
 # name, the hour the day goes to (it goes on counting: 30 is 6 the next morning), ticks after the step before
 STEPS = [
-    ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("water", 8.0, 150), ("rod", 8.6, 100), ("fish", 9.6, 70),
+    ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("shells", 7.7, 150), ("water", 8.2, 60), ("rod", 8.6, 100), ("fish", 9.6, 70),
     ("shelter", 17.8, 150), ("camp", 20.9, 160),
     ("wood", 36.0, 60), ("cabin", 39.4, 60), ("night", 44.9, 160),
     ("sign", 55.2, 60), ("boat", 57.5, 40), ("sail", 58.4, 40), ("raft", 59.4, 20), ("home", 61.0, 20),
@@ -85,6 +86,7 @@ def places(start):
         "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
         "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
         "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
+        **beginning.pools(),
     }
 
 
@@ -413,7 +415,7 @@ def her():
     return made
 
 
-BEACON_WOOD, BOAT_PLANKS = 20, 12
+BEACON_WOOD = 20
 
 
 def beacon():
@@ -438,41 +440,6 @@ def beacon():
         entity("beacon_light", part, lit, {"transform3d.Attach": xyz(0, 3.2, 0), "light3d.PointLight": {
             **rgb(0xFF8A3A), "radius": 34, "intensity": 2.4, "flicker": 0.2}}),
     ], "beacon_built")
-
-
-def boat():
-    """The boat of the wreck, stove in, that lies there from the first day; planked again when its step comes. Once it is
-    mended its site is empty, and the one that floats (sea.boat) is there instead."""
-    made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": 4}, {"plank": 4}, {"plank": 4, "rope": 1}], [
-        modelled("stove_in", "barque_a", 0, 1, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
-        modelled("planked", "barque_b", 2, 2, (0, -0.05, 0), {"roll": 8}),
-        piece("hull", 0, 2, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
-                                            "collision3d.Solid": {}}),
-    ], "boat_built")
-    made["components"] |= tag("wreck_boat") | during("boat")
-    return made
-
-
-def board():
-    """A plank of the wreck, still sound: the hatchet frees it."""
-    return {"schema_version": 1, "name": "board", "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.3},
-        "model3d.Model": {"model": "barque_epave_planche", "scale": 1.2},
-        "collision3d.Box": {"width": 2.3, "height": 0.7, "depth": 0.36},
-        "collision3d.Solid": {},
-        "strike3d.Sturdy": {"material": "wood", "strength": 5, "vanish": True, "hit_action": "chop",
-                            "broken_action": "board_off"},
-        "strike3d.Yield": {"source": "plank", "field": AMOUNT, "amount": 2}}, "parts": []}
-
-
-def boards(wreck):
-    spots = [(*settle.by_the_wreck(wreck, along, out), yaw) for along, out, yaw in (
-        (-6.3, 5.2, 20), (-3.6, 5.9, 70), (-0.9, 5.9, -15), (1.8, 5.4, 110), (4.4, 4.8, 35), (6.8, 3.6, 80))]
-    return [{"name": f"board_{i + 1}", "prefab": "board", "components": {
-        "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": at[2] + 90, "pitch": 14}}}
-        for i, at in enumerate(spots)] + [
-        mark(f"board_{i + 1}", at, 1.5, there_while("step_boat", False, "has_planks", True))
-        for i, at in enumerate(spots)]
 
 
 def plan(name, order, ground, height, model, step=None, uneven=0.7, scale=1):
@@ -507,15 +474,6 @@ def gulls():
                                    "yaw": round(math.degrees(turn) + 90, 1)},
             "model3d.Model": {"model": "mouette_vol", "scale": 1.3}})
             for far, up, turn in ((26, 17, 0.0), (31, 21, 0.5), (22, 24, 2.4))]}
-
-
-def wreck_boat(at):
-    return [
-        {"name": "wreck_boat", "prefab": "wreck_boat", "components": {
-            "transform3d.Position": xyz(at[0], 0.0, at[1]), "transform3d.Rotation": {"yaw": 90}}},
-        flag("has_planks", "planks_ready"), entity(None, watch("plank", AMOUNT, "planks_ready", BOAT_PLANKS), during("boat")),
-        mark("boat", at, 2.0, there_while("step_boat", False, "has_planks")),
-    ]
 
 
 # ---------------------------------------------------------------------------------- the last scene
@@ -556,7 +514,7 @@ def thread():
             made.append(entity(None, press(f"done_{NAMES[i - 1]}", f"begin_{name}", wait)))
             made += [entity(None, on(f"begin_{name}", "day", "tween2d.Settle.toward", hour))] if hour else []
     return made + [
-        *[store(kind) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried")],
+        *[store(kind) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried", "shell")],
         # Three pieces of wood, and two stones.
         flag("wood_found", "found_wood"), entity(None, watch("wood", AMOUNT, "found_wood", 3), during("wake")),
         entity(None, watch("stone", AMOUNT, "done_wake", 2), while_on("step_wake", False, "wood_found")),
@@ -606,7 +564,7 @@ def thread():
 
 
 def prefabs():
-    return [young_palm(), board(), spit(), shelter(), cabin(), cabin_two(), beacon(), boat(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
+    return [young_palm(), *beginning.prefabs(), spit(), shelter(), cabin(), cabin_two(), beacon(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
             plan("shelter", 5, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER),
             plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
             plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", "settle", 0.9),
@@ -619,7 +577,7 @@ def everything(start):
     at = places(start)
     return [
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
-        *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
+        *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"], mark),
         *settle.everything(at["wreck"], mark), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
         *stores.everything(at["pile"], *come_back(start)),
         *ending(start),

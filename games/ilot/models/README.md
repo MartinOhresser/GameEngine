@@ -74,7 +74,8 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Assembler
 
-- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
+- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_fond` (le fond refait, les flancs encore ouverts), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
+- **Une flaque** : `flaque_a` à `_c` (le creux de rocher, 2,8 m de large) et `flaque_eau` au même endroit, 0,15 m plus haut, à dessiner avec une opacité d'environ 0,3.
 - **La maison en pierre** (fin de l'âge 0) : `maison_pierre_a` (fondations, piquets et cordeaux), `_b` (murs et linteaux), `_c` (pignons, cheminée, charpente), `_d` (finie), même origine, à échanger sur place. Dehors 5 × 4 m, murs de 0,36 m et de 2,42 m de haut ; la porte (1 m, côté +z) a son milieu en x = -0,65 ; le sol est à 0,08 m. `socket_porte`, `socket_foyer` (le feu, contre le pignon de gauche), `socket_fumee`, `socket_lit`, `socket_lanterne`.
 - **L'épave qu'on démonte** (même origine) : `epave`, puis `epave_sans_bordage`, puis `epave_sans_pont` (mât abattu), puis `epave_quille` (la quille, des souches de côtes, l'ancre). Seule la première a `socket_carnet`.
 - **Le rocher à casser** (même origine) : `roc` (la faille claire le désigne), puis `roc_fendu`, puis `roc_eclats` (bas, on l'enjambe). `socket_frappe` : où tombe la hachette. 1,25 m de large, 0,9 m de haut.
