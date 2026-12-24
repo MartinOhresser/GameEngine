@@ -367,9 +367,9 @@ class Kit:
             self.thing("loading", {"tag.Tag": {"tag": "loading"}, "toggle.Toggle": {
                 "turn_on": "continue_game", "off": "load_failed"}}), fails,
             *([self.thing("load_darkens", {"tween2d.Track": {
-                **curtain, "start": "continue_game", "t1": max(ticks - 1, 1), "v1": 255}}),
+                **curtain, "start": "continue_game", "again": True, "t1": max(ticks - 1, 1), "v1": 255}}),
                self.thing("load_lights_up", {"tween2d.Track": {
-                   **curtain, "start": "load_failed", "v0": 255, "t1": ticks}})] if theme.fade else [])]
+                   **curtain, "start": "load_failed", "again": True, "v0": 255, "t1": ticks}})] if theme.fade else [])]
         for order, says in enumerate(("save_unreadable", "save_older", "save_newer")):
             page = shown(says, also="options", also_inverse=True)
             parts += [self.thing(says, {"tag.Tag": {"tag": says}, "toggle.Toggle": {
@@ -407,7 +407,7 @@ class Kit:
         (save_failed), which stays longer."""
         theme = self.theme
         return [self.label(name, words, at, 0, dy, theme.row_text, extra={"tween2d.Track": {
-            "field": "text2d.Text.alpha", "start": action, "keys": 4, "v0": 0, "t1": 15, "v1": high, "t2": stays,
+            "field": "text2d.Text.alpha", "start": action, "again": True, "keys": 4, "v0": 0, "t1": 15, "v1": high, "t2": stays,
             "v2": high, "t3": stays + 40, "v3": 0}}, alpha=0)
             for name, words, action, high, stays in (("saved_sign", "kit.saved", "game_saved", 210, 110),
                                                      ("save_failed_sign", "kit.save_failed", "save_failed", 255, 330))]

@@ -90,13 +90,13 @@ def _pair(name, inverse, also, also_inverse):
 
 
 def track(onto, field, start, keys, smooth=True, **more):
-    """A number played along (tick, value) keys when an action comes (start None: as the scene starts); once, or with
-    again=True each time it comes."""
+    """A number played along (tick, value) keys when an action comes each time it comes (again=False: the first time
+    only), or as the scene starts (start None)."""
     made = {"field": field, "keys": len(keys), "smooth": smooth, "let_go": True}
     if onto:
         made["onto"] = onto
     if start:
-        made["start"] = start
+        made["start"], made["again"] = start, True
     for i, (at, value) in enumerate(keys):
         made[f"t{i}"], made[f"v{i}"] = at, value
     return {"tween2d.Track": {**made, **more}}

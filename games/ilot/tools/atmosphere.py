@@ -221,7 +221,7 @@ def lightning():
     """Three bolts over the sea: the whole island lights up, then the thunder comes, sooner from the nearer ones."""
     made = [
         entity("flash", tag("flash"), {"rules.Number": {}},
-               track(None, VALUE, "flashes", [(0, 0), (2, 1), (6, 0.25), (9, 0.85), (13, 0.3), (40, 0)], smooth=False, again=True)),
+               track(None, VALUE, "flashes", [(0, 0), (2, 1), (6, 0.25), (9, 0.85), (13, 0.3), (40, 0)], smooth=False)),
         entity("flash_lights", bind(VALUE, "postfx.Effects.exposure", "flash", "day", out_low=ambiance.FILM["exposure"], out_high=2.6)),
     ]
     for i, ((x, z), wait, kind, volume) in enumerate(BOLTS, 1):

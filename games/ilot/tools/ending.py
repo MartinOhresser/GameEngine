@@ -86,7 +86,7 @@ def answer(start):
     raft_z = z - 32
     far, near = isle.coast(raft_z) + 62, isle.coast(raft_z) + 1.0
     seen = ((X, x + 1.5), (Z, z - 4), (YAW, -40), ("fps3d.Look.pitch", 2))
-    comes = track(None, X, "last_view", [(0, far), (1200, near)], let_go=False)
+    comes = track(None, X, "last_view", [(0, far), (1200, near)], let_go=False, again=False)
     lands = {"tween2d.Track": {**comes["tween2d.Track"], "end_action": "raft_lands"}}
     there = there_while("raft_comes")
     return [
