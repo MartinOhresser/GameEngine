@@ -1483,6 +1483,74 @@
    ]
   },
   {
+   "name": "barque_tiers_1",
+   "about": "The stove in rowboat with a third of its planks back: pale new wood low on the worst side. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_1.glb",
+       "triangles": 4476
+      },
+      {
+       "file": "barque_tiers_1.lod1.glb",
+       "triangles": 2276
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.007
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_tiers_2",
+   "about": "Two thirds of the planks back: the rib and the floor boards mended, the gunwale still open. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_2.glb",
+       "triangles": 4772
+      },
+      {
+       "file": "barque_tiers_2.lod1.glb",
+       "triangles": 2476
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.014
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "barque_b",
    "about": "The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no\n    oars yet. Same origin and footprint as barque.",
    "tags": [
