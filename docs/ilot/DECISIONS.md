@@ -177,6 +177,7 @@ Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglai
 - **La maison en pierre** demande 60 pierres, 20 planches, 12 bois et 8 palmes, en quatre étapes : fondations (20 pierres), murs (40 pierres), charpente (20 planches, 12 bois), toit (8 palmes). Le sol est aplani au début du chantier ; un mètre dix de dénivelé est admis. L'objectif compte ce qu'on porte et ce qui est déjà dans les murs.
 - **Des rochers à fendre** : douze le long de la plage, cinq pierres chacun, à la hachette. À la main, le jeu dit quoi faire. Un rocher fendu revient au bout d'un quart d'heure, quand on n'est pas à côté.
 - **On ne peut pas être bloqué.** Les pierres, le bois et les palmes reviennent. Les planches ne reviennent pas : l'épave et les débris en donnent 66, tout ce qui se bâtit en demande 60, et rien d'autre n'en dépense. `ending.enough()` refuse de fabriquer le jeu si ce compte change.
+- **On entre dans la maison finie** : sa porte est dessinée ouverte, sans animation. Dedans, un âtre, un lit, un coffre et une table, qui ne servent encore à rien. Le jour y entre comme dans les cabanes, et un petit feu brûle le soir.
 - **Le changement d'âge** : le soir venu, les trois sont devant la porte. Les jours défilent sur la maison, puis sur la plage entière, et le titre est donné : « Chef de famille ».
 
 ## Le plan des âges revu par Martin (23 décembre 2026)

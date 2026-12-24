@@ -32,6 +32,7 @@ YAW, RATE, SET = "fps3d.Look.yaw", "tween2d.Settle.rate", "animation3d.Animator.
 MOODS = ["basile_waves", "basile_stands"]
 FAR = 10000                     # hours: what days.py makes the sun go towards
 EVENING = 65.4                  # the hour of the house: the sun is low
+DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
     "say.cracked": ("Il est fendu. À la hachette, il donnera des pierres.", "It is cracked. The hatchet will make stones of it."),
 }
@@ -214,8 +215,13 @@ def house():
     solid = [
         wall(2, (0, tall / 2, -front), (5, tall, thick)), wall(2, (-side, tall / 2, 0), (thick, tall, 4)),
         wall(2, (side, tall / 2, 0), (thick, tall, 4)), wall(2, (-1.83, tall / 2, front), (1.35, tall, thick)),
-        wall(2, (1.18, tall / 2, front), (2.65, tall, thick)), wall(4, (-0.65, 1.05, front), (1.05, 2.1, 0.14)),
-        wall(1, (0, 0.0, 0), (5, 0.16, 4))]
+        wall(2, (1.18, tall / 2, front), (2.65, tall, thick)), wall(4, (-1.12, 1.05, 2.32), (0.1, 2.0, 0.94)),     # (the door, wide open)
+        wall(1, (0, 0.0, 0), (5, 0.16, 4)),
+        # The hearth, the bed, the chest and the table.
+        wall(2, (-1.8, 0.55, 0), (0.7, 1.1, 1.4)), wall(4, (1.5, 0.3, -0.52), (1.1, 0.5, 2.1)),
+        wall(4, (-0.35, 0.35, -1.3), (1.0, 0.6, 0.6)), wall(4, (1.4, 0.45, 1.22), (1.4, 0.8, 0.7))]
+    # A small fire in the hearth, in the evening.
+    height, flames = ambiance.blaze(0.22, 0.45)["flames"]
     lit = there_while("evening", False, "has_house")
     made = site("house", GROUND, 3.2, 6, STAGES, [
         *stakes(GROUND[0] / 2 - 0.3, GROUND[1] / 2 - 0.3),
@@ -227,6 +233,12 @@ def house():
         # Indoors: what is heard there is not the same (as in the cabin).
         one("house_air", tag("house_air"), {"collision3d.Box": {"width": 4.2, "height": 2.6, "depth": 3.2}, "collision3d.Sensor": {}},
             while_on("has_house"), y=1.4),
+        *[modelled(f"house_{what}", model, 4, None, at, turned) for what, model, at, turned in (
+            ("bed", "lit_palmes", (1.5, 0.08, -0.52), None), ("chest", "coffre", (-0.35, 0.08, -1.3), None),
+            ("table", "table_a", (1.4, 0.08, 1.22), {"yaw": 180}), ("logs", "buches_b", (-1.8, 0.12, 0), None))],
+        one("house_daylight", {"light3d.PointLight": {"radius": 4.5},
+                               **{field.replace("__", "."): value for field, value in DAYLIGHT.items()}}, in_stage(4), y=1.7),
+        one("house_flames", {"particles3d.Emitter": flames}, lit, x=-1.8, y=round(0.25 + height, 2)),
         # Nothing tall before its door.
         one(None, {"scatter3d.Clearing": {"radius": 4.5}}, z=5),
         one("house_lamp", {"light3d.PointLight": {**rgb(0xFFB060), "radius": 8, "intensity": 1.3, "flicker": 0.12}}, lit,
@@ -238,7 +250,11 @@ def house():
             "rate": 6, "lifetime": 5, "lifetime_spread": 1, "speed": 0.8, "spread": 10, "size": 0.2, "end_size": 1.0, "wind": 0.6,
             "shape": 4, "appear": 0.2, "vanish": 0.5, "opacity": 0.35, "opacity_end": 0.0,
             **rgb(0xC8C2C0), **rgb(0xE0DCDA, "end_")}}, there_while("has_house"), x=-2.21, y=4.6),
-        # Where each one stands for the last talk, and where it is seen from.
+        # Where the last talk is seen from, a soft light on the faces: the house is turned as the player likes, and the
+        # low sun may well be behind it.
+        one("house_faces", {"light3d.PointLight": {**rgb(0xFFD2A6), "radius": 12, "intensity": 1.4}, "terrain3d.OnGround": {"offset": 2.1}},
+            there_while("they_gather"), x=-0.2, z=6.6),
+        # Where each one stands for that talk.
         *[one(name, tag(name), {"terrain3d.OnGround": {"offset": 0.92}}, x=x, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
         # What is brought is counted with what is carried.
@@ -262,7 +278,7 @@ def building():
         entity(None, watch("house_stone", VALUE, "enough_stones", HOUSE["stone"]), during("house")),
         entity(None, watch("house_stone", VALUE, "half_the_stones", HOUSE["stone"] / 2), during("house")),
         entity(None, press("begin_house", "opens_book", 60)), entity(None, press("placed", "house_placed"), during("house")),
-        flag("has_house_site", "house_placed"), flag("has_house", "house_built"),
+        *HOURS, flag("has_house_site", "house_placed"), flag("has_house", "house_built"),
         entity(None, on("begin_house", "carrier", "build3d.Bringer.load", LOAD)),
         entity(None, watch("house", "build3d.Site.stage", "first_wall", 1)),
         entity(None, watch("house", "build3d.Site.stage", "house_half", 2)),
@@ -289,6 +305,7 @@ def gathering():
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
         *[entity(None, goes(action, ["axe", "rod", "line_out", "plan"], "empty")) for action in ("house_gathers", "days_fly")],
+        flag("they_gather", "house_gathers", "whole_camp"),
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),
         entity(None, watch("turn", VALUE, "grows_late", EVENING, 1000, once=False)),
