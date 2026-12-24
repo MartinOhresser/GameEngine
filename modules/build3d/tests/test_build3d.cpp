@@ -547,6 +547,55 @@ TEST_CASE("build3d: a stage needs its supplies, then work") {
     CHECK(yard.item().stage == 2U);
 }
 
+TEST_CASE("build3d: what a site lacks is told kind by kind, less what is carried") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    CHECK(world.insert(yard.scene.part(yard.site), build3d::Supply{1, wood, 6.0F, 0.0F}));
+    const auto add = [&](std::uint32_t kind) {
+        const ge::ecs::Entity entity = world.spawn();
+        build3d::Shortage item;
+        item.kind = kind;
+        CHECK(world.insert(entity, item));
+        return entity;
+    };
+    const ge::ecs::Entity of_wood = add(wood);
+    const ge::ecs::Entity of_stone = add(stone);
+    const ge::ecs::Entity of_all = add(0xFFFFFFFFU);
+    const auto told = [&](ge::ecs::Entity entity, float needed, float lacking, float now) {
+        const auto& item = *world.get<build3d::Shortage>(entity);
+        return near(item.needed, needed) && near(item.lacking, lacking) &&
+               near(item.lacking_now, now);
+    };
+    yard.scene.run(2);
+    // 2 of wood then 6, with 5 carried; 1 stone at the second stage only.
+    CHECK(told(of_wood, 8.0F, 3.0F, 0.0F));
+    CHECK(told(of_stone, 1.0F, 1.0F, 0.0F));
+    CHECK(told(of_all, 9.0F, 4.0F, 0.0F));
+    yard.hold("bring", 20);
+    CHECK(told(of_wood, 6.0F, 3.0F, 0.0F));
+    yard.item().effort = 3.0F;
+    yard.scene.run(2);
+    CHECK(told(of_wood, 6.0F, 3.0F, 3.0F));
+    CHECK(told(of_stone, 1.0F, 1.0F, 1.0F));
+
+    // Seen through a Bringer by its tag, and through none but it.
+    world.get<build3d::Shortage>(of_stone)->from = water_tag;
+    yard.scene.run(2);
+    CHECK(told(of_stone, 0.0F, 0.0F, 0.0F));
+    CHECK(world.insert(yard.scene.eye, tag::Tag{water_tag}));
+    yard.scene.run(2);
+    CHECK(told(of_stone, 1.0F, 1.0F, 1.0F));
+    // A kind the game does not count goes through; looking away, nothing is asked.
+    world.each<reserve::Reserve>([](ge::ecs::Entity /*entity*/, reserve::Reserve& stock) {
+        stock.kind = stock.kind == stone ? 7U : stock.kind;
+    });
+    yard.scene.run(2);
+    CHECK(told(of_stone, 1.0F, 0.0F, 0.0F));
+    world.get<transform3d::Rotation>(yard.scene.eye)->pitch = 80.0F;
+    yard.scene.run(2);
+    CHECK(told(of_all, 0.0F, 0.0F, 0.0F));
+}
+
 TEST_CASE("build3d: its parts are there from stage to stage") {
     Yard yard;
     auto& world = yard.scene.app.world();

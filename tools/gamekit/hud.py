@@ -244,7 +244,8 @@ class Hud:
     def goals(self, steps, top=None):
         """The step that is on, in the other corner: {tag of its toggle: (title, [line...])}. A line is its
         words, or (words, tag, field, how many): its {value} counts up to it, and its circle becomes a tick; both stay
-        until the step is over, even if what was gathered is spent. A step is seen while the toggle.Toggle of its tag
+        until the step is over, even if what was gathered is spent. A fifth thing, the picture of what is counted, comes
+        before the words. A step is seen while the toggle.Toggle of its tag
         is on. The entity of the line "goal.fire.logs" is named hud_goal_fire_logs."""
         look = self.look
         made = []
@@ -262,9 +263,11 @@ class Hud:
     def _goal_line(self, tag, order, line, on, step):
         look = self.look
         row, entity = self.inner(tag, order, on, gap=9)
-        words, source, field, most = (line, None, None, 0) if isinstance(line, str) else line
+        words, source, field, most, *picture = (line, None, None, 0) if isinstance(line, str) else line
         name = f"hud_{words.replace('.', '_')}"
-        made = [entity, self.item(row, 1, self.text(words, look.line), on, tag=name)]
+        made = [entity, self.item(row, 2, self.text(words, look.line), on, tag=name)]
+        if picture:
+            made.append(self.item(row, 1, self.sprite(picture[0], look.line + 5), on))
         if not source:
             return [*made, self.item(row, 0, self.sprite("todo", 16, look.pale), on)]
         # Reached is said until the end of the step: counted only while it is on, or what an earlier one gathered

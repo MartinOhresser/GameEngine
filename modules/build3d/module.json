@@ -140,6 +140,18 @@
         { "name": "time", "type": "f32", "default": 1000000 },
         { "name": "brought", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "Shortage",
+      "description": "How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on. A kind that the game keeps no reserve of never lacks. All three are 0 while there is no Site in front, or once it is built.",
+      "replicable": false,
+      "fields": [
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "kind", "type": "u32", "default": 4294967295, "ref": "resource" },
+        { "name": "needed", "type": "f32", "default": 0 },
+        { "name": "lacking", "type": "f32", "default": 0 },
+        { "name": "lacking_now", "type": "f32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -173,6 +185,14 @@
       "reads": ["transform2d.Owner", "Supply", "transform3d.Position", "transform3d.Rotation"],
       "writes": ["Site"],
       "after": ["bring"]
+    },
+    {
+      "name": "count",
+      "description": "Counts what the Site in front of a Bringer asks for, for every Shortage.",
+      "stage": "FixedUpdate",
+      "reads": ["Bringer", "Site", "Supply", "tag.Tag", "reserve.Reserve", "transform2d.Owner"],
+      "writes": ["Shortage"],
+      "after": ["build"]
     },
     {
       "name": "show",

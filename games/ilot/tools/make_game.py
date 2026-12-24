@@ -75,20 +75,39 @@ def sea():
 def camp(start):
     """What is there and stays: the wreck, the shelter, the trees that frame the view, the boulders. What can be
     gathered is the story's."""
-    taken = {"fire", "log", "coconut", "coconut_far", "rope", "palm_near"}
+    taken = {"shelter", "fire", "log", "coconut", "coconut_far", "rope", "palm_near"}
     x, z = start
     trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
-    return [one for one in isle.camp(start) if one.get("name") not in taken] + [
+    made = [one for one in isle.camp(start) if one.get("name") not in taken] + [
         isle.stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk)]
+    for one in made:
+        if one.get("name") in ("palm_near", "palm_behind"):
+            one["components"].update(answers("too_big"))
+    return made
+
+
+def answers(action):
+    """What the hatchet cannot do anything to, and that says so when it is struck."""
+    return {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
 
 
 def nature():
-    """The island's nature, less the driftwood: here it is there to be gathered."""
+    """The island's nature, less the driftwood and the small stones: here they are there to be gathered. Its rocks are too
+    big for a hand, and its trees answer the hatchet."""
     made, skip = [], False
     for one in isle.nature():
         if "name" in one:
             skip = one["name"] == "flotsam"
-        if not skip:
+        parts = one["components"]
+        choice = parts.get("scatter3d.Choice", {})
+        skip_one = choice.get("scatter") == "shells" and choice["model"].startswith("galets")
+        if one.get("name") == "shore_rocks":
+            parts["scatter3d.Scatter"].update(scale_low=0.85, scale_high=1.2)
+        elif one.get("name") in ("palms", "hill_palms", "forest"):
+            parts.update(answers("too_big"))
+        elif one.get("name") == "young_palms":
+            parts.update(answers("too_thin"))
+        if not skip and not skip_one:
             made.append(one)
     return made
 
@@ -123,13 +142,14 @@ def hands_heard():
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("brought", "put_wood_1", 3, 0.8), ("rub", "whoosh", 1, 0.3),
         ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("lights_beacon", "ignite", 1, 1),
-        ("grills", "sizzle", 1, 0.25), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
+        ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
+        ("too_big", "knock_1", 2, 1), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
         *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES if name not in ("end", "night")],
     ]
     made = [entity(None, {"sound.Sound": {
         "sound": sound, "action": action, "volume": volume, **({"variants": many} if many > 1 else {}),
-        **({"pitch_spread": 0.05} if not sound.startswith(("step_done", "success", "deny")) else {})}})
+        **({"pitch": 0.6} if action == "too_big" else {}), **({"pitch_spread": 0.05} if not sound.startswith(("step_done", "success", "deny")) else {})}})
         for action, sound, many, volume in heard_once]
     # The reel turns and the line complains, as the fish pulls.
     made += [entity(f"heard_{sound}", {"sound.Loop": {"sound": sound, "volume": 0, "fade": 0.1}},
@@ -298,9 +318,9 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 1,
+        "save_edition": 2,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
-                       "fishes, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
+                       "fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
                        "build her a cabin, then lights a beacon that another raft answers. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
