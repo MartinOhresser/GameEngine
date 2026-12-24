@@ -223,7 +223,8 @@ def thoughts():
             entity(None, press(f"lost_{step}", f"lost_{step}", LOST_AFTER), while_on(f"step_{step}")),
             *[entity(f"starts_{said}", while_on(f"step_{step}", False, "held_still", True), {
                 "dialogue.Start": {"action": f"lost_{step}", "talk": said, "on": "thoughts", "priority": len(rows) - i},
-                **({"dialogue.Condition": {"source": flag, "field": ON, "min": 0, "max": 0}} if flag else {})})
+                **({"dialogue.Condition": {"source": flag.removeprefix("not "), "field": ON, **dict.fromkeys(
+                    ("min", "max"), int(flag.startswith("not ")))}} if flag else {})})
               for i, (flag, said) in enumerate(rows)])],
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,

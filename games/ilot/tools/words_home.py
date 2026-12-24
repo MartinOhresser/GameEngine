@@ -36,7 +36,8 @@ LOST = {
         ("water", ("has_pot", "spring_found", None)), ("rod", ("has_rope", None)), ("fish", ("caught_enough", None)),
         ("shelter", ("shelter_ready", None)), ("camp", ("camp_fed", None)), ("wood", (None,)), ("cabin", ("cabin_sited", None)),
         ("night", ("fire_fed", None)), ("sign", (None,)), ("boat", ("has_planks", "has_rope_wreck", None)), ("sail", (None,)),
-        ("raft", (None,)), ("home", (None,)), ("settle", ("wreck_told", None)), ("beacon", ("has_logs", "has_beacon", None)))}
+        ("raft", (None,)), ("home", (None,)), ("settle", ("wreck_told", None)), ("beacon", ("has_logs", "has_beacon", None)),
+        ("basile", (None,)), ("house", ("has_house_site", "not wants_stones", None)))}
 # answer: the action it raises, for the story to send her there
 TASKS = {"wood": "task_wood", "pick": "task_pick", "fish": "task_fish", "rest": "task_rest"}
 
@@ -177,13 +178,13 @@ AGAIN = {
 
 # step: its lines, as in words_sea.py. Those with ON are flags of the story. "week" is no step: it details one line of
 # "settle", for when the player is near the stores. "storm" is there while the fire has to be saved.
-ON, AMOUNT, SHARE, NUMBER = sea.ON, sea.AMOUNT, "build3d.Bringer.share", "rules.Number.value"
+ON, AMOUNT, NUMBER = sea.ON, sea.AMOUNT, "rules.Number.value"
 GOALS = {
     **sea.GOALS,
     "shells": [("shell", "shell", AMOUNT, 3)],
     "water": [("pot", "has_pot", ON, 1), ("spring", "spring_found", ON, 1), ("fill", "pot_full", ON, 1),
               ("boil", "has_drunk", ON, 1)],
-    "shelter": [("wood", "wood", AMOUNT, 4), ("leaf", "leaf", AMOUNT, 6), ("build", "carrier", SHARE, 1)],
+    "shelter": [("wood", "wood", AMOUNT, 4), ("leaf", "leaf", AMOUNT, 6), ("build", "has_shelter", ON, 1)],
     "camp": [("logs", "camp_logs", NUMBER, 2), ("sleep",)],
     "boat": [("plank", "plank", AMOUNT, 12), ("rope", "rope", AMOUNT, 1), ("mend",)],
     "settle": [("salvage", "wreck_down", ON, 1), ("cabin_two", "has_cabin_two", ON, 1), ("rainwater", "has_rainwater", ON, 1),
@@ -194,7 +195,7 @@ GOALS = {
     "beacon": [("beacon_wood", "wood", AMOUNT, 20), ("beacon_place", "has_beacon", ON, 1), ("beacon_light",)],
     "basile": [("talk",)],
     "house": [("stone", "stone", AMOUNT, 60), ("plank", "plank", AMOUNT, 20), ("wood", "wood", AMOUNT, 12),
-              ("leaf", "leaf", AMOUNT, 8), ("build", "carrier", SHARE, 1)],
+              ("leaf", "leaf", AMOUNT, 8), ("build", "has_house", ON, 1)],
 }
 # What each thing takes, by kind, all its stages together. A thought says it as the step begins; hud.py writes the lines that
 # count it, with the names of gain.<kind>.
@@ -511,6 +512,14 @@ _WORDS = {
                             "The notebook, a bit of beach, and all this wood in a single pile."),
     "think.lost.beacon.3": ("Il faut attendre la nuit pour l'allumer. Lui et moi, nous patientons.",
                             "It must be lit at night. We are waiting, the two of us."),
+    "think.lost.basile.1": ("Quelqu'un attend sur la plage, au nord du feu. Allons lui dire bonjour.",
+                            "Someone is waiting on the beach, north of the fire. Let us say hello."),
+    "think.lost.house.1": ("Au sud de la plage, il y a de la place. J'y pose la maison, avec le carnet.",
+                           "There is room south of the beach. The house goes there, with the notebook."),
+    "think.lost.house.2": ("Des pierres ? Les rochers fendus de la plage, au sud, et ma hachette.",
+                           "Stones? The cracked rocks of the beach, to the south, and my hatchet."),
+    "think.lost.house.3": ("Je reste près de la maison, j'y apporte tout, puis je frappe.",
+                           "I stay by the house, bring everything there, then strike."),
     # --- what the hands can do
     "do.shell": ("Ramasser le coquillage", "Pick up the shellfish"), "do.pot": ("Prendre la marmite", "Take the pot"),
     "do.take_coconut": ("Ramasser la noix de coco", "Pick up the coconut"),
@@ -542,6 +551,8 @@ _WORDS = {
     "do.lift": ("Soulever le rocher", "Lift the rock"),
     "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),
     "say.big_rock": ("Trop lourd pour moi. Une plus petite fera l'affaire.", "Too heavy for me. A smaller one will do."),
+    "say.cracked": ("Fendu, mais trop lourd. À la hachette, il fera de belles pierres.",
+                    "Cracked, but too heavy. With the hatchet, it will make fine stones."),
     "say.salty": ("Salée. Évidemment.", "Salty. Of course."),
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
     "say.boiled": ("L'eau est bonne à boire", "The water is fit to drink"),
