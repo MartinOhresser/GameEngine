@@ -10,7 +10,7 @@ Conventions : Y en haut, mètres, origine au centre de la base, l'avant vers +z 
 
 ## Les personnages
 
-`habitant` (6 allures), `enfant` (2), `maelle`, `joss` et `matelot` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
+`habitant` (6 allures), `enfant` (2), `maelle`, `basile` (redingote prune, lunettes, sacoche à comptes), `joss` et `matelot` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
 
 ```
 habitant > hanches > torse > tete
