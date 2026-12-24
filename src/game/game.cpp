@@ -566,10 +566,18 @@ bool is_package_id(std::string_view text) {
     return segments >= 2 && !segment_start;
 }
 
-/// The optional `title`, `version`, `save_edition`, `id` and `icon`: how the game presents itself.
+/// The optional `title`, `listed`, `version`, `save_edition`, `id` and `icon`: how the game
+/// presents itself.
 void read_identity(const Context& context, Checker& checker, const json::Value& root,
                    Manifest& manifest) {
     static_cast<void>(checker.text(root, "title", "", false, manifest.title));
+    if (const json::Value* listed = root.find("listed"); listed != nullptr) {
+        if (listed->is_bool()) {
+            manifest.listed = listed->as_bool();
+        } else {
+            checker.error("listed", "expected true or false");
+        }
+    }
     std::string version;
     if (checker.text(root, "version", "", false, version) && !version.empty()) {
         if (is_version(version)) {
@@ -618,11 +626,11 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     }
     checker.reject_unknown(
         *object, "",
-        {"$schema",     "schema_version", "name",        "description", "title",   "version",
-         "id",          "icon",           "modules",     "simulation",  "window",  "params",
-         "lists",       "locale",         "strings",     "atlases",     "prefabs", "scenes",
-         "scenarios",   "input",          "start_scene", "settings",    "models",  "grids",
-         "save_edition"});
+        {"$schema",      "schema_version", "name",        "description", "title",   "version",
+         "id",           "icon",           "modules",     "simulation",  "window",  "params",
+         "lists",        "locale",         "strings",     "atlases",     "prefabs", "scenes",
+         "scenarios",    "input",          "start_scene", "settings",    "models",  "grids",
+         "save_edition", "listed"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {

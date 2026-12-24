@@ -396,6 +396,7 @@ LauncherResult run_launcher(Backend& backend, const game::LoadedGame& launcher,
         err << error << '\n';
         return {};
     }
+    std::erase_if(games, [](const game::GameSummary& summary) { return !summary.listed; });
     Session session(backend, launcher, launcher_manifest, modules, options, std::move(games), err);
     return session.run();
 }

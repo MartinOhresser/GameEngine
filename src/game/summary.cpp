@@ -42,6 +42,7 @@ GameSummary summarize(const LoadedGame& loaded, std::string_view directory,
     summary.prefabs = loaded.game.prefabs.size();
     summary.scenes = loaded.game.scenes.size();
     summary.scenarios = loaded.game.scenarios.size();
+    summary.listed = manifest.listed;
     summary.valid = loaded.ok();
     for (const module::Diagnostic& problem : loaded.diagnostics) {
         summary.problems.push_back(problem.to_string());
@@ -75,6 +76,7 @@ json::Value to_json(const GameSummary& summary) {
     object.set("prefabs", Value::integer(static_cast<std::int64_t>(summary.prefabs)));
     object.set("scenes", Value::integer(static_cast<std::int64_t>(summary.scenes)));
     object.set("scenarios", Value::integer(static_cast<std::int64_t>(summary.scenarios)));
+    object.set("listed", Value::boolean(summary.listed));
     object.set("valid", Value::boolean(summary.valid));
     object.set("problems", std::move(problems));
     return object;

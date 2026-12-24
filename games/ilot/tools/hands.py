@@ -18,6 +18,9 @@ FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is se
 TOOLS = ["empty", "axe", "rod"]
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
+NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
+# plan of story.py: what is drawn on the page of the notebook while it is the one chosen
+DRAWN = {"shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other"}
 
 
 def player(start, yaw):
@@ -142,9 +145,11 @@ def building():
             "build3d.Bringer": {"action": "act", "range": 3.4, "rest": 0.22, "brought_action": "brought",
                                 "empty_action": "nothing_left"},
             "phase.ActiveIn": {"phases": ["axe"]}}),
-        entity("notebook", held("plan"), {
-            "model3d.Model": {"model": "notebook", "scale": 0.9},
-            "model3d.InView": {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}}),
+        entity("notebook", held("plan"), {"model3d.Model": {"model": "notebook", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK)}),
+        *[entity(f"notebook_{name}", {
+            "model3d.Model": {"model": f"notebook_{drawn}", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK),
+            "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
+          for name, drawn in DRAWN.items()],
         entity("plan_opens", goes("plan", ["empty", "axe", "rod"], "plan"), while_on("may_plan")),
         *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("placed", "home", "plan")],
     ]
