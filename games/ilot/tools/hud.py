@@ -34,8 +34,9 @@ class words:
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
     # What the house takes is counted with what is in its walls already.
-    GOALS["house"] = [(name, f"house_{name}", NUMBER, many) if name in ending.HOUSE else (name, source, field, many)
-                      for name, source, field, many in words_home.GOALS["house"]]
+    # (That it is built is asked of the house: the hands know how far any building site is, once near it.)
+    GOALS["house"] = [(name, f"house_{name}", NUMBER, many) if name in ending.HOUSE else (name, "has_house", "toggle.Toggle.on", many)
+                      for name, _, _, many in words_home.GOALS["house"]]
     # Under those of the step: what the pile still lacks, for who stands by it, and the fire in the storm.
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
@@ -121,7 +122,7 @@ GOALS = {
     "shelter": [("fell", "shelter_ready", ON, 1), *words.GOALS["shelter"]],
     "water": [*words.GOALS["water"][:-1], ("wood", "wood", AMOUNT, 1), words.GOALS["water"][-1]],
     "wood": [("fell", "cabin_ready", ON, 1), ("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
-    "cabin": [("place", "cabin_sited", ON, 1), ("build", "carrier", "build3d.Bringer.share", 1)],
+    "cabin": [("place", "cabin_sited", ON, 1), ("build", "has_cabin", ON, 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
     **{step: rows for step, rows in words.GOALS.items() if step not in ("shelter", "water")},
 }

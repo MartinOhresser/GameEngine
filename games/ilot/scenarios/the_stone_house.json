@@ -1147,6 +1147,7 @@
   ],
   "expect": [
     {"at": 13254, "check": "hud_goal_house_stone.text2d.Text.value == 60"},
+    {"at": 13254, "check": "hud_goal_house_build.text2d.Text.value == 0"},
     {"at": 18688, "check": "ended.toggle.Toggle.on == true"},
     {"at": 18810, "check": "scene is title"}
   ]

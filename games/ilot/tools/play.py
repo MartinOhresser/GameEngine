@@ -740,7 +740,7 @@ def builds_in_stone(p):
     if amount(p, "plank") < 20:
         strikes_wreck(around_the_wreck(p, 0), lambda: amount(p, "plank") >= 20)
     gathers_wood(around_the_wreck(p, 0), 12, 8)
-    p.then("hud_goal_house_stone.text2d.Text.value == 60")
+    p.then("hud_goal_house_stone.text2d.Text.value == 60").then("hud_goal_house_build.text2d.Text.value == 0")
     return builds(p, *STONE_HOUSE, (0, 7), "has_house", "plan_house")
 
 
