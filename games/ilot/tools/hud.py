@@ -23,6 +23,7 @@ class words:
     TALKS = {**words_home.TALKS, "think_dusk": ([(None, "think.dusk.1")], [])}
     THOUGHTS = {"evening_nears": "think_dusk"} | words_home.THOUGHTS
     CHATTER = words_home.CHATTER
+    LOST = {step: rows for step, rows in words_home.LOST.items() if step in story.NAMES}
     # (the talk of the house waits until all three are before it)
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
@@ -38,20 +39,14 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = ending.WORDS | beginning.WORDS | {
-        "do.lift": ("Soulever le rocher", "Lift the rock"),
-        "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
-        "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
-        "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
-        "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
-        "goal.wood.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
-    }
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
 
 
 GOLD = 0xFFD88A
+LOST_AFTER = 120 * 60               # ticks
 ASIDE = 330                         # pixels from the top: under the goals of "settle"
 icons.ICONS["water"] = [
     ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
@@ -232,6 +227,14 @@ def thoughts():
           for action, thought in words.THOUGHTS.items()],
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "busy": 1}})
           for action, said in words_home.RETURNS.items()],
+        # At the same step for two minutes, and nothing being said: the first of its rows that is still to be done.
+        *[one for step, rows in words.LOST.items() for one in (
+            entity(None, press("wakes" if step == "wake" else f"begin_{step}", f"lost_{step}", LOST_AFTER)),
+            entity(None, press(f"lost_{step}", f"lost_{step}", LOST_AFTER), while_on(f"step_{step}")),
+            *[entity(f"starts_{said}", while_on(f"step_{step}", False, "held_still", True), {
+                "dialogue.Start": {"action": f"lost_{step}", "talk": said, "on": "thoughts", "priority": len(rows) - i},
+                **({"dialogue.Condition": {"source": flag, "field": ON, "min": 0, "max": 0}} if flag else {})})
+              for i, (flag, said) in enumerate(rows)])],
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
@@ -280,7 +283,8 @@ def news():
     return [
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
-        *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("nothing_left", "nothing_left"),
+        *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
+        *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),

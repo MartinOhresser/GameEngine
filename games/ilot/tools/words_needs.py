@@ -49,7 +49,7 @@ _WORDS = {
                        "My stomach is complaining. Fish or coconut, it will take either."),
     "think.thirsty.1": ("J'ai soif. La mer, ça ne compte pas. Une noix de coco, si.",
                         "I am thirsty. The sea does not count. A coconut does."),
-    "think.thirsty.2": ("J'ai la gorge sèche. Il me faut une noix de coco.", "My throat is dry. I need a coconut."),
+    "think.thirsty.2": ("J'ai la gorge sèche. De l'eau, ou une noix de coco, vite.", "My throat is dry. Water, or a coconut, quick."),
     "think.hunger_blurs.1": ("La tête me tourne. Il faut que je mange, vite.", "My head is spinning. I must eat, quickly."),
     "think.thirst_blurs.1": ("Je vois flou. Il faut que je boive, vite.", "Everything is a blur. I must drink, quickly."),
     # --- awake again, before there is anyone else
