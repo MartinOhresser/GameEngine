@@ -2,6 +2,8 @@
 
 Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin : il montre comment les modules se combinent, et sa doc dit ce qui réalise chaque chose. Ce qu'offrent les modules eux-mêmes se lit dans le catalogue (`gectl catalog`), jamais dans une liste figée.
 
+Certains de ces dossiers ne sont pas des jeux mais des exemples ou des essais (`sparks`, `pilot`, `move_sprite`, `kit_demo`, `gestes3d`, `ile3d`) : leur manifeste dit `"listed": false`, et le lanceur ne les montre pas ([MANIFEST.md](MANIFEST.md)).
+
 ## Par besoin
 
 | Besoin | Jeu de référence | À lire |
@@ -27,18 +29,15 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Une cinématique : bandes noires, personnage figé, phases, enchaînement de scènes | `games/lueur` (scènes `prologue`, `ending`) | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Jouer au doigt sur un téléphone : boutons et joystick à l'écran, ou un geste de glisser | `games/doodle_jump`, `games/treasure_run` (boutons, joystick), `games/game_2048` (glisser) | [UI.md](UI.md), [TESTING.md](TESTING.md) (`"screen"`) |
 | Creuser un grand terrain : roches dures, liquides, minerais enfouis, expéditions, améliorations à acheter, simulateur d'économie | `games/profondeurs` | [GAME_PROFONDEURS.md](GAME_PROFONDEURS.md) |
-| **La 3D** : formes, caméra qui tourne, lumière du soir, brouillard, et un objet de la logique 2D dessiné en 3D (2.5D) | `games/formes3d` | [RENDERING_3D.md](RENDERING_3D.md) |
-| **Un monde en 3D** : une île dont un script calcule le relief, colorée par hauteur et par pente, où un corps marche ; sa jungle, ses palmiers, ses rochers et ses coquillages semés par des règles, une épave et un camp, la mer autour, de l'aube à la nuit (feu, lucioles, vent, sons placés) | `games/ile3d` | [RENDERING_3D.md](RENDERING_3D.md#le-relief) |
-| **Un lieu 3D vivant** : feu, fumée, étincelles, lucioles, vent, éclaboussure, copeaux et poussière sur une action ; plantes qui se balancent, coup qui se sent (secousse, arrêt bref, rebond) ; sons qui viennent de quelque part ; jour et nuit | `games/ambiance3d` | [RENDERING_3D.md](RENDERING_3D.md#les-particules-et-le-vent) |
-| **Un jeu en 3D** : une bille qui roule (physique, pentes, rebonds), caméra qui suit et tourne, objets à ramasser, points de sauvegarde, chute, sortie, trois niveaux gagnés par des scénarios | `games/roulis` | [GAME_ROULIS.md](GAME_ROULIS.md), [RENDERING_3D.md](RENDERING_3D.md) |
-| **À la première personne** : regarder à la souris, au stick ou au doigt, marcher, courir, sauter, monter un escalier ; viser une chose et l'utiliser (porte, objet à prendre), pause qui libère la souris | `games/promenade3d` | [RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne) |
-| **Une interface discrète en vue à la première personne** : viseur et invite, stocks, gain au ramassage, objectif à coches, heure, carnet, pensées, dialogue avec réponses, tactile | `games/interface3d` | [HUD.md](HUD.md) |
-| **Confier une tâche à quelqu’un** : montrer un travail à un habitant qui récolte, rapporte à la réserve en contournant un mur, recommence, s’arrête quand elle est pleine ou change de travail | `games/personnages3d` (scène `chores`) | [MODULES.md](MODULES.md), module `jobs` |
-| **Laisser ses affaires et se réveiller ailleurs** : évanouissement, sac qui garde ce qu’on portait et se reprend, retour au meilleur abri bâti | `games/personnages3d` (scène `faint`) | [MODULES.md](MODULES.md), modules `reserve` (Stash) et `checkpoint` (Spot, Return) |
+| **Un monde en 3D vivant** (feu, vent, éclats, sons placés, jour et nuit) : une île dont un script calcule le relief, colorée par hauteur et par pente, où un corps marche ; sa jungle, ses palmiers, ses rochers et ses coquillages semés par des règles, une épave et un camp, la mer autour, de l'aube à la nuit (feu, lucioles, vent, sons placés) | `games/ile3d` | [RENDERING_3D.md](RENDERING_3D.md#le-relief) |
+| **La 3D, simplement** : formes, lumière du soir, brouillard ; une bille qui roule (physique, pentes, rebonds), caméra qui suit et tourne, objets à ramasser, points de sauvegarde, chute, sortie, trois niveaux gagnés par des scénarios | `games/roulis` | [GAME_ROULIS.md](GAME_ROULIS.md), [RENDERING_3D.md](RENDERING_3D.md) |
+| **Une interface discrète en vue à la première personne** : viseur et invite, stocks, gain au ramassage, objectif à coches, heure, carnet, pensées, dialogue avec réponses, tactile | `games/ilot` | [HUD.md](HUD.md) |
+| **Confier une tâche à quelqu’un** : montrer un travail à un habitant qui récolte, rapporte à la réserve en contournant un mur, recommence, s’arrête quand elle est pleine ou change de travail | module `jobs` | [MODULES.md](MODULES.md), module `jobs` |
+| **Laisser ses affaires et se réveiller ailleurs** : évanouissement, sac qui garde ce qu’on portait et se reprend, retour au meilleur abri bâti | modules `reserve` et `checkpoint` | [MODULES.md](MODULES.md), modules `reserve` (Stash) et `checkpoint` (Spot, Return) |
 | Faire parler quelqu'un : répliques, choix, conditions, pensées | module `dialogue` | [DIALOGUES.md](DIALOGUES.md) |
 | **Les gestes à la première personne** : lancer, attendre une touche, répondre à temps, tenir une tension ; frapper en rythme avec le bon outil, abattre, casser, récolter ; choisir un plan, le poser et le bâtir par étapes ; monter dans une barque, ramer coup par coup, prendre un passager et débarquer ; un tirage pondéré par le lieu et l'heure ; des scénarios qui répondent au jeu | `games/gestes3d` | [GESTES.md](GESTES.md) |
-| **Une histoire complète à la première personne** : des étapes qui s'enchaînent, un objectif toujours visible, des outils gagnés un à un, une cabane à bâtir, un personnage à qui parler, un titre et une fin ; des scénarios écrits par un robot qui joue | `games/ilot` | [GAME_ILOT.md](GAME_ILOT.md) |
-| **Des personnages 3D vivants** : ils marchent sans que leurs pieds glissent, travaillent avec un outil en main, s'assoient, saluent quand on approche ; une foule de cent ou trois cents pour mesurer | `games/personnages3d` | [RENDERING_3D.md](RENDERING_3D.md#donner-vie-à-un-modèle) |
+| **Une histoire complète à la première personne** : marcher, sauter, viser une chose et l'utiliser ; des étapes qui s'enchaînent, un objectif toujours visible, des outils gagnés un à un, une cabane à bâtir, un personnage à qui parler, un titre et une fin ; des scénarios écrits par un robot qui joue | `games/ilot` | [GAME_ILOT.md](GAME_ILOT.md) |
+| **Des personnages 3D vivants** : ils marchent sans que leurs pieds glissent, travaillent avec un outil en main, s'assoient, saluent quand on approche | `games/ilot` | [RENDERING_3D.md](RENDERING_3D.md#donner-vie-à-un-modèle) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 
 ## Les images

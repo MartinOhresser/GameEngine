@@ -196,7 +196,9 @@ def notebook():
     wood, leaf = (lambda many, kind=kind: {kind: (kind, many)} for kind in ("wood", "leaf"))
     takes = {"shelter": wood(4) | leaf(6), "cabin": wood(10) | leaf(4), "beacon": wood(story.BEACON_WOOD),
              **{work: {kind: (kind, many) for kind, many in made.items()} for work, made in settle.TAKES.items()}}
-    made = hud.notebook([(name, f"plan.{name}", f"plan.{name}.words", needs) for name, needs in takes.items()], page="no_page")
+    # Above the notebook in the hand, that shows the same drawing: neither hides the other.
+    made = hud.notebook([(name, f"plan.{name}", None, needs) for name, needs in takes.items()], page="no_page",
+                        at=(0, 0.31), width=280, height=272)
     for one in made:    # each is told by its own plan, not by a number
         shown = one["components"].get("bind.ShownWhen", {})
         if shown.get("from") == "no_page":

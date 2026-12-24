@@ -1,7 +1,7 @@
 """What a game shows over its world while it is played: what is aimed at and what can be done with it, what
 is carried, what was just gained, what there is to do, the time of day, a notebook, what people say. Discreet:
 a thing is there only while it is of use, and as wide as its words, in every language. Made for a view in the
-first person; most of it serves any game. See docs/HUD.md and games/interface3d.
+first person; most of it serves any game. See docs/HUD.md and games/ilot.
 
     hud = Hud(kit)
     scene += hud.device() + hud.aim() + hud.stores(STORES) + hud.gains(STORES) + hud.goals(GOALS)
@@ -420,32 +420,35 @@ class Hud:
     def notebook(self, pages, toggle="notebook", page="notebook_page", field=NUMBER, keys=(), at=(0, 0.5), dx=34,
                  width=330, height=440, turns=None):
         """An open page at the side of the view, while the toggle is on: what can be built. pages: (name of its
-        drawing, title, words, {picture: (tag of the stock, how many)}); the one shown is the number field of the
+        drawing, title, words or None, {picture: (tag of the stock, how many)}); with no words the drawing and the title are
+        closer to the edge, for a page that is not high; the one shown is the number field of the
         entity tagged page (0: the first). keys: (words of the key, of the pad, what it does) under the page. turns: the actions that turn the pages, for a
         finger on its arrows."""
         look = self.look
         on, opened = self.when(toggle, "toggle.Toggle.on"), (toggle, "toggle.Toggle.on", 1, 1)
         left = dx + width / 2
         made = [self.kit.place("hud_page", at, left, 0, {**self.frame("paper", (0, 0), width=width, height=height), **on})]
-        top = -height / 2
+        top, short = -height / 2, all(words is None for _, _, words, _ in pages)
+        drawn, titled, foot = (22 + (width - 60) * 0.31, 46 + (width - 60) * 0.62, 38) if short else (118, 226, 66)
         ink = lambda words, size, colour=None, pivot=(0.5, 0.5), **more: self.text(
             words, size, colour or look.paper_ink, pivot, shadow=0, **more)
         for number, (sketch, title, words, needs) in enumerate(pages):
             this = self.when(page, field, number, number, also=opened)
             made += [
-                self.kit.place(self._name("sketch"), at, left, top + 118, {"sprite2d.Sprite": {
+                self.kit.place(self._name("sketch"), at, left, top + drawn, {"sprite2d.Sprite": {
                     "atlas": "hud_sketch", "frame": list(self.sketches).index(sketch), "width": width - 60,
                     "height": (width - 60) * 0.62, "screen": True, "unlit": True, "layer": look.layer + 2}, **this}),
-                self.kit.place(self._name("page"), at, left, top + 226, {**ink(title, 24), **this}),
-                self.kit.place(self._name("page"), at, left, top + 262, {**ink(words, 17, look.paper_pale, (0.5, 0),
-                                                                              wrap=width - 56), **this})]
-            row, entity = self.stack("needs", at, left, height / 2 - 66, (0.5, 0.5), this, gap=20)
+                self.kit.place(self._name("page"), at, left, top + titled, {**ink(title, 24), **this})]
+            if words:
+                made.append(self.kit.place(self._name("page"), at, left, top + 262, {
+                    **ink(words, 17, look.paper_pale, (0.5, 0), wrap=width - 56), **this}))
+            row, entity = self.stack("needs", at, left, height / 2 - foot, (0.5, 0.5), this, gap=20)
             made.append(entity)
             for order, (picture, (kind, many)) in enumerate(needs.items()):
                 made += self._need(row, order, picture, kind, many, this)
         if len(pages) > 1:
             for sign, side in (("before", -1), ("after", 1)):
-                place = (at, left + side * (width / 2 - 20), top + 118)
+                place = (at, left + side * (width / 2 - 20), top + drawn)
                 made.append(self.kit.place(f"hud_page_{sign}", *place, {**self.sprite(sign, 18, look.paper_pale), **on}))
                 if turns:   # (apart: a button gives its picture the frame of a button)
                     made.append(self.kit.place(f"hud_turn_{sign}", *place, {"touch_controls.TouchButton": {

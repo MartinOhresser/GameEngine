@@ -20,7 +20,8 @@ namespace {
 const std::string root = GE_SOURCE_DIR;
 const std::string launcher_path = root + "/tools/launcher/game.json";
 
-/// A folder with two games (coin_dash, then doodle_jump), as a copy of those of the repository:
+/// A folder with two games (coin_dash, then doodle_jump), as a copy of those of the repository,
+/// after a trial that is not listed (a copy of pilot), which the launcher must leave out:
 /// the tests count on the order and the names of the games of the list, which must not change
 /// each time a game is added to games/.
 const std::string& games_folder() {
@@ -34,6 +35,8 @@ const std::string& games_folder() {
             fs::copy(fs::path(root) / "games" / name, target / name,
                      fs::copy_options::recursive | fs::copy_options::overwrite_existing, ignored);
         }
+        fs::copy(fs::path(root) / "games" / "pilot", target / "a_trial",
+                 fs::copy_options::recursive | fs::copy_options::overwrite_existing, ignored);
         return target.generic_string();
     }();
     return folder;

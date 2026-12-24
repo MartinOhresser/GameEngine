@@ -43,7 +43,7 @@ Dans un monde 3D, le module `sound3d` fait venir les sons de quelque part. `soun
 
 Deux lieux voisins se fondent d'eux-mêmes quand le joueur passe de l'un à l'autre : leurs `reach` se recouvrent. Plusieurs sources du même son en boucle (trois torches) ne font qu'une voix, au volume de la plus proche, qui vient d'entre elles. Un coup ou un pas entendu souvent prend `variants` et `pitch_spread`.
 
-Jeu de référence : `games/ambiance3d` (ressac, feuilles, grillons, feu, coup de hache, pas), dont les sons sont faits par script (`tools/gamekit/sounds.py` : `surf`, `leaves`, `crickets`, `fire`, `chop`, `step`, `splash`).
+Jeu de référence : `games/ilot` (ressac, feuilles, grillons, feu, coup de hache, pas), dont les sons sont faits par script (`tools/gamekit/sounds.py` : `surf`, `leaves`, `crickets`, `fire`, `chop`, `step`, `splash`).
 
 ## Faire des sons par script
 

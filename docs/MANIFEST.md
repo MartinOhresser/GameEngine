@@ -33,6 +33,7 @@ Les fichiers acceptent les **commentaires** (`// …`, `/* … */`) et les **vir
 | `description` | texte libre, facultatif |
 | `save_edition` | un nombre entier, 0 par défaut : l'édition des parties sauvegardées (`saved_game`). On l'augmente quand une mise à jour change trop le jeu pour qu'une partie déjà commencée puisse continuer : elle est alors refusée, et le titre le dit (`saved_game.Load.older`). À 0, toutes les parties se reprennent |
 | `title`, `version`, `id`, `icon` | comment le jeu se présente, tout facultatif : `title` est le nom affiché (par défaut le nom, rendu lisible), `version` est `1.2.3` (0.1.0 par défaut), `id` est l'identité dans un paquet, `ge.games.mon_jeu` (par défaut `ge.games.` + le nom), `icon` est un PNG du dossier du jeu |
+| `listed` | `true` par défaut ; `false` pour un exemple ou un essai : le lanceur ne le propose pas, `gectl list` le vérifie toujours |
 | `modules` | modules utilisés, dépendances comprises (`screen_wrap` exige `transform2d`) |
 | `simulation` | `tick_rate` (1 à 1000, 60 par défaut) et `seed` (≥ 0, 0 par défaut) |
 | `window` | taille en pixels de la zone où le jeu dessine : `{"width": 800, "height": 600}` par défaut ; l'interface s'ancre à ses bords (`ui`). `"adapt": true` fait suivre la forme de l'écran (voir [UI.md](UI.md#la-fenêtre)) |
