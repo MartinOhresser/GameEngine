@@ -4,6 +4,8 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/snapshot.hpp"
+#include "ge/mod/camera3d/camera3d.gen.hpp"
 #include "ge/mod/sound/sound.gen.hpp"
 #include "ge/mod/sound3d/sound3d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
@@ -74,6 +76,32 @@ bool close_to(float a, float b) {
 }
 
 } // namespace
+
+TEST_CASE("sound3d: a game taken up again is heard from its camera at its first tick") {
+    const auto play = []() {
+        auto scene = std::make_unique<Scene>();
+        ge::mod::camera3d::install(scene->app);
+        return scene;
+    };
+    const auto whole = play();
+    const ge::ecs::Entity camera = whole->app.world().spawn();
+    CHECK(whole->app.world().insert(camera, transform3d::Position{0.0F, 0.0F, 30.0F}));
+    CHECK(whole->app.world().insert(camera, ge::mod::camera3d::Camera{}));
+    sound3d::Source source;
+    source.full = 1.0F;
+    source.reach = 100.0F;
+    const ge::ecs::Entity far = whole->spawn(transform3d::Position{}, source);
+    whole->app.run_frames(5);
+    const ge::app::Snapshot copy = ge::app::take_snapshot(whole->app);
+    CHECK(copy.ok());
+    const auto again = play();
+    CHECK(ge::app::restore_snapshot(again->app, copy.bytes).ok());
+    whole->app.run_frames(1);
+    again->app.run_frames(1);
+    CHECK(again->heard(far).volume < 0.9F);
+    CHECK(again->heard(far).volume == whole->heard(far).volume);
+    CHECK(again->app.world().fingerprint() == whole->app.world().fingerprint());
+}
 
 TEST_CASE("sound3d: a sound is as loud as it is near, from the side it is on") {
     Scene scene;

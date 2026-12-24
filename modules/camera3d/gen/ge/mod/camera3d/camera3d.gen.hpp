@@ -160,6 +160,10 @@ void orbit(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void jolt(::ge::ecs::World& world);
 
+/// Makes the view again for a game taken up where it was, before its first tick: the view is not in a copy of the world, and what that tick hears or shows from it must be what it would have been.
+/// Runs in PreUpdate.
+void recall(::ge::ecs::World& world);
+
 /// Tells the renderer where the oldest Camera is and what it looks at (trembling by every Shake), between two ticks when the game is drawn in real time.
 /// Runs in Update.
 void view(::ge::ecs::World& world);

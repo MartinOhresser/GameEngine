@@ -600,9 +600,11 @@ constexpr std::array<std::string_view, 0> system_1_reads{};
 constexpr std::array<std::string_view, 1> system_1_writes{"camera3d.Shake"};
 constexpr std::array<std::string_view, 6> system_2_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "camera3d.Shake", "transform3d.Position"};
 constexpr std::array<std::string_view, 0> system_2_writes{};
-constexpr std::array<std::string_view, 5> system_3_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "transform3d.Position"};
-constexpr std::array<std::string_view, 1> system_3_writes{"camera3d.Pointer"};
-constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"camera3d.orbit", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"camera3d.jolt", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"camera3d.view", ::ge::app::Stage::Update, system_2_reads, system_2_writes}, {"camera3d.point", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
+constexpr std::array<std::string_view, 6> system_3_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "camera3d.Shake", "transform3d.Position"};
+constexpr std::array<std::string_view, 0> system_3_writes{};
+constexpr std::array<std::string_view, 5> system_4_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "transform3d.Position"};
+constexpr std::array<std::string_view, 1> system_4_writes{"camera3d.Pointer"};
+constexpr std::array<::ge::app::SystemInfo, 5> systems{{{"camera3d.orbit", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"camera3d.jolt", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"camera3d.recall", ::ge::app::Stage::PreUpdate, system_2_reads, system_2_writes}, {"camera3d.view", ::ge::app::Stage::Update, system_3_reads, system_3_writes}, {"camera3d.point", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -618,6 +620,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &orbit, "camera3d.orbit");
     app.add_system(::ge::app::Stage::FixedUpdate, &jolt, "camera3d.jolt");
+    app.add_system(::ge::app::Stage::PreUpdate, &recall, "camera3d.recall");
     app.add_system(::ge::app::Stage::Update, &view, "camera3d.view");
     app.add_system(::ge::app::Stage::FixedUpdate, &point, "camera3d.point", ::ge::app::Order::between({"camera3d.orbit"}, {}));
 }
