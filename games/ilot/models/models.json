@@ -8983,6 +8983,111 @@
    ]
   },
   {
+   "name": "basile",
+   "about": "Basile, who landed on the second raft: he kept the accounts of a ship and can do nothing with his hands.",
+   "tags": [
+    "age0",
+    "habitant"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "basile.glb",
+       "triangles": 3896
+      }
+     ],
+     "min": [
+      -0.33,
+      0.0,
+      -0.214
+     ],
+     "max": [
+      0.33,
+      1.866,
+      0.182
+     ],
+     "sockets": [
+      "charge",
+      "main_droite",
+      "main_gauche",
+      "tete"
+     ],
+     "animations": [
+      {
+       "name": "repos",
+       "duration": 4.0,
+       "loop": true
+      },
+      {
+       "name": "marche",
+       "duration": 1.0,
+       "loop": true,
+       "speed": 1.3
+      },
+      {
+       "name": "course",
+       "duration": 0.64,
+       "loop": true,
+       "speed": 3.54
+      },
+      {
+       "name": "porter",
+       "duration": 1.1,
+       "loop": true,
+       "speed": 0.99
+      },
+      {
+       "name": "frapper",
+       "duration": 1.2,
+       "loop": true,
+       "hit": 0.72
+      },
+      {
+       "name": "pecher",
+       "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "saluer",
+       "duration": 1.6,
+       "loop": true
+      },
+      {
+       "name": "asseoir",
+       "duration": 1.5,
+       "loop": false
+      },
+      {
+       "name": "epuise",
+       "duration": 5.2,
+       "loop": true
+      },
+      {
+       "name": "redresser",
+       "duration": 3.0,
+       "loop": false
+      },
+      {
+       "name": "appeler",
+       "duration": 1.3,
+       "loop": true
+      },
+      {
+       "name": "embarquer",
+       "duration": 2.8,
+       "loop": false
+      },
+      {
+       "name": "assis",
+       "duration": 4.4,
+       "loop": true
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "joss",
    "about": "Joss, the old sailor who knows how to mend hulls: grey beard, a woollen cap.",
    "tags": [
