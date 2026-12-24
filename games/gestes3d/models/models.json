@@ -61,7 +61,7 @@
   },
   {
    "name": "notebook",
-   "about": "An open notebook lying on the left hand, its pages up: the thumb holds the left page, the\n    fingers are under the cover. Its far edge is towards -z, the forearm leaves towards +z.",
+   "about": "An open notebook lying on the left hand, its pages up: the thumb holds the left page, the\n    fingers are under the cover. The right page is blank: a notebook_<drawing> at the same place fills it. Its far edge is towards -z, the forearm leaves towards +z.",
    "tags": [
     "tool",
     "in_view"
@@ -71,7 +71,7 @@
      "files": [
       {
        "file": "notebook.glb",
-       "triangles": 936
+       "triangles": 816
       }
      ],
      "min": [
@@ -83,6 +83,90 @@
       0.159,
       0.045,
       0.544
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "notebook_cabin",
+   "about": "The plan of a hut for the right page of the notebook: its roof, its walls, its door and its ground.",
+   "tags": [
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "notebook_cabin.glb",
+       "triangles": 120
+      }
+     ],
+     "min": [
+      0.02,
+      0.019,
+      -0.083
+     ],
+     "max": [
+      0.13,
+      0.03,
+      0.067
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "notebook_shelter",
+   "about": "The plan of a shelter for the right page of the notebook: a sloping roof of palm leaves on two posts.",
+   "tags": [
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "notebook_shelter.glb",
+       "triangles": 336
+      }
+     ],
+     "min": [
+      0.02,
+      0.019,
+      -0.079
+     ],
+     "max": [
+      0.131,
+      0.03,
+      0.051
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "notebook_other",
+   "about": "The plan of any work for the right page of the notebook: a square of ground, its middle and its two sizes.",
+   "tags": [
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "notebook_other.glb",
+       "triangles": 144
+      }
+     ],
+     "min": [
+      0.02,
+      0.019,
+      -0.062
+     ],
+     "max": [
+      0.128,
+      0.03,
+      0.046
      ],
      "sockets": []
     }
