@@ -222,7 +222,8 @@ def scene():
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT),
+        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT,
+                               (isle.coast(start[1] - 32) + 62, start[1] - 32)),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
@@ -337,7 +338,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 4,
+        "save_edition": 5,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

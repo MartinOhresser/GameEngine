@@ -64,6 +64,7 @@ L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game
 Deux nombres de 0 à 1 mènent l'orage. `weather` est la pluie qui tombe. `front`, plus lent, est ce qui l'accompagne : nuages, brume, vent, houle, palmiers. Il monte avant la première goutte et redescend après la dernière. Tout le reste les suit par des `bind.Bind` : pour changer l'orage, changer une borne dans `atmosphere.front()`.
 
 - **Un chantier sonne tout seul.** `pieces.site()` ajoute à la fin de chaque étape son bruit et sa poussière, choisis d'après ce que l'étape coûte (pierre, toile, palmes, bois). Chaque étape lève aussi l'action `<nom>_up_<numéro>`.
+- **La fin de l'âge** : `great_fire()` et `house_hearth()` sont des morceaux du grand feu et de la maison ; `ending()` porte la conque qui répond du large, le radeau de Basile, les jours qui filent et le titre noté dans le carnet.
 - **Une pièce fermée** donne à son air le tag `<nom>_air` et s'ajoute à `atmosphere.ROOMS` : on y marche sur des planches, et la pluie y tape sur le toit.
 - Les sons viennent de `make_sounds.py`, qui les mesure et écrit leur page d'écoute ([soundkit](../tools/soundkit/)).
 

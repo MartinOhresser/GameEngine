@@ -82,7 +82,8 @@ class Sounds(unittest.TestCase):
                      crafts.plant, crafts.pour, crafts.step_earth, crafts.clay, crafts.pot,
                      crafts.post_driven, crafts.basket, crafts.grind, crafts.net_throw,
                      crafts.net_haul, crafts.goat, crafts.gate, crafts.fill, crafts.beam_set,
-                     crafts.leaves_laid, crafts.stones_set, crafts.planks_fall, crafts.fire_takes):
+                     crafts.leaves_laid, crafts.stones_set, crafts.planks_fall, crafts.fire_takes,
+                     crafts.log_cracks, crafts.written, boats.horn, nature.days_pass):
             with self.subTest(make.__name__):
                 made = dsp.trimmed(make(rng))
                 self.assertTrue(np.isfinite(made).all())

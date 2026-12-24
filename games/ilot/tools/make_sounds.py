@@ -107,6 +107,10 @@ def works(bank):
     bank.takes("stones_set", c.stones_set, 3, -23)
     bank.takes("planks_fall", c.planks_fall, 2, -21)
     bank.one("fire_takes", c.fire_takes, -21)
+    bank.takes("log_cracks", c.log_cracks, 3, -25)
+    bank.one("horn", b.horn, -27)
+    bank.one("days_pass", n.days_pass, -29)
+    bank.one("written", c.written, -31)
 
 
 def hamlet(bank):
@@ -163,7 +167,9 @@ GROUPS = {
     "Bâtir et démonter": [
         ("beam_set", "Une poutre se pose"), ("leaves_laid", "Des palmes sur le toit"),
         ("stones_set", "Un rang de pierres"), ("planks_fall", "Un bordé de l'épave tombe"),
-        ("pot_fill", "Remplir la marmite"), ("fire_takes", "Le grand feu prend")],
+        ("pot_fill", "Remplir la marmite"), ("fire_takes", "Le grand feu prend"),
+        ("log_cracks", "Une bûche éclate dans le grand feu"), ("horn", "Du large, une conque répond"),
+        ("days_pass", "Les jours filent"), ("written", "Noté dans le carnet")],
     "Le hameau (âge 1)": [
         ("flint", "Tailler la pierre"), ("dig", "Bêcher"), ("plant", "Planter"), ("pour", "Arroser"),
         ("clay", "Pétrir l'argile"), ("pot", "Poser une poterie"), ("kiln", "Le four d'argile"),
@@ -230,6 +236,8 @@ SCENES = {
     "Après la pluie": [("drips", 1, None), ("surf", 1, None), ("leaves", 0.6, None), ("crickets", 0.6, None)],
     "À la source, puis au feu": [
         ("brook", 1, None), ("leaves", 1, None), ("pot_fill", 1, [3]), ("fire", 1, None), ("put_wood", 1, [9]), ("boil", 1, None)],
+    "Le grand feu, et la réponse du large": [
+        ("surf", 1, None), ("fire_big", 1, None), ("fire_takes", 1, [0.5]), ("log_cracks", 1, [5, 9.5, 14]), ("horn", 1, [11])],
     "On démonte l'épave, on bâtit": [
         ("surf", 1, None), ("axe", 1, [1, 2.1, 3.2]), ("planks_fall", 1, [4.2]), ("put_wood", 1, [9, 9.6, 10.2]),
         ("hammer", 1, [11, 11.8, 12.6]), ("beam_set", 1, [13.4]), ("leaves_laid", 1, [16]), ("stones_set", 1, [18.5]),
