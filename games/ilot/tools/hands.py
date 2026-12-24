@@ -16,6 +16,7 @@ import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod", "mallet"]
+PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
     "help.mallet": ("Clic gauche : apporter, puis frapper", "Left click: bring, then strike"),
@@ -159,14 +160,14 @@ def mallet():
 
 
 def changing():
-    """The mallet comes by itself before what is being built, and the hatchet comes back a moment after one turns away.
+    """The mallet takes the place of the hatchet before what is being built, which comes back a moment after one turns away.
     Whoever takes the hatchet there keeps it, until they come back or strike the site with it."""
     building = while_on("site_there", False, "site_done", True)
     at = lambda *phases: {"phase.ActiveIn": {"phases": list(phases)}}
     return [
         # It sees a little further than the hands reach.
         entity("scout", tag("scout"), {"transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
-                                       "build3d.Bringer": {"range": 3.8}}, at("axe", "mallet")),
+                                       "build3d.Bringer": {"range": 3.8}}, at(*TOOLS)),
         *[entity(name, tag(name), {"toggle.Toggle": {}}, bind(f"build3d.Bringer.{field}", "toggle.Toggle.on", "scout", low=low))
           for name, field, low in (("site_there", "site", 0), ("site_done", "share", 0.9999))],
         entity(None, watch("scout", "build3d.Bringer.site", "sees_site", 1, 1e30, once=False)),
@@ -177,6 +178,11 @@ def changing():
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
         entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True)),
         entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done")),
+        # With the rod or with nothing in hand it waits for a click: one may only be passing by, or fishing.
+        entity(None, press("act", "wants_mallet"), building),
+        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_axe")),
+        entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod")),
+        entity(None, watch("hands", "phase.Phase.current", "mallet_in_hand", PHASE, PHASE, once=False)),
         # Each comes in from the corner of the view.
         entity(None, on("mallet_due", "mallet", "model3d.InView.fov", AWAY), at("axe")),
         entity(None, on("axe_due", "axe", "model3d.InView.fov", AWAY), at("mallet")),

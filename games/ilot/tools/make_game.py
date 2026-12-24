@@ -157,7 +157,7 @@ def hands_heard():
         ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
         ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8), ("cracked", "put_stone_1", 3, 0.7),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("knocks_stone", "put_stone_1", 3, 1), ("glanced", "knock_1", 2, 0.6), ("taps", "knock_1", 2, 0.6),
-        ("mallet_due", "take_wood_1", 3, 0.35), ("stored", "basket_1", 3, 0.8),
+        ("mallet_in_hand", "take_wood_1", 3, 0.35), ("stored", "basket_1", 3, 0.8),
         ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),

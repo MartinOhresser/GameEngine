@@ -171,13 +171,13 @@ def goals():
 def works():
     """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
     it is."""
-    on = ("carrier", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
-    site = hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
-    trough, bar, _ = hud.gauge("hud.strike", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
+    on = ("scout", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
+    site = hud.when("scout", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
+    trough, bar, _ = hud.gauge("hud.strike", "scout", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
     strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
-        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "carrier", out_high=255),
+        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "scout", out_high=255),
         **hud.when("lack_all", "build3d.Shortage.lacking_now", 0, 0.5, on)})
     lacks = lambda kind: hud.when(f"lack_{kind}", LACKING, 0.5, also=on)
     row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
@@ -190,7 +190,7 @@ def works():
                  hud.item(inner, 1, hud.text(f"lacks.{kind}", hud.look.line, GOLD_INK), lacks(kind),
                           bind(LACKING, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
-        "from": "carrier", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
+        "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     return [*counts, trough, bar, *made, strike, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
