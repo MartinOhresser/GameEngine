@@ -18,6 +18,7 @@ import make_island as isle
 import sea
 import settle
 import stores
+import summit
 import tasks
 import water
 
@@ -537,7 +538,7 @@ def everything(start):
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"], mark),
         *settle.everything(at["wreck"], mark), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
         *tasks.everything(start, at, at["maelle"]),
-        *stores.everything(at["pile"], *come_back(start)),
+        *stores.everything(at["pile"], *come_back(start)), *summit.everything(),
         *ending.everything(start),
         mark("shore", at["shore"], 1.8, there_while("step_fish", False, "caught_enough", True), near=6),
         {"name": "gulls", "prefab": "gulls",

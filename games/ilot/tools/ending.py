@@ -122,7 +122,7 @@ def him():
     del rider["starts_on"]          # (his raft is not there yet)
     rider["seat"] = "basile_place"
     for part in made["parts"]:
-        part["components"]["model3d.Model"]["model"] = "habitant_a"
+        part["components"]["model3d.Model"]["model"] = "basile"
         part["components"]["animation3d.Animator"]["set"] = MOODS[0]
 
     def ear(action, *when):

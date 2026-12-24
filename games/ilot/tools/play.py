@@ -1046,6 +1046,30 @@ def the_play_goes_on_at_sea(gerun):
     return rows_home(p).written()
 
 
+def walks_up(p):
+    """From the beach to the spring, then by the trail to the top of the hill, never straying from it."""
+    p.go(FOOT[0], FOOT[1], 1.2)
+    ways = [name for name in p.places if name.startswith("trail_")]
+    for name in ("mark_way_1", "mark_way_2", *ways):
+        p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
+    return p.on("summit_seen")
+
+
+def the_hilltop(gerun):
+    """Someone who climbs the hill before anything else: the whole island, a smoke in the north, once and for good."""
+    p = Player(gerun, "the_hilltop", "Up the trail to the top of the hill, the title and back, and down again.")
+    walks_up(p.wait(240)).then("step_wake.toggle.Toggle.on == true").wait(120)
+    at = p.places["smoke_north"]
+    p.look(at["x"], 40, at["z"]).until("think_summit_2.dialogue.Line.times", lambda times: times == 1).wait(200)
+    comes_back(leaves(p))
+    p.then("summit_seen.toggle.Toggle.on == true")
+    ways = [name for name in p.places if name.startswith("trail_")]
+    for name in (ways[-3], ways[-1], *reversed(ways)):      # there once more: nothing new is thought
+        p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
+    p.then("think_summit_1.dialogue.Line.times == 1").then("think_summit_2.dialogue.Line.times == 1")
+    return p.then("step_wake.toggle.Toggle.on == true").written()
+
+
 def the_first_palm(gerun):
     """The hatchet as soon as it is made: a young palm falls, which gives its wood and its leaves."""
     p = fells(knaps(gathers(Player(gerun, "the_first_palm", "A young palm, felled with the hatchet."))), "palm_to_fell_1")

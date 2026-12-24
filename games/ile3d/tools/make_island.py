@@ -228,6 +228,16 @@ def sow(tag, choices, solid=True, **fields):
           for model, weight in choices.items())]
 
 
+CLIFF = 40  # degrees: from there on one slides down more than one walks
+
+
+def sow_slopes(tag, choices, **fields):
+    """What sow() makes, in two: where one walks, and `<tag>_steep` on the cliffs, that looks the same but stops nobody.
+    Whoever slides down would be caught there between two trunks and the slope, for good."""
+    return [*sow(tag, choices, **fields, slope_to=CLIFF),
+            *sow(f"{tag}_steep", choices, solid=False, **fields | {"slope_from": CLIFF})]
+
+
 def clearing(at, radius, **more):
     return {"components": {"transform3d.Position": {"x": round(at[0], 2), "z": round(at[1], 2)},
                            "scatter3d.Clearing": {"radius": radius} | more}}
@@ -257,14 +267,14 @@ def inside_the_reef(apart=10.0):
 def nature():
     """What grows and what lies there, by rules."""
     return [
-        *sow("forest", {"jungle_a": 4, "jungle_b": 2, "jungle_c": 3, "jungle_d": 1, "palmier_jeune_a": 0.6,
+        *sow_slopes("forest", {"jungle_a": 4, "jungle_b": 2, "jungle_c": 3, "jungle_d": 1, "palmier_jeune_a": 0.6,
                         "palmier_jeune_b": 0.6}, grid="forest", spacing=4.0, jitter=0.9,
              scale_low=0.8, scale_high=1.5, offset=0.3, vary=0.5, lod=40, seed=11),
         *sow("palms", {"palmier_a": 1, "palmier_b": 1, "palmier_c": 1, "palmier_d": 1}, grid="palms", spacing=6.5,
              jitter=1, density=0.62, scale_low=0.75, scale_high=1.2, offset=-0.15, yaw=-80, turn=150, vary=0.5,
              lod=40, seed=5),
         # A few stand out of the forest.
-        *sow("hill_palms", {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid="forest", spacing=10, jitter=1,
+        *sow_slopes("hill_palms", {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid="forest", spacing=10, jitter=1,
              density=0.6, scale_low=1.0, scale_high=1.6, yaw=-80, turn=200, vary=0.5, lod=50, seed=6),
         *sow("young_palms", {"palmier_jeune_a": 1, "palmier_jeune_b": 1, "arbre_plage_a": 0.4, "arbre_plage_b": 0.5},
              grid="palms", spacing=9, jitter=1, density=0.45, scale_low=0.8, scale_high=1.3, vary=0.5, lod=30, seed=8),
@@ -301,7 +311,7 @@ def nature():
         *sow("weed", {"fougere_a": 1, "fougere_b": 1, "herbe_dune_a": 1}, solid=False, **{"from": -4.2}, to=-1.8,
              spacing=1.9, jitter=1, clump=15, clump_share=0.3, scale_low=0.8, scale_high=1.7, red=130, green=150,
              blue=90, vary=0.6, reach=70, lod=20, seed=46),
-        *sow("hill_rocks", {"rocher_grand_a": 1, "rocher_grand_b": 1, "rocher_grand_c": 1}, **{"from": 5}, slope_from=30,
+        *sow_slopes("hill_rocks", {"rocher_grand_a": 1, "rocher_grand_b": 1, "rocher_grand_c": 1}, **{"from": 5}, slope_from=30,
              spacing=9, jitter=1, density=0.4, scale_low=0.9, scale_high=2.4, offset=-0.3, lean=0.7, red=150, green=140, blue=136, vary=0.6, lod=50,
              seed=43),
         *sow("shells", {"coquillage_a": 1, "coquillage_b": 2, "coquillage_c": 1, "coquillage_d": 1, "galets_a": 2,
