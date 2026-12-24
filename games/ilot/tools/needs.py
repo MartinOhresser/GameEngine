@@ -21,6 +21,7 @@ WATER = {"thirst": 35}  # a measure of what is kept
 COCONUT = {"thirst": 35, "hunger": 12}
 SHELL = {"hunger": 15}  # a small meal, eaten by the fire or from what is carried
 WANTS = {"food": ("hunger", 60), "drink": ("thirst", 70)}  # under this, C takes some
+EATS_AT = (SPOKEN + 10, SPOKEN + 5)  # hunger and thirst at which the scripted player takes some (kept_fed)
 # The ranks of the places one wakes at; what is built later goes above.
 BEACH, FIRE, SHELTER, CABIN = 0, 1, 2, 3
 FEET = 0.95  # the middle of the walker above the ground
@@ -50,12 +51,12 @@ def test_hook():
             *[entity(None, on("slake", need, AMOUNT, FULL)) for need in ("hunger", "thirst")]]
 
 
-def kept_fed(player):
-    """For play.py: a scripted player takes no time to eat or drink, so slake fills both gauges before either runs
-    out. It takes no tick of its own: what is played is not moved by it."""
+def kept_full(player):
+    """For play.py, a long play that is not about eating: slake fills both gauges before either runs out. It takes no
+    tick of its own: what is played is not moved by it."""
     wait = player.wait
 
-    def fed(ticks):
+    def full(ticks):
         left = player.see(f"hunger.{AMOUNT}", f"thirst.{AMOUNT}")
         if ticks > 1 and None not in left and min(left) < SPOKEN + 5:
             player.set("slake")
@@ -64,7 +65,37 @@ def kept_fed(player):
             return wait(ticks - 1)
         return wait(ticks)
 
-    player.wait = fed
+    player.wait = full
+    return player
+
+
+def kept_fed(player):
+    """For play.py: a player who eats and drinks. With a gauge low and no key held, C takes what is carried; when that
+    gives nothing, it is tried again a minute later."""
+    plain_set, plain_wait = player.set, player.wait
+    held, again = set(), [0]
+    gauges_of = (f"hunger.{AMOUNT}", f"thirst.{AMOUNT}")
+
+    def keys(action, value=1):
+        (held.add if value else held.discard)(action)
+        plain_set(action, value)
+
+    def fed(ticks):
+        plain_wait(ticks)
+        if held or player.now < again[0]:
+            return player
+        left = player.see(*gauges_of)
+        if None in left or all(now > low for now, low in zip(left, EATS_AT)):
+            return player
+        plain_set("consume")
+        plain_wait(2)
+        plain_set("consume", 0)
+        plain_wait(4)
+        gained = any(now > before + 5 for now, before in zip(player.see(*gauges_of), left))
+        again[0] = player.now + (120 if gained else 3600)
+        return player
+
+    player.set, player.wait = keys, fed
     return player
 
 

@@ -541,8 +541,10 @@ def rows_home(p):
 def meets(p, told, answers=()):
     """Goes to Maelle, wherever she is, and talks with her until told is on."""
     for _ in range(8):
-        x, _, z = at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
-        p.go(x, z, 2.2).look(at[0], at[1] + 0.25, at[2])
+        x, _, z = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
+        p.go(x, z, 2.2)
+        at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))  # where she is now: she may have walked on
+        p.look(at[0], at[1] + 0.25, at[2])
         if p.see("maelle.fps3d.WalkTo.arrived"):  # she does not go anywhere any more
             break
         p.wait(60)
@@ -661,7 +663,7 @@ def draws(p):
 def brings(p):
     """Everything carried goes on the pile."""
     at = dict(zip("xz", p.see("week_pile.transform3d.Position.x", "week_pile.transform3d.Position.z")))
-    p.press("take_axe").go(at["x"] + 1.5, at["z"], 1.6).look(at["x"], ground(at["x"], at["z"]) + 0.3, at["z"])
+    p.press("take_axe").go(at["x"] + 1.5, at["z"], 0.6).look(at["x"], ground(at["x"], at["z"]) + 0.3, at["z"])
     before = -1
     while before != (now := p.see("carrier.build3d.Bringer.brought")):
         before = now
@@ -690,15 +692,18 @@ def finds_coconuts(p):
 
 def fills_the_pile(p):
     """A week of stores: fish, coconuts, water and wood, brought in as many times as it takes."""
-    while (more := lacks(p, "dried") - amount(p, "fish")) > 0:
-        fishes(p, amount(p, "fish") + min(5, more))
-        dries(p, amount(p, "dried") + amount(p, "fish"))
-    finds_coconuts(p)
-    while lacks(p, "water") > 0:
-        draws(p) if p.is_on("barrel_full") else boils(fills(p)).wait(320)
-    gathers_wood(p, 14)
-    brings(p)
-    return p if p.is_on("has_week") else brings(p.wait(60)).on("has_week")
+    for _ in range(3):  # (what was eaten or drunk on the way is fetched again)
+        while (more := lacks(p, "dried") - amount(p, "fish")) > 0:
+            fishes(p, amount(p, "fish") + min(5, more))
+            dries(p, amount(p, "dried") + amount(p, "fish"))
+        finds_coconuts(p)
+        while lacks(p, "water") > 0:
+            draws(p) if p.is_on("barrel_full") else boils(fills(p)).wait(320)
+        gathers_wood(p, amount(p, "wood") + max(0, lacks(p, "wood")))
+        brings(p)
+        if p.is_on("has_week"):
+            return p
+    return brings(p.wait(60)).on("has_week")
 
 
 def settles(p):
@@ -1032,7 +1037,8 @@ def the_night_of_maelle(gerun):
 
 def the_settling_in(gerun):
     """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
-    p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.")
+    p = needs.kept_full(Player(gerun, "the_settling_in",  # long enough to get thirsty
+                               "The wreck taken apart with Maelle's leave, and her cabin built."))
     return settles(too_soon(rows_home(rescues(skips_to(p, "sail"))))).written()
 
 
@@ -1139,8 +1145,13 @@ def the_first_noon(gerun):
 
 def the_whole_age(gerun):
     p = needs.kept_fed(Player(gerun, "the_whole_age",
-                              "The first age, from the wreck to the end, as a player in a hurry."))
+                              "The first age, from the wreck to the end, by one who eats and drinks on the way."))
     for part in WHOLE:
+        if part is ends:  # no one has dropped on the way
+            for said in ("woke_alone", "woke_found"):
+                if p.see(f"starts_{said}.dialogue.Start.times"):
+                    p.fail("fainted on the way")
+                p.then(f"starts_{said}.dialogue.Start.times == 0")
         part(p)
         print(f"  {p.now} ticks, {p.now / 3600:.1f} min", flush=True)
     return p.written()

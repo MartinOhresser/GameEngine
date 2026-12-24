@@ -327,7 +327,7 @@ def door_and_window(m, g):
     posts.append(pieces.beam((x0, y1 - 0.04, zf), (x1, y1 - 0.04, zf), 0.08))
     m.add(merge(*posts).shaded(g, 0.1), PLANCHE_SOMBRE)
     wide = x1 - x0 - 0.12
-    door = m.child("porte", T.translate(x0 + 0.06, 0.09, zf))          # hinged at its left edge
+    door = m.child("porte", T.translate(x0 + 0.06, 0.09, zf), T.rotate_y(-math.pi / 2))     # hinged at its left edge, wide open
     boards = [pieces.box(wide / 5 - 0.008, y1 - 0.16, 0.05, bevel=0.01).moved((k + 0.5) * wide / 5, 0, 0).shaded(g, 0.12)
               for k in range(5)]
     door.add(merge(*boards), PLANCHE)

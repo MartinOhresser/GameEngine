@@ -180,11 +180,11 @@
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.65, "y": 1.05, "z": 1.82},
+        "transform3d.Attach": {"x": -1.12, "y": 1.05, "z": 2.32},
         "build3d.InStage": {"first": 4},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "collision3d.Box": {"width": 1.05, "height": 2.1, "depth": 0.14},
+        "collision3d.Box": {"width": 0.1, "height": 2.0, "depth": 0.94},
         "collision3d.Solid": {}
       }
     },
@@ -200,6 +200,50 @@
       }
     },
     {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.8, "y": 0.55, "z": 0},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 0.7, "height": 1.1, "depth": 1.4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.5, "y": 0.3, "z": -0.52},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.1, "height": 0.5, "depth": 2.1},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.35, "y": 0.35, "z": -1.3},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.0, "height": 0.6, "depth": 0.6},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.4, "y": 0.45, "z": 1.22},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.4, "height": 0.8, "depth": 0.7},
+        "collision3d.Solid": {}
+      }
+    },
+    {
       "name": "house_air",
       "components": {
         "transform3d.Position": {},
@@ -208,6 +252,104 @@
         "collision3d.Box": {"width": 4.2, "height": 2.6, "depth": 3.2},
         "collision3d.Sensor": {},
         "toggle.ActiveBy": {"toggle": "has_house"}
+      }
+    },
+    {
+      "name": "house_bed",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.5, "y": 0.08, "z": -0.52},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "lit_palmes"}
+      }
+    },
+    {
+      "name": "house_chest",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.35, "y": 0.08, "z": -1.3},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "coffre"}
+      }
+    },
+    {
+      "name": "house_table",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.4, "y": 0.08, "z": 1.22, "around": false, "yaw": 180},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "table_a"}
+      }
+    },
+    {
+      "name": "house_logs",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.8, "y": 0.12, "z": 0},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "buches_b"}
+      }
+    },
+    {
+      "name": "house_daylight",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.7, "z": 0},
+        "light3d.PointLight": {"radius": 4.5},
+        "tag.Tag": {"tag": "house_light"},
+        "blend.Blend": {"source": "day", "field": "blend.Blend.now", "length": 24},
+        "build3d.InStage": {"first": 4},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "house_flames",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.8, "y": 0.3, "z": 0},
+        "particles3d.Emitter": {
+          "red": 255,
+          "green": 138,
+          "blue": 34,
+          "end_red": 208,
+          "end_green": 42,
+          "end_blue": 8,
+          "shape": 5,
+          "spin": 160,
+          "appear": 0.25,
+          "vanish": 0.75,
+          "wind": 0.1,
+          "reach": 250,
+          "vary": 0.12,
+          "rate": 74,
+          "lifetime": 0.62,
+          "lifetime_spread": 0.19,
+          "speed": 0.54,
+          "speed_spread": 0.14,
+          "spread": 14,
+          "area_x": 0.22,
+          "area_z": 0.22,
+          "gather": 0.75,
+          "size": 0.18,
+          "end_size": 0.06,
+          "size_spread": 0.4,
+          "stretch": 0.062,
+          "opacity": 0.8,
+          "opacity_end": 0.15,
+          "glow": 1.7,
+          "glow_end": 1.1
+        },
+        "toggle.ActiveBy": {"toggle": "evening", "also": "has_house"},
+        "toggle.ShownBy": {"toggle": "evening", "also": "has_house"}
       }
     },
     {
@@ -275,6 +417,17 @@
         },
         "toggle.ActiveBy": {"toggle": "has_house"},
         "toggle.ShownBy": {"toggle": "has_house"}
+      }
+    },
+    {
+      "name": "house_faces",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.2, "y": 0, "z": 6.6},
+        "light3d.PointLight": {"red": 255, "green": 210, "blue": 166, "radius": 12, "intensity": 1.4},
+        "terrain3d.OnGround": {"offset": 2.1},
+        "toggle.ActiveBy": {"toggle": "they_gather"},
+        "toggle.ShownBy": {"toggle": "they_gather"}
       }
     },
     {
