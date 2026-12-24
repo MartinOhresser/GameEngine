@@ -10,7 +10,7 @@ Conventions : Y en haut, mètres, origine au centre de la base, l'avant vers +z 
 
 ## Les personnages
 
-`habitant` (6 allures), `enfant` (2), `maelle`, `joss` et `matelot` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
+`habitant` (6 allures), `enfant` (2), `maelle`, `basile` (redingote prune, lunettes, sacoche à comptes), `joss` et `matelot` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
 
 ```
 habitant > hanches > torse > tete
@@ -31,6 +31,7 @@ Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée 
 | `porter` | 1,1 s | boucle | marche avec un colis sur `socket_charge` ; `speed` 0,95 m/s |
 | `frapper` | 1,2 s | boucle | hachette en main droite ; `hit` à 0,72 s |
 | `pecher` | 3,6 s | boucle | canne en main droite, à deux mains |
+| `cueillir` | 2,8 s | boucle | main droite en l'air, tire, puis pose au creux du bras gauche |
 | `saluer` | 1,6 s | boucle | bras droit |
 | `asseoir` | 1,5 s | une fois | finit assis par terre ; à rejouer à l'envers pour se relever |
 | `epuise` | 5,2 s | boucle | assis par terre, effondré, la tête qui dodeline |
@@ -74,7 +75,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Assembler
 
-- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
+- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_tiers_1` (deux planches neuves), `barque_tiers_2` (quatre, la membrure et le plancher refaits), `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
 - **La maison en pierre** (fin de l'âge 0) : `maison_pierre_a` (fondations, piquets et cordeaux), `_b` (murs et linteaux), `_c` (pignons, cheminée, charpente), `_d` (finie), même origine, à échanger sur place. Dehors 5 × 4 m, murs de 0,36 m et de 2,42 m de haut ; la porte (1 m, côté +z) a son milieu en x = -0,65 ; le sol est à 0,08 m. `socket_porte`, `socket_foyer` (le feu, contre le pignon de gauche), `socket_fumee`, `socket_lit`, `socket_lanterne`.
 - **L'épave qu'on démonte** (même origine) : `epave`, puis `epave_sans_bordage`, puis `epave_sans_pont` (mât abattu), puis `epave_quille` (la quille, des souches de côtes, l'ancre). Seule la première a `socket_carnet`.
 - **Le rocher à casser** (même origine) : `roc` (la faille claire le désigne), puis `roc_fendu`, puis `roc_eclats` (bas, on l'enjambe). `socket_frappe` : où tombe la hachette. 1,25 m de large, 0,9 m de haut.
@@ -92,6 +93,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 - **En l'air et sur l'eau** : l'origine de `dirigeable` est sous la nacelle ; celle des bateaux sous la quille (`socket_flottaison` donne la ligne d'eau).
 - **Chemin de fer** : `rail` (droit de 4 m ou quart de cercle de 8 m de rayon) se raccorde par `socket_debut` et `socket_fin`, posés sur le dessus des rails. L'origine de `locomotive` et de `wagon` est au niveau du dessus des rails : on les pose sur ces points ; `socket_attelage` et `socket_tete` les attellent.
 - **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
+- **Une flaque** : `flaque_a` à `_c` (le creux de rocher, 2,8 m de large) et `flaque_eau` au même endroit, 0,15 m plus haut, à dessiner avec une opacité d'environ 0,3.
 
 ## Voir les modèles dans le moteur
 

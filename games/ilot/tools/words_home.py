@@ -12,6 +12,8 @@ raised as one is begun, and nothing said there supposes that another is done.
 THOUGHTS, CHATTER (on "thoughts" too, busy 1) and MEETINGS (Hud.talk) are as in words_sea.py. New here: RETURNS, what
 Maelle says each time she comes back from a task (as CHATTER, but not once), AGAIN, what someone answers when one comes
 back to them, and TASKS, the actions her answers raise.
+LOST is for whoever has been at the same step for two minutes: rows (flag, talk), of which the first whose flag is still
+off is said, once; None is said when nothing else is left to do. Its words say where to go and what to do there.
 
 Basile comes from words_age1.py, where he used to land: that age loses its step "basile" when it is taken up again."""
 
@@ -28,6 +30,13 @@ WORKS = ("salvage", "cabin_two", "rainwater", "dryer", "week", "tasks")
 SPEAKERS = {**sea.SPEAKERS, "basile": age1.SPEAKERS["basile"]}
 
 SAYS = {"line": {"hold": 2.6}}      # goes on by itself: the hands are busy
+LOST = {
+    step: [(flag, f"lost_{step}_{number + 1}") for number, flag in enumerate(flags)] for step, flags in (
+        ("wake", ("wood_found", None)), ("axe", (None,)), ("fire", ("two_logs", None)),
+        ("water", ("has_pot", "spring_found", None)), ("rod", ("has_rope", None)), ("fish", ("caught_enough", None)),
+        ("shelter", ("shelter_ready", None)), ("camp", ("camp_fed", None)), ("wood", (None,)), ("cabin", ("cabin_sited", None)),
+        ("night", ("fire_fed", None)), ("sign", (None,)), ("boat", ("has_planks", "has_rope_wreck", None)), ("sail", (None,)),
+        ("raft", (None,)), ("home", (None,)), ("settle", ("wreck_told", None)), ("beacon", ("has_logs", "has_beacon", None)))}
 # answer: the action it raises, for the story to send her there
 TASKS = {"wood": "task_wood", "pick": "task_pick", "fish": "task_fish", "rest": "task_rest"}
 
@@ -65,6 +74,8 @@ TALKS = {
         ("held", 1), ("dryer", 3), ("dried", 1), ("tasks", 2), ("helped", 1), ("pile", 1), ("week", 2), ("stored", 1),
         ("beacon", 3), ("answer", 2), ("house", 3), ("wall", 1),
         ("dusk", 1))},
+    # (Its line is said once: opened again, the talk is empty and closes at once.)
+    **{talk: ([(None, f"think.lost.{talk[5:].replace('_', '.')}", {"line": {"once": True}})], []) for rows in LOST.values() for _, talk in rows},
     # A step may be missing, and each cuts the thought of the one before: what comes first is said by whichever is first.
     "think_shells": ([(None, "think.lit.1", {"tag.Tag": {"tag": "fire_told"}}), (None, "think.lit.2"),
                       (None, "think.shells.1")], []),
@@ -292,7 +303,8 @@ _WORDS = {
     "think.rainwater.3": ("Il faut quatre planches, une corde et la toile de l'épave.",
                           "It takes four planks, a rope, and the canvas of the wreck."),
     "think.drops.1": ("Il pleut. C'est la première fois que j'applaudis.", "It is raining. I have never clapped for that before."),
-    "think.storm.1": ("Le feu baisse. J'applaudis moins.", "The fire is sinking. I am clapping less."),
+    "think.storm.1": ("Le feu baisse. Vite, du bois ! J'applaudis moins.",
+                      "The fire is sinking. Wood, quick! I am clapping less."),
     "think.held.1": ("Il a tenu. Moi aussi, à peu près.", "It held. So did I, more or less."),
     "maelle.sail": ("Ma grand-voile attrape la pluie ! Quelle bonne idée vous avez eue.",
                     "My mainsail is catching rain! What a good idea you had."),
@@ -411,25 +423,25 @@ _WORDS = {
     "goal.shelter": ("Un abri pour ce soir", "A shelter for tonight"),
     "goal.shelter.wood": ("Bois : {value} / 4", "Wood: {value} / 4"),
     "goal.shelter.leaf": ("Palmes : {value} / 6", "Palm leaves: {value} / 6"),
-    "goal.shelter.build": ("Le dresser, avec le carnet", "Put it up, with the notebook"),
+    "goal.shelter.build": ("Le poser avec le carnet, puis frapper", "Place it with the notebook, then strike"),
     "goal.camp": ("La première nuit", "The first night"),
     "goal.camp.logs": ("Nourrir le feu : {value} / 2", "Feed the fire: {value} / 2"),
     "goal.camp.sleep": ("Dormir sous l'abri", "Sleep under the shelter"),
     "goal.night": ("La nuit", "The night"),
     "goal.boat.plank": ("Planches de l'épave : {value} / 12", "Planks from the wreck: {value} / 12"),
     "goal.settle": ("S'installer", "Settling in"),
-    "goal.settle.salvage": ("Démonter l'épave", "Take the wreck apart"),
+    "goal.settle.salvage": ("Démonter l'épave, si Maëlle veut bien", "Take the wreck apart, if Maëlle agrees"),
     "goal.settle.cabin_two": ("Une cabane pour Maëlle", "A cabin for Maëlle"),
-    "goal.settle.rainwater": ("Recueillir la pluie", "Collect the rain"),
-    "goal.settle.dryer": ("Un séchoir à poisson", "A rack to dry fish"),
-    "goal.settle.week": ("Une semaine de réserves", "A week of stores"),
+    "goal.settle.rainwater": ("Recueillir la pluie, pour boire", "Collect the rain, to drink"),
+    "goal.settle.dryer": ("Un séchoir, pour garder le poisson", "A rack, to keep the fish"),
+    "goal.settle.week": ("Une semaine de réserves, sous l'abri", "A week of stores, under the shelter"),
     "goal.settle.tasks": ("Un coup de main de Maëlle", "A hand from Maëlle"),
     "goal.storm": ("L'orage", "The storm"),
     "goal.storm.logs": ("Sauver le feu : {value} / 2", "Save the fire: {value} / 2"),
     "goal.week": ("Une semaine de réserves", "A week of stores"),
     "goal.week.dried": ("Poissons séchés : {value} / 10", "Dried fish: {value} / 10"),
     "goal.week.coconut": ("Noix de coco : {value} / 8", "Coconuts: {value} / 8"),
-    "goal.week.water": ("Mesures d'eau : {value} / 14", "Measures of water: {value} / 14"),
+    "goal.week.water": ("Eau : {value} / 14", "Water: {value} / 14"),
     "goal.week.wood": ("Bois : {value} / 14", "Wood: {value} / 14"),
     "goal.beacon.beacon_wood": ("Bois : {value} / 20", "Wood: {value} / 20"),
     "goal.house": ("La maison en pierre", "The house of stone"),
@@ -438,6 +450,67 @@ _WORDS = {
     "goal.house.wood": ("Bois : {value} / 12", "Wood: {value} / 12"),
     "goal.house.leaf": ("Palmes : {value} / 8", "Palm leaves: {value} / 8"),
     "goal.house.build": ("Bâtir la maison", "Build the house"),
+    # --- two minutes at the same step: where to go, and what to do there
+    "think.lost.wake.1": ("Du bois flotté, il y en a tout le long de la plage.", "There is driftwood all along the beach."),
+    "think.lost.wake.2": ("Il me faut des pierres. Le sable en est plein, il suffit de se baisser.",
+                          "I need stones. The sand is full of them, I only have to bend down."),
+    "think.lost.axe.1": ("Un point doré brille au-dessus de la pierre plate. Allons voir.",
+                         "A golden point glows over the flat stone. Let us have a look."),
+    "think.lost.fire.1": ("Deux morceaux de bois dans le foyer, sous le point doré.",
+                          "Two pieces of wood on the hearth, under the golden point."),
+    "think.lost.fire.2": ("Frotter vite, et sans s'arrêter. La braise n'attend pas.",
+                          "Rub fast, and do not stop. Embers do not wait."),
+    "think.lost.water.1": ("Une marmite a roulé près de l'épave. C'est par là, le long de l'eau.",
+                           "A pot has rolled near the wreck. That way, along the water."),
+    "think.lost.water.2": ("Un sentier monte dans la colline. J'entends couler, là-haut.",
+                           "A path goes up the hill. I can hear water, up there."),
+    "think.lost.water.3": ("L'eau de la source, puis un bois sous la marmite, et je pourrai boire.",
+                           "Water from the spring, then wood under the pot, and I can drink."),
+    "think.lost.rod.1": ("La mer a rejeté une corde. Elle brille, au bord de l'eau.",
+                         "The sea has thrown up a rope. It glows, by the water."),
+    "think.lost.rod.2": ("Un bâton, la corde, et retour à la pierre plate.", "A stick, the rope, and back to the flat stone."),
+    "think.lost.fish.1": ("Face à la mer, je lance loin. Et j'attends que ça morde.",
+                          "Facing the sea, I cast far. Then I wait for a bite."),
+    "think.lost.fish.2": ("Les poissons vont sur le feu, un par un. Ensuite, on les regarde dorer.",
+                          "The fish go on the fire, one by one. Then we watch them brown."),
+    "think.lost.shelter.1": ("Les jeunes palmiers sont au bord du sable. Ceux-là, ma hachette les coupe.",
+                             "The young palms stand by the sand. Those, my hatchet can cut."),
+    "think.lost.shelter.2": ("J'ouvre le carnet, je choisis l'endroit, puis je frappe pour assembler.",
+                             "I open the notebook, choose the place, then strike to put it together."),
+    "think.lost.camp.1": ("Le feu a faim : deux morceaux de bois, et il passera la nuit.",
+                          "The fire is hungry: two pieces of wood will see it through the night."),
+    "think.lost.camp.2": ("Le feu est prêt. Il ne manque que moi, sous l'abri.",
+                          "The fire is ready. All it lacks is me, under the shelter."),
+    "think.lost.wood.1": ("Encore quelques jeunes palmiers. Ils donnent le bois et les palmes.",
+                          "A few more young palms. They give both the wood and the leaves."),
+    "think.lost.cabin.1": ("Le carnet, un coin de sable bien plat, et la cabane a son adresse.",
+                           "The notebook, a nice flat bit of sand, and the cabin has its address."),
+    "think.lost.cabin.2": ("J'apporte le bois devant la cabane, puis je frappe.", "I bring the wood to the cabin, then I strike."),
+    "think.lost.night.1": ("Deux morceaux de bois au feu, avant de dormir.", "Two pieces of wood on the fire, before sleeping."),
+    "think.lost.night.2": ("Le feu est nourri. Ma porte est par là, et mon lit derrière.",
+                           "The fire is fed. My door is that way, and my bed behind it."),
+    "think.lost.sign.1": ("C'est tout petit, et tout jaune. Je regarde bien la mer, depuis le sable.",
+                          "It is very small, and very yellow. I look hard at the sea, from the sand."),
+    "think.lost.boat.1": ("Des planches dépassent du sable, près de l'épave. Un coup de hachette…",
+                          "Planks stick out of the sand, near the wreck. A blow of the hatchet…"),
+    "think.lost.boat.2": ("Une corde traîne encore, tout près de l'épave.", "There is still a rope lying about, close to the wreck."),
+    "think.lost.boat.3": ("J'ai tout. Il reste à frapper sur la barque, gentiment.",
+                          "I have it all. Now to strike the boat, kindly."),
+    "think.lost.sail.1": ("La barque est à l'eau. Il suffit de monter dedans, et d'y croire.",
+                          "The boat is in the water. I only have to climb in, and believe."),
+    "think.lost.raft.1": ("Le fanion jaune, droit devant. On tire, on souffle.", "The yellow pennant, straight ahead. Pull, breathe."),
+    "think.lost.home.1": ("On l'aide à monter, puis cap sur le feu de la plage.",
+                          "Help her aboard, then make for the fire on the beach."),
+    "think.lost.settle.1": ("Maëlle regarde son bateau. Allons lui parler, avant d'y toucher.",
+                            "Maëlle is looking at her ship. Let us talk to her, before we touch it."),
+    "think.lost.settle.2": ("L'épave donne les planches et les cordes. Le carnet dit quoi en faire.",
+                            "The wreck gives planks and ropes. The notebook says what to do with them."),
+    "think.lost.beacon.1": ("Les jeunes palmiers repoussent, et la mer rapporte du bois chaque matin.",
+                            "The young palms grow back, and the sea brings wood every morning."),
+    "think.lost.beacon.2": ("Le carnet, un coin de plage, et tout ce bois en un seul tas.",
+                            "The notebook, a bit of beach, and all this wood in a single pile."),
+    "think.lost.beacon.3": ("Il faut attendre la nuit pour l'allumer. Lui et moi, nous patientons.",
+                            "It must be lit at night. We are waiting, the two of us."),
     # --- what the hands can do
     "do.shell": ("Ramasser le coquillage", "Pick up the shellfish"), "do.pot": ("Prendre la marmite", "Take the pot"),
     "do.take_coconut": ("Ramasser la noix de coco", "Pick up the coconut"),
@@ -454,15 +527,33 @@ _WORDS = {
     "hud.lacks": ("Il manque", "Still missing"),
     "say.fish_ready": ("C'est cuit, et presque pas brûlé.", "It is done, and hardly burnt."),
     "say.too_big": words._WORDS["say.tough"],
-    "goal.fish.cook": ("Les cuire sur la broche : {value} / 2", "Cook them on the spit: {value} / 2"),
+    "goal.fish": ("Un repas chaud", "A hot meal"),
+    "goal.fish.fish": ("Poissons, à pêcher dans la mer : {value} / 2", "Fish, to catch in the sea: {value} / 2"),
+    "goal.fish.cook": ("Les griller sur le feu : {value} / 2", "Grill them on the fire: {value} / 2"),
     "goal.cabin": ("Des murs avant la nuit", "Walls before night"),
+    "goal.cabin.place": ("Choisir sa place, avec le carnet", "Choose its place, with the notebook"),
+    "goal.wood.cabin_wood": ("Bois : {value} / 10", "Wood: {value} / 10"),
+    "goal.wood.leaf": ("Palmes : {value} / 4", "Palm leaves: {value} / 4"),
     "goal.night": ("Une nuit au sec", "A night in the dry"),
+    "goal.fish.eat": ("Les manger bien chauds : {value} / 2", "Eat them while they are hot: {value} / 2"),
+    "goal.shelter.fell": ("Abattre de jeunes palmiers", "Fell young palm trees"),
+    "goal.wood.fell": ("Abattre de jeunes palmiers", "Fell young palm trees"),
+    "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
+    "do.lift": ("Soulever le rocher", "Lift the rock"),
+    "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),
     "say.big_rock": ("Trop lourd pour moi. Une plus petite fera l'affaire.", "Too heavy for me. A smaller one will do."),
     "say.salty": ("Salée. Évidemment.", "Salty. Of course."),
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
     "say.boiled": ("L'eau est bonne à boire", "The water is fit to drink"),
-    "say.quenched": ("Ça fait du bien.", "That feels good."), "say.no_pot": ("Il faut la marmite.", "The pot is needed."),
+    "say.quenched": ("Ça fait du bien.", "That feels good."), 
+    "say.no_pot": ("Il me faut la marmite, restée près de l'épave.", "I need the pot, back near the wreck."),
+    "say.no_wood": ("Il me faut du bois. La plage en donne, les jeunes palmiers aussi.",
+                    "I need wood. The beach has some, and so do the young palms."),
+    "say.lacking": ("Je n'en ai plus sur moi.", "I have none left on me."),
+    "say.nothing_left": ("Il me manque de quoi bâtir.", "I am short of something to build with."),
     "say.her_ship": ("C'est le bateau de Maëlle. Parlons-lui d'abord.", "This is Maëlle's ship. Let us ask her first."),
+    "say.wreck_solid": ("Cette coque est trop solide. Les planches tombées suffiront.",
+                        "This hull is too solid. The fallen planks will do."),
     "say.keel": ("La quille reste.", "The keel stays."),
     "say.shelter_built": ("L'abri est prêt", "The shelter is ready"), "say.storm": ("Un orage arrive.", "A storm is coming."),
     "say.cabin_two_built": ("La cabane de Maëlle est debout", "Maëlle's cabin stands"),
@@ -504,7 +595,8 @@ def problems():
               if len(text) > words.LONGEST]
     shown = ("goal", "do", "gain", "say", "plan", "title", "hud")
     found += [f"nobody says {key}" for key in _WORDS if key.split(".")[0] not in shown and key not in said]
-    reached = set(opened.values()) | {talk for talks in AGAIN.values() for talk, _ in talks} | {
+    found += [f"goal.{step} is not there, and one is lost in it" for step in LOST if step not in STEPS]
+    reached = set(opened.values()) | {talk for rows in LOST.values() for _, talk in rows} | {talk for talks in AGAIN.values() for talk, _ in talks} | {
         to for lines, answers in TALKS.values() for to in [answer[1] for answer in answers] + [
             one["line"]["to"] for _, _, *more in lines for one in more if "to" in one.get("line", {})]}
     found += [f"nothing opens {talk}" for talk in TALKS if talk not in reached and talk in _OWN]

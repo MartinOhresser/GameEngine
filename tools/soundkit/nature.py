@@ -352,3 +352,42 @@ def brook(rng, time=16):
         made += place(shower(rng, count, low, 16 * run, 0.6) * 0.16
                       + shower(rng, count, high, 48 * run, 0.7) * 0.09, side)
     return shaped(made, high_pass(120))
+
+
+# --- under the rain, and after it
+
+def rain_roof(rng, time=18, heavy=0.8):
+    """Rain heard from under a roof of leaves: dull taps close overhead, and the downpour outside, veiled."""
+    count = loop_length(time)
+    slow = drift(rng, count, 0.25, 0.7, 1.0)
+    made = noise(rng, count, band(180, 1500, 1), 2) * (0.16 * heavy * slow)[:, None]
+    taps = [ring(length(0.05), [(p, 0.007, 1), (p * 1.9, 0.004, 0.5)], 0.0012) for p in rng.uniform(240, 900, 18)]
+    fine = grains(rng, 1200, 3600, 0.0008, 0.003)
+    for ear in (0, 1):
+        made[:, ear] += 0.16 * shower(rng, count, taps, 170 * heavy * slow, 0.7)
+        made[:, ear] += 0.07 * shower(rng, count, fine, 420 * heavy * slow, 0.7)
+    return made
+
+
+def drips(rng, time=20, many=2.6):
+    """What still falls from the leaves once the rain is over: many drops a second, on leaves and in puddles."""
+    count = loop_length(time)
+    leaf = [ring(length(0.04), [(p, 0.006, 1), (p * 2.1, 0.003, 0.4)], 0.0009) for p in rng.uniform(420, 1500, 16)]
+    puddle = bubbles(rng, 700, 2300, 16)
+    made = np.zeros((count, 2))
+    for _ in range(5):  # from five places around
+        made += place(shower(rng, count, leaf, many * 0.6 / 5, 0.6) * 0.5
+                      + shower(rng, count, puddle, many * 0.4 / 5, 0.6) * 0.35, rng.uniform(-0.8, 0.8))
+    return inside(made, surroundings(rng, length(0.5), 0.5, 3000), 0.25)
+
+
+def boil(rng, time=12, hard=0.6):
+    """Water that boils in a pot: bubbles that roll and burst, the steam, the pot that trembles. hard 0.2 simmers."""
+    count = loop_length(time)
+    roll = drift(rng, count, 2.2, 0.55, 1.0)
+    made = shower(rng, count, bubbles(rng, 210, 620), 46 * hard * roll, 0.6) * 0.20
+    made += shower(rng, count, bubbles(rng, 600, 1700), 60 * hard * roll, 0.7) * 0.09
+    made += noise(rng, count, band(1800, 7000, 1)) * 0.022 * drift(rng, count, 0.8, 0.6, 1.0)
+    made += noise(rng, count, band(160, 520)) * roll * 0.05
+    lid = [ring(length(0.08), [(p, 0.018, 1), (p * 2.4, 0.010, 0.5)], 0.0005) for p in rng.uniform(900, 1500, 6)]
+    return made + shower(rng, count, lid, 1.6 * hard * roll, 0.5) * 0.07

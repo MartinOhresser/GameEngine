@@ -1,6 +1,6 @@
 """Settling in, in games/ilot: once Maelle is home, all there is to do before the great fire, in the order the player
 likes (words_home.WORKS). Here the wreck, that is taken apart, and the cabin of Maelle; the rain is in water.py, the
-fish and the stores of a week in stores.py; what she is asked to do is to come.
+fish and the stores of a week in stores.py, what she is asked to do in tasks.py.
 
 Flags (toggles) that the screen reads too: wreck_told (she let the player touch her ship), wreck_down, has_cabin_two."""
 
@@ -9,7 +9,8 @@ import math
 from kit import (add, entity, on, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
 
 AMOUNT, VALUE, SHARE = "reserve.Reserve.amount", "rules.Number.value", "strike3d.Sturdy.share"
-WORKS = ("salvage", "cabin_two", "rainwater", "dryer", "week")    # those the game has: lines of the objective, and what ends the step
+NEEDED = ("salvage", "cabin_two", "rainwater", "dryer", "week")   # what ends the step
+WORKS = (*NEEDED, "tasks")          # the lines of the objective: nobody has to ask Maelle for help
 WRECK_YAW = 30
 LOADS, PLANKS = 9, 6                # the wreck gives its planks in so many times, so many each time
 ROPES = (2, 4, 6, 7, 8)             # the loads that bring a rope too
@@ -69,8 +70,8 @@ def wreck_prefab():
                {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "not_yet"}}, at=at)
           for name, size, at in (("hull", (11.4, 4, 5.2), (-4.4, 1.6, -0.6)), ("ribs", (8, 2.4, 2.6), (5.4, 1, -0.9)))],
         *[part(f"dust_{i}", {"strike3d.Stage": {"over": round(over, 4), "upto": round(upto, 4)}, "particles3d.Emitter": {
-            "burst": 70, "rate": 0, "lifetime": 1.8, "speed": 1.6, "speed_spread": 1, "spread": 80, "gravity": 1.5,
-            "size": 0.12, "end_size": 0.4, "shape": 4, "area_x": 4.5, "area_y": 1, "area_z": 2, **rgb(0xB49A80),
+            "burst": 50, "rate": 0, "lifetime": 2.4, "speed": 1.2, "speed_spread": 0.8, "spread": 80, "gravity": 0.3,
+            "size": 0.3, "end_size": 1.3, "shape": 4, "opacity": 0.3, "opacity_end": 0, "wind": 0.6, "area_x": 4.5, "area_y": 1, "area_z": 2, **rgb(0xB49A80),
             **rgb(0xD0BEA8, "end_")}}, unseen, at=(-4, 1.4, -0.5)) for i, (_, over, upto) in enumerate(pictures) if i],
     ]}
 
@@ -100,7 +101,7 @@ def ear():
     part = {"transform3d.Position": {}}
     listens = entity("ear", part, {
         "transform3d.Attach": xyz(0, 0.25, 0), "collision3d.Sphere": {"radius": 0.7},
-        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4}}, during("held_still", True))
+        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4}}, while_on("she_listens", False, "held_still", True))
     return listens
 
 
@@ -112,6 +113,8 @@ def talks():
     """What is said when one comes to her: first of her ship, then what goes with what is being done
     (words_home.AGAIN)."""
     return [
+        # From her first morning until all three stand before the house.
+        flag("she_listens", "begin_settle", "house_gathers"),
         # Her ship: nothing of it is touched before.
         entity(None, press("talk_maelle", "talk_wreck"), while_on("wreck_told", True)),
         flag("of_her_ship", "talk_wreck", "wreck_is_told"),
@@ -124,14 +127,15 @@ def talks():
         # In between.
         flag("chats", "chat_on", "cabin_two_built"),
         entity(None, press("wreck_is_told", "chat_on", 2)), entity(None, press("she_thanked", "chat_on", 2)),
-        entity(None, press("talk_maelle", "talk_salvage"), while_on("chats", False, "wreck_down", True)),
+        entity(None, press("talk_maelle", "small_talk"), while_on("chats")),    # (tasks.py has what she is asked to do)
+        entity(None, press("small_talk", "talk_salvage"), while_on("may_task", True, "wreck_down", True)),
         *asked(("planks", "has_cabin_two"), ("rainwater", "has_rainwater"), ("dryer", "has_dryer")),
     ]
 
 
 def asked(*works):
     """The ship down, she says a word of the first of these works that is not done, or of anything."""
-    made, asks = [entity(None, press("talk_maelle", "asks_1"), while_on("chats", False, "wreck_down"))], "asks_1"
+    made, asks = [entity(None, press("small_talk", "asks_1"), while_on("may_task", True, "wreck_down"))], "asks_1"
     for i, (talk, done) in enumerate(works, 2):
         made += [entity(None, press(asks, f"talk_{talk}"), while_on(done, True)), entity(None, press(asks, f"asks_{i}"), while_on(done))]
         asks = f"asks_{i}"
@@ -142,7 +146,6 @@ def asked(*works):
 def everything(wreck_at, mark):
     done = {"salvage": "keel_reached", "cabin_two": "she_thanked", "rainwater": "rainwater_built", "dryer": "dryer_built",
             "week": "week_ready"}
-    x, z = "transform3d.Position.x", "transform3d.Position.z"
     return [
         *wreck(wreck_at, mark), *talks(),
         flag("has_cabin_two", "cabin_two_built"), flag("cabin_two_told", "she_thanked"),
@@ -168,11 +171,10 @@ def everything(wreck_at, mark):
         entity(None, press("begin_dryer", "asks_dryer"), while_on("wishes_cabin_two", True, "wishes_rainwater", True)),
         entity(None, press("rainwater_placed", "asks_dryer"), while_on("wishes_dryer")),
         entity(None, press("cabin_two_placed", "asks_dryer"), while_on("wishes_dryer", False, "wishes_rainwater", True)),
-        entity(None, on("cabin_two_placed", "maelle_spot", x, 0, **{"from": "planner", "from_field": "build3d.Builder.x"})),
-        entity(None, on("cabin_two_placed", "maelle_spot", z, 0, **{"from": "planner", "from_field": "build3d.Builder.z"})),
-        entity(None, press("cabin_two_placed", "she_comes_to_see", 1)), entity(None, add("she_comes_to_see", "maelle_spot", x, HER_SIDE)),
+        entity(None, press("cabin_two_placed", "she_comes_to_see", 1)),
+        entity(None, add("she_comes_to_see", "her_place", "transform2d.Position.x", HER_SIDE)),
         # All of it is done.
         entity("settled", tag("settled"), {"rules.Number": {}}),
-        *[entity(None, add(done[work], "settled", VALUE, 1)) for work in WORKS],
-        entity(None, watch("settled", VALUE, "all_settled", len(WORKS))), entity(None, press("all_settled", "done_settle", 90)),
+        *[entity(None, add(done[work], "settled", VALUE, 1)) for work in NEEDED],
+        entity(None, watch("settled", VALUE, "all_settled", len(NEEDED))), entity(None, press("all_settled", "done_settle", 90)),
     ]

@@ -12,5 +12,20 @@
     "strike3d.Sturdy": {"material": "wood", "strength": 5, "vanish": true, "hit_action": "chop", "broken_action": "board_off"},
     "strike3d.Yield": {"source": "plank", "field": "reserve.Reserve.amount", "amount": 2}
   },
-  "parts": []
+  "parts": [
+    {
+      "name": "mark_board",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0, "around": false},
+        "mesh3d.Sphere": {"radius": 0.075},
+        "mesh3d.Material": {"red": 255, "green": 210, "blue": 90, "glow": 1.3},
+        "collision3d.Sphere": {"radius": 4.0},
+        "collision3d.Sensor": {},
+        "bind.Bind": {"source": "collision3d.Sensor.inside", "target": "mesh3d.Material.alpha", "out_low": 255, "out_high": 0},
+        "toggle.ActiveBy": {"toggle": "step_boat"},
+        "toggle.ShownBy": {"toggle": "step_boat"}
+      }
+    }
+  ]
 }

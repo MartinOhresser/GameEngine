@@ -9181,6 +9181,11 @@
             "mass": {
               "type": "number"
             },
+            "weighed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "asleep": {
               "type": "boolean"
             },
@@ -13363,6 +13368,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "again": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -23445,6 +23453,11 @@
                   "mass": {
                     "type": "number"
                   },
+                  "weighed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "asleep": {
                     "type": "boolean"
                   },
@@ -27627,6 +27640,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "again": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

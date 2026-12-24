@@ -20,7 +20,7 @@ TOOLS = ["empty", "axe", "rod"]
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of story.py: what is drawn on the page of the notebook while it is the one chosen
-DRAWN = {"shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other"}
+DRAWN = {"shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
 
 
 def player(start, yaw):

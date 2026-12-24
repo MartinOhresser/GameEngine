@@ -49,6 +49,9 @@ MAELLE = dict(skin=0, hair=5, style="queue", top=0xE6DCC8, low=0x2F5A6A, skirt=F
               bare=True, scarf=0xC8483C)
 JOSS = dict(skin=1, hair=4, style="court", top=0x35566A, low=0x5A4A38, skirt=False, hat="bonnet", beard=True,
             bare=False, scarf=0xD8CCB0)
+# A ship's clerk: a long plum coat over pale breeches, spectacles, a moustache and the satchel of his accounts.
+BASILE = dict(skin=1, hair=0, style="court", top=0x5A3458, low=0xB4A488, skirt=False, hat=None, beard=False,
+              bare=False, coat=True, glasses=True, satchel=True)
 
 
 def limb(path, radii, sides: int = 9, flat: float = 1.0):
@@ -167,6 +170,20 @@ def person(gen, look: dict, scale: float = 1.0, child: bool = False, face: bool 
         part(torso, [pieces.torus(0.075, 0.027, 12, 5).at(T.translate(0, 0.49, 0.0), T.rotate_x(0.25)),
                      limb([(0.03, 0.485, 0.082), (0.055, 0.4, 0.158), (0.06, 0.3, 0.155)], (0.026, 0.02, 0.006), 5, 0.5)],
              VETEMENT, lin(look["scarf"]))
+    if look.get("coat"):
+        lapel = tuple(min(1.0, v * 1.0) for v in lin(0xE6DCC8))
+        for side in (-1, 1):
+            tail = [(side * x, y, z + dz) for x, y, z in ((0.02, 0.06, -0.135), (0.175, 0.06, -0.07), (0.03, -0.42, -0.19),
+                                                          (0.2, -0.4, -0.11)) for dz in (0.0, -0.016)]
+            part(hips, [pieces.hull(tail)], VETEMENT, top)
+            part(torso, [limb([(side * 0.055, 0.475, 0.1), (side * 0.012, 0.24, 0.15)], (0.03, 0.012), 5, 0.4)], VETEMENT, lapel)
+    if look.get("satchel"):
+        leather = lin(0x8A5A30)
+        part(torso, [limb([(-0.16, 0.45, 0.03), (-0.06, 0.34, 0.155), (0.09, 0.14, 0.15), (0.19, -0.01, 0.07)],
+                          (0.017, 0.017, 0.017, 0.017), 5, 0.5)], VETEMENT, leather)
+        part(hips, [pieces.box(0.08, 0.19, 0.23, bevel=0.02).moved(0.215, -0.17, 0.02)], VETEMENT, leather)
+        part(hips, [pieces.box(0.09, 0.07, 0.24, bevel=0.012).moved(0.217, -0.045, 0.02)], VETEMENT,
+             tuple(v * 0.7 for v in leather))
     torso.socket("charge", T.translate(0.0, 0.1 * scale, 0.34 * scale))
 
     head = child_node(torso, "tete", (0, NECK, 0))
@@ -174,6 +191,14 @@ def person(gen, look: dict, scale: float = 1.0, child: bool = False, face: bool 
     part(head, skin_parts, PEAU, skin, 0.03)
     part(head, hair_parts, CHEVEUX, hair, 0.14)
     part(head, dark, CUIR, None, 0.0)
+    if look.get("glasses"):
+        eye_y, front = 0.075 + head_r * 1.02 + 0.012, head_r * 1.04
+        rims = [pieces.torus(head_r * 0.25, 0.0065, 12, 4).at(T.translate(x * head_r * 0.34, eye_y, front),
+                                                             T.rotate_x(math.pi / 2)) for x in (-1, 1)]
+        rims.append(pieces.box(head_r * 0.2, 0.008, 0.008).moved(0, eye_y, front))
+        part(head, rims, CUIR, None, 0.0)
+        part(head, [limb([(0, eye_y - head_r * 0.46, head_r * 0.98), (x * head_r * 0.42, eye_y - head_r * 0.62, head_r * 0.86)],
+                         (head_r * 0.085, 0.004), 5) for x in (-1, 1)], CHEVEUX, hair, 0.1)
     hat_colour = None if hat_material is PAILLE else lin(look.get("scarf", look["top"]) if look["hat"] != "bonnet" else 0x8A3A30)
     part(head, hat, hat_material, hat_colour, 0.1)
     head.socket("tete", T.translate(0, (0.11 + head_r * 2.2) * scale, 0))
@@ -379,6 +404,15 @@ def animate(m: Model, scale: float) -> None:
     times, poses = keyed(3.6, [(0.0, hold), (1.2, calm), (2.3, hold), (2.7, lift), (3.0, lift), (3.6, hold)], 36)
     add_clip(m, scale, "pecher", times, poses)
 
+    # A hand up in the leaves, a pull, and what came goes into the crook of the other arm.
+    under = {"jambe_g": (-8, 0, 4), "tibia_g": (8, 0, 0), "jambe_d": (5, 0, -4), "tibia_d": (4, 0, 0), "torse": (2, 0, 0),
+             "tete": (-6, 0, 0), "bras_g": (-26, 0, -4), "avant_bras_g": (-78, 0, -22), "bras_d": (-60, 0, -8), "avant_bras_d": (-50, 0, 0)}
+    up_there = {**under, "torse": (-7, 8, 0), "tete": (-20, -4, 0), "bras_d": (-158, 0, -10), "avant_bras_d": (-14, 0, 0)}
+    pulls = {**up_there, "torse": (-1, 4, 0), "tete": (-14, -2, 0), "bras_d": (-128, 0, -8), "avant_bras_d": (-48, 0, 0)}
+    lays = {**under, "torse": (9, 10, 0), "tete": (14, 8, 0), "bras_d": (-38, 0, 10), "avant_bras_d": (-70, 0, 34)}
+    times, poses = keyed(2.8, [(0.0, under), (0.7, up_there), (0.95, up_there), (1.2, pulls), (1.8, lays), (2.15, lays), (2.8, under)], 36)
+    add_clip(m, scale, "cueillir", times, poses)
+
     times, phases = cycle(1.6, 24)
     poses = [{**rest_arms, "torse": (-2, 0, 3), "tete": (-4, -6, 6), "bras_d": (-14, 0, -132 - 6 * math.sin(2 * p)),
               "avant_bras_d": (0, 0, -30 - 30 * math.sin(2 * p))} for p in phases]
@@ -467,6 +501,12 @@ def enfant(v):
 def maelle(v):
     """Maelle, the first castaway, found on a raft: red hair, a red scarf, barefoot."""
     return person(v.gen, MAELLE, scale=0.96)
+
+
+@kit.model("basile", tags=("age0", "habitant"))
+def basile(v):
+    """Basile, who landed on the second raft: he kept the accounts of a ship and can do nothing with his hands."""
+    return person(v.gen, BASILE, scale=1.04)
 
 
 @kit.model("joss", tags=("age1", "habitant"))
