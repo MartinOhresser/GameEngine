@@ -122,12 +122,12 @@ TEST_CASE("summary: a trial says that a launcher leaves it out") {
     REQUIRE(listed.ok());
     CHECK(ge::game::summarize(listed, "g", "g").listed);
 
-    const auto trial = load_changed("\"title\"", "\"listed\": false, \"title\"");
+    const auto trial = load_changed("\"title\"", R"("listed": false, "title")");
     REQUIRE(trial.ok());
     const auto summary = ge::game::summarize(trial, "g", "g");
     CHECK(!summary.listed);
     CHECK(!ge::game::to_json(summary).find("listed")->as_bool());
-    CHECK(mentions(load_changed("\"title\"", "\"listed\": 0, \"title\""),
+    CHECK(mentions(load_changed("\"title\"", R"("listed": 0, "title")"),
                    "listed: expected true or false"));
 }
 
