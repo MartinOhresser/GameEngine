@@ -286,6 +286,15 @@ void view(ecs::World& world) {
     }
 }
 
+void recall(ecs::World& world) {
+    // (A new game is heard and seen as it is until its view is first drawn; one taken up again
+    // had a view already, which a copy of the world does not hold.)
+    const auto* time = world.resource<app::Time>();
+    if (time != nullptr && time->tick > 0 && world.resource<app::View3D>() == nullptr) {
+        view(world);
+    }
+}
+
 void point(ecs::World& world) {
     auto* actions = world.resource<app::Actions>();
     const auto* names = world.resource<app::ActionNames>();
