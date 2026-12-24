@@ -18,6 +18,7 @@ ISLAND = GAME.parent / "ile3d"
 sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
+import ending  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import maelle  # noqa: E402
@@ -35,7 +36,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game", "renew", "production",
+    "animation3d", "saved_game", "renew", "production", "stats",
 ]
 
 BINDINGS = {
@@ -147,6 +148,7 @@ def hands_heard():
         ("got_pot", "put_stone_1", 3, 0.8), ("fills_pot", "pour_1", 2, 1), ("draws", "pour_1", 2, 1), ("pot_on", "sizzle", 1, 0.25),
         ("drinks", "drink_1", 2, 1), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
         ("thunders", "thunder_1", 3, 1), ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
+        ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8), ("cracked", "put_stone_1", 3, 0.7),
         ("load_3", "boat_creak_1", 4, 1), ("load_6", "boat_creak_1", 4, 1), ("keel_reached", "boat_creak_1", 4, 1),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("glanced", "knock_1", 2, 0.6),
         ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
@@ -329,11 +331,11 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 3,
+        "save_edition": 4,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
-                       "build her a cabin, a rain collector and a drying rack, puts by a week of stores, then lights a beacon that another raft answers. In first person, made of the "
+                       "build her a cabin, a rain collector and a drying rack, puts by a week of stores, lights a beacon that another raft answers, welcomes who was on it, and builds a house of stone. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 7},
@@ -345,8 +347,8 @@ def manifest(entities, prefabs):
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat"],
-            "material": ["wood", "frame", "trunk"], "resource": resources,
-            "animation_set": maelle.MOODS, "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"], "recipe": ["drying"]},
+            "material": ["wood", "frame", "trunk", "stone"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
+            "animation_set": [*maelle.MOODS, *ending.MOODS], "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"], "recipe": ["drying"]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
     }, entities))
@@ -361,6 +363,7 @@ def main():
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
+    ending.enough(story.PLANKS, story.BOAT_PLANKS)
     prefabs = [*story.prefabs(), *hands.species()]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)

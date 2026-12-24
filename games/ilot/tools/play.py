@@ -685,22 +685,80 @@ def burns(p):
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
     p.reached("beacon_beacon_wood", 20, "wood")
     p.look(x, ground(x, z) + 1.2, z).on("night_falls").press("use")
-    return p.on("step_end", 1000)
+    return p.on("beacon_lit").on("raft_comes", 900).on("step_basile", 2400)
+
+
+def welcomes(p):
+    """Basile lands and walks up the beach: he is talked to, and all is asked before he is told to come."""
+    p.on("basile_waits")
+    for _ in range(12):
+        x, _, z = at = p.see(*(f"basile.transform3d.Position.{axis}" for axis in "xyz"))
+        p.go(x, z, 2.4).look(at[0], at[1] + 0.25, at[2])
+        if p.see("basile.fps3d.WalkTo.arrived"):
+            break
+        p.wait(60)
+    p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+    return talks(p, "step_house", (0, 0, 0, 0)).then("basile.ride3d.Rider.stage == 0")
+
+
+def around_the_wreck(p, z):
+    """On the side of the hill, when what is wanted is beyond it."""
+    here = p.body()[2]
+    if (here + 16) * (z + 16) < 0:
+        for one in ((-10, -22) if here > -16 else (-22, -10)):
+            p.go(14.5, one, 2)
+    return p
+
+
+def quarries(p, stones):
+    """Splits rocks, the nearest first, then picks up what lies about, until there are so many stones."""
+    p.press("take_axe")
+    while amount(p, "stone") < stones:
+        left = [n for n in p.places if n.startswith("rock_") and p.see(f"{n}.renew.Spot.state") == 2]
+        if not left:
+            return p.fail(f"no rock left, {amount(p, 'stone')} stones")
+        x, _, z, *_ = p.body()
+        name = min(left, key=lambda n: math.dist((x, z), (p.places[n]["x"], p.places[n]["z"])))
+        at, before = p.places[name], amount(p, "stone")
+        around_the_wreck(p, at["z"])
+        p.go(at["x"], at["z"], 1.9).look(at["x"], ground(at["x"], at["z"]) + 0.45, at["z"])
+        for _ in range(4):
+            strikes(p, 5)
+            if amount(p, "stone") > before:
+                break
+        else:
+            p.fail(f"{name} does not split")
+    return p
+
+
+def builds_in_stone(p):
+    """Sixty stones, the planks that are left, and the house in its four stages."""
+    p.on("step_house").wait(90)
+    if p.is_on("plan"):                         # the notebook opens by itself
+        p.press("home", 2, 20)
+    quarries(p, 60)
+    if amount(p, "plank") < 20:
+        strikes_wreck(around_the_wreck(p, 0), lambda: amount(p, "plank") >= 20)
+    gathers_wood(around_the_wreck(p, 0), 12, 8)
+    p.then("hud_goal_house_stone.text2d.Text.value == 60").then("hud_goal_house_build.text2d.Text.value == 0")
+    return builds(p, *STONE_HOUSE, (0, 7), "has_house", "plan_house")
 
 
 def ends(p):
-    """The raft answers, the age is over, and the title comes back."""
-    p.on("ended", 1200).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
+    """All three before the house, the days that fly, the title that is given, and the first screen again."""
+    talks(p.on("held_still").wait(420), "step_end")
+    p.on("ended", 1600).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
     return p.then("scene is title")
 
 
 SHELTER = (13.0, 15.5)
 CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
+STONE_HOUSE = (15.0, 50.0)
 FOOT = (9.0, 20.5)      # of the way to the spring
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
 WHOLE = [gathers, knaps, lights, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, burns,
-         ends]
+         welcomes, builds_in_stone, ends]
 
 
 def the_first_morning(gerun):
@@ -735,7 +793,8 @@ def the_play_goes_on(gerun):
 def skips_to(p, step):
     """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon"]
+    names = ["wake", "axe", "fire", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon",
+             "basile", "house"]
     return skips(p, names[:names.index(step)]).on(f"step_{step}")
 
 
@@ -745,6 +804,9 @@ def skips(p, names):
     for name in names:
         if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
             p.on("step_cabin").on("may_plan").press("placed")
+        if name == "beacon":  # the raft comes, and ends the step as it lands
+            p.on("step_beacon").press("last_view").on("step_basile", 1500)
+            continue
         p.on(f"step_{name}").press(ends.get(name, f"done_{name}"))
     return p
 
@@ -833,9 +895,15 @@ def the_tall_palm(gerun):
 
 
 def the_great_fire(gerun):
-    """The last evening: twenty pieces of wood, the great fire, and the raft that answers."""
-    p = skips_to(Player(gerun, "the_great_fire", "The great fire, and the end of the age."), "beacon")
-    return ends(burns(p)).written()
+    """Twenty pieces of wood, the great fire, the raft that answers, and Basile who is welcomed."""
+    p = skips_to(Player(gerun, "the_great_fire", "The great fire, the raft that answers, and Basile."), "beacon")
+    return welcomes(burns(p)).written()
+
+
+def the_stone_house(gerun):
+    """Rocks split, the last planks of the wreck, a house in four stages, and the age that changes."""
+    p = skips_to(Player(gerun, "the_stone_house", "Sixty stones, a house in four stages, and the end of the age."), "house")
+    return ends(builds_in_stone(p.press("wreck_is_told"))).written()
 
 
 def the_play_goes_on_at_sea(gerun):
