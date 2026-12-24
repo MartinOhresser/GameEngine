@@ -33,6 +33,7 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `make_game.py` | le manifeste, les deux scènes (`title`, `age_0`), les modèles et les sons utilisés ; à lancer dans WSL (les polices viennent de `/usr/share/fonts`) |
 | `story.py` | les étapes, les lieux, les plans de la cabane et du grand feu, la barque à réparer, la fin |
 | `sea.py`, `maelle.py` | le sauvetage : le signe au large, la barque qui navigue, le radeau, les gestes de Maëlle |
+| `tasks.py` | les tâches de Maëlle : où l'on marche autour du camp, les lieux de travail, ses allers et retours, sa nuit |
 | `hands.py` | la hachette, la canne et le carnet ; la pêche vient de `games/gestes3d` |
 | `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
@@ -54,6 +55,7 @@ L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game
 | La mer, les ombres, les heures du jour | `water3d`, `postfx.Effects.film`, `blend` |
 | La barque, le radeau, Maëlle à bord | `boat3d`, `ride3d`, `water3d` ([GESTES.md](GESTES.md#naviguer)) |
 | Maëlle et ses réponses, les pensées | `dialogue` |
+| Maëlle au travail : le chemin et les tournées, puis elle qui suit à pied | `jobs`, `nav2d`, `production` sur une grille `grid2d` ; `fps3d.WalkTo`, `animation3d` |
 | L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
 
 ## La sauvegarde
@@ -71,10 +73,9 @@ python games/ilot/tools/play.py build/dev/runner/gerun            # tous
 python games/ilot/tools/play.py build/dev/runner/gerun first_palm # un seul
 ```
 
-Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_rescue` joue le deuxième matin, du point jaune au retour de Maëlle ; `the_play_goes_on` et `the_play_goes_on_at_sea` quittent par la pause et reprennent, le second au milieu du lagon, Maëlle à bord ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
+Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_rescue` joue le deuxième matin, du point jaune au retour de Maëlle ; `the_play_goes_on` et `the_play_goes_on_at_sea` quittent par la pause et reprennent, le second au milieu du lagon, Maëlle à bord ; `the_task_of_…` lui confient chacun une tâche (la cueillette est quittée et reprise en plein travail, la pêche passe une nuit) et `the_night_of_maelle` la fait dormir dans sa cabane ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
 
 ## Limites connues
 
 - Pas de commandes tactiles.
-- Une fois à terre, Maëlle va près du camp et y reste : on ne peut pas encore lui reparler.
 - La durée pour un joueur n'est pas mesurée ; le robot, qui ne regarde rien, met moins de cinq minutes.

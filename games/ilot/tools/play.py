@@ -860,7 +860,7 @@ def the_task_of_fishing(gerun):
     p.until("her_place.jobs.Workplace.working", lambda working: working == 1, 3000).wait(120)
     she_is_near(p, *p.see("her_place.transform2d.Position.x", "her_place.transform2d.Position.y"), 1.2)
     p.then("fish.reserve.Reserve.amount == 0").press("morning_comes")
-    works_at(p, "fish").until("fish.reserve.Reserve.amount", lambda fish: fish == 1, 5000)
+    works_at(p, "fish").until("fish.reserve.Reserve.amount", lambda fish: fish == 1, 5000).wait(10)
     return p.then("task_back.toggle.Toggle.on == true").written()
 
 
@@ -872,6 +872,17 @@ def the_task_of_resting(gerun):
     p.until("her_place.jobs.Workplace.working", lambda working: working == 1, 4000).wait(120)
     she_is_near(p, *p.see("her_place.transform2d.Position.x", "her_place.transform2d.Position.y"), 1.2)
     return p.wait(600).then("wood.reserve.Reserve.amount == 0").then("maelle_way.jobs.Worker.carry == 0").written()
+
+
+def the_night_of_maelle(gerun):
+    """Her cabin built, she is asked to pick; at night she goes in, and the morning finds her at work again."""
+    p = Player(gerun, "the_night_of_maelle", "Maelle's cabin, a task, the night she spends inside, and the morning.")
+    houses_her(salvages(rows_home(rescues(skips_to(p, "sail"))))).on("may_task")
+    asks(meets(p, "tasks_told"), "pick")
+    works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
+    she_is_near(p, *p.stands["has_cabin_two"], 3.2)  # on the steps
+    p.wait(120).press("morning_comes").wait(60).then("she_is_in.toggle.Toggle.on == false")
+    return works_at(p, "pick").written()
 
 
 def the_settling_in(gerun):
