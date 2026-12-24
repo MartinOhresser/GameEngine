@@ -1,0 +1,100 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "plan_dryer",
+  "components": {
+    "build3d.Plan": {"order": 4, "prefab": "dryer", "width": 3.0, "depth": 1.8, "height": 1.9, "left": 1, "uneven": 0.7},
+    "tag.Tag": {"tag": "plan_dryer"},
+    "toggle.ActiveBy": {"toggle": "step_settle"}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1},
+        "model3d.Model": {"model": "sechoir_poisson", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2},
+        "model3d.Model": {"model": "sechoir_poisson", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": -0.9},
+        "mesh3d.Box": {"width": 3.0, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": 0.9},
+        "mesh3d.Box": {"width": 3.0, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": -1.5, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 1.8},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1, "x": 1.5, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 1.8},
+        "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": -0.9},
+        "mesh3d.Box": {"width": 3.0, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": 0.9},
+        "mesh3d.Box": {"width": 3.0, "height": 0.05, "depth": 0.08},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": -1.5, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 1.8},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2, "x": 1.5, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 1.8},
+        "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
+      }
+    }
+  ]
+}

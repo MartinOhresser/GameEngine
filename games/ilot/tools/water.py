@@ -1,0 +1,109 @@
+"""Fresh water, in games/ilot: the pot of the wreck, the spring on the hill, the fire that makes it good to drink, and
+later the canvas that catches the rain (days.py makes it fall).
+
+Flags that the screen reads too: has_pot, spring_found, pot_full, has_drunk, has_rainwater."""
+
+import math
+
+import settle
+from kit import add, bind, entity, press, tag, there_while, while_on, xyz
+from pieces import AMOUNT, flag, mark, modelled, on_ground, piece, site, spend, stakes, usable
+
+SPRING = (-14.0, 32.0)              # on the side of the hill, 15 metres over the beach
+WAY = [(4.0, 23.0), (-5.0, 29.0)]   # golden points on the way up
+FOOT = (9.0, 20.5)                  # where the way leaves the beach
+A_POT, A_RAIN = 3, 7                # measures of water
+
+
+def pot(wreck):
+    """Thrown up by the sea, by the wreck."""
+    at = settle.by_the_wreck(wreck, -12, 7)
+    return [
+        entity("pot", on_ground(at, -0.05, lean=1), {
+            "transform3d.Rotation": {"yaw": 35}, "model3d.Model": {"model": "marmite", "scale": 0.9},
+            "model3d.Switch": {"part": "eau", "part2": "bouillons"}, "collision3d.Sphere": {"radius": 0.8},
+            "interact3d.Usable": {"prompt": "do.pot", "action": "got_pot", "vanish": True}}),
+        flag("has_pot", "got_pot"), mark("pot", at, 2.0, there_while("step_water", False, "has_pot", True)),
+    ]
+
+
+def trail():
+    """The way up, where nothing grows: it is seen from the camp."""
+    made, ends = [], [FOOT, *WAY, SPRING]
+    for (ax, az), (bx, bz) in zip(ends, ends[1:]):
+        steps = round(math.hypot(bx - ax, bz - az) / 2)
+        made += [entity(None, {"transform3d.Position": xyz(ax + (bx - ax) * i / steps, 0, az + (bz - az) * i / steps),
+                               "scatter3d.Clearing": {"radius": 2.8}}) for i in range(steps)]
+    return made
+
+
+def spring():
+    """Where the pot is filled, as often as one likes."""
+    unseen = there_while("has_pot", False, "spring_found", True)
+    return [
+        entity("spring", on_ground(SPRING, 0.02, lean=1), {
+            "transform3d.Rotation": {"yaw": 90}, "model3d.Model": {"model": "source", "scale": 1.3},
+            "collision3d.Box": {"width": 2.6, "height": 1.0, "depth": 2.0}, "collision3d.Solid": {},
+            "scatter3d.Clearing": {"radius": 5}}),
+        entity("heard_spring", on_ground(SPRING, 0.5), {
+            "sound.Loop": {"sound": "brook", "fade": 1.5}, "sound3d.Source": {"full": 3, "reach": 34}}),
+        entity("spring_near", on_ground(SPRING), {
+            "collision3d.Sphere": {"radius": 7}, "collision3d.Sensor": {"action": "spring_seen"}}),
+        flag("spring_found", "spring_seen"),
+        usable("fill", "fills_pot", SPRING, while_on("has_pot", False, "pot_full", True), radius=1.7, height=0.5, range=4),
+        usable("fill", "no_pot", SPRING, while_on("has_pot", True), radius=1.7, height=0.5, range=4),
+        flag("pot_full", "fills_pot", "pot_on"), entity(None, press("fills_pot", "pot_filled")),
+        mark("spring", SPRING, 2.3, unseen, near=6),
+        *[mark(f"way_{i + 1}", at, 1.9, unseen, near=6) for i, at in enumerate(WAY)],
+    ]
+
+
+def boiling(fire):
+    """The pot over the fire, for a piece of wood. The first one is drunk there, the others are kept."""
+    return [
+        # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
+        entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
+        *[entity(None, press(start, end)) for start, end in (
+            ("lights", "fire_free"), ("enough_fish", "fire_wanted"), ("well_fed", "fire_free"), ("begin_camp", "fire_wanted"),
+            ("camp_is_fed", "fire_free"), ("camp_slept", "fire_free"), ("begin_night", "fire_wanted"), ("night_is_fed", "fire_free"), ("slept", "fire_free"), ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
+        usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
+        entity(None, spend("boils", "wood", 1, "pot_on")),
+        flag("pot_there", "pot_on", "pot_taken"),
+        entity("pot_on_fire", on_ground(fire, lean=1), {
+            "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", "part2": "bouillons"}},
+            there_while("pot_there")),
+        entity(None, press("pot_on", "boiled", 240)), entity(None, add("boiled", "water", AMOUNT, A_POT)),
+        entity(None, press("boiled", "pot_taken", 60), while_on("step_water", True)),
+        entity(None, press("boiled", "may_drink"), while_on("step_water")),
+        flag("to_drink", "may_drink", "drinks"), usable("drink", "drinks", fire, while_on("to_drink"), height=0.9),
+        entity(None, add("drinks", "water", AMOUNT, -1)), flag("has_drunk", "drinks"),
+        *[entity(None, press("drinks", then, wait)) for then, wait in (
+            ("first_drink", 0), ("pot_taken", 1), ("done_water", 60))],
+        mark("fire_pot", fire, 1.9, there_while("step_water", False, "pot_full")),
+    ]
+
+
+# -------------------------------------------------------------------------------------- the rain
+def rainwater():
+    """A canvas on four poles, over a barrel."""
+    part = {"transform3d.Position": {}}
+    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"canvas": 1, "rope": 1}], [
+        *stakes(1.4, 1.4), modelled("boards", "tas_planches_b", 1, 1),
+        entity("catcher", part, {
+            "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
+            "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},
+            bind("toggle.Toggle.on", "model3d.Switch.on", "barrel_full")),
+        piece("barrel", 2, None, (0, 0.5, 0), **{
+            "collision3d.Capsule": {"radius": 0.45, "height": 1.0}, "collision3d.Solid": {}}),
+        entity("draw", part, {
+            "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Sphere": {"radius": 0.9},
+            "interact3d.Usable": {"prompt": "do.draw", "action": "draws", "range": 4}}, while_on("barrel_full")),
+    ], "rainwater_built")
+
+
+def everything(wreck, fire):
+    return [
+        *pot(wreck), *trail(), *spring(), *boiling(fire),
+        flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_fills", "draws"),
+        entity(None, add("draws", "water", AMOUNT, A_RAIN)),
+    ]

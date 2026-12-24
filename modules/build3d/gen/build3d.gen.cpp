@@ -1073,12 +1073,60 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"from", "u32", "tag", false}, {"kind", "u32", "resource", false}, {"needed", "f32", "", false}, {"lacking", "f32", "", false}, {"lacking_now", "f32", "", false}}};
 
+void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Covered component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "margin") {
+            component.margin = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "over") {
+            component.over = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Covered* component = world.get<Covered>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "margin") {
+        return ::ge::app::Scalar{static_cast<double>(component->margin)};
+    }
+    if (field == "over") {
+        return ::ge::app::Scalar{static_cast<bool>(component->over)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Covered* component = world.get<Covered>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "margin") {
+        component->margin = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "over") {
+        component->over = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_8_fields{{{"margin", "f32", "", false}, {"over", "bool", "", false}}};
+
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
     return world.entities_with<T>();
 }
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Builder", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Builder>}, {"Plan", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Plan>}, {"Ghost", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Ghost>}, {"Site", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Site>}, {"Supply", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Supply>}, {"InStage", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<InStage>}, {"Bringer", true, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Bringer>}, {"Shortage", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Shortage>}}};
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Builder", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Builder>}, {"Plan", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Plan>}, {"Ghost", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Ghost>}, {"Site", true, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<Site>}, {"Supply", true, component_4_fields, insert_component_4, read_component_4, write_component_4, &entities_with<Supply>}, {"InStage", false, component_5_fields, insert_component_5, read_component_5, write_component_5, &entities_with<InStage>}, {"Bringer", true, component_6_fields, insert_component_6, read_component_6, write_component_6, &entities_with<Bringer>}, {"Shortage", false, component_7_fields, insert_component_7, read_component_7, write_component_7, &entities_with<Shortage>}, {"Covered", false, component_8_fields, insert_component_8, read_component_8, write_component_8, &entities_with<Covered>}}};
 
 constexpr std::array<std::string_view, 11> system_0_reads{"build3d.Site", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"build3d.Builder", "build3d.Plan"};
@@ -1090,9 +1138,11 @@ constexpr std::array<std::string_view, 4> system_3_reads{"transform2d.Owner", "b
 constexpr std::array<std::string_view, 1> system_3_writes{"build3d.Site"};
 constexpr std::array<std::string_view, 6> system_4_reads{"build3d.Bringer", "build3d.Site", "build3d.Supply", "tag.Tag", "reserve.Reserve", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_4_writes{"build3d.Shortage"};
-constexpr std::array<std::string_view, 3> system_5_reads{"build3d.InStage", "build3d.Site", "transform2d.Owner"};
-constexpr std::array<std::string_view, 2> system_5_writes{"transform2d.Hidden", "transform2d.Disabled"};
-constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"build3d.plan", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"build3d.ghost", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"build3d.bring", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"build3d.build", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"build3d.count", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"build3d.show", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
+constexpr std::array<std::string_view, 3> system_5_reads{"build3d.Site", "transform3d.Position", "transform3d.Rotation"};
+constexpr std::array<std::string_view, 1> system_5_writes{"build3d.Covered"};
+constexpr std::array<std::string_view, 3> system_6_reads{"build3d.InStage", "build3d.Site", "transform2d.Owner"};
+constexpr std::array<std::string_view, 2> system_6_writes{"transform2d.Hidden", "transform2d.Disabled"};
+constexpr std::array<::ge::app::SystemInfo, 7> systems{{{"build3d.plan", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"build3d.ghost", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"build3d.bring", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"build3d.build", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"build3d.count", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"build3d.cover", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"build3d.show", ::ge::app::Stage::FixedUpdate, system_6_reads, system_6_writes}}};
 
 constexpr std::array<std::string_view, 5> depends{"collision3d", "reserve", "tag", "transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -1111,6 +1161,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &bring, "build3d.bring", ::ge::app::Order::between({"build3d.plan"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &build, "build3d.build", ::ge::app::Order::between({"build3d.bring"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &count, "build3d.count", ::ge::app::Order::between({"build3d.build"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &cover, "build3d.cover", ::ge::app::Order::between({"build3d.build"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &show, "build3d.show", ::ge::app::Order::between({"build3d.build"}, {}));
 }
 

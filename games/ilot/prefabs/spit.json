@@ -9,86 +9,34 @@
         "transform3d.Position": {},
         "toggle.ActiveBy": {"toggle": "spit_up"},
         "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": 0, "y": 0.92, "z": 0, "around": false, "roll": 90},
-        "mesh3d.Cylinder": {"radius": 0.018, "height": 1.9}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": -0.8, "y": 0.46, "z": 0, "around": false},
-        "mesh3d.Cylinder": {"radius": 0.025, "height": 0.92}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": -0.8, "y": 0.97, "z": 0.05, "around": false, "pitch": 35},
-        "mesh3d.Cylinder": {"radius": 0.018, "height": 0.18}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": -0.8, "y": 0.97, "z": -0.05, "around": false, "pitch": -35},
-        "mesh3d.Cylinder": {"radius": 0.018, "height": 0.18}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": 0.8, "y": 0.46, "z": 0, "around": false},
-        "mesh3d.Cylinder": {"radius": 0.025, "height": 0.92}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": 0.8, "y": 0.97, "z": 0.05, "around": false, "pitch": 35},
-        "mesh3d.Cylinder": {"radius": 0.018, "height": 0.18}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "toggle.ActiveBy": {"toggle": "spit_up"},
-        "toggle.ShownBy": {"toggle": "spit_up"},
-        "mesh3d.Material": {"red": 107, "green": 74, "blue": 48},
-        "transform3d.Attach": {"x": 0.8, "y": 0.97, "z": -0.05, "around": false, "pitch": -35},
-        "mesh3d.Cylinder": {"radius": 0.018, "height": 0.18}
+        "transform3d.Attach": {},
+        "model3d.Model": {"model": "broche"}
       }
     },
     {
       "name": "spit_fish_1",
       "components": {
         "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "around": false},
         "tag.Tag": {"tag": "spit_fish_1"},
-        "transform3d.Attach": {"x": -0.27, "y": 0.83, "z": 0, "around": false, "yaw": 90},
-        "model3d.Model": {"model": "dorade", "scale": 1.1},
-        "toggle.ActiveBy": {"toggle": "on_spit_1"},
-        "toggle.ShownBy": {"toggle": "on_spit_1"}
+        "model3d.Model": {"model": "dorade_broche_crue"},
+        "toggle.ActiveBy": {"toggle": "on_spit_1", "also": "done_1", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "on_spit_1", "also": "done_1", "also_inverse": true}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.27, "y": 1.02, "z": 0},
+        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "around": false},
+        "model3d.Model": {"model": "dorade_broche_doree"},
+        "toggle.ActiveBy": {"toggle": "done_1"},
+        "toggle.ShownBy": {"toggle": "done_1"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.25, "y": 1.015, "z": 0},
         "particles3d.Emitter": {
           "rate": 0,
           "lifetime": 1.8,
@@ -125,7 +73,7 @@
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.27, "y": 0.92, "z": 0},
+        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {"prompt": "do.eat", "action": "eats_1"},
         "toggle.ActiveBy": {"toggle": "done_1"}
@@ -135,17 +83,26 @@
       "name": "spit_fish_2",
       "components": {
         "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "around": false},
         "tag.Tag": {"tag": "spit_fish_2"},
-        "transform3d.Attach": {"x": 0.27, "y": 0.83, "z": 0, "around": false, "yaw": 90},
-        "model3d.Model": {"model": "dorade", "scale": 1.1},
-        "toggle.ActiveBy": {"toggle": "on_spit_2"},
-        "toggle.ShownBy": {"toggle": "on_spit_2"}
+        "model3d.Model": {"model": "dorade_broche_crue"},
+        "toggle.ActiveBy": {"toggle": "on_spit_2", "also": "done_2", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "on_spit_2", "also": "done_2", "also_inverse": true}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.27, "y": 1.02, "z": 0},
+        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "around": false},
+        "model3d.Model": {"model": "dorade_broche_doree"},
+        "toggle.ActiveBy": {"toggle": "done_2"},
+        "toggle.ShownBy": {"toggle": "done_2"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.25, "y": 1.015, "z": 0},
         "particles3d.Emitter": {
           "rate": 0,
           "lifetime": 1.8,
@@ -182,7 +139,7 @@
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.27, "y": 0.92, "z": 0},
+        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {"prompt": "do.eat", "action": "eats_2"},
         "toggle.ActiveBy": {"toggle": "done_2"}

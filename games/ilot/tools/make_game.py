@@ -24,7 +24,7 @@ import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
 import story  # noqa: E402
 from gamekit import fonts, sounds  # noqa: E402
-from kit import bind, entity, laid_out, one_line_each, press, there_while, while_on  # noqa: E402
+from kit import bind, entity, laid_out, one_line_each, press, tag, there_while, while_on  # noqa: E402
 
 HEADER = "// Written by tools/make_game.py: change it there.\n"
 START_Z = 34.0
@@ -35,7 +35,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game", "renew",
+    "animation3d", "saved_game", "renew", "production",
 ]
 
 BINDINGS = {
@@ -83,6 +83,8 @@ def camp(start):
     for one in made:
         if one.get("name") in ("palm_near", "palm_behind"):
             one["components"].update(answers("too_big"))
+        elif one.get("name", "").startswith("boulder_"):
+            one["components"].update(too_heavy())
     return made
 
 
@@ -91,23 +93,29 @@ def answers(action):
     return {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
 
 
+def too_heavy():
+    """A rock that looks like the stones one picks up, and is not one: it says so to the hand and to the hatchet."""
+    return {**answers("too_heavy"), "interact3d.Usable": {"prompt": "do.lift", "action": "too_heavy", "range": 2.6}}
+
+
 def nature():
-    """The island's nature, less the driftwood and the small stones: here they are there to be gathered. Its rocks are too
+    """The island's nature, less the driftwood: here it is there to be gathered. Its rocks are too
     big for a hand, and its trees answer the hatchet."""
     made, skip = [], False
     for one in isle.nature():
         if "name" in one:
             skip = one["name"] == "flotsam"
         parts = one["components"]
-        choice = parts.get("scatter3d.Choice", {})
-        skip_one = choice.get("scatter") == "shells" and choice["model"].startswith("galets")
         if one.get("name") == "shore_rocks":
             parts["scatter3d.Scatter"].update(scale_low=0.85, scale_high=1.2)
+            parts.update(too_heavy())
+        elif one.get("name") == "hill_rocks":
+            parts.update(too_heavy())
         elif one.get("name") in ("palms", "hill_palms", "forest"):
             parts.update(answers("too_big"))
         elif one.get("name") == "young_palms":
             parts.update(answers("too_thin"))
-        if not skip and not skip_one:
+        if not skip:
             made.append(one)
     return made
 
@@ -135,7 +143,10 @@ def hands_heard():
     """What the hands do, and what comes of it: (action, sound, how many variants of it, how loud)."""
     heard_once = [
         *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
-        ("taken", "take_wood_1", 3, 1), ("got_coconut", "drink_1", 2, 1), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
+        ("taken", "take_wood_1", 3, 1), ("got_coconut", "take_fruit_1", 3, 1),
+        ("got_pot", "put_stone_1", 3, 0.8), ("fills_pot", "pour_1", 2, 1), ("draws", "pour_1", 2, 1), ("pot_on", "sizzle", 1, 0.25),
+        ("drinks", "drink_1", 2, 1), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
+        ("thunders", "thunder_1", 3, 1), ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
         ("load_3", "boat_creak_1", 4, 1), ("load_6", "boat_creak_1", 4, 1), ("keel_reached", "boat_creak_1", 4, 1),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("glanced", "knock_1", 2, 0.6),
         ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
@@ -143,7 +154,7 @@ def hands_heard():
         ("snapped", "line_snap", 1, 1), ("brought", "put_wood_1", 3, 0.8), ("rub", "whoosh", 1, 0.3),
         ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("lights_beacon", "ignite", 1, 1),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
-        ("too_big", "knock_1", 2, 1), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
+        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
         *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES if name not in ("end", "night")],
     ]
@@ -170,8 +181,8 @@ def world(start):
                                   "detail": 0.18, "detail_scale": 5, "noise_from": 1.9, "noise_full": 5},
             "collision3d.Solid": {"friction": 6}}},
         *isle.LAYERS, *nature(), *camp(start),
-        entity("wind", {"wind3d.Wind": {"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}}),
-        entity("limit", {"particles3d.Budget": {"max": 700}}), *sea(),
+        entity("wind", tag("wind"), {"wind3d.Wind": {"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}}),
+        entity("limit", {"particles3d.Budget": {"max": 1900}}), *sea(),
     ]
 
 
@@ -318,11 +329,11 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 2,
+        "save_edition": 3,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
-                       "fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
+                       "finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
-                       "build her a cabin, then lights a beacon that another raft answers. In first person, made of the "
+                       "build her a cabin, a rain collector and a drying rack, puts by a week of stores, then lights a beacon that another raft answers. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 7},
@@ -335,7 +346,7 @@ def manifest(entities, prefabs):
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat"],
             "material": ["wood", "frame", "trunk"], "resource": resources,
-            "animation_set": maelle.MOODS, "model_part": ["allume", "eteint", "rames_rangees"]},
+            "animation_set": maelle.MOODS, "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"], "recipe": ["drying"]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
     }, entities))

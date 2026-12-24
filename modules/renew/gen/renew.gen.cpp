@@ -38,6 +38,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.spent = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "spent_at") {
             component.spent_at = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "barred") {
+            component.barred = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "state") {
             component.state = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "thing") {
@@ -88,6 +90,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "spent_at") {
         return ::ge::app::Scalar{static_cast<double>(component->spent_at)};
+    }
+    if (field == "barred") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->barred)};
     }
     if (field == "state") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->state)};
@@ -154,6 +159,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->spent_at = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "barred") {
+        component->barred = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "state") {
         component->state = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -177,7 +186,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"prefab", "u32", "prefab", false}, {"after", "f32", "", false}, {"after_high", "f32", "", false}, {"source", "u32", "tag", false}, {"away", "f32", "", false}, {"on_action", "u32", "action", false}, {"back_action", "u32", "action", false}, {"at_start", "bool", "", false}, {"spent", "u32", "field", false}, {"spent_at", "f32", "", false}, {"state", "u32", "", false}, {"thing", "u64", "", false}, {"wait", "f32", "", false}, {"called", "bool", "", false}, {"taken", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"prefab", "u32", "prefab", false}, {"after", "f32", "", false}, {"after_high", "f32", "", false}, {"source", "u32", "tag", false}, {"away", "f32", "", false}, {"on_action", "u32", "action", false}, {"back_action", "u32", "action", false}, {"at_start", "bool", "", false}, {"spent", "u32", "field", false}, {"spent_at", "f32", "", false}, {"barred", "u32", "field", false}, {"state", "u32", "", false}, {"thing", "u64", "", false}, {"wait", "f32", "", false}, {"called", "bool", "", false}, {"taken", "u32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {

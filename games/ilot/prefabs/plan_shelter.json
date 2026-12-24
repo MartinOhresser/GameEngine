@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "plan_shelter",
   "components": {
-    "build3d.Plan": {"order": 3, "prefab": "shelter", "width": 4.6, "depth": 3.4, "height": 2, "left": 1, "uneven": 1},
+    "build3d.Plan": {"order": 5, "prefab": "shelter", "width": 4.6, "depth": 3.4, "height": 2, "left": 1, "uneven": 1},
     "tag.Tag": {"tag": "plan_shelter"},
     "toggle.ActiveBy": {"toggle": "step_shelter"}
   },

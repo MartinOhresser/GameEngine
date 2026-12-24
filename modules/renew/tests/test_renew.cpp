@@ -235,6 +235,29 @@ TEST_CASE("renew: what is spent stays until the next one takes its place") {
     CHECK(game.app.world().count<transform2d::Owner>() == 2U);
 }
 
+TEST_CASE("renew: nothing comes nor stays where something else has the place") {
+    Game game;
+    renew::Spot setup = after(1.0F);
+    setup.barred = game.field("transform2d.Rotation.angle");
+    const Entity spot = game.spot(setup);
+    CHECK(game.app.world().insert(spot, transform2d::Rotation{}));
+    game.app.run_frames(2);
+    const Entity first = game.thing_of(spot);
+    CHECK(game.app.world().is_alive(first));
+    game.app.world().get<transform2d::Rotation>(spot)->angle = 1.0F;
+    game.app.run_frames(2);
+    CHECK(!game.app.world().is_alive(first));
+    CHECK(game.app.world().count<transform2d::Owner>() == 0U); // its part went with it
+    game.app.run_frames(3U * second);
+    CHECK(game.things() == 0U);
+    // Free again, it takes its time.
+    game.app.world().get<transform2d::Rotation>(spot)->angle = 0.0F;
+    game.app.run_frames(second / 2U);
+    CHECK(game.things() == 0U);
+    game.app.run_frames(second);
+    CHECK(game.things() == 1U);
+}
+
 TEST_CASE("renew: the time is drawn between two bounds") {
     Game game;
     renew::Spot setup = after(10.0F);

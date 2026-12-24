@@ -12,7 +12,7 @@
 
 namespace ge::mod::renew {
 
-/// A place that always has its thing, or will have it again: an entity made from prefab at its Position (the transform3d one when it has it, else the transform2d one), turned as its transform3d.Rotation if it has one. The thing belongs to it (transform2d.Owner), and nothing else may. With at_start it is there from the beginning; without, it comes a first time as it comes back. It is gone once its entity is, or once its number field spent ("module.Component.field") is at least spent_at while something of it stays there (the stump of a tree, an empty shell): what stays goes, with all that belongs to it, when the next one comes. It comes back after seconds later (a time drawn between after and after_high when after_high is greater), but not while the entity that answers to source (a tag.Tag; none, or no such entity: nobody) is within away world units; and, with on_action, only once that action was pressed after that time (the tide, a new day, a delivery), which it remembers until it can come. back_action is raised as it does. The rest is the module's own state: state (0: not begun, 1: being made, 2: there, 3: gone), thing (the link of its entity), wait (the seconds left before it may come), called (on_action was pressed) and taken (how many times it was gone). A transform2d.Disabled Spot makes nothing and counts nothing; its thing stays.
+/// A place that always has its thing, or will have it again: an entity made from prefab at its Position (the transform3d one when it has it, else the transform2d one), turned as its transform3d.Rotation if it has one. The thing belongs to it (transform2d.Owner), and nothing else may. With at_start it is there from the beginning; without, it comes a first time as it comes back. It is gone once its entity is, or once its number field spent ("module.Component.field") is at least spent_at while something of it stays there (the stump of a tree, an empty shell): what stays goes, with all that belongs to it, when the next one comes. It comes back after seconds later (a time drawn between after and after_high when after_high is greater), but not while the entity that answers to source (a tag.Tag; none, or no such entity: nobody) is within away world units; and, with on_action, only once that action was pressed after that time (the tide, a new day, a delivery), which it remembers until it can come. back_action is raised as it does. While its own number barred ("module.Component.field", of the Spot's entity: build3d.Covered.over, a switch) is not 0, the place is taken by something else: nothing comes, what was there goes, and no time is counted. The rest is the module's own state: state (0: not begun, 1: being made, 2: there, 3: gone), thing (the link of its entity), wait (the seconds left before it may come), called (on_action was pressed) and taken (how many times it was gone). A transform2d.Disabled Spot makes nothing and counts nothing; its thing stays.
 struct Spot {
     std::uint32_t prefab = 4294967295U;
     float after = 60.0F;
@@ -24,6 +24,7 @@ struct Spot {
     bool at_start = true;
     std::uint32_t spent = 4294967295U;
     float spent_at = 1.0F;
+    std::uint32_t barred = 4294967295U;
     std::uint32_t state = 0U;
     std::uint64_t thing = 0ULL;
     float wait = 0.0F;
@@ -41,6 +42,7 @@ struct Spot {
         hasher.add(at_start);
         hasher.add(spent);
         hasher.add(spent_at);
+        hasher.add(barred);
         hasher.add(state);
         hasher.add(thing);
         hasher.add(wait);

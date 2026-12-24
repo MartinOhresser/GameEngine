@@ -4,7 +4,7 @@
   "name": "young_palm",
   "components": {
     "transform3d.Position": {},
-    "terrain3d.OnGround": {"offset": 0.2},
+    "terrain3d.OnGround": {"offset": 0.113},
     "strike3d.Sturdy": {
       "material": "wood",
       "strength": 8,
@@ -21,10 +21,10 @@
       "name": "palm_entaille_a",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": -0.28, "z": 0.0, "yaw": 75},
+        "transform3d.Attach": {"x": 0.0, "y": -0.158, "z": 0.0, "yaw": 75},
         "strike3d.Topple": {"angle": 88, "give": 1.8},
         "strike3d.Stage": {"over": 0.5, "upto": 0.8},
-        "model3d.Model": {"model": "palmier_entaille_a", "scale": 0.88},
+        "model3d.Model": {"model": "jeune_cocotier_entaille_a", "scale": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {}
       }
@@ -33,10 +33,10 @@
       "name": "palm_entaille_b",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": -0.28, "z": 0.0, "yaw": 75},
+        "transform3d.Attach": {"x": 0.0, "y": -0.158, "z": 0.0, "yaw": 75},
         "strike3d.Topple": {"angle": 88, "give": 1.8},
         "strike3d.Stage": {"over": 0, "upto": 0.5},
-        "model3d.Model": {"model": "palmier_entaille_b", "scale": 0.88},
+        "model3d.Model": {"model": "jeune_cocotier_entaille_b", "scale": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {}
       }
@@ -45,20 +45,20 @@
       "name": "palm_model",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": -0.28, "z": 0.0, "yaw": 75},
+        "transform3d.Attach": {"x": 0.0, "y": -0.158, "z": 0.0, "yaw": 75},
         "strike3d.Topple": {"angle": 88, "give": 1.8},
         "strike3d.Stage": {"over": 0.8, "upto": 1},
-        "model3d.Model": {"model": "palmier_a", "scale": 0.88}
+        "model3d.Model": {"model": "jeune_cocotier", "scale": 1}
       }
     },
     {
       "name": "palm_body",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 2.6, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 1.463, "z": 0.0},
         "strike3d.Topple": {"angle": 88, "give": 1.8},
         "strike3d.Stage": {"over": 0, "upto": 1},
-        "collision3d.Capsule": {"radius": 0.24, "height": 5.6},
+        "collision3d.Capsule": {"radius": 0.2, "height": 3.15},
         "collision3d.Solid": {}
       }
     },
@@ -66,15 +66,15 @@
       "name": "palm_stump",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": -0.28, "z": 0.0, "yaw": 75},
-        "model3d.Model": {"model": "souche", "scale": 0.8}
+        "transform3d.Attach": {"x": 0.0, "y": -0.158, "z": 0.0, "yaw": 75},
+        "model3d.Model": {"model": "jeune_cocotier_souche", "scale": 1}
       }
     },
     {
       "name": "palm_crown",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 4.72, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 3.7, "z": 0.0},
         "strike3d.Topple": {"angle": 88, "give": 1.8},
         "strike3d.Stage": {"over": 0, "upto": 0.001},
         "particles3d.Emitter": {
@@ -87,11 +87,11 @@
           "gravity": 1.1,
           "drag": 0.6,
           "wander": 1.4,
-          "area_x": 1.92,
-          "area_y": 0.64,
-          "area_z": 1.92,
-          "size": 0.2,
-          "end_size": 0.2,
+          "area_x": 1.08,
+          "area_y": 0.36,
+          "area_z": 1.08,
+          "size": 0.09,
+          "end_size": 0.09,
           "shape": 3,
           "spin": 220,
           "red": 96,
@@ -110,7 +110,7 @@
       "name": "palm_dust",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 1.92, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 1.08, "z": 0.0},
         "strike3d.Topple": {"angle": 88, "give": 0},
         "particles3d.Emitter": {
           "rate": 0,
@@ -121,9 +121,9 @@
           "spread": 360,
           "drag": 2.6,
           "gravity": 0.5,
-          "area_x": 0.48,
-          "area_y": 2.24,
-          "area_z": 0.16,
+          "area_x": 0.27,
+          "area_y": 1.26,
+          "area_z": 0.09,
           "size": 0.07,
           "end_size": 0.24,
           "size_spread": 0.7,
@@ -146,7 +146,7 @@
       "name": "palm_dust_far",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 4.32, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 3.5, "z": 0.0},
         "strike3d.Topple": {"angle": 88, "give": 0},
         "particles3d.Emitter": {
           "rate": 0,
@@ -157,9 +157,9 @@
           "spread": 360,
           "drag": 2.6,
           "gravity": 0.5,
-          "area_x": 0.48,
-          "area_y": 2.24,
-          "area_z": 0.16,
+          "area_x": 0.27,
+          "area_y": 1.26,
+          "area_z": 0.09,
           "size": 0.07,
           "end_size": 0.24,
           "size_spread": 0.7,
@@ -182,11 +182,11 @@
       "name": "log_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 1.36, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 0.65, "z": 0.0},
         "strike3d.Topple": {"angle": 90, "give": 1.8},
         "strike3d.Stage": {"over": -1, "upto": 0},
-        "model3d.Model": {"model": "rondin", "scale": 0.8},
-        "collision3d.Box": {"width": 1.76, "height": 1.04, "depth": 1.76},
+        "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
+        "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
         "terrain3d.OnGround": {"offset": 0.16}
       }
@@ -195,11 +195,11 @@
       "name": "log_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 2.56, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 1.8, "z": 0.0},
         "strike3d.Topple": {"angle": 90, "give": 1.8},
         "strike3d.Stage": {"over": -1, "upto": 0},
-        "model3d.Model": {"model": "rondin", "scale": 0.8},
-        "collision3d.Box": {"width": 1.76, "height": 1.04, "depth": 1.76},
+        "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
+        "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
         "terrain3d.OnGround": {"offset": 0.16}
       }
@@ -208,11 +208,11 @@
       "name": "log_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 3.76, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 2.95, "z": 0.0},
         "strike3d.Topple": {"angle": 90, "give": 1.8},
         "strike3d.Stage": {"over": -1, "upto": 0},
-        "model3d.Model": {"model": "rondin", "scale": 0.8},
-        "collision3d.Box": {"width": 1.76, "height": 1.04, "depth": 1.76},
+        "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
+        "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
         "terrain3d.OnGround": {"offset": 0.16}
       }
@@ -221,7 +221,7 @@
       "name": "shaken_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 4.72, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 3.7, "z": 0.0},
         "strike3d.Stage": {"over": 0.6000000000000001, "upto": 0.8},
         "particles3d.Emitter": {
           "rate": 0,
@@ -232,11 +232,11 @@
           "gravity": 0.9,
           "drag": 1.5,
           "wander": 0.8,
-          "area_x": 1.92,
-          "area_y": 0.48,
-          "area_z": 1.92,
-          "size": 0.16,
-          "end_size": 0.16,
+          "area_x": 1.08,
+          "area_y": 0.27,
+          "area_z": 1.08,
+          "size": 0.09,
+          "end_size": 0.09,
           "shape": 3,
           "spin": 160,
           "red": 94,
@@ -255,7 +255,7 @@
       "name": "shaken_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 4.72, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 3.7, "z": 0.0},
         "strike3d.Stage": {"over": 0.35000000000000003, "upto": 0.55},
         "particles3d.Emitter": {
           "rate": 0,
@@ -266,11 +266,11 @@
           "gravity": 0.9,
           "drag": 1.5,
           "wander": 0.8,
-          "area_x": 1.92,
-          "area_y": 0.48,
-          "area_z": 1.92,
-          "size": 0.16,
-          "end_size": 0.16,
+          "area_x": 1.08,
+          "area_y": 0.27,
+          "area_z": 1.08,
+          "size": 0.09,
+          "end_size": 0.09,
           "shape": 3,
           "spin": 160,
           "red": 94,
@@ -289,7 +289,7 @@
       "name": "shaken_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.0, "y": 4.72, "z": 0.0},
+        "transform3d.Attach": {"x": 0.0, "y": 3.7, "z": 0.0},
         "strike3d.Stage": {"over": 0.09999999999999998, "upto": 0.3},
         "particles3d.Emitter": {
           "rate": 0,
@@ -300,11 +300,11 @@
           "gravity": 0.9,
           "drag": 1.5,
           "wander": 0.8,
-          "area_x": 1.92,
-          "area_y": 0.48,
-          "area_z": 1.92,
-          "size": 0.16,
-          "end_size": 0.16,
+          "area_x": 1.08,
+          "area_y": 0.27,
+          "area_z": 1.08,
+          "size": 0.09,
+          "end_size": 0.09,
           "shape": 3,
           "spin": 160,
           "red": 94,

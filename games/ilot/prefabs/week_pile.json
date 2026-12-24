@@ -1,0 +1,172 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "week_pile",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "collision3d.Box": {"width": 2.6, "height": 2.4, "depth": 1.8},
+    "collision3d.Sensor": {},
+    "scatter3d.Clearing": {"radius": 1.9},
+    "build3d.Site": {
+      "stages": 1,
+      "work": 1,
+      "width": 2.6,
+      "depth": 1.8,
+      "supplied_action": "supplied",
+      "stage_action": "pile_done",
+      "built_action": "week_ready"
+    },
+    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
+    "tag.Tag": {"tag": "week_pile"}
+  },
+  "parts": [
+    {
+      "name": "week_dried",
+      "components": {"tag.Tag": {"tag": "week_dried"}, "build3d.Supply": {"stage": 0, "kind": "dried", "amount": 10}}
+    },
+    {
+      "name": "week_coconut",
+      "components": {"tag.Tag": {"tag": "week_coconut"}, "build3d.Supply": {"stage": 0, "kind": "coconut", "amount": 8}}
+    },
+    {
+      "name": "week_water",
+      "components": {"tag.Tag": {"tag": "week_water"}, "build3d.Supply": {"stage": 0, "kind": "water", "amount": 14}}
+    },
+    {
+      "name": "week_wood",
+      "components": {"tag.Tag": {"tag": "week_wood"}, "build3d.Supply": {"stage": 0, "kind": "wood", "amount": 14}}
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.2, "y": 0.3, "z": -0.8},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.2, "y": 0.3, "z": 0.8},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.2, "y": 0.3, "z": -0.8},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.2, "y": 0.3, "z": 0.8},
+        "toggle.ActiveBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "step_settle", "also": "has_week", "also_inverse": true},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "dried_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.95, "y": 0, "z": 0.35, "around": false, "yaw": 20},
+        "model3d.Model": {"model": "panier_c", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_dried", "min": 1},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "dried_6",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.95, "y": 0, "z": -0.35, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "panier_c", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_dried", "min": 6},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "coconut_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.35, "y": 0, "z": 0.4, "around": false, "yaw": 50},
+        "model3d.Model": {"model": "panier_b", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_coconut", "min": 1},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "coconut_5",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.35, "y": 0, "z": -0.3, "around": false, "yaw": 10},
+        "model3d.Model": {"model": "panier_b", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_coconut", "min": 5},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "water_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.15, "y": 0, "z": 0.4, "around": false, "yaw": 0},
+        "model3d.Model": {"model": "poterie_a", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_water", "min": 1},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "water_6",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.2, "y": 0, "z": -0.1, "around": false, "yaw": 60},
+        "model3d.Model": {"model": "poterie_a", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_water", "min": 6},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "water_11",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.15, "y": 0, "z": -0.6, "around": false, "yaw": 130},
+        "model3d.Model": {"model": "poterie_a", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_water", "min": 11},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "wood_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.9, "y": 0, "z": 0.1, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "buches_a", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_wood", "min": 1},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "wood_8",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.9, "y": 0, "z": -0.5, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "buches_b", "scale": 1.0},
+        "bind.ShownWhen": {"source": "build3d.Supply.brought", "from": "week_wood", "min": 8},
+        "transform2d.Hidden": {}
+      }
+    }
+  ]
+}

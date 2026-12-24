@@ -266,6 +266,19 @@ struct Shortage {
     [[nodiscard]] friend bool operator==(const Shortage&, const Shortage&) = default;
 };
 
+/// Whether a Site stands over this entity, whatever its stage: over is true while the entity's transform3d.Position is on the ground of one (its width by its depth, turned with it, whatever the height), or within margin world units of it. For what must not grow, land, open or wait where something was built since: a field another module reads (renew.Spot.barred, bind.Bind). The rest of the world does not count.
+struct Covered {
+    float margin = 0.0F;
+    bool over = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(margin);
+        hasher.add(over);
+    }
+
+    [[nodiscard]] friend bool operator==(const Covered&, const Covered&) = default;
+};
+
 /// Chooses, aims, turns and places the Plans of every open Builder. List build3d after the module that moves the eye (fps3d).
 /// Runs in FixedUpdate.
 void plan(::ge::ecs::World& world);
@@ -285,6 +298,10 @@ void build(::ge::ecs::World& world);
 /// Counts what the Site in front of a Bringer asks for, for every Shortage.
 /// Runs in FixedUpdate.
 void count(::ge::ecs::World& world);
+
+/// Sees which Covered entities a Site stands over.
+/// Runs in FixedUpdate.
+void cover(::ge::ecs::World& world);
 
 /// Shows and hides the parts of every Site as its stages go by.
 /// Runs in FixedUpdate.
