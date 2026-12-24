@@ -88,12 +88,15 @@ def leaf(at, out, length: float, width: float) -> Mesh:
 def buisson(v):
     """A low bush: a few dark masses bristling with leaves."""
     g = v.gen
-    cores, leaves = [], []
-    for k in range(int(g.integers(3, 6))):
-        r = g.uniform(0.35, 0.68)
+    rooms, masses, cores, leaves = [], [], [], []
+    for _ in range(int(g.integers(3, 6))):          # the first shape drawn whole, so that its box is kept
+        r = g.uniform(0.35, 0.7)
         a = g.uniform(0, TAU)
         d = g.uniform(0, 0.5)
         c = np.array((d * math.cos(a), r * 0.55, d * math.sin(a)))
+        rooms.append(pieces.blob(r, g, subdivisions=v.detail(1, 0), squash=0.7).moved(*c))
+        masses.append((r, c))
+    for r, c in masses:
         cores.append(pieces.blob(r * 0.72, g, subdivisions=v.detail(1, 0), squash=0.72).moved(*c))
         for _ in range(v.detail(44, 14)):
             n = g.normal(size=3)
@@ -105,10 +108,20 @@ def buisson(v):
             tone = float(g.uniform(0.72, 1.18))
             length = float(g.uniform(0.2, 0.34)) * v.detail(1.0, 1.5)
             leaves.append(leaf(root, out, length, length * 0.52).painted((tone, tone, tone * 0.92)))
-    core = merge(*cores).displaced(lambda p: np.where(p[:, 1:2] < 0, p * (1, 0, 1), p)).shaded(g, 0.2)
+
+    def grounded(mesh):
+        return mesh.displaced(lambda p: np.where(p[:, 1:2] < 0, p * (1, 0, 1), p))
+
+    core, foliage = grounded(merge(*cores)), grounded(merge(*leaves))
+    lo, hi = grounded(merge(*rooms)).bounds()                    # both fill the box of the first shape
+    a, b = merge(core, foliage).bounds()
+
+    def place(p):
+        return (p - a) * ((hi - lo) / (b - a)) + lo
+
     dark = v.index == 2
-    m = Model("buisson").add(core, FEUILLAGE_SOMBRE)
-    return m.add(merge(*leaves), FEUILLAGE_SOMBRE if dark else FEUILLES).rest()
+    m = Model("buisson").add(core.displaced(place).shaded(g, 0.2), FEUILLAGE_SOMBRE)
+    return m.add(foliage.displaced(place), FEUILLAGE_SOMBRE if dark else FEUILLES).rest()
 
 
 @kit.model("fougere", variants=2, lods=2, tags=TAGS + ("plante",))
@@ -141,6 +154,13 @@ ROCHER_COTE = M("rocher_cote", 0xA49888, 0.92)
 ROCHER_COTE_SOMBRE = M("rocher_cote_sombre", 0x897D70, 0.92)
 
 
+def fit(mesh, lo, hi) -> Mesh:
+    """The mesh stretched to fill exactly the box lo..hi: the room the scenes left for the model."""
+    a, b = mesh.bounds()
+    k = (np.asarray(hi) - lo) / (b - a)
+    return mesh.displaced(lambda p: (p - a) * k + lo)
+
+
 def crag(gen, size, subdivisions: int, cuts: int, sink: float) -> Mesh:
     """A broken rock of size (x, y, z) standing sink deep: a ball cut by planes, for flat faces and sharp
     edges, its top bleached and its foot wet."""
@@ -170,7 +190,8 @@ def rocher(v):
     """A rock of the shore, about knee high, set a little into the sand."""
     g = v.gen
     size = g.uniform((0.9, 0.5, 0.7), (1.6, 1.0, 1.3))
-    m = crag(g, size * (0.95, 1.08, 0.95), v.detail(2, 1), v.detail(10, 6), 0.1)
+    room = pieces.rock(size, g, points=v.detail(28, 14), flat=0.25, sink=0.1).bounds()      # the first shape's box
+    m = fit(crag(g, size, v.detail(2, 1), v.detail(10, 6), 0.1), *room)
     return Model("rocher").add(m, ROCHER_COTE_SOMBRE if v.index % 2 else ROCHER_COTE)
 
 
@@ -178,14 +199,22 @@ def rocher(v):
 def rocher_grand(v):
     """A large rock made of several blocks leaning on one another."""
     g = v.gen
-    blocks = []
-    for k in range(int(g.integers(2, 4))):
+    rooms, shapes = [], []
+    for k in range(int(g.integers(2, 4))):          # the first shape drawn whole, so that its box is kept
         s = g.uniform((1.6, 1.2, 1.4), (3.2, 2.6, 2.6)) * (1.0 if k == 0 else 0.7)
         a = g.uniform(0, TAU)
         d = 0.0 if k == 0 else g.uniform(0.8, 1.5)
-        blocks.append(crag(g, s * (0.92, 1.05, 0.92), 1, 7, 0.4).at(
-            T.translate(d * math.cos(a), 0, d * math.sin(a)), T.rotate_y(g.uniform(0, TAU)), T.rotate_z(g.uniform(-0.15, 0.15))))
-    m = merge(*blocks).displaced(lambda p: np.where(p[:, 1:2] < -0.4, p * (1, 0, 1) - (0, 0.4, 0), p))
+        room = pieces.rock(s, g, points=v.detail(30, 16), flat=0.2, sink=0.4)
+        place = (T.translate(d * math.cos(a), 0, d * math.sin(a)), T.rotate_y(g.uniform(0, TAU)),
+                 T.rotate_z(g.uniform(-0.15, 0.15)))
+        rooms.append(room.at(*place))
+        shapes.append((s, place))
+    blocks = [crag(g, s, 1, 7, 0.4).at(*place) for s, place in shapes]
+
+    def seated(meshes):
+        return merge(*meshes).displaced(lambda p: np.where(p[:, 1:2] < -0.4, p * (1, 0, 1) - (0, 0.4, 0), p))
+
+    m = fit(seated(blocks), *seated(rooms).bounds())
     return Model("rocher_grand").add(m, ROCHER_COTE_SOMBRE if v.index == 2 else ROCHER_COTE)
 
 
@@ -831,7 +860,7 @@ def abri_palmes(v):
     frame.append(pieces.beam((-W / 2 - 0.2, H * 0.5, 0.0), (W / 2 + 0.2, H * 0.5, 0.0), 0.06, sides=5))
     m.add(merge(*frame).shaded(g, 0.15), POTEAU)
     slope = math.atan2(H, Dp)
-    run, rise = Dp + 0.12, H + 0.02
+    run, rise = Dp - 0.08, H + 0.02
     thatch = pieces.thatch(W + 0.55, run, rise, rows=v.detail(5, 3), bundle=v.detail(0.25, 0.55), thickness=0.09,
                            straws=v.detail(70, 0), stems=v.detail(2, 0), gen=g)
     m.add(thatch.shaded(g, 0.12), CHAUME_PALME, T.translate(0, 0.1, Dp / 2 + 0.02), T.rotate_y(math.pi))
@@ -844,10 +873,10 @@ def abri_palmes(v):
                            T.rotate_z(-slope), T.rotate_y(g.uniform(-0.22, 0.22))).shaded(g, 0.26))
     for k in range(v.detail(9, 4)):                 # and their ends hanging before the ridge
         x = -W / 2 + (k + 0.5) * W / v.detail(9, 4)
-        f = pieces.frond(g.uniform(0.34, 0.55), 0.17, droop=0.22, segments=v.detail(6, 3), gen=g, rise=0.0, fold=0.1,
+        f = pieces.frond(g.uniform(0.24, 0.36), 0.15, droop=0.12, segments=v.detail(6, 3), gen=g, rise=0.0, fold=0.1,
                          rachis=0.008)
-        fringe.append(f.at(T.translate(x, H + 0.13, Dp / 2), T.rotate_y(-math.pi / 2 + g.uniform(-0.5, 0.5)),
-                           T.rotate_z(g.uniform(-0.55, -0.15))).shaded(g, 0.2))
+        fringe.append(f.at(T.translate(x, H + 0.13, Dp / 2 - 0.08), T.rotate_y(-math.pi / 2 + g.uniform(-0.5, 0.5)),
+                           T.rotate_z(g.uniform(-1.25, -0.9))).shaded(g, 0.2))
     m.add(merge(*fronds), PALME_SECHE if v.index else PALME)
     m.add(merge(*fringe), PALME_SECHE)
     pad = pieces.box(2.0, 0.07, 0.8, bevel=0.03).moved(0, 0.0, -0.62)
