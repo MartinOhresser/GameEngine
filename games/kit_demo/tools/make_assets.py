@@ -301,7 +301,7 @@ def main():
                          (1180, 100)),
     }
     kit.save_game({
-        "schema_version": 1, "name": "kit_demo", "title": "Petite lueur",
+        "schema_version": 1, "name": "kit_demo", "title": "Petite lueur", "listed": False,
         "description": "Steer a small light through three rooms: gather the sparks, avoid the "
                        "shadows, leave by the ring. The smallest complete game made with "
                        "tools/gamekit: title, options, pause, levels, saves, two languages, "

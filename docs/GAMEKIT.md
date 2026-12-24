@@ -109,6 +109,6 @@ bank.effects()        # les mêmes, et pickup, hit, explosion, success, failure,
 bank.ambience("cave", seconds=24, chords=((0, 2, 4), (3, 5, 7)), air=0.4, bells=0.3)
 ```
 
-Pour un lieu, des sons sans notes : `bank.surf()` (la mer sur une plage), `fire()`, `leaves()` (le vent dans les feuilles) et `crickets()` bouclent sans clic ; `chop()`, `step(ground=…)` et `splash()` sont des gestes, à faire en deux ou trois variantes (`step_1`, `step_2`…). Placés dans un monde 3D par `sound3d.Source`, ils viennent de quelque part : voir [SOUND.md](SOUND.md#le-son-dans-lespace) et `games/ambiance3d`.
+Pour un lieu, des sons sans notes : `bank.surf()` (la mer sur une plage), `fire()`, `leaves()` (le vent dans les feuilles) et `crickets()` bouclent sans clic ; `chop()`, `step(ground=…)` et `splash()` sont des gestes, à faire en deux ou trois variantes (`step_1`, `step_2`…). Placés dans un monde 3D par `sound3d.Source`, ils viennent de quelque part : voir [SOUND.md](SOUND.md#le-son-dans-lespace) et `games/ilot`.
 
 Tout est calculé : mêmes paramètres et même graine, mêmes fichiers à l'octet près. Une nappe boucle sans clic. Elle demande environ une seconde de calcul par seconde de son : garder une option `--no-sounds` dans le script.

@@ -3,6 +3,7 @@
   "schema_version": 1,
   "name": "gestes3d",
   "title": "Gestes",
+  "listed": false,
   "description": "What a first-person player does with their hands, to try and to test: on a jetty, a line is thrown, a bite is felt and answered, and what bit is brought in without breaking the line; on the beach, trees are felled, rocks split and a wreck taken apart, with the tool that suits; and a cabin is planned, placed, built stage by stage, then turned into a house, on flat ground or on the side of a hill; and a boat is rowed across a cove to fetch someone.",
   "modules": [
     "transform2d",

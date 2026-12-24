@@ -33,6 +33,8 @@ struct GameSummary {
     std::size_t prefabs = 0;
     std::size_t scenes = 0;
     std::size_t scenarios = 0;
+    /// The manifest's `listed`: false for a trial or an example, which a launcher leaves out.
+    bool listed = true;
     bool valid = false;
     /// Every problem found while loading, as "file: path: message" (empty when valid).
     std::vector<std::string> problems;

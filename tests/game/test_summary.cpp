@@ -117,6 +117,20 @@ TEST_CASE("summary: the edition of the plays that are saved is a whole number") 
     CHECK(mentions(with("\"2\""), "save_edition"));
 }
 
+TEST_CASE("summary: a trial says that a launcher leaves it out") {
+    const auto listed = load(sample());
+    REQUIRE(listed.ok());
+    CHECK(ge::game::summarize(listed, "g", "g").listed);
+
+    const auto trial = load_changed("\"title\"", R"("listed": false, "title")");
+    REQUIRE(trial.ok());
+    const auto summary = ge::game::summarize(trial, "g", "g");
+    CHECK(!summary.listed);
+    CHECK(!ge::game::to_json(summary).find("listed")->as_bool());
+    CHECK(mentions(load_changed("\"title\"", R"("listed": 0, "title")"),
+                   "listed: expected true or false"));
+}
+
 TEST_CASE("summary: a wrong version, id or icon is reported with the key") {
     CHECK(mentions(load_changed("\"1.2.3\"", "\"1.2\""), "version: \"1.2\" must be three numbers"));
     CHECK(mentions(load_changed("\"1.2.3\"", "\"1.2.x\""), "version"));
