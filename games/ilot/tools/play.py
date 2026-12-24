@@ -642,9 +642,8 @@ def lacks(p, kind):
 
 
 def finds_coconuts(p):
-    walled = set()          # those that lie where something was built since
     for _ in range(60):
-        left = [n for n in p.places if n.startswith("coconut_") and n not in walled and p.see(f"{n}.renew.Spot.state") == 2]
+        left = [n for n in p.places if n.startswith("coconut_") and p.see(f"{n}.renew.Spot.state") == 2]
         if lacks(p, "coconut") <= 0:
             return p
         if not left:
@@ -652,10 +651,7 @@ def finds_coconuts(p):
             continue
         x, _, z, *_ = p.body()
         name = min(left, key=lambda n: math.dist((x, z), (p.places[n]["x"], p.places[n]["z"])))
-        before = amount(p, "coconut")
         p.to(name).press("use")
-        if amount(p, "coconut") == before:
-            walled.add(name)
     return p.fail("not enough coconuts")
 
 
@@ -821,10 +817,16 @@ def the_first_cabin(gerun):
 
 
 def the_tall_palm(gerun):
-    """A blow on a tall palm: it says why it does not fall, and takes nothing."""
-    p = knaps(gathers(Player(gerun, "the_tall_palm", "A blow on a tall palm, that says it is too big.")))
+    """A blow on a tall palm, a hand and a blow on a big rock: they say why nothing comes, and nothing is taken."""
+    p = knaps(gathers(Player(gerun, "the_tall_palm", "A tall palm and a big rock, that say they are too big.")))
+    rock = p.places["boulder_2"]
+    p.press("take_axe").go(rock["x"], rock["z"], 2.2).look(rock["x"], p.height("boulder_2") + 0.5, rock["z"]).press("use")
+    p.then("boulder_2.interact3d.Usable.uses == 1")
+    before = p.see("arm.strike3d.Swing.hits")
+    strikes(p, 1)
+    p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("stone.reserve.Reserve.amount == 0")
     at = p.places["palm_near"]
-    p.press("take_axe").go(at["x"], at["z"], 1.5).look(at["x"], p.height("palm_near") + 0.9, at["z"])
+    p.go(at["x"], at["z"], 1.5).look(at["x"], p.height("palm_near") + 0.9, at["z"])
     before = p.see("arm.strike3d.Swing.hits")
     strikes(p, 1)
     return p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("wood.reserve.Reserve.amount == 2").written()
@@ -889,7 +891,7 @@ if __name__ == "__main__":
     began = time.time()
     if len(chosen) > 1:  # each its own program, a few at once
         play = lambda name: subprocess.run([sys.executable, __file__, sys.argv[1], name]).returncode == 0
-        with ThreadPoolExecutor(5) as several:
+        with ThreadPoolExecutor(3) as several:
             good = list(several.map(play, chosen))
     else:
         good = [PLAYED[name](sys.argv[1]) for name in chosen]

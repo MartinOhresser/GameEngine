@@ -37,6 +37,7 @@ class words:
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {
+        "do.lift": ("Soulever le rocher", "Lift the rock"),
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
         "goal.fish.eat": ("Mangés : {value} / 2", "Eaten: {value} / 2"),
         "goal.shelter.fell": ("Abattre de jeunes palmiers à la hachette", "Fell young palms with the hatchet"),
@@ -117,6 +118,8 @@ GOALS = {
 
 # What it takes, for what has no step of its own: said from the day it is wished for until it is placed.
 RECIPES = {work: [(kind, kind, AMOUNT, many) for kind, many in takes.items()] for work, takes in settle.TAKES.items()}
+# Their pictures are not known yet, or look like another: the word stays.
+NAMED = {"goal.fish.fish", "goal.shelter.leaf", "goal.rainwater.canvas", "goal.week.dried"}
 FED = {"logs", "camp_logs", "night_logs", "storm_logs"}       # counts of wood
 
 
@@ -128,12 +131,19 @@ def said(number, language):
             if counted and counted[0] in words.THINGS:
                 made[f"goal.{step}.{name}"] = f"{words.THINGS[counted[0]][number]} : {{value}} / {counted[2]}".replace(
                     " :", ":" if language == "en" else " :")
-    made |= {f"lacks.{kind}": f"{words.THINGS[kind][number]}{(' :', ':')[number]} {{value}}" for kind in BUILT_OF}
+    made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
     # What is counted here says how many: a text that does not is an older one.
     counted = {f"goal.{step}.{name}" for step, rows in GOALS.items() for name, *what in rows if what and what[2] > 1}
     better = {key: text for key, text in words_home.WORDS[language].items()
               if key not in made or key not in counted or "{value}" in text}
-    return {**made, **better, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
+    # A line that only names what its picture shows is that picture and how many.
+    names = {pair[number].lower().rstrip("s") for pair in words.THINGS.values()}
+    made |= better
+    for key in {f"goal.{step}.{name}" for step, rows in (GOALS | RECIPES | words.ASIDE).items() for name, *_ in rows} - NAMED:
+        name, colon, count = made.get(key, "").partition(":")
+        if colon and name.strip().lower().rstrip("s") in names:
+            made[key] = count.strip()
+    return {**made, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
 
 
 def goals():
@@ -263,7 +273,7 @@ def news():
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
-        *small("too_big", "too_big"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
+        *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),

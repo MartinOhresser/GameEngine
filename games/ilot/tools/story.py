@@ -227,7 +227,7 @@ def palms(start):
     return [entity(f"palm_to_fell_{i + 1}", on_ground(at), tag(f"palm_to_fell_{i + 1}"), {
         # Felled, another comes from the stump, once nobody is there to see it.
         "renew.Spot": {"prefab": "young_palm", "after": GROWS, "source": "walker", "away": UNSEEN,
-                       "spent": "strike3d.Sturdy.broken"},
+                       "spent": "strike3d.Sturdy.broken", "barred": "build3d.Covered.over"}, "build3d.Covered": {"margin": 0.6},
         "scatter3d.Clearing": {"radius": 4.6}}) for i, at in enumerate(spots)] + [
         mark(f"palm_{i + 1}", (at[0] + 0.7, at[1]), 1.9, standing(i + 1)) for i, at in enumerate(spots[:6])] + [
         # They are pointed at while their wood and their leaves are asked for.

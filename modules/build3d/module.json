@@ -152,6 +152,15 @@
         { "name": "lacking", "type": "f32", "default": 0 },
         { "name": "lacking_now", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "Covered",
+      "description": "Whether a Site stands over this entity, whatever its stage: over is true while the entity's transform3d.Position is on the ground of one (its width by its depth, turned with it, whatever the height), or within margin world units of it. For what must not grow, land, open or wait where something was built since: a field another module reads (renew.Spot.barred, bind.Bind). The rest of the world does not count.",
+      "replicable": false,
+      "fields": [
+        { "name": "margin", "type": "f32", "default": 0 },
+        { "name": "over", "type": "bool", "default": false }
+      ]
     }
   ],
   "systems": [
@@ -192,6 +201,14 @@
       "stage": "FixedUpdate",
       "reads": ["Bringer", "Site", "Supply", "tag.Tag", "reserve.Reserve", "transform2d.Owner"],
       "writes": ["Shortage"],
+      "after": ["build"]
+    },
+    {
+      "name": "cover",
+      "description": "Sees which Covered entities a Site stands over.",
+      "stage": "FixedUpdate",
+      "reads": ["Site", "transform3d.Position", "transform3d.Rotation"],
+      "writes": ["Covered"],
       "after": ["build"]
     },
     {

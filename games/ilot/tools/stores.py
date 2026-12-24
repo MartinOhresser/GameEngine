@@ -22,12 +22,21 @@ def dryer():
             "transform3d.Attach": xyz(0, 1.1, 0), "collision3d.Sphere": {"radius": 1.0},
             "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, while_on(*when))
 
+    def seen(model, number, *more):
+        """One fish at each place, while the number of them reaches it."""
+        return [entity(f"{model}_{i + 1}", part, {
+            "transform3d.Attach": {**xyz(0.36 * (i - (RACK - 1) / 2), 1.36, 0), "around": False, "roll": 90},
+            "model3d.Model": {"model": f"dorade_broche_{model}", "scale": 0.95},
+            "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry", "also_min": 0, "also_max": i}
+                                                          if more else {})}, "transform2d.Hidden": {}}) for i in range(RACK)]
+
     return site("dryer", (3.0, 1.8), 2, 4, [{"wood": 6}, {"rope": 2}], [
         *stakes(1.3, 0.7), modelled("poles", "bois_flotte_a", 1, 1),
         entity("rack", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "sechoir_poisson"}, "model3d.Switch": {"part": "poissons"},
-            "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},
-            bind(VALUE, "model3d.Switch.on", "on_rack")),
+            "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}),
+        # As many as were hung, golden once they are dry.
+        *seen("crue", {"source": VALUE, "from": "on_rack"}, "not dry"), *seen("doree", {"source": AMOUNT, "from": "dry"}),
         piece("trestles", 2, None, (0, 0.8, 0), **{
             "collision3d.Box": {"width": 2.4, "height": 1.6, "depth": 0.5}, "collision3d.Solid": {}}),
         # In a site that is not built yet, nothing can be hung: the flags wait for it.
@@ -126,14 +135,16 @@ def flotsam():
 
 
 def comes_back(nuts, shore):
-    """Coconuts under the palms, and four pieces of wood along the shore each morning."""
+    """Coconuts under the palms, and four pieces of wood along the shore each morning; none where something was built."""
     return [
         *[entity(f"coconut_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 60 * i}, "renew.Spot": {
+            "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
+                "barred": "build3d.Covered.over",
                 "prefab": "coconut", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
           for i, at in enumerate(nuts)],
         *[entity(f"tide_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 70 * i}, "renew.Spot": {
+            "transform3d.Rotation": {"yaw": 70 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
+                "barred": "build3d.Covered.over",
                 "prefab": "flotsam", "after": 1, "source": "walker", "away": DROPS, "on_action": "morning_comes",
                 "at_start": False}}) for i, at in enumerate(shore)],
     ]

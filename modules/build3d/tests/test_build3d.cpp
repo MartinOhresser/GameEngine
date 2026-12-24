@@ -596,6 +596,47 @@ TEST_CASE("build3d: what a site lacks is told kind by kind, less what is carried
     CHECK(told(of_all, 0.0F, 0.0F, 0.0F));
 }
 
+TEST_CASE("build3d: what a site stands over knows it, turned as the site is") {
+    ge::app::App app;
+    transform2d::install(app);
+    transform3d::install(app);
+    tag::install(app);
+    reserve::install(app);
+    ge::mod::collision3d::install(app);
+    build3d::install(app);
+    auto& world = app.world();
+    const auto put = [&](float x, float z, float margin) {
+        build3d::Covered setup;
+        setup.margin = margin;
+        return world.spawn_with(transform3d::Position{x, 7.0F, z}, setup);
+    };
+    const auto over = [&](ge::ecs::Entity entity) {
+        return world.get<build3d::Covered>(entity)->over;
+    };
+    const ge::ecs::Entity along = put(12.5F, 20.0F, 0.0F);
+    const ge::ecs::Entity across = put(10.0F, 22.5F, 0.0F);
+    const ge::ecs::Entity beside = put(10.0F, 21.4F, 0.5F);
+    app.run_frames(2);
+    CHECK(!over(along));
+
+    build3d::Site site;
+    site.width = 6.0F;
+    site.depth = 2.0F;
+    const ge::ecs::Entity built =
+        world.spawn_with(transform3d::Position{10.0F, 0.0F, 20.0F}, transform3d::Rotation{}, site);
+    app.run_frames(2);
+    CHECK(over(along));
+    CHECK(!over(across));
+    CHECK(over(beside));
+    world.get<transform3d::Rotation>(built)->yaw = 90.0F;
+    app.run_frames(2);
+    CHECK(!over(along));
+    CHECK(over(across));
+    world.despawn(built);
+    app.run_frames(2);
+    CHECK(!over(across));
+}
+
 TEST_CASE("build3d: its parts are there from stage to stage") {
     Yard yard;
     auto& world = yard.scene.app.world();

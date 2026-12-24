@@ -83,12 +83,19 @@ def camp(start):
     for one in made:
         if one.get("name") in ("palm_near", "palm_behind"):
             one["components"].update(answers("too_big"))
+        elif one.get("name", "").startswith("boulder_"):
+            one["components"].update(too_heavy())
     return made
 
 
 def answers(action):
     """What the hatchet cannot do anything to, and that says so when it is struck."""
     return {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
+
+
+def too_heavy():
+    """A rock that looks like the stones one picks up, and is not one: it says so to the hand and to the hatchet."""
+    return {**answers("too_heavy"), "interact3d.Usable": {"prompt": "do.lift", "action": "too_heavy", "range": 2.6}}
 
 
 def nature():
@@ -101,6 +108,9 @@ def nature():
         parts = one["components"]
         if one.get("name") == "shore_rocks":
             parts["scatter3d.Scatter"].update(scale_low=0.85, scale_high=1.2)
+            parts.update(too_heavy())
+        elif one.get("name") == "hill_rocks":
+            parts.update(too_heavy())
         elif one.get("name") in ("palms", "hill_palms", "forest"):
             parts.update(answers("too_big"))
         elif one.get("name") == "young_palms":
@@ -144,7 +154,7 @@ def hands_heard():
         ("snapped", "line_snap", 1, 1), ("brought", "put_wood_1", 3, 0.8), ("rub", "whoosh", 1, 0.3),
         ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("lights_beacon", "ignite", 1, 1),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
-        ("too_big", "knock_1", 2, 1), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
+        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
         *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES if name not in ("end", "night")],
     ]

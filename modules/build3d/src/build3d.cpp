@@ -904,6 +904,24 @@ void count(ecs::World& world) {
     });
 }
 
+void cover(ecs::World& world) {
+    std::vector<Plot> plots;
+    world.each<const Site, const transform3d::Position>(
+        [&](ecs::Entity entity, const Site& site, const transform3d::Position& at) {
+            const auto* turned = world.get<transform3d::Rotation>(entity);
+            plots.push_back(Plot{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw,
+                                 site.width, site.depth});
+        });
+    world.each<Covered, const transform3d::Position>(
+        [&](ecs::Entity /*entity*/, Covered& covered, const transform3d::Position& at) {
+            covered.over = std::ranges::any_of(plots, [&](const Plot& plot) {
+                const Vec3 to = transform3d::vec(at) - plot.middle;
+                return std::abs(dot(to, plot.right())) <= (plot.width * 0.5F) + covered.margin &&
+                       std::abs(dot(to, plot.back())) <= (plot.depth * 0.5F) + covered.margin;
+            });
+        });
+}
+
 void show(ecs::World& world) {
     auto* commands = world.resource<ecs::Commands>();
     if (commands == nullptr) {

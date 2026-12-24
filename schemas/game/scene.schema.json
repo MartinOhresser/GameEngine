@@ -1610,6 +1610,18 @@
                 },
                 "additionalProperties": false
               },
+              "build3d.Covered": {
+                "type": "object",
+                "properties": {
+                  "margin": {
+                    "type": "number"
+                  },
+                  "over": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "camera2d.Camera": {
                 "type": "object",
                 "properties": {
@@ -8734,6 +8746,11 @@
                   },
                   "spent_at": {
                     "type": "number"
+                  },
+                  "barred": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   },
                   "state": {
                     "type": "integer",

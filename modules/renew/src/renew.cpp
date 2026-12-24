@@ -209,6 +209,22 @@ void follow(ecs::World& world, const Tools& tools, ecs::Entity entity, Spot& spo
     }
 }
 
+/// Clears the place of a Spot while something else has it; whether it does.
+bool cleared(ecs::World& world, const Tools& tools, ecs::Entity entity, Spot& spot) {
+    if (app::number_in(world, tools.fields, entity, spot.barred).value_or(0.0) == 0.0) {
+        return false;
+    }
+    const ecs::Entity thing = ecs::Entity::from_link(spot.thing);
+    if (!thing.is_null() && world.is_alive(thing)) {
+        remove_all(world, *tools.commands, thing);
+    }
+    spot.thing = 0U;
+    if (spot.state != gone) {
+        lose(spot, tools);
+    }
+    return true;
+}
+
 /// Counts the time of a Spot whose thing is gone; whether the next one may come.
 bool due(Spot& spot, const Tools& tools) {
     if (spot.wait > 0.0F) {
@@ -236,6 +252,12 @@ void bring_back(ecs::World& world) {
     const tag::Tagged tagged = tag::tagged(world);
     world.each<Spot>([&](ecs::Entity entity, Spot& spot) {
         if (spot.prefab == none || world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        if (spot.state == being_made) {
+            follow(world, tools, entity, spot);
+        }
+        if (cleared(world, tools, entity, spot)) {
             return;
         }
         const bool first = spot.state == not_begun && spot.at_start;
