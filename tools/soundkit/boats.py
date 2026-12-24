@@ -4,8 +4,8 @@ As in gestures, each call gives one more take of the sound; hull_laps and cloth 
 """
 import numpy as np
 
-from .dsp import (RATE, band, bubbles, bump, curve, drift, grains, length, noise, place, ring,
-                  round_bump, shower, slip, sweep, thump)
+from .dsp import (RATE, band, bubbles, bump, curve, drift, grains, inside, length, low_pass, noise, onto, place, ring,
+                  round_bump, shaped, shower, slip, surroundings, sweep, thump, voice)
 from .gestures import IRON, PLANK, STICK, _outside, _strike
 from .nature import loop_length
 
@@ -144,3 +144,19 @@ def cloth(rng, time=18):
             louds.append(here ** 2 * rng.uniform(0.15, 0.55))
         clock += rng.uniform(0.10, 0.24)
     return made + _snaps(rng, count, times, louds, turned=True)
+
+
+def horn(rng, calls=(1.5, 2.3)):
+    """Someone blows in a big shell, far off over the water: a breath that finds its note, and the sea that carries it."""
+    count = length(sum(calls) + 0.5 * len(calls) + 2.6)
+    made, at = np.zeros(count), 0.05
+    for lasts in calls:
+        many = length(lasts)
+        note = 208 * curve(((0, 0.86), (0.16, 1.0), (lasts * 0.6, 1.012), (lasts - 0.2, 1.0), (lasts, 0.9)), many)
+        note *= 1 + 0.004 * drift(rng, many, 5, -1, 1)
+        full = curve(((0, 0), (0.14, 0.7), (lasts * 0.45, 1), (lasts - 0.3, 0.75), (lasts, 0)), many)
+        sung = voice(note, (1.0, full * 0.55, full ** 2 * 0.34, full ** 2 * 0.16, full ** 3 * 0.07))
+        onto(made, (sung + noise(rng, many, band(250, 1500, 1)) * 0.22) * full, at)
+        at += lasts + 0.5
+    far = shaped(made, low_pass(1300, 1))
+    return inside(far, surroundings(rng, length(2.2), 2.0, 1500, 0.09), 0.5)

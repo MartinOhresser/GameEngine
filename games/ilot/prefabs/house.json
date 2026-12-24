@@ -238,6 +238,16 @@
       }
     },
     {
+      "name": "hearth_heard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.4, "y": 0.8, "z": 0},
+        "sound.Loop": {"sound": "fire", "volume": 0.55, "fade": 1.5},
+        "sound3d.Source": {"full": 1.5, "reach": 13},
+        "toggle.ActiveBy": {"toggle": "evening", "also": "has_house"}
+      }
+    },
+    {
       "name": "house_smoke",
       "components": {
         "transform3d.Position": {},

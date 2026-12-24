@@ -346,3 +346,30 @@ def fire_takes(rng, time=3.4):
     made += noise(rng, count, band(350, 2400, 1)) * climbs ** 1.6 * drift(rng, count, 13, 0.5, 1) * 0.34
     snaps = grains(rng, 800, 5200, 0.0006, 0.004)
     return made + shower(rng, count, snaps, curve(((0, 14), (0.9, 90), (2.0, 60), (time, 6)), count), 1.0) * 0.30
+
+
+def log_cracks(rng, time=1.5):
+    """In a great fire, a log that bursts and sinks, and the sparks that go up."""
+    count = length(time)
+    made = shower(rng, count, grains(rng, 700, 4200, 0.001, 0.006), 700 * bump(count, 0.03, 0.004, 0.03), 0.9) * 0.6
+    made += _strike(rng, count, STICK, 0.0006, 0.02) * 0.8
+    for at in 0.16 + np.sort(rng.random(2)) * 0.25:
+        made += _strike(rng, count, POST, 0.0012, at, 0.2) * 0.4
+    puff = bump(count, 0.12, 0.08, 0.4)
+    made += noise(rng, count, band(120, 900, 1)) * puff * 0.22
+    return _eased(made + shower(rng, count, grains(rng, 1500, 6000, 0.0005, 0.002), 130 * puff, 1.0) * 0.2, 6)
+
+
+def written(rng, strokes=11):
+    """A pencil on thick paper: a few words, then the line drawn under them."""
+    count = length(strokes * 0.13 + 1.3)
+    made, at = np.zeros(count), 0.05
+    for n in range(strokes + 1):
+        last = n == strokes
+        lasts = 0.55 if last else rng.uniform(0.05, 0.12)
+        at += 0.16 if last else 0.0
+        speed = bump(count, at + lasts * 0.4, lasts * 0.35, lasts * 0.35)
+        made += noise(rng, count, around(rng.uniform(2300, 3400), 0.7)) * speed * drift(rng, count, 60, 0.35, 1) * (1.0 if last else 0.7)
+        made += _strike(rng, count, ((420, 0.006, 1.0), (900, 0.004, 0.6)), 0.0008, at) * 0.10
+        at += lasts + rng.uniform(0.02, 0.07) + (0.12 if n % 4 == 3 else 0)
+    return made

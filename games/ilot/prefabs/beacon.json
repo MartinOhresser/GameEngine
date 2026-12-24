@@ -311,6 +311,56 @@
       }
     },
     {
+      "name": "logs_burst_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "sound.Repeat": {
+          "sound": "log_cracks_1",
+          "variants": 3,
+          "field": "sound.Repeat.volume",
+          "low": 0.02,
+          "every": 5.3,
+          "first": 4,
+          "volume": 1.0,
+          "pitch": 1.0,
+          "pitch_spread": 0.1
+        },
+        "sound3d.Source": {"full": 4, "reach": 60},
+        "toggle.ActiveBy": {"toggle": "beacon_lit", "also": "beacon_out", "also_inverse": true}
+      }
+    },
+    {
+      "name": "logs_burst_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "sound.Repeat": {
+          "sound": "log_cracks_1",
+          "variants": 3,
+          "field": "sound.Repeat.volume",
+          "low": 0.02,
+          "every": 8.7,
+          "first": 7,
+          "volume": 0.8,
+          "pitch": 0.82,
+          "pitch_spread": 0.1
+        },
+        "sound3d.Source": {"full": 4, "reach": 60},
+        "toggle.ActiveBy": {"toggle": "beacon_lit", "also": "beacon_out", "also_inverse": true}
+      }
+    },
+    {
+      "name": "embers_heard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.2, "z": 0},
+        "sound.Loop": {"sound": "embers", "fade": 2},
+        "sound3d.Source": {"full": 2, "reach": 16},
+        "toggle.ActiveBy": {"toggle": "beacon_out"}
+      }
+    },
+    {
       "components": {
         "rules.Watch": {
           "source": "beacon",
