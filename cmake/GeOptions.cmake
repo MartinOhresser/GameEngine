@@ -23,7 +23,9 @@ endif()
 # Applies the engine's warning policy to a target.
 function(ge_target_options target)
   if(MSVC)
-    target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus)
+    # /fp:precise (said, though it is the default): the same floating point results as the other
+    # compilers. Since Visual Studio 2022 it makes no fused multiply-add either (/fp:contract does).
+    target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus /fp:precise)
     if(GE_WARNINGS_AS_ERRORS)
       target_compile_options(${target} PRIVATE /WX)
     endif()

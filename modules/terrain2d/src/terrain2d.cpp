@@ -1,5 +1,6 @@
 #include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/collision2d/bounce.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -187,7 +188,7 @@ void generate_round(const Terrain& terrain, Grid& grid) {
         for (std::uint32_t column = 0; column < grid.columns; column += 1) {
             const float dx = static_cast<float>(column) + 0.5F - cx;
             const float dy = static_cast<float>(row) + 0.5F - cy;
-            const float turn = (std::atan2(dy, dx) / (2.0F * std::numbers::pi_v<float>)+0.5F);
+            const float turn = (math::atan2(dy, dx) / (2.0F * std::numbers::pi_v<float>)+0.5F);
             const float edge =
                 radius +
                 terrain.amplitude * hills(terrain.seed, turn * static_cast<float>(period), period);
@@ -331,7 +332,7 @@ bool cling_to(ecs::World& world, ecs::Entity entity, const std::vector<const Gri
                 }
                 const float cx = grid->x + (static_cast<float>(c0 + dc) + 0.5F) * grid->cell;
                 const float cy = grid->y + (static_cast<float>(r0 + dr) + 0.5F) * grid->cell;
-                const float far = std::hypot(cx - at.x, cy - at.y);
+                const float far = math::hypot(cx - at.x, cy - at.y);
                 if (far < best) {
                     best = far;
                     bx = cx;
@@ -349,7 +350,7 @@ bool cling_to(ecs::World& world, ecs::Entity entity, const std::vector<const Gri
     at.x = bx - dx * half;
     at.y = by - dy * half;
     if (auto* rotation = world.get<transform2d::Rotation>(entity); rotation != nullptr) {
-        rotation->angle = std::atan2(-dx, dy) * 180.0F / std::numbers::pi_v<float>;
+        rotation->angle = math::atan2(-dx, dy) * 180.0F / std::numbers::pi_v<float>;
     }
     return true;
 }
@@ -1563,7 +1564,7 @@ void get_out(const Cells& cells, const std::vector<const Grid*>& grids, ecs::Ent
         stops.below = up;
         box = out;
     } else if (last != cells.free_at.end() &&
-               std::hypot(last->second.first - box.x, last->second.second - box.y) < 400.0F &&
+               math::hypot(last->second.first - box.x, last->second.second - box.y) < 400.0F &&
                free_at(grids, box, last->second.first, last->second.second)) {
         box.x = last->second.first;
         box.y = last->second.second;

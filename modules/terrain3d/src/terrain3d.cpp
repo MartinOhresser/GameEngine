@@ -3,6 +3,7 @@
 #include "ge/app/render.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/height_field.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
@@ -16,7 +17,6 @@
 #include "relief.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -46,7 +46,7 @@ float yaw_of(const ecs::World& world, ecs::Entity entity) {
         return radians(rotation->yaw);
     }
     const Vec3 right = rotate(transform3d::orientation_of(world, entity), {1.0F, 0.0F, 0.0F});
-    return std::atan2(-right.z, right.x);
+    return math::atan2(-right.z, right.x);
 }
 
 /// The Shapes that have an effect, in the order they apply.
@@ -62,7 +62,7 @@ std::vector<PlacedShape> shapes_of(ecs::World& world) {
             // else does not make the ground again.
             const float y = shape.from_self ? position.y : 0.0F;
             shapes.push_back(
-                PlacedShape{shape, position.x, y, position.z, std::cos(yaw), std::sin(yaw)});
+                PlacedShape{shape, position.x, y, position.z, math::cos(yaw), math::sin(yaw)});
         });
     std::ranges::stable_sort(shapes, [](const PlacedShape& a, const PlacedShape& b) {
         return a.shape.order < b.shape.order;

@@ -1,5 +1,6 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/light2d/light2d.gen.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -31,8 +32,8 @@ float wavering(const Light& light, float seconds, float phase) {
     }
     const float turn = 2.0F * std::numbers::pi_v<float>;
     const float a = (seconds * light.flicker_speed + phase) * turn;
-    const float wave = (0.5F * std::sin(a)) + (0.3F * std::sin((1.73F * a) + phase)) +
-                       (0.2F * std::sin((2.91F * a) + (2.0F * phase))); // in [-1, 1]
+    const float wave = (0.5F * math::sin(a)) + (0.3F * math::sin((1.73F * a) + phase)) +
+                       (0.2F * math::sin((2.91F * a) + (2.0F * phase))); // in [-1, 1]
     return 1.0F - (std::clamp(light.flicker, 0.0F, 1.0F) * (1.0F - wave) / 2.0F);
 }
 

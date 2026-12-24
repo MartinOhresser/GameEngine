@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
@@ -14,7 +15,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -184,7 +184,7 @@ std::vector<Body> bodies_of(ecs::World& world) {
 void resolve(ecs::World& world) {
     const std::vector<SolidShape> solids = solids_of(world);
     const auto* params = world.resource<Params>();
-    const float ground = std::cos(radians(std::clamp(params->ground_slope, 0.0F, 90.0F)));
+    const float ground = math::cos(radians(std::clamp(params->ground_slope, 0.0F, 90.0F)));
     const std::uint32_t passes = std::clamp(params->passes, 1U, 8U);
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<transform3d::Position, transform3d::Velocity>(

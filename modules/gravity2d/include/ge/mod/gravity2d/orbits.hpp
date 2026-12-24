@@ -4,6 +4,7 @@
 // world with it, and a module that looks ahead (a path shown before a throw) moves a copy of it
 // the very same way. Header only, so that both agree to the last bit.
 
+#include "ge/core/math.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
@@ -58,10 +59,10 @@ public:
                 orbit.angle = std::remainder(orbit.angle + 360.0F * step / orbit.period, 360.0F);
             }
             constexpr float degrees = std::numbers::pi_v<float> / 180.0F;
-            const float along = std::cos(orbit.angle * degrees) * orbit.radius;
-            const float across = std::sin(orbit.angle * degrees) * orbit.radius * orbit.flat;
-            const float cos_tilt = std::cos(orbit.tilt * degrees);
-            const float sin_tilt = std::sin(orbit.tilt * degrees);
+            const float along = math::cos(orbit.angle * degrees) * orbit.radius;
+            const float across = math::sin(orbit.angle * degrees) * orbit.radius * orbit.flat;
+            const float cos_tilt = math::cos(orbit.tilt * degrees);
+            const float sin_tilt = math::sin(orbit.tilt * degrees);
             body.at.x = middle.x + along * cos_tilt - across * sin_tilt;
             body.at.y = middle.y + along * sin_tilt + across * cos_tilt;
         }

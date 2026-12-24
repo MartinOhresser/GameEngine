@@ -3,11 +3,11 @@
 #include "ge/app/model.hpp"
 #include "ge/app/water.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/state.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -246,8 +246,8 @@ struct CameraView {
             return;
         }
         const double radians = static_cast<double>(degrees) * std::numbers::pi / 180.0;
-        const auto c = static_cast<float>(std::cos(radians));
-        const auto s = static_cast<float>(std::sin(radians));
+        const auto c = static_cast<float>(math::cos(radians));
+        const auto s = static_cast<float>(math::sin(radians));
         const float x = (dx * c) - (dy * s);
         dy = (dx * s) + (dy * c);
         dx = x;

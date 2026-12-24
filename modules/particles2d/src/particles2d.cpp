@@ -2,6 +2,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/particles2d/particles2d.gen.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
@@ -93,8 +94,8 @@ void let_out(Cloud& cloud, const transform2d::Position& at) {
     particle.before_y = particle.y;
     const float direction = (e.angle + (chances.signed_unit() * e.spread / 2.0F)) * degrees;
     const float speed = std::max(e.speed + (chances.signed_unit() * e.speed_spread), 0.0F);
-    particle.speed_x = std::cos(direction) * speed;
-    particle.speed_y = std::sin(direction) * speed;
+    particle.speed_x = math::cos(direction) * speed;
+    particle.speed_y = math::sin(direction) * speed;
     particle.life = std::max(e.lifetime + (chances.signed_unit() * e.lifetime_spread), 0.01F);
     particle.phase = chances.unit() * 2.0F * std::numbers::pi_v<float>;
     cloud.particles.push_back(particle);
@@ -205,8 +206,8 @@ void move(Cloud& cloud, const transform2d::Position* at, float step) {
         p.speed_x = (p.speed_x + (e.gravity_x * step)) * keep;
         p.speed_y = (p.speed_y + (e.gravity_y * step)) * keep;
         if (e.wander != 0.0F) {
-            p.speed_x += std::sin((p.age * 2.3F) + p.phase) * e.wander * step;
-            p.speed_y += std::cos((p.age * 1.7F) + (p.phase * 1.3F)) * e.wander * step;
+            p.speed_x += math::sin((p.age * 2.3F) + p.phase) * e.wander * step;
+            p.speed_y += math::cos((p.age * 1.7F) + (p.phase * 1.3F)) * e.wander * step;
         }
         p.x += p.speed_x * step;
         p.y += p.speed_y * step;

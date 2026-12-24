@@ -3,6 +3,7 @@
 
 #include "ge/app/fields.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -64,7 +65,7 @@ struct Frame {
 Frame frame_of(const ecs::World& world, ecs::Entity entity, const transform2d::Position& at) {
     const auto* turn = world.get<transform2d::Rotation>(entity);
     const float angle = turn == nullptr ? 0.0F : turn->angle * std::numbers::pi_v<float> / 180.0F;
-    return {at.x, at.y, std::cos(angle), std::sin(angle)};
+    return {at.x, at.y, math::cos(angle), math::sin(angle)};
 }
 
 /// The nodes of a grid: each cell once for each group it belongs to (without groups, once, in

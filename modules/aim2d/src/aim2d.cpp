@@ -3,6 +3,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/aim2d/aim2d.gen.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -87,7 +88,7 @@ void steer(Aim& aimed, const app::Actions& actions, const app::ActionNames* name
     const std::string_view down = name_of(names, aimed.stick_y);
     float push_x = across.empty() ? 0.0F : actions.value(across);
     float push_y = down.empty() ? 0.0F : actions.value(down);
-    const float push = std::hypot(push_x, push_y);
+    const float push = math::hypot(push_x, push_y);
     if (push > 1.0F) { // two keys at once are no faster than one
         push_x /= push;
         push_y /= push;
@@ -111,7 +112,7 @@ void steer(Aim& aimed, const app::Actions& actions, const app::ActionNames* name
 /// Where the pointer is compared with where it was pressed: the direction of the throw in the
 /// world, and its power.
 void measure(Pull& pull, const View& view, float px, float py) {
-    const float length = std::hypot(px - pull.start_x, py - pull.start_y);
+    const float length = math::hypot(px - pull.start_x, py - pull.start_y);
     pull.on = length > pull.dead;
     if (!pull.on) {
         pull.power = 0.0F;
@@ -123,12 +124,12 @@ void measure(Pull& pull, const View& view, float px, float py) {
     view.to_world(px, py);
     const float dx = pull.forward ? px - from_x : from_x - px;
     const float dy = pull.forward ? py - from_y : from_y - py;
-    const float far = std::hypot(dx, dy);
+    const float far = math::hypot(dx, dy);
     pull.dir_x = far > 0.0F ? dx / far : 1.0F;
     pull.dir_y = far > 0.0F ? dy / far : 0.0F;
     const float span = pull.full - pull.dead;
     const float share = span > 0.0F ? std::min((length - pull.dead) / span, 1.0F) : 1.0F;
-    pull.power = pull.curve == 1.0F ? share : std::pow(share, std::max(pull.curve, 0.0F));
+    pull.power = pull.curve == 1.0F ? share : math::pow(share, std::max(pull.curve, 0.0F));
 }
 
 /// One tick of a Pull; whether it was let go past its dead zone.

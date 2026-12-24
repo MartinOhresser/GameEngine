@@ -1,6 +1,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/scatter2d/scatter2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -77,7 +78,7 @@ struct Sower {
 /// How far a square's middle, or a thing, is from where the Scatter lays around: across only for
 /// a strip of rows.
 float apart(const Scatter& scatter, float dx, float dy) {
-    return scatter.rows > 0U ? std::abs(dx) : std::hypot(dx, dy);
+    return scatter.rows > 0U ? std::abs(dx) : math::hypot(dx, dy);
 }
 
 /// The first row of squares a Scatter with rows lays.
@@ -86,11 +87,11 @@ std::int64_t first_row_of(const Scatter& scatter) {
 }
 
 bool fits(const std::vector<Taken>& taken, const Sower& sower, float x, float y, float room) {
-    if (std::hypot(x - sower.home_x, y - sower.home_y) < sower.scatter->clear + room) {
+    if (math::hypot(x - sower.home_x, y - sower.home_y) < sower.scatter->clear + room) {
         return false;
     }
     return std::none_of(taken.begin(), taken.end(), [&](const Taken& other) {
-        return std::hypot(x - other.x, y - other.y) < room + other.room;
+        return math::hypot(x - other.x, y - other.y) < room + other.room;
     });
 }
 

@@ -1,5 +1,6 @@
 #include "shapes.hpp"
 
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 
 #include <algorithm>
@@ -108,7 +109,8 @@ std::vector<Triangle> flame() {
         for (std::size_t side = 0; side < sides; side += 1U) {
             const float turn = (static_cast<float>(side) + (0.5F * static_cast<float>(ring))) *
                                2.0F * std::numbers::pi_v<float> / static_cast<float>(sides);
-            corners.push_back({aside + (std::cos(turn) * radius), height, std::sin(turn) * radius});
+            corners.push_back(
+                {aside + (math::cos(turn) * radius), height, math::sin(turn) * radius});
         }
     }
     const auto corner = [](std::size_t ring, std::size_t side) {

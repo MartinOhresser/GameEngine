@@ -3,6 +3,7 @@ add_executable(
   support/main.cpp
   core/test_hash.cpp
   core/test_height_field.cpp
+  core/test_math.cpp
   core/test_math3d.cpp
   core/test_path.cpp
   core/test_random.cpp

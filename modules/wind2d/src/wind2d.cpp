@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
@@ -20,9 +21,9 @@ constexpr float turn = 2.0F * std::numbers::pi_v<float>;
 /// that no two gusts are alike, kept only where they rise together.
 float gustiness(float seconds, float period) {
     const float p = std::max(period, 0.1F);
-    const float wave =
-        (std::sin(turn * seconds / p) + (0.6F * std::sin((turn * seconds / (p * 0.37F)) + 1.3F))) /
-        1.6F;
+    const float wave = (math::sin(turn * seconds / p) +
+                        (0.6F * math::sin((turn * seconds / (p * 0.37F)) + 1.3F))) /
+                       1.6F;
     const float up = std::max(wave, 0.0F);
     return up * up;
 }
@@ -78,7 +79,7 @@ void blow(ecs::World& world) {
             // (Each thing in its own time, from where it stands.)
             const float phase = (at.x * 0.0137F) + (at.y * 0.0071F);
             const float to_and_fro =
-                sway.flutter * (0.3F + strong) * std::sin((turn * sway.speed * seconds) + phase);
+                sway.flutter * (0.3F + strong) * math::sin((turn * sway.speed * seconds) + phase);
             const float wanted =
                 (wind * sway.reach) + to_and_fro + parted(sway, sprite, at, parters);
             const float share = std::clamp(sway.give * dt, 0.0F, 1.0F);

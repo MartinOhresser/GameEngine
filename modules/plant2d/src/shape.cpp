@@ -3,6 +3,7 @@
 
 #include "ge/mod/plant2d/shape.hpp"
 
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 
 #include <algorithm>
@@ -128,9 +129,9 @@ private:
             const float u = static_cast<float>(step + 1) / steps;
             at.angle += back + normal(radians(plant_->wiggle) * 0.15F);
             const float sway =
-                radians(plant_->wave) * std::sin((2.0F * pi * plant_->waves * u) + phase);
-            const StemPoint next{at.x + (std::cos(at.angle + sway) * length / steps),
-                                 at.y + (std::sin(at.angle + sway) * length / steps),
+                radians(plant_->wave) * math::sin((2.0F * pi * plant_->waves * u) + phase);
+            const StemPoint next{at.x + (math::cos(at.angle + sway) * length / steps),
+                                 at.y + (math::sin(at.angle + sway) * length / steps),
                                  girth_ + ((top - girth_) * u), at.angle};
             stroke(at.x, at.y, at.width, next.x, next.y, next.width, Matter::Wood);
             at = next;
@@ -163,7 +164,7 @@ private:
 
     void grow_limb(const Sprout& start, std::uint32_t depth, bool leafy) {
         const int steps = plant_->droop != 0.0F || plant_->leaflets > 0.0F ? 8 : 4;
-        const float toward = std::cos(start.angle) >= 0.0F ? 1.0F : -1.0F;
+        const float toward = math::cos(start.angle) >= 0.0F ? 1.0F : -1.0F;
         const float bend = toward * radians(plant_->droop) / static_cast<float>(steps);
         float x = start.x;
         float y = start.y;
@@ -171,8 +172,8 @@ private:
         float angle = start.angle;
         for (int step = 0; step < steps; step += 1) {
             angle += bend + normal(radians(plant_->wiggle));
-            const float nx = x + (std::cos(angle) * start.length / static_cast<float>(steps));
-            const float ny = y + (std::sin(angle) * start.length / static_cast<float>(steps));
+            const float nx = x + (math::cos(angle) * start.length / static_cast<float>(steps));
+            const float ny = y + (math::sin(angle) * start.length / static_cast<float>(steps));
             // (Sharp: down to a point at its tip.)
             const float next = plant_->sharp ? start.width * static_cast<float>(steps - step - 1) /
                                                    static_cast<float>(steps)
@@ -180,9 +181,10 @@ private:
             stroke(x, y, width, nx, ny, next, Matter::Wood);
             if (leafy && plant_->leaflets > 0.0F) {
                 leaflets(x, y, nx, ny, width, angle,
-                         start.length * (0.2F + (0.8F * std::pow(1.0F - (static_cast<float>(step) /
-                                                                         static_cast<float>(steps)),
-                                                                 0.7F))));
+                         start.length *
+                             (0.2F + (0.8F * math::pow(1.0F - (static_cast<float>(step) /
+                                                               static_cast<float>(steps)),
+                                                       0.7F))));
             }
             x = nx;
             y = ny;
@@ -213,7 +215,7 @@ private:
     /// The leaflets of a stretch of limb (from (x, y) to (nx, ny)): two a side, hanging, `reach`
     /// times plant.leaflets long.
     void leaflets(float x, float y, float nx, float ny, float width, float angle, float span) {
-        const float toward = std::cos(angle) >= 0.0F ? 1.0F : -1.0F;
+        const float toward = math::cos(angle) >= 0.0F ? 1.0F : -1.0F;
         const float reach = plant_->leaflets * span;
         for (const float sub : {0.0F, 0.5F}) {
             const float bx = x + ((nx - x) * sub);
@@ -222,7 +224,7 @@ private:
                 const float leaf = angle + (hand * 1.0F) + (0.6F * toward);
                 const float length = reach * uniform(0.8F, 1.1F);
                 stroke(bx, by, std::min(width * 0.8F, length * 0.3F),
-                       bx + (std::cos(leaf) * length), by + (std::abs(std::sin(leaf)) * length),
+                       bx + (math::cos(leaf) * length), by + (std::abs(math::sin(leaf)) * length),
                        std::min(width * 0.1F, length * 0.05F), Matter::Leaf);
             }
         }
@@ -232,14 +234,14 @@ private:
     /// little above the end, leaves one by one all round its edge.
     void mass_at(float x, float y, float angle) {
         const float r = plant_->mass_size * height_ * uniform(0.7F, 1.3F);
-        const float cx = x + (std::cos(angle) * r * 0.3F) + normal(r * 0.4F);
-        const float cy = y + (std::sin(angle) * r * 0.3F) - (r * 0.25F) + normal(r * 0.3F);
+        const float cx = x + (math::cos(angle) * r * 0.3F) + normal(r * 0.4F);
+        const float cy = y + (math::sin(angle) * r * 0.3F) - (r * 0.25F) + normal(r * 0.3F);
         const std::uint32_t lobes = about(plant_->lobes, 0.7F);
         for (std::uint32_t lobe = 0; lobe < lobes; lobe += 1U) {
             const float a = uniform(0.0F, 2.0F * pi);
             const float d = r * 0.55F * std::sqrt(random_.unit_float());
-            const float lx = cx + (std::cos(a) * d * 1.25F);
-            const float ly = cy + (std::sin(a) * d * 0.8F);
+            const float lx = cx + (math::cos(a) * d * 1.25F);
+            const float ly = cy + (math::sin(a) * d * 0.8F);
             const float lr = r * uniform(0.28F, 0.5F);
             stroke(lx, ly, 2.0F * lr, lx, ly, 2.0F * lr, Matter::Foliage);
             tie(cx, cy, lx, ly);
@@ -249,12 +251,12 @@ private:
         for (std::uint32_t leaf = 0; leaf < edge; leaf += 1U) {
             const float a = uniform(0.0F, 2.0F * pi);
             const float out = uniform(0.85F, 1.08F);
-            const float ex = cx + (std::cos(a) * r * 1.2F * out);
-            const float ey = cy + (std::sin(a) * r * 0.8F * out);
+            const float ex = cx + (math::cos(a) * r * 1.2F * out);
+            const float ey = cy + (math::sin(a) * r * 0.8F * out);
             const float length = plant_->leaf_size * height_ * uniform(0.7F, 1.3F);
             const float tilt = a + normal(0.5F);
-            const float dx = std::cos(tilt) * length;
-            const float dy = std::sin(tilt) * length;
+            const float dx = math::cos(tilt) * length;
+            const float dy = math::sin(tilt) * length;
             stroke(ex - (dx * 0.3F), ey - (dy * 0.3F), length * 0.55F, ex + dx, ey + dy,
                    length * 0.12F, Matter::Leaf);
             tie(cx, cy, ex, ey);
@@ -296,7 +298,7 @@ private:
         const StemPoint top = stem_.back();
         const float wide = plant_->cap * height_ * uniform(0.85F, 1.15F);
         const float deep = wide * std::max(plant_->cap_depth, 0.05F) * uniform(0.85F, 1.15F);
-        const float tilt = std::cos(top.angle) * 0.5F; // (leaning with its stem)
+        const float tilt = math::cos(top.angle) * 0.5F; // (leaning with its stem)
         const float base = top.y + (deep * 0.15F);
         constexpr int layers = 16;
         const float thick = deep / static_cast<float>(layers) * 3.0F;
@@ -329,11 +331,11 @@ private:
         for (std::uint32_t knot = 0; knot < plant_->knots; knot += 1U) {
             const StemPoint at = stem_at(uniform(0.08F, 0.85F));
             const float across = at.width * uniform(-0.28F, 0.28F);
-            const float x = at.x - (std::sin(at.angle) * across);
-            const float y = at.y + (std::cos(at.angle) * across);
+            const float x = at.x - (math::sin(at.angle) * across);
+            const float y = at.y + (math::cos(at.angle) * across);
             const float length = at.width * uniform(0.05F, 0.1F);
-            const float dx = std::cos(at.angle) * length;
-            const float dy = std::sin(at.angle) * length;
+            const float dx = math::cos(at.angle) * length;
+            const float dy = math::sin(at.angle) * length;
             stroke(x - dx, y - dy, at.width * 0.2F, x + dx, y + dy, at.width * 0.14F, Matter::Knot);
         }
     }
@@ -346,8 +348,8 @@ private:
             const float cx = x + normal(spread * 0.6F);
             const float cy = y + normal(spread * 0.35F) + std::abs(normal(spread * 0.25F));
             const float tilt = uniform(0.0F, pi);
-            const float dx = std::cos(tilt) * r;
-            const float dy = std::sin(tilt) * r;
+            const float dx = math::cos(tilt) * r;
+            const float dy = math::sin(tilt) * r;
             stroke(cx - dx, cy - dy, r * 1.2F, cx + dx, cy + dy, r * 0.5F, Matter::Leaf);
             tie(x, y, cx, cy);
         }
@@ -416,7 +418,7 @@ private:
         for (int step = 0; step <= steps; step += 1) {
             const float u = static_cast<float>(step) / steps;
             for (const float hand : {-1.0F, 1.0F}) {
-                const float out = (girth_ * 0.5F) + (reach * std::pow(u, 1.6F));
+                const float out = (girth_ * 0.5F) + (reach * math::pow(u, 1.6F));
                 stroke(hand * girth_ * 0.15F, -rise * (1.3F - (0.6F * u)), girth_ * 0.7F,
                        hand * (out - (girth_ * 0.12F)), 0.0F, girth_ * 0.3F, Matter::Wood);
             }
@@ -453,8 +455,8 @@ private:
         constexpr int steps = 6;
         for (int step = 0; step < steps && y <= shape_->depth; step += 1) {
             angle += hand * std::abs(0.11F + normal(0.05F));
-            const float nx = x + (std::cos(angle) * length / steps);
-            const float ny = y + (std::sin(angle) * length / steps);
+            const float nx = x + (math::cos(angle) * length / steps);
+            const float ny = y + (math::sin(angle) * length / steps);
             stroke(x, y, thick, nx, ny, thick * 0.78F, Matter::Wood);
             x = nx;
             y = ny;

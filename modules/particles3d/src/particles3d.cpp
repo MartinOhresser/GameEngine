@@ -4,6 +4,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/particles3d/particles3d.gen.hpp"
@@ -119,17 +120,17 @@ Vec3 any_way(Chances& chances) {
     const float y = chances.signed_unit();
     const float flat = std::sqrt(std::max(1.0F - (y * y), 0.0F));
     const float around = chances.unit() * whole_turn;
-    return {std::cos(around) * flat, y, std::sin(around) * flat};
+    return {math::cos(around) * flat, y, math::sin(around) * flat};
 }
 
 /// The way a particle leaves: the emitter's, give or take half its spread.
 Vec3 way_out(const Emitter& e, const Quat& turned, Chances& chances) {
     const float half = radians(std::clamp(e.spread, 0.0F, 360.0F) / 2.0F);
-    const float low = std::cos(half);
+    const float low = math::cos(half);
     const float along = low + ((1.0F - low) * chances.unit());
     const float flat = std::sqrt(std::max(1.0F - (along * along), 0.0F));
     const float around = chances.unit() * whole_turn;
-    const Vec3 local{std::cos(around) * flat, std::sin(around) * flat, -along};
+    const Vec3 local{math::cos(around) * flat, math::sin(around) * flat, -along};
     return rotate(turned * Quat::euler_degrees(e.yaw, e.pitch, 0.0F), local);
 }
 
@@ -242,8 +243,8 @@ void move_one(const Emitter& e, Particle& p, const Air& air) {
     if (e.wander != 0.0F) {
         const float push = e.wander * air.step;
         p.speed +=
-            Vec3{std::sin((p.age * 2.3F) + p.phase), std::sin((p.age * 1.1F) + (2.0F * p.phase)),
-                 std::cos((p.age * 1.7F) + (1.3F * p.phase))} *
+            Vec3{math::sin((p.age * 2.3F) + p.phase), math::sin((p.age * 1.1F) + (2.0F * p.phase)),
+                 math::cos((p.age * 1.7F) + (1.3F * p.phase))} *
             push;
     }
     p.at += p.speed * air.step;
@@ -330,7 +331,7 @@ Quat upright_to(Vec3 way) {
     if (length(axis) < 1e-5F) {
         return {};
     }
-    return Quat::axis_angle(axis, std::acos(std::clamp(dot(up, to), -1.0F, 1.0F)));
+    return Quat::axis_angle(axis, math::acos(std::clamp(dot(up, to), -1.0F, 1.0F)));
 }
 
 /// How a frame draws: the renderer, the models of the shapes, where between two ticks it is.
@@ -365,7 +366,7 @@ void draw_one(const Frame& frame, const Emitter& e, const Particle& p) {
     float size = (e.size + ((e.end_size - e.size) * t)) * p.size * presence(e, t);
     float glow = e.glow + ((e.glow_end - e.glow) * t);
     if (e.blink > 0.0F) {
-        const float lit = 0.5F + (0.5F * std::sin((p.age * e.blink * whole_turn) + p.phase));
+        const float lit = 0.5F + (0.5F * math::sin((p.age * e.blink * whole_turn) + p.phase));
         size *= lit;
         glow *= lit;
     }

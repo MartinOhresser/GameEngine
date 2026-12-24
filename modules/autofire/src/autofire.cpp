@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 #include "ge/mod/autofire/autofire.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -143,8 +144,8 @@ struct Shot {
         request.x = x;
         request.y = y;
         request.has_velocity = true;
-        request.vx = std::cos(way / degrees) * gun.projectile_speed;
-        request.vy = std::sin(way / degrees) * gun.projectile_speed;
+        request.vx = math::cos(way / degrees) * gun.projectile_speed;
+        request.vy = math::sin(way / degrees) * gun.projectile_speed;
         request.owner = gun.owned ? shooter.to_link() : 0U;
         for (const Gift& gift : *gifts) {
             if (gift.shooter == shooter) {
@@ -158,10 +159,10 @@ struct Shot {
 /// The way an entity goes, in degrees; `still` while it does not move.
 float way_of(const ecs::World& world, ecs::Entity entity, float still) {
     const auto* velocity = world.get<transform2d::Velocity>(entity);
-    if (velocity == nullptr || std::hypot(velocity->x, velocity->y) < 1.0F) {
+    if (velocity == nullptr || math::hypot(velocity->x, velocity->y) < 1.0F) {
         return still;
     }
-    return std::atan2(velocity->y, velocity->x) * degrees;
+    return math::atan2(velocity->y, velocity->x) * degrees;
 }
 
 /// Fires once if it can: whether it did.
@@ -184,7 +185,7 @@ bool fire(const ecs::World& world, AutoFire& gun, const Shot& shot,
         if (!target || target->distance <= 0.0F) {
             return false;
         }
-        gun.angle = std::atan2(target->y - shot.from.y, target->x - shot.from.x) * degrees;
+        gun.angle = math::atan2(target->y - shot.from.y, target->x - shot.from.x) * degrees;
     } else if (gun.aim == aim_way) {
         gun.angle = way_of(world, shot.shooter, gun.angle);
     } else if (gun.aim == aim_random) {

@@ -1,13 +1,13 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/pickup/pickup.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -92,7 +92,7 @@ void draw_in(ecs::World& world, float step) {
             for (const Magnet& magnet : magnets) {
                 const float dx = magnet.x - position.x;
                 const float dy = magnet.y - position.y;
-                const float distance = std::hypot(dx, dy);
+                const float distance = math::hypot(dx, dy);
                 if (pickup.pulled == 0U && (magnet.all || distance <= magnet.radius)) {
                     pickup.pulled = magnet.entity.to_link();
                 }

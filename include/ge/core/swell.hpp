@@ -4,6 +4,7 @@
 // the water and whoever floats on it ask here, so that a boat rides the very waves that are seen;
 // a shader that draws them does the same sum from the same numbers. Pure geometry, Y up.
 
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 
 #include <algorithm>
@@ -43,8 +44,8 @@ public:
             // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below count.
             Wave& wave = waves_[i];
             const float towards = radians(yaw + turns[i]);
-            wave.x = -std::sin(towards);
-            wave.z = -std::cos(towards);
+            wave.x = -math::sin(towards);
+            wave.z = -math::cos(towards);
             wave.number = static_cast<float>(turn) / (longest * lengths[i]);
             wave.height = std::max(height, 0.0F) * 0.5F * shares[i];
             // In double, and brought back into one cycle: as exact after a day as at the start.
@@ -70,8 +71,8 @@ public:
         Vec3 sum;
         for (const Wave& wave : waves_) {
             const float angle = angle_of(wave, x, z);
-            const float aside = sharpness_ * wave.height * std::cos(angle);
-            sum += Vec3{wave.x * aside, wave.height * std::sin(angle), wave.z * aside};
+            const float aside = sharpness_ * wave.height * math::cos(angle);
+            sum += Vec3{wave.x * aside, wave.height * math::sin(angle), wave.z * aside};
         }
         return sum * share;
     }
@@ -89,8 +90,8 @@ public:
         for (const Wave& wave : waves_) {
             const float angle = angle_of(wave, rest.x, rest.z);
             const float slope = wave.number * wave.height * share;
-            sum += Vec3{-wave.x * slope * std::cos(angle), -sharpness_ * slope * std::sin(angle),
-                        -wave.z * slope * std::cos(angle)};
+            sum += Vec3{-wave.x * slope * math::cos(angle), -sharpness_ * slope * math::sin(angle),
+                        -wave.z * slope * math::cos(angle)};
         }
         return normalize(sum);
     }

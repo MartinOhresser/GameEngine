@@ -1,5 +1,6 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
@@ -8,7 +9,6 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <numbers>
@@ -45,7 +45,7 @@ std::uint64_t nearest(ecs::World& world, ecs::Entity self, const Linker& linker,
                 collision2d::shielded(shields, at.x, at.y)) {
                 return;
             }
-            const float distance = std::hypot(at.x - x, at.y - y);
+            const float distance = math::hypot(at.x - x, at.y - y);
             if (distance <= linker.reach && distance < best_distance) {
                 best_distance = distance;
                 best = entity.to_link();
@@ -80,7 +80,7 @@ void pick(ecs::World& world, ecs::Entity self, Linker& linker, const transform2d
     const auto* to = world.get<transform2d::Position>(ecs::Entity::from_link(taken));
     tether->a = linker.first;
     tether->b = taken;
-    tether->length = std::hypot(to->x - from->x, to->y - from->y);
+    tether->length = math::hypot(to->x - from->x, to->y - from->y);
     linker.made += 1U;
 }
 
@@ -130,7 +130,7 @@ void hold(ecs::World& world) {
         const auto* at_b = world.get<transform2d::Position>(*b);
         const float dx = at_b->x - at_a->x;
         const float dy = at_b->y - at_a->y;
-        tether.distance = std::hypot(dx, dy);
+        tether.distance = math::hypot(dx, dy);
         const float extra = tether.distance - tether.length;
         if (tether.breaks > 0.0F && extra > tether.breaks) {
             tether.a = 0U;
@@ -175,9 +175,9 @@ void draw(ecs::World& world) {
         command.frame = tether.frame;
         command.x = (from->x + to->x) * 0.5F;
         command.y = (from->y + to->y) * 0.5F;
-        command.width = std::hypot(to->x - from->x, to->y - from->y);
+        command.width = math::hypot(to->x - from->x, to->y - from->y);
         command.height = tether.thickness;
-        command.angle = std::atan2(to->y - from->y, to->x - from->x) * degrees;
+        command.angle = math::atan2(to->y - from->y, to->x - from->x) * degrees;
         command.color = tether.color;
         command.lit = false;
         command.blend = tether.additive ? app::Blend::Add : app::Blend::Alpha;

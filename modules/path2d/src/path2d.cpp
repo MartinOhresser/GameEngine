@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/health/damage.hpp"
 #include "ge/mod/path2d/path2d.gen.hpp"
@@ -66,7 +67,7 @@ float reach_of(const ecs::World& world, ecs::Entity entity, float speed) {
 /// Towards which angle a follower that goes by (dx, dy) looks.
 void look_along(transform2d::Rotation* rotation, float dx, float dy) {
     if (rotation != nullptr && (dx != 0.0F || dy != 0.0F)) {
-        rotation->angle = std::atan2(dy, dx) * 180.0F / std::numbers::pi_v<float>;
+        rotation->angle = math::atan2(dy, dx) * 180.0F / std::numbers::pi_v<float>;
     }
 }
 

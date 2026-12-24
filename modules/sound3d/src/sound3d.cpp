@@ -1,6 +1,7 @@
 // Sounds that come from somewhere in a 3D world.
 
 #include "ge/app/render.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/sound/sound.gen.hpp"
 #include "ge/mod/sound3d/sound3d.gen.hpp"
@@ -8,7 +9,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -49,7 +49,7 @@ sound::Heard heard_from(const Source& source, const Ear& ear, Vec3 way) {
     sound::Heard heard;
     if (distance > full) {
         const float left = (source.reach - distance) / (source.reach - full);
-        heard.volume = std::pow(left, std::max(source.falloff, 0.0F));
+        heard.volume = math::pow(left, std::max(source.falloff, 0.0F));
     }
     if (distance > 0.0F) {
         // (Under `full`, less and less of a side: 1 / full instead of 1 / distance.)
