@@ -44,7 +44,7 @@
         "build3d.InStage": {"first": 1, "last": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "model3d.Model": {"model": "barque_fond"}
+        "model3d.Model": {"model": "barque_tiers_2"}
       }
     },
     {

@@ -140,6 +140,7 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **Le bois et les noix de coco reviennent** : quatre morceaux échoués chaque matin, des noix qui retombent, jamais sous les yeux du joueur.
 - **Rien ne revient là où le joueur a bâti** : ni noix, ni bois échoué, ni jeune cocotier. Ce qui traînait sous un ouvrage disparaît quand on le place.
 - **Une image plutôt qu'un mot** : une ligne qui ne fait que nommer ce que montre son image devient cette image et « 2 / 4 ». Le mot reste la première fois (palmes, toile, poissons), pour « poissons séchés », et partout où la ligne dit où chercher ou quoi faire. « Il manque », près d'un chantier, est suivi des images et des nombres.
+- **La carte du plan passe au-dessus du carnet tenu** : le dessin, le nom et les quantités, sans la petite phrase. Les deux se voient en entier.
 - **Un gros rocher répond** : visé, il propose « Soulever le rocher » ; pris à la main ou frappé, il dit « Trop lourd pour moi. Une plus petite fera l'affaire. »
 - **Le séchoir montre ses poissons un par un** : crus quand on les pend, dorés quand ils sont secs.
 - **Les jeunes cocotiers sont une autre espèce à l'œil** : clairs, minces, deux fois moins hauts que les grands. C'est eux qu'on abat.

@@ -299,6 +299,10 @@ struct RowButton {
     [[nodiscard]] friend bool operator==(const RowButton&, const RowButton&) = default;
 };
 
+/// Slows the game again while a Wheel is open, before anything moves. The speed is a setting of transform2d, which a copy of the world does not hold: a game taken up again with a wheel open gets it back from the wheel itself.
+/// Runs in PreUpdate.
+void wheel_slow(::ge::ecs::World& world);
+
 /// Opens and closes every Wheel as its action is held and let go, slows the game while it is open, and reads the choice under the pointer.
 /// Runs in FixedUpdate.
 void wheel(::ge::ecs::World& world);
