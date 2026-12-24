@@ -257,6 +257,45 @@ TEST_CASE("tween2d: a Track plays a number along its keys, from an action, then 
     play_three_keys(app, camera, player);
 }
 
+TEST_CASE("tween2d: a Track with replay plays again each time its action comes, else once") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.start = 0U; // "finished", the only action of these tests
+    track.smooth = false;
+    track.let_go = true;
+    track.keys = 2U;
+    track.t0 = 0U;
+    track.v0 = 0.0F;
+    track.t1 = 10U;
+    track.v1 = 100.0F;
+    const ge::ecs::Entity once = app.world().spawn();
+    CHECK(app.world().insert(once, transform2d::Position{}));
+    CHECK(app.world().insert(once, track));
+    track.replay = true;
+    const ge::ecs::Entity each_time = app.world().spawn();
+    CHECK(app.world().insert(each_time, transform2d::Position{}));
+    CHECK(app.world().insert(each_time, track));
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(1U, "finished", 1.0F);
+    input->add(2U, "finished", 0.0F);
+    input->add(30U, "finished", 1.0F); // once both are done
+    input->add(31U, "finished", 0.0F);
+    input->add(35U, "finished", 1.0F); // while the one with replay still plays
+    input->add(36U, "finished", 0.0F);
+    app.run_frames(20);
+    CHECK(x_of(app, once) == 100.0F);
+    CHECK(x_of(app, each_time) == 100.0F);
+    app.run_frames(14); // 34 ticks run: the press of tick 30 is 3 ticks behind
+    CHECK(x_of(app, once) == 100.0F);
+    CHECK(x_of(app, each_time) < 50.0F);
+    app.run_frames(2); // pressed anew on tick 35: from the first key again
+    CHECK(x_of(app, each_time) == 0.0F);
+    app.run_frames(20);
+    CHECK(x_of(app, each_time) == 100.0F);
+    CHECK(app.world().get<tween2d::Track>(each_time)->done);
+}
+
 TEST_CASE("tween2d: a Track that lets go writes nothing once played: the number is free") {
     ge::app::App app = game();
     tween2d::Track track;

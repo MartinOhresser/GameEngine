@@ -173,6 +173,11 @@ bool count_on(const ecs::World& world, Track& track) {
         track.started = track.start == none || pressed(world, track.start);
         return track.started;
     }
+    if (track.replay && track.start != none && pressed(world, track.start)) {
+        track.elapsed = 0U;
+        track.done = false;
+        return true;
+    }
     if (!track.done) {
         track.elapsed += 1U;
         return true;
