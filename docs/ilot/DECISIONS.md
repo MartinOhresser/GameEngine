@@ -48,7 +48,8 @@ Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape
 À confirmer par Martin en jouant ; chacun se change dans `games/ilot/tools/`.
 
 - **Deux boutons** : E se sert de ce qu'on regarde, le clic gauche de ce qu'on tient.
-- **La hachette coupe et bâtit** : pas de maillet à fabriquer en plus.
+- **La hachette coupe, le maillet bâtit** (retour de Martin, 24 décembre 2026). Rien à fabriquer : le maillet vient seul en main devant un chantier, et la hachette revient moins d'une seconde après qu'on s'en détourne. La touche de la hachette la rend tout de suite. Un coup de hachette sur un chantier ne bâtit rien, il fait venir le maillet.
+- **Les réserves se déposent à la main** : une pression sur E pose tout ce qu'on porte de demandé, sans coup ni outil. Le feu, la broche, la marmite et le séchoir se servaient déjà ainsi. Le tas du grand feu reste un chantier : on y apporte le bois et on frappe, au maillet.
 - **Le jour suit l'histoire** : chaque étape a son heure, vers laquelle le soleil glisse. Personne n'est pressé par la nuit, et chaque geste a la lumière qui lui va.
 - **Pas de jauge de survie** (faim, soif, froid) : l'objectif les raconte.
 - **Une seule nuit de feu** au lieu de trois : 10 à 15 minutes bien remplies d'abord.

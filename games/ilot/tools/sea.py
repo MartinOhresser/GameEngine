@@ -75,7 +75,7 @@ def launched(at):
         entity(None, press("hold_still", "rests_oars")), entity(None, press("let_go", "takes_oars"), while_on("rowing")),
         entity(None, press("boarded", "done_sail", 90), during("sail")),
         # Both hands are on the oars, whatever they held.
-        entity("hands_row", goes("boarded", ["empty", "axe", "rod", "line_out", "plan"], "boat")),
+        entity("hands_row", goes("boarded", ["empty", "axe", "rod", "line_out", "plan", "mallet"], "boat")),
         entity("hands_free", goes("ashore", ["boat"], "axe")),
     ]
 

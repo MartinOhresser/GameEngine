@@ -39,7 +39,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS).items() if key not in words_home.WORDS["fr"]}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
@@ -254,7 +254,7 @@ def talk():
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm"}
+LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done"}
 
 
 def helps():
@@ -286,7 +286,7 @@ def news():
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
-        *small("nothing_left", "nothing_left"),
+        *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),

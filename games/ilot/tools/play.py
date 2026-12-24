@@ -341,6 +341,7 @@ def strikes(p, blows, rest=42):
     return p
 
 
+MALLET = 6             # the phase of the hands that build
 LOGS = (1.36, 2.56, 3.76)  # how far from the foot of a palm its logs lie
 
 
@@ -385,6 +386,8 @@ def raises(p, x, z, built, blows=80):
             p.go(x, z, 3.2)
         p.look(x, ground(x, z) + 1, z)
         strikes(p, 4)
+        if p.see("hands.phase.Phase.current") != MALLET and not p.is_on(built):
+            p.fail(f"the mallet does not come before {built}")
         if p.is_on(built):
             return p
     return p.fail(f"{built} never comes")
@@ -659,17 +662,14 @@ def draws(p):
 def brings(p):
     """Everything carried goes on the pile."""
     at = dict(zip("xz", p.see("week_pile.transform3d.Position.x", "week_pile.transform3d.Position.z")))
-    p.press("take_axe").go(at["x"] + 1.5, at["z"], 1.6).look(at["x"], ground(at["x"], at["z"]) + 0.3, at["z"])
-    before = -1
-    while before != (now := p.see("carrier.build3d.Bringer.brought")):
-        before = now
-        p.hold("act", 90).wait(4)
-    return p
+    before = p.see("week_pile.reserve.Stash.held")
+    p.go(at["x"] + 1.5, at["z"], 1.6).look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"]).press("use", 2, 20)
+    return p if p.see("week_pile.reserve.Stash.held") > before else p.fail("nothing was put on the pile")
 
 
 def lacks(p, kind):
     most = {"dried": 10, "coconut": 8, "water": 14, "wood": 14}[kind]
-    return most - (p.see(f"week_{kind}.build3d.Supply.brought") or 0) - amount(p, kind)
+    return most - (p.see(f"week_{kind}.reserve.Reserve.amount") or 0) - amount(p, kind)
 
 
 def finds_coconuts(p):
@@ -737,7 +737,12 @@ def welcomes(p):
         if p.see("basile.fps3d.WalkTo.arrived"):
             break
         p.wait(60)
-    p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+    for _ in range(4):      # (the way there may be longer than was thought)
+        p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+        if p.is_on("held_still"):
+            break
+        x, _, z = at = p.see(*(f"basile.transform3d.Position.{axis}" for axis in "xyz"))
+        p.wait(120).go(x, z, 1.8)
     return talks(p, "step_house", (0, 0, 0, 0)).then("basile.ride3d.Rider.stage == 0")
 
 
@@ -921,7 +926,7 @@ def the_fish_rack(gerun):
     strikes_wreck(p, lambda: amount(p, "rope") >= 2)
     dries(fishes(hangs_up(p), 2), 2)
     brings(p)
-    return p.then("week_pile.build3d.Site.missing < 45").then("dried.reserve.Reserve.amount == 0").written()
+    return p.then("week_pile.reserve.Stash.held > 1").then("dried.reserve.Reserve.amount == 0").written()
 
 
 def the_rescue(gerun):

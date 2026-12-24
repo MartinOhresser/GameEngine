@@ -18,7 +18,7 @@
       "stage_action": "stage_done",
       "built_action": "beacon_built"
     },
-    "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+    "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
   },
   "parts": [
