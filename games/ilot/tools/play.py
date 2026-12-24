@@ -872,7 +872,7 @@ def the_wrong_sips(gerun):
     """A blow on the wreck, a taste of the sea, water that has not boiled: each says why not, and nothing is taken."""
     p = skips_to(Player(gerun, "the_wrong_sips", "The wreck struck too early, the sea tasted, and water that has not boiled."), "fire")
     p.take("driftwood_1", "driftwood_2", "driftwood_3")
-    lights(p).on("step_water").take("pot").on("has_pot").press("take_axe")
+    skips(lights(p), ["shells"]).on("step_water").take("pot").on("has_pot").press("take_axe")
     wreck, before = p.places["wreck"], p.see("arm.strike3d.Swing.hits")
     p.go(p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"], 1.6)
     strikes(p.look(wreck["x"] - 4, p.height("wreck") + 1.5, wreck["z"] + 2), 1)
