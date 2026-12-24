@@ -1,6 +1,7 @@
 // Going after something at a steady speed, and circling around it.
 
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/follow2d/follow2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -24,8 +25,8 @@ struct Want {
 
 /// Turns (x, y) by `angle` radians.
 void turned(float& x, float& y, float angle) {
-    const float c = std::cos(angle);
-    const float s = std::sin(angle);
+    const float c = math::cos(angle);
+    const float s = math::sin(angle);
     const float old_x = x;
     x = old_x * c - y * s;
     y = old_x * s + y * c;
@@ -40,7 +41,7 @@ float stray(const Chase& chase, ecs::Entity entity, double seconds) {
     const double turns = seconds / static_cast<double>(chase.sway_period) +
                          golden * static_cast<double>(entity.index());
     const double phase = (turns - std::floor(turns)) * 2.0 * std::numbers::pi;
-    return chase.sway * radians * static_cast<float>(std::sin(phase));
+    return chase.sway * radians * static_cast<float>(math::sin(phase));
 }
 
 /// Moves the clock of the charges on; whether the entity stands before one, and whether it
@@ -63,7 +64,7 @@ Rush rush_of(Chase& chase, float step) {
 }
 
 Want want_of(Chase& chase, ecs::Entity entity, float dx, float dy, const app::Time& time) {
-    const float distance = std::hypot(dx, dy);
+    const float distance = math::hypot(dx, dy);
     const Rush rush = rush_of(chase, time.fixed_delta);
     const bool charged = chase.rushing;
     chase.rushing = rush.charging;
@@ -90,7 +91,7 @@ Want want_of(Chase& chase, ecs::Entity entity, float dx, float dy, const app::Ti
 void steer(transform2d::Velocity& velocity, const Want& want, float most) {
     const float dx = want.x - velocity.x;
     const float dy = want.y - velocity.y;
-    const float change = std::hypot(dx, dy);
+    const float change = math::hypot(dx, dy);
     if (most <= 0.0F || change <= most) {
         velocity.x = want.x;
         velocity.y = want.y;
@@ -167,8 +168,8 @@ void orbit(ecs::World& world) {
             }
             const float share = static_cast<float>(orbit.rank) / static_cast<float>(orbit.count);
             const float angle = (orbit.angle + circle * share) * radians;
-            position.x = middle->x + orbit.radius * std::cos(angle);
-            position.y = middle->y + orbit.radius * std::sin(angle);
+            position.x = middle->x + orbit.radius * math::cos(angle);
+            position.y = middle->y + orbit.radius * math::sin(angle);
         });
 }
 

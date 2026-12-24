@@ -5,6 +5,8 @@
 
 #include "paint.hpp"
 
+#include "ge/core/math.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -248,7 +250,7 @@ void fade_under(const Shape& shape, const Box& box, Canvas& canvas) {
         if (y <= 0.0F) {
             continue;
         }
-        const float fade = std::pow(std::clamp(1.0F - (y / depth), 0.0F, 1.0F), 1.5F);
+        const float fade = math::pow(std::clamp(1.0F - (y / depth), 0.0F, 1.0F), 1.5F);
         for (int column = 0; column < box.columns; column += 1) {
             canvas.alpha[place(column, row, box.columns)] *= fade;
         }
@@ -263,7 +265,7 @@ struct Light {
 
 Light light_of(const Plant& plant) {
     const float radians = plant.light * std::numbers::pi_v<float> / 180.0F;
-    return {std::sin(radians), -std::cos(radians)};
+    return {math::sin(radians), -math::cos(radians)};
 }
 
 /// Dark bands winding round its wood (twist units apart; at height y, across it from -1 to 1).
@@ -272,7 +274,7 @@ float twisted(const Plant& plant, float y, float across) {
         return 0.0F;
     }
     const float turn =
-        std::sin(2.0F * std::numbers::pi_v<float> * ((y / plant.twist) + (across * 0.35F)));
+        math::sin(2.0F * std::numbers::pi_v<float> * ((y / plant.twist) + (across * 0.35F)));
     return 24.0F * std::clamp((turn - 0.2F) / 0.6F, 0.0F, 1.0F);
 }
 

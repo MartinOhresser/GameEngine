@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/noise.hpp"
 #include "ge/ecs/entity.hpp"
@@ -77,7 +78,7 @@ float nearer(float now, float to, float most) {
 
 /// What is left of something that loses the share `loss` of itself every second, a tick later.
 float kept(float loss, float step) {
-    return std::exp(-std::max(loss, 0.0F) * step);
+    return math::exp(-std::max(loss, 0.0F) * step);
 }
 
 /// What `entity` belongs to; the null entity when nothing does.
@@ -169,7 +170,7 @@ void pull(const Oars& oars, Efforts pulls, Hull& hull) {
     if (share >= 1.0F) {
         return;
     }
-    const float now = oars.power * 0.5F * pi * std::sin(pi * share) / std::max(oars.pull, 0.01F);
+    const float now = oars.power * 0.5F * pi * math::sin(pi * share) / std::max(oars.pull, 0.01F);
     const float both = (pulls.left + pulls.right) * (oars.paddle ? 1.0F : 0.5F);
     hull.push += oars.force * both * (both < 0.0F ? oars.reverse : 1.0F) * now;
     // A paddler widens a stroke on the outside of a turn, and straightens any other.
@@ -192,10 +193,10 @@ Blade blade_of(const Oars& oars, float effort) {
     if (oars.time < oars.pull) {
         const float share = oars.time / oars.pull;
         const float in = smooth_step(0.0F, 0.15F, share) * (1.0F - smooth_step(0.85F, 1.0F, share));
-        return {way * -std::cos(pi * share), in};
+        return {way * -math::cos(pi * share), in};
     }
     const float share = (oars.time - oars.pull) / std::max(oars.recover, 0.01F);
-    return {way * std::cos(pi * share), 0.0F};
+    return {way * math::cos(pi * share), 0.0F};
 }
 
 /// Moves the oars to where the stroke has them, never faster than an arm.
@@ -247,7 +248,7 @@ void stay(ecs::World& world) {
                 source.is_null() ? nullptr : world.get<transform3d::Position>(source);
             const float gap_x = (middle == nullptr ? within.x : middle->x) - at.x;
             const float gap_z = (middle == nullptr ? within.z : middle->z) - at.z;
-            const float distance = std::hypot(gap_x, gap_z);
+            const float distance = math::hypot(gap_x, gap_z);
             const float before = within.outside;
             within.outside =
                 std::clamp((distance - within.radius) / std::max(within.soft, 0.01F), 0.0F, 1.0F);
@@ -272,10 +273,10 @@ struct Lie {
     float yaw = 0.0F;
 
     [[nodiscard]] Vec3 front() const {
-        return {-std::sin(radians(yaw)), 0.0F, -std::cos(radians(yaw))};
+        return {-math::sin(radians(yaw)), 0.0F, -math::cos(radians(yaw))};
     }
     [[nodiscard]] Vec3 right() const {
-        return {std::cos(radians(yaw)), 0.0F, -std::sin(radians(yaw))};
+        return {math::cos(radians(yaw)), 0.0F, -math::sin(radians(yaw))};
     }
 };
 

@@ -1,4 +1,5 @@
 #include "ge/app/spawn.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -104,7 +105,7 @@ std::uint32_t hurt_layers(ecs::World& world) {
 /// Throws an entity along (x, y), `speed` units a second.
 void throw_it(ecs::World& world, ecs::Entity entity, float x, float y, float speed) {
     auto* velocity = world.get<transform2d::Velocity>(entity);
-    const float length = std::hypot(x, y);
+    const float length = math::hypot(x, y);
     if (velocity != nullptr && speed != 0.0F && length > 0.0F) {
         velocity->x += x / length * speed;
         velocity->y += y / length * speed;
@@ -379,8 +380,8 @@ void leave(ecs::World& world) {
             for (std::uint32_t i = 0; item.prefab != none && i < item.count; ++i) {
                 const float angle = random->unit_float() * 2.0F * std::numbers::pi_v<float>;
                 const float away = random->unit_float() * item.scatter;
-                requests->spawn(item.prefab, place.x + away * std::cos(angle),
-                                place.y + away * std::sin(angle));
+                requests->spawn(item.prefab, place.x + away * math::cos(angle),
+                                place.y + away * math::sin(angle));
             }
         });
     }

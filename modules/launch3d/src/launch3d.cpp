@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/launch3d/launch3d.gen.hpp"
@@ -10,7 +11,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <optional>
 
@@ -67,7 +67,7 @@ void push(transform3d::Velocity& velocity, Vec3 speed) {
 
 /// How far apart two points are along the ground.
 float flat_distance(Vec3 a, Vec3 b) {
-    return std::hypot(a.x - b.x, a.z - b.z);
+    return math::hypot(a.x - b.x, a.z - b.z);
 }
 
 /// The velocity a throw starts with: where the thrower looks, raised by lift.

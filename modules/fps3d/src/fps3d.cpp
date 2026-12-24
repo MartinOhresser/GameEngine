@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
@@ -76,7 +77,7 @@ Input input_of(const ecs::World& world) {
 /// A stick's tilt raised to `power`, keeping its sign.
 float curved(float tilt, float power) {
     const float kept = std::clamp(tilt, -1.0F, 1.0F);
-    const float shaped = std::pow(std::abs(kept), std::max(power, 0.1F));
+    const float shaped = math::pow(std::abs(kept), std::max(power, 0.1F));
     return kept < 0.0F ? -shaped : shaped;
 }
 
@@ -91,7 +92,7 @@ float yaw_of(const ecs::World& world, ecs::Entity entity) {
         return look->yaw;
     }
     const Vec3 front = rotate(transform3d::orientation_of(world, entity), {0.0F, 0.0F, -1.0F});
-    return std::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
+    return math::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
 }
 
 /// The steepest ground a body stands on, as the up part of its direction (collision3d's
@@ -99,7 +100,7 @@ float yaw_of(const ecs::World& world, ecs::Entity entity) {
 float ground_of(const ecs::World& world) {
     const auto* params = world.resource<collision3d::Params>();
     const float slope = params == nullptr ? 50.0F : params->ground_slope;
-    return std::cos(radians(std::clamp(slope, 0.0F, 90.0F)));
+    return math::cos(radians(std::clamp(slope, 0.0F, 90.0F)));
 }
 
 /// `from` moved towards `to` by `most` at the most.
@@ -138,7 +139,7 @@ Vec3 off_steep(const ecs::World& world, ecs::Entity entity, Vec3 flat, float gro
 Vec3 wished(const Walk& walk, const Input& input, float yaw) {
     float x = input.value(walk.move_x, "move_x");
     float y = input.value(walk.move_y, "move_y");
-    const float tilt = std::hypot(x, y);
+    const float tilt = math::hypot(x, y);
     if (tilt > 1.0F) {
         x /= tilt;
         y /= tilt;
@@ -160,7 +161,7 @@ bool gives_up(WalkTo& goal, const transform3d::Position& from, const transform3d
         return false;
     }
     const auto from_mark = [&goal](const transform3d::Position& at) {
-        return std::hypot(at.x - goal.mark_x, at.z - goal.mark_z);
+        return math::hypot(at.x - goal.mark_x, at.z - goal.mark_z);
     };
     if (goal.gave_up) {
         if (from_mark(to) <= std::max(goal.slack, 0.0F)) {
@@ -484,15 +485,15 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     float walking = 0.0F;
     float pace = 0.0F;
     if (walk != nullptr && walk->grounded && velocity != nullptr) {
-        pace = std::hypot(velocity->x, velocity->z);
+        pace = math::hypot(velocity->x, velocity->z);
         walking = walk->speed > 0.0F ? std::clamp(pace / walk->speed, 0.0F, 1.0F) : 0.0F;
     }
     eye.sway += std::clamp(walking - eye.sway, -5.0F * step, 5.0F * step);
     const float pi = std::numbers::pi_v<float>;
     eye.phase = std::remainder(eye.phase + (pi * pace * step / std::max(eye.step_length, 0.01F)),
                                2.0F * pi);
-    eye.step_side = eye.sway * std::sin(eye.phase);
-    eye.step_dip = eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
+    eye.step_side = eye.sway * math::sin(eye.phase);
+    eye.step_dip = eye.sway * (0.5F - (0.5F * math::cos(2.0F * eye.phase)));
     if (walk != nullptr) {
         eye.offset -= walk->stepped;
     }
@@ -614,7 +615,7 @@ void climb(ecs::World& world) {
             walk.grounded = grounded;
             walk.air_time = grounded ? 0.0F : walk.air_time + step;
             if (grounded) {
-                walk.stride += std::hypot(velocity.x, velocity.z) * step;
+                walk.stride += math::hypot(velocity.x, velocity.z) * step;
             }
             position = {center.x, center.y, center.z};
             speed = {velocity.x, velocity.y, velocity.z};

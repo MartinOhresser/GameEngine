@@ -3,11 +3,11 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/tween2d/tween2d.gen.hpp"
 
-#include <cmath>
 #include <cstdint>
 #include <numbers>
 #include <optional>
@@ -21,7 +21,7 @@ constexpr std::uint32_t none = 0xFFFFFFFFU;
 /// What a punch adds, as a share of its amount, `t` of the way (0 to 1): a wave that dies out.
 float swing(float t, float swings) {
     const float left = 1.0F - t;
-    return std::sin(2.0F * std::numbers::pi_v<float> * swings * t) * left * left;
+    return math::sin(2.0F * std::numbers::pi_v<float> * swings * t) * left * left;
 }
 
 } // namespace

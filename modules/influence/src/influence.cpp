@@ -1,12 +1,12 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/influence/influence.gen.hpp"
 #include "ge/mod/influence/map.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -36,7 +36,7 @@ void give(LayerMap& map, const Source& source, float x, float y) {
     const std::int32_t bottom = std::min(layout.row_at(y + radius) + 1, layout.rows - 1);
     for (std::int32_t row = top; row <= bottom; row += 1) {
         for (std::int32_t col = left; col <= right; col += 1) {
-            const float far = std::hypot(layout.x_of(col) - x, layout.y_of(row) - y);
+            const float far = math::hypot(layout.x_of(col) - x, layout.y_of(row) - y);
             if (far > radius) {
                 continue;
             }

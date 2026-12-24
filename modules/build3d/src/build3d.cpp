@@ -3,6 +3,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/build3d/build3d.gen.hpp"
@@ -119,11 +120,11 @@ struct Plot {
     float depth = 0.0F;
 
     [[nodiscard]] Vec3 right() const {
-        return {std::cos(radians(yaw)), 0.0F, -std::sin(radians(yaw))};
+        return {math::cos(radians(yaw)), 0.0F, -math::sin(radians(yaw))};
     }
 
     [[nodiscard]] Vec3 back() const {
-        return {std::sin(radians(yaw)), 0.0F, std::cos(radians(yaw))};
+        return {math::sin(radians(yaw)), 0.0F, math::cos(radians(yaw))};
     }
 
     [[nodiscard]] std::array<Vec3, 4> corners() const {
@@ -177,7 +178,7 @@ bool stands_on(const collision3d::Shape& shape, const Plot& plot, float low, flo
         const Vec3 to = shape.center - plot.middle;
         const float x = std::max(std::abs(dot(to, plot.right())) - (plot.width * 0.5F), 0.0F);
         const float z = std::max(std::abs(dot(to, plot.back())) - (plot.depth * 0.5F), 0.0F);
-        return std::hypot(x, z) < shape.radius;
+        return math::hypot(x, z) < shape.radius;
     }
     const std::array<Vec3, 8> box = corners_of(shape);
     const auto [bottom, top] = extent(box, {0.0F, 1.0F, 0.0F});
@@ -338,7 +339,7 @@ bool is_far(ecs::World& world, const Plot& plot, const Plan& plan) {
         [&](ecs::Entity /*entity*/, const tag::Tag& name, const transform3d::Position& at) {
             close = close ||
                     (name.tag == plan.near &&
-                     std::hypot(at.x - plot.middle.x, at.z - plot.middle.z) <= plan.near_range);
+                     math::hypot(at.x - plot.middle.x, at.z - plot.middle.z) <= plan.near_range);
         });
     return !close;
 }
@@ -349,7 +350,7 @@ std::uint32_t judge(ecs::World& world, Plot& plot, const Plan& plan) {
     if (!footing.whole) {
         return no_ground;
     }
-    plot.middle.y = std::lerp(footing.low, footing.high, std::clamp(plan.stand, 0.0F, 1.0F));
+    plot.middle.y = math::lerp(footing.low, footing.high, std::clamp(plan.stand, 0.0F, 1.0F));
     if (footing.high - footing.low > plan.uneven) {
         return too_uneven;
     }

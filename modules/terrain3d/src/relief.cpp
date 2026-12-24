@@ -1,5 +1,6 @@
 #include "relief.hpp"
 
+#include "ge/core/math.hpp"
 #include "ge/core/noise.hpp"
 
 #include <algorithm>
@@ -38,7 +39,7 @@ float shaped(const PlacedShape& placed, float x, float z, float height) {
                          std::max(shape.length_x * 0.5F, 0.001F);
     const float along = std::abs((dx * placed.sin_yaw) + (dz * placed.cos_yaw)) /
                         std::max(shape.length_z * 0.5F, 0.001F);
-    const float far = shape.square ? std::max(across, along) : std::hypot(across, along);
+    const float far = shape.square ? std::max(across, along) : math::hypot(across, along);
     if (far >= 1.0F) {
         return height;
     }
@@ -46,7 +47,7 @@ float shaped(const PlacedShape& placed, float x, float z, float height) {
     if (shape.mode == 0U) {
         return height + (shape.height * weight);
     }
-    const float moved = std::lerp(height, shape.height, weight);
+    const float moved = math::lerp(height, shape.height, weight);
     if (shape.mode == 1U) {
         return std::max(height, moved);
     }
@@ -54,7 +55,7 @@ float shaped(const PlacedShape& placed, float x, float z, float height) {
 }
 
 float linear(float value) {
-    return value <= 0.04045F ? value / 12.92F : std::pow((value + 0.055F) / 1.055F, 2.4F);
+    return value <= 0.04045F ? value / 12.92F : math::pow((value + 0.055F) / 1.055F, 2.4F);
 }
 
 /// A colour of a component (0 to 255 a channel, as a drawing program shows it) in linear light.
@@ -189,7 +190,7 @@ private:
         look.normal = normalize(cross(field.point(column, near) - field.point(column, far),
                                       field.point(right, row) - field.point(left, row)));
         const Vec3 place = field.point(column, row);
-        const float slope = degrees(std::acos(std::clamp(look.normal.y, 0.0F, 1.0F)));
+        const float slope = degrees(math::acos(std::clamp(look.normal.y, 0.0F, 1.0F)));
         const std::vector<Layer>& layers = layers_.get();
         const std::size_t index = layer_at(layers, place.y - base_, slope, place.x, place.z, seed_);
         if (index < layers.size() && softness(layers[index]) > 0.0F) {
@@ -359,7 +360,7 @@ app::ModelData make_piece(const HeightField& field, const Piece& piece, float ba
             for (const HeightField::Triangle& triangle : field.cell_at(column, row)) {
                 const Vec3 normal = HeightField::normal_of(triangle);
                 const Vec3 middle = (triangle[0] + triangle[1] + triangle[2]) / 3.0F;
-                const float slope = degrees(std::acos(std::clamp(normal.y, 0.0F, 1.0F)));
+                const float slope = degrees(math::acos(std::clamp(normal.y, 0.0F, 1.0F)));
                 const std::size_t index =
                     layer_at(layers, middle.y - base, slope, middle.x, middle.z, seed);
                 const Layer layer = index < layers.size() ? layers[index] : Layer{};

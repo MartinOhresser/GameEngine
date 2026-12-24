@@ -1,4 +1,5 @@
 #include "ge/app/fields.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/bind/bind.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -40,7 +41,7 @@ float share(const Bind& bind, float value) {
     if (span != 0.0F) {
         t = std::clamp((value - bind.low) / span, 0.0F, 1.0F);
     }
-    return bind.power == 1.0F ? t : std::pow(t, std::max(bind.power, 0.0F));
+    return bind.power == 1.0F ? t : math::pow(t, std::max(bind.power, 0.0F));
 }
 
 } // namespace

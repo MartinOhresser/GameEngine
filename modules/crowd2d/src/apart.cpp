@@ -1,3 +1,4 @@
+#include "ge/core/math.hpp"
 #include "ge/mod/crowd2d/crowd2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -57,8 +58,8 @@ void part(Member& a, Member& b) {
     if (distance < 1e-3F) {
         // In the same place: any direction will do, as long as it is the same on every run.
         const auto turn = static_cast<float>(a.entity.index() % 16U) * 0.39269908F;
-        dx = std::cos(turn);
-        dy = std::sin(turn);
+        dx = math::cos(turn);
+        dy = math::sin(turn);
         distance = 1.0F;
     }
     const float overlap = (reach - std::sqrt(squared)) / distance;
@@ -83,7 +84,7 @@ void keep_apart(ecs::World& world) {
         }
     }
     for (const Member& member : members) {
-        const float length = std::hypot(member.move_x, member.move_y);
+        const float length = math::hypot(member.move_x, member.move_y);
         if (length <= 0.0F) {
             continue;
         }

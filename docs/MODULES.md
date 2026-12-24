@@ -130,6 +130,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 
 ### Ce qui fait échouer la CI (à vérifier en local)
 
+- **La même partie sur tous les systèmes** : `ge::math::sin`, `cos`, `tan`, `atan2`, `asin`, `acos`, `hypot`, `exp`, `log`, `pow` et `lerp` (`ge/core/math.hpp`) au lieu de leurs homonymes de `std::`, dont la dernière décimale dépend de la bibliothèque du système. `std::sqrt`, `abs`, `floor`, `round`, `fmod` et `remainder` sont exacts partout. `check_modules.py` refuse les autres dans `include/`, `src/` et `modules/` (hors tests) ; s'il en manque une, l'ajouter à `math.hpp`, avec son essai. Dans `platform/`, qui ne fait que dessiner, `std::` convient. De même, un seul tirage au hasard par expression : dans `a() * b()` ou `f(a(), b())`, chaque compilateur choisit lequel vient d'abord.
 - Portabilité : le code doit compiler avec GCC, Clang, MSVC, AppleClang, le NDK et Emscripten. Pas de `std::to_chars` / `std::from_chars` sur des flottants (absents sur iOS et WebAssembly). Pas d'exceptions, de RTTI ni de tableaux C.
 - Conversions explicites : `-Wdouble-promotion` refuse un `float` passé là où un `double` est attendu sans `static_cast<double>` ; MSVC refuse les conversions qui perdent de la précision.
 - clang-tidy : complexité cognitive ≤ 25 par fonction, et **les `CHECK` d'un test comptent**. Un long test se coupe en plusieurs, ou en petites fonctions d'aide. Pas de `++` dans une expression. `auto` pour une variable initialisée par un `static_cast`.
