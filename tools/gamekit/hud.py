@@ -316,21 +316,20 @@ class Hud:
 
     # --- what is said ----------------------------------------------------------------------------------------
 
-    def news(self, words, action, colour=None, size=40, seconds=2.6, at=(0.5, 0.27), again=False):
-        """Something great, said large for a moment when an action comes: a first tool, a fire that takes. Once, or with
-        again each time it comes: why something cannot be done."""
+    def news(self, words, action, colour=None, size=40, seconds=2.6, at=(0.5, 0.27)):
+        """Something great, said large for a moment when an action comes: a first tool, a fire that takes."""
         name = self._name("news")
         last = int(seconds * 60)
         return [self.kit.place(name, at, 0, 0, {
             **self.text(words, size, colour or self.look.gold, (0.5, 0.5), alpha=0), "tag.Tag": {"tag": name}, **self.frame(
-                "veil", (70, 34), layer=self.look.layer - 1), "tween2d.Track": {"field": "text2d.Text.alpha", "start": action, "keys": 4, "smooth": True, "let_go": True,
-                              "t0": 0, "v0": 0, "t1": 14, "v1": 255, "t2": last, "v2": 255, "t3": last + 40, "v3": 0, **({"again": True} if again else {})}})]
+                "veil", (70, 34), layer=self.look.layer - 1), "tween2d.Track": {"field": "text2d.Text.alpha", "start": action, "again": True, "keys": 4, "smooth": True, "let_go": True,
+                              "t0": 0, "v0": 0, "t1": 14, "v1": 255, "t2": last, "v2": 255, "t3": last + 40, "v3": 0}})]
 
     def leans_in(self, wide, close, opened, closed, eye="eye", ticks=40):
         """The view draws nearer to who speaks while a talk is held: from the angle wide of the camera (its fov) to
         close and back, on the actions opened and closed. Their face is then well over the box of the talk."""
         return [self.kit.thing(self._name("leans"), {"tween2d.Track": {
-            "field": "camera3d.Camera.fov", "onto": eye, "start": action, "keys": 2, "smooth": True, "let_go": True,
+            "field": "camera3d.Camera.fov", "onto": eye, "start": action, "again": True, "keys": 2, "smooth": True, "let_go": True,
             "t0": 0, "v0": start, "t1": ticks, "v1": end}})
             for action, start, end in ((opened, wide, close), (closed, close, wide))]
 

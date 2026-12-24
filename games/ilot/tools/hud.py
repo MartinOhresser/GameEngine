@@ -279,20 +279,20 @@ def ashore():
 
 def news():
     great = lambda name, action: hud.news(f"say.{name}", action)
-    # Why something is not done: each time it is tried, and long enough to be read.
-    small = lambda name, action, again=True: hud.news(f"say.{name}", action, size=27, seconds=2.4, at=(0.5, 0.36),
-                                                      colour=(236, 232, 222), again=again)
+    # Why something is not done, long enough to be read.
+    small = lambda name, action: hud.news(f"say.{name}", action, size=27, seconds=2.4, at=(0.5, 0.36),
+                                          colour=(236, 232, 222))
     return [
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("quenched", "drinks", again=False), *small("dryer_full", "rack_is_full"),
+        *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
-        *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready", again=False), *great("boat_built", "boat_built"),
+        *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
