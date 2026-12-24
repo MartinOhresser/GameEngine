@@ -65,9 +65,12 @@ def wreck_prefab():
         part("hull", box(11.4, 4, 5.2), {"strike3d.Stage": {"over": 0, "upto": 1}}, at=(-4.4, 1.6, -0.6)),
         part("ribs", box(8, 2.4, 2.6), {"strike3d.Stage": {"over": 0, "upto": 1}}, at=(5.4, 1, -0.9)),
         part("keel", box(17, 0.9, 0.9), at=(0.8, 0.1, -1.4)),
-        # Around these, until she agrees: a blow does nothing but say whose ship it is. Before she is home nobody knows.
-        *[part(f"hers_{name}", box(*(side + 0.2 for side in size)), there_while("step_settle", False, "wreck_told", True),
-               {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "not_yet"}}, at=at)
+        # Around these, until she agrees: a blow does nothing but say whose ship it is. Before she is home nobody knows:
+        # it only says that the hatchet is not enough.
+        *[part(f"{whose}_{name}", box(*(side + 0.2 for side in size)), when,
+               {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": answer}}, at=at)
+          for whose, answer, when in (("hers", "not_yet", there_while("step_settle", False, "wreck_told", True)),
+                                      ("nobodys", "wreck_solid", there_while("wreck_nobodys")))
           for name, size, at in (("hull", (11.4, 4, 5.2), (-4.4, 1.6, -0.6)), ("ribs", (8, 2.4, 2.6), (5.4, 1, -0.9)))],
         *[part(f"dust_{i}", {"strike3d.Stage": {"over": round(over, 4), "upto": round(upto, 4)}, "particles3d.Emitter": {
             "burst": 50, "rate": 0, "lifetime": 2.4, "speed": 1.2, "speed_spread": 0.8, "spread": 80, "gravity": 0.3,
@@ -89,7 +92,9 @@ def wreck(at, mark):
     return [
         {"name": "wreck", "prefab": "wreck", "components": {
             "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": WRECK_YAW}}},
-        *given, entity(None, press("not_yet", "knock")), flag("wreck_told", "wreck_is_told"), flag("wreck_down", "keel_reached"),
+        *given, entity(None, press("not_yet", "knock")), entity(None, press("wreck_solid", "knock")),
+        entity("wreck_nobodys", tag("wreck_nobodys"), {"toggle.Toggle": {"on": True, "off": "begin_settle"}}),
+        flag("wreck_told", "wreck_is_told"), flag("wreck_down", "keel_reached"),
         mark("wreck", by_the_wreck(at, -4, 2.6), 2.2, there_while("wreck_told", False, "wreck_down", True), near=5),
     ]
 
