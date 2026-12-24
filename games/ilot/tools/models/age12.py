@@ -1,5 +1,5 @@
 """Ages 1 and 2, stone and iron: houses that grow in place (the hut, then stone and timber), the
-lighthouse, the windmill, the forge, the pier, the caravel, lanterns and the islanders.
+lighthouse, the windmill, the pier, the caravel, lanterns and the islanders.
 
 Lights that the engine switches on at night are in a child node named 'lumieres' (windows) or
 'lumiere' (a lamp); parts that turn are in their own node ('ailes' of the mill, turning around
@@ -203,54 +203,6 @@ def moulin(v):
     ailes.add(merge(*arms).shaded(g, 0.1), PLANCHE)
     ailes.add(merge(*cloth).shaded(g, 0.08), TOILE_VOILE)
     return m
-
-
-@kit.model("forge", lods=2, tags=TAGS2 + ("batiment", "atelier"))
-def forge(v):
-    """The village forge: stone walls open to the front, a slate roof on timber posts, a tall
-    chimney over the hearth whose coals are the node 'braises'; anvil, trough and a rack."""
-    g = v.gen
-    W, D, H = 6.0, 5.0, 2.8
-    m = Model("forge")
-    m.add(pieces.box(W + 0.4, 0.2, D + 0.4).shaded(g, 0.12), PIERRE_SOMBRE)
-    walls = [pieces.box(W, H, 0.45, bevel=0.03).moved(0, 0.2, -D / 2 + 0.22),
-             pieces.box(0.45, H, D, bevel=0.03).moved(-W / 2 + 0.22, 0.2, 0),
-             pieces.box(0.45, H * 0.55, D, bevel=0.03).moved(W / 2 - 0.22, 0.2, 0)]
-    stone = merge(*walls).painted(lambda c, n: (1, 1, 1) if (int(c[1] / 0.3) + int((c[0] + c[2]) / 0.5)) % 2 else (0.88, 0.86, 0.83))
-    m.add(stone.shaded(g, 0.12), PIERRE)
-    posts = [pieces.beam((x, 0.2, D / 2 - 0.15), (x, 0.2 + H, D / 2 - 0.15), 0.22) for x in (-W / 2 + 0.2, 0.2, W / 2 - 0.2)]
-    posts.append(pieces.beam((W / 2 - 0.2, 0.2 + H * 0.55, -D / 2), (W / 2 - 0.2, 0.2 + H * 0.55, D / 2), 0.18))
-    posts += [pieces.beam((-W / 2, 0.2 + H, z), (W / 2, 0.2 + H, z), 0.2, up=(0, 0, 1)) for z in (-D / 2 + 0.2, D / 2 - 0.15)]
-    m.add(merge(*posts).shaded(g, 0.12), COLOMBAGE)
-    roof = pieces.gable_roof(W, D, 1.6, overhang=0.5, thickness=0.14)
-    m.add(roof.painted(lambda c, n: (1, 1, 1) if int((c[1] + 10) / 0.22) % 2 else (0.85, 0.85, 0.88)).shaded(g, 0.1), ARDOISE,
-          T.translate(0, 0.2 + H, 0))
-    for sx in (-1, 1):
-        m.add(pieces.section([(-D / 2, 0.0), (D / 2, 0.0), (0.0, 1.6)], 0.3).shaded(g, 0.1), PIERRE,
-              T.translate(sx * (W / 2 - 0.15), 0.2 + H, 0))
-    hx, hz = -W / 2 + 1.3, -D / 2 + 1.0
-    m.add(pieces.box(1.8, 0.9, 1.4, bevel=0.04).shaded(g, 0.12), PIERRE, T.translate(hx, 0.2, hz))
-    m.add(pieces.hip_roof(1.6, 1.2, 1.0, overhang=0.0).shaded(g, 0.1), PIERRE_SOMBRE, T.translate(hx, 1.9, hz - 0.1))
-    m.add(pieces.box(1.0, 5.6, 0.9, bevel=0.03).shaded(g, 0.12), PIERRE, T.translate(hx, 2.8, hz - 0.3))
-    m.add(pieces.box(1.15, 0.15, 1.05), PIERRE_SOMBRE, T.translate(hx, 8.4, hz - 0.3))
-    m.child("braises").add(merge(*[pieces.rock((0.25, 0.1, 0.22), g, points=8).moved(hx + g.uniform(-0.5, 0.5), 1.1, hz + g.uniform(-0.3, 0.4))
-                                   for _ in range(9)]), BRAISE)
-    m.add(pieces.cylinder(0.32, 0.6, 8).shaded(g, 0.15), PLANCHE_SOMBRE, T.translate(0.6, 0.2, 0.6))
-    anvil = pieces.hull([(-0.35, 0, -0.12), (0.35, 0, -0.12), (-0.35, 0, 0.12), (0.35, 0, 0.12), (-0.2, 0.18, -0.08), (0.2, 0.18, -0.08),
-                         (-0.2, 0.18, 0.08), (0.2, 0.18, 0.08), (-0.4, 0.3, -0.12), (0.3, 0.3, -0.12), (-0.4, 0.3, 0.12),
-                         (0.3, 0.3, 0.12), (0.55, 0.3, 0.0), (0.42, 0.22, 0.0)])
-    m.add(anvil, NOIR, T.translate(0.6, 0.8, 0.6))
-    m.add(pieces.box(1.2, 0.5, 0.6, bevel=0.02).shaded(g, 0.1), PLANCHE, T.translate(1.8, 0.2, -0.2))
-    m.add(pieces.box(1.05, 0.05, 0.45), Material_eau(), T.translate(1.8, 0.6, -0.2))
-    tools = [pieces.beam((x, 1.0, -D / 2 + 0.5), (x, 1.9, -D / 2 + 0.5), 0.04, sides=5) for x in (0.4, 0.7, 1.0, 1.3)]
-    m.add(merge(*tools), NOIR)
-    m.socket("fumee", T.translate(hx, 8.6, hz - 0.3))
-    m.socket("enclume", T.translate(0.6, 1.1, 0.6))
-    return m
-
-
-def Material_eau():
-    return M("eau", 0x2E5866, 0.1)
 
 
 # ---------------------------------------------------------------------- the waterfront

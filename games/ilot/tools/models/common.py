@@ -281,3 +281,46 @@ def fish(gen, length: float, height: float, width: float, profile, colors, tail:
     for i, (mesh, mat) in enumerate(m.root.parts):
         m.root.parts[i] = (mesh.moved(0, -lo[1], 0), mat)
     return m
+
+
+def rock_face(gen, width: float, height: float, depth: float, cols: int, rows: int, lean: float = 0.25,
+              rough: float = 0.3, flat: tuple | None = None) -> Mesh:
+    """A stretch of cliff, x centred, standing on y = 0: a facetted front around z = 0 that leans back
+    as it rises, a jagged top, lower at both ends, closed behind at z = -depth. flat: (half width,
+    height) of a patch of the front left plain (where something is set against it)."""
+    front = np.zeros((rows + 1, cols + 1, 3))
+    column = gen.uniform(-rough, rough, cols + 1) * 0.7
+    ledge = gen.uniform(-rough, rough, rows + 1) * 0.6
+    for i in range(cols + 1):
+        u = 2 * i / cols - 1
+        top = height * (1 - 0.45 * abs(u) ** 3) * gen.uniform(0.86, 1.06)
+        for j in range(rows + 1):
+            x = u * width / 2 + (gen.uniform(-0.3, 0.3) * width / cols if 0 < i < cols else 0.0)
+            y = top * j / rows + (gen.uniform(-0.25, 0.25) * height / rows if 0 < j < rows else 0.0)
+            z = column[i] + ledge[j] + gen.uniform(-rough, rough) * 0.7 - lean * y - 0.5 * depth * abs(u) ** 5
+            if flat is not None and abs(x) <= flat[0] and y <= flat[1]:
+                z = -lean * y * 0.3
+            front[j, i] = (x, y, max(z, -depth + 0.25))
+    back = front.copy()
+    back[:, :, 2] = -depth
+    verts = np.concatenate((front.reshape(-1, 3), back.reshape(-1, 3)))
+    n = (rows + 1) * (cols + 1)
+
+    def f(i, j):
+        return j * (cols + 1) + i
+
+    def b(i, j):
+        return n + f(i, j)
+
+    faces = []
+    for j in range(rows):
+        for i in range(cols):
+            a, bb, cc, d = f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)
+            faces += [(a, bb, cc), (a, cc, d)] if gen.random() < 0.5 else [(a, bb, d), (bb, cc, d)]
+            faces.append((b(i, j), b(i, j + 1), b(i + 1, j + 1), b(i + 1, j)))
+        faces.append((b(0, j), f(0, j), f(0, j + 1), b(0, j + 1)))
+        faces.append((f(cols, j), b(cols, j), b(cols, j + 1), f(cols, j + 1)))
+    for i in range(cols):
+        faces.append((f(i, rows), f(i + 1, rows), b(i + 1, rows), b(i, rows)))
+        faces.append((f(i, 0), b(i, 0), b(i + 1, 0), f(i + 1, 0)))
+    return Mesh(verts, faces, closed=True).triangulated()

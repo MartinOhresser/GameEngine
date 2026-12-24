@@ -48,8 +48,9 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | Nœud | Modèles | Usage |
 | --- | --- | --- |
 | `allume` (avec `flammes` dedans) / `eteint` | `feu_de_camp`, `grand_feu` | les deux états du feu : montrer l'un |
-| `lumieres`, `lumiere` | bâtiments des âges 2 à 5, phare, bateaux, réverbère, pont, dirigeable | les vitres éclairées et les lampes : à montrer la nuit |
-| `braises` | `forge`, `acierie`, `conserverie` | foyer allumé |
+| `lumieres`, `lumiere` | `maisonnette`, `mine_fer`, `forge`, bâtiments des âges 2 à 5, phare, bateaux, réverbère, pont, dirigeable | les vitres éclairées et les lampes : à montrer la nuit |
+| `braises` | `forge`, `fonderie`, `acierie`, `conserverie` | foyer allumé |
+| `soufflet` | `forge`, `fonderie` | tourne autour de son axe z, à la tuyère : quelques degrés, aller et retour |
 | `drapeau` | mairie, comptoir, douane, palais, galion, arsenal, chalutier, exposition | à faire flotter |
 | `fleche` | `grue_port` | pivote autour de son axe y (`socket_charge` au bout) |
 | `roues` | `charrette` | tournent autour de leur axe x |
@@ -60,9 +61,9 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | `cloche` | `usine_gaz` | la cloche du gazomètre, monte et descend |
 | `eau` | `marmite`, `recuperateur_pluie` | l'eau : à cacher quand c'est vide |
 | `bouillons` | `marmite` | les bulles et la vapeur : à montrer quand l'eau bout |
-| `porte` | `maison_pierre_d` | le battant, charnière à gauche : tourne autour de son axe y, ou se cache |
+| `porte` | `maison_pierre_d`, `palissade_porte` | le battant, charnière à gauche : tourne autour de son axe y, ou se cache |
 | `outil`, `main` | `gourde_vue`, `canne_peche_vue`, `hachette_pierre_vue`, `maillet_vue`, `poisson_vue`, `rame_vue_g`, `rame_vue_d`, `filet_vue`, `epervier_vue`, `epervier_plein_vue` | l'outil et la main du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre`, `maillet`, `rame`, `filet`, `gourde` |
-| `rames_rangees` | `barque` | les rames posées sur les bancs, à cacher quand on rame |
+| `rames_rangees` | `barque`, `pirogue` (sa pagaie) | les rames posées sur les bancs, à cacher quand on rame |
 | `degats` / `reparation` | `epave_nord_1` à `_3` | montrer `degats` tant que l'épave n'est pas réparée, puis `reparation` |
 | `lumiere` | `fumoir`, `four_argile` | les braises et les flammes, quand le feu est pris |
 | `couvercle` | `coffre` | s'ouvre autour de son axe x (charnière à l'arrière) |
@@ -74,7 +75,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Assembler
 
-- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
+- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_tiers_1` (deux planches neuves), `barque_tiers_2` (quatre, la membrure et le plancher refaits), `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
 - **La maison en pierre** (fin de l'âge 0) : `maison_pierre_a` (fondations, piquets et cordeaux), `_b` (murs et linteaux), `_c` (pignons, cheminée, charpente), `_d` (finie), même origine, à échanger sur place. Dehors 5 × 4 m, murs de 0,36 m et de 2,42 m de haut ; la porte (1 m, côté +z) a son milieu en x = -0,65 ; le sol est à 0,08 m. `socket_porte`, `socket_foyer` (le feu, contre le pignon de gauche), `socket_fumee`, `socket_lit`, `socket_lanterne`.
 - **L'épave qu'on démonte** (même origine) : `epave`, puis `epave_sans_bordage`, puis `epave_sans_pont` (mât abattu), puis `epave_quille` (la quille, des souches de côtes, l'ancre). Seule la première a `socket_carnet`.
 - **Le rocher à casser** (même origine) : `roc` (la faille claire le désigne), puis `roc_fendu`, puis `roc_eclats` (bas, on l'enjambe). `socket_frappe` : où tombe la hachette. 1,25 m de large, 0,9 m de haut.
@@ -93,9 +94,20 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 - **Chemin de fer** : `rail` (droit de 4 m ou quart de cercle de 8 m de rayon) se raccorde par `socket_debut` et `socket_fin`, posés sur le dessus des rails. L'origine de `locomotive` et de `wagon` est au niveau du dessus des rails : on les pose sur ces points ; `socket_attelage` et `socket_tete` les attellent.
 - **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
 
+## L'âge 1, de la pierre au fer
+
+- **Les chantiers** : `<nom>_chantier_a`, `_b` (et `_c` quand il y a une troisième étape), puis `<nom>`, même origine, à échanger sur place. `maisonnette` (trois étapes : piquets, murs, charpente), `maison_1`, `fumoir`, `four_argile`, `enclos`, `reserve_commune`, `carriere`, `abri_pecheur` et `pirogue` (deux), `poste_coupe` (une), `mine_fer`, `fonderie` et `forge` (trois).
+- **Les maisons** : `maisonnette` est la maison de pierre d'une famille (3,8 × 3,2 m sous le chaume, trois allures, `socket_porte`, `socket_fumee`), à voir par dizaines avec ses niveaux de détail. La `maison_pierre` de l'âge 0 reste celle de Maëlle.
+- **L'entrepôt** : `reserve_commune`. Les tas qui montent se posent sur `socket_tas_1` à `_3` (sur le plancher) et `socket_tas_4` (dehors) : `tas_bois`, `tas_poisson`, `tas_vivres`, `tas_argile`, chacun en `_a`, `_b`, `_c` (petit, moyen, grand), comme `tas_pierres` et `tas_planches`.
+- **Les postes** : `carriere`, `poste_coupe`, `abri_pecheur`, `mine_fer`, `fonderie` : `socket_travail` (on y regarde vers son +z), `socket_tas` (où s'empile la production), `socket_porte`.
+- **Le fer** : `falaise_filon` (9 m, la veine couleur de rouille se voit de loin, `socket_travail`), puis `mine_fer` posée contre elle ; `tas_minerai` et `tas_lingots` (`_a` à `_c`). La `forge` finit l'âge : `socket_enclume`, `socket_travail`, `socket_fumee`.
+- **Les chemins** : `chemin` (droit), `chemin_coude` (`socket_avant`, `socket_cote` vers +x) et `chemin_croisee` (`avant`, `arriere`, `cote`).
+- **Autour du village** : `palissade_a`, `_b` (3 m le long de x), `palissade_porte` (le battant `porte`, charnière à gauche), `pousse_a`, `_b` (l'arbre replanté).
+- **La pirogue** : `socket_rameur`, `socket_passager`, `socket_flottaison` ; `pagaie` et `pagaie_vue` se tiennent par `socket_grip`.
+
 ## Voir les modèles dans le moteur
 
-`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, la broche, le jeune cocotier, les mains au manche, le hameau de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
+`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, la broche, le jeune cocotier, les mains au manche, le hameau, le village, les chantiers, le fer et la forge de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
 
 ```bash
 python3 games/ilot/tools/models/make_showcase.py

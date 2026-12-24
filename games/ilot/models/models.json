@@ -1483,6 +1483,74 @@
    ]
   },
   {
+   "name": "barque_tiers_1",
+   "about": "The stove in rowboat with a third of its planks back: pale new wood low on the worst side. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_1.glb",
+       "triangles": 4476
+      },
+      {
+       "file": "barque_tiers_1.lod1.glb",
+       "triangles": 2276
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.009
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_tiers_2",
+   "about": "Two thirds of the planks back: the rib and the floor boards mended, the gunwale still open. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_2.glb",
+       "triangles": 4772
+      },
+      {
+       "file": "barque_tiers_2.lod1.glb",
+       "triangles": 2476
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.015
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "barque_b",
    "about": "The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no\n    oars yet. Same origin and footprint as barque.",
    "tags": [
@@ -5017,6 +5085,1942 @@
    ]
   },
   {
+   "name": "maisonnette",
+   "about": "The plain house of stone of a family: 3.8 x 3.2 m of dry stone under thatch, one door and one\n    window (lit at night in 'lumieres'). Three looks. lod2 is for a whole village.",
+   "tags": [
+    "age1",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maisonnette_a.glb",
+       "triangles": 10112
+      },
+      {
+       "file": "maisonnette_a.lod1.glb",
+       "triangles": 3386
+      },
+      {
+       "file": "maisonnette_a.lod2.glb",
+       "triangles": 956
+      }
+     ],
+     "min": [
+      -2.304,
+      -0.016,
+      -2.17
+     ],
+     "max": [
+      2.304,
+      3.87,
+      2.188
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_b.glb",
+       "triangles": 9766
+      },
+      {
+       "file": "maisonnette_b.lod1.glb",
+       "triangles": 3298
+      },
+      {
+       "file": "maisonnette_b.lod2.glb",
+       "triangles": 868
+      }
+     ],
+     "min": [
+      -2.304,
+      -0.019,
+      -2.186
+     ],
+     "max": [
+      2.312,
+      3.61,
+      2.19
+     ],
+     "sockets": [
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_c.glb",
+       "triangles": 10178
+      },
+      {
+       "file": "maisonnette_c.lod1.glb",
+       "triangles": 3372
+      },
+      {
+       "file": "maisonnette_c.lod2.glb",
+       "triangles": 956
+      }
+     ],
+     "min": [
+      -2.429,
+      -0.018,
+      -2.196
+     ],
+     "max": [
+      2.304,
+      3.87,
+      2.183
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maisonnette_chantier",
+   "about": "The small stone house going up: a (stakes, cords, first course, the stones waiting), b (walls\n    and lintels), c (gables and bare roof timbers, the thatch waiting).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maisonnette_chantier_a.glb",
+       "triangles": 1002
+      },
+      {
+       "file": "maisonnette_chantier_a.lod1.glb",
+       "triangles": 694
+      }
+     ],
+     "min": [
+      -2.254,
+      -0.043,
+      -1.932
+     ],
+     "max": [
+      3.562,
+      0.551,
+      1.94
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_chantier_b.glb",
+       "triangles": 3886
+      },
+      {
+       "file": "maisonnette_chantier_b.lod1.glb",
+       "triangles": 1438
+      }
+     ],
+     "min": [
+      -1.915,
+      -0.052,
+      -1.615
+     ],
+     "max": [
+      3.279,
+      1.996,
+      2.282
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_chantier_c.glb",
+       "triangles": 5216
+      },
+      {
+       "file": "maisonnette_chantier_c.lod1.glb",
+       "triangles": 2328
+      }
+     ],
+     "min": [
+      -2.1,
+      -0.016,
+      -1.917
+     ],
+     "max": [
+      3.218,
+      3.078,
+      2.783
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "maison_1_chantier",
+   "about": "The round hut going up (then 'maison_1'): a (the ring of stones, the first stakes, clay and\n    poles waiting), b (all the stakes, half the daub, the bare cone of the roof).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_1_chantier_a.glb",
+       "triangles": 770
+      },
+      {
+       "file": "maison_1_chantier_a.lod1.glb",
+       "triangles": 584
+      }
+     ],
+     "min": [
+      -3.01,
+      -0.002,
+      -2.232
+     ],
+     "max": [
+      3.356,
+      1.984,
+      2.232
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "maison_1_chantier_b.glb",
+       "triangles": 1952
+      },
+      {
+       "file": "maison_1_chantier_b.lod1.glb",
+       "triangles": 1452
+      }
+     ],
+     "min": [
+      -2.935,
+      -0.001,
+      -2.523
+     ],
+     "max": [
+      3.308,
+      3.63,
+      2.279
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "fumoir_chantier",
+   "about": "The smokehouse going up (then 'fumoir'): a (its stone bed, four stakes, the planks waiting),\n    b (half the walls and the roof timbers).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fumoir_chantier_a.glb",
+       "triangles": 818
+      },
+      {
+       "file": "fumoir_chantier_a.lod1.glb",
+       "triangles": 762
+      }
+     ],
+     "min": [
+      -2.455,
+      -0.038,
+      -1.34
+     ],
+     "max": [
+      2.172,
+      0.552,
+      1.332
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "fumoir_chantier_b.glb",
+       "triangles": 1828
+      },
+      {
+       "file": "fumoir_chantier_b.lod1.glb",
+       "triangles": 1828
+      }
+     ],
+     "min": [
+      -1.972,
+      -0.0,
+      -1.252
+     ],
+     "max": [
+      2.383,
+      2.784,
+      1.252
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "four_argile_chantier",
+   "about": "The clay oven going up (then 'four_argile'): a (the ring of stones, a heap of clay, a jar of\n    water), b (the floor, the wicker frame of the dome and its first clay).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "four_argile_chantier_a.glb",
+       "triangles": 824
+      },
+      {
+       "file": "four_argile_chantier_a.lod1.glb",
+       "triangles": 644
+      }
+     ],
+     "min": [
+      -2.108,
+      -0.039,
+      -1.001
+     ],
+     "max": [
+      1.957,
+      0.55,
+      1.07
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "four_argile_chantier_b.glb",
+       "triangles": 1832
+      },
+      {
+       "file": "four_argile_chantier_b.lod1.glb",
+       "triangles": 1248
+      }
+     ],
+     "min": [
+      -1.061,
+      0.0,
+      -1.075
+     ],
+     "max": [
+      2.042,
+      1.422,
+      1.092
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "enclos_chantier",
+   "about": "The goat pen going up (then 'enclos'): a (its corners marked, posts and rails waiting), b (all\n    the posts and the back half of the rails).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "elevage"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "enclos_chantier_a.glb",
+       "triangles": 556
+      },
+      {
+       "file": "enclos_chantier_a.lod1.glb",
+       "triangles": 540
+      }
+     ],
+     "min": [
+      -2.664,
+      -0.002,
+      -2.155
+     ],
+     "max": [
+      2.641,
+      1.016,
+      2.14
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "enclos_chantier_b.glb",
+       "triangles": 848
+      },
+      {
+       "file": "enclos_chantier_b.lod1.glb",
+       "triangles": 672
+      }
+     ],
+     "min": [
+      -2.688,
+      -0.002,
+      -2.155
+     ],
+     "max": [
+      2.656,
+      1.092,
+      2.155
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "reserve_commune",
+   "about": "The hamlet's store: a long open shed under thatch on a raised floor, its back planked. Put the\n    heaps ('tas_...') on 'socket_tas_1' to 'tas_3' (on the floor, 2 m apart) and 'tas_4' (outside).",
+   "tags": [
+    "age1",
+    "batiment",
+    "entrepot"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "reserve_commune.glb",
+       "triangles": 8436
+      },
+      {
+       "file": "reserve_commune.lod1.glb",
+       "triangles": 2736
+      }
+     ],
+     "min": [
+      -3.547,
+      -0.04,
+      -2.235
+     ],
+     "max": [
+      3.547,
+      4.02,
+      2.838
+     ],
+     "sockets": [
+      "porte",
+      "tas_1",
+      "tas_2",
+      "tas_3",
+      "tas_4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reserve_commune_chantier",
+   "about": "The common store going up: a (stakes, cords, stones and timber waiting), b (floor, posts and\n    roof timbers).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "reserve_commune_chantier_a.glb",
+       "triangles": 1006
+      },
+      {
+       "file": "reserve_commune_chantier_a.lod1.glb",
+       "triangles": 1006
+      }
+     ],
+     "min": [
+      -3.363,
+      -0.002,
+      -1.84
+     ],
+     "max": [
+      3.344,
+      0.552,
+      1.84
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "reserve_commune_chantier_b.glb",
+       "triangles": 2406
+      },
+      {
+       "file": "reserve_commune_chantier_b.lod1.glb",
+       "triangles": 1726
+      }
+     ],
+     "min": [
+      -3.3,
+      -0.011,
+      -1.968
+     ],
+     "max": [
+      4.55,
+      3.607,
+      2.71
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_bois",
+   "about": "Firewood stacked, in three sizes: a (small), b, c (large); about 1 m long.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_bois_a.glb",
+       "triangles": 360
+      }
+     ],
+     "min": [
+      -0.462,
+      0.003,
+      -0.248
+     ],
+     "max": [
+      0.462,
+      0.313,
+      0.254
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_bois_b.glb",
+       "triangles": 648
+      }
+     ],
+     "min": [
+      -0.464,
+      0.003,
+      -0.327
+     ],
+     "max": [
+      0.464,
+      0.462,
+      0.341
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_bois_c.glb",
+       "triangles": 1440
+      }
+     ],
+     "min": [
+      -0.463,
+      0.012,
+      -0.496
+     ],
+     "max": [
+      0.463,
+      0.752,
+      0.502
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_poisson",
+   "about": "Smoked fish put by, in three sizes: a (one basket), b (two), c (four, stacked).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_poisson_a.glb",
+       "triangles": 406
+      }
+     ],
+     "min": [
+      -0.27,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.27,
+      0.269,
+      0.27
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poisson_b.glb",
+       "triangles": 812
+      }
+     ],
+     "min": [
+      -0.27,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.79,
+      0.269,
+      0.39
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poisson_c.glb",
+       "triangles": 1448
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -0.29
+     ],
+     "max": [
+      0.79,
+      0.469,
+      0.41
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_vivres",
+   "about": "Food put by, in three sizes: a (a sack and a basket), b, c (sacks, baskets and jars).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_vivres_a.glb",
+       "triangles": 538
+      }
+     ],
+     "min": [
+      -0.486,
+      0.0,
+      -0.319
+     ],
+     "max": [
+      0.501,
+      0.589,
+      0.339
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_vivres_b.glb",
+       "triangles": 804
+      }
+     ],
+     "min": [
+      -0.527,
+      0.0,
+      -0.779
+     ],
+     "max": [
+      0.501,
+      0.59,
+      0.339
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_vivres_c.glb",
+       "triangles": 1478
+      }
+     ],
+     "min": [
+      -0.891,
+      0.0,
+      -0.892
+     ],
+     "max": [
+      1.0,
+      0.932,
+      0.339
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_argile",
+   "about": "Clay dug and put by on a mat, in three sizes.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_argile_a.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.44,
+      0.0,
+      -0.418
+     ],
+     "max": [
+      0.44,
+      0.199,
+      0.418
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_argile_b.glb",
+       "triangles": 222
+      }
+     ],
+     "min": [
+      -0.6,
+      0.0,
+      -0.571
+     ],
+     "max": [
+      0.6,
+      0.317,
+      0.571
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_argile_c.glb",
+       "triangles": 398
+      }
+     ],
+     "min": [
+      -0.78,
+      0.0,
+      -0.742
+     ],
+     "max": [
+      0.78,
+      0.342,
+      0.742
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "carriere",
+   "about": "The quarry: a face of rock cut in pale benches, squared blocks on their rollers, the mallet and\n    the wedges. 'socket_travail' (facing the rock), 'socket_tas' for the stones, 'socket_porte'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "carriere"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "carriere.glb",
+       "triangles": 1268
+      },
+      {
+       "file": "carriere.lod1.glb",
+       "triangles": 868
+      }
+     ],
+     "min": [
+      -2.958,
+      -0.033,
+      -2.95
+     ],
+     "max": [
+      2.981,
+      2.76,
+      1.056
+     ],
+     "sockets": [
+      "porte",
+      "tas",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "carriere_chantier",
+   "about": "The quarry being opened: a (the bare rock, marked out, the tools laid down), b (the first bench\n    cut).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "carriere"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "carriere_chantier_a.glb",
+       "triangles": 712
+      },
+      {
+       "file": "carriere_chantier_a.lod1.glb",
+       "triangles": 510
+      }
+     ],
+     "min": [
+      -2.905,
+      -0.02,
+      -2.95
+     ],
+     "max": [
+      2.939,
+      2.764,
+      0.89
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "carriere_chantier_b.glb",
+       "triangles": 950
+      },
+      {
+       "file": "carriere_chantier_b.lod1.glb",
+       "triangles": 744
+      }
+     ],
+     "min": [
+      -2.969,
+      -0.031,
+      -2.95
+     ],
+     "max": [
+      2.961,
+      2.704,
+      1.131
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "poste_coupe",
+   "about": "Where wood is cut: a log on two trestles, the chopping block with its axe, logs and planks\n    stacked, shavings. 'socket_travail', 'socket_tas'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poste_coupe.glb",
+       "triangles": 1434
+      },
+      {
+       "file": "poste_coupe.lod1.glb",
+       "triangles": 1314
+      }
+     ],
+     "min": [
+      -2.094,
+      -0.023,
+      -1.699
+     ],
+     "max": [
+      1.819,
+      1.12,
+      1.494
+     ],
+     "sockets": [
+      "porte",
+      "tas",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poste_coupe_chantier",
+   "about": "The sawing yard being set up: the ground marked, the trestles lying, a first log.",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poste_coupe_chantier.glb",
+       "triangles": 396
+      }
+     ],
+     "min": [
+      -1.751,
+      -0.012,
+      -1.44
+     ],
+     "max": [
+      1.742,
+      0.551,
+      1.432
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_pecheur",
+   "about": "The fisher's shelter: a lean-to of palms open to +z, rods against it, the nets drying beside,\n    baskets and fish hung up. 'socket_travail', 'socket_tas', 'socket_porte'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_pecheur.glb",
+       "triangles": 7364
+      },
+      {
+       "file": "abri_pecheur.lod1.glb",
+       "triangles": 3286
+      }
+     ],
+     "min": [
+      -3.55,
+      -0.002,
+      -1.165
+     ],
+     "max": [
+      1.76,
+      2.452,
+      1.155
+     ],
+     "sockets": [
+      "porte",
+      "tas",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "abri_pecheur_chantier",
+   "about": "The fisher's shelter going up: a (marked, posts waiting), b (the frame, without its palms).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "peche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_pecheur_chantier_a.glb",
+       "triangles": 396
+      },
+      {
+       "file": "abri_pecheur_chantier_a.lod1.glb",
+       "triangles": 396
+      }
+     ],
+     "min": [
+      -1.466,
+      -0.002,
+      -1.09
+     ],
+     "max": [
+      1.438,
+      0.552,
+      0.89
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "abri_pecheur_chantier_b.glb",
+       "triangles": 450
+      },
+      {
+       "file": "abri_pecheur_chantier_b.lod1.glb",
+       "triangles": 330
+      }
+     ],
+     "min": [
+      -1.45,
+      0.0,
+      -1.305
+     ],
+     "max": [
+      2.428,
+      2.341,
+      1.015
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "chemin_coude",
+   "about": "A quarter turn of the path in the same 2 m square as 'chemin': from the +z edge ('socket_avant')\n    to the +x edge ('socket_cote'). Turn it for the other corners.",
+   "tags": [
+    "age1",
+    "decor",
+    "sol"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chemin_coude.glb",
+       "triangles": 281
+      }
+     ],
+     "min": [
+      -0.67,
+      0.0,
+      -0.607
+     ],
+     "max": [
+      1.0,
+      0.188,
+      1.0
+     ],
+     "sockets": [
+      "avant",
+      "cote"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chemin_croisee",
+   "about": "Where the path forks: the straight 'chemin' with a branch to the +x edge. 'socket_avant',\n    'socket_arriere', 'socket_cote'.",
+   "tags": [
+    "age1",
+    "decor",
+    "sol"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chemin_croisee.glb",
+       "triangles": 246
+      }
+     ],
+     "min": [
+      -0.691,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.0,
+      0.19,
+      1.0
+     ],
+     "sockets": [
+      "arriere",
+      "avant",
+      "cote"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "palissade",
+   "about": "Three metres of palisade along x, sharpened stakes and a lashed rail behind: put them end to\n    end.",
+   "tags": [
+    "age1",
+    "batiment",
+    "defense"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palissade_a.glb",
+       "triangles": 1512
+      },
+      {
+       "file": "palissade_a.lod1.glb",
+       "triangles": 456
+      }
+     ],
+     "min": [
+      -1.5,
+      0.0,
+      -0.181
+     ],
+     "max": [
+      1.502,
+      1.979,
+      0.108
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "palissade_b.glb",
+       "triangles": 1512
+      },
+      {
+       "file": "palissade_b.lod1.glb",
+       "triangles": 456
+      }
+     ],
+     "min": [
+      -1.5,
+      0.0,
+      -0.181
+     ],
+     "max": [
+      1.5,
+      1.987,
+      0.111
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palissade_porte",
+   "about": "Three metres of palisade with its gate: the leaf is the node 'porte', hinged at its left edge\n    (turn it around y to open).",
+   "tags": [
+    "age1",
+    "batiment",
+    "defense"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palissade_porte.glb",
+       "triangles": 700
+      },
+      {
+       "file": "palissade_porte.lod1.glb",
+       "triangles": 604
+      }
+     ],
+     "min": [
+      -1.479,
+      0.0,
+      -0.11
+     ],
+     "max": [
+      1.479,
+      2.5,
+      0.112
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pousse",
+   "about": "A sapling replanted where the forest was cleared: its ring of earth, its stake.",
+   "tags": [
+    "age1",
+    "plante",
+    "decor"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pousse_a.glb",
+       "triangles": 384
+      }
+     ],
+     "min": [
+      -0.3,
+      -0.01,
+      -0.287
+     ],
+     "max": [
+      0.311,
+      0.917,
+      0.295
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "pousse_b.glb",
+       "triangles": 384
+      }
+     ],
+     "min": [
+      -0.305,
+      -0.011,
+      -0.296
+     ],
+     "max": [
+      0.301,
+      0.791,
+      0.292
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "pirogue",
+   "about": "The dugout canoe of the lagoon, 4.4 m: one trunk hollowed, a paddle laid in it (node\n    'rames_rangees'). Bow at +z. 'socket_rameur' (astern), 'socket_passager' (forward),\n    'socket_flottaison'.",
+   "tags": [
+    "age1",
+    "bateau"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pirogue.glb",
+       "triangles": 896
+      },
+      {
+       "file": "pirogue.lod1.glb",
+       "triangles": 400
+      }
+     ],
+     "min": [
+      -0.43,
+      0.0,
+      -2.2
+     ],
+     "max": [
+      0.43,
+      0.6,
+      2.2
+     ],
+     "sockets": [
+      "flottaison",
+      "passager",
+      "rameur"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pirogue_chantier",
+   "about": "The canoe being dug out of a trunk: a (the trunk barked and marked), b (half hollowed, the\n    embers that burn it out, shavings).",
+   "tags": [
+    "age1",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pirogue_chantier_a.glb",
+       "triangles": 284
+      },
+      {
+       "file": "pirogue_chantier_a.lod1.glb",
+       "triangles": 190
+      }
+     ],
+     "min": [
+      -0.931,
+      -0.0,
+      -2.309
+     ],
+     "max": [
+      1.037,
+      0.76,
+      2.309
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "pirogue_chantier_b.glb",
+       "triangles": 982
+      },
+      {
+       "file": "pirogue_chantier_b.lod1.glb",
+       "triangles": 438
+      }
+     ],
+     "min": [
+      -0.965,
+      0.0,
+      -2.2
+     ],
+     "max": [
+      1.018,
+      0.6,
+      2.2
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "pagaie",
+   "about": "The paddle of the canoe, standing on its blade, 1.32 m; 'socket_grip' near the top.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pagaie.glb",
+       "triangles": 76
+      }
+     ],
+     "min": [
+      -0.085,
+      0.0,
+      -0.022
+     ],
+     "max": [
+      0.085,
+      1.322,
+      0.022
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pagaie_vue",
+   "about": "The paddle held, seen in first person (nodes 'outil' and 'main').",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pagaie_vue.glb",
+       "triangles": 620
+      }
+     ],
+     "min": [
+      -0.085,
+      -1.0,
+      -0.043
+     ],
+     "max": [
+      0.248,
+      0.321,
+      0.32
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "falaise_filon",
+   "about": "A stretch of cliff, 9 m wide and 6 m high, with the seam of iron running across it: red and\n    glinting, to be spotted from the lagoon. Stand it against the hill; 'socket_travail' at its\n    foot.",
+   "tags": [
+    "age1",
+    "place",
+    "falaise",
+    "pierre_a_minerai"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "falaise_filon.glb",
+       "triangles": 1540
+      },
+      {
+       "file": "falaise_filon.lod1.glb",
+       "triangles": 680
+      }
+     ],
+     "min": [
+      -4.7,
+      -0.12,
+      -2.6
+     ],
+     "max": [
+      4.7,
+      6.02,
+      2.101
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_minerai",
+   "about": "Iron ore brought out of the mine, in three sizes.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_minerai_a.glb",
+       "triangles": 110
+      }
+     ],
+     "min": [
+      -0.239,
+      0.009,
+      -0.357
+     ],
+     "max": [
+      0.301,
+      0.306,
+      0.302
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_minerai_b.glb",
+       "triangles": 274
+      }
+     ],
+     "min": [
+      -0.513,
+      0.006,
+      -0.492
+     ],
+     "max": [
+      0.489,
+      0.404,
+      0.513
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_minerai_c.glb",
+       "triangles": 550
+      }
+     ],
+     "min": [
+      -0.703,
+      0.004,
+      -0.672
+     ],
+     "max": [
+      0.705,
+      0.626,
+      0.689
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_lingots",
+   "about": "Ingots of the first iron stacked crosswise, in three sizes.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_lingots_a.glb",
+       "triangles": 36
+      }
+     ],
+     "min": [
+      -0.2,
+      0.0,
+      -0.242
+     ],
+     "max": [
+      0.2,
+      0.075,
+      0.117
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_lingots_b.glb",
+       "triangles": 132
+      }
+     ],
+     "min": [
+      -0.243,
+      0.0,
+      -0.242
+     ],
+     "max": [
+      0.243,
+      0.231,
+      0.242
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_lingots_c.glb",
+       "triangles": 228
+      }
+     ],
+     "min": [
+      -0.243,
+      0.0,
+      -0.242
+     ],
+     "max": [
+      0.243,
+      0.387,
+      0.242
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "mine_fer",
+   "about": "The iron mine: a timbered gallery into the rock, its plank track, the barrow of ore, the spoil\n    and a lamp (node 'lumiere'). 'socket_porte' (the mouth), 'socket_travail', 'socket_tas'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier",
+    "mine"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "mine_fer.glb",
+       "triangles": 2506
+      },
+      {
+       "file": "mine_fer.lod1.glb",
+       "triangles": 1972
+      }
+     ],
+     "min": [
+      -4.215,
+      -0.12,
+      -3.65
+     ],
+     "max": [
+      4.234,
+      4.56,
+      2.39
+     ],
+     "sockets": [
+      "porte",
+      "tas",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mine_fer_chantier",
+   "about": "The mine being opened: a (the rock marked out, timber waiting), b (the mouth broken open, the\n    first frame), c (all the frames, the track being laid).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "mine"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "mine_fer_chantier_a.glb",
+       "triangles": 1094
+      },
+      {
+       "file": "mine_fer_chantier_a.lod1.glb",
+       "triangles": 734
+      }
+     ],
+     "min": [
+      -4.058,
+      -0.12,
+      -3.65
+     ],
+     "max": [
+      4.299,
+      4.537,
+      2.152
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "mine_fer_chantier_b.glb",
+       "triangles": 1214
+      },
+      {
+       "file": "mine_fer_chantier_b.lod1.glb",
+       "triangles": 752
+      }
+     ],
+     "min": [
+      -4.142,
+      -0.12,
+      -3.65
+     ],
+     "max": [
+      4.136,
+      4.642,
+      1.859
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "mine_fer_chantier_c.glb",
+       "triangles": 2150
+      },
+      {
+       "file": "mine_fer_chantier_c.lod1.glb",
+       "triangles": 1638
+      }
+     ],
+     "min": [
+      -4.135,
+      -0.12,
+      -3.65
+     ],
+     "max": [
+      4.286,
+      4.354,
+      2.21
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "fonderie",
+   "about": "Where the ore becomes iron: a tall furnace of clay on its stones, the leather bellows, charcoal,\n    and a thatched shelter over the ingot moulds. Node 'braises' (the fire and the glowing mouth),\n    'soufflet' (the bellows). 'socket_fumee', 'socket_travail', 'socket_tas'.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier",
+    "fonderie"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fonderie.glb",
+       "triangles": 5542
+      },
+      {
+       "file": "fonderie.lod1.glb",
+       "triangles": 3196
+      }
+     ],
+     "min": [
+      -3.012,
+      -0.012,
+      -1.859
+     ],
+     "max": [
+      3.078,
+      3.47,
+      1.328
+     ],
+     "sockets": [
+      "fumee",
+      "porte",
+      "tas",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fonderie_chantier",
+   "about": "The furnace going up: a (its stone footing, clay and stones waiting), b (the clay body half\n    way, the shelter's posts), c (the furnace complete and cold, the roof timbers, the bellows).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "fonderie"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fonderie_chantier_a.glb",
+       "triangles": 732
+      },
+      {
+       "file": "fonderie_chantier_a.lod1.glb",
+       "triangles": 510
+      }
+     ],
+     "min": [
+      -3.19,
+      -0.038,
+      -1.54
+     ],
+     "max": [
+      2.938,
+      0.551,
+      1.04
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "fonderie_chantier_b.glb",
+       "triangles": 814
+      },
+      {
+       "file": "fonderie_chantier_b.lod1.glb",
+       "triangles": 606
+      }
+     ],
+     "min": [
+      -3.114,
+      -0.0,
+      -1.43
+     ],
+     "max": [
+      2.83,
+      2.2,
+      1.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "fonderie_chantier_c.glb",
+       "triangles": 1634
+      },
+      {
+       "file": "fonderie_chantier_c.lod1.glb",
+       "triangles": 1316
+      }
+     ],
+     "min": [
+      -2.192,
+      -0.01,
+      -1.619
+     ],
+     "max": [
+      3.07,
+      3.056,
+      1.119
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "forge",
+   "about": "The forge, the work that ends the age of stone: walls of stone open to the front, a slate roof\n    on oak posts, the tall chimney over its hearth, bellows, anvil, trough and tools. Nodes 'braises'\n    (the fire), 'soufflet' (the bellows), 'lumiere' (the lamp). 'socket_fumee', 'socket_enclume',\n    'socket_travail', 'socket_porte'. The bellows turn about their z axis, at the nozzle.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier",
+    "monument"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "forge.glb",
+       "triangles": 11856
+      },
+      {
+       "file": "forge.lod1.glb",
+       "triangles": 2442
+      }
+     ],
+     "min": [
+      -3.4,
+      0.0,
+      -3.086
+     ],
+     "max": [
+      3.4,
+      7.39,
+      3.086
+     ],
+     "sockets": [
+      "enclume",
+      "fumee",
+      "porte",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "forge_chantier",
+   "about": "The forge going up: a (the floor, stakes, stones and timber waiting), b (the walls half way,\n    the hearth), c (walls, posts and roof timbers, the chimney).",
+   "tags": [
+    "age1",
+    "batiment",
+    "chantier",
+    "forge"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "forge_chantier_a.glb",
+       "triangles": 1864
+      },
+      {
+       "file": "forge_chantier_a.lod1.glb",
+       "triangles": 1092
+      }
+     ],
+     "min": [
+      -3.515,
+      -0.002,
+      -2.99
+     ],
+     "max": [
+      3.493,
+      0.609,
+      2.99
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "forge_chantier_b.glb",
+       "triangles": 4196
+      },
+      {
+       "file": "forge_chantier_b.lod1.glb",
+       "triangles": 390
+      }
+     ],
+     "min": [
+      -3.175,
+      0.0,
+      -2.675
+     ],
+     "max": [
+      3.175,
+      1.908,
+      2.924
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "forge_chantier_c.glb",
+       "triangles": 8284
+      },
+      {
+       "file": "forge_chantier_c.lod1.glb",
+       "triangles": 1372
+      }
+     ],
+     "min": [
+      -3.2,
+      0.0,
+      -2.968
+     ],
+     "max": [
+      3.2,
+      6.19,
+      2.968
+     ],
+     "sockets": [
+      "fumee"
+     ]
+    }
+   ]
+  },
+  {
    "name": "maison_1",
    "about": "Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door\n    towards +z. Fits the footprint of maison_2, which replaces it on the same plot.",
    "tags": [
@@ -5260,43 +7264,6 @@
       3.3
      ],
      "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "forge",
-   "about": "The village forge: stone walls open to the front, a slate roof on timber posts, a tall\n    chimney over the hearth whose coals are the node 'braises'; anvil, trough and a rack.",
-   "tags": [
-    "age2",
-    "batiment",
-    "atelier"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "forge.glb",
-       "triangles": 626
-      },
-      {
-       "file": "forge.lod1.glb",
-       "triangles": 626
-      }
-     ],
-     "min": [
-      -3.5,
-      0.0,
-      -3.0
-     ],
-     "max": [
-      3.5,
-      8.55,
-      3.0
-     ],
-     "sockets": [
-      "enclume",
-      "fumee"
-     ]
     }
    ]
   },
