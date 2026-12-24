@@ -1,0 +1,76 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "basile",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "transform3d.Velocity": {},
+    "tag.Tag": {"tag": "basile"},
+    "collision3d.Capsule": {"radius": 0.35, "height": 1.7},
+    "collision3d.Contacts": {},
+    "fps3d.Walk": {"speed": 1.4, "acceleration": 5, "braking": 8, "jump_height": 0},
+    "fps3d.WalkTo": {"target": "basile_spot", "on": false, "stop": 0.3, "patience": 3, "arrived_action": "basile_there"},
+    "ride3d.Rider": {
+      "board": "basile_comes",
+      "leave": "basile_leaves",
+      "seat": "basile_place",
+      "range": 14,
+      "sit": 0.49,
+      "step_out": 3,
+      "drop": 1.6,
+      "turned": "transform3d.Rotation.yaw",
+      "seated_action": "basile_boards",
+      "left_action": "basile_lands",
+      "refused_action": "basile_stays"
+    },
+    "animation3d.Heading": {"turn": 110, "yaw": 180, "toward": "walker", "within": 45},
+    "toggle.ActiveBy": {"toggle": "raft_comes"},
+    "toggle.ShownBy": {"toggle": "raft_comes"}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": -0.85, "z": 0, "yaw": 180},
+        "model3d.Model": {"model": "habitant_a"},
+        "animation3d.Animator": {"set": "basile_waves"},
+        "tag.Tag": {"tag": "basile_model"},
+        "toggle.ActiveBy": {"toggle": "raft_comes"},
+        "toggle.ShownBy": {"toggle": "raft_comes"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "collision3d.Sphere": {"radius": 0.7},
+        "interact3d.Usable": {"prompt": "do.talk_basile", "action": "talk_basile", "range": 4},
+        "toggle.ActiveBy": {"toggle": "basile_waits", "also": "held_still", "also_inverse": true}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "collision3d.Sphere": {"radius": 0.7},
+        "interact3d.Usable": {"prompt": "do.talk_basile", "action": "chats_with_basile", "range": 4},
+        "toggle.ActiveBy": {"toggle": "basile_home", "also": "held_still", "also_inverse": true}
+      }
+    },
+    {
+      "name": "mark_basile",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.35, "z": 0},
+        "mesh3d.Sphere": {"radius": 0.075},
+        "mesh3d.Material": {"red": 255, "green": 210, "blue": 90, "glow": 1.3},
+        "collision3d.Sphere": {"radius": 2.5},
+        "collision3d.Sensor": {},
+        "bind.Bind": {"source": "collision3d.Sensor.inside", "target": "mesh3d.Material.alpha", "out_low": 255, "out_high": 0},
+        "toggle.ActiveBy": {"toggle": "basile_waits"},
+        "toggle.ShownBy": {"toggle": "basile_waits"}
+      }
+    }
+  ]
+}

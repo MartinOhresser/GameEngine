@@ -5,7 +5,7 @@ Before that the sun follows the story (story.STEPS). The hour the sky follows, b
 number "turn" is the same hour, brought back by a day every morning: what comes at an hour is told from it."""
 
 import ambiance
-from kit import add, bind, entity, on, press, rect, rgb, tag, there_while, track, watch, while_on
+from kit import add, bind, entity, on, press, rect, rgb, tag, there_while, watch, while_on
 from pieces import VALUE, flag, mark, number, on_ground, usable
 
 HOME = 61.0                         # the hour they come home at, the third day (24: midnight)
@@ -28,7 +28,9 @@ def hours():
         entity("turn", tag("turn"), {"rules.Number": {}, "tween2d.Settle": {"field": VALUE, "toward": FAR, "rate": 0}}),
         *[entity(None, on("begin_settle", who, field, HOME)) for who, field in both],
         entity(None, on("begin_settle", "day", TOWARD, FAR)),
-        *pace("begin_settle", BY_DAY), *pace("night_comes", BY_NIGHT), *pace("morning_comes", BY_DAY),
+        *pace("begin_settle", BY_DAY),
+        # (in the last scene they go by at a pace of their own: ending.lapse)
+        *pace("night_comes", BY_NIGHT, while_on("time_flies", True)), *pace("morning_comes", BY_DAY, while_on("time_flies", True)),
         entity(None, watch("turn", VALUE, "night_comes", NIGHT, MORNING, once=False)),
         entity(None, watch("turn", VALUE, "morning_comes", MORNING, once=False)), entity(None, add("morning_comes", "turn", VALUE, -24)),
         flag("is_night", "night_comes", "morning_comes"),
@@ -36,10 +38,11 @@ def hours():
         # The great fire is built: the dark comes sooner, and stays.
         *pace("beacon_built", SOON, while_on("is_night", True)), *pace("beacon_waited", 0),
         entity(None, press("beacon_built", "beacon_waited", 60), while_on("is_night")),
-        entity(None, press("night_comes", "beacon_waited", 2), while_on("has_beacon")),
+        entity(None, press("night_comes", "beacon_waited", 2), while_on("has_beacon", False, "beacon_lit", True)),
         # To sleep until the morning.
         flag("may_rest", "rest_allowed", "rest_over"),
         entity(None, press("night_comes", "rest_allowed", 30), while_on("storm_due", True, "has_beacon", True)),
+        entity(None, press("night_comes", "rest_allowed", 30), while_on("beacon_lit", False, "time_flies", True)),
         entity(None, press("fire_saved", "rest_allowed", 60), while_on("is_night")),
         entity(None, press("morning_comes", "rest_over")), entity(None, press("beacon_built", "rest_over")),
         entity("to_morning", tag("to_morning"), {"rules.Number": {}},
@@ -97,8 +100,10 @@ def storm(fire):
         *[entity(None, press("storm_comes", "flashes", wait)) for wait in (420, 1300, 2700)],
         entity(None, press("flashes", "thunders", 45)),
         entity("flash", {"transform2d.Position": {}, "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5}},
-               rect(6000, 4000, 0xD4E0FF, 0), track(None, "debug_draw.Rect.alpha", "flashes", [
-                   (0, 0), (2, 80), (7, 15), (10, 60), (34, 0)])),
+               tag("flash"), rect(6000, 4000, 0xD4E0FF, 0), {
+                   "tween2d.Settle": {"field": "debug_draw.Rect.alpha", "toward": 0, "rate": 0.2}}),
+        entity(None, press("flashes", "flashes_again", 9)),
+        entity(None, on("flashes", "flash", "debug_draw.Rect.alpha", 80)), entity(None, on("flashes_again", "flash", "debug_draw.Rect.alpha", 60)),
         entity(None, press("storm_comes", "fire_sinks", 1000)),
         flag("fire_low", "fire_sinks", "fire_saved"), flag("step_storm", "fire_sinks", "storm_over"),
         number("storm_logs"), entity(None, add("fed", "storm_logs", VALUE, 1), while_on("fire_low")),

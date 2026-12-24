@@ -1,0 +1,85 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "rock",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": -0.04},
+    "strike3d.Sturdy": {"material": "stone", "strength": 5, "hit_action": "splits", "broken_action": "rock_split"},
+    "strike3d.Yield": {"source": "stone", "field": "reserve.Reserve.amount", "amount": 5}
+  },
+  "parts": [
+    {
+      "name": "whole",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "roc", "scale": 1.1},
+        "strike3d.Stage": {"over": 0.5, "upto": 1}
+      }
+    },
+    {
+      "name": "split",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "roc_fendu", "scale": 1.1},
+        "strike3d.Stage": {"over": 0, "upto": 0.5},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "rubble",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "roc_eclats", "scale": 1.1},
+        "strike3d.Stage": {"over": -1, "upto": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "mass",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.45, "z": 0},
+        "collision3d.Sphere": {"radius": 0.6},
+        "collision3d.Solid": {},
+        "interact3d.Usable": {"prompt": "do.lift", "action": "cracked", "range": 2.6},
+        "strike3d.Stage": {"over": 0, "upto": 1}
+      }
+    },
+    {
+      "name": "rock_dust",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.5, "z": 0},
+        "particles3d.Emitter": {
+          "burst": 26,
+          "rate": 0,
+          "lifetime": 0.9,
+          "speed": 1.8,
+          "speed_spread": 1,
+          "spread": 120,
+          "gravity": 4,
+          "size": 0.07,
+          "end_size": 0.2,
+          "size_spread": 0.6,
+          "shape": 4,
+          "red": 184,
+          "green": 174,
+          "blue": 166,
+          "end_red": 208,
+          "end_green": 200,
+          "end_blue": 192
+        },
+        "strike3d.Stage": {"over": -1, "upto": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

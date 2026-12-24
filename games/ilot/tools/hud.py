@@ -4,19 +4,19 @@ actions come from story.py. While the player is held still (a talk, the night, t
 
 import os
 
+import ending
 import hands
 import settle
 import stores
 import story
 import words_home
-import words_sea
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
+from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
 
 
 class words:
-    """What is said of the whole age (words_home.py), as far as the game goes: it ends with the great fire, for now."""
+    """What is said of the whole age (words_home.py), as far as the game goes."""
 
     SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
     # (the fire is told as one looks for water: the rock pools, which should tell it, are not there yet)
@@ -24,19 +24,24 @@ class words:
              "think_dusk": ([(None, "think.dusk.1")], []),
              "think_water": (words_home.TALKS["think_shells"][0][:1] + words_home.TALKS["think_water"][0], [])}
     THOUGHTS = {"evening_nears": "think_dusk"} | {
-        action: "think_answer" if action == "begin_end" else thought
-        for action, thought in words_home.THOUGHTS.items() if action not in ("raft_answers", "begin_shells")}
+        action: thought for action, thought in words_home.THOUGHTS.items() if action != "begin_shells"}
     CHATTER = words_home.CHATTER
-    MEETINGS = words_home.MEETINGS | {
+    # (the talk of the house waits until all three are before it)
+    MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
+        "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
         "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle"}
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
+    # What the house takes is counted with what is in its walls already.
+    GOALS["house"] = [(name, f"house_{name}", NUMBER, many) if name in ending.HOUSE else (name, source, field, many)
+                      for name, source, field, many in words_home.GOALS["house"]]
     # Under those of the step: what the pile still lacks, for who stands by it, and the fire in the storm.
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {
+        **ending.WORDS,
         "do.lift": ("Soulever le rocher", "Lift the rock"),
         "say.too_thin": ("Celui-ci n'a que des feuilles.", "This one is nothing but leaves."),
         "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
@@ -83,6 +88,11 @@ SKETCHES = {        # the drawings of the notebook, in a frame of 160 by 100
         [(34, 26), (126, 26), (90, 58), (70, 58), (34, 26)], [(34, 26), (32, 88)], [(126, 26), (128, 88)],
         [(66, 62), (94, 62), (92, 88), (68, 88), (66, 62)], [(20, 90), (142, 90)]) + pen(
         [(60, 4), (57, 14)], [(80, 4), (77, 14)], [(100, 4), (97, 14)], [(70, 12), (67, 21)], [(90, 12), (87, 21)], width=1.6),
+    "house": [([(26, 50), (80, 12), (134, 50)], 0xA9B37A), ([(34, 50), (126, 50), (126, 88), (34, 88)], 0xBDB3A6)] + pen(
+        [(34, 88), (34, 50), (126, 50), (126, 88)], [(26, 52), (80, 12), (134, 52)], [(62, 88), (62, 62), (80, 62), (80, 88)],
+        [(14, 90), (150, 90)], [(108, 30), (108, 10), (118, 10), (118, 38)]) + pen(
+        [(34, 63), (56, 63)], [(86, 63), (126, 63)], [(34, 76), (56, 76)], [(86, 76), (126, 76)], [(46, 50), (46, 63)], [(98, 63), (98, 76)],
+        [(112, 50), (112, 63)], [(42, 76), (42, 88)], [(116, 76), (116, 88)], [(96, 50), (96, 63)], width=1.4),
     "dryer": [shape for x in (54, 74, 94, 112) for shape in (
         ([(x, 34), (x + 7, 48), (x, 66), (x - 7, 48)], 0xC98A4E), ([(x, 64), (x + 7, 74), (x - 7, 74)], 0xA66A38))] + pen(
         [(30, 88), (42, 26), (54, 88)], [(108, 88), (120, 26), (132, 88)], [(34, 30), (128, 30)], [(18, 90), (144, 90)]),
@@ -144,7 +154,7 @@ def said(number, language):
         name, colon, count = made.get(key, "").partition(":")
         if colon and name.strip().lower().rstrip("s") in names:
             made[key] = count.strip()
-    return {**made, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
+    return made
 
 
 def goals():
@@ -152,7 +162,7 @@ def goals():
     def line(step, name, counted):
         if not counted:
             return f"goal.{step}.{name}"
-        kind = "wood" if counted[0] in FED else counted[0].removeprefix("week_")
+        kind = "wood" if counted[0] in FED else counted[0].removeprefix("week_").removeprefix("house_")
         return (f"goal.{step}.{name}", *counted, *([STORES[kind]] if kind in STORES else []))
 
     def panels(steps, toggles, titles, **where):
@@ -194,14 +204,14 @@ def works():
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
 
 
-BUILT_OF = ("wood", "leaf", "plank", "rope", "canvas")
+BUILT_OF = ("stone", "wood", "leaf", "plank", "rope", "canvas")
 GOLD_INK = (255, 216, 138)
 
 
 def notebook():
     """The page of what is chosen, while the notebook is open: its drawing and what it takes."""
     wood, leaf = (lambda many, kind=kind: {kind: (kind, many)} for kind in ("wood", "leaf"))
-    takes = {"shelter": wood(4) | leaf(6), "cabin": wood(10) | leaf(4), "beacon": wood(story.BEACON_WOOD),
+    takes = {"shelter": wood(4) | leaf(6), "cabin": wood(10) | leaf(4), "beacon": wood(ending.BEACON_WOOD), "house": {kind: (kind, many) for kind, many in ending.HOUSE.items()},
              **{work: {kind: (kind, many) for kind, many in made.items()} for work, made in settle.TAKES.items()}}
     # Above the notebook in the hand, that shows the same drawing: neither hides the other.
     made = hud.notebook([(name, f"plan.{name}", None, needs) for name, needs in takes.items()], page="no_page",
@@ -280,7 +290,7 @@ def news():
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
-        *great("storm", "storm_comes"), *great("week", "week_ready"),
+        *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
         *helps(),
         # Said large for a moment, then small in a corner until something is placed.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
@@ -292,16 +302,16 @@ def news():
 
 def curtain():
     """The dark the scenes begin and end in, and the titles."""
-    black = lambda: rect(6000, 4000, 0x000000, 0)
     titles = [
         entity("subtitle", tag("subtitle"), on_screen(0.5, 0.42), text("title.age", 44, 0xFFF4DC, 0)),
         entity(None, track("subtitle", "text2d.Text.alpha", None, [(0, 0), (90, 0), (160, 255), (260, 255), (340, 0)])),
     ]
     return [
-        entity("dark", tag("dark"), on_screen(0.5, 0.5), black()),
-        entity(None, track("dark", "debug_draw.Rect.alpha", None, [(0, 255), (50, 255), (170, 0)])),
-        entity(None, track("dark", "debug_draw.Rect.alpha", "go_dark", [(0, 0), (60, 255), (61, 255)])),
-        entity(None, track("dark", "debug_draw.Rect.alpha", "go_light", [(0, 255), (20, 255), (100, 0)])),
+        # (it falls and rises as often as it takes: a Track plays only once)
+        entity("dark", tag("dark"), on_screen(0.5, 0.5), rect(6000, 4000, 0x000000, 255), {
+            "tween2d.Settle": {"field": "debug_draw.Rect.alpha", "toward": 0, "rate": 0.05}}),
+        entity(None, on("go_dark", "dark", "tween2d.Settle.toward", 255)), entity(None, on("go_dark", "dark", "tween2d.Settle.rate", 0.1)),
+        entity(None, on("go_light", "dark", "tween2d.Settle.toward", 0)), entity(None, on("go_light", "dark", "tween2d.Settle.rate", 0.05)),
         # Getting up: the sky first, then the beach.
         entity(None, track("walker", "fps3d.Look.pitch", None, [(0, 38), (70, 38), (230, -5)])),
         *titles,
@@ -336,7 +346,8 @@ def paused():
         # Settling in is long: each thing done there is kept.
         *[entity(None, press(done, "save_game", 30)) for done in (
             "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
-            "storm_over", "morning_comes", "week_half", "week_ready")]]
+            "storm_over", "week_half", "week_ready", "beacon_built", "house_placed", "first_wall", "house_half")],
+        entity(None, press("morning_comes", "save_game", 30), while_on("held_still", True))]
 
 
 def everything():
