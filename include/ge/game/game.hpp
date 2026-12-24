@@ -162,6 +162,8 @@ struct Manifest {
     std::string description;
     /// What a launcher shows instead of `name` (empty: the name, made readable).
     std::string title;
+    /// `"listed": false`: a trial or an example, which a launcher does not offer to play.
+    bool listed = true;
     /// "major.minor.patch" of the game itself, written into packages.
     std::string version = "0.1.0";
     /// Raised when the plays saved before cannot go on in this version of the game: they are then
