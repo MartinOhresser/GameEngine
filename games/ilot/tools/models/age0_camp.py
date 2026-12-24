@@ -689,11 +689,13 @@ def source(v):
         back = max(0.0, -math.sin(a))
         s = g.uniform((0.36, 0.22, 0.34), (0.56, 0.36, 0.5)) * (1 + 0.3 * back, 1 + 1.6 * back, 1 + 0.3 * back)
         at = T.compose(T.translate(0.82 * math.cos(a), 0, 0.82 * math.sin(a)), T.rotate_y(g.uniform(0, TAU)))
-        rim.append(pieces.rock(s, g, points=v.detail(20, 12), flat=0.25, sink=0.1).at(at)
-                   .painted((float(g.uniform(0.82, 1.15)),) * 3))
-        if k % 2 == 0:
-            moss.append(pieces.blob(1.0, g, subdivisions=1, lumpiness=0.3).at(
-                T.translate(0.8 * math.cos(a), s[1] * 0.82, 0.8 * math.sin(a)), T.scale(s[0] * 0.33, 0.05, s[2] * 0.33)))
+        stone = pieces.rock(s, g, points=v.detail(20, 12), flat=0.25, sink=0.1).at(at)
+        rim.append(stone.painted((float(g.uniform(0.82, 1.15)),) * 3))
+        if k % 2 == 0:                  # moss is the top of the stone itself, a hair above: it cannot float
+            top = [f for f, n in zip(stone.faces, stone.face_normals()) if n[1] > 0.55]
+            moss.append(Mesh(stone.vertices + (0.0, 0.008, 0.0), top, closed=False))
+    prop = pieces.rock((0.52, 0.9, 0.46), g, points=v.detail(20, 12), flat=0.25)
+    rim.append(prop.at(T.scale(1.0, 0.81 / prop.bounds()[1][1], 1.0)).moved(0.0, 0.0, -0.93))   # the spout rests on it
     m.add(merge(*rim).shaded(g, 0.12), PIERRE)
     m.add(merge(*moss).shaded(g, 0.2), MOUSSE)
     m.add(pieces.cylinder(0.72, 0.02, 16).moved(0, 0.13, 0), EAU_DOUCE)
