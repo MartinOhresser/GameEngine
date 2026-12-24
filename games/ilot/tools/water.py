@@ -98,7 +98,7 @@ def sea(start_z):
     return [entity(f"sea_edge_{i + 1}", {
         "transform3d.Position": xyz(isle.coast(start_z + along, -1.9), 0.05, start_z + along),
         "collision3d.Box": {"width": 4, "height": 0.1, "depth": 4},
-        "interact3d.Usable": {"prompt": "do.drink", "action": "salty", "range": 4}}, while_on("step_water"))
+        "interact3d.Usable": {"prompt": "do.drink", "action": "salty"}}, while_on("step_water"))
         for i, along in enumerate(SHORE)]
 
 

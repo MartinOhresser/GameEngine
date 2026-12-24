@@ -778,14 +778,19 @@ def builds_in_stone(p):
 def ends(p):
     """All three before the house, the days that fly, the title that is given, and the first screen again."""
     p.on("held_still").wait(420).then("maelle_model.model3d.Model.opacity == 1")    # whatever she was doing, she came
-    she_is_near(p, *p.see("house_maelle.transform3d.Position.x", "house_maelle.transform3d.Position.z"), 0.8)
+    she_is_near(p, *p.stands["has_house"], 5)
     talks(p, "step_end")
     p.on("ended", 1600).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
     return p.then("scene is title")
 
 
 def is_helped(p):
-    """Maelle is asked for wood, and goes on with it until the house stands."""
+    """Maelle is asked for wood, and goes on with it until the house stands. At night she sleeps: so does the player."""
+    if p.see("turn.rules.Number.value") > 66:     # (days.NIGHT is 67.2)
+        p.on("may_rest", 6000)
+        x, z = CABIN
+        p.go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z).press("use", 2, 400)
+        p.until("is_night.toggle.Toggle.on", lambda night: not night)
     return works_at(asks(meets(p, "tasks_told"), "wood"), "wood")
 
 
@@ -880,7 +885,8 @@ def the_wrong_sips(gerun):
     _, _, z, *_ = p.body()
     edge = min((name for name in p.places if name.startswith("sea_edge_") and p.places[name]["z"] > z + 10), key=lambda name: p.places[name]["z"])
     at = p.places[edge]
-    p.go(at["x"] - 2.6, at["z"], 0.5).look(at["x"], at["y"], at["z"]).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
+    p.go(at["x"] - 2.6, at["z"], 0.5).look(at["x"] - 1.2, at["y"], at["z"])
+    p.until(f"{edge}.interact3d.Usable.aimed", bool, 10).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
     fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
     boils(p).wait(30).look(*fire_over(p)).press("use").then("raw_pot.interact3d.Usable.uses == 1").then("water.reserve.Reserve.amount == 0")
     return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").on("step_rod").written()

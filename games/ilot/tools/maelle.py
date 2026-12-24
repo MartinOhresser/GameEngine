@@ -44,7 +44,7 @@ def prefab(player="walker", sees=45, when=None):
                          "turned": "transform3d.Rotation.yaw",
                          "seated_action": "maelle_boards", "left_action": "maelle_lands", "refused_action": "maelle_stays"},
         "animation3d.Heading": {"turn": TURNS, "yaw": 180, "toward": player, "within": sees}, **when},
-        "parts": [entity(None, {
+        "parts": [entity("model", {
             "transform3d.Position": {}, "transform3d.Attach": {**xyz(0, -TALL / 2, 0), "yaw": 180},
             "model3d.Model": {"model": "maelle"}, "animation3d.Animator": {"set": MOODS[0]}},
             tag("maelle_model"), when)]}

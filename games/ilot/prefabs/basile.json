@@ -30,6 +30,7 @@
   },
   "parts": [
     {
+      "name": "model",
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": -0.85, "z": 0, "yaw": 180},

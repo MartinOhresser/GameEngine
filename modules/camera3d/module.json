@@ -266,6 +266,19 @@
       "writes": ["Shake"]
     },
     {
+      "name": "recall",
+      "description": "Makes the view again for a game taken up where it was, before its first tick: the view is not in a copy of the world, and what that tick hears or shows from it must be what it would have been.",
+      "stage": "PreUpdate",
+      "reads": [
+        "Camera",
+        "Target",
+        "LookAt",
+        "Orbit",
+        "Shake",
+        "transform3d.Position"
+      ]
+    },
+    {
       "name": "view",
       "description": "Tells the renderer where the oldest Camera is and what it looks at (trembling by every Shake), between two ticks when the game is drawn in real time.",
       "stage": "Update",

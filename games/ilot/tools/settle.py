@@ -106,7 +106,7 @@ def ear():
     part = {"transform3d.Position": {}}
     listens = entity("ear", part, {
         "transform3d.Attach": xyz(0, 0.25, 0), "collision3d.Sphere": {"radius": 0.7},
-        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4}}, during("held_still", True))
+        "interact3d.Usable": {"prompt": "do.talk_maelle", "action": "talk_maelle", "range": 4}}, while_on("she_listens", False, "held_still", True))
     return listens
 
 
@@ -118,6 +118,8 @@ def talks():
     """What is said when one comes to her: first of her ship, then what goes with what is being done
     (words_home.AGAIN)."""
     return [
+        # From her first morning until all three stand before the house.
+        flag("she_listens", "begin_settle", "house_gathers"),
         # Her ship: nothing of it is touched before.
         entity(None, press("talk_maelle", "talk_wreck"), while_on("wreck_told", True)),
         flag("of_her_ship", "talk_wreck", "wreck_is_told"),
