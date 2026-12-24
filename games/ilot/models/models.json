@@ -256,7 +256,7 @@
   },
   {
    "name": "buisson",
-   "about": "A low bush of a few lumpy masses.",
+   "about": "A low bush: a few dark masses bristling with leaves.",
    "tags": [
     "age0",
     "plante"
@@ -266,22 +266,22 @@
      "files": [
       {
        "file": "buisson_a.glb",
-       "triangles": 320
+       "triangles": 1024
       },
       {
        "file": "buisson_a.lod1.glb",
-       "triangles": 80
+       "triangles": 304
       }
      ],
      "min": [
-      -0.358,
+      -0.629,
       0.0,
-      -0.693
+      -0.776
      ],
      "max": [
-      0.698,
-      0.683,
-      0.543
+      0.905,
+      0.998,
+      0.635
      ],
      "sockets": []
     },
@@ -289,22 +289,22 @@
      "files": [
       {
        "file": "buisson_b.glb",
-       "triangles": 240
+       "triangles": 768
       },
       {
        "file": "buisson_b.lod1.glb",
-       "triangles": 60
+       "triangles": 228
       }
      ],
      "min": [
-      -0.766,
+      -0.563,
       0.0,
-      -0.717
+      -0.299
      ],
      "max": [
-      0.872,
-      0.822,
-      0.628
+      0.94,
+      0.794,
+      1.081
      ],
      "sockets": []
     },
@@ -312,22 +312,22 @@
      "files": [
       {
        "file": "buisson_c.glb",
-       "triangles": 400
+       "triangles": 1280
       },
       {
        "file": "buisson_c.lod1.glb",
-       "triangles": 100
+       "triangles": 380
       }
      ],
      "min": [
-      -0.651,
+      -1.084,
       0.0,
-      -0.891
+      -0.576
      ],
      "max": [
-      0.649,
-      0.777,
-      0.682
+      0.918,
+      1.003,
+      1.08
      ],
      "sockets": []
     }
@@ -480,22 +480,22 @@
      "files": [
       {
        "file": "rocher_a.glb",
-       "triangles": 46
+       "triangles": 320
       },
       {
        "file": "rocher_a.lod1.glb",
-       "triangles": 24
+       "triangles": 80
       }
      ],
      "min": [
-      -0.443,
+      -0.456,
       -0.1,
-      -0.309
+      -0.351
      ],
      "max": [
-      0.4,
-      0.403,
-      0.318
+      0.456,
+      0.467,
+      0.351
      ],
      "sockets": []
     },
@@ -503,22 +503,22 @@
      "files": [
       {
        "file": "rocher_b.glb",
-       "triangles": 40
+       "triangles": 320
       },
       {
        "file": "rocher_b.lod1.glb",
-       "triangles": 24
+       "triangles": 80
       }
      ],
      "min": [
-      -0.724,
+      -0.711,
       -0.1,
-      -0.324
+      -0.378
      ],
      "max": [
-      0.681,
-      0.71,
-      0.345
+      0.711,
+      0.921,
+      0.378
      ],
      "sockets": []
     },
@@ -526,22 +526,22 @@
      "files": [
       {
        "file": "rocher_c.glb",
-       "triangles": 42
+       "triangles": 320
       },
       {
        "file": "rocher_c.lod1.glb",
-       "triangles": 16
+       "triangles": 80
       }
      ],
      "min": [
-      -0.623,
+      -0.635,
       -0.1,
-      -0.358
+      -0.474
      ],
      "max": [
-      0.653,
-      0.65,
-      0.446
+      0.635,
+      0.868,
+      0.474
      ],
      "sockets": []
     },
@@ -549,22 +549,22 @@
      "files": [
       {
        "file": "rocher_d.glb",
-       "triangles": 48
+       "triangles": 320
       },
       {
        "file": "rocher_d.lod1.glb",
-       "triangles": 24
+       "triangles": 80
       }
      ],
      "min": [
-      -0.461,
+      -0.532,
       -0.1,
-      -0.545
+      -0.552
      ],
      "max": [
-      0.507,
-      0.716,
-      0.518
+      0.532,
+      0.849,
+      0.552
      ],
      "sockets": []
     }
@@ -582,22 +582,22 @@
      "files": [
       {
        "file": "rocher_grand_a.glb",
-       "triangles": 90
+       "triangles": 160
       },
       {
        "file": "rocher_grand_a.lod1.glb",
-       "triangles": 52
+       "triangles": 160
       }
      ],
      "min": [
-      -1.519,
+      -0.816,
       -0.4,
-      -0.761
+      -0.724
      ],
      "max": [
-      0.609,
-      1.879,
-      1.146
+      1.295,
+      2.178,
+      1.543
      ],
      "sockets": []
     },
@@ -605,22 +605,22 @@
      "files": [
       {
        "file": "rocher_grand_b.glb",
-       "triangles": 150
+       "triangles": 240
       },
       {
        "file": "rocher_grand_b.lod1.glb",
-       "triangles": 82
+       "triangles": 240
       }
      ],
      "min": [
-      -1.022,
+      -0.96,
       -0.4,
-      -1.547
+      -1.456
      ],
      "max": [
-      1.904,
-      1.326,
-      0.706
+      1.597,
+      1.52,
+      0.892
      ],
      "sockets": []
     },
@@ -628,22 +628,22 @@
      "files": [
       {
        "file": "rocher_grand_c.glb",
-       "triangles": 106
+       "triangles": 160
       },
       {
        "file": "rocher_grand_c.lod1.glb",
-       "triangles": 52
+       "triangles": 160
       }
      ],
      "min": [
-      -0.782,
+      -1.116,
       -0.4,
-      -1.409
+      -0.725
      ],
      "max": [
-      0.917,
-      1.386,
-      0.984
+      1.63,
+      1.743,
+      1.199
      ],
      "sockets": []
     }
@@ -974,7 +974,7 @@
   },
   {
    "name": "noix_de_coco",
-   "about": "A coconut in its husk: ripe and brown, green, or split open.",
+   "about": "A coconut in its husk: ripe and brown, green, or split open. Three ribs, the cup of its stalk.",
    "tags": [
     "age0",
     "ressource"
@@ -984,18 +984,18 @@
      "files": [
       {
        "file": "noix_de_coco_a.glb",
-       "triangles": 80
+       "triangles": 352
       }
      ],
      "min": [
-      -0.264,
+      -0.155,
       0.0,
-      -0.13
+      -0.121
      ],
      "max": [
-      0.002,
-      0.244,
-      0.133
+      0.159,
+      0.241,
+      0.124
      ],
      "sockets": []
     },
@@ -1003,18 +1003,18 @@
      "files": [
       {
        "file": "noix_de_coco_b.glb",
-       "triangles": 80
+       "triangles": 352
       }
      ],
      "min": [
-      -0.277,
+      -0.146,
       0.0,
-      -0.137
+      -0.13
      ],
      "max": [
-      0.001,
-      0.229,
-      0.134
+      0.148,
+      0.239,
+      0.125
      ],
      "sockets": []
     },
@@ -1022,18 +1022,18 @@
      "files": [
       {
        "file": "noix_de_coco_c.glb",
-       "triangles": 112
+       "triangles": 540
       }
      ],
      "min": [
-      -0.12,
+      -0.109,
       0.0,
-      -0.132
+      -0.122
      ],
      "max": [
-      0.125,
-      0.137,
-      0.127
+      0.13,
+      0.185,
+      0.118
      ],
      "sockets": []
     }
@@ -1186,18 +1186,18 @@
      "files": [
       {
        "file": "debris_a.glb",
-       "triangles": 164
+       "triangles": 1416
       }
      ],
      "min": [
-      -0.486,
+      -0.467,
       0.0,
-      -0.462
+      -0.434
      ],
      "max": [
-      0.486,
-      0.6,
-      0.462
+      0.467,
+      0.663,
+      0.453
      ],
      "sockets": []
     },
@@ -1304,22 +1304,22 @@
      "files": [
       {
        "file": "abri_palmes.glb",
-       "triangles": 3058
+       "triangles": 2812
       },
       {
        "file": "abri_palmes.lod1.glb",
-       "triangles": 574
+       "triangles": 772
       }
      ],
      "min": [
-      -1.81,
+      -1.742,
       0.0,
-      -1.149
+      -1.417
      ],
      "max": [
-      1.769,
-      2.163,
-      1.176
+      1.742,
+      2.328,
+      1.443
      ],
      "sockets": []
     }

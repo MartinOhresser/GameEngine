@@ -9,7 +9,7 @@ import math
 
 import numpy as np
 
-from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CHAUME_TOIT, COQUILLE,
+from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CHAUME_PALME, CHAUME_TOIT, COQUILLE,
                     COQUILLE_ROSE, CORDE, ECORCE, FER, FEUILLAGE, FEUILLAGE_SOMBRE, FLAMME, FLAMME_COEUR, FOUGERE,
                     GALET, HERBE, M, MEMBRURE, NACRE, NOIX, NOIX_VERTE, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
@@ -69,18 +69,46 @@ def arbre_plage(v):
     return m
 
 
+FEUILLES = M("feuilles", 0x5C9442, 0.8, double_sided=True, tint=True, through=0.35)
+
+
+def leaf(at, out, length: float, width: float) -> Mesh:
+    """A leaf from at towards out, folded on its spine: four triangles, both sides seen."""
+    at, out = np.asarray(at, dtype=float), np.asarray(out, dtype=float)
+    out = out / np.linalg.norm(out)
+    side = np.cross(out, (0.0, 1.0, 0.0))
+    side = side / max(float(np.linalg.norm(side)), 1e-6) if np.linalg.norm(side) > 1e-6 else np.array((1.0, 0.0, 0.0))
+    up = np.cross(side, out)
+    mid = at + out * length * 0.5
+    pts = [at, mid + side * width / 2 + up * width * 0.22, at + out * length, mid - side * width / 2 + up * width * 0.22, mid]
+    return Mesh(np.array(pts), [(0, 1, 4), (4, 1, 2), (0, 4, 3), (4, 2, 3)], closed=False)
+
+
 @kit.model("buisson", variants=3, lods=2, tags=TAGS + ("plante",))
 def buisson(v):
-    """A low bush of a few lumpy masses."""
+    """A low bush: a few dark masses bristling with leaves."""
     g = v.gen
-    blobs = []
+    cores, leaves = [], []
     for k in range(int(g.integers(3, 6))):
-        r = g.uniform(0.35, 0.7)
+        r = g.uniform(0.35, 0.68)
         a = g.uniform(0, TAU)
         d = g.uniform(0, 0.5)
-        blobs.append(pieces.blob(r, g, subdivisions=v.detail(1, 0), squash=0.7).moved(d * math.cos(a), r * 0.55, d * math.sin(a)))
-    mesh = merge(*blobs).displaced(lambda p: np.where(p[:, 1:2] < 0, p * (1, 0, 1), p)).shaded(g, 0.2)
-    return Model("buisson").add(mesh, FEUILLAGE_SOMBRE if v.index == 2 else FEUILLAGE)
+        c = np.array((d * math.cos(a), r * 0.55, d * math.sin(a)))
+        cores.append(pieces.blob(r * 0.72, g, subdivisions=v.detail(1, 0), squash=0.72).moved(*c))
+        for _ in range(v.detail(44, 14)):
+            n = g.normal(size=3)
+            n[1] = abs(n[1]) - 0.15
+            n /= np.linalg.norm(n)
+            root = c + n * r * np.array((0.72, 0.55, 0.72))
+            root[1] = max(root[1], 0.04)
+            out = n + g.uniform(-0.45, 0.45, 3) + (0.0, 0.25, 0.0)
+            tone = float(g.uniform(0.72, 1.18))
+            length = float(g.uniform(0.2, 0.34)) * v.detail(1.0, 1.5)
+            leaves.append(leaf(root, out, length, length * 0.52).painted((tone, tone, tone * 0.92)))
+    core = merge(*cores).displaced(lambda p: np.where(p[:, 1:2] < 0, p * (1, 0, 1), p)).shaded(g, 0.2)
+    dark = v.index == 2
+    m = Model("buisson").add(core, FEUILLAGE_SOMBRE)
+    return m.add(merge(*leaves), FEUILLAGE_SOMBRE if dark else FEUILLES).rest()
 
 
 @kit.model("fougere", variants=2, lods=2, tags=TAGS + ("plante",))
@@ -109,13 +137,41 @@ def herbe_dune(v):
 
 
 # ---------------------------------------------------------------------- stones and the shore
+ROCHER_COTE = M("rocher_cote", 0xA49888, 0.92)
+ROCHER_COTE_SOMBRE = M("rocher_cote_sombre", 0x897D70, 0.92)
+
+
+def crag(gen, size, subdivisions: int, cuts: int, sink: float) -> Mesh:
+    """A broken rock of size (x, y, z) standing sink deep: a ball cut by planes, for flat faces and sharp
+    edges, its top bleached and its foot wet."""
+    ball = pieces.icosphere(1.0, subdivisions)
+    p = ball.vertices * gen.uniform(0.86, 1.1, (len(ball.vertices), 1))
+    for _ in range(cuts):
+        n = gen.normal(size=3)
+        n[1] = abs(n[1]) * 0.7
+        n /= np.linalg.norm(n)
+        p = p - np.maximum(p @ n - gen.uniform(0.56, 0.8), 0.0)[:, None] * n * 0.93
+    foot = p[:, 1].min() * 0.55
+    p[:, 1] = np.where(p[:, 1] < foot, foot - (foot - p[:, 1]) * 0.05, p[:, 1])
+    lo, hi = p.min(axis=0), p.max(axis=0)
+    p = (p - lo) / (hi - lo) * np.asarray(size) - (size[0] / 2, sink, size[2] / 2)
+    m = Mesh(p, ball.faces, closed=ball.closed)
+
+    def tone(c, n):
+        if c[1] < 0.1 * size[1]:
+            return (0.7, 0.7, 0.74)
+        return (1.13, 1.11, 1.05) if n[1] > 0.55 else (1.0, 1.0, 1.0)
+
+    return m.painted(tone).shaded(gen, 0.15)
+
+
 @kit.model("rocher", variants=4, lods=2, ground=0.2, tags=TAGS + ("pierre",))
 def rocher(v):
     """A rock of the shore, about knee high, set a little into the sand."""
     g = v.gen
     size = g.uniform((0.9, 0.5, 0.7), (1.6, 1.0, 1.3))
-    m = pieces.rock(size, g, points=v.detail(28, 14), flat=0.25, sink=0.1)
-    return Model("rocher").add(m.shaded(g, 0.16), PIERRE_SOMBRE if v.index % 2 else PIERRE)
+    m = crag(g, size * (0.95, 1.08, 0.95), v.detail(2, 1), v.detail(10, 6), 0.1)
+    return Model("rocher").add(m, ROCHER_COTE_SOMBRE if v.index % 2 else ROCHER_COTE)
 
 
 @kit.model("rocher_grand", variants=3, lods=2, ground=0.5, tags=TAGS + ("pierre",))
@@ -127,10 +183,10 @@ def rocher_grand(v):
         s = g.uniform((1.6, 1.2, 1.4), (3.2, 2.6, 2.6)) * (1.0 if k == 0 else 0.7)
         a = g.uniform(0, TAU)
         d = 0.0 if k == 0 else g.uniform(0.8, 1.5)
-        blocks.append(pieces.rock(s, g, points=v.detail(30, 16), flat=0.2, sink=0.4).at(
+        blocks.append(crag(g, s * (0.92, 1.05, 0.92), 1, 7, 0.4).at(
             T.translate(d * math.cos(a), 0, d * math.sin(a)), T.rotate_y(g.uniform(0, TAU)), T.rotate_z(g.uniform(-0.15, 0.15))))
     m = merge(*blocks).displaced(lambda p: np.where(p[:, 1:2] < -0.4, p * (1, 0, 1) - (0, 0.4, 0), p))
-    return Model("rocher_grand").add(m.shaded(g, 0.18), PIERRE)
+    return Model("rocher_grand").add(m, ROCHER_COTE_SOMBRE if v.index == 2 else ROCHER_COTE)
 
 
 @kit.model("galets", variants=3, tags=TAGS + ("pierre",))
@@ -231,20 +287,45 @@ def coquillage(v):
     return m
 
 
+CALICE = M("calice_coco", 0x55522A, 0.85, double_sided=True)
+
+
 @kit.model("noix_de_coco", variants=3, tags=TAGS + ("ressource",))
 def noix_de_coco(v):
-    """A coconut in its husk: ripe and brown, green, or split open."""
+    """A coconut in its husk: ripe and brown, green, or split open. Three ribs, the cup of its stalk."""
     g = v.gen
-    nut = pieces.icosphere(1.0, 1).at(T.scale(0.12, 0.14, 0.13)).jittered(0.008, g)
+    ball = pieces.icosphere(1.0, 2)
+    p = ball.vertices.copy()
+    a = np.arctan2(p[:, 2], p[:, 0])
+    rib = 1.0 + 0.085 * np.cos(3 * a) * (1.0 - p[:, 1] ** 2)
+    p[:, 0] *= rib * 0.118
+    p[:, 2] *= rib * 0.118
+    p[:, 1] = p[:, 1] * 0.142 - np.maximum(-p[:, 1] - 0.55, 0.0) * 0.045      # drawn to a point below
+    nut = Mesh(p, ball.faces, closed=ball.closed).jittered(0.004, g)
+    stripes = g.uniform(0.8, 1.28, 18)
+    nut = nut.painted(lambda c, n: (stripes[int((math.atan2(c[2], c[0]) + math.pi) / TAU * 17.99)],) * 3).shaded(g, 0.1)
     lo, _ = nut.bounds()
-    nut = nut.moved(0, -lo[1], 0).shaded(g, 0.18)
+    top = 0.14
+    cup = []
+    for k in range(6):
+        t = k * TAU / 6 + g.uniform(-0.2, 0.2)
+        pts = [(0.0, top + 0.012, 0.0), (0.055 * math.cos(t - 0.5), top - 0.008, 0.055 * math.sin(t - 0.5)),
+               (0.092 * math.cos(t), top - 0.034, 0.092 * math.sin(t)), (0.055 * math.cos(t + 0.5), top - 0.008, 0.055 * math.sin(t + 0.5))]
+        cup.append(Mesh(np.array(pts), [(0, 2, 1), (0, 3, 2)], closed=False))
+    stalk = pieces.cylinder(0.014, 0.034, 6).moved(0, top - 0.004, 0)
     m = Model("noix_de_coco")
     if v.index < 2:
-        m.add(nut.at(T.rotate_z(math.pi / 2 * 0.85)).moved(0, 0.015, 0), NOIX if v.index == 0 else NOIX_VERTE)
+        lie = T.compose(T.translate(0, -lo[1] * 0.0 + 0.125, 0), T.rotate_y(g.uniform(0, TAU)), T.rotate_z(math.pi / 2 * 0.82))
+        m.add(nut.at(lie), NOIX if v.index == 0 else NOIX_VERTE)
+        m.add(merge(*cup).at(lie), CALICE)
+        m.add(stalk.at(lie), CALICE)
     else:
-        half = nut.displaced(lambda p: np.minimum(p, (9, 0.13, 9)))
+        lift = -lo[1]
+        half = nut.displaced(lambda q: np.minimum(q, (9, 0.012, 9))).moved(0, lift, 0)
         m.add(half, NOIX)
-        m.add(pieces.cylinder(0.095, 0.012, 9).moved(0, 0.125, 0), Material("chair_coco", 0xF4EEE2, roughness=0.6))
+        cut = lift + 0.012
+        m.add(pieces.torus(0.098, 0.011, 16, 5).moved(0, cut, 0), Material("chair_coco", 0xF4EEE2, roughness=0.6))
+        m.add(pieces.cylinder(0.094, 0.006, 16).moved(0, cut - 0.004, 0), Material("lait_coco", 0xD8D2C4, roughness=0.25))
     return m.rest()
 
 
@@ -593,13 +674,44 @@ def epave_quille(v):
     return weathered(wreck(v, "epave_quille", 3))
 
 
+def washed_crate(m, gen, turn) -> None:
+    """A crate the sea gave back: slats with the dark showing between, corner posts, nails, rope handles,
+    one slat sprung."""
+    w, h, d = 0.76, 0.6, 0.66
+    core = pieces.box(w - 0.07, h - 0.06, d - 0.07).moved(0, 0.03, 0)
+    posts, slats, nails = [], [], []
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            posts.append(pieces.box(0.075, h + 0.015, 0.075, bevel=0.01).moved(sx * (w / 2 - 0.03), 0, sz * (d / 2 - 0.03)))
+    for face, (wide, deep) in enumerate(((w, d), (d, w), (w, d), (d, w))):
+        spin = T.rotate_y(face * math.pi / 2)
+        for k in range(3):
+            y = 0.035 + k * 0.192
+            tilt = 0.11 if face == 0 and k == 2 else 0.0
+            slats.append(pieces.box(wide - 0.11, 0.163, 0.028, bevel=0.006)
+                         .at(spin, T.translate(0, y + (0.015 if tilt else 0.0), deep / 2 - 0.015), T.rotate_z(tilt)))
+            for x in (-wide / 2 + 0.035, wide / 2 - 0.035):
+                nails.append(pieces.box(0.018, 0.018, 0.012).at(spin, T.translate(x, y + 0.075, deep / 2 + 0.008)))
+        if face == 0:
+            slats.append(pieces.beam((-wide / 2 + 0.08, 0.09, deep / 2 + 0.012), (wide / 2 - 0.08, h - 0.12, deep / 2 + 0.012),
+                                     0.075, 0.022).at(spin))
+    lid = [pieces.box(w + 0.02, 0.035, d / 4 - 0.012, bevel=0.008).moved(0, h + 0.004, (k - 1.5) * d / 4) for k in range(4)]
+    cleats = [pieces.box(0.07, 0.025, d + 0.03).moved(x, h + 0.038, 0) for x in (-w / 2 + 0.09, w / 2 - 0.09)]
+    handles = [pieces.torus(0.075, 0.014, 10, 5).at(T.translate(x * (w / 2 + 0.012), h * 0.56, 0), T.rotate_z(math.pi / 2))
+               for x in (-1, 1)]
+    for part, material, amount in ((core.painted((0.45,) * 3), PLANCHE_SOMBRE, 0.0), (merge(*posts, *cleats), PLANCHE_SOMBRE, 0.12),
+                                   (merge(*slats, *lid), PLANCHE_CLAIRE, 0.26), (merge(*nails), FER, 0.0),
+                                   (merge(*handles), CORDE, 0.1)):
+        m.add(part.shaded(gen, amount) if amount else part, material, turn)
+
+
 @kit.model("debris", variants=4, ground=0.05, tags=TAGS + ("epave", "ressource"))
 def debris(v):
     """What the sea brings back from the wreck: a crate, a barrel, a bundle of planks, a coil of rope."""
     g = v.gen
     m = Model("debris")
     if v.index == 0:
-        put(m.root, crate(g), T.rotate_y(0.3))
+        washed_crate(m, g, T.rotate_y(0.3))
     elif v.index == 1:
         lie = T.compose(T.translate(0, 0.33, 0), T.rotate_z(math.pi / 2), T.translate(0, -0.4, 0))
         put(m.root, barrel(g), lie)
@@ -688,6 +800,22 @@ def feu_de_camp(v):
     return m
 
 
+def laid_palm(gen, length: float, width: float, pairs: int) -> Mesh:
+    """A palm leaf lying flat along +x: long leaflets swept towards its tip, one over the next."""
+    t = np.linspace(0.0, 1.0, pairs + 1)
+    spine = np.stack((length * t, -0.04 * t * t, np.zeros_like(t)), axis=1)
+    pts, faces = [tuple(q) for q in spine], []
+    for i in range(pairs):
+        w = width * (0.45 + 0.55 * math.sin(math.pi * min(1.0, 0.2 + t[i] * 0.8))) * gen.uniform(0.8, 1.15)
+        for side in (-1, 1):
+            pts.append(tuple(spine[i] + (w * gen.uniform(1.15, 1.5), -0.035, side * w * gen.uniform(0.5, 0.75))))
+            faces.append((i, i + 1, len(pts) - 1) if side < 0 else (i + 1, i, len(pts) - 1))
+    stem = pieces.sweep(spine, np.linspace(0.02, 0.006, len(spine)), sides=3, caps=False)
+    m = merge(Mesh(np.array(pts), faces, closed=False), stem)
+    m.closed = False
+    return m
+
+
 @kit.model("abri_palmes", lods=2, tags=TAGS + ("camp", "batiment"))
 def abri_palmes(v):
     """The first shelter: a lean-to of palm fronds on a frame of branches, open to the front (+z)."""
@@ -703,17 +831,25 @@ def abri_palmes(v):
     frame.append(pieces.beam((-W / 2 - 0.2, H * 0.5, 0.0), (W / 2 + 0.2, H * 0.5, 0.0), 0.06, sides=5))
     m.add(merge(*frame).shaded(g, 0.15), POTEAU)
     slope = math.atan2(H, Dp)
-    fronds = []
-    rows = v.detail(9, 5)
-    for layer in range(v.detail(2, 1)):
-        for k in range(rows - layer):
-            x = -W / 2 + (k + 0.5 + 0.5 * layer) * W / rows
-            f = pieces.frond(math.hypot(H, Dp) + 0.45 - 0.5 * layer, 0.62, droop=0.05, segments=v.detail(17, 7), gen=g,
-                             rise=0.0, fold=0.22, rachis=0.02)
-            fronds.append(f.at(T.translate(x + g.uniform(-0.07, 0.07), H + 0.15 + 0.07 * layer, Dp / 2 + 0.05),
-                               T.rotate_y(math.pi / 2), T.rotate_z(-slope), T.rotate_x(g.uniform(-0.18, 0.18)))
-                          .shaded(g, 0.24))
+    run, rise = Dp + 0.12, H + 0.02
+    thatch = pieces.thatch(W + 0.55, run, rise, rows=v.detail(5, 3), bundle=v.detail(0.25, 0.55), thickness=0.09,
+                           straws=v.detail(70, 0), stems=v.detail(2, 0), gen=g)
+    m.add(thatch.shaded(g, 0.12), CHAUME_PALME, T.translate(0, 0.1, Dp / 2 + 0.02), T.rotate_y(math.pi))
+    fronds, fringe = [], []
+    length = math.hypot(run, rise)
+    for k in range(v.detail(6, 3)):                 # fresh palms laid over the thatch, from the ridge down
+        x = -W / 2 + (k + 0.5) * W / v.detail(6, 3) + g.uniform(-0.12, 0.12)
+        f = laid_palm(g, length * g.uniform(0.62, 0.9), 0.46, v.detail(12, 6))
+        fronds.append(f.at(T.translate(x, H + 0.34 + 0.012 * (k % 3), Dp / 2 + 0.04), T.rotate_y(math.pi / 2),
+                           T.rotate_z(-slope), T.rotate_y(g.uniform(-0.22, 0.22))).shaded(g, 0.26))
+    for k in range(v.detail(9, 4)):                 # and their ends hanging before the ridge
+        x = -W / 2 + (k + 0.5) * W / v.detail(9, 4)
+        f = pieces.frond(g.uniform(0.34, 0.55), 0.17, droop=0.22, segments=v.detail(6, 3), gen=g, rise=0.0, fold=0.1,
+                         rachis=0.008)
+        fringe.append(f.at(T.translate(x, H + 0.13, Dp / 2), T.rotate_y(-math.pi / 2 + g.uniform(-0.5, 0.5)),
+                           T.rotate_z(g.uniform(-0.55, -0.15))).shaded(g, 0.2))
     m.add(merge(*fronds), PALME_SECHE if v.index else PALME)
+    m.add(merge(*fringe), PALME_SECHE)
     pad = pieces.box(2.0, 0.07, 0.8, bevel=0.03).moved(0, 0.0, -0.62)
     m.add(pad.shaded(g, 0.2), CHAUME)
     bed = [pieces.frond(g.uniform(0.8, 1.1), 0.3, droop=0.03, segments=v.detail(9, 4), gen=g, rise=0.02, fold=0.04).at(
