@@ -84,7 +84,7 @@ Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire da
 
 ### L'empreinte : à manier avec précaution
 
-`fingerprint == …` fige l'état complet du monde : il détecte tout changement de comportement, mais aussi les changements voulus. À réserver aux jeux de référence stables. Elle est calculée sur des flottants : le moteur compile sans multiplication-addition fusionnée pour que le résultat ne dépende pas du compilateur, mais une valeur écrite sur une machine n'est garantie que sur les mêmes outils.
+`fingerprint == …` fige l'état complet du monde : il détecte tout changement de comportement, mais aussi les changements voulus. À réserver aux jeux de référence stables. Elle est la même sous Windows et sous Linux, tant que les modules s'en tiennent à `ge::math` (`docs/MODULES.md`, « Ce qui fait échouer la CI ») et que le moteur compile sans multiplication-addition fusionnée. Pour comparer deux moteurs tick par tick, une copie du scénario avec un `fingerprint == 0` par tick suffit : chaque échec dit l'empreinte trouvée.
 
 ## Le déterminisme est vérifié à chaque fois
 

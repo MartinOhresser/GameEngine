@@ -205,7 +205,9 @@ private:
         }
         const std::uint32_t children = 2U + random_.below(2U);
         for (std::uint32_t child = 0; child < children; child += 1U) {
-            const float turn = radians(plant_->fork_angle) * uniform(0.6F, 1.4F) * side();
+            // One draw a line: the order of two in one expression is each compiler's own.
+            const float open = uniform(0.6F, 1.4F);
+            const float turn = radians(plant_->fork_angle) * open * side();
             limb({x, y, angle + turn, start.length * plant_->fork_length * uniform(0.85F, 1.15F),
                   start.width * 0.72F},
                  depth - 1U, leafy);
@@ -346,7 +348,8 @@ private:
         for (std::uint32_t leaf = 0; leaf < count; leaf += 1U) {
             const float r = plant_->leaf_size * height_ * uniform(0.6F, 1.4F);
             const float cx = x + normal(spread * 0.6F);
-            const float cy = y + normal(spread * 0.35F) + std::abs(normal(spread * 0.25F));
+            const float above = y + normal(spread * 0.35F);
+            const float cy = above + std::abs(normal(spread * 0.25F));
             const float tilt = uniform(0.0F, pi);
             const float dx = math::cos(tilt) * r;
             const float dy = math::sin(tilt) * r;
@@ -380,7 +383,8 @@ private:
         const std::uint32_t count = random_.below(plant_->twigs + 1U);
         for (std::uint32_t index = 0; index < count; index += 1U) {
             const StemPoint at = stem_at(uniform(0.25F, 0.9F));
-            limb({at.x, at.y, at.angle + (side() * pi / 2.0F * uniform(0.5F, 0.9F)),
+            const float hand = side();
+            limb({at.x, at.y, at.angle + (hand * pi / 2.0F * uniform(0.5F, 0.9F)),
                   height_ * 0.1F * uniform(0.7F, 1.3F), girth_ * 0.25F},
                  0U, false);
         }
