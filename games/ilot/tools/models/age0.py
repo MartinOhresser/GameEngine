@@ -848,6 +848,10 @@ def patches(kept):
     return [(a, b) for a, b in zip(edges[::2], edges[1::2]) if b - a > 1e-6]
 
 
+# Wood just split, pale against the old hull: what was mended must read from the beach.
+BOIS_NEUF = Material("bois_neuf", 0xD6AC70, roughness=0.75, tint=True)
+
+
 def rowboat(v, name: str, stage: int, mended: tuple = ()) -> Model:
     """The rowboat stove in (stage 0), planked again (1) or fitted out (2): the same hull and origin.
     A stove in hull may have some of its holes mended already (keys of HOLES)."""
@@ -888,7 +892,7 @@ def rowboat(v, name: str, stage: int, mended: tuple = ()) -> Model:
     m.add(merge(*low), PLANCHE, bow)
     m.add(merge(*paint), Material("bande_peinte", 0x3E7E84, roughness=0.65, tint=True), bow)
     if fresh:
-        m.add(merge(*fresh), PLANCHE_CLAIRE, bow)
+        m.add(merge(*fresh), BOIS_NEUF, bow)
     # The flat stern, the keel and the stem.
     stern = [(half_beam(-L / 2) * u, gunwale(-L / 2) * abs(u) ** 2.0) for u in np.linspace(-1, 1, 11)]
     m.add(pieces.section(stern, 0.05).shaded(g, 0.08), PLANCHE_CLAIRE, bow, T.translate(-L / 2 + 0.03, 0, 0))
