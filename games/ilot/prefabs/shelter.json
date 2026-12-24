@@ -266,6 +266,17 @@
           "end_blue": 70
         }
       }
+    },
+    {
+      "name": "wake_in_shelter",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.95, "z": 1.0},
+        "checkpoint.Spot": {"rank": 2},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
     }
   ]
 }

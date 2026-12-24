@@ -26,6 +26,7 @@ import hands  # noqa: E402
 import hud  # noqa: E402
 import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
+import needs as hunger  # noqa: E402
 import story  # noqa: E402
 import tasks  # noqa: E402
 import water  # noqa: E402
@@ -41,7 +42,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs",
+    "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs", "checkpoint",
 ]
 
 BINDINGS = {
@@ -56,6 +57,7 @@ BINDINGS = {
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "next_page": {"key:right": 1, "pad:dpad_right": 1}, "last_page": {"key:left": 1, "pad:dpad_left": 1},
+    "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
 }
 
@@ -306,6 +308,7 @@ ACTION_FIELDS = {
     "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
     "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
     "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "stage_action", "built_action"),
+    "checkpoint.Return": ("action", "done_action"), "reserve.Stash": ("put", "take", "put_action", "take_action"),
 }
 
 
@@ -373,7 +376,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*story.prefabs(), *hands.species()]
+    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab()]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

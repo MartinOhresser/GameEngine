@@ -16,6 +16,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import needs
+
 GAME = Path(__file__).resolve().parent.parent
 SCENARIOS = GAME / "scenarios"
 RELIEF, STEP = GAME / "grids" / "heights.json", 3.0  # metres between two of its numbers
@@ -1136,7 +1138,8 @@ def the_first_noon(gerun):
 
 
 def the_whole_age(gerun):
-    p = Player(gerun, "the_whole_age", "The first age, from the wreck to the end, as a player in a hurry.")
+    p = needs.kept_fed(Player(gerun, "the_whole_age",
+                              "The first age, from the wreck to the end, as a player in a hurry."))
     for part in WHOLE:
         part(p)
         print(f"  {p.now} ticks, {p.now / 3600:.1f} min", flush=True)
