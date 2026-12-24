@@ -880,7 +880,7 @@ def the_wrong_sips(gerun):
     _, _, z, *_ = p.body()
     edge = min((name for name in p.places if name.startswith("sea_edge_") and p.places[name]["z"] > z + 10), key=lambda name: p.places[name]["z"])
     at = p.places[edge]
-    p.go(at["x"] - 3.2, at["z"], 0.8).look(at["x"], at["y"], at["z"]).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
+    p.go(at["x"] - 2.6, at["z"], 0.5).look(at["x"], at["y"], at["z"]).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
     fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
     boils(p).wait(30).look(*fire_over(p)).press("use").then("raw_pot.interact3d.Usable.uses == 1").then("water.reserve.Reserve.amount == 0")
     return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").on("step_rod").written()

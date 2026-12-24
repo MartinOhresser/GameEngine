@@ -96,9 +96,9 @@ def boiling(fire):
 def sea(start_z):
     """The edge of the sea, for who is thirsty and has found nothing better yet."""
     return [entity(f"sea_edge_{i + 1}", {
-        "transform3d.Position": xyz(isle.coast(start_z + along, -2.2), 0.05, start_z + along),
-        "collision3d.Box": {"width": 3.4, "height": 0.1, "depth": 4},
-        "interact3d.Usable": {"prompt": "do.drink", "action": "salty", "range": 3.2}}, while_on("step_water"))
+        "transform3d.Position": xyz(isle.coast(start_z + along, -1.9), 0.05, start_z + along),
+        "collision3d.Box": {"width": 4, "height": 0.1, "depth": 4},
+        "interact3d.Usable": {"prompt": "do.drink", "action": "salty", "range": 4}}, while_on("step_water"))
         for i, along in enumerate(SHORE)]
 
 
