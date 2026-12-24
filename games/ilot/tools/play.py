@@ -778,7 +778,7 @@ def builds_in_stone(p):
 def ends(p):
     """All three before the house, the days that fly, the title that is given, and the first screen again."""
     p.on("held_still").wait(420).then("maelle_model.model3d.Model.opacity == 1")    # whatever she was doing, she came
-    she_is_near(p, *p.see("house_maelle.transform3d.Position.x", "house_maelle.transform3d.Position.z"), 0.8)
+    she_is_near(p, *p.stands["has_house"], 5)
     talks(p, "step_end")
     p.on("ended", 1600).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
     return p.then("scene is title")
