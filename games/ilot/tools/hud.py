@@ -29,7 +29,7 @@ class words:
     CHATTER = words_home.CHATTER
     MEETINGS = words_home.MEETINGS | {
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
-        "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle"}
+        "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
     GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
              for step, lines in words_home.GOALS.items() if step in story.NAMES}
     # Under those of the step: what the pile still lacks, for who stands by it, and the fire in the storm.
@@ -220,6 +220,8 @@ def thoughts():
         *[entity(f"starts_{thought}", {"dialogue.Start": {"action": action, "talk": thought, "on": "thoughts",
                                                           "once": True, "busy": 2}})
           for action, thought in words.THOUGHTS.items()],
+        *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "busy": 1}})
+          for action, said in words_home.RETURNS.items()],
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
@@ -268,7 +270,7 @@ def news():
     return [
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
-        *small("tough", "glanced"), *small("lacking", "lacking"), *small("nothing_left", "nothing_left"),
+        *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("nothing_left", "nothing_left"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *hud.news("say.her_ship", "not_yet", size=27, seconds=2.4, at=(0.5, 0.36), colour=(236, 232, 222)),
@@ -334,7 +336,7 @@ def paused():
         # Settling in is long: each thing done there is kept.
         *[entity(None, press(done, "save_game", 30)) for done in (
             "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
-            "storm_over", "morning_comes", "week_half", "week_ready")]]
+            "storm_over", "morning_comes", "tells_task", "week_half", "week_ready")]]
 
 
 def everything():

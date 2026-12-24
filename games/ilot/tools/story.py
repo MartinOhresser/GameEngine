@@ -16,6 +16,7 @@ import make_island as isle
 import sea
 import settle
 import stores
+import tasks
 import water
 
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
@@ -399,17 +400,18 @@ def cabin_two():
     third = settle.CABIN_PLANKS // 3
     made = site("cabin_two", (5.2, 5.4), 3.4, 6, [
         {"plank": third, "wood": 4}, {"plank": third, "wood": 4, "rope": 1}, {"plank": third, "leaf": 6, "rope": 1}],
-        cabin_parts("cabin_two"), "cabin_two_built")
+        [*cabin_parts("cabin_two"), tasks.door()], "cabin_two_built")
     made["components"] |= tag("cabin_two")
     return made
 
 
 def her():
     """Maelle, with what she is spoken to by."""
-    made = maelle.prefab(when=there_while("raft_there"))
+    made = maelle.prefab("maelle_looks", when=there_while("raft_there", False, "she_is_in", True))
     made["parts"] += [settle.ear(),
                       settle.over_her("ship", spark(2.5), there_while("step_settle", False, "wreck_told", True)),
-                      settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits"))]
+                      settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits")),
+                      settle.over_her("tasks", spark(2.5), there_while("may_task", False, "tasks_told", True))]
     return made
 
 
@@ -556,7 +558,7 @@ def thread():
             made.append(entity(None, press(f"done_{NAMES[i - 1]}", f"begin_{name}", wait)))
             made += [entity(None, on(f"begin_{name}", "day", "tween2d.Settle.toward", hour))] if hour else []
     return made + [
-        *[store(kind) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried")],
+        *[entity(kind, store(kind)["components"], tasks.wanted(kind)) for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried")],
         # Three pieces of wood, and two stones.
         flag("wood_found", "found_wood"), entity(None, watch("wood", AMOUNT, "found_wood", 3), during("wake")),
         entity(None, watch("stone", AMOUNT, "done_wake", 2), while_on("step_wake", False, "wood_found")),
@@ -621,6 +623,7 @@ def everything(start):
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
         *settle.everything(at["wreck"], mark), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
+        *tasks.everything(start, at, at["maelle"]),
         *stores.everything(at["pile"], *come_back(start)),
         *ending(start),
         mark("shore", at["shore"], 1.8, there_while("step_fish", False, "caught_enough", True), near=6),

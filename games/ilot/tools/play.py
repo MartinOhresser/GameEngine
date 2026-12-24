@@ -798,6 +798,82 @@ def settling_in(p):
     return settles(rows_home(rescues(p)))
 
 
+def may_ask(p):
+    """Maelle home and something built for her: she says that she can help."""
+    rows_home(rescues(skips_to(p, "sail")))
+    p.press("wreck_is_told").wait(60).press("dryer_built").on("may_task").wait(60)
+    return meets(p, "tasks_told")
+
+
+def asks(p, task):
+    """What she is to do next, among her four answers; she sets off once they have talked."""
+    while p.see("talk.dialogue.Conversation.state") != 3:  # up to the question
+        p.press("talk_on", 2, 60)
+    for _ in range(("wood", "pick", "fish", "rest").index(task)):
+        p.press("menu_down", 2, 20)
+    p.press("accept", 2, 60)
+    for _ in range(12):
+        if not p.is_on("held_still"):
+            return p
+        p.press("talk_on", 2, 60)
+    return p.fail("she still talks")
+
+
+def meets_again(p):
+    """Another task: she is found where she is, and asked."""
+    return meets(p, "held_still")
+
+
+def she_is_near(p, x, z, far):
+    at = p.see("maelle.transform3d.Position.x", "maelle.transform3d.Position.z")
+    return p if math.dist(at, (x, z)) < far else p.fail(f"Maelle is at {at}, not at {(x, z)}")
+
+
+def works_at(p, trade):
+    """She walks to her place, and works there."""
+    p.until(f"her_{trade}.jobs.Workplace.working", lambda working: working == 1, 3000).wait(240)
+    return she_is_near(p, *p.see(f"her_{trade}.transform2d.Position.x", f"her_{trade}.transform2d.Position.y"), 1.2)
+
+
+def the_task_of_wood(gerun):
+    """Asked for wood, she goes to the trunk, cuts it up and brings two pieces into the store, again and again."""
+    p = Player(gerun, "the_task_of_wood", "Maelle asked for wood: the trunk, the way back, and two pieces in the store.")
+    works_at(asks(may_ask(p), "wood"), "wood")
+    p.until("wood.reserve.Reserve.amount", lambda wood: wood == 2, 4000).on("task_back")
+    works_at(p, "wood")
+    return p.then("wood.reserve.Reserve.amount == 2").written()
+
+
+def the_task_of_picking(gerun):
+    """Asked to pick, she comes back with a coconut and palm leaves; the play is left while she is at it."""
+    p = Player(gerun, "the_task_of_picking", "Maelle asked to pick, the play left and taken up as she works, a coconut and leaves.")
+    works_at(asks(may_ask(p), "pick"), "pick")
+    comes_back(leaves(p))
+    works_at(p, "pick").until("coconut.reserve.Reserve.amount", lambda nuts: nuts == 1, 5000).wait(10)
+    return p.then("leaf.reserve.Reserve.amount == 2").then("task_back.toggle.Toggle.on == true").written()
+
+
+def the_task_of_fishing(gerun):
+    """Asked for fish, she fishes from the shore; at night she goes home, and she is back at it in the morning."""
+    p = Player(gerun, "the_task_of_fishing", "Maelle asked for fish, home for the night, and one fish in the morning.")
+    works_at(asks(may_ask(p), "fish"), "fish").press("night_comes")
+    p.until("her_place.jobs.Workplace.working", lambda working: working == 1, 3000).wait(120)
+    she_is_near(p, *p.see("her_place.transform2d.Position.x", "her_place.transform2d.Position.y"), 1.2)
+    p.then("fish.reserve.Reserve.amount == 0").press("morning_comes")
+    works_at(p, "fish").until("fish.reserve.Reserve.amount", lambda fish: fish == 1, 5000)
+    return p.then("task_back.toggle.Toggle.on == true").written()
+
+
+def the_task_of_resting(gerun):
+    """Told to rest while she brings wood, she puts it down first, then goes back to her place and stays there."""
+    p = Player(gerun, "the_task_of_resting", "Maelle asked for wood, then told to rest: home, and nothing more is brought.")
+    works_at(asks(may_ask(p), "wood"), "wood")
+    asks(meets_again(p), "rest")
+    p.until("her_place.jobs.Workplace.working", lambda working: working == 1, 4000).wait(120)
+    she_is_near(p, *p.see("her_place.transform2d.Position.x", "her_place.transform2d.Position.y"), 1.2)
+    return p.wait(600).then("wood.reserve.Reserve.amount == 0").then("maelle_way.jobs.Worker.carry == 0").written()
+
+
 def the_settling_in(gerun):
     """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
     p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.")

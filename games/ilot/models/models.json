@@ -8096,6 +8096,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -8188,6 +8193,11 @@
       {
        "name": "pecher",
        "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "cueillir",
+       "duration": 2.8,
        "loop": true
       },
       {
@@ -8286,6 +8296,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -8378,6 +8393,11 @@
       {
        "name": "pecher",
        "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "cueillir",
+       "duration": 2.8,
        "loop": true
       },
       {
@@ -8476,6 +8496,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -8568,6 +8593,11 @@
       {
        "name": "pecher",
        "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "cueillir",
+       "duration": 2.8,
        "loop": true
       },
       {
@@ -8676,6 +8706,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -8768,6 +8803,11 @@
       {
        "name": "pecher",
        "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "cueillir",
+       "duration": 2.8,
        "loop": true
       },
       {
@@ -8876,6 +8916,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -8981,6 +9026,11 @@
        "loop": true
       },
       {
+       "name": "cueillir",
+       "duration": 2.8,
+       "loop": true
+      },
+      {
        "name": "saluer",
        "duration": 1.6,
        "loop": true
@@ -9083,6 +9133,11 @@
       {
        "name": "pecher",
        "duration": 3.6,
+       "loop": true
+      },
+      {
+       "name": "cueillir",
+       "duration": 2.8,
        "loop": true
       },
       {
