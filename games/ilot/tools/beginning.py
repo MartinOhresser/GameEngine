@@ -86,7 +86,7 @@ def boat():
     instead."""
     made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": STAGE}, {"plank": STAGE}, {"plank": STAGE, "rope": 1}], [
         modelled("stove_in", "barque_a", 0, 0, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
-        modelled("bottom", "barque_fond", 1, 1, (0, -0.08, 0), {"roll": 14, "pitch": -2}),
+        modelled("bottom", "barque_tiers_2", 1, 1, (0, -0.08, 0), {"roll": 14, "pitch": -2}),
         modelled("planked", "barque_b", 2, 2, (0, -0.05, 0), {"roll": 6}),
         piece("hull", 0, 2, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
                                             "collision3d.Solid": {}}),

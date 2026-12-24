@@ -848,8 +848,9 @@ def patches(kept):
     return [(a, b) for a, b in zip(edges[::2], edges[1::2]) if b - a > 1e-6]
 
 
-def rowboat(v, name: str, stage: int, patched=tuple(HOLES)) -> Model:
-    """The rowboat stove in (stage 0), planked again (1, where it is patched) or fitted out (2): the same hull and origin."""
+def rowboat(v, name: str, stage: int, mended: tuple = ()) -> Model:
+    """The rowboat stove in (stage 0), planked again (1) or fitted out (2): the same hull and origin.
+    A stove in hull may have some of its holes mended already (keys of HOLES)."""
     g = v.gen
     L, B, D = 3.9, 1.5, 0.62
     shape = dict(bow=1.9, stern=0.42, sheer=0.34, bottom=2.0)
@@ -874,11 +875,11 @@ def rowboat(v, name: str, stage: int, patched=tuple(HOLES)) -> Model:
             kept = HOLES.get((side, k), ((-0.5, 0.5),)) if stage < 2 else ((-0.5, 0.5),)
             k_ = (1.0, 0.86, 1.06, 0.92, 1.0)[k] * (0.82 if stage == 0 else 1.0)
             for start, end in kept:
-                broken = dict(splinter=0.07, gen=g) if stage == 0 and end - start < 0.99 else {}
+                broken = dict(splinter=0.07, gen=g) if stage == 0 and end - start < 0.99 and (side, k) not in mended else {}
                 plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.032, stations=v.detail(14, 8), lap=0.022,
                                       **broken, **shape)
                 (paint if k == 4 else low).append(plank.painted((k_, k_, k_)).shaded(g, 0.05))
-            if stage == 1 and (side, k) in patched:
+            if (stage == 1 or (side, k) in mended) and (side, k) in HOLES:
                 for start, end in patches(kept):
                     plank = pieces.strake(L, B, D, s0, s1, start, end, thickness=0.033, stations=v.detail(8, 4), lap=0.024, **shape)
                     fresh.append(plank.shaded(g, 0.08))
@@ -898,13 +899,13 @@ def rowboat(v, name: str, stage: int, patched=tuple(HOLES)) -> Model:
     ribs = []
     for x in np.linspace(-L * 0.4, L * 0.33, v.detail(7, 4)):
         for side in (-1, 1):
-            reach = 0.52 if stage == 0 and side > 0 and -0.1 < x < 0.5 else 0.95     # a broken rib
+            reach = 0.52 if stage == 0 and len(mended) < 4 and side > 0 and -0.1 < x < 0.5 else 0.95     # a broken rib
             ribs.append(pieces.sweep([on_hull(x, side * u, 0.042) for u in np.linspace(0.0, reach, v.detail(9, 5))], 0.022,
                                      sides=4, start=0.125))
     m.add(merge(*ribs).shaded(g, 0.1), MEMBRURE, bow)
     boards = [pieces.plank(L * (0.64 - 0.05 * abs(z)), 0.15, 0.022, g, wobble=0.02)
               .moved(-0.12, 0.115 + 0.018 * abs(z), z * 0.165).shaded(g, 0.1) for z in (-1, 0, 1)]
-    if stage > 0:
+    if stage > 0 or len(mended) >= 4:
         m.add(merge(*boards), PLANCHE_CLAIRE, bow)
     else:
         loose = pieces.plank(1.5, 0.17, 0.03, g, wobble=0.05).shaded(g, 0.12)
@@ -985,11 +986,23 @@ def barque_a(v):
     return rowboat(v, "barque_a", 0)
 
 
-@kit.model("barque_fond", lods=2, tags=TAGS + ("bateau", "chantier"))
-def barque_fond(v):
-    """The rowboat a third repaired, between barque_a and barque_b: its bottom is whole again, its upper planks are still
-    missing. Same origin and footprint as barque."""
-    return rowboat(v, "barque_fond", 1, ((1, 1), (1, 2), (-1, 2)))
+# The planks go back in three loads: the bottom of the big hole, then the two widest gaps, then the rest
+# (barque_b, which also closes the gunwale).
+MENDED = ((1, 1), (1, 2), (1, 3), (-1, 4))
+
+
+@kit.model("barque_tiers_1", lods=2, tags=TAGS + ("bateau", "chantier"))
+def barque_tiers_1(v):
+    """The stove in rowboat with a third of its planks back: pale new wood low on the worst side. Same
+    origin and footprint as barque."""
+    return rowboat(v, "barque_tiers_1", 0, MENDED[:2])
+
+
+@kit.model("barque_tiers_2", lods=2, tags=TAGS + ("bateau", "chantier"))
+def barque_tiers_2(v):
+    """Two thirds of the planks back: the rib and the floor boards mended, the gunwale still open. Same
+    origin and footprint as barque."""
+    return rowboat(v, "barque_tiers_2", 0, MENDED)
 
 
 @kit.model("barque_b", lods=2, tags=TAGS + ("bateau", "chantier"))

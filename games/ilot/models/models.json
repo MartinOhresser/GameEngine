@@ -1483,6 +1483,74 @@
    ]
   },
   {
+   "name": "barque_tiers_1",
+   "about": "The stove in rowboat with a third of its planks back: pale new wood low on the worst side. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_1.glb",
+       "triangles": 4476
+      },
+      {
+       "file": "barque_tiers_1.lod1.glb",
+       "triangles": 2276
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.009
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_tiers_2",
+   "about": "Two thirds of the planks back: the rib and the floor boards mended, the gunwale still open. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_tiers_2.glb",
+       "triangles": 4772
+      },
+      {
+       "file": "barque_tiers_2.lod1.glb",
+       "triangles": 2476
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.015
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "barque_b",
    "about": "The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no\n    oars yet. Same origin and footprint as barque.",
    "tags": [
@@ -3714,6 +3782,101 @@
       1.087,
       0.455,
       0.7
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "flaque",
+   "about": "A hollow in a shelf of dark rock, that the tide leaves full: 2.4 m across, low enough to step over. What fills\n    it is flaque_eau, at the same place: drawn apart, one sees through it.",
+   "tags": [
+    "age0",
+    "pierre"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "flaque_a.glb",
+       "triangles": 571
+      }
+     ],
+     "min": [
+      -1.434,
+      -0.25,
+      -1.216
+     ],
+     "max": [
+      1.389,
+      0.342,
+      1.356
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "flaque_b.glb",
+       "triangles": 577
+      }
+     ],
+     "min": [
+      -1.377,
+      -0.25,
+      -1.733
+     ],
+     "max": [
+      1.369,
+      0.351,
+      1.281
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "flaque_c.glb",
+       "triangles": 573
+      }
+     ],
+     "min": [
+      -1.323,
+      -0.25,
+      -1.445
+     ],
+     "max": [
+      1.356,
+      0.342,
+      1.424
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "flaque_eau",
+   "about": "The water of a flaque, still: to be drawn with some opacity, 0.15 m over the foot of the rock.",
+   "tags": [
+    "age0"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "flaque_eau.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -0.924,
+      0.0,
+      -0.936
+     ],
+     "max": [
+      0.94,
+      0.01,
+      0.936
      ],
      "sockets": []
     }
