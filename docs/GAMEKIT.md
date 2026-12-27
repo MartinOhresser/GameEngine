@@ -59,6 +59,28 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 - Le tag `ended` a un `toggle.Toggle` allumé dès `win` ou `lose` : une règle qui doit s'arrêter à ce moment prend `active("ended", inverse=True)`.
 - `kit.places["title_open_options"]` donne le milieu d'un bouton, pour cliquer dessus dans un scénario.
 
+## Le carnet de fabrication
+
+`gamekit.recipes` met à l'écran le module `recipes` : les catégories, les recettes de celle qu'on regarde (une silhouette pour ce qu'on ne connaît pas encore), ce que demande celle qu'on a choisie et ce qu'on en a, puis Fabriquer, Suivre ou Ne plus suivre. La recette suivie reste dans un encadré en haut à droite, carnet fermé.
+
+```python
+prefabs["hatchet"] = recipes.recipe("hatchet", "tools", needs=[("wood", 2, 0), ("stone", 1, 1)],
+                                    words="make.hatchet", line="make.hatchet.line", state=1,
+                                    action="got_hatchet")
+made += [{"name": "hatchet", "prefab": "hatchet"}]
+made += recipes.screen(kit, [("tools", "book.tools")], "craft", atlas="made", things="things")
+made += kit.pause(unless="craft_book")
+```
+
+- Les stocks sont des `reserve.Reserve` : ce qu'on y voit est ce que dépense la fabrication.
+- `recipe(...)` : `state=1` pour une recette connue d'avance ; `after="hatchet"` pour celle que la hachette débloque ; `unlock="action"` pour celle que le jeu débloque ; `closes=True` ferme le carnet en la fabriquant (un bâtiment, dont on choisit ensuite la place) ; `action` est ce que la fabriquer fait, une fois le jeu reparti. Un ingrédient `(sorte, quantité, image, True)` est exigé sans être pris.
+- `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
+- B ou le bouton du haut de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas, Tab ou les gâchettes changent de catégorie.
+- Le jeu est en pause tant que le carnet est ouvert. `kit.pause(unless="craft_book")` évite qu'Échap, qui le ferme, ouvre aussi la pause.
+- **Les autres menus du jeu qui écoutent les flèches et Entrée doivent disparaître** pendant que le carnet est ouvert (`shown("craft_book", True)` sur leurs boutons), sinon une touche presse les deux.
+
+Voir l'atelier de `games/kit_demo`.
+
 ## L'apparence
 
 `Theme` (voir [`theme.py`](../tools/gamekit/theme.py)) regroupe couleurs, polices, tailles et places. Pour que deux jeux ne se ressemblent pas, changer d'abord :

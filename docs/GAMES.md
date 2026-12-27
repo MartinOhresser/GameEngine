@@ -12,6 +12,7 @@ Certains de ces dossiers ne sont pas des jeux mais des exemples ou des essais (`
 | Bouger au clavier, voir des carrés | `games/move_sprite`, `games/pilot` | [PLATFORM.md](PLATFORM.md) |
 | Ramasser des objets, un score | `games/coin_dash` | [AUTHORING.md](AUTHORING.md) |
 | Sprites, caméra qui suit, murs, HUD, menus, inventaire, texte par langue | `games/treasure_run` | [RENDERING.md](RENDERING.md), [UI.md](UI.md) |
+| Carnet de fabrication : recettes par catégories, silhouettes, recette suivie | `games/kit_demo` (l'atelier) | [GAMEKIT.md](GAMEKIT.md#le-carnet-de-fabrication) |
 | Gravité, rebonds, monde généré sans fin, mort, meilleur score sauvegardé | `games/doodle_jump` | [DOODLE_JUMP.md](DOODLE_JUMP.md) |
 | Le même, de côté (défilement horizontal) | `games/sideways_jump` | [SIDEWAYS_JUMP.md](SIDEWAYS_JUMP.md) |
 | Une grille, des tuiles qui glissent, des gestes au doigt | `games/game_2048` | [GAME_2048.md](GAME_2048.md) |
