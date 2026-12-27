@@ -510,58 +510,76 @@ void act(ecs::World& world, Hand& hand, const grid2d::GridCursor& cursor, const 
     hand.holding = hand.holding && world.is_alive(item);
 }
 
+/// Whether this slot is of the container of a Stock, and holds some of what it keeps.
+bool keeps(const Place& place, const Stock& stock) {
+    return place.data.container == stock.container && place.kind == stock.kind;
+}
+
+/// Takes units away from the stacks of a Stock: the last ones lose first.
+void shrink(std::vector<Place>& places, const Stock& stock, std::uint32_t units) {
+    for (auto place = places.rbegin(); place != places.rend() && units > 0U; ++place) {
+        if (!keeps(*place, stock)) {
+            continue;
+        }
+        const std::uint32_t taken = std::min(place->quantity, units);
+        units -= taken;
+        place->quantity -= taken;
+        place->kind = place->quantity == 0U ? none : place->kind;
+    }
+}
+
+/// Asks for a new stack of a Stock, in an empty slot.
+bool start_stack(ecs::World& world, Place& place, const Stock& stock, std::uint32_t units) {
+    const auto* at = world.get<transform2d::Position>(place.slot);
+    const bool made =
+        request_with(world, stock.prefab, at == nullptr ? transform2d::Position{} : *at,
+                     {{"inventory.Item.kind", stock.kind},
+                      {"inventory.Item.categories", stock.categories},
+                      {"inventory.Item.max_stack", stock.max_stack},
+                      {"inventory.Item.quantity", units},
+                      {"inventory.Item.container", stock.container},
+                      {"inventory.Item.slot", place.data.index},
+                      {"inventory.Item.stored", 1.0}});
+    if (made) {
+        place.kind = stock.kind;
+        place.quantity = units;
+    }
+    return made;
+}
+
+/// Puts units into the stacks of a Stock, then into empty slots; returns what found no room.
+std::uint32_t grow(ecs::World& world, std::vector<Place>& places, const Stock& stock,
+                   std::uint32_t units) {
+    for (Place& place : places) {
+        if (keeps(place, stock)) {
+            const std::uint32_t added = std::min(place.room(stock), units);
+            place.quantity += added;
+            units -= added;
+        }
+    }
+    for (Place& place : places) {
+        const bool free = place.data.container == stock.container && place.empty();
+        const std::uint32_t added = free ? std::min(place.room(stock), units) : 0U;
+        if (added > 0U && start_stack(world, place, stock, added)) {
+            units -= added;
+        }
+    }
+    return units;
+}
+
 /// Makes the stacks of one Stock agree with its Reserve; what they hold is kept up in places.
 void agree(ecs::World& world, std::vector<Place>& places, Stock& stock, std::uint32_t wanted) {
     std::uint32_t placed = 0;
     for (const Place& place : places) {
-        placed += place.data.container == stock.container && place.kind == stock.kind
-                      ? place.quantity
-                      : 0U;
+        placed += keeps(place, stock) ? place.quantity : 0U;
     }
-    // Too many: the last stacks lose first.
-    for (auto place = places.rbegin(); place != places.rend() && placed > wanted; ++place) {
-        if (place->data.container != stock.container || place->kind != stock.kind) {
-            continue;
-        }
-        const std::uint32_t taken = std::min(place->quantity, placed - wanted);
-        placed -= taken;
-        place->quantity -= taken;
-        place->kind = place->quantity == 0U ? none : place->kind;
+    stock.unplaced = 0U;
+    if (placed > wanted) {
+        shrink(places, stock, placed - wanted);
+    } else {
+        stock.unplaced = grow(world, places, stock, wanted - placed);
     }
-    // Too few: the stacks there are fill first, then the empty slots.
-    for (const bool filling : {true, false}) {
-        for (Place& place : places) {
-            if (placed >= wanted) {
-                break;
-            }
-            if (place.data.container != stock.container || place.empty() == filling) {
-                continue;
-            }
-            const std::uint32_t added = std::min(place.room(stock), wanted - placed);
-            if (added == 0U) {
-                continue;
-            }
-            if (place.empty()) {
-                const auto* at = world.get<transform2d::Position>(place.slot);
-                if (!request_with(world, stock.prefab,
-                                  at == nullptr ? transform2d::Position{} : *at,
-                                  {{"inventory.Item.kind", stock.kind},
-                                   {"inventory.Item.categories", stock.categories},
-                                   {"inventory.Item.max_stack", stock.max_stack},
-                                   {"inventory.Item.quantity", added},
-                                   {"inventory.Item.container", stock.container},
-                                   {"inventory.Item.slot", place.data.index},
-                                   {"inventory.Item.stored", 1.0}})) {
-                    break;
-                }
-                place.kind = stock.kind;
-            }
-            place.quantity += added;
-            placed += added;
-        }
-    }
-    stock.placed = placed;
-    stock.unplaced = wanted - placed;
+    stock.placed = wanted - stock.unplaced;
 }
 
 /// Gives a loose item to the Reserve that counts its kind, as far as there is room; returns how
