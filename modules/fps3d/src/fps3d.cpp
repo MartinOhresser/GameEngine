@@ -277,14 +277,35 @@ Vec3 keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk, V
     return {0.0F, 0.0F, 0.0F};
 }
 
+/// The normal of the ground the body stands on; straight up when it stands on none.
+Vec3 footing_of(const ecs::World& world, ecs::Entity entity) {
+    const auto* contacts = world.get<collision3d::Contacts>(entity);
+    return contacts != nullptr && contacts->grounded
+               ? normalize(Vec3{contacts->ground_x, contacts->ground_y, contacts->ground_z})
+               : up;
+}
+
+/// How it walked, as a level vector as long as its speed along the ground: a slope keeps only a
+/// part of that speed level, which must not be taken for the speed it walked at.
+Vec3 walked(Vec3 velocity, Vec3 normal) {
+    const Vec3 flat{velocity.x, 0.0F, velocity.z};
+    const float level = length(flat);
+    if (level <= 1e-6F) {
+        return flat;
+    }
+    return flat * (length(velocity - (normal * dot(velocity, normal))) / level);
+}
+
 /// The velocity of one Walk for this tick, which would go at `target` along the ground.
 void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d::Velocity& speed,
            Vec3 target, float step, float ground) {
     Vec3 velocity{speed.x, speed.y, speed.z};
     const bool asked = dot(target, target) > 0.0F;
+    const Vec3 normal = footing_of(world, entity);
     Vec3 flat{velocity.x, 0.0F, velocity.z};
     if (walk.grounded) {
-        flat = approach(flat, target, (asked ? walk.acceleration : walk.braking) * step);
+        flat = approach(walked(velocity, normal), target,
+                        (asked ? walk.acceleration : walk.braking) * step);
     } else if (asked) {
         flat = approach(flat, target, walk.acceleration * std::max(walk.air, 0.0F) * step);
     }
@@ -297,11 +318,6 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     } else if (walk.grounded) {
         // Along the ground it stands on, at the same speed, pressed onto it by a tick of gravity
         // so that it keeps touching it (the collisions take that part away).
-        const auto* contacts = world.get<collision3d::Contacts>(entity);
-        const Vec3 normal =
-            contacts != nullptr && contacts->grounded
-                ? normalize(Vec3{contacts->ground_x, contacts->ground_y, contacts->ground_z})
-                : up;
         Vec3 along = flat - (normal * dot(flat, normal));
         const float wanted = length(flat);
         const float got = length(along);

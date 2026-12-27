@@ -318,6 +318,27 @@ TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going do
     CHECK(where(stairs, down).z > 0.0F);
 }
 
+TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a slope") {
+    for (const float angle : {10.0F, 25.0F, 35.0F, 45.0F}) {
+        // Looking down -Z, the way the slope rises: up, back down, and across.
+        for (const float yaw : {0.0F, 180.0F, 90.0F}) {
+            ge::app::App app = game();
+            const float rise = angle * 3.14159265F / 180.0F;
+            box(app, {0.0F, -0.5F * std::cos(rise), -0.5F * std::sin(rise)}, {60.0F, 1.0F, 80.0F},
+                angle);
+            const ge::ecs::Entity body = walker(app, {0.0F, 0.3F, 0.0F});
+            app.world().get<fps3d::Look>(body)->yaw = yaw;
+            live(app).set("move_y", -1.0F);
+            app.run_frames(60);
+            const transform3d::Position from = where(app, body);
+            app.run_frames(60);
+            const transform3d::Position& to = where(app, body);
+            const ge::Vec3 went{to.x - from.x, to.y - from.y, to.z - from.z};
+            CHECK(std::abs(ge::length(went) - 4.0F) < 0.05F);
+        }
+    }
+}
+
 TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it cannot walk up") {
     ge::app::App gentle = game();
     box(gentle, {0.0F, -0.5F, 0.0F}, {40.0F, 1.0F, 40.0F}, 25.0F);
