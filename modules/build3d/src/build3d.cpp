@@ -354,13 +354,13 @@ bool taken(ecs::World& world, const Plot& plot, const Plan& plan) {
 /// Whether another Site is closer than `gap`.
 bool crowded(ecs::World& world, const Plot& plot, float gap) {
     bool found = false;
-    world.each<const Site, const transform3d::Position>([&](ecs::Entity entity, const Site& site,
-                                                            const transform3d::Position& at) {
-        const auto* turned = world.get<transform3d::Rotation>(entity);
-        const Plot other{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw, site.width,
-                         site.depth};
-        found = found || overlaps(plot, other, gap);
-    });
+    world.each<const Site, const transform3d::Position>(
+        [&](ecs::Entity entity, const Site& site, const transform3d::Position& at) {
+            const auto* turned = world.get<transform3d::Rotation>(entity);
+            const Plot other{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw,
+                             site.width, site.depth};
+            found = found || overlaps(plot, other, gap);
+        });
     return found;
 }
 
