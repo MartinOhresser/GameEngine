@@ -235,7 +235,7 @@ def lights(p):
 
 
 def eats_shells(p):
-    """Three from the nearest pools, opened and eaten by the fire."""
+    """Three from the sand nearby, opened and eaten by the fire."""
     p.on("step_shells", 400)
     while amount(p, "shell") < 3:
         left = [name for name in p.places if name.startswith("shell_") and "ashore" not in name and p.see(f"{name}.renew.Spot.state") == 2]
@@ -881,8 +881,8 @@ def skips_water(p):
 
 
 def the_first_shells(gerun):
-    """The rock pools: three shellfish, eaten by the fire."""
-    p = skips_to(Player(gerun, "the_first_shells", "Three shellfish from the rock pools, eaten by the fire."), "shells")
+    """The beach: three shellfish, eaten by the fire."""
+    p = skips_to(Player(gerun, "the_first_shells", "Three shellfish of the beach, eaten by the fire."), "shells")
     p.press("lights")       # (as if it burnt)
     return eats_shells(p).on("step_water").then("eaten_shells.rules.Number.value == 3").then("shell.reserve.Reserve.amount == 0").written()
 

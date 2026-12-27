@@ -52,7 +52,7 @@ bag = Bag(hud, {"wood": Thing("wood", "thing.wood", stack=5, drop="on_ground_woo
                 "berry": Thing("berry", "thing.berry", stack=10, use=("bag.eat", "eats", 1), drop="on_ground_berry")})
 scene += bag.stocks() + bag.screen()               # les réserves, puis la page
 prefabs = {**bag.prefabs(), "on_ground_wood": {...}, "on_ground_berry": {...}}
-scene += kit.pause(busy="bag")                     # Échap ferme le sac, sans ouvrir la pause
+scene += kit.pause()                               # Échap ferme le sac, sans ouvrir la pause
 ```
 
 - **Un seul compte** : chaque chose est une `reserve.Reserve`, que lisent aussi les prix, les chantiers et les jauges ([ADR 0027](adr/0027-inventaire-et-stocks.md)). Un jeu qui a déjà ses réserves leur ajoute `bag.stock(sorte)["inventory.Stock"]`.

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_slot",
+  "image": "kit_slot.png",
+  "cell_width": 186,
+  "cell_height": 186,
+  "filter": "linear"
+}

@@ -130,7 +130,8 @@ def fire(at):
     return [
         entity("fire", on_ground(at, lean=1), {
             "model3d.Model": {"model": "feu_de_camp"}, "model3d.Switch": {"part": "allume", "off": "eteint"}},
-            bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")),
+            bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit"), there_while("hearth_laid")),
+        flag("hearth_laid", "fed"),     # there is nothing here before the player lays wood
         *flames, flag("fire_lit", "lights"), flag("two_logs", "logs_laid"), flag("fire_fed", "night_is_fed", "slept"),
         # Lighting it.
         entity(None, spend("feed", "wood", 1, "fed", "no_wood")), number("logs"), entity(None, add("fed", "logs", VALUE, 1)),
