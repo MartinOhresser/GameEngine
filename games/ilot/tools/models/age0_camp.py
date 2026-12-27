@@ -710,7 +710,6 @@ def source(v):
             _stone(v, (1.3, 1.5, 1.0), (-1.95, -0.7, -1.2)), _stone(v, (1.2, 1.4, 0.95), (1.85, -0.7, -1.25)),
             _stone(v, (3.6, 3.1, 1.3), (0.1, -0.7, -2.1), 2.2 + 0.6, flat=0.35)]
     m.add(merge(*face).shaded(g, 0.12), PIERRE)
-    m.add(pieces.box(1.0, 0.7, 0.05).moved(0.0, 0.7, -1.2), TROU)
     # The bed: gravel under the water, wet earth, then the grass of the hill up to where the ground takes over.
     sides = 22
     turn = np.arange(sides) * TAU / sides
@@ -753,6 +752,20 @@ def source(v):
             ferns.append(f.at(T.translate(x, y, z), T.rotate_y(k * TAU / 7 + g.uniform(-0.3, 0.3)),
                               T.rotate_z(g.uniform(0.4, 0.9))).shaded(g, 0.15))
     m.add(merge(*ferns), FOUGERE)
+    # The hole: a crack worn round, no side of it straight, that narrows as it goes in, well under what overhangs it; and what fell from it.
+    turn = np.arange(13) * TAU / 13 + g.uniform(-0.12, 0.12, 13)
+    mouth = 1 + 0.1 * np.sin(turn * 2 + 0.9) + 0.1 * np.sin(turn * 3 + 0.4) + g.uniform(-0.09, 0.09, 13)
+
+    def lip(share, z, rough=0.0):
+        return np.array([(share * w * 0.36 * math.cos(a) + 0.02, 0.95 + share * w * 0.21 * math.sin(a), z + g.uniform(-rough, rough))
+                         for a, w in zip(turn, mouth)])
+
+    rings = [lip(0.4, -1.5), lip(0.75, -1.22, 0.03), lip(1.0, -1.02, 0.04), lip(1.5, -0.95, 0.05), lip(2.6, -0.98, 0.05)]
+    m.add(pieces.loft(rings[:2], True, False), TROU)
+    m.add(pieces.loft(rings[1:3], False, False).shaded(g, 0.2), PIERRE_SOMBRE)
+    m.add(pieces.loft(rings[2:], False, False).shaded(g, 0.16), PIERRE)
+    m.add(merge(*[_stone(v, size, at, points=(14, 9), flat=0.2) for size, at in (
+        ((0.62, 1.5, 0.5), (-0.52, -0.6, -0.86)), ((0.5, 1.45, 0.46), (0.5, -0.6, -0.84)))]).shaded(g, 0.12), PIERRE)
     m.socket("eau", T.translate(0, -POOL_LOW, 0.2))
     return m
 

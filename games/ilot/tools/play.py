@@ -809,8 +809,8 @@ def ends(p):
 
 def is_helped(p):
     """Maelle is asked for wood, and goes on with it until the house stands. At night she sleeps: so does the player."""
-    if p.see("turn.rules.Number.value") > 64.5:   # (days.NIGHT is 67.2) the talk and her way there take a while
-        p.on("may_rest", 9000)
+    if p.see("turn.rules.Number.value") > 66:     # (days.NIGHT is 67.2)
+        p.on("may_rest", 6000)
         x, z = CABIN
         p.go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z).press("use", 2, 400)
         p.until("is_night.toggle.Toggle.on", lambda night: not night)
@@ -1039,7 +1039,11 @@ def the_night_of_maelle(gerun):
         p.wait(120).then("maelle_model.model3d.Model.opacity <= 0.05").press("morning_comes").wait(60)
         p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
         works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
-    return p.press("morning_comes").wait(60).written()
+    p.press("morning_comes")
+    for early in (100, 215):    # the morning comes as she is at her door, then as she fades: she is not left inside for the day
+        works_at(p, "pick").press("night_comes").on("she_enters", 4000).wait(early).press("morning_comes").wait(300)
+        p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
+    return works_at(p, "pick").written()
 
 
 def the_settling_in(gerun):

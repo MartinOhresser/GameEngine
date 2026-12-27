@@ -320,7 +320,10 @@ def nights():
         entity(None, watch("her_door", "jobs.Workplace.working", "she_is_at_door", 1, once=False), while_on("she_turns_in")),
         entity(None, press("she_is_at_door", "she_steps_in", 3)),
         *[entity(None, on("she_steps_in", "maelle_spot", axis, 0, **{"from": "her_door", "from_field": axis})) for axis in (X, Z)],
-        entity(None, press("she_is_at_door", "she_fades", 200)), entity(None, press("she_fades", "she_is_inside", 40)),
+        # Who sleeps may bring the morning before she is in: she then stays out, and is seen.
+        entity(None, press("she_is_at_door", "she_may_fade", 200)), entity(None, press("she_may_fade", "she_fades"), while_on("she_enters")),
+        entity(None, press("she_fades", "she_may_be_in", 40)), entity(None, press("she_may_be_in", "she_is_inside"), while_on("she_enters")),
+        entity(None, press("morning_comes", "she_is_seen", 50)), entity(None, on("she_is_seen", "maelle_model", alpha, 1)),
         flag("she_is_in", "she_is_inside", "morning_comes"),
         entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)])),
         entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)]), while_on("she_is_in")),

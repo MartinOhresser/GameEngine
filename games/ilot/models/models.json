@@ -2947,11 +2947,11 @@
      "files": [
       {
        "file": "source.glb",
-       "triangles": 2622
+       "triangles": 2769
       },
       {
        "file": "source.lod1.glb",
-       "triangles": 1610
+       "triangles": 1741
       }
      ],
      "min": [
