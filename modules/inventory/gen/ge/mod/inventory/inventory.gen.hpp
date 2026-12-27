@@ -104,7 +104,7 @@ struct Transfer {
     [[nodiscard]] friend bool operator==(const Transfer&, const Transfer&) = default;
 };
 
-/// Picks items up and puts them down on the cells of a board. Give the same entity a grid2d.GridCursor (the pointer, the keys or a pad move it) and give each Slot a grid2d.GridPos on that board: the slot under the Hand is the one on the cursor's cell. A click (or accept) of the cursor, or the action select, picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); select acts on the cursor's last cell even when the pointer has left the board. On a cell without a slot nothing happens. cancel lets go. use uses the item under the cursor (see Item: used_action is raised too, whatever the item; an item without a use_action cannot be used), drop puts one of it into the world and drop_all the whole stack (of the held item while one is held): what is made appears at the transform2d.Position of the entity that answers to drop_from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). moved_action, dropped_action and refused_action tell what happened, for a sound. The slots of one board may belong to several containers (a hotbar above a backpack, a bag beside a chest): the Hand moves items between them. An action left out is none: it does nothing. The Hand's own Position is put at the centre of the cell (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held, the one of held_container and held_slot. A Disabled Hand does nothing and lets go.
+/// Picks items up and puts them down on the cells of a board. Give the same entity a grid2d.GridCursor (the pointer, the keys or a pad move it) and give each Slot a grid2d.GridPos on that board: the slot under the Hand is the one on the cursor's cell. A click (or accept) of the cursor, or the action select, picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); select acts on the cursor's last cell even when the pointer has left the board. On a cell without a slot nothing happens. cancel lets go. use uses the item under the cursor (see Item: used_action is raised too, whatever the item; an item without a use_action cannot be used), drop puts one of it into the world and drop_all the whole stack (of the held item while one is held): what is made appears at the transform2d.Position of the entity that answers to drop_from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). moved_action, dropped_action and refused_action tell what happened, for a sound. The slots of one board may belong to several containers (a hotbar above a backpack, a bag beside a chest): the Hand moves items between them. An action left out is none: it does nothing. The Hand's own Position is put at the centre of the cell (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held, the one of held_container and held_slot. With lift above 0, the held item is shown over the cell of the Hand, lift pixels higher, instead of in its slot. The module keeps on_item (there is an item under it, or in it), can_use and can_drop (what can be done with it), for what shows the keys to press. A Disabled Hand does nothing and lets go.
 struct Hand {
     std::uint32_t select = 4294967295U;
     std::uint32_t cancel = 4294967295U;
@@ -121,6 +121,10 @@ struct Hand {
     bool holding = false;
     std::uint32_t held_container = 0U;
     std::uint32_t held_slot = 0U;
+    float lift = 0.0F;
+    bool on_item = false;
+    bool can_use = false;
+    bool can_drop = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(select);
@@ -138,6 +142,10 @@ struct Hand {
         hasher.add(holding);
         hasher.add(held_container);
         hasher.add(held_slot);
+        hasher.add(lift);
+        hasher.add(on_item);
+        hasher.add(can_use);
+        hasher.add(can_drop);
     }
 
     [[nodiscard]] friend bool operator==(const Hand&, const Hand&) = default;
@@ -168,7 +176,7 @@ struct Stock {
     [[nodiscard]] friend bool operator==(const Stock&, const Stock&) = default;
 };
 
-/// Makes the text2d.Text of the entity tell about the item that is under the oldest Hand that is not Disabled (the held one while one is held): what 0 shows its name, 1 what using it does (its use_text), 2 its own text while the item can be dropped, 3 its own text while it can be used (the key to press, beside the words). {value} is its quantity. It is invisible (alpha 0) when there is nothing to tell, and shown at alpha otherwise.
+/// Makes the text2d.Text of the entity tell about the item that is under the oldest Hand that is not Disabled (the held one while one is held): what 0 shows its name, 1 what using it does (its use_text). {value} is its quantity. It is invisible (alpha 0) when there is nothing to tell, and shown at alpha otherwise.
 struct Caption {
     std::uint32_t what = 0U;
     std::uint32_t alpha = 255U;
@@ -201,9 +209,9 @@ void lay_out(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void show(::ge::ecs::World& world);
 
-/// Writes what every Caption tells about the item under the Hand.
+/// Says on every Hand what can be done with the item under it, shows the held ones over their Hand, and writes the Captions.
 /// Runs in FixedUpdate.
-void caption(::ge::ecs::World& world);
+void tell(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

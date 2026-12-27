@@ -756,7 +756,7 @@ TEST_CASE("inventory: a wanted item that finds no room stays where it is, and sa
 TEST_CASE("inventory: captions tell about the item under the hand") {
     StockWorld w;
     std::vector<ge::ecs::Entity> words;
-    for (const std::uint32_t what : {0U, 1U, 2U, 3U}) {
+    for (const std::uint32_t what : {0U, 1U}) {
         words.push_back(w.h.w.app.world().spawn());
         text2d::Text text;
         text.string = 7U;
@@ -773,8 +773,18 @@ TEST_CASE("inventory: captions tell about the item under the hand") {
     CHECK(told(0).string == 40U);
     CHECK(told(0).value == 3.0);
     CHECK(told(1).string == 41U);
-    CHECK(told(2).string == 7U); // its own words
-    CHECK(told(3).alpha == 200U);
+    CHECK(w.h.hand().on_item);
+    CHECK(w.h.hand().can_use);
+    CHECK(w.h.hand().can_drop);
+    // Held, it is shown over the hand wherever that goes.
+    w.h.w.app.world().get<inventory::Hand>(w.h.cursor)->lift = 6.0F;
+    w.h.press("down");
+    w.run(3);
+    w.h.w.app.world().each<const inventory::Item, const transform2d::Position>(
+        [](ge::ecs::Entity /*entity*/, const auto& /*item*/, const transform2d::Position& at) {
+            CHECK(at.x == 95.0F);
+            CHECK(at.y == 44.0F);
+        });
     // Closed, the bag tells nothing, and its items go with their slots.
     CHECK(w.h.w.app.world().insert(w.h.cursor, transform2d::Disabled{}));
     w.h.w.app.world().each<const inventory::Slot>([&](ge::ecs::Entity slot, const auto& /*s*/) {

@@ -5303,6 +5303,18 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "lift": {
+              "type": "number"
+            },
+            "on_item": {
+              "type": "boolean"
+            },
+            "can_use": {
+              "type": "boolean"
+            },
+            "can_drop": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -19739,6 +19751,18 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "lift": {
+                    "type": "number"
+                  },
+                  "on_item": {
+                    "type": "boolean"
+                  },
+                  "can_use": {
+                    "type": "boolean"
+                  },
+                  "can_drop": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

@@ -420,6 +420,14 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.held_container = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "held_slot") {
             component.held_slot = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "lift") {
+            component.lift = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "on_item") {
+            component.on_item = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "can_use") {
+            component.can_use = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "can_drop") {
+            component.can_drop = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -475,6 +483,18 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "held_slot") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->held_slot)};
+    }
+    if (field == "lift") {
+        return ::ge::app::Scalar{static_cast<double>(component->lift)};
+    }
+    if (field == "on_item") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on_item)};
+    }
+    if (field == "can_use") {
+        return ::ge::app::Scalar{static_cast<bool>(component->can_use)};
+    }
+    if (field == "can_drop") {
+        return ::ge::app::Scalar{static_cast<bool>(component->can_drop)};
     }
     return std::nullopt;
 }
@@ -546,10 +566,26 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->held_slot = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "lift") {
+        component->lift = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "on_item") {
+        component->on_item = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "can_use") {
+        component->can_use = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "can_drop") {
+        component->can_drop = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 15> component_4_fields{{{"select", "u32", "action", false}, {"cancel", "u32", "action", false}, {"use", "u32", "action", false}, {"drop", "u32", "action", false}, {"drop_all", "u32", "action", false}, {"drop_from", "u32", "tag", false}, {"moved_action", "u32", "action", false}, {"used_action", "u32", "action", false}, {"dropped_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"cursor_frame", "u32", "", false}, {"holding_frame", "u32", "", false}, {"holding", "bool", "", false}, {"held_container", "u32", "container", false}, {"held_slot", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_4_fields{{{"select", "u32", "action", false}, {"cancel", "u32", "action", false}, {"use", "u32", "action", false}, {"drop", "u32", "action", false}, {"drop_all", "u32", "action", false}, {"drop_from", "u32", "tag", false}, {"moved_action", "u32", "action", false}, {"used_action", "u32", "action", false}, {"dropped_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"cursor_frame", "u32", "", false}, {"holding_frame", "u32", "", false}, {"holding", "bool", "", false}, {"held_container", "u32", "container", false}, {"held_slot", "u32", "", false}, {"lift", "f32", "", false}, {"on_item", "bool", "", false}, {"can_use", "bool", "", false}, {"can_drop", "bool", "", false}}};
 
 void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -718,9 +754,9 @@ constexpr std::array<std::string_view, 1> system_3_reads{"inventory.Slot"};
 constexpr std::array<std::string_view, 3> system_3_writes{"inventory.Stock", "inventory.Item", "reserve.Reserve"};
 constexpr std::array<std::string_view, 1> system_4_reads{"inventory.Slot"};
 constexpr std::array<std::string_view, 4> system_4_writes{"transform2d.Position", "sprite2d.Sprite", "text2d.Text", "transform2d.Hidden"};
-constexpr std::array<std::string_view, 6> system_5_reads{"inventory.Caption", "inventory.Hand", "inventory.Item", "inventory.Slot", "grid2d.GridCursor", "grid2d.GridPos"};
-constexpr std::array<std::string_view, 1> system_5_writes{"text2d.Text"};
-constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"inventory.hand", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"inventory.transfer", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"inventory.gather", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"inventory.lay_out", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"inventory.show", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"inventory.caption", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
+constexpr std::array<std::string_view, 6> system_5_reads{"inventory.Caption", "inventory.Item", "inventory.Slot", "grid2d.GridCursor", "grid2d.GridPos", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 3> system_5_writes{"inventory.Hand", "text2d.Text", "transform2d.Position"};
+constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"inventory.hand", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"inventory.transfer", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"inventory.gather", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"inventory.lay_out", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"inventory.show", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"inventory.tell", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
 
 constexpr std::array<std::string_view, 6> depends{"transform2d", "sprite2d", "text2d", "grid2d", "reserve", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -739,7 +775,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &gather, "inventory.gather", ::ge::app::Order::between({"inventory.transfer"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &lay_out, "inventory.lay_out", ::ge::app::Order::between({"inventory.gather", "reserve.flow"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &show, "inventory.show", ::ge::app::Order::between({"inventory.lay_out"}, {}));
-    app.add_system(::ge::app::Stage::FixedUpdate, &caption, "inventory.caption", ::ge::app::Order::between({"inventory.show"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &tell, "inventory.tell", ::ge::app::Order::between({"inventory.show"}, {}));
 }
 
 } // namespace ge::mod::inventory

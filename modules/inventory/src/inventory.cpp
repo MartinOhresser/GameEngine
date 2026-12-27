@@ -614,19 +614,32 @@ bool pick_up(ecs::World& world, ecs::Entity entity, const Gatherer& gatherer) {
     return placed || (item != nullptr && item->quantity < before);
 }
 
-/// What the oldest Hand at work is on, for the Captions.
-ecs::Entity told_about(ecs::World& world) {
-    std::optional<std::pair<Hand, grid2d::GridCursor>> active;
-    world.each<const Hand, const grid2d::GridCursor>(
-        [&](ecs::Entity entity, const Hand& hand, const grid2d::GridCursor& cursor) {
-            if (!active && !world.has<transform2d::Disabled>(entity)) {
-                active = std::pair(hand, cursor);
-            }
-        });
-    if (!active || (!active->first.holding && !active->second.over)) {
+/// Says on a Hand what can be done with the item it is on, and shows a held one over it; that item.
+ecs::Entity look_at_item(ecs::World& world, ecs::Entity entity) {
+    auto& hand = *world.get<Hand>(entity);
+    hand.on_item = false;
+    hand.can_use = false;
+    hand.can_drop = false;
+    const grid2d::GridCursor& cursor = *world.get<grid2d::GridCursor>(entity);
+    if (world.has<transform2d::Disabled>(entity) || (!hand.holding && !cursor.over)) {
         return {};
     }
-    return item_at_hand(world, active->first, active->second);
+    const ecs::Entity found = item_at_hand(world, hand, cursor);
+    const Item* item = found.is_null() ? nullptr : world.get<Item>(found);
+    if (item == nullptr) {
+        return {};
+    }
+    const bool free = is_free(world, *item);
+    hand.on_item = true;
+    hand.can_use = free && item->use_action != none && item->quantity >= item->use_spends;
+    hand.can_drop = free && item->drop_prefab != none;
+    const auto* over = world.get<transform2d::Position>(entity);
+    auto* place = world.get<transform2d::Position>(found);
+    if (hand.holding && hand.lift > 0.0F && over != nullptr && place != nullptr) {
+        place->x = over->x;
+        place->y = over->y - hand.lift;
+    }
+    return found;
 }
 
 } // namespace
@@ -797,32 +810,32 @@ void show(ecs::World& world) {
     }
 }
 
-void caption(ecs::World& world) {
-    std::vector<std::pair<ecs::Entity, Caption>> captions;
-    world.each<const Caption, const text2d::Text>(
-        [&captions](ecs::Entity entity, const Caption& caption, const text2d::Text& /*text*/) {
-            captions.emplace_back(entity, caption);
+void tell(ecs::World& world) {
+    std::vector<ecs::Entity> hands;
+    world.each<const Hand, const grid2d::GridCursor>(
+        [&hands](ecs::Entity entity, const Hand& /*hand*/, const grid2d::GridCursor& /*cursor*/) {
+            hands.push_back(entity);
         });
-    if (captions.empty()) {
-        return;
-    }
-    const ecs::Entity told = told_about(world);
-    const Item* item = told.is_null() ? nullptr : world.get<Item>(told);
-    for (const auto& [entity, caption] : captions) {
-        auto& text = *world.get<text2d::Text>(entity);
-        const std::uint32_t words = item == nullptr      ? none
-                                    : caption.what == 0U ? item->name
-                                    : caption.what == 1U ? item->use_text
-                                                         : text.string;
-        const bool possible = item != nullptr && (caption.what == 2U   ? item->drop_prefab != none
-                                                  : caption.what == 0U ? true
-                                                                       : item->use_action != none);
-        text.alpha = possible && words != none ? caption.alpha : 0U;
-        if (text.alpha != 0U) {
-            text.string = words;
-            text.value = static_cast<double>(item->quantity);
+    std::optional<ecs::Entity> told; // by the oldest Hand at work
+    for (const ecs::Entity entity : hands) {
+        const ecs::Entity item = look_at_item(world, entity);
+        if (!told && !world.has<transform2d::Disabled>(entity)) {
+            told = item;
         }
     }
+    const Item* item = !told || told->is_null() ? nullptr : world.get<Item>(*told);
+    world.each<const Caption, text2d::Text>(
+        [item](ecs::Entity /*entity*/, const Caption& caption, text2d::Text& text) {
+            const std::uint32_t told_use =
+                item == nullptr || item->use_action == none ? none : item->use_text;
+            const std::uint32_t words =
+                caption.what == 1U ? told_use : (item == nullptr ? none : item->name);
+            text.alpha = words == none ? 0U : caption.alpha;
+            if (words != none) {
+                text.string = words;
+                text.value = static_cast<double>(item->quantity);
+            }
+        });
 }
 
 } // namespace ge::mod::inventory
