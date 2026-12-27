@@ -31,8 +31,8 @@ PANEL = (920, 580)     # fits at the largest size of the interface (720 / 1.2)
 # The open book, on paper: as wide as a 4/3 window, and with its bookmarks as high as the largest size of the
 # interface leaves (600). Its parts are placed from its centre, DROP under the centre of the window.
 SPREAD, DROP = (960, 536), 20
-ROW, MARK, CROSS = (420, 60), (132, 48), (40, 40)    # a recipe of the list, a bookmark, what closes
-ON_PAGE = (200, 50)    # make, follow
+ROW, MARK, CROSS = (420, 54), (132, 48), (40, 40)    # a recipe of the list, a bookmark, what closes
+ON_PAGE, QUIET = (224, 44), (190, 32)                # make or follow, and under it stop following
 LACKING = (236, 112, 92)
 SKETCH = (240, 150)    # the big drawing of the recipe chosen, as wide as 160 is to 100
 
@@ -226,7 +226,7 @@ class _Screen:
                        self.show(CATEGORY, category=category))
         sheet = self.paper.sheet(f"{self.menu}_panel", width, height, True, theme.layer + 5)
         self.made.append(self.kit.place(f"{self.menu}_panel", middle, 0, DROP, {**sheet, **book}))
-        self.label(f"{self.menu}_title", title, middle, left, at(-222), 36, book,
+        self.label(f"{self.menu}_title", title, middle, left, at(-226), 36, book,
                    font=theme.title_font or theme.font)
         # The list: each drawing small, in the same pencil as the large one.
         small, size = self.atlas, (46, 46)
@@ -237,7 +237,7 @@ class _Screen:
         self.kit._drawn["paper_wash"] = [pencil.wash(*ROW)]
         self.kit._drawn["paper_tick"] = [pencil.tick(30, pencil.OCHRE)]
         for i in range(places):
-            y = at(-170 + i * 68)
+            y = at(-162 + i * 60)
             slot = {"recipes.Slot": {"book": self.book, "index": i, "on_focus": False}}
             self.button(f"{self.menu}_place_{i}", PLACES + i, None, ROW, "paper_row", middle, left, y, slot, rows)
             self.picture(f"{self.menu}_place_{i}_mark", "paper_wash", middle, left, y, ROW, 22,
@@ -261,7 +261,7 @@ class _Screen:
                    self.show(SELECTED, when=UNKNOWN))
         self.label(f"{self.menu}_line", title, middle, right, at(-44), 20, self.show(SELECTED, TEXT, KNOWN),
                    (0.5, 0), wrap=width / 2 - 60)
-        first, step = (30, 38) if lines <= 3 else (22, 96 // (lines - 1))
+        first, step = (26, 38) if lines <= 3 else (16, 93 // (lines - 1))
         for i in range(lines):
             y = at(first + i * step)
             self.picture(f"{self.menu}_need_{i}_picture", self.things, middle, right - 52, y, (30, 30), 25,
@@ -271,19 +271,22 @@ class _Screen:
                            self.show(SELECTED, HAVE, when, line=i), (1, 0.5), colour)
             self.label(f"{self.menu}_need_{i}_of", "kit.need", middle, right + 26, y, 25,
                        self.show(SELECTED, NEED, KNOWN, line=i), (0, 0.5))
-        self.label(f"{self.menu}_all", "kit.ready", middle, right, at(166), 22,
+        self.label(f"{self.menu}_all", "kit.ready", middle, right, at(147), 22,
                    self.show(SELECTED, when=CRAFTABLE), colour=self.accent)
-        self.label(f"{self.menu}_spent", "kit.made", middle, right, at(166), 22, self.show(SELECTED, when=SPENT))
-        # What can be done. (Make and Follow never show together; Follow and Stop share a place.)
-        cells = pencil.pencil_box(*ON_PAGE, ink)
-        for name, order, words, action, when, dx in (
-                ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, -106),
-                ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, 106),
-                ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, 106)):
-            self.button(f"{self.menu}_{name}", order, action, ON_PAGE, "paper_button", middle, right + dx, at(228),
-                        self.show(SELECTED, when=when), cells)
-            self.label(f"{self.menu}_{name}_label", words, middle, right + dx, at(228), 23,
-                       self.show(SELECTED, when=when))
+        self.label(f"{self.menu}_spent", "kit.made", middle, right, at(147), 22, self.show(SELECTED, when=SPENT))
+        # What can be done, centred under it all. (Make and Follow never show together. Stop following may
+        # show with Make: it is a quieter line under them.)
+        cells, quiet = pencil.pencil_box(*ON_PAGE, ink), pencil.ruled(*QUIET, ink)
+        for name, order, words, action, when, shape, y, size, colour in (
+                ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, ("paper_button", ON_PAGE, cells), 190, 23, None),
+                ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, ("paper_button", ON_PAGE, cells), 190, 23, None),
+                ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, ("paper_link", QUIET, quiet), 230, 19,
+                 look.paper_pale)):
+            atlas, box, drawn = shape
+            self.button(f"{self.menu}_{name}", order, action, box, atlas, middle, right, at(y),
+                        self.show(SELECTED, when=when), drawn)
+            self.label(f"{self.menu}_{name}_label", words, middle, right, at(y), size,
+                       self.show(SELECTED, when=when), colour=colour)
         # The cross is for a pointer or a finger: the keys and the pad have Escape.
         cross = f"{self.menu}_cross"
         self.made.append(self.kit._pointer_menu(cross))
