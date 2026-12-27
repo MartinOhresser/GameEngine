@@ -405,7 +405,8 @@
         "toggle.Toggle": {
           "action": "pause",
           "off": "resume",
-          "pauses": true
+          "pauses": true,
+          "unless": "page"
         },
         "toggle.ActiveBy": {
           "toggle": "options",

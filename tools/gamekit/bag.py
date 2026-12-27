@@ -9,7 +9,7 @@ where it is put (inventory.Stock, docs/adr/0027). Keyboard, mouse and pad. See d
     kit.save_game(..., prefabs=prefabs, bindings={**Bag.BINDINGS, ...})
 """
 from .hud import KEYS, NUMBER, PAD
-from .menus import active, shown
+from .menus import PAGE, active, shown
 
 
 class Thing:
@@ -86,8 +86,8 @@ class Bag:
 
     def screen(self, at=(0.5, 0.5), dy=-10, off="back", extra=()):
         """The page: its slots, the thing under the hand and what can be done with it. It opens and closes with the
-        action bag, and closes with off too; give its tag to kit.pause(busy=...), so that Escape closes the bag
-        without opening the pause. extra: more slots, [(column, row, components of the slot)] below the
+        action bag, and closes with off too. It is a page (menus.PAGE): opening another closes it, and Escape
+        closes it without opening the pause. extra: more slots, [(column, row, components of the slot)] below the
         others (a chest beside a bag: another container)."""
         look, tag = self.hud.look, self.tag
         seen, works = shown(tag), active(tag)
@@ -99,7 +99,9 @@ class Bag:
         page = {**self.hud.frame("panel", (0, 0), width=wide + 44, height=tall + head + foot, layer=look.layer + 10)}
         under = {"layer": look.layer + 11}
         made = [
-            self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "toggle.Toggle": {"action": tag, "off": off}}),
+            self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "toggle.Toggle": {
+                "action": tag, "off": off, "group": PAGE, "while_paused": True},  # (a book pauses: heard)
+                **active("pause", True, "ended", True)}),
             self.kit._curtain(f"{tag}_shade", (6, 9, 14, 120), look.layer + 5 - self.kit.theme.layer, seen),
             self.kit.place(f"{tag}_page", at, 0, dy, {**page, **seen}),
             self.kit.place(f"{tag}_title", at, -wide / 2 + 2, dy - (tall + head + foot) / 2 + 32, {
