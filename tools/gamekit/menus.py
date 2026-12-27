@@ -14,6 +14,8 @@ NUMBER = "rules.Number.value"
 
 # The options of the player (docs/SETTINGS.md): key: (its words, its choices, its default). The
 # choices are (value, words) pairs, "list" (the sizes of the screen) or (min, max, step).
+CONTROLS_IN_A_COLUMN = 9  # more of them make two columns
+
 ON_OFF = [(0, "options.off"), (1, "options.on")]
 OPTIONS = {
     "display_mode": ("options.display", [(0, "options.display.full"),
@@ -432,16 +434,16 @@ class Kit:
 
     # --- the options ---------------------------------------------------------------------------
 
-    def _row(self, menu, name, order, words, dy, extra, action="option_step", also=None):
+    def _row(self, menu, name, order, words, dy, extra, action="option_step", also=None, dx=0, width=None):
         theme = self.theme
-        width, height = theme.row
-        self.places[name] = (theme.screen[0] / 2, theme.screen[1] / 2 + dy)
-        return [self.picture(name, "kit_row", (0.5, 0.5), 0, dy, width + 2 * MARGIN,
+        width, height = width or theme.row[0], theme.row[1]
+        self.places[name] = (theme.screen[0] / 2 + dx, theme.screen[1] / 2 + dy)
+        return [self.picture(name, "kit_row", (0.5, 0.5), dx, dy, width + 2 * MARGIN,
                              height + 2 * MARGIN, 20, {"ui.Button": {
                                  "menu": menu, "order": 100 + order, "action": action,
                                  "width": width, "height": height, "normal_frame": 0,
                                  "focus_frame": 1}, **(also or {}), **extra}),
-                self.label(f"{name}_name", words, (0.5, 0.5), 24 - width / 2, dy, theme.row_text,
+                self.label(f"{name}_name", words, (0.5, 0.5), dx + 24 - width / 2, dy, theme.row_text,
                            (0, 0.5), extra=extra)]
 
     def drives(self, key, tag, field, usual):
@@ -490,7 +492,7 @@ class Kit:
                 "settings.Step": {"setting": name, "by": by}, **extra}))
         return made
 
-    def _page(self, menu, words, rows, extra):
+    def _page(self, menu, words, rows, extra, width=None):
         """What is under a page of lines, and where its lines go: a function from a line's number
         to its height."""
         theme = self.theme
@@ -501,7 +503,7 @@ class Kit:
         tall = rows * step
         top = -tall / 2 + step / 2 + theme.heading_size * 0.55
         panel = tall + theme.heading_size * 1.9
-        return [*self._panel(menu, theme.row[0] + 72, panel, 0, extra),
+        return [*self._panel(menu, (width or theme.row[0]) + 72, panel, 0, extra),
                 self.heading(f"{menu}_title", words, (0.5, 0.5), top - step / 2 -
                              theme.heading_size * 0.75, extra)], lambda row: top + row * step
 
@@ -535,26 +537,39 @@ class Kit:
         return made
 
     def _controls(self, pauses):
-        """The page of the keys: a line pressed waits for the key to give to its control."""
+        """The page of the keys: a line pressed waits for the key to give to its control. Many of
+        them go side by side, in two columns, so that the page stays on the screen."""
         page = shown("controls")
-        rows = len(self.controls)
-        under, height = self._page("controls", "options.controls", rows + 2, page)
+        theme = self.theme
+        columns = 2 if len(self.controls) > CONTROLS_IN_A_COLUMN else 1
+        lines = -(-len(self.controls) // columns)
+        gap = 4 * theme.row_gap
+        width, aside = theme.row[0], 0
+        if columns == 2:  # both fit at the largest size of the interface
+            largest = OPTIONS["interface_size"][1][1] / 100
+            width = min(width, int((theme.screen[0] / largest - 72 - gap) / 2))
+            aside = (width + gap) / 2
+        rows = lines + (1 if columns == 2 else 2)  # the last keys, then back (beside each other in two)
+        under, height = self._page("controls", "options.controls", rows, page, width + 2 * aside)
         made = [self.thing("controls", {"tag.Tag": {"tag": "controls"}, "toggle.Toggle": {
             "action": "open_controls", "off": "back", "pauses": pauses}}), *under,
-            self._controller("controls", 100, sides=False),
+            self._controller("controls", 100, sides=columns == 2),
             self.thing("resets_keys", {"settings.Reset": {"action": "reset_keys", "keys": True}})]
         for order, (words, action, *negative) in enumerate(self.controls):
-            made += self._row("controls", f"key_{order}", order, words, height(order), page, also={
+            line, dx = order % lines, aside * (2 * (order // lines) - 1)
+            made += self._row("controls", f"key_{order}", order, words, height(line), page, also={
                 "settings.Rebind": {"action": action, "negative": bool(negative and negative[0]),
-                                    "list": "keys", "item": order}})
-            made.append(self.label(f"key_{order}_value", "kit.none", (0.5, 0.5),
-                                   self.theme.row[0] * 0.26, height(order), self.theme.row_text,
+                                    "list": "keys", "item": order}}, dx=dx, width=width)
+            made.append(self.label(f"key_{order}_value", "kit.none", (0.5, 0.5), dx + width * 0.26,
+                                   height(line), theme.row_text,
                                    extra={"text2d.Dynamic": {"list": "keys", "index": order},
                                           **page}))
-        made += self._row("controls", "keys_reset", rows, "options.reset_keys", height(rows), page,
-                          "reset_keys")
-        return made + self._row("controls", "keys_back", rows + 1, "kit.back", height(rows + 1),
-                                page, "back")
+        for order, (name, words, action) in enumerate((("keys_reset", "options.reset_keys", "reset_keys"),
+                                                       ("keys_back", "kit.back", "back"))):
+            line, dx = (lines, aside * (2 * order - 1)) if columns == 2 else (lines + order, 0)
+            made += self._row("controls", name, len(self.controls) + order, words, height(line), page,
+                              action, dx=dx, width=width)
+        return made
 
     # --- during a game -------------------------------------------------------------------------
 
