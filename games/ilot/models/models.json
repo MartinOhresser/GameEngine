@@ -1327,7 +1327,7 @@
   },
   {
    "name": "cabane",
-   "about": "The hut the player keeps until the end, in three building stages: a (footings, beams, half\n    the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank\n    walls, thatched gable roof, door, window with its shutter, porch). Steps go up to all three. It stands on a slope too: its\n    stones and its steps go on under y = 0.",
+   "about": "The hut the player keeps until the end, in three building stages: a (footings, beams, half\n    the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank\n    walls, thatched gable roof, door left open, window with its shutter, porch). Steps go up to all\n    three. It stands on a slope too: its stones and its steps go on under y = 0.",
    "tags": [
     "age0",
     "batiment",
@@ -1361,11 +1361,11 @@
      "files": [
       {
        "file": "cabane_b.glb",
-       "triangles": 2344
+       "triangles": 2564
       },
       {
        "file": "cabane_b.lod1.glb",
-       "triangles": 2344
+       "triangles": 2564
       }
      ],
      "min": [
@@ -1384,11 +1384,11 @@
      "files": [
       {
        "file": "cabane_c.glb",
-       "triangles": 10128
+       "triangles": 10224
       },
       {
        "file": "cabane_c.lod1.glb",
-       "triangles": 5900
+       "triangles": 5996
       }
      ],
      "min": [

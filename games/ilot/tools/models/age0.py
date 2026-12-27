@@ -917,6 +917,8 @@ def hut_base(m, g, floor_part: float):
         boards.append(p.moved(g.uniform(-0.03, 0.03), FLOOR, z).painted((k_, k_, k_)).shaded(g, 0.06))
     m.add(merge(*boards), PLANCHE)
 
+OPEN = math.radians(14)     # what the open door keeps from the wall
+
 
 def hut_steps(m, g):
     """The way up, before the door."""
@@ -953,8 +955,8 @@ def hut_frame(m, g, roof_frame: bool):
 def cabane(v):
     """The hut the player keeps until the end, in three building stages: a (footings, beams, half
     the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank
-    walls, thatched gable roof, door, window with its shutter, porch). Steps go up to all three. It stands on a slope too: its
-    stones and its steps go on under y = 0."""
+    walls, thatched gable roof, door left open, window with its shutter, porch). Steps go up to all
+    three. It stands on a slope too: its stones and its steps go on under y = 0."""
     g = v.gen
     stage = v.index
     m = Model("cabane")
@@ -975,7 +977,8 @@ def cabane(v):
     back = plank_wall(g, HUT_W - 0.1, HUT_H, openings=())
     m.add(back, PLANCHE, T.translate(0, FLOOR, -HUT_D / 2 + 0.06), T.rotate_y(math.pi))
     if stage == 1:
-        m.add(plank_wall(g, HUT_W - 0.1, HUT_H * 0.45), PLANCHE, T.translate(0, FLOOR, HUT_D / 2 - 0.06))
+        low = HUT_H * 0.45        # the front wall begins, on each side of the way in
+        m.add(plank_wall(g, HUT_W - 0.1, low, openings=((*door[:3], low),)), PLANCHE, T.translate(0, FLOOR, HUT_D / 2 - 0.06))
         hut_steps(m, g)
         return m
     m.add(plank_wall(g, HUT_W - 0.1, HUT_H, openings=(door, window)), PLANCHE, T.translate(0, FLOOR, HUT_D / 2 - 0.06))
@@ -992,8 +995,15 @@ def cabane(v):
     # Door, window frame and shutter, porch rail.
     zf = HUT_D / 2 - 0.02
     leaf = merge(*[pieces.box(0.19, 1.88, 0.05, bevel=0.01).moved(-0.4 + k * 0.2, 0, 0).shaded(g, 0.1) for k in range(5)])
-    m.add(leaf, PLANCHE_SOMBRE, T.translate(-0.02, FLOOR + 0.01, zf + 0.02))
-    m.add(pieces.box(0.06, 0.06, 0.05), FER, T.translate(0.3, FLOOR + 1.0, zf + 0.07))
+    # It stays open, folded back along the wall on the side without a window: one walks in.
+    hinge = (T.translate(door[0] - 0.06, FLOOR + 0.02, zf + 0.09), T.rotate_y(math.pi + OPEN), T.translate(0.5, 0, 0))
+    m.add(leaf, PLANCHE_SOMBRE, *hinge)
+    battens = [pieces.box(0.9, 0.12, 0.03).moved(0, y, side * 0.04).shaded(g, 0.1) for y in (0.35, 1.45) for side in (-1, 1)]
+    m.add(merge(*battens), PLANCHE_SOMBRE, *hinge)
+    m.add(merge(*[pieces.box(0.05, 0.14, 0.05).moved(0.36, 0.95, side * 0.05) for side in (-1, 1)]), FER, *hinge)
+    m.add(merge(*[pieces.beam((x, FLOOR, zf + 0.03), (x, FLOOR + door[3] + 0.04, zf + 0.03), 0.07) for x in (door[0] - 0.02, door[1] + 0.02)],
+                pieces.beam((door[0] - 0.08, FLOOR + door[3] + 0.04, zf + 0.03), (door[1] + 0.08, FLOOR + door[3] + 0.04, zf + 0.03), 0.08)),
+          PLANCHE_SOMBRE)
     frame = [pieces.beam((window[0] - 0.05, FLOOR + window[2] + dy, zf + 0.03), (window[1] + 0.05, FLOOR + window[2] + dy, zf + 0.03), 0.08)
              for dy in (-0.04, window[3] - window[2] + 0.04)]
     frame += [pieces.beam((x, FLOOR + window[2] - 0.08, zf + 0.03), (x, FLOOR + window[3] + 0.08, zf + 0.03), 0.07)
