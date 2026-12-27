@@ -241,13 +241,17 @@ TEST_CASE("recipes: tabs, keys and places choose the category and the recipe") {
     Scene scene;
     recipes::Slot second;
     second.index = 1;
-    const Entity place = scene.spawn(second, ui::Button{});
+    const Entity place = scene.spawn(second, ui::Button{}, transform2d::Position{});
     recipes::Tab tab;
     tab.category = buildings;
-    const Entity page = scene.spawn(tab, ui::Button{});
-    scene.press("open");
+    ui::Button order;
+    order.order = 1;
+    const Entity page = scene.spawn(tab, order, transform2d::Position{});
+    ui::Menu keys;
+    keys.accept = crafted; // (any action nothing else raises here)
+    const Entity menu = scene.spawn(keys);
+    scene.press("open"); // (the focus is on the second place)
     CHECK(!scene.app.world().has<transform2d::Hidden>(place));
-    scene.app.world().get<ui::Button>(place)->focused = true;
     scene.app.run_frames(1);
     CHECK(scene.book().selected == scene.mallet.to_link());
     scene.press("next");
@@ -256,8 +260,8 @@ TEST_CASE("recipes: tabs, keys and places choose the category and the recipe") {
     CHECK(scene.app.world().has<transform2d::Hidden>(place));
     scene.press("previous");
     CHECK(scene.book().category == tools);
-    scene.app.world().get<ui::Button>(page)->pressed = true;
-    scene.app.run_frames(1);
+    scene.app.world().get<ui::Menu>(menu)->focused = 1;
+    scene.press("crafted"); // the tab is pressed
     CHECK(scene.book().category == buildings);
     scene.press("close");
     CHECK(scene.app.world().has<transform2d::Hidden>(page));
@@ -276,7 +280,7 @@ TEST_CASE("recipes: making what closes the book waits for the game, and only so 
     CHECK(!scene.book().open);
     CHECK(scene.of(scene.hut).pending == 1U);
     scene.app.world().resource<ge::app::Time>()->paused = false;
-    scene.app.run_frames(1);
+    scene.app.run_frames(2); // raised, then read
     CHECK(scene.pressed("got"));
     scene.press("open");
     CHECK(!scene.of(scene.hut).craftable);
