@@ -117,8 +117,9 @@ def book(width, height, colour, seed=5):
     return Picture(round(width * SCALE), round(height * SCALE)).paint(at)
 
 
-def sheet(width, height, colour, seed=11):
-    """A loose page of width by height points, SHADOW points of shadow around it."""
+def sheet(width, height, colour, shadow=True, seed=11):
+    """A loose page of width by height points, SHADOW points around it for its shadow. Pages of one width laid
+    from the same top share their sides: a longer one covers a shorter one (without shadows, which would add up)."""
     noise = _noise(seed)
     rect = (SHADOW, SHADOW, SHADOW + width, SHADOW + height)
     stains = [(SHADOW + width * 0.86, SHADOW + height * 0.9, min(width, height) * 0.09, 2.6, 0.12)]
@@ -128,7 +129,7 @@ def sheet(width, height, colour, seed=11):
         d = _leaf(noise, x, y, rect, 3.6)
         if d >= 0:
             fall = clamp(1 - _leaf(noise, x - 2, y - 3, rect, 3.6) / SHADOW)
-            return (20, 12, 6, 0.42 * fall ** 2) if fall > 0 else None
+            return (20, 12, 6, 0.42 * fall ** 2) if shadow and fall > 0 else None
         page = _stained(noise, _worn(_grain(noise, colour, x, y), -d, noise, x, y), x, y, stains)
         return (*page, clamp(-d * SCALE + 0.5))
 

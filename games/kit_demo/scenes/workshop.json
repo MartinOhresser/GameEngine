@@ -2196,6 +2196,36 @@
       "components": {
         "transform2d.Position": {
           "x": 1134.0,
+          "y": 142.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0,
+          "offset_x": -146.0,
+          "offset_y": 142.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "hud_sheet_craft_book_followed",
+          "width": 280,
+          "height": 152,
+          "screen": true,
+          "unlit": true,
+          "layer": 857
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 2,
+          "index": 0,
+          "what": 0,
+          "when": 0
+        }
+      }
+    },
+    {
+      "name": "craft_book_followed_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 1134.0,
           "y": 162.0
         },
         "transform2d.Anchor": {
@@ -2205,19 +2235,20 @@
           "offset_y": 162.0
         },
         "sprite2d.Sprite": {
-          "atlas": "hud_sheet_craft_book_followed",
+          "atlas": "hud_sheet_craft_book_followed_2",
           "width": 280,
           "height": 192,
           "screen": true,
           "unlit": true,
-          "layer": 860
+          "layer": 858
         },
         "recipes.Show": {
           "book": "craft",
           "of": 2,
           "index": 0,
           "what": 0,
-          "when": 0
+          "when": 0,
+          "line": 1
         }
       }
     },

@@ -3039,7 +3039,7 @@
           "height": 152,
           "screen": true,
           "unlit": true,
-          "layer": 860
+          "layer": 857
         },
         "recipes.Show": {
           "book": "craft",

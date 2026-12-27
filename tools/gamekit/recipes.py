@@ -298,8 +298,16 @@ class _Screen:
         corner = (1, 0)
         width, height = 260, 92 + 40 * lines
         left, top = -width - 16, 76
-        self.back(f"{self.menu}_followed", corner, left + width / 2, top + height / 2, (width, height), -40,
-                  self.show(FOLLOWED))
+        if not self.paper:
+            self.back(f"{self.menu}_followed", corner, left + width / 2, top + height / 2, (width, height), -40,
+                      self.show(FOLLOWED))
+        # On paper, as high as what the recipe asks for: a page for each count of lines, all from the same top,
+        # each shown if there is such a line, so that the longest of them covers the others.
+        for n in range(1, lines + 1) if self.paper else ():
+            name, tall = f"{self.menu}_followed" + (f"_{n}" if n > 1 else ""), 92 + 40 * n
+            sheet = self.paper.sheet(name, width, tall, layer=self.theme.layer - 44 + n, shadow=False)
+            show = self.show(FOLLOWED, line=n - 1) if n > 1 else self.show(FOLLOWED)
+            self.made.append(self.kit.place(name, corner, left + width / 2, top + tall / 2, {**sheet, **show}))
         drawing, size = self.atlas, (48, 48)
         if self.paper and self.sketches:
             drawing, size = f"{self.sketches}_list", (64, 40)

@@ -77,11 +77,11 @@ class Hud:
         return {"ui.Frame": {"atlas": "hud_box", "frame": list(BOXES).index(kind), "corner": corner, "margin": margin,
                              "pad_x": pad[0], "pad_y": pad[1], "layer": self.look.layer, **more}}
 
-    def sheet(self, name, width, height, open_book=False, layer=None):
+    def sheet(self, name, width, height, open_book=False, layer=None, shadow=True):
         """A page of paper drawn to its size (paper.py), with its grain and its worn edges, where the box "paper"
         would stretch them: an open notebook, its cover and its fold (open_book), or a loose page. A sprite to
-        put at a Position; save_art draws it."""
-        self.sheets[name] = (round(width), round(height), open_book)
+        put at a Position; save_art draws it. shadow: under a loose page."""
+        self.sheets[name] = (round(width), round(height), open_book, shadow)
         grow = 0 if open_book else 2 * paper.SHADOW
         return {"sprite2d.Sprite": {"atlas": f"hud_sheet_{name}", "width": width + grow, "height": height + grow,
                                     "screen": True, "unlit": True,
@@ -560,8 +560,9 @@ class Hud:
         if self.sketches and self.listed:
             save_atlas(art, "hud_sketch_list", [draw(shapes, onto=Picture(192, 120), across=120)
                                                 for shapes in self.sketches.values()], 4)
-        for name, (width, height, open_book) in self.sheets.items():
-            drawn = (paper.book if open_book else paper.sheet)(width, height, self.look.paper)
+        for name, (width, height, open_book, shadow) in self.sheets.items():
+            drawn = (paper.book(width, height, self.look.paper) if open_book
+                     else paper.sheet(width, height, self.look.paper, shadow))
             save_atlas(art, f"hud_sheet_{name}", drawn)
 
     def _disc(self, name, pressed):
