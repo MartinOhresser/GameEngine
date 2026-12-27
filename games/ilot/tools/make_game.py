@@ -4,8 +4,8 @@
     python3 games/ilot/tools/make_game.py             # needs numpy (WSL)
     python3 games/ilot/tools/make_game.py --sounds    # its sounds and its letters too
 
-The island is the one of games/ile3d (its make_island.py and ambiance.py are read here, so what grows there grows
-here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
+The island is in land.py: the bay of games/ile3d at the end of a much larger one (its make_island.py and ambiance.py are
+read here, so what grows there grows here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
 """
 
 import shutil
@@ -25,6 +25,7 @@ import book  # noqa: E402
 import ending  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
+import land  # noqa: E402
 import maelle  # noqa: E402
 import make_island as isle  # noqa: E402
 import needs as hunger  # noqa: E402
@@ -111,7 +112,7 @@ def nature():
     """The island's nature, less the driftwood: here it is there to be gathered. Its rocks are too
     big for a hand, and its trees answer the hatchet."""
     made, skip = [], False
-    for one in isle.nature():
+    for one in land.nature():
         if "name" in one:
             skip = one["name"] == "flotsam"
         parts = one["components"]
@@ -120,7 +121,7 @@ def nature():
             parts.update(too_heavy())
         elif one.get("name") == "hill_rocks":
             parts.update(too_heavy())
-        elif one.get("name") in ("palms", "hill_palms", "forest"):
+        elif one.get("name") in ("palms", "hill_palms", "forest", *land.THICKETS):
             parts.update(answers("too_big"))
         elif one.get("name") == "young_palms":
             parts.update(answers("too_thin"))
@@ -185,11 +186,7 @@ def world(start):
     """The island as it stands, whoever is on it: also behind the title."""
     return [
         *sky(),
-        {"name": "island", "components": {
-            "transform3d.Position": {},
-            "terrain3d.Terrain": {"width": isle.SIZE, "depth": isle.SIZE, "cell": isle.CELL, "grid": "heights",
-                                  "detail": 0.18, "detail_scale": 5, "noise_from": 1.9, "noise_full": 5},
-            "collision3d.Solid": {"friction": 6}}},
+        land.ground(),
         *isle.LAYERS, *nature(), *camp(start),
         entity("wind", tag("wind"), {"wind3d.Wind": {"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}}),
         entity("limit", {"particles3d.Budget": {"max": 2700}}), *sea(),
@@ -242,7 +239,7 @@ def scene():
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [*bag.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT,
+        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
@@ -272,7 +269,6 @@ def every(data, component, *fields):
     return list(dict.fromkeys(found))
 
 
-GRIDS = ("heights", "forest", "palms")
 FIRES = ("feu_de_camp", "grand_feu")
 
 
@@ -359,7 +355,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 9,
+        "save_edition": 8,
         "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
@@ -369,14 +365,14 @@ def manifest(entities, prefabs):
         "simulation": {"tick_rate": 60, "seed": 7},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
-        "grids": [f"grids/{name}.json" for name in GRIDS],
+        "grids": [f"grids/{name}.json" for name in land.GRIDS],
         "models": models(data),
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": bag.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
@@ -388,7 +384,7 @@ def main():
     for folder in ("grids", "sounds", "art", "scenarios"):
         (GAME / folder).mkdir(exist_ok=True)
     isle.GAME = GAME
-    isle.make()
+    land.make()
     if "--sounds" in sys.argv:  # those of the menus: make_sounds.py makes the island's
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
