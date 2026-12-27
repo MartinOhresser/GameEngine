@@ -152,7 +152,6 @@ _WORDS = {
     "goal.rod.tie": ("La nouer sur la pierre plate", "Tie it on the flat stone"),
     "goal.fish": ("Manger", "Eat"),
     "goal.fish.fish": ("Poissons : {value} / 2", "Fish: {value} / 2"),
-    "goal.fish.eat": ("Griller, puis manger", "Grill, then eat"),
     "goal.wood": ("Pour bâtir une cabane", "To build a cabin"),
     "goal.wood.cabin_wood": ("Bois des jeunes palmiers : {value} / 10", "Wood from the young palms: {value} / 10"),
     "goal.wood.leaf": ("Palmes des jeunes palmiers : {value} / 4", "Leaves from the young palms: {value} / 4"),
@@ -222,6 +221,7 @@ _WORDS = {
     "help.plan": ("{key:act} : poser     Molette ou {key:turn_plan} : tourner     {key:home} : renoncer",
                   "{key:act}: place     Wheel or {key:turn_plan}: turn     {key:home}: give up"),
     "help.book": ("{key:open_book} : ouvrir le carnet", "{key:open_book}: open the notebook"),
+    "help.bag": ("{key:bag} : ouvrir le sac", "{key:bag}: open the bag"),
 }
 
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}

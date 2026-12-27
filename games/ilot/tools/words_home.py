@@ -410,7 +410,6 @@ _WORDS = {
     "goal.fish": ("Un repas chaud", "A hot meal"),
     "goal.fish.fish": ("Poissons, à pêcher dans la mer : {value} / 2", "Fish, to catch in the sea: {value} / 2"),
     "goal.fish.cook": ("Les griller sur le feu : {value} / 2", "Grill them on the fire: {value} / 2"),
-    "goal.fish.eat": ("Les manger bien chauds : {value} / 2", "Eat them while they are hot: {value} / 2"),
     "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
     "do.lift": ("Soulever le rocher", "Lift the rock"),
     "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),

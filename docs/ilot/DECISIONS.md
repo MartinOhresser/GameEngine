@@ -216,6 +216,7 @@ Le carnet se ramasse sur le sable, dans la première image au réveil. Il rempla
 - **Le poisson se grille à tout moment**, avec un poisson cru et un feu allumé, tant que la marmite n'y est pas ; deux à la fois. Le feu se libère dès qu'on les prend. On les mange quand on veut, depuis le sac ou avec C.
 - **La liste ne demande plus de manger les poissons**, seulement de les pêcher et de les griller.
 - **À la manette, le sac s'ouvre en appuyant sur le stick droit** : le petit bouton près de Start ouvre déjà le carnet.
+- **Un petit rappel dans le coin dit la touche du sac**, à partir de la première hachette et jusqu'à ce qu'on l'ouvre.
 - **Le maillet n'entre dans le sac que fabriqué**, plus avec la hachette.
 
 ## Le plan des âges revu par Martin (23 décembre 2026)

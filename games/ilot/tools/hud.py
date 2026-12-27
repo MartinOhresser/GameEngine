@@ -257,6 +257,12 @@ def news():
         entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),
+        # The bag too, with the first tool that goes in it, unless it was already found.
+        entity("bag_known", tag("bag_known"), toggle("bag")), entity(None, press("axe_made", "calls_bag", 200), while_on("bag_known", True)),
+        entity("bag_calls", tag("bag_calls"), toggle("calls_bag", "bag")),
+        entity("help_bag", on_screen(0, 1, 40, -148), hud.text("help.bag", 17, hud.look.gold, (0, 0.5)),
+               hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
+               hud.when("bag_calls", ON)),
     ]
 
 
