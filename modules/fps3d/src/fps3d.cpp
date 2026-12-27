@@ -286,14 +286,15 @@ Vec3 footing_of(const ecs::World& world, ecs::Entity entity) {
 }
 
 /// How it walked, as a level vector as long as its speed along the ground: a slope keeps only a
-/// part of that speed level, which must not be taken for the speed it walked at.
+/// part of that speed level, which must not be taken for the speed it walked at. Never shorter than
+/// the level velocity itself (a step just climbed leaves it level, on ground that leans).
 Vec3 walked(Vec3 velocity, Vec3 normal) {
     const Vec3 flat{velocity.x, 0.0F, velocity.z};
     const float level = length(flat);
     if (level <= 1e-6F) {
         return flat;
     }
-    return flat * (length(velocity - (normal * dot(velocity, normal))) / level);
+    return flat * std::max(length(velocity - (normal * dot(velocity, normal))) / level, 1.0F);
 }
 
 /// The velocity of one Walk for this tick, which would go at `target` along the ground.
