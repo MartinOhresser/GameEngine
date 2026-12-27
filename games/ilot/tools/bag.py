@@ -179,6 +179,9 @@ def everything(hud):
         *[entity(f"kept_{kind}", tag(f"kept_{kind}"), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": 1}}, lays_out(kind))
           for kind in ONCE],
         *[entity(None, on(KEPT[kind].made, f"kept_{kind}", AMOUNT, 1)) for kind in ONCE],
+        # Said as for the rest of what is eaten in needs.py.
+        *hud.news("gain.ate", "eats", size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222)),
+        entity(None, on("eats", "help_consume", "bind.ShownWhen.max", -1)),
         *[entity(None, add(f"takes_{one}", "cooked_fish", AMOUNT, 1)) for one in SPIT],
         # Taken, it leaves the spit free, as when it was eaten there.
         *[entity(None, press(f"takes_{one}", f"eats_{one}")) for one in SPIT],
@@ -193,6 +196,11 @@ def furnish(entities):
         told = parts.get("rules.Press", {})
         if told.get("action") == "eats" and told.get("start") in [f"eats_{place}" for place in SPIT]:
             continue  # taken off the spit, the fish is not eaten yet
+        bought = parts.get("reserve.Purchase", {})
+        if (bought.get("action"), bought.get("kind")) == ("consume", "dried"):  # C: what is fresh first, then what keeps
+            made.append({**one, "components": {**parts, "reserve.Purchase": {
+                **bought, "kind": "cooked_fish", "done_action": "eats", "refused_action": "no_cooked"}}})
+            parts = {**parts, "reserve.Purchase": {**bought, "action": "no_cooked"}}
         name = one.get("name")
         if name in KEPT and "reserve.Reserve" in parts:
             parts = {**parts, **lays_out(name)}
