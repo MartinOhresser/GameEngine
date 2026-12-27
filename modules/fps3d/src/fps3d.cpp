@@ -285,6 +285,23 @@ Vec3 footing_of(const ecs::World& world, ecs::Entity entity) {
                : up;
 }
 
+/// The slope it walks on: `normal`, that of the ground it stands on, when the ground straight under
+/// its middle leans the same way; level when it only rests on an edge (a step, a kerb), where
+/// keeping its speed would throw it off.
+Vec3 slope_under(const ecs::World& world, ecs::Entity entity, Vec3 normal) {
+    const std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);
+    if (normal.y > 0.999F || !body.has_value()) {
+        return up;
+    }
+    const Vec3 bottom = body->center - (up * (body->reach + body->radius - 0.06F));
+    const std::optional<collision3d::RayHit> hit =
+        collision3d::raycast(world, bottom, Vec3{0.0F, -1.0F, 0.0F}, body->radius + 0.1F,
+                             [&world, entity](ecs::Entity other) {
+                                 return other != entity && world.has<collision3d::Solid>(other);
+                             });
+    return hit.has_value() && dot(hit->normal, normal) > 0.995F ? normal : up;
+}
+
 /// How it walked, as a level vector as long as its speed along the ground: a slope keeps only a
 /// part of that speed level, which must not be taken for the speed it walked at. Never shorter than
 /// the level velocity itself (a step just climbed leaves it level, on ground that leans).
@@ -305,7 +322,7 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     const Vec3 normal = footing_of(world, entity);
     Vec3 flat{velocity.x, 0.0F, velocity.z};
     if (walk.grounded) {
-        flat = approach(walked(velocity, normal), target,
+        flat = approach(walked(velocity, slope_under(world, entity, normal)), target,
                         (asked ? walk.acceleration : walk.braking) * step);
     } else if (asked) {
         flat = approach(flat, target, walk.acceleration * std::max(walk.air, 0.0F) * step);
@@ -407,7 +424,12 @@ bool climb_step(const ecs::World& world, ecs::Entity entity, Walk& walk, Vec3& c
 /// Keeps the body to the ground it walked off going down a slope or a step. True when it did.
 bool keep_down(const ecs::World& world, ecs::Entity entity, Walk& walk, Vec3& center,
                Vec3& velocity, float ground) {
-    if (!walk.grounded || walk.step_height <= 0.0F || velocity.y > 0.01F) {
+    // Rising no faster than walking up the steepest ground gives (the top of a hill, walked over at
+    // speed); what throws it up (a spring, a blast) throws harder.
+    const float walked_up = math::hypot(walk.wish_x, walk.wish_z) *
+                            std::sqrt(std::max(1.0F - (ground * ground), 0.0F)) /
+                            std::max(ground, 0.1F);
+    if (!walk.grounded || walk.step_height <= 0.0F || velocity.y > walked_up + 0.01F) {
         return false;
     }
     std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);

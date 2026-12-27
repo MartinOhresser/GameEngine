@@ -340,6 +340,31 @@ TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a s
     }
 }
 
+TEST_CASE("fps3d: it walks over the top of a slope without leaving the ground") {
+    ge::app::App app = game();
+    // A ramp of 35 degrees that rises towards -Z from the floor, to a level top.
+    floor(app);
+    const float rise = 35.0F * std::numbers::pi_v<float> / 180.0F;
+    const float top = 8.0F * std::sin(rise);
+    const float end = -2.0F - (8.0F * std::cos(rise));
+    box(app,
+        {0.0F, (top * 0.5F) - (0.5F * std::cos(rise)),
+         ((end - 2.0F) * 0.5F) - (0.5F * std::sin(rise))},
+        {6.0F, 1.0F, 8.0F}, 35.0F);
+    box(app, {0.0F, top - 0.5F, end - 5.0F}, {6.0F, 1.0F, 10.0F});
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(5);
+    live(app).set("move_y", -1.0F);
+    int airborne = 0;
+    for (int frame = 0; frame < 180; frame += 1) {
+        app.run_frames(1);
+        airborne += walk_of(app, body).grounded ? 0 : 1;
+    }
+    CHECK(airborne == 0);
+    CHECK(where(app, body).z < end - 0.5F);
+    CHECK(std::abs(where(app, body).y - (top + 0.9F)) < 0.05F);
+}
+
 TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it cannot walk up") {
     ge::app::App gentle = game();
     box(gentle, {0.0F, -0.5F, 0.0F}, {40.0F, 1.0F, 40.0F}, 25.0F);
