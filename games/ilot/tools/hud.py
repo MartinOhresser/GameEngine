@@ -7,10 +7,12 @@ import os
 import beginning
 import ending
 import hands
+import needs as hunger
 import settle
 import stores
 import story
 import words_home
+import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
 from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
@@ -22,6 +24,7 @@ class words:
     SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
     TALKS = {**words_home.TALKS, "think_dusk": ([(None, "think.dusk.1")], [])}
     THOUGHTS = {"evening_nears": "think_dusk"} | words_home.THOUGHTS
+    TALKS = TALKS | words_needs.TALKS
     CHATTER = words_home.CHATTER
     LOST = {step: rows for step, rows in words_home.LOST.items() if step in story.NAMES}
     # (the talk of the house waits until all three are before it)
@@ -147,7 +150,7 @@ def said(number, language):
         name, colon, count = made.get(key, "").partition(":")
         if colon and name.strip().lower().rstrip("s") in names:
             made[key] = count.strip()
-    return made
+    return {**made, **words_needs.WORDS[language]}
 
 
 def goals():
@@ -236,6 +239,7 @@ def thoughts():
                 **({"dialogue.Condition": {"source": flag.removeprefix("not "), "field": ON, **dict.fromkeys(
                     ("min", "max"), int(flag.startswith("not ")))}} if flag else {})})
               for i, (flag, said) in enumerate(rows)])],
+        *hunger.said(words_needs),
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
@@ -358,7 +362,7 @@ def paused():
 
 def everything():
     return hud.put_away([
-        *hud.device(), *hud.aim(), *hud.stores(STORES),
+        *hud.device(), *hud.aim(), *hud.stores(STORES), *hunger.screen(hud),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
         *goals(), *works(), *notebook(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *paused(), *kit.save_sign(),

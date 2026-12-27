@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/goals/goals.gen.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/nav2d/nav2d.gen.hpp"
@@ -9,7 +10,6 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -201,7 +201,7 @@ void pursue(Context& context, ecs::Entity entity, Seeker& seeker, Goal& goal) {
     if (at == nullptr || !place) {
         return;
     }
-    const bool near = std::hypot(place->x - at->x, place->y - at->y) <= goal.reach;
+    const bool near = math::hypot(place->x - at->x, place->y - at->y) <= goal.reach;
     if (!near) {
         if (seeker.state == there) {
             context.acting.hold(goal.hold, false);

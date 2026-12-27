@@ -2,13 +2,13 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <utility>
 
@@ -67,7 +67,7 @@ void smooth(ecs::World& world) {
             const float dx = position.x - smooth.x;
             const float dy = position.y - smooth.y;
             const std::uint64_t now = time->tick + 1U; // 0 is "never placed"
-            if (smooth.tick == 0U || std::hypot(dx, dy) > smooth.snap) {
+            if (smooth.tick == 0U || math::hypot(dx, dy) > smooth.snap) {
                 smooth.x = position.x;
                 smooth.y = position.y;
                 smooth.tick = now;
@@ -77,10 +77,10 @@ void smooth(ecs::World& world) {
                 return; // no tick since the last look
             }
             const auto ticks = static_cast<float>(now - smooth.tick);
-            const float kept = std::pow(1.0F - std::clamp(smooth.share, 0.0F, 1.0F), ticks);
+            const float kept = math::pow(1.0F - std::clamp(smooth.share, 0.0F, 1.0F), ticks);
             float behind_x = dx * kept;
             float behind_y = dy * kept;
-            const float behind = std::hypot(behind_x, behind_y);
+            const float behind = math::hypot(behind_x, behind_y);
             if (behind > smooth.most && behind > 0.0F) {
                 behind_x *= smooth.most / behind;
                 behind_y *= smooth.most / behind;

@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/flex3d/flex3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -9,7 +10,6 @@
 #include "ge/mod/wind3d/breeze.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <numbers>
 #include <utility>
@@ -38,8 +38,9 @@ transform3d::Flex swayed(const Sway& sway, Vec3 at, const wind3d::Breeze& breeze
     // (Each thing in its own time, from where it stands.)
     const float phase = (at.x * 1.37F) + (at.z * 0.71F);
     const float turn = whole_turn * sway.speed * seconds;
-    const float along = (0.7F * std::sin(turn + phase)) + (0.3F * std::sin((2.3F * turn) + phase));
-    const float across = std::sin((0.8F * turn) + (1.7F * phase));
+    const float along =
+        (0.7F * math::sin(turn + phase)) + (0.3F * math::sin((2.3F * turn) + phase));
+    const float across = math::sin((0.8F * turn) + (1.7F * phase));
     const float most = std::max(sway.most, 0.0F);
     lean(flex, breeze.towards,
          std::clamp(wind * (sway.give + (sway.flutter * along)), -most, most));
@@ -56,7 +57,7 @@ void popped(const Pop& pop, float alpha, transform3d::Flex& flex) {
     const float t =
         std::min((static_cast<float>(pop.elapsed) + alpha) / static_cast<float>(pop.ticks), 1.0F);
     const float left = 1.0F - t;
-    const float swing = std::sin(whole_turn * pop.swings * t) * left * left;
+    const float swing = math::sin(whole_turn * pop.swings * t) * left * left;
     // (Never inside out.)
     flex.tall *= std::max(1.0F + (pop.tall * swing), 0.05F);
     flex.wide *= std::max(1.0F + (pop.wide * swing), 0.05F);

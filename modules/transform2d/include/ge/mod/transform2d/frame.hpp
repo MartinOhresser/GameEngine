@@ -4,10 +4,10 @@
 // as directions of the world. Header only, so that the modules that move a body along its own
 // axes (walking around a round world, jumping away from it) share the same arithmetic.
 
+#include "ge/core/math.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
-#include <cmath>
 #include <numbers>
 
 namespace ge::mod::transform2d {
@@ -22,8 +22,8 @@ struct Frame {
     /// The frame of a turn of angle degrees.
     [[nodiscard]] static Frame turned(float angle) {
         const double radians = static_cast<double>(angle) * std::numbers::pi / 180.0;
-        const auto c = static_cast<float>(std::cos(radians));
-        const auto s = static_cast<float>(std::sin(radians));
+        const auto c = static_cast<float>(math::cos(radians));
+        const auto s = static_cast<float>(math::sin(radians));
         return Frame{c, s, -s, c};
     }
 
@@ -47,7 +47,7 @@ struct Frame {
 
 /// The turn, in degrees, whose down points along (x, y) (any length but 0).
 [[nodiscard]] inline float angle_down_to(float x, float y) {
-    return static_cast<float>(std::atan2(static_cast<double>(-x), static_cast<double>(y)) * 180.0 /
+    return static_cast<float>(math::atan2(static_cast<double>(-x), static_cast<double>(y)) * 180.0 /
                               std::numbers::pi);
 }
 

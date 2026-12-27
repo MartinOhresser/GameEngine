@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
@@ -427,7 +428,7 @@ bool step(const Map& map, Route& route, transform2d::Position& position, float s
         const float distance = std::sqrt(dx * dx + dy * dy);
         const float reach = budget / std::max(cost, 0.01F);
         if (rotation != nullptr && distance > 0.0F) {
-            rotation->angle = std::atan2(dy, dx) * 180.0F / std::numbers::pi_v<float>;
+            rotation->angle = math::atan2(dy, dx) * 180.0F / std::numbers::pi_v<float>;
         }
         if (distance > reach) {
             position.x += dx / distance * reach;

@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/gesture/gesture.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -28,7 +29,7 @@ std::uint32_t action_of(const Swipe& swipe, float dx, float dy) {
 
 /// Whether a movement lasting `elapsed` ticks counts as a swipe.
 bool is_swipe(const Swipe& swipe, float dx, float dy) {
-    const bool far_enough = std::hypot(dx, dy) >= swipe.min_distance;
+    const bool far_enough = math::hypot(dx, dy) >= swipe.min_distance;
     const bool quick_enough = swipe.max_ticks == 0U || swipe.elapsed <= swipe.max_ticks;
     return far_enough && quick_enough;
 }

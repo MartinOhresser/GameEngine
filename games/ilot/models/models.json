@@ -3799,18 +3799,18 @@
      "files": [
       {
        "file": "flaque_a.glb",
-       "triangles": 571
+       "triangles": 363
       }
      ],
      "min": [
-      -1.434,
+      -1.479,
       -0.25,
-      -1.216
+      -1.345
      ],
      "max": [
-      1.389,
-      0.342,
-      1.356
+      1.467,
+      0.344,
+      1.321
      ],
      "sockets": []
     },
@@ -3818,18 +3818,18 @@
      "files": [
       {
        "file": "flaque_b.glb",
-       "triangles": 577
+       "triangles": 361
       }
      ],
      "min": [
-      -1.377,
+      -1.317,
       -0.25,
-      -1.733
+      -1.506
      ],
      "max": [
-      1.369,
-      0.351,
-      1.281
+      1.404,
+      0.355,
+      1.28
      ],
      "sockets": []
     },
@@ -3837,18 +3837,18 @@
      "files": [
       {
        "file": "flaque_c.glb",
-       "triangles": 573
+       "triangles": 365
       }
      ],
      "min": [
-      -1.323,
+      -1.254,
       -0.25,
-      -1.445
+      -1.325
      ],
      "max": [
-      1.356,
-      0.342,
-      1.424
+      1.41,
+      0.348,
+      1.391
      ],
      "sockets": []
     }
@@ -3858,25 +3858,26 @@
    "name": "flaque_eau",
    "about": "The water of a flaque, still: to be drawn with some opacity, 0.15 m over the foot of the rock.",
    "tags": [
-    "age0"
+    "age0",
+    "decor"
    ],
    "variants": [
     {
      "files": [
       {
        "file": "flaque_eau.glb",
-       "triangles": 64
+       "triangles": 52
       }
      ],
      "min": [
-      -0.924,
+      -0.94,
       0.0,
-      -0.936
+      -0.916
      ],
      "max": [
       0.94,
       0.01,
-      0.936
+      0.916
      ],
      "sockets": []
     }

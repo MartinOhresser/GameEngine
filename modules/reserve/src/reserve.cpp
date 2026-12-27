@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -47,7 +48,7 @@ bool pressed(const ecs::World& world, std::uint32_t action) {
 
 /// What one more costs, once count are bought: growth times more each time, in whole steps.
 float cost_of(const Purchase& offer) {
-    const float raw = offer.price * std::pow(offer.growth, static_cast<float>(offer.count));
+    const float raw = offer.price * math::pow(offer.growth, static_cast<float>(offer.count));
     return offer.step > 0.0F ? std::round(raw / offer.step) * offer.step : raw;
 }
 

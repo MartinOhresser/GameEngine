@@ -78,7 +78,6 @@ _WORDS = {
     "think.nothing_to_eat.1": ("Je n'ai rien sur moi. Il y a des noix de coco sur la plage.",
                                "I have nothing on me. There are coconuts on the beach."),
     # --- on the screen
-    "hud.hunger": ("Faim", "Hunger"), "hud.thirst": ("Soif", "Thirst"),
     "do.sack": ("Reprendre mon sac", "Take my sack back"),
     "help.consume": ("C : manger ou boire ce que je porte", "C: eat or drink what I carry"),
     "gain.ate": ("La faim s'éloigne", "Less hungry"), "gain.drank": ("La soif s'éloigne", "Less thirsty"),

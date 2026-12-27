@@ -7,6 +7,8 @@
 // layout every GPU API reads) and act on column vectors (p' = M p); projections map depth to 0..1,
 // as Direct3D 12, Vulkan and Metal do under SDL GPU.
 
+#include "ge/core/math.hpp"
+
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -119,8 +121,8 @@ struct Quat {
     [[nodiscard]] static Quat axis_angle(Vec3 axis, float angle) noexcept {
         const Vec3 unit = normalize(axis);
         const float half = angle * 0.5F;
-        const float s = std::sin(half);
-        return {unit.x * s, unit.y * s, unit.z * s, std::cos(half)};
+        const float s = math::sin(half);
+        return {unit.x * s, unit.y * s, unit.z * s, math::cos(half)};
     }
 
     /// Roll around Z, then pitch around X, then yaw around Y, all in degrees: the angles of a
@@ -182,7 +184,7 @@ inline Quat Quat::euler_degrees(float yaw, float pitch, float roll) noexcept {
     if (sine < 1e-6F) {
         return {};
     }
-    return Quat::axis_angle(axis, std::atan2(sine, up.y) * share);
+    return Quat::axis_angle(axis, math::atan2(sine, up.y) * share);
 }
 
 /// The rotation part of the way from `a` to `b` (0 gives a, 1 gives b), along the shortest arc.
@@ -195,10 +197,10 @@ inline Quat Quat::euler_degrees(float yaw, float pitch, float roll) noexcept {
     float wa = 1.0F - t;
     float wb = t;
     if (cosine < 0.9995F) {
-        const float angle = std::acos(cosine);
-        const float s = std::sin(angle);
-        wa = detail::divide(std::sin((1.0F - t) * angle), s);
-        wb = detail::divide(std::sin(t * angle), s);
+        const float angle = math::acos(cosine);
+        const float s = math::sin(angle);
+        wa = detail::divide(math::sin((1.0F - t) * angle), s);
+        wb = detail::divide(math::sin(t * angle), s);
     }
     return normalize(Quat{(a.x * wa) + (b.x * wb), (a.y * wa) + (b.y * wb), (a.z * wa) + (b.z * wb),
                           (a.w * wa) + (b.w * wb)});
@@ -306,7 +308,7 @@ struct Mat4 {
     /// height) wide; depth from 0 at `z_near` to 1 at `z_far`.
     [[nodiscard]] static Mat4 perspective(float fov_y, float aspect, float z_near,
                                           float z_far) noexcept {
-        const float f = detail::divide(1.0F, std::tan(fov_y * 0.5F));
+        const float f = detail::divide(1.0F, math::tan(fov_y * 0.5F));
         Mat4 r;
         r.at(0, 0) = detail::divide(f, aspect);
         r.at(1, 1) = f;

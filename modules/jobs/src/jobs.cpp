@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/clock/clock.gen.hpp"
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
@@ -12,7 +13,6 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -96,7 +96,7 @@ struct Point {
 };
 
 float distance(Point a, Point b) {
-    return std::hypot(a.x - b.x, a.y - b.y);
+    return math::hypot(a.x - b.x, a.y - b.y);
 }
 
 /// Where an entity is: its Position, or that of the entity it belongs to.

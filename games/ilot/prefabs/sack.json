@@ -1,0 +1,35 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "sack",
+  "components": {
+    "tag.Tag": {"tag": "sack"},
+    "transform3d.Position": {"x": 0, "y": -50, "z": 0},
+    "terrain3d.OnGround": {"offset": 0},
+    "reserve.Stash": {"put": "drop_things", "take": "take_sack", "put_action": "sack_dropped", "take_action": "sack_taken"}
+  },
+  "parts": [
+    {"components": {"reserve.Reserve": {"kind": "wood", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "stone", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "leaf", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "fish", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "rope", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "coconut", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "water", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "canvas", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "dried", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "shell", "amount": 0, "max": 9999}}},
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "model3d.Model": {"model": "sac_affaires"},
+        "collision3d.Sphere": {"radius": 0.8},
+        "interact3d.Usable": {"prompt": "do.sack", "action": "take_sack"},
+        "toggle.ActiveBy": {"toggle": "sack_waits"},
+        "toggle.ShownBy": {"toggle": "sack_waits"}
+      }
+    }
+  ]
+}

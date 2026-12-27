@@ -2,6 +2,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/follow2d/follow2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -54,8 +55,8 @@ float action_value(const ecs::World& world, std::uint32_t action) {
 
 /// Turns the way (dir_x, dir_y) towards (x, y), a length of 1, by at most `most` radians.
 void turn_towards(Follow& follow, float x, float y, float most) {
-    const float now = std::atan2(follow.dir_y, follow.dir_x);
-    float apart = std::atan2(y, x) - now;
+    const float now = math::atan2(follow.dir_y, follow.dir_x);
+    float apart = math::atan2(y, x) - now;
     constexpr float pi = std::numbers::pi_v<float>;
     while (apart > pi) {
         apart -= 2.0F * pi;
@@ -64,8 +65,8 @@ void turn_towards(Follow& follow, float x, float y, float most) {
         apart += 2.0F * pi;
     }
     const float turned = now + std::clamp(apart, -most, most);
-    follow.dir_x = std::cos(turned);
-    follow.dir_y = std::sin(turned);
+    follow.dir_x = math::cos(turned);
+    follow.dir_y = math::sin(turned);
 }
 
 /// The entity that answers to the tag nearest to (x, y), or the null entity.
@@ -105,7 +106,7 @@ void track_way(ecs::World& world, const tag::Tagged& tagged, ecs::Entity target,
     constexpr float still = 1.0F;
     constexpr float pointing = 0.2F;
     const auto* velocity = world.get<transform2d::Velocity>(target);
-    follow.speed = velocity == nullptr ? 0.0F : std::hypot(velocity->x, velocity->y);
+    follow.speed = velocity == nullptr ? 0.0F : math::hypot(velocity->x, velocity->y);
     float x = 0.0F;
     float y = 0.0F;
     const auto* from = world.get<transform2d::Position>(target);
@@ -115,7 +116,7 @@ void track_way(ecs::World& world, const tag::Tagged& tagged, ecs::Entity target,
     if (from != nullptr && to != nullptr) {
         x = to->x - from->x;
         y = to->y - from->y;
-        follow.distance = std::hypot(x, y);
+        follow.distance = math::hypot(x, y);
     } else if (follow.way_x != no_action || follow.way_y != no_action) {
         x = action_value(world, follow.way_x);
         y = action_value(world, follow.way_y);
@@ -123,7 +124,7 @@ void track_way(ecs::World& world, const tag::Tagged& tagged, ecs::Entity target,
         x = velocity->x;
         y = velocity->y;
     }
-    const float length = std::hypot(x, y);
+    const float length = math::hypot(x, y);
     const bool actions = follow.way_x != no_action || follow.way_y != no_action;
     if (length <= (actions ? pointing : still)) {
         return;
@@ -209,10 +210,10 @@ void keep_clear(ecs::World& world, const Follow& follow, const transform2d::Posi
         return;
     }
     const float reach = follow.away_reach;
-    const bool near_aim = std::hypot(aim_x - at->x, aim_y - at->y) < reach;
+    const bool near_aim = math::hypot(aim_x - at->x, aim_y - at->y) < reach;
     float x = position.x - at->x;
     float y = position.y - at->y;
-    const float apart = std::hypot(x, y);
+    const float apart = math::hypot(x, y);
     if (!near_aim && apart >= reach) {
         return;
     }
@@ -253,15 +254,15 @@ void follow(ecs::World& world) {
             offset_of(world, target, follow, offset_x, offset_y);
             track_way(world, tagged, target, follow, step);
             constexpr float degrees = 180.0F / std::numbers::pi_v<float>;
-            follow.angle = std::atan2(follow.dir_y, follow.dir_x) * degrees;
+            follow.angle = math::atan2(follow.dir_y, follow.dir_x) * degrees;
             float aim_x = place->x + offset_x + follow.ahead * follow.dir_x;
             float aim_y = place->y + offset_y + follow.ahead * follow.dir_y;
             if (follow.wave_period > 0.0F && (follow.wave_x != 0.0F || follow.wave_y != 0.0F)) {
                 follow.time = std::fmod(follow.time + step, follow.wave_period);
                 const float turn_angle =
                     2.0F * std::numbers::pi_v<float> * follow.time / follow.wave_period;
-                aim_x += follow.wave_x * std::sin(turn_angle);
-                aim_y += follow.wave_y * std::sin(2.0F * turn_angle);
+                aim_x += follow.wave_x * math::sin(turn_angle);
+                aim_y += follow.wave_y * math::sin(2.0F * turn_angle);
             }
             keep_clear(world, follow, position, aim_x, aim_y);
             const float share = std::clamp(follow.stiffness, 0.0F, 1.0F);

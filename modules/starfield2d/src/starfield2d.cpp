@@ -1,6 +1,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/starfield2d/starfield2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -76,7 +77,7 @@ app::DrawCommand light(const Starfield& field, Dice& dice, std::int64_t column, 
     const float moment = dice.next();
     if (field.twinkle > 0.0F) {
         const float wave =
-            std::sin(2.0F * std::numbers::pi_v<float> * ((seconds * field.twinkle) + moment));
+            math::sin(2.0F * std::numbers::pi_v<float> * ((seconds * field.twinkle) + moment));
         bright *= 0.75F + (0.25F * wave);
     }
     const float alpha = std::clamp(field.alpha * bright, 0.0F, 255.0F);

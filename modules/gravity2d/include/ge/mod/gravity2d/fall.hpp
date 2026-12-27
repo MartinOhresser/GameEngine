@@ -3,6 +3,7 @@
 // The fall of a body toward the Wells: which ones pull it, which way and how hard. Header only,
 // so that a module that looks ahead (a path shown before a throw) falls exactly as the world does.
 
+#include "ge/core/math.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/gravity2d/orbits.hpp"
@@ -62,7 +63,7 @@ inline void follow_orbits(std::vector<WellAt>& wells, const Orbits& orbits) {
     if (distance <= well.body) {
         return distance / well.body;
     }
-    return well.fade > 0.0F ? std::pow(well.body / distance, well.fade) : 1.0F;
+    return well.fade > 0.0F ? math::pow(well.body / distance, well.fade) : 1.0F;
 }
 
 /// The pull of one Well at (x, y): nothing (to_well off) when it does not reach there.

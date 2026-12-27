@@ -1,6 +1,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -75,7 +76,7 @@ float bounded(float centre, float half, float low, float high) {
 /// apart.
 float shaken(float seconds, float speed, float phase) {
     const float a = seconds * speed * 2.0F * std::numbers::pi_v<float>;
-    return (0.6F * std::sin(a + phase)) + (0.4F * std::sin((2.37F * a) + (1.9F * phase)));
+    return (0.6F * math::sin(a + phase)) + (0.4F * math::sin((2.37F * a) + (1.9F * phase)));
 }
 
 /// The camera's angle a share of the shortest way round toward the target's.

@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/animation3d/animation3d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -25,7 +26,7 @@ constexpr float still = 0.05F;
 
 /// The yaw of something that faces +Z and looks along (x, z).
 float yaw_along(float x, float z) {
-    return degrees(std::atan2(x, z));
+    return degrees(math::atan2(x, z));
 }
 
 /// `degrees` between -180 and 180.
@@ -43,7 +44,7 @@ std::optional<float> wished(const ecs::World& world, ecs::Entity entity, float d
     if (const auto* flat = world.get<transform2d::Rotation>(entity);
         flat != nullptr && world.has<transform3d::OnPlane>(entity)) {
         const float angle = radians(flat->angle);
-        return yaw_along(std::cos(angle), std::sin(angle));
+        return yaw_along(math::cos(angle), math::sin(angle));
     }
     if ((dx * dx) + (dz * dz) <= least * least) {
         return std::nullopt;

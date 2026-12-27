@@ -5,6 +5,7 @@
 #include "ge/app/settings.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/camera3d/camera3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -65,8 +66,8 @@ std::optional<Vec3> aim_of(ecs::World& world, ecs::Entity camera, bool drawn) {
 Vec3 orbit_eye(Vec3 center, float yaw, float pitch, float distance) {
     const float y = radians(yaw);
     const float p = radians(pitch);
-    const float flat = std::cos(p) * distance;
-    return center + Vec3{std::sin(y) * flat, std::sin(p) * distance, std::cos(y) * flat};
+    const float flat = math::cos(p) * distance;
+    return center + Vec3{math::sin(y) * flat, math::sin(p) * distance, math::cos(y) * flat};
 }
 
 } // namespace
@@ -215,7 +216,7 @@ float felt(const ecs::World& world, ecs::Entity entity, const Shake& shake, Vec3
 /// `phase` tells the axes apart.
 float tremble(float seconds, float speed, float phase) {
     const float a = seconds * speed * 2.0F * std::numbers::pi_v<float>;
-    return (0.6F * std::sin(a + phase)) + (0.4F * std::sin((2.37F * a) + (1.9F * phase)));
+    return (0.6F * math::sin(a + phase)) + (0.4F * math::sin((2.37F * a) + (1.9F * phase)));
 }
 
 /// The view, trembling by every Shake under way.

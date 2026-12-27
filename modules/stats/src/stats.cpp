@@ -1,6 +1,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/stats/stats.gen.hpp"
@@ -136,7 +137,7 @@ std::vector<Gift> gifts_of(ecs::World& world) {
         }
         if (count > 0.0F) {
             gifts.push_back({modifier.stat, modifier.add * count, modifier.share * count,
-                             modifier.times == 1.0F ? 1.0F : std::pow(modifier.times, count),
+                             modifier.times == 1.0F ? 1.0F : math::pow(modifier.times, count),
                              modifier.own ? root_of(world, entity) : ecs::Entity{}});
         }
     });

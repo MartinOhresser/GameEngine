@@ -14,6 +14,9 @@
 5. A module does not use what some of the targets lack: `std::to_chars` and
    `std::from_chars` (missing for floating-point numbers on iOS and WebAssembly,
    a failure that only those CI jobs show).
+6. The engine and the modules call ge::math::sin, pow, hypot... (ge/core/math.hpp), never their
+   std:: namesakes: the last digits of those depend on the system's library, and a recorded game
+   would go astray from one system to another. (Not checked in the tests nor in platform/.)
 
 Usage: scripts/check_modules.py [--require-schema]
 """
@@ -105,6 +108,33 @@ def check_portability(modules):
     return problems
 
 
+LIBRARY_MATH = re.compile(
+    r"\bstd::(a?(?:sin|cos|tan)h?|atan2|exp2?|expm1|log(?:2|10|1p)?|pow|hypot|cbrt|lerp|"
+    r"[te]gamma|lgamma|erfc?)[fl]?\b"
+)
+LIBRARY_MATH_SCANNED = ["include", "src", "modules"]
+
+
+def check_same_math():
+    problems = []
+    for name in LIBRARY_MATH_SCANNED:
+        for path in sorted((ROOT / name).rglob("*")):
+            relative = path.relative_to(ROOT)
+            if path.suffix not in SOURCE_SUFFIXES or not path.is_file():
+                continue
+            if name == "modules" and "tests" in relative.parts:
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                found = LIBRARY_MATH.search(line.split("//")[0])
+                if found:
+                    problems.append(
+                        f"{relative}:{number}: {found.group(0)} does not give the same last digits "
+                        "on every system; use ge::math (ge/core/math.hpp), and add the function "
+                        "there if it is missing"
+                    )
+    return problems
+
+
 SDL_INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]SDL', re.MULTILINE)
 SDL_ALLOWED = ROOT / "platform" / "sdl"
 SDL_SCANNED = ["include", "src", "modules", "runner", "tools", "tests", "examples", "games"]
@@ -134,6 +164,7 @@ def main():
         check_schema(modules, required)
         + check_includes(modules)
         + check_portability(modules)
+        + check_same_math()
         + check_sdl_confined()
     )
     for problem in problems:

@@ -4,6 +4,7 @@
 
 #include "ge/app/render.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/sprite2d/made.hpp"
@@ -253,7 +254,7 @@ float wave(float x, std::int64_t seed) {
 /// Bands of rock: lighter and darker, wavy, `size` apart (in [-1, 1]).
 float strata_at(float x, float y, float size) {
     const float wobble = wave(x / (size * 5.0F), 41) * size * 0.45F;
-    const float band = std::sin((y + wobble) / size * 2.0F * std::numbers::pi_v<float>);
+    const float band = math::sin((y + wobble) / size * 2.0F * std::numbers::pi_v<float>);
     // Some bands stronger than others.
     return band * (0.55F + (0.45F * wave((y + wobble) / size, 43)));
 }
@@ -339,7 +340,7 @@ float crack_at(Patterns& patterns, float x, float y, float size, float width) {
     float nearest = 1e9F;
     float second = 1e9F;
     for (const auto& [mx, my] : patterns.plates) {
-        const float d = std::hypot(x - mx, y - my);
+        const float d = math::hypot(x - mx, y - my);
         if (d < nearest) {
             second = nearest;
             nearest = d;
@@ -410,7 +411,7 @@ float lowness(const Grid& grid, const Look& look, float w) {
 /// its way to its lower colour (low).
 std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain, float made_of,
                             float low) {
-    const float top = depth < 1.0F ? std::pow(1.0F - depth, 1.6F) : 0.0F;
+    const float top = depth < 1.0F ? math::pow(1.0F - depth, 1.6F) : 0.0F;
     const auto mixed = [&](std::uint32_t own, std::uint32_t lower, std::uint32_t lit) {
         const float body =
             static_cast<float>(channel(own)) +
@@ -992,8 +993,8 @@ Window window_of(const ecs::World& world, const Grid& grid, const Drawn& drawn) 
     const float screen_h = static_cast<float>(viewport->height) / (2.0F * view->zoom);
     // A turned view sees a turned rectangle: the box around it.
     const double radians = static_cast<double>(view->angle) * std::numbers::pi / 180.0;
-    const auto c = static_cast<float>(std::abs(std::cos(radians)));
-    const auto s = static_cast<float>(std::abs(std::sin(radians)));
+    const auto c = static_cast<float>(std::abs(math::cos(radians)));
+    const auto s = static_cast<float>(std::abs(math::sin(radians)));
     const float half_w = (c * screen_w) + (s * screen_h);
     const float half_h = (s * screen_w) + (c * screen_h);
     const auto part_at = [span](float at, float origin) {
