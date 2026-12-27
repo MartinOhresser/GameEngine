@@ -82,8 +82,31 @@ def _rope():
     return made
 
 
+def _rimmed(parts, rim=9, dark=0x2A1C12):
+    """Parts over a dark rim, so that a small picture reads on a pale ground as on a dark one."""
+    edges = [one for points, _ in parts for one in line([*points, points[0]], rim, dark)]
+    return edges + parts
+
+
+def _grilled_fish():
+    """The fish of "fish", golden from the fire, with the marks of the grill."""
+    skin = [([(66, 50), (92, 28), (86, 50), (92, 74)], 0xB9773A),
+            ([(8, 52), (26, 32), (50, 26), (72, 48), (52, 72), (26, 70)], 0xD9A066),
+            ([(40, 26), (56, 14), (60, 32)], 0xB9773A)]
+    marks = [one for x in (36, 49) for one in line([(x, 34), (x + 8, 66)], 5, 0x7A4418)]
+    return _rimmed(skin) + marks + [(round_shape(22, 47, 4.5, corners=10), 0x2A1C12)]
+
+
+def _drop():
+    body = [(50, 8), (62, 28), (74, 48), (79, 64), (73, 79), (62, 89), (50, 92), (38, 89), (27, 79), (21, 64),
+            (26, 48), (38, 28)]
+    return _rimmed([(body, 0x7FB8D8)], dark=0x12283A) + [(round_shape(37, 66, 6, 12, 14, turn=0.4), 0xD6EEF9)]
+
+
 ICONS = {
     # --- things
+    "grilled_fish": _grilled_fish(),
+    "drop": _drop(),
     "wood": _log(24, 72, 64, 58, 15) + _log(30, 44, 78, 28, 16),
     "stone": [([(14, 66), (22, 38), (44, 20), (70, 26), (88, 52), (78, 78), (40, 84)], 0x9BA2A8),
               ([(22, 38), (44, 20), (50, 46)], 0xDDE3E6), ([(44, 20), (70, 26), (50, 46)], 0xC6CDD2),

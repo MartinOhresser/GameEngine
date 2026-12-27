@@ -410,6 +410,17 @@
           "end_blue": 70
         }
       }
+    },
+    {
+      "name": "wake_in_cabin",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.2, "y": 1.63, "z": -0.3},
+        "checkpoint.Spot": {"rank": 3},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
     }
   ]
 }
