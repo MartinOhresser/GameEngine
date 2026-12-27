@@ -31,7 +31,7 @@ PANEL = (920, 580)     # fits at the largest size of the interface (720 / 1.2)
 # The open book, on paper: as wide as a 4/3 window, and with its bookmarks as high as the largest size of the
 # interface leaves (600). Its parts are placed from its centre, DROP under the centre of the window.
 SPREAD, DROP = (960, 536), 20
-ROW, MARK, CROSS = (420, 54), (132, 48), (40, 40)    # a recipe of the list, a bookmark, what closes
+ROW, MARK, CROSS = (420, 50), (132, 48), (40, 40)    # a recipe of the list, a bookmark, what closes
 ON_PAGE, QUIET = (224, 44), (190, 32)                # make or follow, and under it stop following
 LACKING = (236, 112, 92)
 SKETCH = (240, 150)    # the big drawing of the recipe chosen, as wide as 160 is to 100
@@ -278,9 +278,9 @@ class _Screen:
         # show with Make: it is a quieter line under them.)
         cells, quiet = pencil.pencil_box(*ON_PAGE, ink), pencil.ruled(*QUIET, ink)
         for name, order, words, action, when, shape, y, size, colour in (
-                ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, ("paper_button", ON_PAGE, cells), 190, 23, None),
-                ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, ("paper_button", ON_PAGE, cells), 190, 23, None),
-                ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, ("paper_link", QUIET, quiet), 230, 19,
+                ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, ("paper_button", ON_PAGE, cells), 186, 23, None),
+                ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, ("paper_button", ON_PAGE, cells), 186, 23, None),
+                ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, ("paper_link", QUIET, quiet), 224, 19,
                  look.paper_pale)):
             atlas, box, drawn = shape
             self.button(f"{self.menu}_{name}", order, action, box, atlas, middle, right, at(y),

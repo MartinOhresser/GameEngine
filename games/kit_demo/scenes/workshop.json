@@ -487,7 +487,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_row",
           "width": 448,
-          "height": 82,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -496,7 +496,7 @@
           "menu": "craft_book",
           "order": 10,
           "width": 420,
-          "height": 54,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
@@ -524,7 +524,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_wash",
           "width": 420,
-          "height": 54,
+          "height": 50,
           "screen": true,
           "unlit": true,
           "layer": 922
@@ -718,7 +718,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_row",
           "width": 448,
-          "height": 82,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -727,7 +727,7 @@
           "menu": "craft_book",
           "order": 11,
           "width": 420,
-          "height": 54,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
@@ -755,7 +755,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_wash",
           "width": 420,
-          "height": 54,
+          "height": 50,
           "screen": true,
           "unlit": true,
           "layer": 922
@@ -949,7 +949,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_row",
           "width": 448,
-          "height": 82,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -958,7 +958,7 @@
           "menu": "craft_book",
           "order": 12,
           "width": 420,
-          "height": 54,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
@@ -986,7 +986,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_wash",
           "width": 420,
-          "height": 54,
+          "height": 50,
           "screen": true,
           "unlit": true,
           "layer": 922
@@ -1180,7 +1180,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_row",
           "width": 448,
-          "height": 82,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -1189,7 +1189,7 @@
           "menu": "craft_book",
           "order": 13,
           "width": 420,
-          "height": 54,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
@@ -1217,7 +1217,7 @@
         "sprite2d.Sprite": {
           "atlas": "paper_wash",
           "width": 420,
-          "height": 54,
+          "height": 50,
           "screen": true,
           "unlit": true,
           "layer": 922
@@ -1918,13 +1918,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 570.0
+          "y": 566.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 210
+          "offset_y": 206
         },
         "sprite2d.Sprite": {
           "atlas": "paper_button",
@@ -1958,13 +1958,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 570.0
+          "y": 566.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 210
+          "offset_y": 206
         },
         "text2d.Text": {
           "string": "kit.make",
@@ -1993,13 +1993,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 570.0
+          "y": 566.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 210
+          "offset_y": 206
         },
         "sprite2d.Sprite": {
           "atlas": "paper_button",
@@ -2033,13 +2033,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 570.0
+          "y": 566.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 210
+          "offset_y": 206
         },
         "text2d.Text": {
           "string": "kit.follow",
@@ -2068,13 +2068,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 610.0
+          "y": 604.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 250
+          "offset_y": 244
         },
         "sprite2d.Sprite": {
           "atlas": "paper_link",
@@ -2108,13 +2108,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 610.0
+          "y": 604.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 250
+          "offset_y": 244
         },
         "text2d.Text": {
           "string": "kit.unfollow",
