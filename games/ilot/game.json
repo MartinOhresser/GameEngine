@@ -2120,7 +2120,8 @@
       "woke_found_basile",
       "hush"
     ],
-    "speaker": ["maelle", "me", "basile"]
+    "speaker": ["maelle", "me", "basile"],
+    "toggle_group": ["page"]
   },
   "prefabs": [
     "prefabs/young_palm.json",
