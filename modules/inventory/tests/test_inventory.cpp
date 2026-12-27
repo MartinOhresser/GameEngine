@@ -458,6 +458,26 @@ constexpr std::uint32_t drop_all_action = 11;
 constexpr std::uint32_t eaten_action = 12;
 constexpr std::uint32_t moved_action = 13;
 
+/// What the game makes of a request: an item, with the fields asked for.
+void make(ge::app::App& made, const ge::app::SpawnRequest& request) {
+    const auto entity = made.world().spawn();
+    inventory::Item item;
+    if (request.prefab == stack_prefab) {
+        item.name = 40U;
+        item.use_text = 41U;
+        item.use_action = eaten_action;
+        item.use_spends = 1U;
+        item.drop_prefab = bundle_prefab;
+    }
+    CHECK(made.world().insert(entity, item));
+    CHECK(made.world().insert(entity, transform2d::Position{request.x, request.y}));
+    const auto& table = *made.world().resource<ge::app::FieldTable>();
+    for (const auto& [index, value] : request.fields) {
+        const auto& entry = table.entries.at(index);
+        CHECK(entry.component->write(made.world(), entity, entry.field, ge::app::Scalar{value}));
+    }
+}
+
 /// A HandWorld whose backpack lays out reserves, with prefabs for what is made on the way.
 struct StockWorld {
     HandWorld h;
@@ -467,25 +487,7 @@ struct StockWorld {
 
     StockWorld() {
         auto& app = h.w.app;
-        app.set_prefab_spawner([](ge::app::App& made, const ge::app::SpawnRequest& request) {
-            const auto entity = made.world().spawn();
-            inventory::Item item;
-            if (request.prefab == stack_prefab) {
-                item.name = 40U;
-                item.use_text = 41U;
-                item.use_action = eaten_action;
-                item.use_spends = 1U;
-                item.drop_prefab = bundle_prefab;
-            }
-            CHECK(made.world().insert(entity, item));
-            CHECK(made.world().insert(entity, transform2d::Position{request.x, request.y}));
-            const auto& table = *made.world().resource<ge::app::FieldTable>();
-            for (const auto& [index, value] : request.fields) {
-                const auto& entry = table.entries.at(index);
-                CHECK(entry.component->write(made.world(), entity, entry.field,
-                                             ge::app::Scalar{value}));
-            }
-        });
+        app.set_prefab_spawner(make);
         app.add_system(ge::app::Stage::FixedUpdate, [this](ge::ecs::World& world) {
             const auto* actions = world.resource<ge::app::Actions>();
             for (const char* name :

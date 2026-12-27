@@ -844,10 +844,12 @@ void tell(ecs::World& world) {
     const Item* item = !told || told->is_null() ? nullptr : world.get<Item>(*told);
     world.each<const Caption, text2d::Text>(
         [item](ecs::Entity /*entity*/, const Caption& caption, text2d::Text& text) {
-            const std::uint32_t told_use =
-                item == nullptr || item->use_action == none ? none : item->use_text;
-            const std::uint32_t words =
-                caption.what == 1U ? told_use : (item == nullptr ? none : item->name);
+            std::uint32_t words = none;
+            if (item != nullptr && caption.what != 1U) {
+                words = item->name;
+            } else if (item != nullptr && item->use_action != none) {
+                words = item->use_text;
+            }
             text.alpha = words == none ? 0U : caption.alpha;
             if (words != none) {
                 text.string = words;
