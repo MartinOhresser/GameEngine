@@ -3,6 +3,8 @@
   "schema_version": 1,
   "locale": "en",
   "entries": {
+    "help.hands_1": "1 land a fish   2 scoop water   3 drink   4 eat a coconut",
+    "help.hands_2": "5 craft   6 pick up   7 put down   8 eat a fish",
     "say.bite": "A bite!",
     "say.snapped": "The line snapped.",
     "say.escaped": "It got away.",

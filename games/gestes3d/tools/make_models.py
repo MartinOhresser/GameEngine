@@ -62,6 +62,53 @@ def rod_handle(v):
     return m
 
 
+def open_hand(gen, side):
+    """An open hand, palm up, hollowed to hold something: the right one with side 1, the left one with -1.
+    The middle of the palm is at the origin, the fingers go towards -z, the forearm back and down."""
+    flesh = [pieces.icosphere(1.0, 1).at(T.scale(0.042, 0.017, 0.05)).at(T.translate(0, -0.018, 0.004)),
+             # the ball of the thumb, and the edge of the hand across from it
+             pieces.icosphere(1.0, 1).at(T.scale(0.02, 0.018, 0.034)).at(T.translate(side * 0.03, -0.01, 0.018)),
+             pieces.icosphere(1.0, 1).at(T.scale(0.014, 0.015, 0.036)).at(T.translate(-side * 0.032, -0.011, 0.012))]
+    for k in range(4):
+        x, long = side * (0.0295 - k * 0.0195), (0.92, 1.0, 0.95, 0.8)[k]
+        path = [(x, -0.017, -0.03), (x * 1.03, -0.012, -0.03 - 0.034 * long), (x, 0.006, -0.03 - 0.061 * long),
+                (x * 0.94, 0.029, -0.03 - 0.07 * long), (x * 0.9, 0.043, -0.03 - 0.066 * long)]
+        flesh.append(pieces.sweep(path, [0.0113 * f for f in (1.1, 1.05, 1.0, 0.9, 0.7)], sides=6))
+    thumb = [(0.03, -0.012, 0.03), (0.051, -0.003, 0.006), (0.058, 0.016, -0.014), (0.053, 0.033, -0.026)]
+    flesh.append(pieces.sweep([(side * x, y, z) for x, y, z in thumb], (0.019, 0.0155, 0.0125, 0.009), sides=6))
+    wrist, way = np.array((0.0, -0.019, 0.042)), np.array((side * 0.3, -0.42, 0.86))
+    way /= np.linalg.norm(way)
+    flesh.append(pieces.sweep([wrist - way * 0.015, wrist + way * 0.07, wrist + way * 0.27], (0.027, 0.03, 0.044),
+                              sides=9, scale_xy=(1.0, 0.82)))
+    cuff = [wrist + way * d for d in (0.19, 0.3, 0.46)]
+    arm = merge(pieces.sweep(cuff, (0.052, 0.058, 0.068), sides=9, scale_xy=(1.0, 0.85)),
+                pieces.sweep([cuff[0] - way * 0.012, cuff[0] + way * 0.022], 0.058, sides=9, scale_xy=(1.0, 0.85)))
+    return [(merge(*flesh).painted(lin(SKINS[PLAYER_SKIN])).shaded(gen, 0.05), PEAU),
+            (arm.painted(lin(0xD8CCB0)).shaded(gen, 0.09), VETEMENT)]
+
+
+@kit.model("hand_open", variants=2, ground=None, tags=("hand", "in_view"))
+def hand_open(v):
+    """A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow
+    (socket_palm), or lies across it (socket_across, its length from side to side)."""
+    m = Model("hand_open")
+    put(m.child("hand"), open_hand(v.gen, 1 if v.index == 0 else -1))
+    m.socket("palm", T.translate(0, -0.006, -0.012))
+    m.socket("across", T.translate(0, -0.006, -0.02), T.rotate_y(math.pi / 2))
+    return m
+
+
+@kit.model("hand_grip", ground=None, tags=("hand", "in_view"))
+def hand_grip(v):
+    """The right hand closed on something: a handle standing in it (socket_handle), or something that hangs from
+    it by its end (socket_hang, whose +z goes down)."""
+    m = Model("hand_grip")
+    put(m.child("hand"), hand(v.gen, 0.016, 0.0))
+    m.socket("handle", T.identity())
+    m.socket("hang", T.translate(0, -0.03, 0), T.rotate_x(math.pi / 2))
+    return m
+
+
 INK, PAGE_TILT = M("notebook_ink", 0x4A3B2C, 0.9), 0.09  # the pages of the notebook rise a little away from its spine
 
 

@@ -184,10 +184,10 @@ TEST_CASE("recipes: everything there, the thing is made and paid for") {
     CHECK(scene.book().selected == scene.axe.to_link());
     CHECK(scene.of(scene.axe).craftable);
     CHECK(scene.press("craft", "got"));
-    CHECK_EQ(scene.of(scene.axe).state, 2U);
-    CHECK_EQ(scene.of(scene.axe).times, 1U);
-    CHECK_EQ(scene.amount(wood), 1.0F);
-    CHECK_EQ(scene.amount(stone), 0.0F);
+    CHECK(scene.of(scene.axe).state == 2U);
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.amount(wood) == 1.0F);
+    CHECK(scene.amount(stone) == 0.0F);
 }
 
 TEST_CASE("recipes: something missing, it is refused and nothing is taken") {
@@ -196,10 +196,10 @@ TEST_CASE("recipes: something missing, it is refused and nothing is taken") {
     scene.press("open");
     CHECK(!scene.of(scene.axe).craftable);
     CHECK(scene.press("craft", "refused"));
-    CHECK_EQ(scene.of(scene.axe).times, 0U);
-    CHECK_EQ(scene.amount(wood), 3.0F);
+    CHECK(scene.of(scene.axe).times == 0U);
+    CHECK(scene.amount(wood) == 3.0F);
     const auto* line = scene.app.world().get<recipes::Ingredient>(scene.axe_wood);
-    CHECK_EQ(line->have, 3.0F);
+    CHECK(line->have == 3.0F);
     CHECK(line->enough);
 }
 
@@ -208,12 +208,12 @@ TEST_CASE("recipes: what is made opens the next, and an action opens another") {
     scene.have(wood, 9.0F);
     scene.have(stone, 9.0F);
     scene.press("open");
-    CHECK_EQ(scene.of(scene.mallet).state, 0U);
+    CHECK(scene.of(scene.mallet).state == 0U);
     CHECK(scene.press("craft", "learnt"));
-    CHECK_EQ(scene.of(scene.mallet).state, 1U);
-    CHECK_EQ(scene.of(scene.hut).state, 0U);
+    CHECK(scene.of(scene.mallet).state == 1U);
+    CHECK(scene.of(scene.hut).state == 0U);
     scene.press("unlock");
-    CHECK_EQ(scene.of(scene.hut).state, 1U);
+    CHECK(scene.of(scene.hut).state == 1U);
 }
 
 TEST_CASE("recipes: the followed recipe says when it can be made, and is dropped once made") {
@@ -241,24 +241,28 @@ TEST_CASE("recipes: tabs, keys and places choose the category and the recipe") {
     Scene scene;
     recipes::Slot second;
     second.index = 1;
-    const Entity place = scene.spawn(second, ui::Button{});
+    const Entity place = scene.spawn(second, ui::Button{}, transform2d::Position{});
     recipes::Tab tab;
     tab.category = buildings;
-    const Entity page = scene.spawn(tab, ui::Button{});
-    scene.press("open");
+    ui::Button order;
+    order.order = 1;
+    const Entity page = scene.spawn(tab, order, transform2d::Position{});
+    ui::Menu keys;
+    keys.accept = crafted; // (any action nothing else raises here)
+    const Entity menu = scene.spawn(keys);
+    scene.press("open"); // (the focus is on the second place)
     CHECK(!scene.app.world().has<transform2d::Hidden>(place));
-    scene.app.world().get<ui::Button>(place)->focused = true;
     scene.app.run_frames(1);
     CHECK(scene.book().selected == scene.mallet.to_link());
     scene.press("next");
-    CHECK_EQ(scene.book().category, buildings);
+    CHECK(scene.book().category == buildings);
     CHECK(scene.book().selected == scene.hut.to_link());
     CHECK(scene.app.world().has<transform2d::Hidden>(place));
     scene.press("previous");
-    CHECK_EQ(scene.book().category, tools);
-    scene.app.world().get<ui::Button>(page)->pressed = true;
-    scene.app.run_frames(1);
-    CHECK_EQ(scene.book().category, buildings);
+    CHECK(scene.book().category == tools);
+    scene.app.world().get<ui::Menu>(menu)->focused = 1;
+    scene.press("crafted"); // the tab is pressed
+    CHECK(scene.book().category == buildings);
     scene.press("close");
     CHECK(scene.app.world().has<transform2d::Hidden>(page));
 }
@@ -274,15 +278,15 @@ TEST_CASE("recipes: making what closes the book waits for the game, and only so 
     scene.app.world().resource<ge::app::Time>()->paused = true;
     CHECK(!scene.press("craft", "got"));
     CHECK(!scene.book().open);
-    CHECK_EQ(scene.of(scene.hut).pending, 1U);
+    CHECK(scene.of(scene.hut).pending == 1U);
     scene.app.world().resource<ge::app::Time>()->paused = false;
-    scene.app.run_frames(1);
+    scene.app.run_frames(2); // raised, then read
     CHECK(scene.pressed("got"));
     scene.press("open");
     CHECK(!scene.of(scene.hut).craftable);
     scene.press("craft");
-    CHECK_EQ(scene.of(scene.hut).times, 1U);
-    CHECK_EQ(scene.amount(wood), 20.0F);
+    CHECK(scene.of(scene.hut).times == 1U);
+    CHECK(scene.amount(wood) == 20.0F);
 }
 
 TEST_CASE("recipes: what is kept must be there and stays") {
@@ -294,8 +298,8 @@ TEST_CASE("recipes: what is kept must be there and stays") {
     CHECK(!scene.of(scene.axe).craftable); // 2 taken and 4 kept: 6 of wood
     scene.have(wood, 6.0F);
     scene.press("craft");
-    CHECK_EQ(scene.of(scene.axe).times, 1U);
-    CHECK_EQ(scene.amount(wood), 4.0F);
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.amount(wood) == 4.0F);
 }
 
 TEST_CASE("recipes: the shows write the details and hide the rest") {
@@ -324,10 +328,10 @@ TEST_CASE("recipes: the shows write the details and hide the rest") {
     CHECK(hidden(title));
     scene.have(wood, 1.0F);
     scene.press("open");
-    CHECK_EQ(scene.app.world().get<text2d::Text>(title)->string, 7U);
-    CHECK_EQ(scene.app.world().get<sprite2d::Sprite>(picture)->frame, 3U);
-    CHECK_EQ(scene.app.world().get<text2d::Text>(need)->value, 1.0);
-    CHECK_EQ(scene.app.world().get<text2d::Text>(had)->value, 1.0);
+    CHECK(scene.app.world().get<text2d::Text>(title)->string == 7U);
+    CHECK(scene.app.world().get<sprite2d::Sprite>(picture)->frame == 3U);
+    CHECK(scene.app.world().get<text2d::Text>(need)->value == 1.0);
+    CHECK(scene.app.world().get<text2d::Text>(had)->value == 1.0);
     CHECK(hidden(make));
     CHECK(!hidden(keep_on));
     CHECK(hidden(no_third));
@@ -336,7 +340,7 @@ TEST_CASE("recipes: the shows write the details and hide the rest") {
     CHECK(hidden(keep_on));
     scene.press("close");
     CHECK(!hidden(box));
-    CHECK_EQ(scene.app.world().get<sprite2d::Sprite>(box)->frame, 10U);
+    CHECK(scene.app.world().get<sprite2d::Sprite>(box)->frame == 10U);
     CHECK(hidden(title));
 }
 
