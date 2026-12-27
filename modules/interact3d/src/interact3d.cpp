@@ -4,6 +4,7 @@
 #include "ge/app/time.hpp"
 #include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/random.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
@@ -22,6 +23,7 @@
 #include <numbers>
 #include <optional>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::interact3d {
@@ -171,7 +173,60 @@ std::vector<Sight> look_around(ecs::World& world) {
     return sights;
 }
 
+/// Where a thing put down ends, in front of `start`: stopped by the first Solid, then down onto
+/// the one under it.
+Vec3 put_from(const ecs::World& world, Vec3 start, Vec3 way, const PutDown& put) {
+    const auto solid = [&world](ecs::Entity entity) {
+        return world.has<collision3d::Solid>(entity);
+    };
+    constexpr float margin = 0.3F; // it does not lie in the wall
+    float far = std::max(put.distance, 0.0F);
+    if (const auto wall = collision3d::raycast(world, start, way, far + margin, solid)) {
+        far = std::clamp(wall->distance - margin, 0.0F, far);
+    }
+    Vec3 at = start + (way * far);
+    if (const auto floor =
+            collision3d::raycast(world, at, Vec3{0.0F, -1.0F, 0.0F}, put.fall, solid)) {
+        at.y -= floor->distance;
+        at.y += put.above;
+    }
+    return at;
+}
+
 } // namespace
+
+void put_down(ecs::World& world) {
+    std::vector<std::pair<ecs::Entity, PutDown>> waiting;
+    world.each<const PutDown, const transform3d::Position>(
+        [&waiting](ecs::Entity entity, const PutDown& put, const transform3d::Position& /*at*/) {
+            waiting.emplace_back(entity, put);
+        });
+    for (const auto& [entity, put] : waiting) {
+        const ecs::Entity from = tag::find(world, put.from);
+        const auto* start = from.is_null() ? nullptr : world.get<transform3d::Position>(from);
+        if (start == nullptr) {
+            continue;
+        }
+        const Vec3 front =
+            rotate(transform3d::orientation_of(world, from), Vec3{0.0F, 0.0F, -1.0F});
+        const float yaw = math::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
+        auto* random = world.resource<Random>();
+        const float aside = random == nullptr || put.spread <= 0.0F
+                                ? 0.0F
+                                : put.spread * ((random->unit_float() * 2.0F) - 1.0F);
+        const Vec3 way =
+            rotate(Quat::euler_degrees(yaw + aside, 0.0F, 0.0F), Vec3{0.0F, 0.0F, -1.0F});
+        const Vec3 at = put_from(world, transform3d::vec(*start), way, put);
+        auto& position = *world.get<transform3d::Position>(entity);
+        position.x = at.x;
+        position.y = at.y;
+        position.z = at.z;
+        if (auto* turned = world.get<transform3d::Rotation>(entity); turned != nullptr) {
+            turned->yaw = yaw + aside;
+        }
+        static_cast<void>(world.remove<PutDown>(entity));
+    }
+}
 
 void aim(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta;

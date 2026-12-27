@@ -14,9 +14,18 @@
     "tick_rate": 60,
     "seed": 5
   },
-  "prefabs": [],
+  "prefabs": [
+    "prefabs/bag_wood.json",
+    "prefabs/bag_berry.json",
+    "prefabs/bag_flask.json",
+    "prefabs/bag_hatchet.json",
+    "prefabs/on_ground_wood.json",
+    "prefabs/on_ground_berry.json",
+    "prefabs/on_ground_flask.json"
+  ],
   "scenes": [
     "scenes/title.json",
+    "scenes/bag.json",
     "scenes/levels.json",
     "scenes/level_1.json",
     "scenes/level_2.json",
@@ -36,7 +45,10 @@
     "scenarios/loses_and_tries_again.json",
     "scenarios/a_locked_level_stays_shut.json",
     "scenarios/an_open_level_plays.json",
-    "scenarios/buys_speed.json"
+    "scenarios/buys_speed.json",
+    "scenarios/bag_with_the_keys.json",
+    "scenarios/bag_with_the_mouse.json",
+    "scenarios/the_fire_takes_from_the_bag.json"
   ],
   "start_scene": "title",
   "modules": [
@@ -55,15 +67,17 @@
     "tween2d",
     "records",
     "settings",
+    "reserve",
     "camera2d",
+    "grid2d",
+    "inventory",
     "particles2d",
     "action_control",
-    "reserve",
+    "touch_controls",
     "pickup",
     "area2d",
     "follow2d",
-    "patrol2d",
-    "touch_controls"
+    "patrol2d"
   ],
   "lists": {
     "sound": [
@@ -72,6 +86,7 @@
       "ui_move",
       "ui_back",
       "ui_accept",
+      "ui_deny",
       "pickup",
       "success",
       "hit",
@@ -82,9 +97,9 @@
       "confirm",
       "options",
       "controls",
-      "levels",
       "pause",
       "corner",
+      "levels",
       "won",
       "lost"
     ],
@@ -100,6 +115,7 @@
       "load_game",
       "ask_new_game",
       "open_options",
+      "to_bag",
       "quit",
       "save_found",
       "new_game",
@@ -109,21 +125,38 @@
       "reset_keys",
       "move_x",
       "move_y",
+      "hud_by_keys",
+      "hud_by_pad",
+      "touch_down",
+      "bag",
+      "bag_use",
+      "bag_drop",
+      "bag_drop_all",
+      "bag_moved",
+      "bag_used",
+      "bag_dropped",
+      "bag_refused",
+      "feed",
+      "fed",
+      "eats",
+      "drinks",
+      "gathered",
+      "pause",
+      "resume",
+      "restart",
+      "to_title",
       "play_level_1",
       "play_level_2",
       "play_level_3",
       "buy_speed",
-      "pause",
-      "resume",
-      "restart",
       "to_levels",
-      "to_title",
       "game_ended",
       "win",
       "won_shown",
       "lose",
       "lost_shown",
-      "next_level"
+      "next_level",
+      "holds"
     ],
     "tag": [
       "options",
@@ -144,10 +177,21 @@
       "setting_volume_music",
       "setting_volume_effects",
       "setting_language",
+      "bag_way_curtain",
+      "hud_device",
+      "wood",
+      "berry",
+      "flask",
+      "hatchet",
+      "bag",
+      "bag_hand",
+      "bag_owner",
+      "hud_bag_keys_1",
+      "hunger",
+      "pause",
       "levels_curtain",
       "kept_sparks",
       "kept_speed",
-      "pause",
       "ended",
       "won",
       "hero",
@@ -178,14 +222,34 @@
       "display_sizes",
       "keys"
     ],
+    "resource": [
+      "wood",
+      "berry",
+      "flask",
+      "hatchet",
+      "hunger"
+    ],
+    "container": [
+      "bag"
+    ],
+    "item_kind": [
+      "wood",
+      "berry",
+      "flask",
+      "hatchet"
+    ],
+    "category": [],
+    "grid": [
+      "bag"
+    ],
+    "group": [
+      "stick"
+    ],
     "layer": [
       "hero",
       "wall",
       "shadow",
       "door"
-    ],
-    "group": [
-      "stick"
     ]
   },
   "atlases": [
@@ -198,10 +262,12 @@
     "art/kit_row.json",
     "art/kit_arrow.json",
     "art/kit_panel_controls.json",
-    "art/kit_level.json",
-    "art/kit_badge.json",
+    "art/hud_box.json",
+    "art/hud_thing.json",
     "art/kit_panel_pause.json",
     "art/kit_pause.json",
+    "art/kit_level.json",
+    "art/kit_badge.json",
     "art/kit_panel_won.json",
     "art/kit_panel_lost.json",
     "art/night.json",
