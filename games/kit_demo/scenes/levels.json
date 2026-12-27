@@ -1094,6 +1094,117 @@
           "blue": 248
         }
       }
+    },
+    {
+      "name": "levels_to_workshop",
+      "components": {
+        "transform2d.Position": {
+          "x": 1080,
+          "y": 60
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0,
+          "offset_x": -200,
+          "offset_y": 60
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_button",
+          "width": 368,
+          "height": 90,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "levels",
+          "order": 60,
+          "action": "to_workshop",
+          "width": 340,
+          "height": 62,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        }
+      }
+    },
+    {
+      "name": "levels_to_workshop_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 1080,
+          "y": 60
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0,
+          "offset_x": -200,
+          "offset_y": 60
+        },
+        "text2d.Text": {
+          "string": "shop.workshop",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 236,
+          "green": 240,
+          "blue": 248
+        }
+      }
+    },
+    {
+      "name": "workshop_door_to_workshop_way",
+      "components": {
+        "scene_switch.GoToScene": {
+          "scene": "workshop",
+          "use_action": true,
+          "action": "to_workshop",
+          "delay": 18
+        },
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "workshop_door_curtain",
+          "start": "to_workshop",
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 17,
+          "v1": 255
+        }
+      }
+    },
+    {
+      "name": "workshop_door_curtain",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 360.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_plain",
+          "width": 2560,
+          "height": 2560,
+          "screen": true,
+          "unlit": true,
+          "layer": 1000,
+          "red": 2,
+          "green": 8,
+          "blue": 10,
+          "alpha": 0,
+          "over_texts": true
+        },
+        "tag.Tag": {
+          "tag": "workshop_door_curtain"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,205 @@
+// The book: a hatchet made with the keys opens the mallet, which is followed; wood gathered until everything is there, then made with the pointer.
+{
+  "schema_version": 1,
+  "name": "book_crafts_and_follows",
+  "scene": "workshop",
+  "ticks": 240,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "open_book",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "open_book",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 51,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "menu_up",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "menu_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 120,
+      "action": "book_close",
+      "value": 1
+    },
+    {
+      "tick": 121,
+      "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 121,
+      "action": "book_close",
+      "value": 0
+    },
+    {
+      "tick": 140,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 141,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 150,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 151,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 170,
+      "action": "open_book",
+      "value": 1
+    },
+    {
+      "tick": 171,
+      "action": "open_book",
+      "value": 0
+    },
+    {
+      "tick": 180,
+      "action": "pointer_x",
+      "value": 390.0
+    },
+    {
+      "tick": 180,
+      "action": "pointer_y",
+      "value": 604.0
+    },
+    {
+      "tick": 181,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 182,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 210,
+      "action": "pointer_x",
+      "value": 890.0
+    },
+    {
+      "tick": 210,
+      "action": "pointer_y",
+      "value": 604.0
+    },
+    {
+      "tick": 211,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 212,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "hatchet.recipes.Recipe.times == 1"
+    },
+    {
+      "at": 60,
+      "check": "mallet.recipes.Recipe.state == 1"
+    },
+    {
+      "at": 60,
+      "check": "stock_wood.reserve.Reserve.amount == 1"
+    },
+    {
+      "at": 110,
+      "check": "craft_book_rules.recipes.Book.followed != 0"
+    },
+    {
+      "at": 130,
+      "check": "craft_book.toggle.Toggle.on == false"
+    },
+    {
+      "at": 130,
+      "check": "made_hatchet.toggle.Toggle.on == true"
+    },
+    {
+      "at": 160,
+      "check": "stock_wood.reserve.Reserve.amount == 5"
+    },
+    {
+      "at": 160,
+      "check": "craft_book_rules.recipes.Book.ready == true"
+    },
+    {
+      "at": 200,
+      "check": "mallet.recipes.Recipe.times == 1"
+    },
+    {
+      "at": 200,
+      "check": "craft_book_rules.recipes.Book.followed == 0"
+    },
+    {
+      "at": 230,
+      "check": "made_mallet.toggle.Toggle.on == true"
+    }
+  ]
+}
