@@ -254,7 +254,7 @@
           "pad_y": 0,
           "layer": 710,
           "width": 466,
-          "height": 370
+          "height": 400
         },
         "toggle.ShownBy": {
           "toggle": "bag"
@@ -267,13 +267,13 @@
       "components": {
         "transform2d.Position": {
           "x": 431.0,
-          "y": 197.0
+          "y": 182.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -209.0,
-          "offset_y": -163.0
+          "offset_y": -178.0
         },
         "text2d.Text": {
           "string": "bag.title",
@@ -299,13 +299,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 348.0
+          "y": 333.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -12.0
+          "offset_y": -27.0
         },
         "grid2d.Grid": {
           "id": "bag",
@@ -824,13 +824,13 @@
       "components": {
         "transform2d.Position": {
           "x": 431.0,
-          "y": 503.0
+          "y": 486.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -209.0,
-          "offset_y": 143.0
+          "offset_y": 126.0
         },
         "text2d.Text": {
           "string": "hud.none",
@@ -863,13 +863,13 @@
       "components": {
         "transform2d.Position": {
           "x": 849.0,
-          "y": 503.0
+          "y": 522.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 209.0,
-          "offset_y": 143.0
+          "offset_y": 162.0
         },
         "tag.Tag": {
           "tag": "hud_bag_keys_1"

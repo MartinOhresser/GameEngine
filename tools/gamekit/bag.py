@@ -68,7 +68,7 @@ class Bag:
                 item["drop_prefab"] = thing.drop
             made[f"{self.tag}_{kind}"] = {
                 "transform2d.Position": {}, "transform2d.Hidden": {},
-                **self.hud.sprite(thing.picture, round(self.cell * 0.68), layer=6),
+                **self.hud.sprite(thing.picture, round(self.cell * 0.68), layer=14),
                 # Along the bottom of the slot; what is always alone in its own has no number.
                 **({} if thing.stack == 1 else self.hud.text(
                     "hud.number", self.hud.look.count, pivot=(0.5, 0.5 - self.cell * 0.34 / self.hud.look.count))),
@@ -91,7 +91,7 @@ class Bag:
         rows = max([self.rows, *[row + 1 for _, row, _ in extra]])
         wide = self.columns * self.cell + (self.columns - 1) * self.gap
         tall = rows * self.cell + (rows - 1) * self.gap
-        head, foot = 58, 62
+        head, foot = 58, 92  # the title; the name of the thing, then the keys
         middle = dy + (head - foot) / 2
         page = {**self.hud.frame("panel", (0, 0), width=wide + 44, height=tall + head + foot, layer=look.layer + 10)}
         under = {"layer": look.layer + 11}
@@ -123,7 +123,7 @@ class Bag:
                                "drop_from": f"{tag}_owner", "lift": round(self.cell * 0.12), "moved_action": f"{tag}_moved",
                                "used_action": f"{tag}_used", "dropped_action": f"{tag}_dropped",
                                "refused_action": f"{tag}_refused"}, **works, **seen}))
-        made += self._foot(at, -wide / 2 + 2, wide / 2 - 2, dy + (tall + head + foot) / 2 - 32, hand)
+        made += self._foot(at, -wide / 2 + 2, wide / 2 - 2, dy + (tall + head + foot) / 2 - 28, hand)
         if self.kit.sounds:
             for sound, action in (("ui_move", "moved"), ("ui_accept", "used"), ("ui_back", "dropped"), ("ui_deny", "refused")):
                 made.append(self.kit.thing(f"{tag}_sound_{action}", {
@@ -134,7 +134,7 @@ class Bag:
         """The name of the thing under the hand, and the keys for what can be done with it."""
         look, hud, tag = self.hud.look, self.hud, self.tag
         says = lambda field, value=1, also=None: hud.when(hand, f"inventory.Hand.{field}", value, value, also=also)
-        made = [self.kit.place(f"{tag}_name", at, left, y, {
+        made = [self.kit.place(f"{tag}_name", at, left, y - 36, {
             **hud.text("hud.none", look.goal, look.ink, alpha=0), "inventory.Caption": {"what": 0},
             **hud.when(tag, "toggle.Toggle.on")})]
         row, entity = hud.stack(f"{tag}_keys", at, right, y, (1, 0.5), gap=9)
