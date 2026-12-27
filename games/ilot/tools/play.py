@@ -731,7 +731,7 @@ def burns(p):
     builds(p, x, z, (-4, 3), "has_beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
     p.reached("beacon_beacon_wood", 20, "wood")
-    p.look(x, ground(x, z) + 1.2, z).on("night_falls").press("use")
+    p.look(x, ground(x, z) + 1.2, z).on("night_falls", 1600).press("use")
     return p.on("beacon_lit").on("raft_comes", 900).on("step_basile", 2400)
 
 
