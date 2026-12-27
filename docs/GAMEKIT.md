@@ -79,6 +79,8 @@ made += kit.pause()
 - `found="book_found"` : le carnet (et son bouton) n'existe qu'une fois ce `toggle.Toggle` allumé.
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
 - B ou le bouton Retour (Select) de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas ou les gâchettes changent de catégorie.
+- En papier : `recipes.screen(..., paper=hud, sketches="hud_sketch")` donne l'encre et le papier d'un `hud.Hud` (ceux de son carnet et d'un sac en papier) et dessine en grand la recette choisie ; les images de `sketches` sont numérotées comme celles des recettes (`picture`).
+- La page tient à la plus grande taille d'interface (120 %), avec six recettes par catégorie et quatre matériaux par recette (`places`, `lines`).
 - Le jeu est en pause tant que le carnet est ouvert.
 - Le carnet et le sac (`bag.Bag`) sont des **pages** : une seule est ouverte à la fois (ouvrir l'une ferme l'autre), et Échap ferme la page sans ouvrir la pause. Rien à régler : c'est le groupe `page` de `toggle.Toggle`.
 - **Les autres menus du jeu qui écoutent les flèches et Entrée doivent disparaître** pendant que le carnet est ouvert (`shown("craft_book", True)` sur leurs boutons), sinon une touche presse les deux.
