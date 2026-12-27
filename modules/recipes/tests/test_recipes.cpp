@@ -344,6 +344,21 @@ TEST_CASE("recipes: the shows write the details and hide the rest") {
     CHECK(hidden(title));
 }
 
+TEST_CASE("recipes: a show of a category follows the category shown") {
+    Scene scene;
+    recipes::Show heading;
+    heading.of = 3;
+    heading.category = buildings;
+    const Entity name = scene.spawn(heading, text2d::Text{});
+    heading.when = 9; // while it is the one shown
+    const Entity mark = scene.spawn(heading, text2d::Text{});
+    scene.press("open");
+    CHECK(!scene.app.world().has<transform2d::Hidden>(name));
+    CHECK(scene.app.world().has<transform2d::Hidden>(mark));
+    scene.press("next");
+    CHECK(!scene.app.world().has<transform2d::Hidden>(mark));
+}
+
 TEST_CASE("recipes: a disabled book ignores its actions") {
     Scene scene;
     CHECK(scene.app.world().insert(scene.maker, transform2d::Disabled{}));
