@@ -18,7 +18,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
+from kit import bind, entity, on, on_screen, press, rect, shown_while, tag, text, toggle, track, while_on
 
 
 class words:
@@ -258,7 +258,8 @@ def news():
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),
         # The bag too, with the first tool that goes in it, unless it was already found.
-        entity("bag_known", tag("bag_known"), toggle("bag")), entity(None, press("axe_made", "calls_bag", 200), while_on("bag_known", True)),
+        entity("bag_known", tag("bag_known"), toggle("bag")), entity(None, press("axe_made", "has_tool", 200)),
+        entity(None, press("has_tool", "calls_bag"), while_on("bag_known", True)),
         entity("bag_calls", tag("bag_calls"), toggle("calls_bag", "bag")),
         entity("help_bag", on_screen(0, 1, 40, -148), hud.text("help.bag", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
@@ -282,6 +283,14 @@ def curtain():
         entity(None, track("walker", "fps3d.Look.pitch", None, [(0, 38), (70, 38), (230, -5)])),
         *titles,
     ]
+
+
+def not_over_the_bag(entities):
+    """Words are drawn over every panel, and the game goes on while the bag is open: what is said large waits outside it."""
+    for one in entities:
+        if "tween2d.Track" in one["components"] and "text2d.Text" in one["components"]:
+            one["components"].update(shown_while("bag", True))
+    return entities
 
 
 def away():
@@ -318,9 +327,9 @@ def paused():
 
 def everything():
     return hud.put_away([
-        *hud.device(), *hud.aim(), *hunger.screen(hud),
+        *hud.device(), *hud.aim(), *not_over_the_bag(hunger.screen(hud)),
         *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
-        *goals(), *works(), *news()]) + [
+        *goals(), *works(), *not_over_the_bag(news())]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]

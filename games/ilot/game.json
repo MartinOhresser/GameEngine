@@ -652,6 +652,7 @@
       "whole_camp",
       "days_slow",
       "wakes",
+      "has_tool",
       "calls_bag",
       "hud_off",
       "resume",

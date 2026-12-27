@@ -247,7 +247,7 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ])), *bag.everything(hud.hud)])
+    ])), *hud.not_over_the_bag(bag.everything(hud.hud))])
 
 
 # ---------------------------------------------------------------------------------- the manifest
