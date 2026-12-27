@@ -18,6 +18,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -84,20 +86,39 @@ struct Item {
     float pad_y = 0.0F;
 };
 
+/// One StackItem: the stack that holds it, and itself.
+struct Held {
+    ecs::Entity stack;
+    ecs::Entity entity;
+};
+
+std::uint32_t stack_of(const Held& held) {
+    return held.stack.index();
+}
+
+/// One pass over the stacks. Each thing is measured once in it, however often its size is asked:
+/// measuring words is what costs.
 class Layout {
 public:
     explicit Layout(ecs::World& world) : world_(&world), tags_(world) {
         world.each<const StackItem>([this](ecs::Entity entity, const StackItem& item) {
-            all_.emplace_back(tags_.find(item.stack), entity);
+            all_.push_back({tags_.find(item.stack), entity});
         });
+        // Those of one stack side by side, in the order they were met.
+        std::ranges::stable_sort(all_, {}, stack_of);
+        items_.resize(all_.size());
     }
 
     void run() {
+        std::vector<std::uint32_t> held;
+        held.reserve(all_.size());
+        for (const Held& thing : all_) {
+            held.push_back(thing.entity.index());
+        }
+        std::ranges::sort(held);
         std::vector<ecs::Entity> roots;
         world_->each<const Stack>([&](ecs::Entity entity, const Stack&) {
-            const bool held = std::ranges::any_of(
-                all_, [entity](const auto& pair) { return pair.second == entity; });
-            if (!held) {
+            if (!std::ranges::binary_search(held, entity.index())) {
                 roots.push_back(entity);
             }
         });
@@ -107,31 +128,39 @@ public:
         }
     }
 
-private:
-    /// The things of a stack that take room, in their order.
-    std::vector<Item> items_of(ecs::Entity stack) {
-        std::vector<Item> found;
-        for (const auto& [owner, entity] : all_) {
-            if (owner != stack || world_->has<transform2d::Hidden>(entity)) {
-                continue;
-            }
-            if (std::optional<Item> item = item_of(entity)) {
-                found.push_back(*item);
-            }
+    /// What an entity shows without its Frame. The words of a text are measured once.
+    std::optional<Size> content(ecs::Entity entity) {
+        if (!world_->has<text2d::Text>(entity) || world_->has<Stack>(entity)) {
+            return content_of(*world_, entity);
         }
-        std::ranges::stable_sort(found, {}, &Item::order);
-        return found;
+        const auto [known, fresh] = words_.try_emplace(entity.index());
+        if (fresh) {
+            known->second = content_of(*world_, entity);
+        }
+        return known->second;
+    }
+
+private:
+    /// The things a stack holds, side by side in all_.
+    [[nodiscard]] std::span<const Held> things_of(ecs::Entity stack) const {
+        const auto found = std::ranges::equal_range(all_, stack.index(), {}, stack_of);
+        return {found.begin(), found.end()};
+    }
+
+    /// Where the measured items of these things are kept.
+    std::vector<Item>& items_of(std::span<const Held> things) {
+        return items_[static_cast<std::size_t>(things.data() - all_.data())];
     }
 
     std::optional<Item> item_of(ecs::Entity entity) {
         const StackItem& asked = *world_->get<StackItem>(entity);
-        const std::optional<Size> content = content_of(*world_, entity);
-        if (!content) {
+        const std::optional<Size> shown = content(entity);
+        if (!shown) {
             return std::nullopt;
         }
-        Item item{entity, asked.order, *content};
+        Item item{entity, asked.order, *shown};
         if (const auto* frame = world_->get<Frame>(entity); frame != nullptr) {
-            const Size room = inside(*frame, *content);
+            const Size room = inside(*frame, *shown);
             item.pad_x = frame->pad_x;
             item.pad_y = frame->pad_y;
             item.box = {room.width + (2.0F * frame->pad_x), room.height + (2.0F * frame->pad_y)};
@@ -141,20 +170,32 @@ private:
         return item;
     }
 
-    /// Works out the size of a stack, those inside it first.
+    /// Works out the size of a stack, those inside it first, and keeps the things of it that take
+    /// room, in their order, for place.
     void measure(ecs::Entity entity, int depth) {
         if (depth >= deepest) {
             return;
         }
-        for (const auto& [owner, item] : all_) {
-            if (owner == entity && world_->has<Stack>(item)) {
-                measure(item, depth + 1);
+        const std::span<const Held> things = things_of(entity);
+        for (const Held& thing : things) {
+            if (world_->has<Stack>(thing.entity)) {
+                measure(thing.entity, depth + 1);
             }
         }
+        std::vector<Item> items;
+        items.reserve(things.size());
+        for (const Held& thing : things) {
+            if (world_->has<transform2d::Hidden>(thing.entity)) {
+                continue;
+            }
+            if (std::optional<Item> item = item_of(thing.entity)) {
+                items.push_back(*item);
+            }
+        }
+        std::ranges::stable_sort(items, {}, &Item::order);
         auto& stack = *world_->get<Stack>(entity);
         float along = 0.0F;
         float across = 0.0F;
-        const std::vector<Item> items = items_of(entity);
         for (const Item& item : items) {
             along += stack.vertical ? item.box.height : item.box.width;
             across = std::max(across, stack.vertical ? item.box.width : item.box.height);
@@ -164,18 +205,22 @@ private:
         }
         stack.width = stack.vertical ? across : along;
         stack.height = stack.vertical ? along : across;
+        if (!things.empty()) {
+            items_of(things) = std::move(items);
+        }
     }
 
     /// Gives the things of a stack their places, from its own.
     void place(ecs::Entity entity, int depth) {
         const Stack stack = *world_->get<Stack>(entity);
         const auto* at = world_->get<transform2d::Position>(entity);
-        if (depth >= deepest || at == nullptr) {
+        const std::span<const Held> things = things_of(entity);
+        if (depth >= deepest || at == nullptr || things.empty()) {
             return;
         }
         float x = at->x - (stack.pivot_x * stack.width);
         float y = at->y - (stack.pivot_y * stack.height);
-        for (const Item& item : items_of(entity)) {
+        for (const Item& item : items_of(things)) {
             const float left =
                 stack.vertical ? x + (stack.align * (stack.width - item.box.width)) : x;
             const float top =
@@ -206,7 +251,9 @@ private:
 
     ecs::World* world_;
     tag::Tagged tags_;
-    std::vector<std::pair<ecs::Entity, ecs::Entity>> all_; ///< The stack, and its thing.
+    std::vector<Held> all_;
+    std::vector<std::vector<Item>> items_; ///< At the first thing of each stack.
+    std::unordered_map<std::uint32_t, std::optional<Size>> words_; ///< The texts measured.
 };
 
 } // namespace
@@ -306,12 +353,13 @@ void frame(ecs::World& world) {
     // What was written or shown since the last tick has its room, and its box, in this very image;
     // put_back gives the tick its own layout again.
     keep(world);
-    Layout(world).run();
+    Layout layout(world);
+    layout.run();
     sprite2d::LayeredDraws& draws = sprite2d::layered_draws(world);
     world.each<const Frame, const transform2d::Position>(
         [&](ecs::Entity entity, const Frame& frame, const transform2d::Position& now) {
             const auto* text = world.get<text2d::Text>(entity);
-            const std::optional<Size> content = content_of(world, entity);
+            const std::optional<Size> content = layout.content(entity);
             if (world.has<transform2d::Hidden>(entity) || !content ||
                 (paused && text != nullptr && !text->in_pause)) {
                 return;
