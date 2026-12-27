@@ -8824,12 +8824,31 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "gives": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gives_amount": {
+                    "type": "number"
+                  },
+                  "done_by": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "pending": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
                   },
                   "craftable": {
+                    "type": "boolean"
+                  },
+                  "known": {
+                    "type": "boolean"
+                  },
+                  "followed": {
                     "type": "boolean"
                   }
                 },

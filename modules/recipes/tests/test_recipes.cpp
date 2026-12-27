@@ -41,9 +41,11 @@ constexpr std::uint32_t ready = 10;
 constexpr std::uint32_t unlock = 11;
 constexpr std::uint32_t closed = 12;
 constexpr std::uint32_t crafted = 13;
+constexpr std::uint32_t built = 14; // the thing a recipe only started is there
 
 constexpr std::uint32_t wood = 0;
 constexpr std::uint32_t stone = 1;
+constexpr std::uint32_t blade = 2; // a thing a recipe gives
 
 constexpr std::uint32_t tools = 0;
 constexpr std::uint32_t buildings = 1;
@@ -72,7 +74,7 @@ struct Scene {
         CHECK(app.schedule().problems().empty());
         app.world().insert_resource(ge::app::ActionNames{
             {"open", "close", "craft", "follow", "unfollow", "next", "previous", "got", "refused",
-             "learnt", "ready", "unlock", "closed", "crafted"}});
+             "learnt", "ready", "unlock", "closed", "crafted", "built"}});
         recipes::Book book;
         book.open_action = open;
         book.close_action = close;
@@ -118,11 +120,11 @@ struct Scene {
         return entity;
     }
 
-    void stock(std::uint32_t kind, float amount) {
+    void stock(std::uint32_t kind, float amount, float max = 100.0F) {
         reserve::Reserve made;
         made.kind = kind;
         made.amount = amount;
-        made.max = 100.0F;
+        made.max = max;
         spawn(made, transform2d::Owner{maker.to_link()});
     }
 
@@ -135,6 +137,12 @@ struct Scene {
         made.keep = keep;
         made.picture = kind + 10U;
         return spawn(made, transform2d::Owner{recipe.to_link()});
+    }
+
+    /// The axe asks for its things (the only ones of 2 or less) without taking them.
+    void axe_keeps() {
+        app.world().each<recipes::Ingredient>(
+            [](Entity, recipes::Ingredient& held) { held.keep = held.amount <= 2.0F; });
     }
 
     void have(std::uint32_t kind, float amount) {
@@ -357,6 +365,54 @@ TEST_CASE("recipes: a show of a category follows the category shown") {
     CHECK(scene.app.world().has<transform2d::Hidden>(mark));
     scene.press("next");
     CHECK(!scene.app.world().has<transform2d::Hidden>(mark));
+}
+
+TEST_CASE("recipes: what it gives goes into its stock, while there is room") {
+    Scene scene;
+    scene.of(scene.axe).gives = blade;
+    scene.have(wood, 8.0F);
+    scene.have(stone, 3.0F);
+    scene.press("open");
+    scene.press("craft"); // nowhere to put it: no stock of that kind
+    CHECK(scene.amount(wood) == 8.0F);
+    scene.stock(blade, 0.0F, 1.0F);
+    scene.press("craft");
+    CHECK(scene.amount(blade) == 1.0F);
+    CHECK(scene.amount(wood) == 6.0F);
+    CHECK(!scene.of(scene.axe).craftable);
+    CHECK(scene.press("craft", "refused")); // full
+    CHECK(scene.amount(wood) == 6.0F);
+}
+
+TEST_CASE("recipes: what making only starts counts when its action comes") {
+    Scene scene;
+    scene.of(scene.axe).done_by = built;
+    scene.of(scene.axe).left = 1;
+    scene.axe_keeps();
+    scene.have(wood, 2.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.press("craft", "got"));
+    CHECK(scene.of(scene.axe).times == 0U);
+    CHECK(scene.of(scene.axe).left == 1U);
+    CHECK(scene.amount(wood) == 2.0F); // kept: brought to the site by the game
+    CHECK(scene.of(scene.mallet).state == 0U);
+    scene.press("built");
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.of(scene.axe).left == 0U);
+    CHECK(scene.of(scene.mallet).state == 1U);
+}
+
+TEST_CASE("recipes: whether a recipe is known or followed reads as a flag") {
+    Scene scene;
+    scene.press("open");
+    CHECK(scene.of(scene.axe).known);
+    CHECK(!scene.of(scene.mallet).known);
+    CHECK(!scene.of(scene.axe).followed);
+    scene.press("follow");
+    CHECK(scene.of(scene.axe).followed);
+    scene.press("unfollow");
+    CHECK(!scene.of(scene.axe).followed);
 }
 
 TEST_CASE("recipes: a disabled book ignores its actions") {
