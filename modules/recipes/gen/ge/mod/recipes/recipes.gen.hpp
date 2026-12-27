@@ -57,7 +57,7 @@ struct Book {
     [[nodiscard]] friend bool operator==(const Book&, const Book&) = default;
 };
 
-/// Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, raises action once the game is not paused (what making it does: give the thing, open the choice of a place), and with closes closes the book. When it cannot be made, craft raises refused_action. craftable is written: known, left, and everything there.
+/// Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, gives gives_amount of gives to the reserve.Reserve that serves the maker (none: nothing is given), raises action once the game is not paused (what making it does besides: a gesture, open the choice of a place), and with closes closes the book. When it cannot be made (something missing, or no room for what it gives: max minus amount too small, or no Reserve of that kind), craft raises refused_action. With done_by, making it only starts it (a thing still to be placed and raised): it is counted as made when that action comes, and only then opens what comes after it; until then it may be started again. craftable (known, left, everything there and room), known and followed are written.
 struct Recipe {
     std::uint32_t book = 0U;
     std::uint32_t category = 0U;
@@ -73,8 +73,13 @@ struct Recipe {
     bool closes = false;
     std::uint32_t action = 4294967295U;
     std::uint32_t refused_action = 4294967295U;
+    std::uint32_t gives = 4294967295U;
+    float gives_amount = 1.0F;
+    std::uint32_t done_by = 4294967295U;
     std::uint32_t pending = 0U;
     bool craftable = false;
+    bool known = false;
+    bool followed = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(book);
@@ -91,8 +96,13 @@ struct Recipe {
         hasher.add(closes);
         hasher.add(action);
         hasher.add(refused_action);
+        hasher.add(gives);
+        hasher.add(gives_amount);
+        hasher.add(done_by);
         hasher.add(pending);
         hasher.add(craftable);
+        hasher.add(known);
+        hasher.add(followed);
     }
 
     [[nodiscard]] friend bool operator==(const Recipe&, const Recipe&) = default;

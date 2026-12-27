@@ -33,7 +33,7 @@
     },
     {
       "name": "Recipe",
-      "description": "Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, raises action once the game is not paused (what making it does: give the thing, open the choice of a place), and with closes closes the book. When it cannot be made, craft raises refused_action. craftable is written: known, left, and everything there.",
+      "description": "Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, gives gives_amount of gives to the reserve.Reserve that serves the maker (none: nothing is given), raises action once the game is not paused (what making it does besides: a gesture, open the choice of a place), and with closes closes the book. When it cannot be made (something missing, or no room for what it gives: max minus amount too small, or no Reserve of that kind), craft raises refused_action. With done_by, making it only starts it (a thing still to be placed and raised): it is counted as made when that action comes, and only then opens what comes after it; until then it may be started again. craftable (known, left, everything there and room), known and followed are written.",
       "replicable": true,
       "fields": [
         { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
@@ -50,8 +50,13 @@
         { "name": "closes", "type": "bool", "default": false },
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "gives", "type": "u32", "default": 4294967295, "ref": "resource" },
+        { "name": "gives_amount", "type": "f32", "default": 1 },
+        { "name": "done_by", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "pending", "type": "u32", "default": 0 },
-        { "name": "craftable", "type": "bool", "default": false }
+        { "name": "craftable", "type": "bool", "default": false },
+        { "name": "known", "type": "bool", "default": false },
+        { "name": "followed", "type": "bool", "default": false }
       ]
     },
     {
