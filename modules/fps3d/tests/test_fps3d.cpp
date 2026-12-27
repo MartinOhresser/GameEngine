@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 namespace {
@@ -323,7 +324,7 @@ TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a s
         // Looking down -Z, the way the slope rises: up, back down, and across.
         for (const float yaw : {0.0F, 180.0F, 90.0F}) {
             ge::app::App app = game();
-            const float rise = angle * 3.14159265F / 180.0F;
+            const float rise = angle * std::numbers::pi_v<float> / 180.0F;
             box(app, {0.0F, -0.5F * std::cos(rise), -0.5F * std::sin(rise)}, {60.0F, 1.0F, 80.0F},
                 angle);
             const ge::ecs::Entity body = walker(app, {0.0F, 0.3F, 0.0F});
