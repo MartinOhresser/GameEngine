@@ -28,7 +28,7 @@ BUTTON = (224, 52)     # make, follow, close
 # Order of the buttons. When the one that has the focus goes away (Make once made, Follow once followed),
 # ui.Menu falls back on the first by order: another action of the same recipe, never another recipe.
 MAKE, KEEP, CLOSE, PLACES, TABS = 1, 2, 3, 10, 100
-PANEL = (920, 610)
+PANEL = (920, 580)     # fits at the largest size of the interface (720 / 1.2)
 LACKING = (236, 112, 92)
 # On paper, what the light and the dark of the theme become (the ink and the paper are hud.Look's, as the
 # bag's): the accent, and the cells under a button, at rest, chosen and switched off.
@@ -136,7 +136,7 @@ class _Screen:
         width, height = PANEL
         self.made.append(self.kit._curtain(f"{self.menu}_shade", theme.shade, 0, self.show(BOOK)))
         self.back(f"{self.menu}_panel", middle, 0, 0, PANEL, 5, self.show(BOOK))
-        self.label(f"{self.menu}_title", title, middle, 0, -height / 2 + 44, 40, self.show(BOOK),
+        self.label(f"{self.menu}_title", title, middle, 0, -height / 2 + 38, 40, self.show(BOOK),
                    colour=self.ink if self.paper else theme.title_colour or theme.text,
                    font=theme.title_font or theme.font)
         # The categories (made first: their order in the game's list is the order of the tabs).
@@ -144,10 +144,10 @@ class _Screen:
         for i, (category, words) in enumerate(categories):
             dx = (i - (len(categories) - 1) / 2) * step
             tab = {"recipes.Tab": {"book": self.book, "category": category}}
-            self.button(f"{self.menu}_tab_{category}", TABS + i, None, TAB, "kit_tab", middle, dx, -208, tab)
-            self.label(f"{self.menu}_tab_{category}_label", words, middle, dx, -208, 24,
+            self.button(f"{self.menu}_tab_{category}", TABS + i, None, TAB, "kit_tab", middle, dx, -204, tab)
+            self.label(f"{self.menu}_tab_{category}_label", words, middle, dx, -204, 24,
                        self.show(CATEGORY, category=category))
-            self.mark(f"{self.menu}_tab_{category}_mark", middle, dx, -178, TAB[0] - 60,
+            self.mark(f"{self.menu}_tab_{category}_mark", middle, dx, -175, TAB[0] - 60,
                       self.show(CATEGORY, when=CHOSEN, category=category))
         # The recipes of the one shown.
         step = PLACE[0] + 20
@@ -164,41 +164,43 @@ class _Screen:
             self.mark(f"{self.menu}_place_{i}_mark", middle, dx, -54, PLACE[0] - 36,
                       self.show(SLOT, 0, CHOSEN, i))
         # The one chosen.
-        self.label(f"{self.menu}_name", title, middle, 0, -16, 34, self.show(SELECTED, TITLE, KNOWN))
-        self.label(f"{self.menu}_unnamed", "kit.unknown", middle, 0, -16, 34,
+        self.label(f"{self.menu}_name", title, middle, 0, -22, 34, self.show(SELECTED, TITLE, KNOWN))
+        self.label(f"{self.menu}_unnamed", "kit.unknown", middle, 0, -22, 34,
                    self.show(SELECTED, when=UNKNOWN))
-        self.label(f"{self.menu}_line", title, middle, 0, 24, 22, self.show(SELECTED, TEXT, KNOWN),
+        self.label(f"{self.menu}_line", title, middle, 0, 14, 22, self.show(SELECTED, TEXT, KNOWN),
                    wrap=width - 120)
         # With drawings, the recipe chosen is shown large at the left, and what it asks for moves right.
         right = 0
         if self.sketches:
             right = 90
             for sign, when, tint in (("sketch", KNOWN, {}), ("outline", UNKNOWN, self.shadowed)):
-                self.picture(f"{self.menu}_{sign}", self.sketches, middle, -220, 122, SKETCH, 25,
+                self.picture(f"{self.menu}_{sign}", self.sketches, middle, -220, 118, SKETCH, 25,
                              self.show(SELECTED, PICTURE, when), **tint)
+        # (Up to three lines of what it asks for stand apart; four and more close up.)
+        first, step, icon = (60, 40, 36) if lines <= 3 else (52, 108 // (lines - 1), 32)
         for i in range(lines):
-            dy = 70 + i * 40
-            self.picture(f"{self.menu}_need_{i}_picture", self.things, middle, right - 52, dy, (36, 36), 25,
+            dy = first + i * step
+            self.picture(f"{self.menu}_need_{i}_picture", self.things, middle, right - 52, dy, (icon, icon), 25,
                          self.show(SELECTED, PICTURE, KNOWN, line=i))
             for name, when, colour in (("have", ENOUGH, None), ("short", SHORT, LACKING)):
                 self.label(f"{self.menu}_need_{i}_{name}", "kit.amount", middle, right + 18, dy, 26,
                            self.show(SELECTED, HAVE, when, line=i), (1, 0.5), colour and self.lacking)
             self.label(f"{self.menu}_need_{i}_of", "kit.need", middle, right + 26, dy, 26,
                        self.show(SELECTED, NEED, KNOWN, line=i), (0, 0.5))
-        self.label(f"{self.menu}_all", "kit.ready", middle, right, 194, 22,
+        self.label(f"{self.menu}_all", "kit.ready", middle, right, 198, 22,
                    self.show(SELECTED, when=CRAFTABLE), colour=self.accent)
-        self.label(f"{self.menu}_spent", "kit.made", middle, right, 194, 22, self.show(SELECTED, when=SPENT))
+        self.label(f"{self.menu}_spent", "kit.made", middle, right, 198, 22, self.show(SELECTED, when=SPENT))
         # What can be done. (Make and Follow never show together; Follow and Stop share a place.)
         for name, order, words, action, when, dx in (
                 ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, -250),
                 ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, 0),
                 ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, 0)):
-            self.button(f"{self.menu}_{name}", order, action, BUTTON, "kit_small", middle, dx, 244,
+            self.button(f"{self.menu}_{name}", order, action, BUTTON, "kit_small", middle, dx, 250,
                         self.show(SELECTED, when=when))
-            self.label(f"{self.menu}_{name}_label", words, middle, dx, 244, 24,
+            self.label(f"{self.menu}_{name}_label", words, middle, dx, 250, 24,
                        self.show(SELECTED, when=when))
-        self.button(f"{self.menu}_close", CLOSE, "book_close", BUTTON, "kit_small", middle, 250, 244, self.show(BOOK))
-        self.label(f"{self.menu}_close_label", "kit.close", middle, 250, 244, 24, self.show(BOOK))
+        self.button(f"{self.menu}_close", CLOSE, "book_close", BUTTON, "kit_small", middle, 250, 250, self.show(BOOK))
+        self.label(f"{self.menu}_close_label", "kit.close", middle, 250, 250, 24, self.show(BOOK))
 
     def box(self, lines):
         """The followed recipe, at the top right, seen while the book is closed."""
