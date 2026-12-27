@@ -67,7 +67,8 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0.0, "y": -0.158, "z": 0.0, "yaw": 75},
-        "model3d.Model": {"model": "jeune_cocotier_souche", "scale": 1}
+        "model3d.Model": {"model": "jeune_cocotier_souche", "scale": 1},
+        "build3d.Footprint": {"width": 1.0, "depth": 1.0}
       }
     },
     {
@@ -188,7 +189,8 @@
         "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
         "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
-        "terrain3d.OnGround": {"offset": 0.16}
+        "terrain3d.OnGround": {"offset": 0.16},
+        "build3d.Footprint": {"width": 1.0, "depth": 1.0}
       }
     },
     {
@@ -201,7 +203,8 @@
         "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
         "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
-        "terrain3d.OnGround": {"offset": 0.16}
+        "terrain3d.OnGround": {"offset": 0.16},
+        "build3d.Footprint": {"width": 1.0, "depth": 1.0}
       }
     },
     {
@@ -214,7 +217,8 @@
         "model3d.Model": {"model": "jeune_cocotier_rondin_a", "scale": 1},
         "collision3d.Box": {"width": 1.76, "height": 0.585, "depth": 1.76},
         "collision3d.Sensor": {"action": "taken", "field": "reserve.Reserve.amount", "value": 2, "source": "wood", "vanish": true},
-        "terrain3d.OnGround": {"offset": 0.16}
+        "terrain3d.OnGround": {"offset": 0.16},
+        "build3d.Footprint": {"width": 1.0, "depth": 1.0}
       }
     },
     {
