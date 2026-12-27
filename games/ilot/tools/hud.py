@@ -42,7 +42,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS).items() if key not in words_home.WORDS["fr"]}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
@@ -96,13 +96,26 @@ AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 LACKING = "build3d.Shortage.lacking"
 STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water", "shell")}
 
+# The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
+# language, the control it gives a key to, and True for the negative side of its axis.
+CONTROLS = {
+    "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
+    "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
+    "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
+    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
+    "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "plan"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
+    "page_back": ("Page précédente", "Page back", "last_page"), "page_on": ("Page suivante", "Next page", "next_page"),
+}
+
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
     title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.55),
     button=(320, 52), button_gap=8, shade=(10, 14, 22, 150), panel=(24, 32, 42, 190), panel_edge=(255, 255, 255, 40),
     fade=30, fade_colour=(6, 9, 14)), options=(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_effects",
-        "language"))
+        "language"), controls=[(f"options.controls.{name}", *control) for name, (_, _, *control) in CONTROLS.items()])
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
 hud = Hud(kit, STORES.values(), sketches=SKETCHES, faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
@@ -150,7 +163,9 @@ def said(number, language):
         name, colon, count = made.get(key, "").partition(":")
         if colon and name.strip().lower().rstrip("s") in names:
             made[key] = count.strip()
-    return {**made, **words_needs.WORDS[language]}
+    made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
+    # The prompt says the key the player chose.
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def goals():
@@ -174,13 +189,13 @@ def goals():
 def works():
     """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
     it is."""
-    on = ("carrier", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
-    site = hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
-    trough, bar, _ = hud.gauge("hud.strike", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
+    on = ("scout", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
+    site = hud.when("scout", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
+    trough, bar, _ = hud.gauge("hud.strike", "scout", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
     strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
-        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "carrier", out_high=255),
+        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "scout", out_high=255),
         **hud.when("lack_all", "build3d.Shortage.lacking_now", 0, 0.5, on)})
     lacks = lambda kind: hud.when(f"lack_{kind}", LACKING, 0.5, also=on)
     row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
@@ -193,7 +208,7 @@ def works():
                  hud.item(inner, 1, hud.text(f"lacks.{kind}", hud.look.line, GOLD_INK), lacks(kind),
                           bind(LACKING, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
-        "from": "carrier", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
+        "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     return [*counts, trough, bar, *made, strike, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
@@ -258,7 +273,7 @@ def talk():
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm"}
+LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done"}
 
 
 def helps():
@@ -290,7 +305,7 @@ def news():
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
-        *small("nothing_left", "nothing_left"),
+        *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),

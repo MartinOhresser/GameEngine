@@ -30,6 +30,14 @@
     {"action": "touch_y", "sources": {"touch:y": 1}},
     {"action": "touch_down2", "sources": {"touch:down2": 1}},
     {"action": "touch_x2", "sources": {"touch:x2": 1}},
-    {"action": "touch_y2", "sources": {"touch:y2": 1}}
+    {"action": "touch_y2", "sources": {"touch:y2": 1}},
+    {"action": "hand_1", "sources": {"key:1": 1}},
+    {"action": "hand_2", "sources": {"key:2": 1}},
+    {"action": "hand_3", "sources": {"key:3": 1}},
+    {"action": "hand_4", "sources": {"key:4": 1}},
+    {"action": "hand_5", "sources": {"key:5": 1}},
+    {"action": "hand_6", "sources": {"key:6": 1}},
+    {"action": "hand_7", "sources": {"key:7": 1}},
+    {"action": "hand_8", "sources": {"key:8": 1}}
   ]
 }

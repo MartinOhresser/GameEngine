@@ -3,7 +3,7 @@
 {
   "schema_version": 1,
   "name": "the_sack_and_the_cabin",
-  "ticks": 4665,
+  "ticks": 4789,
   "long": true,
   "inputs": [
     {"tick": 60, "action": "accept", "value": 1},
@@ -298,13 +298,25 @@
     {"tick": 3839, "action": "act", "value": 0},
     {"tick": 3879, "action": "act", "value": 1},
     {"tick": 3881, "action": "act", "value": 0},
-    {"tick": 4272, "action": "parch", "value": 1},
-    {"tick": 4274, "action": "parch", "value": 0}
+    {"tick": 3921, "action": "look_x", "value": 0.0},
+    {"tick": 3921, "action": "look_y", "value": -0.0},
+    {"tick": 3922, "action": "look_x", "value": 0},
+    {"tick": 3922, "action": "look_y", "value": 0},
+    {"tick": 3924, "action": "act", "value": 1},
+    {"tick": 3926, "action": "act", "value": 0},
+    {"tick": 3966, "action": "act", "value": 1},
+    {"tick": 3968, "action": "act", "value": 0},
+    {"tick": 4008, "action": "act", "value": 1},
+    {"tick": 4010, "action": "act", "value": 0},
+    {"tick": 4050, "action": "act", "value": 1},
+    {"tick": 4052, "action": "act", "value": 0},
+    {"tick": 4396, "action": "parch", "value": 1},
+    {"tick": 4398, "action": "parch", "value": 0}
   ],
   "expect": [
-    {"at": 4286, "check": "world.postfx.Effects.blur >= 0.7"},
-    {"at": 4664, "check": "starts_woke_alone.dialogue.Start.times >= 1"},
-    {"at": 4664, "check": "carried_back.checkpoint.Return.rank == 3"},
-    {"at": 4664, "check": "sack.reserve.Stash.held > 0"}
+    {"at": 4410, "check": "world.postfx.Effects.blur >= 0.7"},
+    {"at": 4788, "check": "starts_woke_alone.dialogue.Start.times >= 1"},
+    {"at": 4788, "check": "carried_back.checkpoint.Return.rank == 3"},
+    {"at": 4788, "check": "sack.reserve.Stash.held > 0"}
   ]
 }

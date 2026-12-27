@@ -104,15 +104,15 @@ def stakes(half_x, half_z, when=None):
         for sx in (-1, 1) for sz in (-1, 1)]
 
 
-def site(name, ground, height, work, stages, parts, built):
-    """Something built in stages. Around it, a zone that hands and hatchet reach but that stops no one; each
-    blow puts its power into the work."""
+def site(name, ground, height, work, stages, parts, built, knock="knock"):
+    """Something built in stages. Around it, a zone that hands and mallet reach but that stops no one; each
+    blow puts its power into the work. Nothing else is of its material: only the mallet works it."""
     return {"schema_version": 1, "name": name, "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {}, "tag.Tag": {"tag": name},     # (what tells its stages looks for it)
         "collision3d.Box": {"width": ground[0], "height": 2 * height, "depth": ground[1]}, "collision3d.Sensor": {},
         "scatter3d.Clearing": {"radius": max(ground) / 2 + 0.6},
         "build3d.Site": {"stages": len(stages), "work": work, "width": ground[0], "depth": ground[1],
                          "supplied_action": "supplied", "stage_action": "stage_done", "built_action": built},
-        "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "knock"},
+        "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": knock},
         "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
         "parts": needs(*stages) + parts + works(name, ground, stages)}

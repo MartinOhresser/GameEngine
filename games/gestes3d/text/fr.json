@@ -3,6 +3,8 @@
   "schema_version": 1,
   "locale": "fr",
   "entries": {
+    "help.hands_1": "1 sortir un poisson   2 puiser   3 boire   4 manger une noix de coco",
+    "help.hands_2": "5 fabriquer   6 ramasser   7 déposer   8 manger un poisson",
     "say.bite": "Ça mord !",
     "say.snapped": "Le fil a cassé.",
     "say.escaped": "Il s'est échappé.",

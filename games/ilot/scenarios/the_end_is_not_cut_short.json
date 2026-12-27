@@ -3,7 +3,7 @@
 {
   "schema_version": 1,
   "name": "the_end_is_not_cut_short",
-  "ticks": 9676,
+  "ticks": 9789,
   "long": true,
   "inputs": [
     {"tick": 60, "action": "accept", "value": 1},
@@ -444,7 +444,7 @@
     {"tick": 5728, "action": "plan", "value": 0},
     {"tick": 5758, "action": "act", "value": 1},
     {"tick": 5760, "action": "act", "value": 0},
-    {"tick": 5790, "action": "look_x", "value": -0.02},
+    {"tick": 5790, "action": "look_x", "value": 0.0},
     {"tick": 5790, "action": "look_y", "value": -184.243},
     {"tick": 5791, "action": "look_x", "value": 0},
     {"tick": 5791, "action": "look_y", "value": 0},
@@ -457,7 +457,7 @@
     {"tick": 5826, "action": "move_y", "value": -1},
     {"tick": 5829, "action": "move_y", "value": 0},
     {"tick": 5835, "action": "look_x", "value": 0.049},
-    {"tick": 5835, "action": "look_y", "value": 126.91},
+    {"tick": 5835, "action": "look_y", "value": 126.904},
     {"tick": 5836, "action": "look_x", "value": 0},
     {"tick": 5836, "action": "look_y", "value": 0},
     {"tick": 5838, "action": "act", "value": 1},
@@ -529,16 +529,16 @@
     {"tick": 6819, "action": "act", "value": 1},
     {"tick": 6821, "action": "act", "value": 0},
     {"tick": 6861, "action": "look_x", "value": -0.0},
-    {"tick": 6861, "action": "look_y", "value": -27.344},
+    {"tick": 6861, "action": "look_y", "value": -27.343},
     {"tick": 6862, "action": "look_x", "value": 0},
     {"tick": 6862, "action": "look_y", "value": 0},
-    {"tick": 6866, "action": "use", "value": 1},
-    {"tick": 6868, "action": "use", "value": 0}
+    {"tick": 6979, "action": "use", "value": 1},
+    {"tick": 6981, "action": "use", "value": 0}
   ],
   "expect": [
     {"at": 6861, "check": "hud_goal_beacon_beacon_wood.text2d.Text.value == 20"},
-    {"at": 8475, "check": "starts_woke_alone.dialogue.Start.times == 0"},
-    {"at": 8475, "check": "thirst.reserve.Reserve.amount >= 25"},
-    {"at": 9675, "check": "thirst.reserve.Reserve.drain > 0"}
+    {"at": 8588, "check": "starts_woke_alone.dialogue.Start.times == 0"},
+    {"at": 8588, "check": "thirst.reserve.Reserve.amount >= 25"},
+    {"at": 9788, "check": "thirst.reserve.Reserve.drain > 0"}
   ]
 }

@@ -65,6 +65,31 @@ Tout ce qui se voit est branché par `bind.Bind` et `tween2d.Track` sur les nomb
 
 Rien ne dit que c'est le joueur qui appuie : les modules lisent des actions. Un habitant qui pêche peut lever les mêmes, ou n'utiliser que `lottery.Draw` à intervalles réguliers, avec sa chance (`luck`).
 
+## Les petits gestes de la main
+
+Sortir un poisson, puiser, boire, manger, fabriquer, ramasser, déposer : une main vient dans la vue avec une chose, suit quelques poses, fait son bruit et repart. Moins d'une seconde et demie, et le joueur continue de marcher et de regarder autour de lui. La scène `hands` de `gestes3d` les montre tous (touches 1 à 8).
+
+Un geste est **une table de poses**, pas un cas particulier. `tools/gamekit/moves.py` en fait des entités avec les modules du moteur (`tween2d.Track` pour les poses, `model3d.Held` pour la chose tenue, `toggle` pour la montrer le temps du geste, `rules.Press` pour ce qui arrive en route) :
+
+```python
+from gamekit.moves import Move, lowered, moves, relays
+
+PICKED_UP = Move("picked_up", "picks_up", "hand_open_a", [        # son nom, l'action qui le lance, la main
+    (0, dict(x=.3, y=-.85, z=-.5, pitch=-20)),                    # (tick, pose) : 60 ticks par seconde
+    (16, dict(x=.1, y=-.31, z=-.8, pitch=-34)),                   # ce qu'une pose ne dit pas ne change pas
+    (34, dict(y=-.13, z=-.54, pitch=12)), (46, dict(y=-.14)), (66, dict(x=.3, y=-.85))],
+    holds="shell", socket="palm", held=(17, 66),                  # la chose, là où elle tient, et quand
+    cues={17: "takes"})                                           # ce qui arrive en route : un son, des gouttes
+scene += moves([PICKED_UP]) + lowered([("lamp", "model3d.InView.y")], [PICKED_UP])
+```
+
+- **Trois mains** (`games/gestes3d/tools/make_models.py`) : `hand_open_a` (la droite, paume en l'air), `hand_open_b` (la gauche), `hand_grip` (la droite fermée). Leurs prises : `palm` (posé dans le creux), `across` (en travers), `handle` (un manche), `hang` (ce qui pend). Un modèle qui a déjà sa main (une gourde) s'en passe : pas de `holds`.
+- **La chose change avec l'action** : `holds={"eats_fish": "fish", "eats_coconut": "coconut"}`, puis `relays(["eats_fish", "eats_coconut"], "eats")` pour que les deux lancent le même geste. Une chose de plus à manger est une ligne de plus. Ce qu'on fabrique se montre de même : l'action `crafted`, levée en route, met l'outil fini dans la main.
+- **Deux mains** sont deux `Move` lancés par la même action.
+- **L'outil tenu s'efface** le temps du geste avec `lowered`. S'il est mené par un `bind.Bind`, donner les deux bouts de ce `Bind`, qui réécrirait le reste.
+- **Rien ne bloque** : la main est posée dans la vue (`model3d.InView`), donc suit le regard. L'effet (rendre la faim, remplir la gourde) se branche sur l'action qui lance le geste, ou sur un `cue` pour qu'il tombe au bon moment.
+- **Les limites de la vue** : à 0,5 m, une main est visible entre -0,23 et 0,23 de haut ; à 0,8 m, entre -0,37 et 0,37. Un avant-bras fait 46 cm : trop levé, on en voit le bout.
+
 ## Récolter
 
 Tout ce qui se frappe tient dans le module `strike3d` : un arbre, un rocher, une épave, et aussi bien une porte à enfoncer ou un clou à planter.
