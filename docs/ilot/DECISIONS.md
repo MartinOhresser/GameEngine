@@ -210,6 +210,14 @@ Le carnet se ramasse sur le sable, dans la première image au réveil. Il rempla
 - **La seconde cabane, le séchoir et le récupérateur** arrivent dans le carnet quand Maëlle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 8).
 
+### Le sac (27 décembre 2026, troisième étape de [AGE0_LIBRE.md](AGE0_LIBRE.md))
+
+- **La rangée de compteurs en haut à gauche s'en va** : le sac et la recette suivie disent déjà ce qu'on a. Les gains (« +6 Bois ») et les deux jauges restent.
+- **Le poisson se grille à tout moment**, avec un poisson cru et un feu allumé, tant que la marmite n'y est pas ; deux à la fois. Le feu se libère dès qu'on les prend. On les mange quand on veut, depuis le sac ou avec C.
+- **La liste ne demande plus de manger les poissons**, seulement de les pêcher et de les griller.
+- **À la manette, le sac s'ouvre en appuyant sur le stick droit** : le petit bouton près de Start ouvre déjà le carnet.
+- **Le maillet n'entre dans le sac que fabriqué**, plus avec la hachette.
+
 ## Le plan des âges revu par Martin (23 décembre 2026)
 
 Martin a rempli le tableau des âges. [AGES.md](AGES.md) le suit. Ce qui change :

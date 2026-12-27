@@ -134,17 +134,25 @@ ON_SPIT = {1: -0.25, 2: 0.25}   # the fish, along the spit
 
 
 def cooking(at):
-    """The fish of the first meal: each is put on the spit, browns there in plain sight, and is eaten."""
+    """Two places on the spit, for whoever has a fish and a fire without the pot on it: each browns there in plain sight,
+    and the fire is free again once they are taken."""
     made = [
-        entity(None, watch("fish", AMOUNT, "enough_fish", 2), during("fish")), flag("caught_enough", "enough_fish"),
-        flag("can_grill", "enough_fish", "puts_2"), usable("grill", "grill", at, while_on("can_grill"), radius=0.6),
+        flag("holds_fish", "fish_held", "no_fish_held"), entity(None, watch("fish", AMOUNT, "fish_held", 1, once=False)),
+        entity(None, watch("fish", AMOUNT, "no_fish_held", -1, 0, once=False)),
+        flag("can_grill", "spit_opens", "spit_closes"), usable("grill", "grill", at, while_on("can_grill", False, "holds_fish"), radius=0.6),
+        *[entity(None, press(start, "spit_opens")) for start in ("lights", "pot_taken", *[f"eats_{one}" for one in ON_SPIT])],
+        *[entity(None, press(start, "spit_closes")) for start in ("pot_on", "spit_full")],
+        number("spitted"), *[entity(None, add(f"{does}_{one}", "spitted", VALUE, by)) for does, by in (("puts", 1), ("eats", -1)) for one in ON_SPIT],
+        *[entity(None, watch("spitted", VALUE, told, low, high, once=False)) for told, low, high in (
+            ("spit_full", 2, 2), ("spit_taken", 1, 2))],
+        entity(None, watch("spitted", VALUE, "spit_emptied", 0, 0, once=False), while_on("spit_up")),
         entity(None, spend("grill", "fish", 1, "grills")),
         # The first goes on the free side.
         entity(None, press("grills", "puts_1"), while_on("on_spit_1", True)),
         entity(None, press("grills", "puts_2"), while_on("on_spit_1", False, "on_spit_2", True)),
         flag("spit_up", "grills", "pot_on"), {"name": "spit", "prefab": "spit", "components": on_ground(at)},
         number("cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", len(ON_SPIT))),
-        entity(None, press("well_fed", "done_fish", 50)),
+        entity(None, watch("cooked", VALUE, "done_fish", len(ON_SPIT))),
     ]
     for one in ON_SPIT:
         made += [

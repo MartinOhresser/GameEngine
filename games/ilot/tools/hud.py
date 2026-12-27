@@ -4,6 +4,7 @@ actions come from story.py. While the player is held still (a talk, the night, t
 
 import os
 
+import bag
 import beginning
 import book
 import ending
@@ -70,7 +71,7 @@ CONTROLS = {
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
     "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
     "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"), "bag": ("Le sac", "The bag", "bag"),
     "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
 }
 
@@ -87,7 +88,7 @@ hud = Hud(kit, STORES.values(), sketches=sketches.SKETCHES, faces={name: FACES.f
 # step: (what is counted, on what, how many) or a line that is only said
 GOALS = {
     "fire": [("logs", "logs", NUMBER, 2), ("spark", "ember", AMOUNT, 1)],
-    "fish": [("fish", "fish", AMOUNT, 2), ("cook", "cooked", NUMBER, 2), ("eat", "eaten", NUMBER, 2)],
+    "fish": [("fish", "fish", AMOUNT, 2), ("cook", "cooked", NUMBER, 2)],
     "water": [*words.GOALS["water"][:-1], ("wood", "wood", AMOUNT, 1), words.GOALS["water"][-1]],
     **beginning.GOALS,
     **{step: rows for step, rows in words.GOALS.items() if step not in ("water", *beginning.GOALS)},
@@ -121,7 +122,7 @@ def said(number, language):
             made[key] = count.strip()
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
+    return {**made, **bag.words(language), **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def goals():
@@ -311,8 +312,8 @@ def paused():
 
 def everything():
     return hud.put_away([
-        *hud.device(), *hud.aim(), *hud.stores(STORES), *hunger.screen(hud),
-        *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
+        *hud.device(), *hud.aim(), *hunger.screen(hud),
+        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *goals(), *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

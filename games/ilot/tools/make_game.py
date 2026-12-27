@@ -18,6 +18,7 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
+import bag  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
 import book  # noqa: E402
@@ -57,6 +58,7 @@ BINDINGS = {
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
+    **bag.BINDINGS, "bag": {"key:i": 1, "pad:right_stick": 1},      # (the small button beside Start opens the notebook)
 }
 
 def written(path, data):
@@ -238,7 +240,7 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    return written_scene("age_0", taking_ground([
+    return written_scene("age_0", [*bag.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
@@ -248,7 +250,7 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ]))
+    ])), *bag.everything(hud.hud)])
 
 
 # ---------------------------------------------------------------------------------- the manifest
@@ -278,7 +280,7 @@ def models(data):
     """The files of the models the game names, those of the island's nature copied next to its own (a game only
     reads its own folder)."""
     names = every(data, "model3d.Model", "model") + every(data, "scatter3d.Choice", "model") + every(
-        data, "particles3d.Emitter", "model") + every(data, "animation3d.Clip", "hold")
+        data, "particles3d.Emitter", "model") + every(data, "animation3d.Clip", "hold") + every(data, "model3d.Held", "model")
     copies = GAME / "models" / "nature"
     shutil.rmtree(copies, ignore_errors=True)
     copies.mkdir()
@@ -372,14 +374,14 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet"],
+            "lottery": ["sea"], "phase": bag.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*GRIDS, tasks.BOARD], "trade": tasks.TRADES,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
-    }, entities))
+    }, [*entities, *[{"components": one["components"]} for one in prefabs]]))
 
 
 def main():
@@ -392,7 +394,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

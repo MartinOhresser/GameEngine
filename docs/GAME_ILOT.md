@@ -19,6 +19,7 @@ gerun games/ilot/game.json --test
 | Rentrer la ligne, renoncer à poser, débarquer | clic droit ou R | bouton de droite |
 | Changer d'outil | 1 (hachette), 2 (canne), Tab (le suivant) | bouton du haut |
 | Le carnet des recettes | B, puis la souris ou les flèches et Entrée | Retour (Select), puis la croix et le bouton du bas |
+| Le sac | I ; clic pour déplacer, E ou clic droit pour utiliser, G pour jeter | stick droit enfoncé, puis X et LB |
 | Tourner un plan | molette ou T | boutons d'épaule |
 | Pause | Échap | Start |
 
@@ -35,6 +36,7 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `sea.py`, `maelle.py` | le sauvetage : le signe au large, la barque qui navigue, le radeau, les gestes de Maëlle |
 | `tasks.py` | les tâches de Maëlle : où l'on marche autour du camp, les lieux de travail, ses allers et retours, sa nuit |
 | `book.py` | le carnet des recettes : où on le trouve, ce qu'il fait, quand on peut l'ouvrir |
+| `bag.py` | le sac : ce qu'on porte, ce qu'on mange, prend en main ou jette |
 | `hands.py` | la hachette, le maillet, la canne et le choix d'un emplacement ; la pêche vient de `games/gestes3d` |
 | `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
 | `atmosphere.py` | ce qu'on entend et ce qui bouge autour de l'histoire : l'orage, les pas selon le sol, les oiseaux, la source et la marmite, l'épave, les chantiers |

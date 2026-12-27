@@ -385,12 +385,27 @@ def eats(p):
     p.on("step_fish")
     p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1])
     catches(p, 2)
-    p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30).reached("fish_fish", 2, "fish")
+    p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30)
     x, y, z = fire_over(p)
-    for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is eaten where it hangs
+    for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is taken, for later
         p.on(f"done_{one}", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside)
         p.press("use", 2, 30)
-    return p.until("eaten.rules.Number.value", lambda eaten: eaten == 2)
+    return p.until("cooked_fish.reserve.Reserve.amount", lambda cooked: cooked == 2)
+
+
+def eats_from_the_bag(p):
+    """One of the cooked fish. What a slot holds is only known by using it: a tool on the way there is taken in hand."""
+    held = amount(p, "cooked_fish")
+    for slot in range(24):
+        if not p.is_on("bag"):
+            p.press("bag", 2, 20).on("bag")
+        p.set("pointer_x", MIDDLE[0] + (slot % 6 - 2.5) * 86)
+        p.set("pointer_y", MIDDLE[1] - 27 + (slot // 6 - 1.5) * 86)
+        if p.wait(4).see("bag_hand.inventory.Hand.can_use"):
+            p.press("bag_use", 2, 20)
+        if amount(p, "cooked_fish") < held:
+            return off_the_page(p).wait(60)
+    return p.fail("no cooked fish in the bag")
 
 
 def fire_over(p):
@@ -884,6 +899,8 @@ def the_notebook(gerun):
     p = knaps(gathers(Player(gerun, "the_notebook", "The notebook: a recipe followed, made, and a place given up then chosen.")))
     clicks(turns_to(p, "mallet"), 236, 206)
     closes(p).then("make_mallet.recipes.Recipe.followed == true").then("craft_book_rules.recipes.Book.ready == false").wait(40)
+    p.press("bag", 2, 30).on("bag").press("open_book", 2, 30).on("craft_book").then("bag.toggle.Toggle.on == false")
+    closes(p).wait(20).then("hands.phase.Phase.current == 1")       # from the bag to the notebook: the hatchet is back in hand
     makes_mallet(p).then("make_mallet.recipes.Recipe.times == 1").then("craft_book_rules.recipes.Book.followed == 0").wait(30)
     p.then("hands.phase.Phase.current == 6").wait(180).then("hands.phase.Phase.current == 1")   # seen, then put away
     gathers_wood(p, 4, 6)
@@ -1210,10 +1227,11 @@ def the_line_on_the_sand(gerun):
 
 
 def the_first_noon(gerun):
-    p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit and eaten.")
+    p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit, one eaten from the bag.")
     for part in WHOLE[:WHOLE.index(eats) + 1]:
         part(p)
-    return p.then("eaten.rules.Number.value == 2").then("make_shelter.recipes.Recipe.state == 1").written()
+    p.then("fire_busy.toggle.Toggle.on == false")
+    return eats_from_the_bag(p).then("eaten.rules.Number.value == 1").then("bag.toggle.Toggle.on == false").written()
 
 
 def the_whole_age(gerun):

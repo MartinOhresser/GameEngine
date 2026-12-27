@@ -70,7 +70,7 @@ def boiling(fire):
         # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
         entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
         *[entity(None, press(start, end)) for start, end in (
-            ("lights", "fire_free"), ("enough_fish", "fire_wanted"), ("well_fed", "fire_free"),
+            ("lights", "fire_free"), ("spit_taken", "fire_wanted"), ("spit_emptied", "fire_free"),
             ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
         entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),

@@ -1,0 +1,30 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "bag_mallet",
+  "components": {
+    "transform2d.Position": {},
+    "transform2d.Hidden": {},
+    "sprite2d.Sprite": {
+      "atlas": "hud_thing",
+      "frame": 14,
+      "width": 53,
+      "height": 53,
+      "screen": true,
+      "unlit": true,
+      "layer": 714,
+      "red": 255,
+      "green": 255,
+      "blue": 255
+    },
+    "inventory.Item": {
+      "kind": "mallet",
+      "categories": [],
+      "max_stack": 1,
+      "name": "thing.mallet",
+      "use_text": "bag.hold",
+      "use_action": "bag_takes_mallet",
+      "use_spends": 0
+    }
+  }
+}

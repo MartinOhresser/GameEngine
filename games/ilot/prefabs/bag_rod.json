@@ -1,0 +1,30 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "bag_rod",
+  "components": {
+    "transform2d.Position": {},
+    "transform2d.Hidden": {},
+    "sprite2d.Sprite": {
+      "atlas": "hud_thing",
+      "frame": 15,
+      "width": 53,
+      "height": 53,
+      "screen": true,
+      "unlit": true,
+      "layer": 714,
+      "red": 255,
+      "green": 255,
+      "blue": 255
+    },
+    "inventory.Item": {
+      "kind": "rod",
+      "categories": [],
+      "max_stack": 1,
+      "name": "thing.rod",
+      "use_text": "bag.hold",
+      "use_action": "bag_takes_rod",
+      "use_spends": 0
+    }
+  }
+}
