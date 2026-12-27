@@ -736,6 +736,8 @@ TEST_CASE("inventory: a wanted item that finds no room stays where it is, and sa
     w.held(w.food).max = 15.0F;
     w.run();
     const auto log = w.h.w.item(potion, 0, 3, 5);
+    // Out of reach: it is taken when it is asked for only.
+    w.h.w.app.world().get<transform2d::Position>(log)->x = 500.0F;
     auto& item = *w.h.w.app.world().get<inventory::Item>(log);
     item.wanted = true;
     w.run();
