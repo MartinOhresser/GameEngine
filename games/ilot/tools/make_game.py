@@ -23,6 +23,7 @@ import days  # noqa: E402
 import beginning  # noqa: E402
 import book  # noqa: E402
 import ending  # noqa: E402
+import flush  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import land  # noqa: E402
@@ -386,6 +387,7 @@ def main():
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
+    flush.check(entities)
     ending.enough(story.PLANKS, beginning.PLANKS)
     prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:

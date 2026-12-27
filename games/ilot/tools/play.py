@@ -1149,6 +1149,28 @@ def the_night_of_maelle(gerun):
     return works_at(p, "pick").written()
 
 
+def the_task_at_dusk(gerun):
+    """Asked for wood as the night comes, she goes in; the morning finds her at it, without a word more."""
+    p = Player(gerun, "the_task_at_dusk", "Wood asked for just before the night, as it comes, and in the night: at it each morning.")
+    houses_her(salvages(rows_home(rescues(skips_to(p, "sail"))))).on("may_task")
+
+    def by_morning():
+        had = amount(p, "wood")
+        p.on("she_is_in", 4000).wait(120).then(f"wood.reserve.Reserve.amount == {had:g}").press("morning_comes")
+        works_at(p, "wood").then("her_wood.jobs.Workplace.working == 1").then("she_is_in.toggle.Toggle.on == false")
+        return asks(meets_again(p), "rest").until("her_place.jobs.Workplace.working", lambda working: working == 1, 4000).wait(60)
+
+    asks(meets(p, "tasks_told"), "wood").wait(30).press("night_comes")      # she has just set off
+    by_morning()
+    meets_again(p).press("night_comes", 2, 20)                              # while they talk
+    asks(p, "wood")
+    by_morning()
+    p.press("night_comes").wait(20)                                         # before she is at her door
+    asks(meets_again(p), "wood")
+    by_morning()
+    return p.written()
+
+
 def the_settling_in(gerun):
     """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
     p = needs.kept_full(Player(gerun, "the_settling_in",  # long enough to get thirsty

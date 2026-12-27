@@ -2940,29 +2940,30 @@
    "about": "The spring on the hill, as nobody made it: a hole in a rock face, at z = -0.7, over a pool that is dug in the ground\n    before it. The water is in source_eau and source_ecume. Its stones go down under the grass.",
    "tags": [
     "age0",
-    "decor"
+    "decor",
+    "place"
    ],
    "variants": [
     {
      "files": [
       {
        "file": "source.glb",
-       "triangles": 2769
+       "triangles": 2813
       },
       {
        "file": "source.lod1.glb",
-       "triangles": 1741
+       "triangles": 1785
       }
      ],
      "min": [
-      -2.461,
+      -2.558,
       -0.72,
       -2.587
      ],
      "max": [
-      2.658,
+      2.558,
       2.108,
-      3.005
+      3.173
      ],
      "sockets": [
       "eau"

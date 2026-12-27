@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 namespace {
@@ -316,6 +317,52 @@ TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going do
     stairs.run_frames(90);
     CHECK(std::abs(where(stairs, down).y - 0.9F) < 0.05F);
     CHECK(where(stairs, down).z > 0.0F);
+}
+
+TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a slope") {
+    for (const float angle : {10.0F, 25.0F, 35.0F, 45.0F}) {
+        // Looking down -Z, the way the slope rises: up, back down, and across.
+        for (const float yaw : {0.0F, 180.0F, 90.0F}) {
+            ge::app::App app = game();
+            const float rise = angle * std::numbers::pi_v<float> / 180.0F;
+            box(app, {0.0F, -0.5F * std::cos(rise), -0.5F * std::sin(rise)}, {60.0F, 1.0F, 80.0F},
+                angle);
+            const ge::ecs::Entity body = walker(app, {0.0F, 0.3F, 0.0F});
+            app.world().get<fps3d::Look>(body)->yaw = yaw;
+            live(app).set("move_y", -1.0F);
+            app.run_frames(60);
+            const transform3d::Position from = where(app, body);
+            app.run_frames(60);
+            const transform3d::Position& to = where(app, body);
+            const ge::Vec3 went{to.x - from.x, to.y - from.y, to.z - from.z};
+            CHECK(std::abs(ge::length(went) - 4.0F) < 0.05F);
+        }
+    }
+}
+
+TEST_CASE("fps3d: it walks over the top of a slope without leaving the ground") {
+    ge::app::App app = game();
+    // A ramp of 35 degrees that rises towards -Z from the floor, to a level top.
+    floor(app);
+    const float rise = 35.0F * std::numbers::pi_v<float> / 180.0F;
+    const float top = 8.0F * std::sin(rise);
+    const float end = -2.0F - (8.0F * std::cos(rise));
+    box(app,
+        {0.0F, (top * 0.5F) - (0.5F * std::cos(rise)),
+         ((end - 2.0F) * 0.5F) - (0.5F * std::sin(rise))},
+        {6.0F, 1.0F, 8.0F}, 35.0F);
+    box(app, {0.0F, top - 0.5F, end - 5.0F}, {6.0F, 1.0F, 10.0F});
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(5);
+    live(app).set("move_y", -1.0F);
+    int airborne = 0;
+    for (int frame = 0; frame < 180; frame += 1) {
+        app.run_frames(1);
+        airborne += walk_of(app, body).grounded ? 0 : 1;
+    }
+    CHECK(airborne == 0);
+    CHECK(where(app, body).z < end - 0.5F);
+    CHECK(std::abs(where(app, body).y - (top + 0.9F)) < 0.05F);
 }
 
 TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it cannot walk up") {

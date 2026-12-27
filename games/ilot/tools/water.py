@@ -12,7 +12,7 @@ from kit import add, bind, entity, press, tag, there_while, while_on, xyz
 from pieces import AMOUNT, flag, modelled, on_ground, piece, site, spend, stakes, usable
 
 SPRING = (-12.8, 33.0)              # on the side of the hill, 12 metres over the sea
-LEVEL = 11.8                        # how high the ground is made level around it
+LEVEL = 11.4                        # how high the ground is made level around it
 POOL = (-12.0, 33.0)                # the middle of its pool: a point of the relief, that alone is dug
 FALL = (SPRING[0] - 0.34, LEVEL - 0.2, SPRING[1])     # where the water falls in it
 SCALE = 1.3                         # that of its models, whose water lies 0.17 under the grass (models/age0_camp.py)
@@ -46,11 +46,17 @@ def trail():
 def spring():
     """Water that comes out of the rock, into a pool: where the pot is filled, as often as one likes."""
     return [
-        # A niche in the slope, for water lies flat, and the pool dug in it.
+        # A niche in the slope, for water lies flat, then the eight points of the relief around the pool, all at the same
+        # height: its grass goes under the ground there (flush.py checks it). Then the pool, dug in the middle of them.
         entity(None, {"transform3d.Position": xyz(SPRING[0] - 1.4, 0, SPRING[1]), "terrain3d.Shape": {
             "mode": 3, "height": LEVEL, "length_x": 13, "length_z": 13, "flat": 0.6}}),
         entity(None, {"transform3d.Position": xyz(POOL[0], 0, POOL[1]), "terrain3d.Shape": {
-            "mode": 2, "height": LEVEL - 1.0, "length_x": 4, "length_z": 4, "flat": 0.5, "order": 1}}),
+            "mode": 3, "height": LEVEL, "length_x": 12, "length_z": 12, "flat": 0.55, "square": True, "order": 1}}),
+        entity(None, {"transform3d.Position": xyz(POOL[0], 0, POOL[1]), "terrain3d.Shape": {
+            "mode": 2, "height": LEVEL - 1.0, "length_x": 4, "length_z": 4, "flat": 0.5, "order": 2}}),
+        # One walks on that grass, not on the ground dug under it.
+        entity("spring_lawn", {"transform3d.Position": xyz(POOL[0], LEVEL - 0.6, POOL[1])}, {
+            "collision3d.Box": {"width": 6, "height": 1.2, "depth": 6}, "collision3d.Solid": {}}),
         *[entity(None, {"transform3d.Position": xyz(SPRING[0], 0, SPRING[1]), "scatter3d.Clearing": {"radius": 9, "scatter": rocks}})
           for rocks in ("hill_rocks", "hill_rocks_steep")],
         *[entity(None, {"transform3d.Position": xyz(SPRING[0], LEVEL, SPRING[1]), "transform3d.Rotation": {"yaw": 90},
