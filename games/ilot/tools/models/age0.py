@@ -890,6 +890,8 @@ def abri_palmes(v):
 
 # ---------------------------------------------------------------------- the hut, in three stages
 HUT_W, HUT_D, HUT_H, FLOOR = 4.2, 3.4, 2.3, 0.7
+UNDER = 0.55                        # how far it goes down under y = 0, for a beach that falls away under one side of it
+STEPS, STEP_DOWN, STEP_OUT = 5, 0.23, 0.28      # the last two are under the sand where it is flat
 
 
 def hut_base(m, g, floor_part: float):
@@ -898,7 +900,7 @@ def hut_base(m, g, floor_part: float):
     for x in (-HUT_W / 2 + 0.15, 0.0, HUT_W / 2 - 0.15):
         for z in (-HUT_D / 2 + 0.15, HUT_D / 2 - 0.15):
             posts.append(pieces.beam((x, 0.0, z), (x, FLOOR, z), 0.18).shaded(g, 0.12))
-            stones.append(pieces.rock((0.42, 0.18, 0.4), g, points=12, flat=0.4).moved(x, 0, z).shaded(g, 0.2))
+            stones.append(pieces.rock((0.44, UNDER + 0.12, 0.42), g, points=16, flat=0.4).moved(x, -UNDER, z).shaded(g, 0.2))
     m.add(merge(*posts), POTEAU)
     m.add(merge(*stones), PIERRE)
     beams = [pieces.beam((-HUT_W / 2, FLOOR - 0.08, z), (HUT_W / 2, FLOOR - 0.08, z), 0.16, up=(0, 0, 1)).shaded(g, 0.1)
@@ -914,6 +916,17 @@ def hut_base(m, g, floor_part: float):
         k_ = (1.0, 0.9, 0.95)[int(g.integers(0, 3))]
         boards.append(p.moved(g.uniform(-0.03, 0.03), FLOOR, z).painted((k_, k_, k_)).shaded(g, 0.06))
     m.add(merge(*boards), PLANCHE)
+
+
+def hut_steps(m, g):
+    """The way up, before the door."""
+    out = HUT_D / 2 + 1.0
+    steps = [pieces.box(1.0, 0.06, 0.3, bevel=0.01).moved(0, FLOOR - (k + 1) * STEP_DOWN, out + k * STEP_OUT).shaded(g, 0.1)
+             for k in range(STEPS)]
+    lean = STEP_OUT / STEP_DOWN         # the sides go through the middle of the steps
+    top, foot = out - STEP_DOWN * lean, out + (FLOOR + UNDER - STEP_DOWN) * lean
+    steps += [pieces.beam((sx * 0.5, -UNDER, foot), (sx * 0.5, FLOOR, top), 0.08) for sx in (-1, 1)]
+    m.add(merge(*steps), PLANCHE)
 
 
 def hut_frame(m, g, roof_frame: bool):
@@ -936,11 +949,12 @@ def hut_frame(m, g, roof_frame: bool):
     m.add(merge(*parts).shaded(g, 0.12), POTEAU)
 
 
-@kit.model("cabane", variants=3, lods=2, ground=0.05, tags=TAGS + ("batiment", "chantier"))
+@kit.model("cabane", variants=3, lods=2, ground=UNDER + 0.05, tags=TAGS + ("batiment", "chantier"))
 def cabane(v):
     """The hut the player keeps until the end, in three building stages: a (footings, beams, half
     the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank
-    walls, thatched gable roof, door, window with its shutter, porch and steps)."""
+    walls, thatched gable roof, door, window with its shutter, porch). Steps go up to all three. It stands on a slope too: its
+    stones and its steps go on under y = 0."""
     g = v.gen
     stage = v.index
     m = Model("cabane")
@@ -949,10 +963,11 @@ def cabane(v):
     if stage == 0:
         for k in range(6):
             p = pieces.plank(2.4, 0.24, 0.05, g, wobble=0.04).shaded(g, 0.1)
-            m.add(p, PLANCHE_CLAIRE, T.translate(0.4, 0.05 * (k // 2) + 0.0, HUT_D / 2 + 0.5 + (k % 2) * 0.26),
+            m.add(p, PLANCHE_CLAIRE, T.translate(0.4, FLOOR + 0.05 * (k // 2 + 1), -1.2 + (k % 2) * 0.26),
                   T.rotate_y(g.uniform(-0.08, 0.08)))
         m.add(merge(*[pieces.torus(0.22 - k * 0.012, 0.025, 12, 4).moved(0, 0.025 + k * 0.045, 0) for k in range(4)]),
-              CORDE, T.translate(-1.4, 0, HUT_D / 2 + 0.6))
+              CORDE, T.translate(-1.4, FLOOR + 0.04, -0.95))
+        hut_steps(m, g)
         return m
     hut_frame(m, g, roof_frame=stage == 1)
     door = (-0.5, 0.45, 0.0, 1.9)
@@ -961,6 +976,7 @@ def cabane(v):
     m.add(back, PLANCHE, T.translate(0, FLOOR, -HUT_D / 2 + 0.06), T.rotate_y(math.pi))
     if stage == 1:
         m.add(plank_wall(g, HUT_W - 0.1, HUT_H * 0.45), PLANCHE, T.translate(0, FLOOR, HUT_D / 2 - 0.06))
+        hut_steps(m, g)
         return m
     m.add(plank_wall(g, HUT_W - 0.1, HUT_H, openings=(door, window)), PLANCHE, T.translate(0, FLOOR, HUT_D / 2 - 0.06))
     for side in (-1, 1):
@@ -992,10 +1008,7 @@ def cabane(v):
         m.add(pieces.beam((x, FLOOR, HUT_D / 2 + 0.85), (x, FLOOR + 0.9, HUT_D / 2 + 0.85), 0.08, sides=6), POTEAU)
     for x0, x1 in ((-HUT_W / 2 + 0.15, -0.7), (0.7, HUT_W / 2 - 0.15)):
         m.add(pieces.beam((x0, FLOOR + 0.85, HUT_D / 2 + 0.85), (x1, FLOOR + 0.85, HUT_D / 2 + 0.85), 0.07, sides=6), POTEAU)
-    steps = [pieces.box(1.0, 0.06, 0.3, bevel=0.01).moved(0, FLOOR - (k + 1) * 0.23, HUT_D / 2 + 1.0 + k * 0.28).shaded(g, 0.1)
-             for k in range(3)]
-    steps += [pieces.beam((sx * 0.5, 0, HUT_D / 2 + 1.9), (sx * 0.5, FLOOR, HUT_D / 2 + 0.9), 0.08) for sx in (-1, 1)]
-    m.add(merge(*steps), PLANCHE)
+    hut_steps(m, g)
     m.socket("porte", T.translate(0, FLOOR, HUT_D / 2 + 0.1))
     m.socket("lanterne", T.translate(-0.9, FLOOR + 2.1, HUT_D / 2 + 0.6))
     return m
