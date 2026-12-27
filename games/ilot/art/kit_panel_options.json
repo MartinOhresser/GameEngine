@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_panel_options",
+  "image": "kit_panel_options.png",
+  "cell_width": 1290,
+  "cell_height": 915,
+  "filter": "linear"
+}

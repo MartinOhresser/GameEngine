@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_sign",
+  "image": "hud_sign.png",
+  "cell_width": 72,
+  "cell_height": 72,
+  "filter": "linear"
+}
