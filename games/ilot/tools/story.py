@@ -346,15 +346,17 @@ def ramp(first, wide, top, foot, thick=0.3):
 
 def cabin_parts(name):
     """What a cabin is made of: its floor, its frame, its walls and its roof, and the light in it."""
-    floor = [wall(1, (0, 0.3, 0), (4.2, 0.75, 3.5)), wall(1, (0, 0.12, 2.05), (1.3, 0.55, 0.7)),
-             ramp(1, 1.3, (0.395, 2.4), (-0.42, 3.55))]    # over steps half in the sand, for a door that looks down the slope
+    # The floor goes on as a porch, whose rail leaves the way of the steps; these go on in the sand, for a door that looks
+    # down the slope (tools/models/age0.py: hut_steps).
+    floor = [wall(1, (0, 0.3, 0.45), (4.2, 0.8, 4.3)), ramp(1, 1.2, (0.7, 2.6), (-0.42, 3.96))]
+    rail = [wall(3, (side * 1.33, 1.15, 2.55), (1.26, 0.9, 0.08)) for side in (-1, 1)]
     walls = [wall(3, (0, 1.7, -1.7), (4.2, 2.4, 0.16)), wall(3, (-2.05, 1.7, 0), (0.16, 2.4, 3.4)),
              wall(3, (2.05, 1.7, 0), (0.16, 2.4, 3.4)), wall(3, (-1.35, 1.7, 1.75), (1.5, 2.4, 0.16)),
              wall(3, (1.35, 1.7, 1.75), (1.5, 2.4, 0.16))]
     part = {"transform3d.Position": {}}
     return [
         *stakes(2.3, 2.2), modelled("floor", "cabane_a", 1, 1), modelled("frame", "cabane_b", 2, 2),
-        modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *walls,
+        modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *rail, *walls,
         entity("air", part, tag(f"{name}_air"), {
             "transform3d.Attach": xyz(0, 1.7, 0), "collision3d.Box": {"width": 3.9, "height": 2.4, "depth": 3.2},
             "collision3d.Sensor": {}}, in_stage(3)),
