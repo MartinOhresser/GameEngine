@@ -30,11 +30,13 @@ def uncommented(path):
     return json.loads("\n".join(line for line in lines if not line.startswith("//")))
 
 
-def ground(x, z, rows=[]):
-    """How high the island is there."""
+def ground(x, z, rows=[], middle=[]):
+    """How high the island is there. Its table lies around the place of the entity "island"."""
     if not rows:
         rows += uncommented(RELIEF)["rows"]
-    across, down = x / STEP + (len(rows[0]) - 1) / 2, z / STEP + (len(rows) - 1) / 2
+        island = next(one for one in uncommented(GAME / "scenes" / "age_0.json")["entities"] if one.get("name") == "island")
+        middle += [island["components"]["transform3d.Position"].get(axis, 0) for axis in "xz"]
+    across, down = (x - middle[0]) / STEP + (len(rows[0]) - 1) / 2, (z - middle[1]) / STEP + (len(rows) - 1) / 2
     i, j = int(across), int(down)
     u, v = across - i, down - j
     return ((rows[j][i] * (1 - u) + rows[j][i + 1] * u) * (1 - v) +
