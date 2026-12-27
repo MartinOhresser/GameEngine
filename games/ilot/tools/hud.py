@@ -96,13 +96,26 @@ AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 LACKING = "build3d.Shortage.lacking"
 STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water", "shell")}
 
+# The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
+# language, the control it gives a key to, and True for the negative side of its axis.
+CONTROLS = {
+    "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
+    "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
+    "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
+    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
+    "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "plan"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
+    "page_back": ("Page précédente", "Page back", "last_page"), "page_on": ("Page suivante", "Next page", "next_page"),
+}
+
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
     title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.55),
     button=(320, 52), button_gap=8, shade=(10, 14, 22, 150), panel=(24, 32, 42, 190), panel_edge=(255, 255, 255, 40),
     fade=30, fade_colour=(6, 9, 14)), options=(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_effects",
-        "language"))
+        "language"), controls=[(f"options.controls.{name}", *control) for name, (_, _, *control) in CONTROLS.items()])
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
 hud = Hud(kit, STORES.values(), sketches=SKETCHES, faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
@@ -150,7 +163,9 @@ def said(number, language):
         name, colon, count = made.get(key, "").partition(":")
         if colon and name.strip().lower().rstrip("s") in names:
             made[key] = count.strip()
-    return {**made, **words_needs.WORDS[language]}
+    made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
+    # The prompt says the key the player chose.
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def goals():

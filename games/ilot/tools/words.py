@@ -211,17 +211,17 @@ _WORDS = {
     "fish.rouget": ("Rouget, {value} g", "Red mullet, {value} g"),
     "fish.maquereau": ("Maquereau, {value} g", "Mackerel, {value} g"), "fish.bar": ("Bar, {value} g", "Sea bass, {value} g"),
     # --- how to
-    "help.empty": ("ZQSD ou WASD : marcher     Souris : regarder     E : agir     Maj : courir     Espace : sauter",
-                   "WASD: walk     Mouse: look     E: use     Shift: run     Space: jump"),
-    "help.axe": ("Clic gauche : frapper, en rythme     Tab : changer d'outil",
-                 "Left click: strike, in rhythm     Tab: change tool"),
-    "help.rod": ("Clic gauche : tenir pour armer, lâcher pour lancer     Tab : changer d'outil",
-                 "Left click: hold to draw back, let go to cast     Tab: change tool"),
-    "help.line_out": ("Clic : ferrer quand ça mord, puis garder l'aiguille dans le vert     Clic droit : rentrer",
-                      "Click: strike when it bites, then keep the needle in the green     Right click: reel in"),
-    "help.plan": ("Clic gauche : poser     Molette ou T : tourner     B : fermer le carnet",
-                  "Left click: place     Wheel or T: turn     B: close the notebook"),
-    "help.book": ("B : ouvrir le carnet", "B: open the notebook"),
+    "help.empty": ("{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x} : marcher     Souris : regarder     {key:use} : agir     {key:run} : courir     {key:jump} : sauter",
+                   "{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x}: walk     Mouse: look     {key:use}: use     {key:run}: run     {key:jump}: jump"),
+    "help.axe": ("{key:act} : frapper, en rythme     {key:next_tool} : changer d'outil",
+                 "{key:act}: strike, in rhythm     {key:next_tool}: change tool"),
+    "help.rod": ("{key:act} : tenir pour armer, lâcher pour lancer     {key:next_tool} : changer d'outil",
+                 "{key:act}: hold to draw back, let go to cast     {key:next_tool}: change tool"),
+    "help.line_out": ("{key:act} : ferrer quand ça mord, puis garder l'aiguille dans le vert     {key:home} : rentrer",
+                      "{key:act}: strike when it bites, then keep the needle in the green     {key:home}: reel in"),
+    "help.plan": ("{key:act} : poser     Molette ou {key:turn_plan} : tourner     {key:plan} : fermer le carnet",
+                  "{key:act}: place     Wheel or {key:turn_plan}: turn     {key:plan}: close the notebook"),
+    "help.book": ("{key:plan} : ouvrir le carnet", "{key:plan}: open the notebook"),
 }
 
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}
