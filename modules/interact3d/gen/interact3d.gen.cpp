@@ -275,18 +275,95 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"own_text", "bool", "", false}, {"alpha", "u32", "", false}}};
 
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    PutDown component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "from") {
+            component.from = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "distance") {
+            component.distance = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "spread") {
+            component.spread = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "fall") {
+            component.fall = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "above") {
+            component.above = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const PutDown* component = world.get<PutDown>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from)};
+    }
+    if (field == "distance") {
+        return ::ge::app::Scalar{static_cast<double>(component->distance)};
+    }
+    if (field == "spread") {
+        return ::ge::app::Scalar{static_cast<double>(component->spread)};
+    }
+    if (field == "fall") {
+        return ::ge::app::Scalar{static_cast<double>(component->fall)};
+    }
+    if (field == "above") {
+        return ::ge::app::Scalar{static_cast<double>(component->above)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    PutDown* component = world.get<PutDown>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "from") {
+        component->from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "distance") {
+        component->distance = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "spread") {
+        component->spread = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "fall") {
+        component->fall = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "above") {
+        component->above = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 5> component_3_fields{{{"from", "u32", "tag", false}, {"distance", "f32", "", false}, {"spread", "f32", "", false}, {"fall", "f32", "", false}, {"above", "f32", "", false}}};
+
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
     return world.entities_with<T>();
 }
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Usable", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Usable>}, {"Aim", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Aim>}, {"Prompt", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Prompt>}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Usable", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Usable>}, {"Aim", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Aim>}, {"Prompt", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Prompt>}, {"PutDown", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<PutDown>}}};
 
-constexpr std::array<std::string_view, 12> system_0_reads{"interact3d.Aim", "interact3d.Usable", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled", "tag.Tag"};
-constexpr std::array<std::string_view, 2> system_0_writes{"interact3d.Aim", "interact3d.Usable"};
-constexpr std::array<std::string_view, 3> system_1_reads{"interact3d.Aim", "interact3d.Usable", "interact3d.Prompt"};
-constexpr std::array<std::string_view, 1> system_1_writes{"text2d.Text"};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"interact3d.aim", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"interact3d.prompt", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 5> system_0_reads{"collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "tag.Tag"};
+constexpr std::array<std::string_view, 3> system_0_writes{"interact3d.PutDown", "transform3d.Position", "transform3d.Rotation"};
+constexpr std::array<std::string_view, 12> system_1_reads{"interact3d.Aim", "interact3d.Usable", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled", "tag.Tag"};
+constexpr std::array<std::string_view, 2> system_1_writes{"interact3d.Aim", "interact3d.Usable"};
+constexpr std::array<std::string_view, 3> system_2_reads{"interact3d.Aim", "interact3d.Usable", "interact3d.Prompt"};
+constexpr std::array<std::string_view, 1> system_2_writes{"text2d.Text"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"interact3d.put_down", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"interact3d.aim", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"interact3d.prompt", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 5> depends{"collision3d", "tag", "text2d", "transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -300,6 +377,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::FixedUpdate, &put_down, "interact3d.put_down", ::ge::app::Order::between({}, {"transform3d.integrate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &aim, "interact3d.aim");
     app.add_system(::ge::app::Stage::FixedUpdate, &prompt, "interact3d.prompt", ::ge::app::Order::between({"interact3d.aim"}, {}));
 }

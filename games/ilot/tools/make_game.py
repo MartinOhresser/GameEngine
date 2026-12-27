@@ -86,7 +86,8 @@ def camp(start):
     taken = {"shelter", "fire", "log", "coconut", "coconut_far", "rope", "palm_near"}
     x, z = start
     trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
-    made = [one for one in isle.camp(start) if one.get("name") not in taken] + [
+    # Nobody walked here before the player.
+    made = [one for one in isle.camp(start) if one.get("name") not in taken and not one.get("name", "").startswith("step_")] + [
         isle.stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk)]
     for one in made:
         if one.get("name") in ("palm_near", "palm_behind"):
@@ -208,8 +209,7 @@ def written_scene(name, entities):
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
 TAKES_GROUND = {"fire": (2.2, 2.2), "pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
-                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8), "pool_1": (2.6, 2.6), "pool_2": (2.6, 2.6),
-                "pool_3": (2.6, 2.6)}
+                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
 
 
 def taking_ground(entities):
@@ -359,7 +359,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 5,
+        "save_edition": 6,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

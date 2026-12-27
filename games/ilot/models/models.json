@@ -2937,7 +2937,7 @@
   },
   {
    "name": "source",
-   "about": "The spring on the hill: a basin of fresh water held by mossy rocks, a split bamboo spout.",
+   "about": "The spring on the hill, as nobody made it: water comes out of a hole in a rock face, at z = -0.7, and falls into a\n    pool among stones, on the level ground before it.",
    "tags": [
     "age0",
     "decor"
@@ -2947,22 +2947,22 @@
      "files": [
       {
        "file": "source.glb",
-       "triangles": 1639
+       "triangles": 1914
       },
       {
        "file": "source.lod1.glb",
-       "triangles": 1027
+       "triangles": 1178
       }
      ],
      "min": [
-      -1.531,
-      -0.1,
-      -1.292
+      -2.461,
+      -0.25,
+      -2.587
      ],
      "max": [
-      1.355,
-      0.908,
-      0.991
+      2.264,
+      2.108,
+      1.079
      ],
      "sockets": [
       "eau"
@@ -3554,6 +3554,39 @@
       "lit",
       "porte"
      ]
+    }
+   ]
+  },
+  {
+   "name": "marmite_echouee",
+   "about": "The same pot as the sea left it: on its side in the sand, its handle fallen, sand in its mouth (towards +z).",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "marmite_echouee.glb",
+       "triangles": 392
+      },
+      {
+       "file": "marmite_echouee.lod1.glb",
+       "triangles": 324
+      }
+     ],
+     "min": [
+      -0.325,
+      -0.04,
+      -0.288
+     ],
+     "max": [
+      0.24,
+      0.495,
+      0.281
+     ],
+     "sockets": []
     }
    ]
   },

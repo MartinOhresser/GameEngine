@@ -3,7 +3,7 @@
 {
   "schema_version": 1,
   "name": "the_sack_and_the_shelter",
-  "ticks": 4727,
+  "ticks": 4764,
   "long": true,
   "inputs": [
     {"tick": 60, "action": "accept", "value": 1},
@@ -320,8 +320,8 @@
     {"tick": 3514, "action": "act", "value": 0},
     {"tick": 3554, "action": "act", "value": 1},
     {"tick": 3556, "action": "act", "value": 0},
-    {"tick": 3596, "action": "look_x", "value": -0.33},
-    {"tick": 3596, "action": "look_y", "value": -0.057},
+    {"tick": 3596, "action": "look_x", "value": -0.732},
+    {"tick": 3596, "action": "look_y", "value": -0.126},
     {"tick": 3597, "action": "look_x", "value": 0},
     {"tick": 3597, "action": "look_y", "value": 0},
     {"tick": 3599, "action": "act", "value": 1},
@@ -332,8 +332,8 @@
     {"tick": 3685, "action": "act", "value": 0},
     {"tick": 3725, "action": "act", "value": 1},
     {"tick": 3727, "action": "act", "value": 0},
-    {"tick": 3767, "action": "look_x", "value": -0.376},
-    {"tick": 3767, "action": "look_y", "value": -0.064},
+    {"tick": 3767, "action": "look_x", "value": -0.731},
+    {"tick": 3767, "action": "look_y", "value": -0.125},
     {"tick": 3768, "action": "look_x", "value": 0},
     {"tick": 3768, "action": "look_y", "value": 0},
     {"tick": 3770, "action": "act", "value": 1},
@@ -344,8 +344,8 @@
     {"tick": 3856, "action": "act", "value": 0},
     {"tick": 3896, "action": "act", "value": 1},
     {"tick": 3898, "action": "act", "value": 0},
-    {"tick": 3938, "action": "look_x", "value": -0.376},
-    {"tick": 3938, "action": "look_y", "value": -0.065},
+    {"tick": 3938, "action": "look_x", "value": -0.731},
+    {"tick": 3938, "action": "look_y", "value": -0.126},
     {"tick": 3939, "action": "look_x", "value": 0},
     {"tick": 3939, "action": "look_y", "value": 0},
     {"tick": 3941, "action": "act", "value": 1},
@@ -356,12 +356,12 @@
     {"tick": 4027, "action": "act", "value": 0},
     {"tick": 4067, "action": "act", "value": 1},
     {"tick": 4069, "action": "act", "value": 0},
-    {"tick": 4334, "action": "parch", "value": 1},
-    {"tick": 4336, "action": "parch", "value": 0}
+    {"tick": 4371, "action": "parch", "value": 1},
+    {"tick": 4373, "action": "parch", "value": 0}
   ],
   "expect": [
-    {"at": 4348, "check": "world.postfx.Effects.blur >= 0.7"},
-    {"at": 4726, "check": "starts_woke_alone.dialogue.Start.times >= 1"},
-    {"at": 4726, "check": "carried_back.checkpoint.Return.rank == 2"}
+    {"at": 4385, "check": "world.postfx.Effects.blur >= 0.7"},
+    {"at": 4763, "check": "starts_woke_alone.dialogue.Start.times >= 1"},
+    {"at": 4763, "check": "carried_back.checkpoint.Return.rank == 2"}
   ]
 }
