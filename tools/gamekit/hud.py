@@ -10,6 +10,7 @@ first person; most of it serves any game. See docs/HUD.md and games/ilot.
 """
 import os
 
+from . import paper
 from .icons import draw
 from .menus import active
 from .pictures import Picture, box, clamp, mix, save_atlas
@@ -53,6 +54,8 @@ class Hud:
         self.things = list(things)
         self.faces = dict(faces or {})          # who speaks, {name: a PNG as wide as tall}; <speaker> is their usual face
         self.sketches = dict(sketches or {})    # the drawings of the notebook, {name: shapes of icons.py}
+        self.sheets = {}                        # pages drawn to their size, {name: (width, height, open book)}
+        self.listed = False                     # whether the drawings are also wanted small, for a list
         self.touched = []
         self.count = 0
 
@@ -74,6 +77,16 @@ class Hud:
         corner, margin, _ = BOXES[kind]
         return {"ui.Frame": {"atlas": "hud_box", "frame": list(BOXES).index(kind), "corner": corner, "margin": margin,
                              "pad_x": pad[0], "pad_y": pad[1], "layer": self.look.layer, **more}}
+
+    def sheet(self, name, width, height, open_book=False, layer=None, shadow=True):
+        """A page of paper drawn to its size (paper.py), with its grain and its worn edges, where the box "paper"
+        would stretch them: an open notebook, its cover and its fold (open_book), or a loose page. A sprite to
+        put at a Position; save_art draws it. shadow: under a loose page."""
+        self.sheets[name] = (round(width), round(height), open_book, shadow)
+        grow = 0 if open_book else 2 * paper.SHADOW
+        return {"sprite2d.Sprite": {"atlas": f"hud_sheet_{name}", "width": width + grow, "height": height + grow,
+                                    "screen": True, "unlit": True,
+                                    "layer": self.look.layer if layer is None else layer}}
 
     def text(self, words, size, colour=None, pivot=(0, 0.5), **more):
         colour = colour or self.look.ink
@@ -532,7 +545,7 @@ class Hud:
     # --- the pictures ---------------------------------------------------------------------------------------------
 
     def save_art(self, directory=None):
-        """hud_box, hud_sign, hud_thing, hud_sketch and hud_face, in the game's art/ folder."""
+        """hud_box, hud_sign, hud_thing, hud_sketch, hud_face and the sheets, in the game's art/ folder."""
         art = directory or os.path.join(self.kit.directory, "art")
         save_atlas(art, "hud_box", [cell for name in BOXES for cell in self._box(name)], 3)
         save_atlas(art, "hud_sign", [draw(name, 72) for name in SIGNS], 8)
@@ -545,6 +558,13 @@ class Hud:
             save_atlas(art, "hud_face", [one.smaller(max(1, one.width // 256)) for one in faces], 4)
         if self.sketches:
             save_atlas(art, "hud_sketch", [_sketch(shapes, self.look) for shapes in self.sketches.values()], 2)
+        if self.sketches and self.listed:
+            save_atlas(art, "hud_sketch_list", [draw(shapes, onto=Picture(192, 120), across=120)
+                                                for shapes in self.sketches.values()], 4)
+        for name, (width, height, open_book, shadow) in self.sheets.items():
+            drawn = (paper.book(width, height, self.look.paper) if open_book
+                     else paper.sheet(width, height, self.look.paper, shadow))
+            save_atlas(art, f"hud_sheet_{name}", drawn)
 
     def _disc(self, name, pressed):
         """A round button of the touch screen, and its sign."""

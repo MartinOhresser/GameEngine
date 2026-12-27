@@ -32,12 +32,12 @@
     {
       "tick": 40,
       "action": "pointer_x",
-      "value": 626
+      "value": 564.0
     },
     {
       "tick": 40,
       "action": "pointer_y",
-      "value": 248
+      "value": 218.0
     },
     {
       "tick": 41,
@@ -52,12 +52,12 @@
     {
       "tick": 60,
       "action": "pointer_x",
-      "value": 550
+      "value": 1036.0
     },
     {
       "tick": 60,
       "action": "pointer_y",
-      "value": 604
+      "value": 566.0
     },
     {
       "tick": 61,
