@@ -71,8 +71,18 @@
       "value": 1
     },
     {
+      "tick": 120,
+      "action": "book_close",
+      "value": 1
+    },
+    {
       "tick": 121,
       "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 121,
+      "action": "book_close",
       "value": 0
     },
     {

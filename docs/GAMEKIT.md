@@ -69,7 +69,7 @@ prefabs["hatchet"] = recipes.recipe("hatchet", "tools", needs=[("wood", 2, 0), (
                                     action="got_hatchet")
 made += [{"name": "hatchet", "prefab": "hatchet"}]
 made += recipes.screen(kit, [("tools", "book.tools")], "craft", atlas="made", things="things")
-made += kit.pause(unless="craft_book")
+made += kit.pause()
 ```
 
 - Les stocks sont des `reserve.Reserve` : ce qu'on y voit est ce que dépense la fabrication.
@@ -78,8 +78,9 @@ made += kit.pause(unless="craft_book")
 - `Recipe.known` et `Recipe.followed` se lisent comme des drapeaux (`bind.Bind`, `rules.Watch`).
 - `found="book_found"` : le carnet (et son bouton) n'existe qu'une fois ce `toggle.Toggle` allumé.
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
-- B ou le bouton du haut de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas, Tab ou les gâchettes changent de catégorie.
-- Le jeu est en pause tant que le carnet est ouvert. `kit.pause(unless="craft_book")` évite qu'Échap, qui le ferme, ouvre aussi la pause.
+- B ou le bouton Retour (Select) de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas ou les gâchettes changent de catégorie.
+- Le jeu est en pause tant que le carnet est ouvert.
+- Le carnet et le sac (`bag.Bag`) sont des **pages** : une seule est ouverte à la fois (ouvrir l'une ferme l'autre), et Échap ferme la page sans ouvrir la pause. Rien à régler : c'est le groupe `page` de `toggle.Toggle`.
 - **Les autres menus du jeu qui écoutent les flèches et Entrée doivent disparaître** pendant que le carnet est ouvert (`shown("craft_book", True)` sur leurs boutons), sinon une touche presse les deux.
 - Un compteur du jeu lié à un stock (`bind.Bind`) ne se redessine pas pendant la pause : le cacher de même, le carnet dit lui-même ce qu'on a.
 

@@ -403,6 +403,52 @@ TEST_CASE("recipes: what making only starts counts when its action comes") {
     CHECK(scene.of(scene.mallet).state == 1U);
 }
 
+TEST_CASE("recipes: what was started and given up stays known, to be made again") {
+    Scene scene;
+    scene.of(scene.axe).done_by = built;
+    scene.of(scene.axe).left = 1;
+    scene.axe_keeps();
+    scene.have(wood, 2.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.press("craft", "got"));
+    // Taken down or left there: nothing says it is built, so nothing has changed.
+    CHECK(scene.of(scene.axe).known);
+    CHECK(scene.of(scene.axe).craftable);
+    CHECK(scene.of(scene.axe).left == 1U);
+    CHECK(scene.press("craft", "got"));
+}
+
+TEST_CASE("recipes: what is only started stays followed until it is there") {
+    Scene scene;
+    scene.of(scene.axe).done_by = built;
+    scene.axe_keeps();
+    scene.have(wood, 2.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    scene.press("follow");
+    scene.press("craft");
+    CHECK(scene.book().followed == scene.axe.to_link());
+    scene.press("built");
+    CHECK(scene.book().followed == 0U);
+    CHECK(!scene.of(scene.axe).followed);
+}
+
+TEST_CASE("recipes: a closed book counts only what is followed") {
+    Scene scene;
+    scene.press("open");
+    scene.press("follow");
+    scene.press("close");
+    scene.of(scene.mallet).state = 1;
+    scene.have(wood, 9.0F);
+    scene.have(stone, 9.0F);
+    scene.app.run_frames(1);
+    CHECK(scene.of(scene.axe).craftable); // followed
+    CHECK(!scene.of(scene.mallet).craftable);
+    scene.press("open");
+    CHECK(scene.of(scene.mallet).craftable);
+}
+
 TEST_CASE("recipes: whether a recipe is known or followed reads as a flag") {
     Scene scene;
     scene.press("open");

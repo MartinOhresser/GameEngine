@@ -36,6 +36,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.while_paused = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "unless") {
             component.unless = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "group") {
+            component.group = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "replaced_action") {
+            component.replaced_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -73,6 +77,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "unless") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->unless)};
+    }
+    if (field == "group") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->group)};
+    }
+    if (field == "replaced_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->replaced_action)};
     }
     return std::nullopt;
 }
@@ -120,10 +130,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->unless = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "group") {
+        component->group = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "replaced_action") {
+        component->replaced_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"action", "u32", "action", false}, {"hold", "bool", "", false}, {"off", "u32", "action", false}, {"pauses", "bool", "", false}, {"on", "bool", "", false}, {"times", "u32", "", false}, {"turn_on", "u32", "action", false}, {"while_paused", "bool", "", false}, {"unless", "u32", "tag", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_0_fields{{{"action", "u32", "action", false}, {"hold", "bool", "", false}, {"off", "u32", "action", false}, {"pauses", "bool", "", false}, {"on", "bool", "", false}, {"times", "u32", "", false}, {"turn_on", "u32", "action", false}, {"while_paused", "bool", "", false}, {"unless", "u32", "toggle_group", false}, {"group", "u32", "toggle_group", false}, {"replaced_action", "u32", "action", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

@@ -13,6 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 from gamekit import Kit, Play, Theme, active, fonts, icons, pictures, recipes, shown, sounds  # noqa: E402
+from gamekit.bag import Bag, Thing  # noqa: E402
+from gamekit.hud import Hud  # noqa: E402
 
 WIDTH, HEIGHT = 1280, 720
 LEVELS = ["level_1", "level_2", "level_3"]
@@ -36,7 +38,12 @@ WORDS = {
            "make.mallet.line": "Pour enfoncer les pieux.", "make.rod.line": "Pour le poisson.",
            "make.shelter.line": "Un toit pour la nuit.", "make.cabin.line": "Quatre murs et une porte.",
            "make.fire.line": "Chaud et clair.", "gather.wood": "+2 bois", "gather.stone": "+1 pierre",
-           "gather.leaf": "+2 feuilles"},
+           "gather.leaf": "+2 feuilles",
+           "bag.show": "Le sac",
+           "bag.eat": "Manger", "bag.drink": "Boire", "bag.hold": "Tenir",
+           "thing.wood": "Bois", "thing.berry": "Baies", "thing.flask": "Fiole d'eau",
+           "thing.hatchet": "Hachette", "bag.fire": "{key:feed}\u00a0: nourrir le feu (3 bois)",
+           "bag.how": "Marcher sur une chose la ramasse. {key:bag} ouvre le sac."},
     "en": {"game.name": "Little light", "hud.sparks": "{value} / 3",
            "shop.sparks": "Sparks: {value}", "shop.speed": "Speed: {value}",
            "shop.buy": f"Faster ({PRICE})", "shop.workshop": "Workshop",
@@ -47,7 +54,12 @@ WORDS = {
            "make.mallet.line": "To drive the stakes in.", "make.rod.line": "For the fish.",
            "make.shelter.line": "A roof for the night.", "make.cabin.line": "Four walls and a door.",
            "make.fire.line": "Warm and bright.", "gather.wood": "+2 wood", "gather.stone": "+1 stone",
-           "gather.leaf": "+2 leaves"},
+           "gather.leaf": "+2 leaves",
+           "bag.show": "The bag",
+           "bag.eat": "Eat", "bag.drink": "Drink", "bag.hold": "Hold",
+           "thing.wood": "Wood", "thing.berry": "Berries", "thing.flask": "Flask of water",
+           "thing.hatchet": "Hatchet", "bag.fire": "{key:feed}: feed the fire (3 wood)",
+           "bag.how": "Walk over a thing to pick it up. {key:bag} opens the bag."},
 }
 
 kit = Kit(GAME, THEME, levels=len(LEVELS), kept=["sparks", "speed"],
@@ -63,7 +75,7 @@ for language, sides in (("fr", ("Gauche", "Droite", "Haut", "Bas")),
 
 # --- the workshop's things ------------------------------------------------------------------------
 
-THINGS = ["wood", "stone", "leaf"]
+STOCKS = ["wood", "stone", "leaf"]
 START = {"wood": 3, "stone": 1, "leaf": 2}
 GATHERED = {"wood": 2, "stone": 1, "leaf": 2}
 
@@ -93,7 +105,7 @@ def made_by():
     """The prefab of each recipe of the workshop."""
     order = list(MADE)
     return {name: recipes.recipe(
-        name, category, [(kind, amount, THINGS.index(kind)) for kind, amount in needs.items()],
+        name, category, [(kind, amount, STOCKS.index(kind)) for kind, amount in needs.items()],
         f"make.{name}", f"make.{name}.line", order.index(name), order.index(name), "craft",
         1 if after is None else 0, after, action=f"got_{name}") for name, category, needs, after in RECIPES}
 
@@ -103,7 +115,7 @@ def workshop():
     made = scenery()
     made += recipes.screen(kit, CATEGORIES, "craft", places=4, lines=2, atlas="made", things="things")
     made += [{"name": name, "prefab": name} for name, *_ in RECIPES]
-    for i, kind in enumerate(THINGS):
+    for i, kind in enumerate(STOCKS):
         y = 40 + i * 46
         made.append(kit.thing(f"stock_{kind}", {
             "tag.Tag": {"tag": f"stock_{kind}"},
@@ -118,7 +130,7 @@ def workshop():
                               extra={"bind.Bind": {"source": "reserve.Reserve.amount", "from": f"stock_{kind}",
                                                    "target": "text2d.Text.value", "copy": True}, **away}))
     made.append(kit._controller("bench"))
-    for i, kind in enumerate(THINGS):
+    for i, kind in enumerate(STOCKS):
         # (Gone while the book is open: the keys are the book's then.)
         made += kit.button("bench", i, f"gather.{kind}", f"gather_{kind}", (0.5, 1), (i - 1) * 380, -70,
                            shown("craft_book", True))
@@ -129,7 +141,7 @@ def workshop():
         made.append(at(f"shows_{name}", WIDTH / 2 + (i - 2.5) * 130, HEIGHT / 2 + 40, {
             "sprite2d.Sprite": {"atlas": "made", "frame": i, "width": 96, "height": 96, "layer": 10},
             **shown(f"made_{name}")}))
-    made += kit.pause(levels="levels", unless="craft_book")
+    made += kit.pause(levels="levels")
     return made + kit.fade_in()
 
 
@@ -151,7 +163,7 @@ def draw():
     ball = pictures.Picture(64, 64).fill(pictures.disc(32, 32, 28), (255, 255, 255))
     pictures.save_atlas(art, "shapes", [ball, spark, ring])
     pictures.save_atlas(art, "made", [icons.draw(shapes, 96) for shapes in MADE.values()])
-    pictures.save_atlas(art, "things", [icons.draw(name, 72) for name in THINGS])
+    pictures.save_atlas(art, "things", [icons.draw(name, 72) for name in STOCKS])
 
 
 def sing():
@@ -295,6 +307,80 @@ def shop():
     return made
 
 
+# --- a bag with slots ------------------------------------------------------------------------------
+
+THINGS = {"wood": Thing("wood", "thing.wood", stack=5, drop="on_ground_wood"),
+          "berry": Thing("berry", "thing.berry", stack=10, use=("bag.eat", "eats", 1),
+                         drop="on_ground_berry"),
+          "flask": Thing("flask", "thing.flask", stack=1, use=("bag.drink", "drinks", 1),
+                         drop="on_ground_flask"),
+          "hatchet": Thing("hatchet", "thing.hatchet", stack=1, use=("bag.hold", "holds", 0),
+                           start=1)}  # (used, it is not spent; it cannot be left behind)
+hud = Hud(kit, list(THINGS))
+bag = Bag(hud, THINGS, columns=5, rows=3)
+for words in (Hud.WORDS, Bag.WORDS):
+    for language, own in words.items():
+        WORDS[language] = {**own, **WORDS[language]}
+
+
+def on_ground(kind):
+    """A thing that lies in the world: what is dropped, and what was there from the start."""
+    sprite = hud.sprite(kind, 46)["sprite2d.Sprite"]
+    return {"transform2d.Position": {}, "sprite2d.Sprite": {**sprite, "screen": False, "layer": 6},
+            "inventory.Item": {"kind": kind, "max_stack": THINGS[kind].stack}}
+
+
+def camp():
+    """A clearing: things to pick up, a bag to put them in order, a fire that takes its wood from
+    the same count, and a hunger that berries calm."""
+    gauge = {"reserve.Reserve": {"kind": "hunger", "amount": 40, "max": 100}}
+    made = scenery() + hud.device() + bag.stocks() + bag.screen() + [
+        at("hero", 300, HEIGHT / 2, {
+            "tag.Tag": {"tag": "bag_owner"}, "transform2d.Velocity": {},
+            "action_control.Controlled": {"speed": 260, "acceleration": 1800},
+            "inventory.Gatherer": {"container": "bag", "radius": 34, "gathered_action": "gathered",
+                                   "full_action": "bag_refused"},
+            **bag.closed(), **shape(0, 34, (255, 236, 180))}),
+        at("fire", 640, 560, {"sprite2d.Sprite": {
+            **hud.sprite("wood", 70)["sprite2d.Sprite"], "screen": False, "layer": 5}}),
+        at("flames", 640, 540, {"particles2d.Emitter": {
+            "rate": 4, "lifetime": 1.1, "speed": 60, "angle": 270, "spread": 40, "size": 26,
+            "end_size": 4, "red": 255, "green": 170, "blue": 70, "alpha": 170, "layer": 7},
+            # Fed, it burns higher.
+            "rules.OnAction": {"action": "fed", "own": True, "add": True, "value": 12,
+                               "field": "particles2d.Emitter.rate"}}),
+        kit.thing("feeds", {"reserve.Purchase": {
+            "action": "feed", "kind": "wood", "price": 3, "done_action": "fed",
+            "refused_action": "bag_refused"}, **bag.closed()}),
+        kit.label("fire_words", "bag.fire", (0.5, 1), 0, -84, 22, in_pause=False),
+        kit.label("how", "bag.how", (0.5, 0), 0, 40, 22, in_pause=False),
+        kit.thing("hunger", {"tag.Tag": {"tag": "hunger"}, **gauge})]
+    for action, kind, more in (("eats", "food", 20), ("drinks", "drink", 10)):
+        made.append(kit.thing(f"{kind}_calms", {"rules.OnAction": {
+            "action": action, "source": "hunger", "field": "reserve.Reserve.amount", "add": True,
+            "value": more}}))
+    made += hud.gauge(None, "hunger", "reserve.Reserve.fill", at=(0, 0), dx=170, dy=44,
+                      picture="berry")
+    for i, (kind, x, y) in enumerate([
+            ("wood", 420, 360), ("wood", 480, 360), ("wood", 540, 360), ("wood", 600, 360),
+            ("wood", 660, 360), ("wood", 720, 360), ("berry", 800, 360), ("berry", 860, 360),
+            ("flask", 940, 360)]):
+        thing = at(f"{kind}_{i}", x, y, {})
+        thing["components"] = {**on_ground(kind), **thing["components"]}
+        made.append(thing)
+    made.append(kit.thing("plays_gathered", {"sound.Sound": {"sound": "pickup", "action": "gathered"}}))
+    # And a book, whose hatchet goes into the bag: of the two pages, one at a time.
+    made += recipes.screen(kit, CATEGORIES[:1], "craft", places=1, lines=1, atlas="made", things="things")
+    made.append({"name": "camp_hatchet", "prefab": "camp_hatchet"})
+    return made + kit.pause(restart="bag") + stick() + kit.fade_in()
+
+
+def camp_hatchet():
+    """The one recipe of the camp: paid with the wood of the bag, and put into it."""
+    return recipes.recipe("camp_hatchet", "tools", [("wood", 2, STOCKS.index("wood"))], "make.hatchet",
+                          "make.hatchet.line", 0, list(MADE).index("hatchet"), "craft", 1, gives="hatchet")
+
+
 # --- what a player does ----------------------------------------------------------------------------
 
 def plays():
@@ -382,7 +468,7 @@ def plays():
         # (The focus stayed with the buttons: up reaches the mallet, down its Follow.)
         .press("menu_up", 70).press("menu_down", 80).press("accept", 90)
         .expect("craft_book_rules.recipes.Book.followed != 0", 110)
-        .press("back", 120).expect("craft_book.toggle.Toggle.on == false", 130)
+        .press("back", 120).press("book_close", 120).expect("craft_book.toggle.Toggle.on == false", 130)
         .expect("made_hatchet.toggle.Toggle.on == true", 130)
         .press("accept", 140).press("accept", 150)
         .expect("stock_wood.reserve.Reserve.amount == 5", 160)
@@ -392,7 +478,7 @@ def plays():
         .expect("craft_book_rules.recipes.Book.followed == 0", 200)
         .click(here["craft_book_close"], 210).expect("made_mallet.toggle.Toggle.on == true", 230).lasts(240),
         Play("book_escape_does_not_pause", "workshop", "Escape closes the book and nothing else.")
-        .press("open_book", 20).press("pause", 40).press("back", 40)
+        .press("open_book", 20).press("pause", 40).press("back", 40).press("book_close", 40)
         .expect("craft_book.toggle.Toggle.on == false", 50).expect("pause.toggle.Toggle.on == false", 50)
         .press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
         .press("open_book", 80).expect("craft_book_rules.recipes.Book.open == false", 90).lasts(100),
@@ -407,6 +493,61 @@ def plays():
         .click((1600 - 98, 38), 20).expect("craft_book.toggle.Toggle.on == true", 30)
         .click((800 - 174, 248), 40).click((800 - 250, 604), 60)
         .expect("hatchet.recipes.Recipe.times == 1", 80).lasts(90),
+        *bag_plays(here, key),
+        both_pages(),
+    ]
+
+
+def both_pages():
+    """The bag and the book in one scene."""
+    opened = "{}.toggle.Toggle.on == {}".format
+    play = Play("bag_and_book", "bag", "One page at a time; what is made goes into the bag; Escape closes "
+                "the page and does not pause.").hold("move_x", 10, 180)
+    play.press("bag", 200).expect(opened("bag", "true"), 210)
+    play.press("open_book", 220).expect(opened("craft_book", "true"), 230).expect(opened("bag", "false"), 230)
+    play.press("bag", 240).expect(opened("bag", "true"), 250)
+    play.expect("craft_book_rules.recipes.Book.open == false", 255)
+    play.press("open_book", 260).press("menu_down", 280).press("accept", 290)
+    play.expect("hatchet.reserve.Reserve.amount == 2", 305).expect("wood.reserve.Reserve.amount == 4", 305)
+    escape = lambda tick: [play.press(action, tick) for action in ("back", "pause", "book_close")]
+    escape(320)
+    play.expect(opened("craft_book", "false"), 330).expect(opened("pause", "false"), 330)
+    play.press("bag", 340)
+    escape(360)
+    play.expect(opened("bag", "false"), 370).expect(opened("pause", "false"), 370)
+    play.press("pause", 380).expect(opened("pause", "true"), 390)
+    return play.press("bag", 400).expect(opened("bag", "false"), 410).lasts(420)
+
+
+def bag_plays(here, key):
+    """The bag, with the keys, with the mouse, and what the rest of the game takes from it."""
+    amount = "{}.reserve.Reserve.amount == {}".format
+    walked = [("bag", 200)]  # six pieces of wood, two of berries, a flask
+    slot = lambda column, row=0: here[f"bag_{column}_{row}"]
+
+    def gathers(name, comment):
+        return Play(name, "bag", comment).hold("move_x", 10, 180).expect(amount("wood", 6), 199)
+    return [
+        key(gathers("bag_with_the_keys", "Berries are eaten from their slot, a flask is moved, and "
+                    "Escape closes the bag without opening the pause."), *walked, ("menu_right", 220),
+            ("menu_right", 230), ("menu_right", 240), ("bag_use", 250), ("menu_right", 260),
+            ("accept", 270), ("menu_down", 280), ("accept", 290), ("back", 310), ("pause", 310))
+        .expect("bag.toggle.Toggle.on == true", 215)
+        .expect("bag_hand.inventory.Hand.can_use == true", 245)
+        .expect(amount("berry", 1), 255).expect(amount("hunger", 60), 255)
+        .expect("bag_hand.inventory.Hand.holding == true", 275)
+        .expect("flask.inventory.Stock.placed == 1").expect("bag_hand.inventory.Hand.on_item == false")
+        .expect("bag.toggle.Toggle.on == false").expect("pause.toggle.Toggle.on == false").lasts(330),
+        gathers("bag_with_the_mouse", "A stack is dragged onto another, one is dropped, and what "
+                "was dropped is picked up by coming back to it.").press("bag", 200)
+        .click(slot(2), 220).click(slot(1), 240).expect("wood.inventory.Stock.placed == 6", 250)
+        .click(slot(1), 260).press("bag_drop_all", 280).expect(amount("wood", 1), 285)
+        .press("bag", 300).hold("move_x", 310, 340, -1).hold("move_x", 340, 372)
+        .expect(amount("wood", 1), 338).expect(amount("wood", 6)).lasts(390),
+        gathers("the_fire_takes_from_the_bag", "The slots show what the fire left.").press("feed", 200)
+        .expect(amount("wood", 3), 205).expect("wood.inventory.Stock.placed == 3", 205)
+        .press("feed", 210, 220).expect(amount("wood", 0)).expect("wood.inventory.Stock.placed == 0")
+        .lasts(240),
     ]
 
 
@@ -416,7 +557,10 @@ def main():
         sing()
     row = HEIGHT / 2
     scenes = {
-        "title": scenery() + kit.title("level_1", resume="levels", name="game.name"),
+        "title": scenery() + kit.title(
+            "level_1", resume="levels", name="game.name", more=[("bag.show", "to_bag")])
+        + kit.go("bag_way", {"to_bag": "bag"}),
+        "bag": camp(),
         "levels": scenery() + kit.level_select(LEVELS, columns=3) + shop(),
         "workshop": workshop(),
         "level_1": level(1, [(400, row), (620, row), (840, row)], [(1000, 100, 60, 200)],
@@ -427,6 +571,9 @@ def main():
                          [(510, 100, 60, 660), (770, 600, 60, 660), (1010, 100, 60, 660)],
                          (1180, 100)),
     }
+    hud.save_art()
+    prefabs = {**bag.prefabs(), **{THINGS[kind].drop: on_ground(kind)
+                                   for kind in THINGS if THINGS[kind].drop}}
     kit.save_game({
         "schema_version": 1, "name": "kit_demo", "title": "Petite lueur", "listed": False,
         "description": "Steer a small light through three rooms: gather the sparks, avoid the "
@@ -435,12 +582,14 @@ def main():
                        "sounds.",
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "simulation": {"tick_rate": 60, "seed": 5},
-    }, scenes, WORDS, prefabs=made_by(), scenarios=plays(), bindings={
+    }, scenes, WORDS, prefabs={**made_by(), "camp_hatchet": camp_hatchet(), **prefabs}, scenarios=plays(),
+        bindings={
+        **Hud.BINDINGS, **Bag.BINDINGS, "feed": {"key:f": 1, "pad:south": 1},
         "move_x": {"key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1, "pad:left_x": 1,
                    "pad:dpad_right": 1, "pad:dpad_left": -1},
         "move_y": {"key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1, "pad:left_y": 1,
                    "pad:dpad_down": 1, "pad:dpad_up": -1},
-        "touch_down": {"touch:down": 1}, "touch_x": {"touch:x": 1}, "touch_y": {"touch:y": 1}})
+        "touch_x": {"touch:x": 1}, "touch_y": {"touch:y": 1}})
 
 
 if __name__ == "__main__":

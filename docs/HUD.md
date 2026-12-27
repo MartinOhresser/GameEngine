@@ -41,6 +41,28 @@ Un menu ne doit pas s'ouvrir par-dessus des boîtes vides : `hud.away()` puis `h
 
 `Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.
 
+## Un sac à cases
+
+`gamekit.bag` ajoute l'écran où l'on voit ce qu'on porte, le range, s'en sert, le jette. Modèle à copier : la scène `bag` de [`games/kit_demo`](../games/kit_demo/tools/make_assets.py).
+
+```python
+from gamekit.bag import Bag, Thing
+
+bag = Bag(hud, {"wood": Thing("wood", "thing.wood", stack=5, drop="on_ground_wood"),
+                "berry": Thing("berry", "thing.berry", stack=10, use=("bag.eat", "eats", 1), drop="on_ground_berry")})
+scene += bag.stocks() + bag.screen()               # les réserves, puis la page
+prefabs = {**bag.prefabs(), "on_ground_wood": {...}, "on_ground_berry": {...}}
+scene += kit.pause()                               # Échap ferme le sac, sans ouvrir la pause
+```
+
+- **Un seul compte** : chaque chose est une `reserve.Reserve`, que lisent aussi les prix, les chantiers et les jauges ([ADR 0027](adr/0027-inventaire-et-stocks.md)). Un jeu qui a déjà ses réserves leur ajoute `bag.stock(sorte)["inventory.Stock"]`.
+- **Les touches** (`Bag.BINDINGS`) : I ou Tab (Y à la manette) ouvre et ferme ; flèches ou souris choisissent ; Entrée, clic ou A prend puis pose ; E, clic droit ou X utilise ; G ou LB en jette un ; X ou RB jette la pile. L'aide de l'écran montre les touches que le joueur a choisies (`{key:bag_use}`).
+- **`use=(mots, action, dépense)`** : se servir d'une chose lève une action du jeu, à laquelle il répond (un effet, un geste). Une dépense de 0 convient à un outil qu'on prend en main.
+- **`bag.closed()`** donne les composants de ce qui ne marche que sac fermé : les jambes, le regard, les outils. La simulation, elle, continue : ne pas mettre le sac en pause.
+- **`limited`** (vrai) : un sac plein refuse, mais ce qu'une règle ajoute sans vérifier la place est perdu. `limited=False` : rien n'est perdu, ce qui n'a pas de case attend dans la réserve (`Stock.unplaced`) et reste compté.
+- **`extra`** pose des cases d'un autre conteneur sur la même page : un coffre à côté du sac.
+- Les listes du manifeste (grille, conteneur, sortes d'objets) sont écrites par `kit.save_game`.
+
 ## La mise en page et la simulation
 
 `ui.stack` range tout à chaque tick. Au moment de dessiner, `ui.frame` range une seconde fois, pour que des mots écrits depuis aient tout de suite leur place et leur boîte ; puis `ui.put_back` rend aux entités leurs positions du tick. L'état simulé ne dépend donc pas du nombre d'images affichées : deux machines qui n'affichent pas au même rythme gardent le même.

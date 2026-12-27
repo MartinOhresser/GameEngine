@@ -1,0 +1,223 @@
+// One page at a time; what is made goes into the bag; Escape closes the page and does not pause.
+{
+  "schema_version": 1,
+  "name": "bag_and_book",
+  "scene": "bag",
+  "ticks": 420,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 180,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "open_book",
+      "value": 1
+    },
+    {
+      "tick": 221,
+      "action": "open_book",
+      "value": 0
+    },
+    {
+      "tick": 240,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 241,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "open_book",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "open_book",
+      "value": 0
+    },
+    {
+      "tick": 280,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 281,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 290,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 291,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 320,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 320,
+      "action": "book_close",
+      "value": 1
+    },
+    {
+      "tick": 321,
+      "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 321,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 321,
+      "action": "book_close",
+      "value": 0
+    },
+    {
+      "tick": 340,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 341,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 360,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 360,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 360,
+      "action": "book_close",
+      "value": 1
+    },
+    {
+      "tick": 361,
+      "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 361,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 361,
+      "action": "book_close",
+      "value": 0
+    },
+    {
+      "tick": 380,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 381,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 400,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 401,
+      "action": "bag",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 210,
+      "check": "bag.toggle.Toggle.on == true"
+    },
+    {
+      "at": 230,
+      "check": "craft_book.toggle.Toggle.on == true"
+    },
+    {
+      "at": 230,
+      "check": "bag.toggle.Toggle.on == false"
+    },
+    {
+      "at": 250,
+      "check": "bag.toggle.Toggle.on == true"
+    },
+    {
+      "at": 255,
+      "check": "craft_book_rules.recipes.Book.open == false"
+    },
+    {
+      "at": 305,
+      "check": "hatchet.reserve.Reserve.amount == 2"
+    },
+    {
+      "at": 305,
+      "check": "wood.reserve.Reserve.amount == 4"
+    },
+    {
+      "at": 330,
+      "check": "craft_book.toggle.Toggle.on == false"
+    },
+    {
+      "at": 330,
+      "check": "pause.toggle.Toggle.on == false"
+    },
+    {
+      "at": 370,
+      "check": "bag.toggle.Toggle.on == false"
+    },
+    {
+      "at": 370,
+      "check": "pause.toggle.Toggle.on == false"
+    },
+    {
+      "at": 390,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    {
+      "at": 410,
+      "check": "bag.toggle.Toggle.on == false"
+    }
+  ]
+}

@@ -6,17 +6,17 @@ following. A followed recipe stays in a box at the top right, with what there is
                                     line="make.axe.line", state=1)
     made += [{"name": "axe", "prefab": "axe"}]
     made += recipes.screen(kit, categories=[("tools", "book.tools")], atlas="things")
-    made += kit.pause(unless="recipes_book")   # (Escape closes the book, it does not pause)
+    made += kit.pause()                        # (Escape closes the book, it does not pause)
 
 Keys: B or the pad's north button opens it (and the button in the corner), Escape or east closes it; the
 arrows or a stick choose, Enter or south presses; Page Up/Down or the shoulders change the category.
 """
 from . import icons as drawings
-from .menus import active, shown
+from .menus import BINDINGS as MENU, PAGE, active, shown
 
 BINDINGS = {
-    "open_book": {"key:b": 1, "pad:north": 1},
-    "book_next": {"key:pagedown": 1, "key:tab": 1, "pad:right_shoulder": 1},
+    "open_book": {"key:b": 1, "pad:back": 1},
+    "book_next": {"key:pagedown": 1, "pad:right_shoulder": 1},
     "book_previous": {"key:pageup": 1, "pad:left_shoulder": 1},
 }
 
@@ -159,7 +159,7 @@ class _Screen:
                         self.show(SELECTED, when=when))
             self.label(f"{self.menu}_{name}_label", words, middle, dx, 244, 24,
                        self.show(SELECTED, when=when))
-        self.button(f"{self.menu}_close", CLOSE, "back", BUTTON, "kit_small", middle, 250, 244, self.show(BOOK))
+        self.button(f"{self.menu}_close", CLOSE, "book_close", BUTTON, "kit_small", middle, 250, 244, self.show(BOOK))
         self.label(f"{self.menu}_close_label", "kit.close", middle, 250, 244, 24, self.show(BOOK))
 
     def box(self, lines):
@@ -203,7 +203,8 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
         kit._cells[name] = (style, *size)
     kit._drawn["kit_book"] = [drawings.draw("book", 64, tint=theme.text),
                               drawings.draw("book", 64, tint=theme.accent)]
-    kit._bindings.update(BINDINGS)
+    # (book_close: what closes a menu closes the book, and so does the page that replaces it.)
+    kit._bindings.update({**BINDINGS, "book_close": dict(MENU["back"])})
     closed, hidden = {}, shown(made.menu, True)
     if found:
         first = blocked[0] if blocked else None
@@ -219,14 +220,15 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
     made.made += [
         kit._controller(made.menu, PLACES),
         kit.thing(f"{made.menu}_rules", {"recipes.Book": {
-            "book": book, "category": categories[0][0], "open_action": "open_book", "close_action": "back",
+            "book": book, "category": categories[0][0], "open_action": "open_book", "close_action": "book_close",
             "craft": "book_craft", "follow": "book_follow", "unfollow": "book_unfollow",
             "next": "book_next", "previous": "book_previous", "closed_action": "book_closed",
             "crafted_action": "book_crafted", "learnt_action": "book_learnt",
             "ready_action": "book_ready"}, **closed}),
-        # (The game stops while it is open. Its name is what kit.pause(unless=...) takes.)
+        # (The game stops while it is open. Another page replaces it: its rules are told to close.)
         kit.thing(made.menu, {"tag.Tag": {"tag": made.menu}, "toggle.Toggle": {
-            "action": "open_book", "off": "book_closed", "pauses": True}, **closed})]
+            "action": "open_book", "off": "book_closed", "pauses": True, "group": PAGE,
+            "replaced_action": "book_close"}, **closed})]
     if corner:
         made.made += [kit._pointer_menu(f"{made.menu}_corner"),
                       kit.picture(f"{made.menu}_corner", "kit_book", (1, 0), -98, 38, 48, 48, -10, {

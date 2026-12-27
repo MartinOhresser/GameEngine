@@ -20,10 +20,19 @@
     "prefabs/rod.json",
     "prefabs/shelter.json",
     "prefabs/cabin.json",
-    "prefabs/fire.json"
+    "prefabs/fire.json",
+    "prefabs/camp_hatchet.json",
+    "prefabs/bag_wood.json",
+    "prefabs/bag_berry.json",
+    "prefabs/bag_flask.json",
+    "prefabs/bag_hatchet.json",
+    "prefabs/on_ground_wood.json",
+    "prefabs/on_ground_berry.json",
+    "prefabs/on_ground_flask.json"
   ],
   "scenes": [
     "scenes/title.json",
+    "scenes/bag.json",
     "scenes/levels.json",
     "scenes/workshop.json",
     "scenes/level_1.json",
@@ -48,7 +57,11 @@
     "scenarios/book_crafts_and_follows.json",
     "scenarios/book_escape_does_not_pause.json",
     "scenarios/book_with_a_pad.json",
-    "scenarios/book_on_a_phone.json"
+    "scenarios/book_on_a_phone.json",
+    "scenarios/bag_with_the_keys.json",
+    "scenarios/bag_with_the_mouse.json",
+    "scenarios/the_fire_takes_from_the_bag.json",
+    "scenarios/bag_and_book.json"
   ],
   "start_scene": "title",
   "modules": [
@@ -68,15 +81,17 @@
     "records",
     "settings",
     "reserve",
-    "recipes",
     "camera2d",
+    "grid2d",
+    "inventory",
+    "recipes",
     "particles2d",
     "action_control",
+    "touch_controls",
     "pickup",
     "area2d",
     "follow2d",
-    "patrol2d",
-    "touch_controls"
+    "patrol2d"
   ],
   "lists": {
     "sound": [
@@ -85,8 +100,9 @@
       "ui_move",
       "ui_back",
       "ui_accept",
-      "success",
+      "ui_deny",
       "pickup",
+      "success",
       "hit",
       "failure"
     ],
@@ -95,12 +111,12 @@
       "confirm",
       "options",
       "controls",
-      "levels",
       "craft_book",
       "craft_book_corner",
-      "bench",
       "pause",
       "corner",
+      "levels",
+      "bench",
       "won",
       "lost"
     ],
@@ -116,6 +132,7 @@
       "load_game",
       "ask_new_game",
       "open_options",
+      "to_bag",
       "quit",
       "save_found",
       "new_game",
@@ -125,14 +142,26 @@
       "reset_keys",
       "move_x",
       "move_y",
-      "play_level_1",
-      "play_level_2",
-      "play_level_3",
-      "buy_speed",
-      "to_workshop",
+      "hud_by_keys",
+      "hud_by_pad",
+      "touch_down",
+      "bag",
+      "bag_use",
+      "bag_drop",
+      "bag_drop_all",
+      "bag_moved",
+      "bag_used",
+      "bag_dropped",
+      "bag_refused",
+      "feed",
+      "fed",
+      "eats",
+      "drinks",
+      "gathered",
       "book_craft",
       "book_follow",
       "book_unfollow",
+      "book_close",
       "open_book",
       "book_next",
       "book_previous",
@@ -141,6 +170,15 @@
       "book_learnt",
       "book_ready",
       "book_refused",
+      "pause",
+      "resume",
+      "restart",
+      "to_title",
+      "play_level_1",
+      "play_level_2",
+      "play_level_3",
+      "buy_speed",
+      "to_workshop",
       "gather_wood",
       "gather_stone",
       "gather_leaf",
@@ -150,17 +188,14 @@
       "got_shelter",
       "got_cabin",
       "got_fire",
-      "pause",
-      "resume",
       "to_levels",
-      "to_title",
-      "restart",
       "game_ended",
       "win",
       "won_shown",
       "lose",
       "lost_shown",
-      "next_level"
+      "next_level",
+      "holds"
     ],
     "tag": [
       "options",
@@ -181,13 +216,24 @@
       "setting_volume_music",
       "setting_volume_effects",
       "setting_language",
+      "bag_way_curtain",
+      "hud_device",
+      "wood",
+      "berry",
+      "flask",
+      "hatchet",
+      "bag",
+      "pause",
+      "ended",
+      "bag_hand",
+      "bag_owner",
+      "hud_bag_keys_1",
+      "hunger",
+      "craft_book",
       "levels_curtain",
       "kept_sparks",
       "kept_speed",
       "workshop_door_curtain",
-      "pause",
-      "ended",
-      "craft_book",
       "stock_wood",
       "stock_stone",
       "stock_leaf",
@@ -204,12 +250,12 @@
       "kept_stars_1",
       "kept_stars_2",
       "kept_stars_3",
-      "hatchet",
       "mallet",
       "rod",
       "shelter",
       "cabin",
-      "fire"
+      "fire",
+      "camp_hatchet"
     ],
     "record": [
       "progress",
@@ -232,6 +278,31 @@
       "display_sizes",
       "keys"
     ],
+    "resource": [
+      "wood",
+      "berry",
+      "flask",
+      "hatchet",
+      "hunger",
+      "stone",
+      "leaf"
+    ],
+    "container": [
+      "bag"
+    ],
+    "item_kind": [
+      "wood",
+      "berry",
+      "flask",
+      "hatchet"
+    ],
+    "category": [],
+    "toggle_group": [
+      "page"
+    ],
+    "grid": [
+      "bag"
+    ],
     "recipe_book": [
       "craft"
     ],
@@ -240,19 +311,14 @@
       "buildings",
       "useful"
     ],
-    "resource": [
-      "wood",
-      "stone",
-      "leaf"
+    "group": [
+      "stick"
     ],
     "layer": [
       "hero",
       "wall",
       "shadow",
       "door"
-    ],
-    "group": [
-      "stick"
     ]
   },
   "atlases": [
@@ -265,18 +331,20 @@
     "art/kit_row.json",
     "art/kit_arrow.json",
     "art/kit_panel_controls.json",
-    "art/kit_level.json",
-    "art/kit_badge.json",
+    "art/hud_box.json",
+    "art/hud_thing.json",
     "art/kit_panel_craft_book.json",
     "art/kit_tab.json",
     "art/kit_slot.json",
     "art/made.json",
+    "art/kit_badge.json",
     "art/things.json",
     "art/kit_small.json",
     "art/kit_panel_craft_book_followed.json",
     "art/kit_book.json",
     "art/kit_panel_pause.json",
     "art/kit_pause.json",
+    "art/kit_level.json",
     "art/kit_panel_won.json",
     "art/kit_panel_lost.json",
     "art/night.json",

@@ -1826,7 +1826,7 @@
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
-          "action": "back"
+          "action": "book_close"
         },
         "recipes.Show": {
           "book": "craft",
@@ -2293,7 +2293,7 @@
           "book": "craft",
           "category": "tools",
           "open_action": "open_book",
-          "close_action": "back",
+          "close_action": "book_close",
           "craft": "book_craft",
           "follow": "book_follow",
           "unfollow": "book_unfollow",
@@ -2321,7 +2321,9 @@
         "toggle.Toggle": {
           "action": "open_book",
           "off": "book_closed",
-          "pauses": true
+          "pauses": true,
+          "group": "page",
+          "replaced_action": "book_close"
         },
         "toggle.ActiveBy": {
           "toggle": "pause",
@@ -3119,7 +3121,7 @@
           "action": "pause",
           "off": "resume",
           "pauses": true,
-          "unless": "craft_book"
+          "unless": "page"
         },
         "toggle.ActiveBy": {
           "toggle": "options",

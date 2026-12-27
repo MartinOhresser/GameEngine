@@ -26,6 +26,11 @@
       "value": 1
     },
     {
+      "tick": 40,
+      "action": "book_close",
+      "value": 1
+    },
+    {
       "tick": 41,
       "action": "pause",
       "value": 0
@@ -33,6 +38,11 @@
     {
       "tick": 41,
       "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 41,
+      "action": "book_close",
       "value": 0
     },
     {

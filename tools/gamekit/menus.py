@@ -40,6 +40,10 @@ USUAL_OPTIONS = ("display_mode", "display_size", "vsync", "volume_master", "volu
                  "volume_effects", "language")
 
 # The keys of the menus. A pad is named by the places of its buttons.
+# The toggle group of what takes the screen over a game (a bag, a book): one of them is open at a
+# time, and the key that closes it is not heard by the pause.
+PAGE = "page"
+
 BINDINGS = {
     "menu_up": {"key:up": 1, "key:w": 1, "key:z": 1, "pad:dpad_up": 1, "pad:left_stick_up": 1},
     "menu_down": {"key:down": 1, "key:s": 1, "pad:dpad_down": 1, "pad:left_stick_down": 1},
@@ -577,14 +581,15 @@ class Kit:
     # --- during a game -------------------------------------------------------------------------
 
     def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title"),
-              unless=None):
+              busy="ended"):
         """The pause, on Escape, P, Start or a button in the corner (touch), with the options.
         restart is the scene to start again, levels the one where a level is chosen.
         leaves is, for a game that saves as one goes back to the title, the action of that button (it saves) and
         the one that leaves once it is done: neither may be to_title when the game has a chapter_end, or what was
         saved while leaving would leave again as it is taken up.
-        unless is the toggle of a page that closes with the key of the pause (a book over the game): while it
-        is on, the game is not paused."""
+        busy is the tag of a toggle that keeps the pause shut while it is on: the end of a level. A
+        page of the group PAGE (a bag, a book) needs nothing here: Escape closes it and the pause does
+        not hear it."""
         pressed, left = leaves
         buttons = [("kit.resume", "resume")]
         buttons += [("kit.restart", "restart")] if restart else []
@@ -600,8 +605,8 @@ class Kit:
             # Escape closes the options, not the pause, while they are open; a game that is over
             # is not paused.
             self.thing("pause", {"tag.Tag": {"tag": "pause"}, "toggle.Toggle": {
-                "action": "pause", "off": "resume", "pauses": True, **({"unless": unless} if unless else {})},
-                **active("options", True, "ended", True)}),
+                "action": "pause", "off": "resume", "pauses": True, "unless": PAGE},
+                **active("options", True, busy, True)}),
             self._curtain("pause_shade", theme.shade, 0, shown("pause")),
             *self._panel("pause", theme.button[0] + 110, tall + theme.heading_size * 2.2, 0, page),
             self.heading("pause_title", "kit.pause", (0.5, 0.5), dy - tall / 2 -
@@ -612,9 +617,9 @@ class Kit:
         made += self._click_sounds("pause", [a for _, a in buttons], active("pause"))
         if self.sounds:
             made.append(self.thing("pause_sound", {"sound.Sound": {
-                "sound": "ui_back", "action": "pause"}, **active("ended", True)}))
+                "sound": "ui_back", "action": "pause"}, **active(busy, True)}))
         if touch:
-            free = shown("pause", True, "ended", True)
+            free = shown("pause", True, busy, True)
             self.places["corner_pause"] = (theme.screen[0] - 38, 38)
             made += [self._pointer_menu("corner"),
                      self.picture("corner_pause", "kit_pause", (1, 0), -38, 38, 48, 48, -10, {
@@ -887,8 +892,9 @@ class Kit:
         kept = manifest.setdefault("lists", {})
         lists["setting"] = [line[0] for line in self.options_lines]
         for name, items in lists.items():
-            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "grid", "model_animation",
-                            "model_socket"):  # built by the engine
+            # (Built by the engine; so are the grids, when they come from files.)
+            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "model_animation", "model_socket",
+                            *(["grid"] if manifest.get("grids") else [])):
                 have = kept.setdefault(name, [])
                 have += [item for item in items if item not in have]
         atlases = manifest.setdefault("atlases", [])
