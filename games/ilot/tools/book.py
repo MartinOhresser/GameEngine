@@ -10,9 +10,10 @@ not been seen yet)."""
 
 import ending
 import settle
-from gamekit import icons, recipes
+from gamekit import recipes
 from kit import bind, entity, press, tag, toggle, watch, while_on
 from pieces import flag, on_ground
+from sketches import SKETCHES
 
 BOOK = "craft"
 CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful")]
@@ -44,34 +45,7 @@ WORDS = {
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),
     "say.site_waits": ("Son chantier attend déjà", "Its site is waiting already"),
 }
-
-
-# ---------------------------------------------------------------------------------- the pictures
-def _cabin(wall, roof, door=0x3A2010):
-    return [([(14, 46), (86, 46), (86, 86), (14, 86)], wall), ([(50, 10), (94, 48), (6, 48)], roof),
-            ([(42, 58), (60, 58), (60, 86), (42, 86)], door)]
-
-
-_HANDLE = icons.line([(30, 88), (64, 30)], 10, 0xA8713F)
-_POSTS = [*icons.line([(20, 88), (26, 26)], 6, 0x8A5C34), *icons.line([(80, 88), (74, 26)], 6, 0x8A5C34)]
-PICTURES = {        # one a recipe, in the order of the atlas
-    "axe": icons.ICONS["hatchet"],
-    "mallet": _HANDLE + [([(40, 20), (62, 4), (92, 40), (70, 56)], 0x97683C), ([(40, 20), (62, 4), (68, 12), (46, 28)], 0xC08A54)],
-    "rod": icons.line([(18, 88), (78, 14)], 7, 0xC99A62) + icons.line([(78, 14), (80, 68)], 3, 0xEDE6D6) + icons.ring(73, 70, 7, 3, 0xC6CDD2),
-    "shelter": [([(50, 12), (94, 78), (6, 78)], 0x6FA84E), ([(50, 12), (62, 78), (6, 78)], 0x86BC5C), ([(50, 44), (66, 78), (34, 78)], 0x2A3B2A)],
-    "cabin": _cabin(0xA8713F, 0x6FA84E),
-    "cabin_two": _cabin(0xD6B98A, 0x6FA84E) + icons.line([(16, 60), (40, 60)], 2, 0x8A5C34) + icons.line([(62, 60), (84, 60)], 2, 0x8A5C34)
-                 + icons.line([(16, 73), (40, 73)], 2, 0x8A5C34) + icons.line([(62, 73), (84, 73)], 2, 0x8A5C34),
-    "house": [([(68, 8), (80, 8), (80, 40), (68, 32)], 0x8E8A86)] + _cabin(0xBDB3A6, 0x7C5230)
-             + icons.line([(16, 60), (40, 60)], 2, 0x7E766C) + icons.line([(62, 60), (84, 60)], 2, 0x7E766C)
-             + icons.line([(16, 73), (40, 73)], 2, 0x7E766C) + icons.line([(62, 73), (84, 73)], 2, 0x7E766C),
-    "dryer": _POSTS + icons.line([(16, 28), (84, 28)], 5, 0xB07C46) + [shape for x in (34, 50, 66) for shape in (
-        ([(x, 30), (x + 6, 46), (x, 64), (x - 6, 46)], 0xE3AE70), ([(x, 62), (x + 6, 72), (x - 6, 72)], 0xA66A38))],
-    "rainwater": _POSTS + [([(18, 24), (82, 24), (58, 54), (42, 54)], 0xF1E8D0), ([(18, 24), (50, 24), (50, 54), (42, 54)], 0xD9CDAE),
-                           ([(38, 60), (62, 60), (60, 90), (40, 90)], 0x97683C), ([(40, 62), (60, 62), (59, 68), (41, 68)], 0x4FA3D8)],
-    "beacon": [*icons.line([(20, 92), (58, 50)], 8, 0x8A5C34), *icons.line([(80, 92), (42, 50)], 8, 0x7C5230), *icons.ICONS["fire"]],
-}
-assert set(PICTURES) == set(RECIPES) == set(COSTS)
+assert set(SKETCHES) == set(RECIPES) == set(COSTS)
 
 
 # ----------------------------------------------------------------------------------- the recipes
@@ -83,18 +57,17 @@ def prefabs(things):
         words = f"make.{name}" if tool else f"plan.{name}"
         made.append({"schema_version": 1, "name": f"make_{name}", **recipes.recipe(
             f"make_{name}", category, [(kind, many, things.index(kind), not tool) for kind, many in COSTS[name].items()],
-            words, f"{words}.line" if tool else f"{words}.words", list(PICTURES).index(name), order, BOOK,
+            words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,
             left=1, **({"action": f"{name}_made"} if tool else {
                 "action": f"plans_{name}", "closes": True, "done_by": f"{name}_built"}))})
     return made
 
 
-def screen(kit):
-    """The page of the notebook and the box of what is followed. Before kit.pause."""
-    kit._drawn["recipes"] = [icons.draw(shapes, 96) for shapes in PICTURES.values()]
-    made = recipes.screen(kit, CATEGORIES, BOOK, places=4, lines=MOST, atlas="recipes", things="hud_thing",
-                          blocked=("pause",), corner=False, found="book_at_hand")
+def screen(kit, hud):
+    """The notebook, open on two pages, and the box of what is followed. Before kit.pause, and before hud.save_art."""
+    made = recipes.screen(kit, CATEGORIES, BOOK, places=6, lines=MOST, atlas="hud_thing",
+                          blocked=("pause",), corner=False, found="book_at_hand", paper=hud, sketches="hud_sketch")
     for one in made:
         name, parts = one.get("name"), one["components"]
         # The rest of the screen is put away under it, and comes back as it does after a pause.
@@ -102,9 +75,6 @@ def screen(kit):
             parts["recipes.Book"].update(opened_action="hud_off", closed_action="resume")
         elif name == f"{BOOK}_book":
             parts["toggle.Toggle"]["off"] = "resume"
-        # Beside a fourth line, not over it.
-        elif name in (f"{BOOK}_book_all", f"{BOOK}_book_spent"):
-            parts["transform2d.Anchor"].update(offset_x=250, offset_y=150)
     return made + [{"name": f"make_{name}", "prefab": f"make_{name}"} for name in RECIPES]
 
 

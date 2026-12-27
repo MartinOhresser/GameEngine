@@ -10,6 +10,7 @@ import ending
 import hands
 import needs as hunger
 import settle
+import sketches
 import stores
 import story
 import words_home
@@ -81,7 +82,7 @@ kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
         "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_effects",
         "language"), controls=[(f"options.controls.{name}", *control) for name, (_, _, *control) in CONTROLS.items()])
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
-hud = Hud(kit, STORES.values(), faces={name: FACES.format(file) for name, file in words.FACES.items()})
+hud = Hud(kit, STORES.values(), sketches=sketches.SKETCHES, faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
 # step: (what is counted, on what, how many) or a line that is only said
 GOALS = {
@@ -313,7 +314,7 @@ def everything():
         *hud.device(), *hud.aim(), *hud.stores(STORES), *hunger.screen(hud),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}),
         *goals(), *works(), *news()]) + [
-        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit), *paused(), *kit.save_sign(),
+        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]
 

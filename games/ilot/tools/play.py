@@ -231,8 +231,8 @@ def turns_to(p, recipe):
     """Opens the notebook, and chooses a recipe that is known."""
     tab, place = PAGE[recipe]
     p.on("book_at_hand").press("open_book").on("craft_book")
-    clicks(p, (tab - 1) * 226, -208)
-    clicks(p, (place - 1.5) * 116, -112)
+    clicks(p, tab * 144 - 384, -257)
+    clicks(p, -236, place * 60 - 142)
     return p if p.see(f"make_{recipe}.recipes.Recipe.state") else p.fail(f"{recipe} is not known yet")
 
 
@@ -253,7 +253,7 @@ def crafts(p, recipe):
     turns_to(p, recipe)
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made: " + ", ".join(f"{kind} {amount(p, kind)}" for kind in ("wood", "stone", "leaf", "rope", "plank", "canvas")))
-    clicks(p, -250, 244)
+    clicks(p, 236, 206)
     return closes(p) if recipe in ("axe", "mallet", "rod") else off_the_page(p).wait(12)
 
 
@@ -882,12 +882,12 @@ def the_first_morning(gerun):
 def the_notebook(gerun):
     """The mallet, that there is not enough for, is followed until it is made; a shelter is begun, given up, then placed."""
     p = knaps(gathers(Player(gerun, "the_notebook", "The notebook: a recipe followed, made, and a place given up then chosen.")))
-    clicks(turns_to(p, "mallet"), 0, 244)
+    clicks(turns_to(p, "mallet"), 236, 206)
     closes(p).then("make_mallet.recipes.Recipe.followed == true").then("craft_book_rules.recipes.Book.ready == false").wait(40)
     makes_mallet(p).then("make_mallet.recipes.Recipe.times == 1").then("craft_book_rules.recipes.Book.followed == 0").wait(30)
     p.then("hands.phase.Phase.current == 6").wait(180).then("hands.phase.Phase.current == 1")   # seen, then put away
     gathers_wood(p, 4, 6)
-    clicks(turns_to(p, "shelter"), -250, 244).wait(40).then("hands.phase.Phase.current == 4").press("home", 2, 30)
+    clicks(turns_to(p, "shelter"), 236, 206).wait(40).then("hands.phase.Phase.current == 4").press("home", 2, 30)
     p.then("hands.phase.Phase.current == 1").then("wood.reserve.Reserve.amount >= 4").then("make_shelter.recipes.Recipe.times == 0")
     builds(p, *SHELTER, (1, 5), "has_shelter", "shelter").wait(30)
     return p.then("make_shelter.recipes.Recipe.times == 1").then("make_cabin.recipes.Recipe.state == 1").written()

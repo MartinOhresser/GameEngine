@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "kit_tab",
-  "image": "kit_tab.png",
-  "cell_width": 357,
-  "cell_height": 111,
-  "filter": "linear"
-}
