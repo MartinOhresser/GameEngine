@@ -62,7 +62,7 @@ void listen(ecs::World& world, app::Actions& actions, const app::ActionNames& na
     world.each<Toggle>([&](ecs::Entity entity, Toggle& toggle) {
         if (world.has<transform2d::Disabled>(entity) ||
             std::ranges::find(held, toggle.unless) != held.end()) {
-            return; // switched off (ActiveBy), or a page of the group unless is on: it does not listen
+            return; // switched off (ActiveBy), or held back by a page (unless): it does not listen
         }
         const bool listens = toggle.pauses || toggle.while_paused || !was_paused;
         const bool was_on = toggle.on;
