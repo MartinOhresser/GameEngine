@@ -414,8 +414,8 @@ bool apply(ecs::World& world, ecs::Entity entity, const Show& show,
     }
     if (show.of == of_category) {
         const bool there =
-            std::ranges::find(page->categories, show.index) != page->categories.end();
-        return there && (show.when != when_selected || page->category == show.index);
+            std::ranges::find(page->categories, show.category) != page->categories.end();
+        return there && (show.when != when_selected || page->category == show.category);
     }
     if (show.of > of_category) {
         return true; // the book itself

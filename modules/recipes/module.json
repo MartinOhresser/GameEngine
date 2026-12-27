@@ -91,12 +91,13 @@
     },
     {
       "name": "Show",
-      "description": "Shows something of the Book of the same book on this entity, and hides it (transform2d.Hidden) the rest of the time. of says of what: 0 the recipe at place index of the category shown, 1 the selected recipe, 2 the followed one, 3 the category index, 4 the book itself; with line (4294967295: none), the ingredient number line (0 the first) of that recipe. what says what is written: 0 nothing (a panel, a mark, a button), 1 its title and 2 its text (the string of the entity's text2d.Text), 3 its picture (the frame of its sprite2d.Sprite), 4 the amount asked for and 5 the amount had (the {value} of its Text, of an ingredient), 6 how many times it was made. when adds a condition: 0 none, 1 known, 2 unknown, 3 made, 4 can be made now, 5 can be followed (known, not makeable now, not followed), 6 followed, 7 enough (the ingredient, or all of them), 8 lacking, 9 selected (a recipe, or the category shown), 10 no more to make. What shows the followed recipe (of 2) is seen while the book is closed, everything else while it is open. The craft, follow and unfollow buttons are Shows of the selected recipe with a ui.Button.",
+      "description": "Shows something of the Book of the same book on this entity, and hides it (transform2d.Hidden) the rest of the time. of says of what: 0 the recipe at place index of the category shown, 1 the selected recipe, 2 the followed one, 3 the category named by category, 4 the book itself; with line (4294967295: none), the ingredient number line (0 the first) of that recipe. what says what is written: 0 nothing (a panel, a mark, a button), 1 its title and 2 its text (the string of the entity's text2d.Text), 3 its picture (the frame of its sprite2d.Sprite), 4 the amount asked for and 5 the amount had (the {value} of its Text, of an ingredient), 6 how many times it was made. when adds a condition: 0 none, 1 known, 2 unknown, 3 made, 4 can be made now, 5 can be followed (known, not makeable now, not followed), 6 followed, 7 enough (the ingredient, or all of them), 8 lacking, 9 selected (a recipe, or the category shown), 10 no more to make. What shows the followed recipe (of 2) is seen while the book is closed, everything else while it is open. The craft, follow and unfollow buttons are Shows of the selected recipe with a ui.Button.",
       "replicable": true,
       "fields": [
         { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
         { "name": "of", "type": "u32", "default": 0 },
         { "name": "index", "type": "u32", "default": 0 },
+        { "name": "category", "type": "u32", "default": 0, "ref": "recipe_category" },
         { "name": "line", "type": "u32", "default": 4294967295 },
         { "name": "what", "type": "u32", "default": 0 },
         { "name": "when", "type": "u32", "default": 0 }

@@ -606,6 +606,8 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.of = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "index") {
             component.index = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "category") {
+            component.category = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "line") {
             component.line = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "what") {
@@ -631,6 +633,9 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "index") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->index)};
+    }
+    if (field == "category") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->category)};
     }
     if (field == "line") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->line)};
@@ -663,6 +668,10 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->index = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "category") {
+        component->category = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "line") {
         component->line = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -678,7 +687,7 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_5_fields{{{"book", "u32", "recipe_book", false}, {"of", "u32", "", false}, {"index", "u32", "", false}, {"line", "u32", "", false}, {"what", "u32", "", false}, {"when", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_5_fields{{{"book", "u32", "recipe_book", false}, {"of", "u32", "", false}, {"index", "u32", "", false}, {"category", "u32", "recipe_category", false}, {"line", "u32", "", false}, {"what", "u32", "", false}, {"when", "u32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {

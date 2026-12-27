@@ -8922,6 +8922,11 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "category": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "line": {
               "type": "integer",
               "minimum": 0,
@@ -23481,6 +23486,11 @@
                     "maximum": 4294967295
                   },
                   "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "category": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
