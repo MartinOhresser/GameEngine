@@ -2,6 +2,7 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/runtime_lists.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/text.hpp"
 #include "ge/app/time.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
@@ -217,6 +218,18 @@ TEST_CASE("text2d: a Dynamic shows an item of a list filled while the game runs"
     CHECK(scene.drawn()[0].frame == 1U);
     CHECK(scene.drawn()[1].frame == 0U);
     CHECK(scene.drawn()[2].frame == 13U);
+}
+
+TEST_CASE("text2d: {key:...} shows the key that drives the control now") {
+    Scene scene({"{key:jump}", "ab"});
+    scene.app.world().insert_resource(ge::app::ListNames{{{"string", {"prompt", "input.key.j"}}}});
+    ge::app::Settings settings;
+    settings.set_bound("jump", "key:j");
+    scene.app.world().insert_resource(std::move(settings));
+    scene.show(0.0F, 0.0F, text_of(0));
+    REQUIRE(scene.drawn().size() == 2U); // "ab", the game's words for that key
+    CHECK(scene.drawn()[0].frame == 0U);
+    CHECK(scene.drawn()[1].frame == 1U);
 }
 
 TEST_CASE("text2d: an item that does not exist, or a list never filled, shows nothing") {

@@ -1,5 +1,6 @@
 #include "ge/app/settings.hpp"
 
+#include "ge/app/control_label.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
@@ -201,63 +202,6 @@ void edit_controls(ecs::World& world, app::Settings& settings) {
     });
 }
 
-/// The game's text named `name`, or nothing when it has none (or it is empty).
-std::string_view text_named(const app::ListNames& lists, const app::TextTable* table,
-                            std::string_view name) {
-    if (table == nullptr) {
-        return {};
-    }
-    for (std::size_t i = 0; i < table->texts.size(); ++i) {
-        if (lists.name("string", i) == name) {
-            return table->texts[i];
-        }
-    }
-    return {};
-}
-
-/// How a source is shown: the game's text "input.<kind>.<name>", else its name in capitals.
-std::string source_label(const app::ListNames& lists, const app::TextTable* table,
-                         std::string_view source) {
-    const std::size_t colon = source.find(':');
-    const std::string_view kind = colon == std::string_view::npos ? "" : source.substr(0, colon);
-    const std::string_view name =
-        colon == std::string_view::npos ? source : source.substr(colon + 1);
-    const std::string key = "input." + std::string(kind) + "." + std::string(name);
-    if (const std::string_view text = text_named(lists, table, key); !text.empty()) {
-        return std::string(text);
-    }
-    std::string label;
-    for (const char c : name) {
-        if (c == '_') {
-            label += ' ';
-        } else {
-            label += c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
-        }
-    }
-    return label;
-}
-
-/// What a Rebind shows: the keys of its control, or that the host waits for one.
-std::string control_label(const app::ListNames& lists, const app::TextTable* table,
-                          const app::Settings& settings, std::string_view control) {
-    if (settings.capture() == control) {
-        const std::string_view waiting = text_named(lists, table, "input.waiting");
-        return waiting.empty() ? std::string("...") : std::string(waiting);
-    }
-    constexpr std::size_t most = 3; // more would not fit on a line of a menu
-    std::string label;
-    std::string_view sources = settings.bound(control);
-    for (std::size_t shown = 0; !sources.empty() && shown < most; ++shown) {
-        const std::size_t comma = sources.find(',');
-        if (!label.empty()) {
-            label += " / ";
-        }
-        label += source_label(lists, table, sources.substr(0, comma));
-        sources = comma == std::string_view::npos ? std::string_view() : sources.substr(comma + 1);
-    }
-    return label;
-}
-
 void show_controls(ecs::World& world, const app::Settings& settings, const app::ListNames& lists) {
     auto* runtime = world.resource<app::RuntimeLists>();
     if (runtime == nullptr) {
@@ -282,7 +226,7 @@ void show_controls(ecs::World& world, const app::Settings& settings, const app::
             entry->second.resize(static_cast<std::size_t>(rebind.item) + 1U);
         }
         entry->second[rebind.item] =
-            control_label(lists, table, settings, app::control_name(action, rebind.negative));
+            app::control_label(lists, table, settings, app::control_name(action, rebind.negative));
     });
     for (auto& [list, items] : labels) {
         const auto* now = runtime->find(list);
