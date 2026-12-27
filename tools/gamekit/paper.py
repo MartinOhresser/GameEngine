@@ -84,8 +84,8 @@ def book(width, height, colour, seed=5):
     middle = width / 2
     cover = box(middle, height / 2, width, height, 16)
     pages = [((13, 12, middle, height - 12), 1), ((middle, 12, width - 13, height - 12), -1)]
-    stains = [(78, height - 62, 34, 4.0, 0.15), (118, height - 38, 7, 7.0, 0.12),
-              (width - 56, height - 34, 13, 3.0, 0.11)]
+    stains = [(46, height - 34, 25, 3.6, 0.14), (86, height - 24, 6, 6.0, 0.12),
+              (width - 34, height - 30, 10, 2.6, 0.11)]
 
     def at(px, py):
         x, y = px / SCALE, py / SCALE

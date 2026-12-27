@@ -1969,13 +1969,13 @@
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 100.0
+          "y": 103.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -384.0,
-          "offset_y": -260.0
+          "offset_y": -257.0
         },
         "sprite2d.Sprite": {
           "atlas": "paper_mark",
@@ -2005,13 +2005,13 @@
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 100.0
+          "y": 103.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -384.0,
-          "offset_y": -260.0
+          "offset_y": -257.0
         },
         "sprite2d.Sprite": {
           "atlas": "paper_mark_open",
@@ -2036,13 +2036,13 @@
       "components": {
         "transform2d.Position": {
           "x": 256.0,
-          "y": 94.0
+          "y": 97.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -384.0,
-          "offset_y": -266.0
+          "offset_y": -263.0
         },
         "text2d.Text": {
           "string": "book.tools",

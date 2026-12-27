@@ -214,7 +214,7 @@ class _Screen:
         # The bookmarks, under the pages (made first: their order in the game's list is the order of the tabs).
         cells = pencil.bookmarks(*MARK, look.paper, ink)
         self.kit._drawn["paper_mark_open"] = cells[3:]
-        top = at(-height / 2 - 12)
+        top = at(-height / 2 - 9)
         for i, (category, words) in enumerate(categories):
             dx = left - 148 + i * (MARK[0] + 12)
             tab = {"recipes.Tab": {"book": self.book, "category": category}}
