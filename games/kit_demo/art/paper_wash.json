@@ -3,6 +3,6 @@
   "name": "paper_wash",
   "image": "paper_wash.png",
   "cell_width": 630,
-  "cell_height": 90,
+  "cell_height": 81,
   "filter": "linear"
 }

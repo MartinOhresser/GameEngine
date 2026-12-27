@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "paper_button",
   "image": "paper_button.png",
-  "cell_width": 342,
-  "cell_height": 117,
+  "cell_width": 378,
+  "cell_height": 108,
   "filter": "linear"
 }

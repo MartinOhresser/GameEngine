@@ -2102,13 +2102,13 @@
       "components": {
         "transform2d.Position": {
           "x": 404.0,
-          "y": 158.0
+          "y": 154.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -236.0,
-          "offset_y": -202
+          "offset_y": -206
         },
         "text2d.Text": {
           "string": "kit.book",
@@ -2137,18 +2137,18 @@
       "components": {
         "transform2d.Position": {
           "x": 404.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -236.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "sprite2d.Sprite": {
           "atlas": "paper_row",
           "width": 448,
-          "height": 88,
+          "height": 82,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -2157,7 +2157,7 @@
           "menu": "craft_book",
           "order": 10,
           "width": 420,
-          "height": 60,
+          "height": 54,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
@@ -2174,18 +2174,18 @@
       "components": {
         "transform2d.Position": {
           "x": 404.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -236.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "sprite2d.Sprite": {
           "atlas": "paper_wash",
           "width": 420,
-          "height": 60,
+          "height": 54,
           "screen": true,
           "unlit": true,
           "layer": 922
@@ -2204,13 +2204,13 @@
       "components": {
         "transform2d.Position": {
           "x": 252.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -388.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "sprite2d.Sprite": {
           "atlas": "hud_sketch_list",
@@ -2234,13 +2234,13 @@
       "components": {
         "transform2d.Position": {
           "x": 252.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -388.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "sprite2d.Sprite": {
           "atlas": "hud_sketch_list",
@@ -2268,13 +2268,13 @@
       "components": {
         "transform2d.Position": {
           "x": 312.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -328.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "text2d.Text": {
           "string": "kit.book",
@@ -2303,13 +2303,13 @@
       "components": {
         "transform2d.Position": {
           "x": 312.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -328.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "text2d.Text": {
           "string": "kit.question",
@@ -2338,13 +2338,13 @@
       "components": {
         "transform2d.Position": {
           "x": 582.0,
-          "y": 210.0
+          "y": 218.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -58.0,
-          "offset_y": -150
+          "offset_y": -142
         },
         "sprite2d.Sprite": {
           "atlas": "paper_tick",
@@ -2538,13 +2538,13 @@
       "components": {
         "transform2d.Position": {
           "x": 824.0,
-          "y": 410.0
+          "y": 406.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 184.0,
-          "offset_y": 50
+          "offset_y": 46
         },
         "sprite2d.Sprite": {
           "atlas": "things",
@@ -2569,13 +2569,13 @@
       "components": {
         "transform2d.Position": {
           "x": 894.0,
-          "y": 410.0
+          "y": 406.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 254.0,
-          "offset_y": 50
+          "offset_y": 46
         },
         "text2d.Text": {
           "string": "kit.amount",
@@ -2605,13 +2605,13 @@
       "components": {
         "transform2d.Position": {
           "x": 894.0,
-          "y": 410.0
+          "y": 406.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 254.0,
-          "offset_y": 50
+          "offset_y": 46
         },
         "text2d.Text": {
           "string": "kit.amount",
@@ -2641,13 +2641,13 @@
       "components": {
         "transform2d.Position": {
           "x": 902.0,
-          "y": 410.0
+          "y": 406.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 262.0,
-          "offset_y": 50
+          "offset_y": 46
         },
         "text2d.Text": {
           "string": "kit.need",
@@ -2677,13 +2677,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 546.0
+          "y": 527.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 186
+          "offset_y": 167
         },
         "text2d.Text": {
           "string": "kit.ready",
@@ -2712,13 +2712,13 @@
       "components": {
         "transform2d.Position": {
           "x": 876.0,
-          "y": 546.0
+          "y": 527.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 236.0,
-          "offset_y": 186
+          "offset_y": 167
         },
         "text2d.Text": {
           "string": "kit.made",
@@ -2746,19 +2746,19 @@
       "name": "craft_book_make",
       "components": {
         "transform2d.Position": {
-          "x": 770.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 570.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 130.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 210
         },
         "sprite2d.Sprite": {
           "atlas": "paper_button",
-          "width": 228,
-          "height": 78,
+          "width": 252,
+          "height": 72,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -2766,8 +2766,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 1,
-          "width": 200,
-          "height": 50,
+          "width": 224,
+          "height": 44,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -2786,14 +2786,14 @@
       "name": "craft_book_make_label",
       "components": {
         "transform2d.Position": {
-          "x": 770.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 570.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 130.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 210
         },
         "text2d.Text": {
           "string": "kit.make",
@@ -2821,19 +2821,19 @@
       "name": "craft_book_follow",
       "components": {
         "transform2d.Position": {
-          "x": 982.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 570.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 342.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 210
         },
         "sprite2d.Sprite": {
           "atlas": "paper_button",
-          "width": 228,
-          "height": 78,
+          "width": 252,
+          "height": 72,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -2841,8 +2841,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 2,
-          "width": 200,
-          "height": 50,
+          "width": 224,
+          "height": 44,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -2861,14 +2861,14 @@
       "name": "craft_book_follow_label",
       "components": {
         "transform2d.Position": {
-          "x": 982.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 570.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 342.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 210
         },
         "text2d.Text": {
           "string": "kit.follow",
@@ -2896,19 +2896,19 @@
       "name": "craft_book_unfollow",
       "components": {
         "transform2d.Position": {
-          "x": 982.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 610.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 342.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 250
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_button",
-          "width": 228,
-          "height": 78,
+          "atlas": "paper_link",
+          "width": 218,
+          "height": 60,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -2916,8 +2916,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 2,
-          "width": 200,
-          "height": 50,
+          "width": 190,
+          "height": 32,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -2936,25 +2936,25 @@
       "name": "craft_book_unfollow_label",
       "components": {
         "transform2d.Position": {
-          "x": 982.0,
-          "y": 608.0
+          "x": 876.0,
+          "y": 610.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 342.0,
-          "offset_y": 248
+          "offset_x": 236.0,
+          "offset_y": 250
         },
         "text2d.Text": {
           "string": "kit.unfollow",
           "font": "font",
-          "size": 23,
+          "size": 19,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
+          "red": 128,
+          "green": 102,
+          "blue": 76,
           "in_pause": true,
           "shadow": 0
         },
