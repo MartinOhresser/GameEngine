@@ -86,7 +86,7 @@ def strewn(start, count=34):
 def places(start):
     x, z = start
     return {
-        "notebook": (x + 0.3, z - 6.2), "fire": isle.hearth(start),
+        "notebook": (x + 1.0, z - 8.95), "crate": (x + 0.6, z - 9.4), "fire": isle.hearth(start),
         "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
         "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
         "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
@@ -332,9 +332,13 @@ SHELTER = 1.25          # how big it is, next to its model
 DAYLIGHT = {name: ambiance.indoors(f"{name}_light") for name in ("cabin", "cabin_two")}  # what a light wears, its hours
 
 
+CABIN_STANDS = 0.35  # of the unevenness of its ground, taken by its posts: the sand does not come through the floor
+
+
 def cabin_parts(name):
     """What a cabin is made of: its floor, its frame, its walls and its roof, and the light in it."""
-    floor = [wall(1, (0, 0.3, 0), (4.2, 0.75, 3.5)), wall(1, (0, 0.12, 2.05), (1.3, 0.55, 0.7))]
+    floor = [wall(1, (0, 0.3, 0), (4.2, 0.75, 3.5)), wall(1, (0, 0.12, 2.05), (1.3, 0.55, 0.7)),
+             wall(1, (0, -0.21, 2.65), (1.3, 0.58, 0.5))]     # (that one for a door that looks down the slope)
     walls = [wall(3, (0, 1.7, -1.7), (4.2, 2.4, 0.16)), wall(3, (-2.05, 1.7, 0), (0.16, 2.4, 3.4)),
              wall(3, (2.05, 1.7, 0), (0.16, 2.4, 3.4)), wall(3, (-1.35, 1.7, 1.75), (1.5, 2.4, 0.16)),
              wall(3, (1.35, 1.7, 1.75), (1.5, 2.4, 0.16))]
@@ -446,8 +450,8 @@ def thread():
 def prefabs():
     return hunger.furnish([young_palm(), *beginning.prefabs(), spit(), shelter(), cabin(), cabin_two(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
             plan("shelter", 5, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER),
-            plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
-            plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", 0.9),
+            plan("cabin", 0, (5.2, 5.4), 3, "cabane_c", uneven=1, stand=CABIN_STANDS), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
+            plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", uneven=1, stand=CABIN_STANDS),
             plan("rainwater", 3, (3.2, 3.2), 2, "recuperateur_pluie"),
             plan("dryer", 4, (3.0, 1.8), 1.9, "sechoir_poisson"),
             plan("house", 6, ending.GROUND, 3.2, "maison_pierre_d", uneven=ending.UNEVEN, stand=0.5),
@@ -458,7 +462,7 @@ def everything(start):
     at = places(start)
     return [
         *hunger.everything({**at, "start": start}),
-        *thread(), *book.everything(at["notebook"]), *washed_up(start), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
+        *thread(), *book.everything(at["notebook"], at["crate"]), *washed_up(start), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),
         *settle.everything(at["wreck"]), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
         *tasks.everything(start, at, at["maelle"]),
