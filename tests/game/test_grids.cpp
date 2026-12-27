@@ -74,7 +74,8 @@ TEST_CASE("grids: the boards of the manifest's list are named after its tables")
         "scenes": ["main.json"], "start_scene": "main"})";
     const ge::game::LoadedGame loaded = load(files);
     CHECK(loaded.diagnostics.empty());
-    CHECK(loaded.game.ref_names("grid") == std::vector<std::string>{"hills", "camp", "bag"});
+    const std::vector<std::string> names{"hills", "camp", "bag"};
+    CHECK(loaded.game.ref_names("grid") == names);
     ge::app::App app;
     CHECK(ge::game::setup_game(app, loaded.game, {}).ok());
     CHECK(app.world().resource<ge::app::ListNames>()->name("grid", 2U) == "bag");
