@@ -3,6 +3,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
@@ -94,7 +95,7 @@ std::vector<PlacedClearing> clearings_of(const ecs::World& world, ecs::Entity en
             const auto* rotation = world.get<transform3d::Rotation>(cleared);
             const float yaw = rotation == nullptr ? 0.0F : radians(rotation->yaw);
             clearings.push_back(
-                PlacedClearing{clearing, position.x, position.z, std::cos(yaw), std::sin(yaw)});
+                PlacedClearing{clearing, position.x, position.z, math::cos(yaw), math::sin(yaw)});
         });
     return clearings;
 }

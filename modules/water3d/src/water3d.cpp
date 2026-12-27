@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
@@ -101,7 +102,7 @@ void leave_marks(ecs::World& world, const std::vector<Body>& bodies, float tick)
                 if (const std::optional<Foam> foam = foam_of(wake, gone); foam.has_value()) {
                     marks.push_back(
                         Mark{{position.x - (dx * 0.5F), water->height, position.z - (dz * 0.5F)},
-                             degrees(std::atan2(dx, dz)),
+                             degrees(math::atan2(dx, dz)),
                              *foam});
                 }
             }

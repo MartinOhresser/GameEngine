@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 #include "ge/mod/gravity2d/fall.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
@@ -60,7 +61,7 @@ constexpr float rests_below = 20.0F; // a bounce slower than this (degrees a sec
 /// One step of a falling Topple: its lean (degrees toward its side) and turning, landed at rest.
 void fall_over(Topple& topple, float& lean, float step) {
     const float leaning = std::clamp(lean, 0.0F, 90.0F) * degrees;
-    topple.turning += topple.accel * (0.2F + std::sin(leaning)) * step;
+    topple.turning += topple.accel * (0.2F + math::sin(leaning)) * step;
     lean += topple.turning * step;
     if (lean < topple.rest) {
         return;

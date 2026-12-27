@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/ecs/entity.hpp"
@@ -17,7 +18,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <numbers>
 #include <optional>
@@ -74,7 +74,7 @@ ecs::Entity assisted(ecs::World& world, Vec3 origin, Vec3 way, const Aim& aim) {
             return;
         }
         const float cosine = std::clamp(dot(to / distance, way), -1.0F, 1.0F);
-        const float angle = std::acos(cosine) * (180.0F / std::numbers::pi_v<float>);
+        const float angle = math::acos(cosine) * (180.0F / std::numbers::pi_v<float>);
         if (angle > best_angle) {
             return;
         }

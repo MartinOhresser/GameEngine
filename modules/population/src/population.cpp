@@ -3,6 +3,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/clock/clock.gen.hpp"
 #include "ge/mod/population/population.gen.hpp"
@@ -11,7 +12,6 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -182,7 +182,7 @@ void house(ecs::World& world, std::vector<Lodging>& homes) {
                 continue;
             }
             const float far =
-                at != nullptr ? std::hypot(at->x - lodging.x, at->y - lodging.y) : 0.0F;
+                at != nullptr ? math::hypot(at->x - lodging.x, at->y - lodging.y) : 0.0F;
             if (best == nullptr || far < best_distance) {
                 best = &lodging;
                 best_distance = far;

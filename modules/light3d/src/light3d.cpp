@@ -1,5 +1,6 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/light3d/light3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -7,7 +8,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <numbers>
 #include <utility>
@@ -32,8 +32,8 @@ float wavering(const PointLight& light, float seconds, float phase) {
     }
     const float turn = 2.0F * std::numbers::pi_v<float>;
     const float a = ((seconds * light.flicker_speed) + phase) * turn;
-    const float wave = (0.5F * std::sin(a)) + (0.3F * std::sin((1.73F * a) + phase)) +
-                       (0.2F * std::sin((2.91F * a) + (2.0F * phase)));
+    const float wave = (0.5F * math::sin(a)) + (0.3F * math::sin((1.73F * a) + phase)) +
+                       (0.2F * math::sin((2.91F * a) + (2.0F * phase)));
     return 1.0F - (std::clamp(light.flicker, 0.0F, 1.0F) * (1.0F - wave) / 2.0F);
 }
 
@@ -52,7 +52,7 @@ Vec3 sun_direction(const Sun& sun) {
     const float elevation = radians(std::clamp(sun.elevation, -89.0F, 89.0F));
     // Where the sun is, seen from the ground: yaw 0 is towards -Z, as a Rotation's forward.
     const Vec3 towards_sun = rotate(Quat::euler_degrees(sun.yaw, 0.0F, 0.0F),
-                                    Vec3{0.0F, std::sin(elevation), -std::cos(elevation)});
+                                    Vec3{0.0F, math::sin(elevation), -math::cos(elevation)});
     return -towards_sun;
 }
 

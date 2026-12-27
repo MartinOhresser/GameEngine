@@ -3,6 +3,7 @@
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -387,7 +388,7 @@ std::uint32_t wheel_pick(const Wheel& wheel, float px, float py) {
         return 4294967295U;
     }
     // 0 at the top, growing clockwise (y goes down on the screen).
-    float turn = std::atan2(dx, -dy) / (2.0F * std::numbers::pi_v<float>);
+    float turn = math::atan2(dx, -dy) / (2.0F * std::numbers::pi_v<float>);
     if (turn < 0.0F) {
         turn += 1.0F;
     }

@@ -1,3 +1,4 @@
+#include "ge/core/math.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/crowd2d/crowd2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -6,7 +7,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
@@ -36,7 +36,7 @@ struct Way {
 Way way(std::size_t index) {
     const float angle =
         2.0F * std::numbers::pi_v<float> * static_cast<float>(index) / static_cast<float>(ways);
-    return {std::cos(angle), std::sin(angle)};
+    return {math::cos(angle), math::sin(angle)};
 }
 
 /// Adds to every direction `amount` times how much it leads along (x, y), a length of 1.
@@ -54,7 +54,7 @@ float shun(Scores& scores, const std::vector<Thing>& things, ecs::Entity self, c
     for (const Thing& thing : things) {
         const float dx = thing.x - at.x;
         const float dy = thing.y - at.y;
-        const float distance = std::hypot(dx, dy);
+        const float distance = math::hypot(dx, dy);
         if ((thing.layer & weave.away) == 0U || thing.entity == self || distance <= 0.0F ||
             distance >= weave.away_reach) {
             continue;
@@ -78,7 +78,7 @@ Way nearest(const std::vector<Thing>& goals, const Weave& weave, const transform
     for (const Thing& goal : goals) {
         const float dx = goal.x - at.x;
         const float dy = goal.y - at.y;
-        const float distance = std::hypot(dx, dy);
+        const float distance = math::hypot(dx, dy);
         if (goal.layer == weave.toward && distance < least && distance > 0.0F) {
             least = distance;
             best = {dx / distance, dy / distance};
@@ -96,7 +96,7 @@ void go_home(Scores& scores, const ecs::World& world, const tag::Tagged& tagged,
     }
     const float dx = place->x - at.x;
     const float dy = place->y - at.y;
-    const float distance = std::hypot(dx, dy);
+    const float distance = math::hypot(dx, dy);
     if (distance > weave.leash && distance > 0.0F) {
         favour(scores, dx / distance, dy / distance, 4.0F * (distance / weave.leash - 1.0F) + 1.0F);
     }

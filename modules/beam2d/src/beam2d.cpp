@@ -1,6 +1,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/beam2d/beam2d.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
@@ -129,7 +130,7 @@ Contact segment_hit(Point from, Point way, Point a, Point b) {
     Contact contact;
     const Point along{b.x - a.x, b.y - a.y};
     const float cross = (way.x * along.y) - (way.y * along.x);
-    const float size = std::hypot(along.x, along.y);
+    const float size = math::hypot(along.x, along.y);
     if (std::abs(cross) <= edge_on * size) {
         return contact;
     }
@@ -230,14 +231,14 @@ Point way_of(ecs::World& world, const Beam& beam, const transform2d::Position& a
         if (there != nullptr) {
             const float dx = there->x - at.x;
             const float dy = there->y - at.y;
-            const float size = std::hypot(dx, dy);
+            const float size = math::hypot(dx, dy);
             if (size > 1e-3F) {
                 return {dx / size, dy / size};
             }
         }
     }
     const float radians = beam.angle / degrees;
-    return {std::cos(radians), std::sin(radians)};
+    return {math::cos(radians), math::sin(radians)};
 }
 
 /// A colour (0xRRGGBBAA) multiplied by another, channel by channel.
@@ -268,7 +269,7 @@ Path cast(ecs::World& world, ecs::Entity self, const Beam& beam, const transform
     Path path;
     Point from{at.x, at.y};
     Point way = way_of(world, beam, at);
-    path.angle = std::atan2(way.y, way.x) * degrees;
+    path.angle = math::atan2(way.y, way.x) * degrees;
     path.start = from;
     path.kinds = beam.kinds;
     std::uint32_t color = beam.color;
@@ -369,9 +370,9 @@ app::DrawCommand stretch(const Beam& beam, Point a, Point b, float thickness, st
     command.frame = beam.frame;
     command.x = (a.x + b.x) * 0.5F;
     command.y = (a.y + b.y) * 0.5F;
-    command.width = std::hypot(b.x - a.x, b.y - a.y) + (thickness * 0.5F);
+    command.width = math::hypot(b.x - a.x, b.y - a.y) + (thickness * 0.5F);
     command.height = thickness;
-    command.angle = std::atan2(b.y - a.y, b.x - a.x) * degrees;
+    command.angle = math::atan2(b.y - a.y, b.x - a.x) * degrees;
     command.color = color;
     command.lit = false;
     command.blend = beam.additive ? app::Blend::Add : app::Blend::Alpha;
@@ -459,7 +460,7 @@ void melt(ecs::World& world) {
     world.each<Heat, const transform2d::Position>(
         [&](ecs::Entity entity, Heat& heat, const transform2d::Position& at) {
             for (const Burst& burst : bursts) {
-                const float apart = std::hypot(at.x - burst.x, at.y - burst.y);
+                const float apart = math::hypot(at.x - burst.x, at.y - burst.y);
                 if (burst.radius > 0.0F && apart < burst.radius) {
                     heat.amount += burst.heat * (1.0F - (apart / burst.radius));
                 }

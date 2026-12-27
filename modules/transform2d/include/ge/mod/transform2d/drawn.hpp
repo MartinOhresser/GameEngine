@@ -9,12 +9,12 @@
 
 #include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
-#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -81,7 +81,7 @@ struct Trail {
     }
     const float dx = position.x - previous->x;
     const float dy = position.y - previous->y;
-    if (trail->snap_distance > 0.0F && std::hypot(dx, dy) > trail->snap_distance) {
+    if (trail->snap_distance > 0.0F && math::hypot(dx, dy) > trail->snap_distance) {
         return position;
     }
     const float alpha = time->alpha;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/app/render.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 
 #include <algorithm>
@@ -54,13 +55,13 @@ inline constexpr int max_shadow_cascades = 4;
     const Vec3 sun = normalize(sun_direction);
     // The sun's view, turned only: where each slice is moved to afterwards.
     const Mat4 turned = Mat4::look_at({}, sun, {0.0F, 1.0F, 0.0F});
-    const float tangent = std::tan(radians(std::clamp(view.fov_y, 1.0F, 170.0F)) * 0.5F);
+    const float tangent = math::tan(radians(std::clamp(view.fov_y, 1.0F, 170.0F)) * 0.5F);
     float from = near;
     for (int i = 0; i < count; i += 1) {
         const float share = static_cast<float>(i + 1) / static_cast<float>(count);
         // Between even slices and slices that grow by a constant factor.
         const float even = near + ((far - near) * share);
-        const float growing = near * std::pow(far / near, share);
+        const float growing = near * math::pow(far / near, share);
         const float to = i + 1 == count ? far : even + ((growing - even) * 0.75F);
         // The smallest sphere on the axis of the view that holds the slice's eight corners.
         const float half_from = flat ? view.ortho_height * 0.5F : from * tangent;

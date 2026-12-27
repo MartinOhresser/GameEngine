@@ -1,6 +1,7 @@
 #include "sowing.hpp"
 
 #include "ge/core/height_field.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/noise.hpp"
 
 #include <algorithm>
@@ -123,14 +124,14 @@ std::vector<Sown> sow_things(const Sower& sower, const transform3d::Ground& grou
                 continue;
             }
             thing.up = field->normal(x, z);
-            const float slope = degrees(std::acos(std::clamp(thing.up.y, 0.0F, 1.0F)));
+            const float slope = degrees(math::acos(std::clamp(thing.up.y, 0.0F, 1.0F)));
             if (slope < scatter.slope_from || slope > scatter.slope_to) {
                 continue;
             }
             thing.position = {x, *height + scatter.offset, z};
             thing.choice = pick(sower.choices, dice.next());
             thing.yaw = scatter.yaw + (scatter.turn * 0.5F * dice.around());
-            thing.scale = std::lerp(scatter.scale_low, scatter.scale_high, dice.next());
+            thing.scale = math::lerp(scatter.scale_low, scatter.scale_high, dice.next());
             thing.light = dice.around();
             thing.warm = dice.around();
             thing.keep = dice.next();

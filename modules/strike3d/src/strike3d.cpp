@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/random.hpp"
 #include "ge/ecs/commands.hpp"
@@ -166,8 +167,8 @@ bool wear_down(Sturdy& sturdy, float power, const Tools& tools, Vec3 way) {
     // Blows that are thirds and tenths may add up to just under the whole.
     sturdy.share = sturdy.share < 1e-4F ? 0.0F : sturdy.share;
     sturdy.shake = 1.0F;
-    if (std::hypot(way.x, way.z) > 1e-4F) {
-        sturdy.away = degrees(std::atan2(-way.x, -way.z));
+    if (math::hypot(way.x, way.z) > 1e-4F) {
+        sturdy.away = degrees(math::atan2(-way.x, -way.z));
     }
     tools.raise(sturdy.hit_action);
     if (sturdy.share <= 0.0F) {
@@ -234,7 +235,7 @@ float arm(const Swing& swing) {
         // Back during the first half, then forward, faster and faster.
         const float t = swing.time / delay;
         if (t < 0.5F) {
-            return -swing.windup * std::sin(t * half_turn);
+            return -swing.windup * math::sin(t * half_turn);
         }
         const float u = (t - 0.5F) * 2.0F;
         return -swing.windup + ((1.0F + swing.windup) * u * u);
@@ -391,8 +392,8 @@ namespace {
 /// it tips around is what is carried over: it holds when `base` already leans that way itself.
 float yaw_within(Quat base, float yaw) {
     const float angle = radians(yaw);
-    const Vec3 right = rotate(conjugate(base), {std::cos(angle), 0.0F, -std::sin(angle)});
-    return degrees(std::atan2(-right.z, right.x));
+    const Vec3 right = rotate(conjugate(base), {math::cos(angle), 0.0F, -math::sin(angle)});
+    return degrees(math::atan2(-right.z, right.x));
 }
 
 } // namespace
@@ -407,7 +408,7 @@ void topple(ecs::World& world) {
         const Sturdy& sturdy = *world.get<Sturdy>(holder);
         // There and back twice while the blow is felt, less and less.
         constexpr float turns = 4.0F * std::numbers::pi_v<float>;
-        const float tremble = sturdy.shake * std::sin((1.0F - sturdy.shake) * turns);
+        const float tremble = sturdy.shake * math::sin((1.0F - sturdy.shake) * turns);
         attached.lean = (part.angle * sturdy.falling * sturdy.falling) + (part.give * tremble);
         // An Attach leans in the frame of what the part belongs to, which may be turned.
         attached.lean_yaw =

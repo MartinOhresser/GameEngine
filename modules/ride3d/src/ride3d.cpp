@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/core/noise.hpp"
 #include "ge/ecs/entity.hpp"
@@ -58,18 +59,18 @@ float wrapped(float angle) {
 
 /// The flat direction that something turned by `yaw` degrees faces.
 Vec3 front_of(float yaw) {
-    return {-std::sin(radians(yaw)), 0.0F, -std::cos(radians(yaw))};
+    return {-math::sin(radians(yaw)), 0.0F, -math::cos(radians(yaw))};
 }
 
 /// The three angles of a Rotation that turns as `turned` does.
 transform3d::Rotation angles_of(Quat turned) {
     const Vec3 front = rotate(turned, {0.0F, 0.0F, -1.0F});
     const Vec3 right = rotate(turned, {1.0F, 0.0F, 0.0F});
-    const float yaw = std::atan2(-front.x, -front.z);
-    const float pitch = std::asin(std::clamp(front.y, -1.0F, 1.0F));
+    const float yaw = math::atan2(-front.x, -front.z);
+    const float pitch = math::asin(std::clamp(front.y, -1.0F, 1.0F));
     const Quat level = Quat::euler_degrees(degrees(yaw), degrees(pitch), 0.0F);
     const float roll =
-        std::atan2(dot(right, rotate(level, up)), dot(right, rotate(level, {1.0F, 0.0F, 0.0F})));
+        math::atan2(dot(right, rotate(level, up)), dot(right, rotate(level, {1.0F, 0.0F, 0.0F})));
     return {degrees(yaw), degrees(pitch), degrees(roll)};
 }
 
@@ -170,7 +171,7 @@ public:
           vehicle_(whole_of(world, seat.entity)), body_(collision3d::body_of(world, rider)) {
         const auto* params = world.resource<collision3d::Params>();
         const float slope = params == nullptr ? 50.0F : params->ground_slope;
-        level_ = std::cos(radians(std::clamp(slope, 0.0F, 90.0F)));
+        level_ = math::cos(radians(std::clamp(slope, 0.0F, 90.0F)));
     }
 
     /// Where the rider would stand, the nearest to where it faces; nothing when there is nowhere.

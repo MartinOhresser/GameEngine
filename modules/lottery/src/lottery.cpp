@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/lottery/lottery.gen.hpp"
@@ -9,7 +10,6 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -188,7 +188,7 @@ float draw_share(const Lot& lot, float luck, Random& random) {
     for (std::uint32_t i = 0; i < more; i += 1U) {
         best = std::max(best, random.unit_float());
     }
-    return std::pow(best, std::max(lot.skew, 0.01F));
+    return math::pow(best, std::max(lot.skew, 0.01F));
 }
 
 void draw_one(ecs::World& world, Draw& ticket, const Output& out, Random& random) {

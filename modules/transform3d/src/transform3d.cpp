@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -7,7 +8,6 @@
 #include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
-#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -29,7 +29,7 @@ namespace {
 Quat leaning(const Attach& part) {
     const float yaw = radians(part.lean_yaw);
     // Front is -Z turned by yaw; what tips towards it turns around its right, clockwise.
-    const Vec3 right{std::cos(yaw), 0.0F, -std::sin(yaw)};
+    const Vec3 right{math::cos(yaw), 0.0F, -math::sin(yaw)};
     return Quat::axis_angle(right, -radians(part.lean));
 }
 

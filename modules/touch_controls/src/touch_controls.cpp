@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/touch_controls/touch_controls.gen.hpp"
@@ -178,7 +179,7 @@ std::pair<float, float> stick_offset(const Finger& finger, const transform2d::Po
                                      const TouchStick& stick) {
     const float dx = (finger.x - at.x) / stick.radius;
     const float dy = (finger.y - at.y) / stick.radius;
-    const float length = std::hypot(dx, dy);
+    const float length = math::hypot(dx, dy);
     if (length > 1.0F) {
         return {dx / length, dy / length};
     }
@@ -234,7 +235,7 @@ void drive_drags(ecs::World& world, const std::vector<Finger>& fingers, app::Liv
                 name != nullptr && dy != 0.0F) {
                 live.add_motion(*name, dy * drag.scale);
             }
-            drag.travel += std::hypot(dx, dy);
+            drag.travel += math::hypot(dx, dy);
             drag.held_time += drag.was_held ? seconds : 0.0F;
             drag.last_x = finger.x;
             drag.last_y = finger.y;

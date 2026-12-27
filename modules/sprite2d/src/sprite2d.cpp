@@ -1,5 +1,6 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/render.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/sprite2d/made.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
@@ -48,8 +49,8 @@ struct Queued {
 /// `angle` degrees turns around the pivot.
 void turn_offset(float angle, float& offset_x, float& offset_y) {
     const float radians = angle * std::numbers::pi_v<float> / 180.0F;
-    const float cosine = std::cos(radians);
-    const float sine = std::sin(radians);
+    const float cosine = math::cos(radians);
+    const float sine = math::sin(radians);
     const float turned_x = offset_x * cosine - offset_y * sine;
     offset_y = offset_x * sine + offset_y * cosine;
     offset_x = turned_x;

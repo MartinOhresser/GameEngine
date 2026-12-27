@@ -623,7 +623,10 @@ std::string shortest(Real value, int max_digits, Read read) {
     // "%g" switches to an exponent when it has fewer digits than the integer
     // part, so start at that many digits to print 800 rather than 8e+02.
     const double magnitude = std::fabs(static_cast<double>(value));
-    const int integer_digits = magnitude >= 1.0 ? static_cast<int>(std::log10(magnitude)) + 1 : 1;
+    int integer_digits = 1;
+    for (double ten = 10.0; ten <= magnitude && integer_digits < max_digits; ten *= 10.0) {
+        integer_digits += 1;
+    }
     for (int digits = std::min(integer_digits, max_digits); digits <= max_digits; ++digits) {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg,hicpp-vararg)
         std::snprintf(buffer.data(), buffer.size(), "%.*g", digits, static_cast<double>(value));

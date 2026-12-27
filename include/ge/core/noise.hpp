@@ -4,6 +4,8 @@
 // Value noise (a number drawn at each whole point, smoothed between them) and its sum over
 // several sizes (fractal noise), for grounds, patches of colour, densities.
 
+#include "ge/core/math.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -33,10 +35,10 @@ namespace ge {
     const float u = eased(x - left);
     const float v = eased(y - top);
     const float above =
-        std::lerp(hash_noise(column, row, seed), hash_noise(column + 1, row, seed), u);
+        math::lerp(hash_noise(column, row, seed), hash_noise(column + 1, row, seed), u);
     const float below =
-        std::lerp(hash_noise(column, row + 1, seed), hash_noise(column + 1, row + 1, seed), u);
-    return std::lerp(above, below, v);
+        math::lerp(hash_noise(column, row + 1, seed), hash_noise(column + 1, row + 1, seed), u);
+    return math::lerp(above, below, v);
 }
 
 /// Noise from 0 to 1 with `octaves` sizes of bumps, each half as wide and half as strong as the

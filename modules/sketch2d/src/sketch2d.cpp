@@ -1,5 +1,6 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/sketch2d/sketch2d.gen.hpp"
@@ -109,7 +110,7 @@ app::DrawCommand segment_picture(std::uint32_t atlas, std::uint32_t frame, float
     app::DrawCommand command = sprite(atlas, frame, (x + end_x) / 2.0F, (y + end_y) / 2.0F);
     command.width = length(end_x - x, end_y - y) + thickness;
     command.height = thickness;
-    command.angle = std::atan2(end_y - y, end_x - x) * 180.0F / std::numbers::pi_v<float>;
+    command.angle = math::atan2(end_y - y, end_x - x) * 180.0F / std::numbers::pi_v<float>;
     return command;
 }
 
@@ -128,8 +129,8 @@ float springing(float age, float appear) {
 
 /// Its size breathing once up: a slow wave of the share wobble.
 float breathing(float age, float wobble) {
-    return 1.0F + (wobble * std::sin(age * turn * 0.45F)) +
-           (wobble * 0.4F * std::sin((age * turn * 1.1F) + 1.3F));
+    return 1.0F + (wobble * math::sin(age * turn * 0.45F)) +
+           (wobble * 0.4F * math::sin((age * turn * 1.1F) + 1.3F));
 }
 
 /// A number in [0, 1) for a shape's spark: the same for the same raising and spark.
@@ -162,8 +163,8 @@ void add_sparks(sprite2d::LayeredDraws& draws, const Look& look, const collision
         float out_x = 0.0F;
         float out_y = 0.0F;
         if (shape.round) {
-            out_x = std::cos(a * turn);
-            out_y = std::sin(a * turn);
+            out_x = math::cos(a * turn);
+            out_y = math::sin(a * turn);
             x = at.x + (out_x * shape.radius);
             y = at.y + (out_y * shape.radius);
         } else {

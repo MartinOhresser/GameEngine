@@ -1,13 +1,13 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/random.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/waves/waves.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
@@ -95,7 +95,7 @@ const transform2d::Position* gate_of(ecs::World& world, const WaveGroup& group) 
 constexpr float full_turn = 2.0F * std::numbers::pi_v<float>;
 
 Point around(const Point& middle, float angle, float distance) {
-    return {middle.x + distance * std::cos(angle), middle.y + distance * std::sin(angle)};
+    return {middle.x + distance * math::cos(angle), middle.y + distance * math::sin(angle)};
 }
 
 /// A point of the ring of the controller, in the direction `angle`.
@@ -125,7 +125,7 @@ Factors factors_of(ecs::World& world, const WaveController& controller) {
             return;
         }
         const float steps = steps_of(controller, growth);
-        const float factor = growth.compound ? std::pow(std::max(1.0F + growth.share, 0.0F), steps)
+        const float factor = growth.compound ? math::pow(std::max(1.0F + growth.share, 0.0F), steps)
                                              : std::max(1.0F + growth.share * steps, 0.0F);
         growth.factor = growth.most > 0.0F ? std::min(factor, growth.most) : factor;
         factors.emplace_back(growth.field, static_cast<double>(growth.factor));
@@ -215,7 +215,7 @@ void tend(ecs::World& world, WaveController& controller) {
                 return;
             }
             ++controller.alive;
-            if (recalls && std::hypot(position.x - at.x, position.y - at.y) > controller.recall) {
+            if (recalls && math::hypot(position.x - at.x, position.y - at.y) > controller.recall) {
                 const Point back =
                     on_ring(controller, at, random->unit_float() * full_turn, *random);
                 position.x = back.x;

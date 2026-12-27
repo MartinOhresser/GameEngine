@@ -1,9 +1,9 @@
 #pragma once
 
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 /// How the light computed for the 3D world becomes the colours of the screen (ADR 0018). The
 /// graphics card does this in final.frag.hlsl; the processor's fallback does it here.
@@ -11,12 +11,12 @@ namespace ge::app {
 
 /// A channel as a painting program writes it (sRGB, 0 to 1) as an amount of light.
 [[nodiscard]] inline float linear_from_srgb(float value) noexcept {
-    return value <= 0.04045F ? value / 12.92F : std::pow((value + 0.055F) / 1.055F, 2.4F);
+    return value <= 0.04045F ? value / 12.92F : math::pow((value + 0.055F) / 1.055F, 2.4F);
 }
 
 /// An amount of light as a painting program writes it (sRGB).
 [[nodiscard]] inline float srgb_from_linear(float value) noexcept {
-    return value <= 0.0031308F ? value * 12.92F : (1.055F * std::pow(value, 1.0F / 2.4F)) - 0.055F;
+    return value <= 0.0031308F ? value * 12.92F : (1.055F * math::pow(value, 1.0F / 2.4F)) - 0.055F;
 }
 
 [[nodiscard]] inline Vec3 linear_from_srgb(Vec3 c) noexcept {

@@ -1,4 +1,5 @@
 #include "ge/app/render.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/cord3d/cord3d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -7,7 +8,6 @@
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <optional>
 
@@ -34,7 +34,7 @@ Quat along(Vec3 way) {
     if (dot(axis, axis) < 1e-10F) {
         return {}; // straight up or down: a straight piece looks the same either way
     }
-    return Quat::axis_angle(axis, std::acos(std::clamp(way.y, -1.0F, 1.0F)));
+    return Quat::axis_angle(axis, math::acos(std::clamp(way.y, -1.0F, 1.0F)));
 }
 
 std::uint32_t color_of(const Cord& cord) {

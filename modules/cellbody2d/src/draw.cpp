@@ -1,6 +1,7 @@
 // The pictures of bodies made of cells, as their cells are now.
 
 #include "ge/app/render.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
@@ -82,8 +83,8 @@ std::vector<int> hidden_of(const ecs::World& world, std::uint64_t link, const Gr
     }
     const auto* turn = world.get<transform2d::Rotation>(entity);
     const float angle = turn == nullptr ? 0.0F : turn->angle * (std::numbers::pi_v<float> / 180.0F);
-    const float c = std::cos(angle);
-    const float s = std::sin(angle);
+    const float c = math::cos(angle);
+    const float s = math::sin(angle);
     const auto in_ground = [&](float lx, float ly) {
         const float x = at->x + (lx * c) - (ly * s);
         const float y = at->y + (lx * s) + (ly * c);

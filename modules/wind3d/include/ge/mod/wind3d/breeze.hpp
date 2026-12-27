@@ -3,12 +3,12 @@
 // The wind at any point of a 3D world, for the modules that follow it. Header only, so that they
 // read it without a call into another module.
 
+#include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/wind3d/wind3d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <numbers>
 
 namespace ge::mod::wind3d {
@@ -41,7 +41,7 @@ private:
     [[nodiscard]] float gustiness(float seconds) const noexcept {
         const float turn = 2.0F * std::numbers::pi_v<float>;
         const float a = turn * seconds / std::max(gust_period, 0.1F);
-        const float wave = (std::sin(a) + (0.6F * std::sin((2.7F * a) + 1.3F))) / 1.6F;
+        const float wave = (math::sin(a) + (0.6F * math::sin((2.7F * a) + 1.3F))) / 1.6F;
         const float up = std::max(wave, 0.0F);
         return up * up;
     }

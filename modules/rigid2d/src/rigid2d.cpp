@@ -2,6 +2,7 @@
 // edge against the ground, the other bodies and solid boxes.
 
 #include "ge/app/time.hpp"
+#include "ge/core/math.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
@@ -117,9 +118,9 @@ void wood_of(Mass& mass, const std::vector<std::pair<float, float>>& wood) {
         xy += (x - mx) * (y - my);
         yy += (y - my) * (y - my);
     }
-    const float angle = 0.5F * std::atan2(2.0F * xy, xx - yy);
-    const float ux = std::cos(angle);
-    const float uy = std::sin(angle);
+    const float angle = 0.5F * math::atan2(2.0F * xy, xx - yy);
+    const float ux = math::cos(angle);
+    const float uy = math::sin(angle);
     float low = 0.0F;
     float high = 0.0F;
     float across = 0.0F;
@@ -412,7 +413,7 @@ void bound(Solid& solid) {
 Pose pose_of(const ecs::World& world, ecs::Entity entity, const transform2d::Position& at) {
     const auto* turn = world.get<transform2d::Rotation>(entity);
     const float angle = turn == nullptr ? 0.0F : turn->angle / degrees;
-    return {at.x, at.y, std::cos(angle), std::sin(angle)};
+    return {at.x, at.y, math::cos(angle), math::sin(angle)};
 }
 
 /// The solids of the world (other than the ground): the cells of every body, solid boxes.
@@ -779,11 +780,11 @@ void move(Mover& mover, float dt) {
             mover.w = 0.0F;
         }
     }
-    const float angle = std::atan2(mover.pose.sin, mover.pose.cos) + ((mover.w + mover.pw) * dt);
+    const float angle = math::atan2(mover.pose.sin, mover.pose.cos) + ((mover.w + mover.pw) * dt);
     mover.mx += (mover.velocity->x + mover.px) * dt;
     mover.my += (mover.velocity->y + mover.py) * dt;
-    const float c = std::cos(angle);
-    const float s = std::sin(angle);
+    const float c = math::cos(angle);
+    const float s = math::sin(angle);
     mover.position->x = mover.mx - ((mover.mass->cx * c) - (mover.mass->cy * s));
     mover.position->y = mover.my - ((mover.mass->cx * s) + (mover.mass->cy * c));
     mover.rotation->angle = angle * degrees;
@@ -872,7 +873,7 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses, bool first) {
         mover.mass = &mass;
         mover.grid = &grid->second;
         const float angle = rotation.angle / degrees;
-        mover.pose = {at.x, at.y, std::cos(angle), std::sin(angle)};
+        mover.pose = {at.x, at.y, math::cos(angle), math::sin(angle)};
         std::tie(mover.mx, mover.my) = mover.pose.to_world(mass.cx, mass.cy);
         mover.w = rigid.spin / degrees;
         mover.w0 = mover.w;
@@ -1025,10 +1026,10 @@ void step(ecs::World& world) {
             float reach = 0.0F;
             if (const auto grid = grids.find(entity.to_link()); grid != grids.end()) {
                 reach = 0.5F * grid->second.cell *
-                        std::hypot(static_cast<float>(grid->second.columns),
-                                   static_cast<float>(grid->second.rows));
+                        math::hypot(static_cast<float>(grid->second.columns),
+                                    static_cast<float>(grid->second.rows));
             }
-            fastest = std::max(fastest, std::hypot(velocity.x, velocity.y) +
+            fastest = std::max(fastest, math::hypot(velocity.x, velocity.y) +
                                             (std::abs(rigid.spin / degrees) * reach));
         });
     const int steps =
