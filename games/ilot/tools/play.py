@@ -1015,7 +1015,7 @@ def the_wrong_sips(gerun):
     p.until(f"{edge}.interact3d.Usable.aimed", bool, 10).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
     fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
     boils(p).wait(30).look(*fire_over(p)).press("use")
-    p.then("eye.interact3d.Aim.has_target == true").then("water.reserve.Reserve.amount == 0")
+    p.then("camera.interact3d.Aim.has_target == true").then("water.reserve.Reserve.amount == 0")
     return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").written()
 
 

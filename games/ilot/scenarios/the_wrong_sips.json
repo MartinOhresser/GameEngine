@@ -549,7 +549,7 @@
     {"at": 1900, "check": "wreck.strike3d.Sturdy.share == 1"},
     {"at": 2139, "check": "sea_edge_10.interact3d.Usable.uses == 1"},
     {"at": 3215, "check": "raw_spring.interact3d.Usable.uses == 1"},
-    {"at": 4007, "check": "eye.interact3d.Aim.has_target == true"},
+    {"at": 4007, "check": "camera.interact3d.Aim.has_target == true"},
     {"at": 4007, "check": "water.reserve.Reserve.amount == 0"}
   ]
 }
