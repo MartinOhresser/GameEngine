@@ -74,6 +74,9 @@ made += kit.pause(unless="craft_book")
 
 - Les stocks sont des `reserve.Reserve` : ce qu'on y voit est ce que dépense la fabrication.
 - `recipe(...)` : `state=1` pour une recette connue d'avance ; `after="hatchet"` pour celle que la hachette débloque ; `unlock="action"` pour celle que le jeu débloque ; `closes=True` ferme le carnet en la fabriquant (un bâtiment, dont on choisit ensuite la place) ; `action` est ce que la fabriquer fait, une fois le jeu reparti. Un ingrédient `(sorte, quantité, image, True)` est exigé sans être pris.
+- Ce qu'une recette donne : `gives="hatchet"` met un (`amount`) de cette ressource dans sa réserve, et la recette est refusée s'il n'y a pas la place (`max`). Un bâtiment ne donne rien : ses ingrédients sont marqués gardés (ils s'apportent ensuite au chantier), `closes=True`, `action` ouvre le choix de l'endroit, et `done_by` est l'action levée une fois bâti — c'est alors qu'il compte comme fait et ouvre la suite.
+- `Recipe.known` et `Recipe.followed` se lisent comme des drapeaux (`bind.Bind`, `rules.Watch`).
+- `found="book_found"` : le carnet (et son bouton) n'existe qu'une fois ce `toggle.Toggle` allumé.
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
 - B ou le bouton du haut de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas, Tab ou les gâchettes changent de catégorie.
 - Le jeu est en pause tant que le carnet est ouvert. `kit.pause(unless="craft_book")` évite qu'Échap, qui le ferme, ouvre aussi la pause.

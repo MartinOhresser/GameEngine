@@ -36,15 +36,19 @@ KNOWN, UNKNOWN, MADE, CRAFTABLE, FOLLOWABLE, TRACKED, ENOUGH, SHORT, CHOSEN, SPE
 
 
 def recipe(name, category, needs=(), words=None, line=None, picture=0, order=0, book="book", state=0,
-           after=None, unlock=None, action=None, left=None, closes=False, refused="book_refused"):
+           after=None, unlock=None, action=None, left=None, closes=False, refused="book_refused",
+           gives=None, amount=None, done_by=None):
     """The prefab of one recipe: itself (it answers to its name, for the ones it opens) and a part for
     each thing it asks for, as (resource, amount, picture) or (resource, amount, picture, True) for what
     is needed and kept. words and line are its name and what is said of it; state 1: known from the
-    start; after names the recipe that opens it; action is what making it does."""
+    start; after names the recipe that opens it; action is what making it does; gives is the resource it
+    puts in stock (amount of it, 1; refused while there is no room); done_by, the action that says a thing
+    only started by making it (a building) is there."""
     made = {"book": book, "category": category, "order": order, "picture": picture,
             "refused_action": refused}
     for key, value in (("title", words), ("text", line), ("state", state or None), ("after", after),
-                       ("unlock", unlock), ("action", action), ("left", left), ("closes", closes or None)):
+                       ("unlock", unlock), ("action", action), ("left", left), ("closes", closes or None),
+                       ("gives", gives), ("gives_amount", amount), ("done_by", done_by)):
         if value is not None:
             made[key] = value
     parts = []
@@ -185,11 +189,13 @@ class _Screen:
 
 
 def screen(kit, categories, book="book", places=5, lines=3, atlas="things", things=None, title="kit.book",
-           blocked=("pause", "ended"), corner=True):
+           blocked=("pause", "ended"), corner=True, found=None):
     """The entities of the book: its rules, its page, the box of the followed recipe and a button in the
     corner. categories is (name, words) in the order of the tabs; places how many recipes a category
     shows at most, lines how many things one asks for at most; atlas holds the pictures of the recipes,
-    things those of what they ask for (none: atlas). blocked names up to two toggles under which it does not open."""
+    things those of what they ask for (none: atlas). blocked names up to two toggles under which it does
+    not open; found, a toggle that must be on for there to be a book at all (then only the first of blocked
+    counts)."""
     made = _Screen(kit, book, atlas, things or atlas)
     theme = kit.theme
     style = theme.style if theme.style not in ("line", "mark") else "round"
@@ -198,10 +204,15 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
     kit._drawn["kit_book"] = [drawings.draw("book", 64, tint=theme.text),
                               drawings.draw("book", 64, tint=theme.accent)]
     kit._bindings.update(BINDINGS)
-    closed = {}
-    if blocked:
+    closed, hidden = {}, shown(made.menu, True)
+    if found:
+        first = blocked[0] if blocked else None
+        closed = active(found, False, first, True)
+        hidden = shown(found, False, made.menu, True)
+    elif blocked:
         first, *second = blocked
         closed = active(first, True, second[0] if second else None, True)
+        hidden = shown(made.menu, True, first, True)
     made.page(title, categories, places, lines)
     made.box(lines)
     kit.places[f"{made.menu}_corner"] = (theme.screen[0] - 98, 38)
@@ -221,7 +232,7 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
                       kit.picture(f"{made.menu}_corner", "kit_book", (1, 0), -98, 38, 48, 48, -10, {
                           "ui.Button": {"menu": f"{made.menu}_corner", "action": "open_book", "width": 56,
                                         "height": 64, "focus_frame": 1},
-                          **shown(made.menu, True, blocked[0] if blocked else None, True)})]
+                          **hidden})]
     if kit.sounds:
         made.made += [kit.thing(f"{made.menu}_sound_{action}", {
             "sound.Sound": {"sound": sound, "action": action}}) for sound, action in (
