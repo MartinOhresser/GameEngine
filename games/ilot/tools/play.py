@@ -236,8 +236,15 @@ def turns_to(p, recipe):
     return p if p.see(f"make_{recipe}.recipes.Recipe.state") else p.fail(f"{recipe} is not known yet")
 
 
+def off_the_page(p):
+    """The mouse is put away: left where it was, it would choose what comes under it, in a talk for one."""
+    p.set("pointer_x", 0)
+    p.set("pointer_y", 0)
+    return p
+
+
 def closes(p):
-    p.press("book_close")
+    off_the_page(p).press("book_close")
     return p.wait(6) if not p.is_on("craft_book") else p.fail("the notebook does not close")
 
 
@@ -247,7 +254,7 @@ def crafts(p, recipe):
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made: " + ", ".join(f"{kind} {amount(p, kind)}" for kind in ("wood", "stone", "leaf", "rope", "plank", "canvas")))
     clicks(p, -250, 244)
-    return closes(p) if recipe in ("axe", "mallet", "rod") else p.wait(12)
+    return closes(p) if recipe in ("axe", "mallet", "rod") else off_the_page(p).wait(12)
 
 
 # ------------------------------------------------------------------------------- the first age
@@ -739,13 +746,13 @@ def finds_coconuts(p):
 
 def fills_the_pile(p):
     """A week of stores: fish, coconuts, water and wood, brought in as many times as it takes."""
-    for _ in range(3):  # (what was eaten or drunk on the way is fetched again)
-        while (more := lacks(p, "dried") - amount(p, "fish")) > 0:
-            fishes(p, amount(p, "fish") + min(5, more))
-            dries(p, amount(p, "dried") + amount(p, "fish"))
+    for _ in range(3):  # (what was eaten or drunk on the way is fetched again; the longest comes last, with something to drink)
         finds_coconuts(p)
         while lacks(p, "water") > 0:
             draws(p) if p.is_on("barrel_full") else boils(fills(p)).wait(320)
+        while (more := lacks(p, "dried") - amount(p, "fish")) > 0:
+            fishes(p, amount(p, "fish") + min(5, more))
+            dries(p, amount(p, "dried") + amount(p, "fish"))
         gathers_wood(p, amount(p, "wood") + max(0, lacks(p, "wood")))
         brings(p)
         if p.is_on("has_week"):
