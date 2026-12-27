@@ -1,0 +1,36 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_rainwater",
+  "components": {
+    "tag.Tag": {"tag": "make_rainwater"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 8,
+      "picture": 8,
+      "refused_action": "book_refused",
+      "title": "plan.rainwater",
+      "text": "plan.rainwater.words",
+      "unlock": "home_told",
+      "action": "plans_rainwater",
+      "left": 1,
+      "closes": true,
+      "done_by": "rainwater_built"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 4, "order": 0, "picture": 3, "keep": true}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "canvas", "amount": 1, "order": 1, "picture": 5, "keep": true}}
+    },
+    {
+      "name": "needs_2",
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 2, "picture": 4, "keep": true}}
+    }
+  ]
+}

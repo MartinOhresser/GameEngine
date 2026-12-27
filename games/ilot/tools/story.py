@@ -1,10 +1,9 @@
 """The first age of games/ilot: what lies on the beach, what is made and built of it, and what comes of that.
 
-What happens on the island follows what is so (FACTS: a shelter stands, someone was met), never what the player is asked;
-the hours go by on their own (days.py). What is asked is a list on the screen (hud.goals) for as long as the notebook of
-recipes is not there: each line of STEPS is a toggle, `step_<name>`, on from the action `begin_<name>` to `done_<name>`, and
-is passed over at once when it is done already. Only what is made on the first day, until the shelter, still waits for its
-step."""
+What happens on the island follows what is so (FACTS: a fire burns, someone was met), never what the player is asked; the
+hours go by on their own (days.py), and what is made comes from the notebook of recipes (book.py). What no recipe tells yet is
+a list on the screen (hud.goals): each line of STEPS is a toggle, `step_<name>`, on from the action `begin_<name>` to
+`done_<name>`, and is passed over at once when it is done already."""
 
 import json
 import math
@@ -13,6 +12,7 @@ import random
 import ambiance
 import atmosphere
 import beginning
+import book
 import days
 import ending
 import maelle
@@ -29,18 +29,16 @@ from kit import (add, bind, entity, press, rgb, tag, there_while, toggle, track,
 from pieces import (AMOUNT, VALUE, burst, flag, found, in_stage, mark, modelled, number, on_ground, piece, site, spend,
                     stakes, store, usable, wall)
 
-# name, ticks after the step before
-STEPS = [("wake", 0), ("axe", 40), ("fire", 70), ("shells", 150), ("water", 60), ("rod", 100), ("fish", 70), ("shelter", 150),
-         ("wood", 60), ("cabin", 60), ("boat", 60), ("sail", 170), ("raft", 20), ("home", 20), ("settle", 60), ("beacon", 60),
-         ("basile", 1), ("house", 80)]
+# name, ticks after the step before (after what BEGINS says, when it is there)
+STEPS = [("fire", 70), ("shells", 150), ("water", 60), ("fish", 70), ("boat", 60), ("sail", 170), ("raft", 20), ("home", 20),
+         ("settle", 60), ("beacon", 60), ("basile", 1)]
+# (nobody is asked to fish without a rod, nor to mend a boat before there is someone to fetch)
+BEGINS = {"fire": "axe_made", "fish": "asks_for_fish", "boat": "asks_for_boat"}
+FIRST_DAY = ("shells", "water", "fish")     # passed over by whoever has better to do
 NAMES = [name for name, _ in STEPS]
 # step: the flag that says it is done, whenever that was
-FACTS = {"axe": "has_axe", "rod": "has_rod", "shelter": "has_shelter", "cabin": "has_cabin", "boat": "boat_ready", "sail": "aboard",
-         "raft": "has_met", "home": "she_is_home", "settle": "has_settled", "beacon": "beacon_out", "basile": "basile_home",
-         "house": "has_house"}
-# page of the notebook: what brings it
-PAGES = {"shelter": "axe_made", "cabin": "shelter_built", **dict.fromkeys(settle.PLACED, "home_told"), "beacon": "all_settled",
-         "house": "welcomed"}
+FACTS = {"fire": "fire_lit", **dict.fromkeys(FIRST_DAY, "first_day_over"), "boat": "boat_ready", "sail": "aboard",
+         "raft": "has_met", "home": "she_is_home", "settle": "has_settled", "beacon": "beacon_out", "basile": "basile_home"}
 
 
 def during(name):
@@ -88,36 +86,12 @@ def strewn(start, count=34):
 def places(start):
     x, z = start
     return {
-        "bench": (x - 3.6, z - 11.4), "fire": isle.hearth(start),
+        "notebook": (x + 0.3, z - 6.2), "fire": isle.hearth(start),
         "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
         "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
         "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
         **beginning.pools(),
     }
-
-
-def bench(at):
-    """A flat rock where the first tools are made, each in three strikes."""
-    made = []
-    for name, prompt, when in (("axe", "knap", ("step_axe",)), ("rod", "tie", ("step_rod", False, "rod_ready"))):
-        made += [
-            usable(prompt, f"knap_{name}", at, while_on(*when), height=0.5),
-            number(f"knapped_{name}"),
-            entity(None, add(f"knap_{name}", f"knapped_{name}", VALUE, 1)),
-            entity(None, watch(f"knapped_{name}", VALUE, f"{name}_made", 3)),
-        ]
-    return [
-        entity("bench", on_ground(at, -0.1), {
-            "transform3d.Rotation": {"yaw": 25}, "model3d.Model": {"model": "rocher_b", "scale": 1.15},
-            "collision3d.Sphere": {"radius": 0.55}, "collision3d.Solid": {}}),
-        *made,
-        burst("knap_chips", at, 0.75, "knap_axe", 16, lifetime=0.6, speed=2.6, speed_spread=1, spread=120, gravity=9,
-              size=0.035, end_size=0.02, glow=0.8, **rgb(0xFFE0A0), **rgb(0x9A9AA0, "end_")),
-        entity(None, add("axe_made", "wood", AMOUNT, -1)), entity(None, add("axe_made", "stone", AMOUNT, -2)),
-        entity(None, add("rod_made", "rope", AMOUNT, -1)),
-        entity(None, add("rod_made", "wood", AMOUNT, -1)), flag("rod_ready", "rod_stocked"),
-        entity(None, watch("wood", AMOUNT, "rod_stocked", 1), while_on("step_rod", False, "has_rope")),
-    ]
 
 
 def fire(at):
@@ -139,7 +113,7 @@ def fire(at):
         usable("feed", "feed", at, while_on("step_fire", False, "two_logs", True)),
         entity("ember", tag("ember"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "max": 1, "drain": 0.12}}),
         usable("rub", "rub", at, while_on("two_logs", False, "fire_lit", True), source="ember", field=AMOUNT, value=0.24),
-        entity(None, watch("ember", AMOUNT, "lights", 0.9)), entity(None, press("lights", "done_fire", 60)),
+        entity(None, watch("ember", AMOUNT, "lights", 0.9)),
         entity("first_smoke", on_ground(at, 0.3), {"particles3d.Emitter": {
             "rate": 0, "lifetime": 1.6, "speed": 0.8, "spread": 14, "size": 0.05, "end_size": 0.22, "wind": 0.4,
             "shape": 4, **rgb(0x8A8488), **rgb(0xA8A2A6, "end_")}},
@@ -399,7 +373,7 @@ PLANKS = settle.LOADS * settle.PLANKS + 6 * 2      # all there are: those of the
 
 
 def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
-    """A page of the notebook, there from PAGES on: its ghost, green where it may stand, red where it may not."""
+    """Where a building of the notebook would stand, while it is the one chosen (book.plans): its ghost, green where it may stand, red where it may not."""
     def shown(when, **more):
         return {"transform3d.Position": {}, "transform2d.Hidden": {}, "build3d.Ghost": {"when": when, **more}}
 
@@ -414,7 +388,7 @@ def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
         for when, tint in ((1, 0x7CFFA0), (2, 0xFF5A46)) for at, size in edges]
     return {"schema_version": 1, "name": f"plan_{name}", "components": {
         "build3d.Plan": {"order": order, "prefab": name, "width": ground[0], "depth": ground[1], "height": height,
-                         "left": 1, "uneven": uneven, **({"stand": stand} if stand else {})}, **tag(f"plan_{name}"), **while_on(f"knows_{name}")}, "parts": parts}
+                         "left": 1, "uneven": uneven, **({"stand": stand} if stand else {})}, **tag(f"plan_{name}"), **while_on(f"chosen_{name}")}, "parts": parts}
 
 
 # ------------------------------------------------------------------------------------- the others
@@ -438,53 +412,21 @@ def thread():
     """What is asked, one line after the other, and what each kind of thing is kept in."""
     made = []
     for i, (name, wait) in enumerate(STEPS):
-        first = {"on": True} if i == 0 else {}
-        made.append(entity(f"step_{name}", tag(f"step_{name}"), toggle(f"begin_{name}", f"done_{name}", **first)))
+        made.append(entity(f"step_{name}", tag(f"step_{name}"), toggle(f"begin_{name}", f"done_{name}")))
         if name in FACTS:
             made.append(entity(None, watch(FACTS[name], "toggle.Toggle.on", f"done_{name}", 1), during(name)))
-        if i > 0:       # (nobody is asked to mend a boat before there is someone to fetch)
-            after = "asks_for_boat" if name == "boat" else f"done_{NAMES[i - 1]}"
-            made.append(entity(None, press(after, f"begin_{name}", wait)))
+        made.append(entity(None, press(BEGINS.get(name) or f"done_{NAMES[i - 1]}", f"begin_{name}", wait),
+                           while_on("first_day_over", True) if name in FIRST_DAY else {}))
     return made + [
-        flag("cabin_is_done", "done_cabin"),
-        entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("cabin_is_done")),
+        flag("has_eaten", "done_water"), entity(None, watch("has_rod", "toggle.Toggle.on", "asks_for_fish", 1), while_on("has_eaten")),
+        entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("has_cabin", False, "fire_lit")),
+        # (whoever was about to eat by the fire leaves it free)
+        flag("first_day_over", "asks_for_boat"), entity(None, press("asks_for_boat", "fire_free"), while_on("step_shells")),
         *[entity(kind, store(kind)["components"], tasks.wanted(kind))
           for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried", "shell")],
-        # Three pieces of wood, and two stones.
-        flag("wood_found", "found_wood"), entity(None, watch("wood", AMOUNT, "found_wood", 3), during("wake")),
-        entity(None, watch("stone", AMOUNT, "done_wake", 2), while_on("step_wake", False, "wood_found")),
-        # Enough for the shelter, then for the cabin, unless it stands already.
-        flag("shelter_wood", "enough_for_shelter"), entity(None, watch("wood", AMOUNT, "enough_for_shelter", 4), during("shelter")),
-        entity(None, watch("leaf", AMOUNT, "shelter_stocked", 6), while_on("step_shelter", False, "shelter_wood")),
-        flag("shelter_ready", "shelter_stocked"), flag("cabin_ready", "done_wood"),
-        flag("wood_ready", "enough_wood"), entity(None, watch("wood", AMOUNT, "enough_wood", 10), during("wood")),
-        entity(None, watch("leaf", AMOUNT, "done_wood", 4), while_on("step_wood", False, "wood_ready")),
-        entity(None, watch("has_cabin", "toggle.Toggle.on", "done_wood", 1), during("wood")),
         # What stands (hands.py knows of the tools).
         flag("has_shelter", "shelter_built"), flag("has_cabin", "cabin_built"),
-        flag("has_beacon", "beacon_built"), flag("cabin_sited", "cabin_placed"), flag("night_falls", "beacon_waited"),
-    ]
-
-
-def notebook():
-    """The pages of the notebook: each is there from an action of PAGES until what it shows is placed. It opens whenever there
-    is one, and is spoken of when one comes."""
-    return [
-        *[flag(f"knows_{name}", since) for name, since in PAGES.items()],
-        *[entity(None, watch(f"plan_{name}", "build3d.Plan.left", f"{name}_placed", 0, 0)) for name in PAGES],
-        number("pages"), *[entity(None, add(since, "pages", VALUE, 1)) for since in PAGES.values()],
-        *[entity(None, add(f"{name}_placed", "pages", VALUE, -1)) for name in PAGES],
-        flag("book_due", "opens_book", "book_done"), flag("may_plan", "shows_book", "hides_book"),
-        entity(None, watch("pages", VALUE, "opens_book", 1, once=False)), entity(None, watch("pages", VALUE, "book_done", -99, 0, once=False)),
-        *[entity(None, press(start, end)) for start, end in (
-            ("opens_book", "shows_book"), ("book_done", "hides_book"), ("hold_still", "hides_book"))],
-        entity(None, press("let_go", "shows_book"), while_on("book_due")),
-        flag("book_asked", "page_comes", "placed"), flag("book_calls", "calls_book", "calls_no_more"),
-        *[entity(None, press(since, "page_comes", 90)) for since in dict.fromkeys(PAGES.values())],
-        *[entity(None, press(start, end)) for start, end in (
-            ("page_comes", "calls_book"), ("placed", "calls_no_more"), ("hold_still", "calls_no_more"))],
-        entity(None, press("let_go", "calls_book"), while_on("book_asked")),
-        entity(None, watch("hands", "phase.Phase.current", "opens_notebook", 4, 4)),    # ("plan", of hud.LEARNT)
+        flag("has_beacon", "beacon_built"), flag("night_falls", "beacon_waited"),
     ]
 
 
@@ -503,7 +445,7 @@ def everything(start):
     at = places(start)
     return [
         *hunger.everything({**at, "start": start}),
-        *thread(), *notebook(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
+        *thread(), *book.everything(at["notebook"]), *washed_up(start), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
         *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),
         *settle.everything(at["wreck"]), *water.everything(at["wreck"], at["fire"]), *days.everything(at["fire"]),
         *tasks.everything(start, at, at["maelle"]),
@@ -511,5 +453,5 @@ def everything(start):
         *ending.everything(start),
         {"name": "gulls", "prefab": "gulls",
          "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
-        *[{"name": f"plan_{name}", "prefab": f"plan_{name}"} for name in PAGES],
+        *[{"name": f"plan_{name}", "prefab": f"plan_{name}"} for name in book.PLANS],
     ]

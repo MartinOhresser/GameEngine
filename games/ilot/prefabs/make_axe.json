@@ -1,0 +1,27 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_axe",
+  "components": {
+    "tag.Tag": {"tag": "make_axe"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 0,
+      "picture": 0,
+      "refused_action": "book_refused",
+      "title": "make.axe",
+      "text": "make.axe.line",
+      "state": 1,
+      "action": "axe_made",
+      "left": 1
+    }
+  },
+  "parts": [
+    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 0, "picture": 0}}},
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 1, "picture": 1}}
+    }
+  ]
+}

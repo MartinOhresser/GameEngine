@@ -190,11 +190,24 @@ Ce qui suit remplace « Le jour suit l'histoire », « Une seule nuit de feu » 
 - **Se réveiller près du feu après s'être évanoui n'est pas une nuit sous un toit** : le radeau n'en vient pas.
 - **Il pleut la nuit une fois le récupérateur ou la cabane de Maëlle bâtis**, et plus une fois le grand feu dressé, jusqu'à l'arrivée de Basile. Qui dort déjà n'est pas mouillé.
 - **L'orage vient la première nuit après la cabane de Maëlle.** Si le grand feu est dressé avant, il ne vient pas.
-- **Les pages du carnet arrivent avec ce qui les rend utiles** : l'abri avec la hachette, la cabane avec l'abri, les trois ouvrages de Maëlle quand elle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
 - **Aucune pensée ne donne d'ordre ni de quantité** : elles disent ce qu'on ressent, au moment où la chose arrive. Celles qui relançaient au bout de deux minutes sont parties.
 - **Un seul point doré reste**, là où va le premier feu : il n'y a encore rien à y voir. Il partira avec le feu qu'on pose soi-même.
-- **La liste d'objectifs reste à l'écran** jusqu'au carnet des recettes. Une ligne déjà faite est passée toute seule.
+- **La liste d'objectifs reste à l'écran** pour ce qui n'a pas de recette. Une ligne déjà faite est passée toute seule.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 7).
+
+### Le vrai carnet (27 décembre 2026, deuxième étape de [AGE0_LIBRE.md](AGE0_LIBRE.md))
+
+Le carnet se ramasse sur le sable, dans la première image au réveil. Il remplace l'établi, ses pages feuilletées à la main et les étapes de ce qui se fabrique. Choix pris par défaut :
+
+- **Le maillet coûte 2 bois et 1 pierre**, sans corde : les cordes sont comptées, et la canne en prend une.
+- **Un bâtiment se demande avec tout ce qu'il coûte dans les poches**, mais rien n'est pris : le chantier prend son dû sous le maillet. On peut donc renoncer à l'endroit sans rien perdre.
+- **Un seul plan à la fois**, celui de la recette choisie en dernier. Une fois posé, le carnet dit que son chantier attend déjà.
+- **Le maillet se voit deux secondes quand on le fabrique**, puis la hachette revient. Ensuite il vient tout seul devant un chantier.
+- **Le carnet ne s'ouvre ni pendant qu'on parle, ni aux rames, ni la ligne à l'eau.**
+- **La recette suivie est lâchée dès que son bâtiment est posé** : c'est le chantier qui dit alors ce qui manque.
+- **Les étapes qui n'ont pas encore de recette restent listées, à gauche** : le feu, les coquillages, l'eau, le poisson, la barque et la suite de l'histoire. Celles du premier jour s'effacent dès que le radeau est au large et la cabane debout.
+- **La seconde cabane, le séchoir et le récupérateur** arrivent dans le carnet quand Maëlle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 8).
 
 ## Le plan des âges revu par Martin (23 décembre 2026)
 

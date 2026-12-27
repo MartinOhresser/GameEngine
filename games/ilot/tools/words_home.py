@@ -22,8 +22,7 @@ import words_age1 as age1
 import words_sea as sea
 from words import FACES, GLAD, ONCE, WORRIED, _asked, _thought, _until  # noqa: F401 (what a game reads here as in words.py)
 
-STEPS = ("wake", "axe", "fire", "shells", "water", "rod", "fish", "shelter", "wood", "cabin", "boat", "sail", "raft", "home",
-         "settle", "beacon", "basile", "house")
+STEPS = ("fire", "shells", "water", "fish", "boat", "sail", "raft", "home", "settle", "beacon", "basile")
 WORKS = ("salvage", "cabin_two", "rainwater", "dryer", "week", "tasks")
 SPEAKERS = {**sea.SPEAKERS, "basile": age1.SPEAKERS["basile"]}
 
@@ -66,7 +65,7 @@ TALKS = {
     **{name: ([(None, line) for line in lines], []) for name, lines in {
         "think_wake": ("think.wake.1", "think.wake.3"), "think_axe": ("think.axe.2",), "think_fire": ("think.fire.1",),
         "think_lit": ("think.rod.1", "think.rod.2"), "think_fish": ("think.fish.1", "think.fish.2"), "think_meal": ("think.wood.1",),
-        "think_notebook": ("think.cabin.1", "think.shelter.2"), "think_shelter": ("think.camp.1",), "think_night": ("think.night.2",),
+        "think_notebook": ("think.cabin.1",), "think_palace": ("think.shelter.2",), "think_shelter": ("think.camp.1",), "think_night": ("think.night.2",),
         "think_cabin": ("think.cabin.3",), "think_walls": ("think.night.1",),
         "think_sign": ("think.sign.1", "think.sign.2", "think.boat.1")}.items()},
     # From the top of the hill, for whoever climbs there: the smoke is then no news on the last evening.
@@ -120,9 +119,9 @@ TALKS = {
 # action of the story: the thought it wakes, once
 THOUGHTS = {
     **sea.ON_THE_WAY,
-    "wakes": "think_wake", "knap_axe": "think_axe", "axe_made": "think_fire", "lights": "think_lit", "rod_made": "think_fish",
+    "wakes": "think_wake", "got_stone": "think_axe", "axe_made": "think_fire", "lights": "think_lit", "rod_made": "think_fish",
     "escaped": "think_escaped", "well_fed": "think_meal", "salty": "think_water",
-    "opens_notebook": "think_notebook", "shelter_built": "think_shelter", "cabin_placed": "think_cabin", "cabin_built": "think_walls",
+    "got_book": "think_notebook", "plans_shelter": "think_palace", "shelter_built": "think_shelter", "cabin_placed": "think_cabin", "cabin_built": "think_walls",
     "evening_nears": "think_dusk", "night_comes": "think_night",        # there is no clock on the screen
     "sees_sign": "think_sign", "boat_built": "think_sail", "boarded": "think_raft",
     "home_told": "think_settle", **{f"begin_{work}": f"think_{work}" for work in ("cabin_two", "rainwater", "dryer", "week", "tasks")},
@@ -170,26 +169,17 @@ GOALS = {
     "shells": [("shell", "shell", AMOUNT, 3), ("eat", "eaten_shells", NUMBER, 3)],
     "water": [("pot", "has_pot", ON, 1), ("spring", "spring_found", ON, 1), ("fill", "pot_full", ON, 1),
               ("boil", "has_drunk", ON, 1)],
-    "shelter": [("wood", "wood", AMOUNT, 4), ("leaf", "leaf", AMOUNT, 6), ("build", "has_shelter", ON, 1)],
     "boat": [("plank", "boat_planks", NUMBER, 12), ("rope", "rope", AMOUNT, 1), ("mend", "wreck_boat", "build3d.Site.stage", 3)],
     "settle": [("salvage", "wreck_down", ON, 1), ("cabin_two", "has_cabin_two", ON, 1), ("rainwater", "has_rainwater", ON, 1),
                ("dryer", "has_dryer", ON, 1), ("week", "has_week", ON, 1), ("tasks", "task_back", ON, 1)],
     "week": [("dried", "dried", AMOUNT, 10), ("coconut", "coconut", AMOUNT, 8), ("water", "water", AMOUNT, 14),
              ("wood", "wood", AMOUNT, 14)],
     "storm": [("logs", "storm_logs", NUMBER, 2)],
-    "beacon": [("beacon_wood", "wood", AMOUNT, 20), ("beacon_place", "has_beacon", ON, 1), ("beacon_light",)],
+    "beacon": [("beacon_place", "has_beacon", ON, 1), ("beacon_light",)],
     "basile": [("talk",)],
-    "house": [("stone", "stone", AMOUNT, 60), ("plank", "plank", AMOUNT, 20), ("wood", "wood", AMOUNT, 12),
-              ("leaf", "leaf", AMOUNT, 8), ("build", "has_house", ON, 1)],
 }
-# What each thing takes, by kind, all its stages together. A thought says it as the step begins; hud.py writes the lines that
-# count it, with the names of gain.<kind>.
-RECIPES = {
-    "axe": {"wood": 1, "stone": 2}, "fire": {"wood": 2}, "rod": {"wood": 1, "rope": 1}, "shelter": {"wood": 4, "leaf": 6},
-    "cabin": {"wood": 10, "leaf": 4}, "boat": {"plank": 12, "rope": 1},
-    "cabin_two": {"plank": 24, "wood": 8, "leaf": 6, "rope": 2}, "rainwater": {"plank": 4, "canvas": 1, "rope": 1},
-    "dryer": {"wood": 6, "rope": 2}, "beacon": {"wood": 20}, "house": {"stone": 60, "plank": 20, "wood": 12, "leaf": 8},
-}
+# What a line of GOALS counts for something that is made, by kind (what the notebook makes says it itself: book.COSTS).
+RECIPES = {"fire": {"wood": 2}, "boat": {"plank": 12, "rope": 1}}
 PLANS = ("shelter", "cabin", "cabin_two", "rainwater", "dryer", "beacon", "house")     # the pages of the notebook
 
 _WORDS = {
@@ -383,10 +373,6 @@ _WORDS = {
     "goal.water.spring": ("Trouver la source, sur la colline", "Find the spring, up the hill"),
     "goal.water.fill": ("Y remplir la marmite", "Fill the pot there"),
     "goal.water.boil": ("La faire bouillir sur le feu, puis boire", "Boil it on the fire, then drink"),
-    "goal.shelter": ("Un abri pour ce soir", "A shelter for tonight"),
-    "goal.shelter.wood": ("Bois : {value} / 4", "Wood: {value} / 4"),
-    "goal.shelter.leaf": ("Palmes : {value} / 6", "Palm leaves: {value} / 6"),
-    "goal.shelter.build": ("Le poser avec le carnet, puis frapper", "Place it with the notebook, then strike"),
     "goal.shells.eat": ("Les manger près du feu : {value} / 3", "Eat them by the fire: {value} / 3"),
     "goal.boat.mend": ("Réparer la coque : {value} / 3", "Mend the hull: {value} / 3"),
     "goal.boat.plank": ("Planches de l'épave : {value} / 12", "Planks from the wreck: {value} / 12"),
@@ -404,13 +390,6 @@ _WORDS = {
     "goal.week.coconut": ("Noix de coco : {value} / 8", "Coconuts: {value} / 8"),
     "goal.week.water": ("Eau : {value} / 14", "Water: {value} / 14"),
     "goal.week.wood": ("Bois : {value} / 14", "Wood: {value} / 14"),
-    "goal.beacon.beacon_wood": ("Bois : {value} / 20", "Wood: {value} / 20"),
-    "goal.house": ("La maison en pierre", "The house of stone"),
-    "goal.house.stone": ("Pierres : {value} / 60", "Stones: {value} / 60"),
-    "goal.house.plank": ("Planches : {value} / 20", "Planks: {value} / 20"),
-    "goal.house.wood": ("Bois : {value} / 12", "Wood: {value} / 12"),
-    "goal.house.leaf": ("Palmes : {value} / 8", "Palm leaves: {value} / 8"),
-    "goal.house.build": ("Bâtir la maison", "Build the house"),
     # --- what the hands can do
     "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),
     "do.shell": ("Ramasser le coquillage", "Pick up the shellfish"), "do.pot": ("Prendre la marmite", "Take the pot"),
@@ -431,13 +410,7 @@ _WORDS = {
     "goal.fish": ("Un repas chaud", "A hot meal"),
     "goal.fish.fish": ("Poissons, à pêcher dans la mer : {value} / 2", "Fish, to catch in the sea: {value} / 2"),
     "goal.fish.cook": ("Les griller sur le feu : {value} / 2", "Grill them on the fire: {value} / 2"),
-    "goal.cabin": ("Des murs avant la nuit", "Walls before night"),
-    "goal.cabin.place": ("Choisir sa place, avec le carnet", "Choose its place, with the notebook"),
-    "goal.wood.cabin_wood": ("Bois : {value} / 10", "Wood: {value} / 10"),
-    "goal.wood.leaf": ("Palmes : {value} / 4", "Palm leaves: {value} / 4"),
     "goal.fish.eat": ("Les manger bien chauds : {value} / 2", "Eat them while they are hot: {value} / 2"),
-    "goal.shelter.fell": ("Abattre de jeunes palmiers", "Fell young palm trees"),
-    "goal.wood.fell": ("Abattre de jeunes palmiers", "Fell young palm trees"),
     "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
     "do.lift": ("Soulever le rocher", "Lift the rock"),
     "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),

@@ -8,7 +8,6 @@ The island is the one of games/ile3d (its make_island.py and ambiance.py are rea
 here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
 """
 
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -21,6 +20,7 @@ import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
+import book  # noqa: E402
 import ending  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
@@ -53,10 +53,8 @@ BINDINGS = {
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
     "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
-    "plan": {"key:b": 1, "pad:dpad_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
-    "next_page": {"key:right": 1, "pad:dpad_right": 1}, "last_page": {"key:left": 1, "pad:dpad_left": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
 }
@@ -161,12 +159,12 @@ def hands_heard():
         ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8), ("cracked", "put_stone_1", 3, 0.7),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("knocks_stone", "put_stone_1", 3, 1), ("glanced", "knock_1", 2, 0.6), ("taps", "knock_1", 2, 0.6),
         ("mallet_in_hand", "take_wood_1", 3, 0.35), ("stored", "basket_1", 3, 0.8),
-        ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
+        ("axe_made", "knap_1", 2, 1), ("rod_made", "take_leaf_1", 3, 1), ("mallet_made", "hammer_1", 4, 0.8), ("got_book", "page_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
         ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
-        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
+        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("to_place", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
         *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES],
     ]
@@ -343,8 +341,8 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 7,
-        "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
+        "save_edition": 8,
+        "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
                        "build her a cabin, a rain collector and a drying rack, puts by a week of stores, lights a beacon that another raft answers, welcomes who was on it, and builds a house of stone. In first person, made of the "
@@ -378,7 +376,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab()]
+    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

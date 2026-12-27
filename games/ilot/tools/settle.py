@@ -6,7 +6,7 @@ Flags (toggles) that the screen reads too: wreck_told (she let the player touch 
 
 import math
 
-from kit import (add, entity, on, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
+from kit import (add, entity, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
 
 AMOUNT, VALUE, SHARE = "reserve.Reserve.amount", "rules.Number.value", "strike3d.Sturdy.share"
 NEEDED = ("salvage", "cabin_two", "rainwater", "dryer", "week")   # what ends the step
@@ -22,9 +22,6 @@ TAKES = {                           # what each work is made of
     "dryer": {"wood": 6, "rope": 2}}
 BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 HER_SIDE = 4.6                      # metres from the middle of her cabin to where she looks at it, on the side of the sea
-
-
-PLACED = ("cabin_two", "rainwater", "dryer")    # the pages of the notebook she brings
 
 
 def flag(name, turned_on, off=None, *more):
@@ -149,15 +146,6 @@ def everything(wreck_at):
         entity(None, press(f"load_{SAIL}", "begin_rainwater", 260)), entity(None, press("load_6", "begin_dryer", 260)),
         # Her cabin is placed: she comes to see, and stands on the side of the sea.
         entity(None, watch("cabin_two", "build3d.Site.stage", "cabin_two_half", 1)),
-        # What the next one takes is said until it is placed, one at a time.
-        *[flag(f"wishes_{name}", f"begin_{name}", f"{name}_placed") for name in PLACED],
-        *[flag(f"wants_{name}", f"asks_{name}", f"{name}_placed") for name in PLACED],
-        entity(None, press("begin_cabin_two", "asks_cabin_two")),
-        entity(None, press("begin_rainwater", "asks_rainwater"), while_on("wishes_cabin_two", True)),
-        entity(None, press("cabin_two_placed", "asks_rainwater"), while_on("wishes_rainwater")),
-        entity(None, press("begin_dryer", "asks_dryer"), while_on("wishes_cabin_two", True, "wishes_rainwater", True)),
-        entity(None, press("rainwater_placed", "asks_dryer"), while_on("wishes_dryer")),
-        entity(None, press("cabin_two_placed", "asks_dryer"), while_on("wishes_dryer", False, "wishes_rainwater", True)),
         entity(None, press("cabin_two_placed", "she_comes_to_see", 1)),
         entity(None, add("she_comes_to_see", "her_place", "transform2d.Position.x", HER_SIDE)),
         # All of it is done.

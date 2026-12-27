@@ -76,7 +76,7 @@ def the_sack_and_the_shelter(gerun):
     """The palm shelter built: one wakes under its roof."""
     p = skips_to(Player(gerun, "the_sack_and_the_shelter", "Fainting once the shelter stands."), "shelter")
     gathers_wood(p, 4, 6)
-    builds(p, *SHELTER, (1, 5), "has_shelter", "plan_shelter").wait(120)
+    builds(p, *SHELTER, (1, 5), "has_shelter", "shelter").wait(120)
     fell, woke = faints(p)
     if math.dist((woke[0], woke[2]), SHELTER) > 2:
         p.fail(f"woke at {woke}, the shelter is at {SHELTER}")
@@ -103,7 +103,7 @@ def the_water_kept(gerun):
 
 def the_sack_and_the_cabin(gerun):
     """The cabin built: one wakes inside it."""
-    p = cuts(skips_to(Player(gerun, "the_sack_and_the_cabin", "Fainting once the cabin stands."), "wood"))
+    p = cuts(skips_to(Player(gerun, "the_sack_and_the_cabin", "Fainting once the cabin stands."), "cabin"))
     houses(p).wait(120)
     wood = p.see("wood.reserve.Reserve.amount")
     if wood == 0:

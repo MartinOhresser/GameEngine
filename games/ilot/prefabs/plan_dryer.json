@@ -5,7 +5,7 @@
   "components": {
     "build3d.Plan": {"order": 4, "prefab": "dryer", "width": 3.0, "depth": 1.8, "height": 1.9, "left": 1, "uneven": 0.7},
     "tag.Tag": {"tag": "plan_dryer"},
-    "toggle.ActiveBy": {"toggle": "knows_dryer"}
+    "toggle.ActiveBy": {"toggle": "chosen_dryer"}
   },
   "parts": [
     {

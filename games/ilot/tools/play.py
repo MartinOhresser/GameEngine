@@ -213,17 +213,56 @@ def laid(scenario):
     return text + "}\n"
 
 
+# ------------------------------------------------------------------------------ the notebook
+MIDDLE = (640, 360)     # of the screen, in pixels
+PAGE = {name: (tab, place) for tab, names in enumerate((        # where each recipe is: its category, its place there
+    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("dryer", "rainwater", "beacon")))
+        for place, name in enumerate(names)}
+
+
+def clicks(p, right, down):
+    """A click on the page, so far from the middle of the screen (gamekit.recipes lays it out)."""
+    p.set("pointer_x", MIDDLE[0] + right)
+    p.set("pointer_y", MIDDLE[1] + down)
+    return p.wait(3).press("menu_click", 2, 6)
+
+
+def turns_to(p, recipe):
+    """Opens the notebook, and chooses a recipe that is known."""
+    tab, place = PAGE[recipe]
+    p.on("book_at_hand").press("open_book").on("craft_book")
+    clicks(p, (tab - 1) * 226, -208)
+    clicks(p, (place - 1.5) * 116, -112)
+    return p if p.see(f"make_{recipe}.recipes.Recipe.state") else p.fail(f"{recipe} is not known yet")
+
+
+def closes(p):
+    p.press("book_close")
+    return p.wait(6) if not p.is_on("craft_book") else p.fail("the notebook does not close")
+
+
+def crafts(p, recipe):
+    """Makes it, there and then; a building closes the notebook, and its place is to be chosen."""
+    turns_to(p, recipe)
+    if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
+        p.fail(f"{recipe} cannot be made: " + ", ".join(f"{kind} {amount(p, kind)}" for kind in ("wood", "stone", "leaf", "rope", "plank", "canvas")))
+    clicks(p, -250, 244)
+    return closes(p) if recipe in ("axe", "mallet", "rod") else p.wait(12)
+
+
 # ------------------------------------------------------------------------------- the first age
+def finds_book(p):
+    return p.wait(240).take("notebook_ashore").on("has_book")
+
+
 def gathers(p):
-    p.wait(240).take("driftwood_2", "stone_1", "driftwood_1", "stone_2", "driftwood_3")
-    return p.on("step_axe")
+    if not p.is_on("has_book"):
+        finds_book(p)
+    return p.take("driftwood_2", "stone_1", "driftwood_1", "stone_2", "driftwood_3")
 
 
 def knaps(p):
-    p.wait(20).to("bench", 1.7, 0.4)
-    for _ in range(3):
-        p.press("use", 2, 24)
-    return p.on("has_axe")
+    return crafts(p, "axe").on("has_axe").then("make_axe.recipes.Recipe.times == 1")
 
 
 def lights(p):
@@ -255,7 +294,7 @@ def drinks(p):
     p.on("step_water").take("pot").on("has_pot")
     fills(p).on("spring_found")
     boils(p)
-    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").on("step_rod")
+    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk")
 
 
 def fills(p):
@@ -281,19 +320,36 @@ def boils(p):
     return p.to("fire", 1.7, 0.5).press("use").on("pot_there")
 
 
-def finds_wood(p):
-    """One more piece of wood: what the sea left, or a palm."""
+def finds_wood(p, wood=1):
+    """One more piece of wood: what the sea left, or a palm until there are so many."""
     for name in ("driftwood_4", "driftwood_5"):
         if p.see(f"{name}.transform3d.Position.x") is not None:
             return p.take(name)
-    return gathers_wood(p, 1)
+    return gathers_wood(p, wood)
+
+
+def nearest(p, start):
+    """The nearest thing of this name that still lies there."""
+    x, _, z, *_ = p.body()
+    left = [name for name in p.places if name.startswith(start) and p.see(f"{name}.transform3d.Position.x") is not None]
+    return min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))
+
+
+def makes_mallet(p):
+    """Two pieces of wood and a stone."""
+    while amount(p, "wood") < 2:
+        finds_wood(p, 2)
+    if amount(p, "stone") < 1:
+        p.take(nearest(p, "stone_"))
+    return crafts(p, "mallet").on("has_mallet")
 
 
 def makes_rod(p):
-    finds_wood(p.on("step_rod")).take("rope_ashore").to("bench", 1.7, 0.4)
-    for _ in range(3):
-        p.press("use", 2, 24)
-    return p.on("has_rod")
+    if not p.is_on("has_mallet"):
+        makes_mallet(p)
+    if amount(p, "wood") < 1:
+        finds_wood(p)
+    return crafts(p.take("rope_ashore"), "rod").on("has_rod")
 
 
 def catches(p, fish):
@@ -327,7 +383,7 @@ def eats(p):
     for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is eaten where it hangs
         p.on(f"done_{one}", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside)
         p.press("use", 2, 30)
-    return p.on("step_shelter", 400)
+    return p.until("eaten.rules.Number.value", lambda eaten: eaten == 2)
 
 
 def fire_over(p):
@@ -365,9 +421,8 @@ def fells(p, *palms):
 
 
 def builds(p, x, z, away, built, page):
-    """Opens the notebook at `away` from x, z, places what it shows there, then strikes until it stands."""
-    p.press("take_axe").go(x + away[0], z + away[1], 0.8).look(x, ground(x, z), z).press("plan", 2, 30)
-    turns_to(p, page)
+    """Chooses it in the notebook at `away` from x, z, places it there, then strikes until it stands."""
+    crafts(p.press("take_axe").go(x + away[0], z + away[1], 0.8).look(x, ground(x, z), z), page).wait(20)
     before = p.see("planner.build3d.Builder.placed")
     p.press("act", 2, 30)
     p.stands[built] = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
@@ -394,18 +449,17 @@ def raises(p, x, z, built, blows=80):
 
 def shelters(p):
     """Palms, and a roof of their leaves."""
-    gathers_wood(p.on("step_shelter"), 4, 6)
-    return builds(p, *SHELTER, (1, 5), "has_shelter", "plan_shelter").on("step_wood")
+    gathers_wood(p, 4, 6)
+    return builds(p, *SHELTER, (1, 5), "has_shelter", "shelter")
 
 
 def cuts(p):
     """The wood and the leaves of the cabin."""
-    gathers_wood(p.on("step_wood"), 10, 4)
-    return p.on("step_cabin")
+    return gathers_wood(p, 10, 4)
 
 
 def houses(p):
-    return builds(p, *CABIN, (0.5, 5.5), "has_cabin", "plan_cabin")
+    return builds(p, *CABIN, (0.5, 5.5), "has_cabin", "cabin")
 
 
 def goes_to_bed(p):
@@ -601,7 +655,7 @@ def strikes_wreck(p, enough):
 def houses_her(p):
     x, z = HERS
     gathers_wood(p, 8, 6)
-    builds(p, x, z, (5.5, 0), "has_cabin_two", "plan_cabin_two")
+    builds(p, x, z, (5.5, 0), "has_cabin_two", "cabin_two")
     return meets(p.wait(120), "cabin_two_told")
 
 
@@ -609,23 +663,14 @@ def amount(p, kind):
     return p.see(f"{kind}.reserve.Reserve.amount") or 0
 
 
-def turns_to(p, plan):
-    """The page of the notebook: it opens on the last one it showed."""
-    for _ in range(8):
-        if p.see(f"{plan}.build3d.Plan.shown"):
-            return p
-        p.press("next_page", 2, 10)
-    return p.fail(f"no page {plan}")
-
-
 def catches_rain(p):
     """A canvas on four poles, for the rain to come."""
-    return builds(p, *RAIN_AT, (0, 4), "has_rainwater", "plan_rainwater")
+    return builds(p, *RAIN_AT, (0, 4), "has_rainwater", "rainwater")
 
 
 def hangs_up(p):
     gathers_wood(p, 6)
-    return builds(p, *DRYER_AT, (0, 4), "has_dryer", "plan_dryer")
+    return builds(p, *DRYER_AT, (0, 4), "has_dryer", "dryer")
 
 
 def fishes(p, many):
@@ -730,9 +775,8 @@ def burns(p):
     x, z = BEACON
     gathers_wood(p, 20)
     past_the_cabins(p, z)
-    builds(p, x, z, (-4, 3), "has_beacon", "plan_beacon")
+    builds(p, x, z, (-4, 3), "has_beacon", "beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
-    p.reached("beacon_beacon_wood", 20, "wood")
     p.look(x, ground(x, z) + 1.2, z).on("night_falls", 1600).press("use")
     return p.on("beacon_lit").on("raft_comes", 900).on("step_basile", 2400)
 
@@ -752,7 +796,7 @@ def welcomes(p):
             break
         x, _, z = at = p.see(*(f"basile.transform3d.Position.{axis}" for axis in "xyz"))
         p.wait(120).go(x, z, 1.8)
-    return talks(p, "step_house", (0, 0, 0, 0)).then("basile.ride3d.Rider.stage == 0")
+    return talks(p, "basile_home", (0, 0, 0, 0)).then("basile.ride3d.Rider.stage == 0")
 
 
 def around_the_wreck(p, z):
@@ -787,15 +831,11 @@ def quarries(p, stones):
 
 def builds_in_stone(p):
     """Sixty stones, the planks that are left, and the house in its four stages."""
-    p.on("step_house").wait(90)
-    if p.is_on("plan"):                         # the notebook opens by itself
-        p.press("home", 2, 20)
-    quarries(p, 60)
+    quarries(p.on("basile_home").wait(90), 60)
     if amount(p, "plank") < 20:
         strikes_wreck(around_the_wreck(p, 0), lambda: amount(p, "plank") >= 20)
     gathers_wood(around_the_wreck(p, 0), 12, 8)
-    p.then("hud_goal_house_stone.text2d.Text.value == 60").then("hud_goal_house_build.text2d.Text.value == 0")
-    return builds(p, *STONE_HOUSE, (0, 7), "has_house", "plan_house")
+    return builds(p, *STONE_HOUSE, (0, 7), "has_house", "house")
 
 
 def ends(p):
@@ -822,14 +862,28 @@ SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one 
 BY_THE_WRECK = (20.8, -11.7)
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [gathers, knaps, lights, eats_shells, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, is_helped, burns,
+WHOLE = [finds_book, gathers, knaps, lights, eats_shells, drinks, makes_mallet, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, is_helped, burns,
          welcomes, builds_in_stone, ends]
 
 
 def the_first_morning(gerun):
-    p = Player(gerun, "the_first_morning", "Wood and stones, a hatchet, a fire: the first two minutes, from the title.")
+    p = Player(gerun, "the_first_morning", "The notebook, wood and stones, a hatchet, a fire: the first minutes, from the title.")
     lights(knaps(gathers(p)))
     return p.on("step_shells", 400).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
+
+
+def the_notebook(gerun):
+    """The mallet, that there is not enough for, is followed until it is made; a shelter is begun, given up, then placed."""
+    p = knaps(gathers(Player(gerun, "the_notebook", "The notebook: a recipe followed, made, and a place given up then chosen.")))
+    clicks(turns_to(p, "mallet"), 0, 244)
+    closes(p).then("make_mallet.recipes.Recipe.followed == true").then("craft_book_rules.recipes.Book.ready == false").wait(40)
+    makes_mallet(p).then("make_mallet.recipes.Recipe.times == 1").then("craft_book_rules.recipes.Book.followed == 0").wait(30)
+    p.then("hands.phase.Phase.current == 6").wait(180).then("hands.phase.Phase.current == 1")   # seen, then put away
+    gathers_wood(p, 4, 6)
+    clicks(turns_to(p, "shelter"), -250, 244).wait(40).then("hands.phase.Phase.current == 4").press("home", 2, 30)
+    p.then("hands.phase.Phase.current == 1").then("wood.reserve.Reserve.amount >= 4").then("make_shelter.recipes.Recipe.times == 0")
+    builds(p, *SHELTER, (1, 5), "has_shelter", "shelter").wait(30)
+    return p.then("make_shelter.recipes.Recipe.times == 1").then("make_cabin.recipes.Recipe.state == 1").written()
 
 
 def leaves(p):
@@ -855,24 +909,28 @@ def the_play_goes_on(gerun):
     return lights(p).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
 
 
-# What each step comes to, as if it had been played: the facts, not that it was asked. (Who has slept under a roof sees the
+# What each part of the age comes to, as if it had been played: the facts, not that it was asked. Those of story.STEPS wait until
+# they are asked. (Who has slept under a roof sees the
 # raft; the way there and back, where she is not carried along, is only taken as done.)
-AS_IF = {"wake": ["done_wake"], "axe": ["axe_made"], "fire": ["fed", "fed", "lights"], "shells": ["done_shells"], "water": ["done_water"],
-         "rod": ["rod_made"], "fish": ["done_fish"], "shelter": ["shelter_built"], "wood": ["done_wood"], "cabin": ["cabin_built", "rested"],
+AS_IF = {"book": ["got_book"], "axe": ["axe_made"], "fire": ["fed", "fed", "lights"], "shells": ["done_shells"], "water": ["done_water"],
+         "mallet": ["mallet_made"], "rod": ["rod_made"], "fish": ["done_fish"], "shelter": ["shelter_built"], "cabin": ["cabin_built", "rested"],
          "boat": ["boat_built"], "sail": ["done_sail"], "raft": ["done_raft"], "home": ["home_told"], "settle": ["all_settled"],
          "beacon": ["last_view"], "basile": ["welcomed"]}
+MADE = ("book", "axe", "mallet", "rod", "shelter", "cabin", "house")        # of those, what is never asked
 
 
 def skips_to(p, step):
     """Everything before this step is so, as if it had been played. The hatchet is made, for what comes next."""
     p.wait(240)
     names = list(AS_IF)
-    return skips(p, names[:names.index(step)] if step in names else names).on(f"step_{step}")
+    skips(p, names[:names.index(step)] if step in names else names)
+    return p.wait(10) if step in MADE else p.on(f"step_{step}")
 
 
 def skips(p, names):
     for name in names:
-        p.on(f"step_{name}", 1500)
+        if name not in MADE:
+            p.on(f"step_{name}", 1500)
         for fact in AS_IF[name]:
             p.press(fact)
     return p.on("step_basile", 1500) if names[-1:] == ["beacon"] else p     # (the raft comes, and ends it as it lands)
@@ -912,7 +970,7 @@ def the_wrong_sips(gerun):
     p.until(f"{edge}.interact3d.Usable.aimed", bool, 10).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
     fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
     boils(p).wait(30).look(*fire_over(p)).press("use").then("raw_pot.interact3d.Usable.uses == 1").then("water.reserve.Reserve.amount == 0")
-    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").on("step_rod").written()
+    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").written()
 
 
 def the_storm(gerun):
@@ -1058,7 +1116,7 @@ def the_first_night(gerun):
 def the_first_cabin(gerun):
     """A cabin where the player wants it, and a night in it."""
     p = Player(gerun, "the_first_cabin", "Two palms, a cabin, and a night in it.")
-    houses(cuts(skips_to(p, "wood"))).press("night_comes")
+    houses(cuts(skips_to(p, "cabin"))).press("night_comes")
     return sleeps(p).then("has_cabin.toggle.Toggle.on == true").written()
 
 
@@ -1117,7 +1175,7 @@ def walks_up(p):
 def the_hilltop(gerun):
     """Someone who climbs the hill before anything else: the whole island, a smoke in the north, once and for good."""
     p = Player(gerun, "the_hilltop", "Up the trail to the top of the hill, the title and back, and down again.")
-    walks_up(p.wait(240)).then("step_wake.toggle.Toggle.on == true").wait(120)
+    walks_up(p.wait(240)).then("has_book.toggle.Toggle.on == false").wait(120)
     at = p.places["smoke_north"]
     p.look(at["x"], 40, at["z"]).until("think_summit_2.dialogue.Line.times", lambda times: times == 1).wait(200)
     comes_back(leaves(p))
@@ -1126,7 +1184,7 @@ def the_hilltop(gerun):
     for name in (ways[-3], ways[-1], *reversed(ways)):      # there once more: nothing new is thought
         p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
     p.then("think_summit_1.dialogue.Line.times == 1").then("think_summit_2.dialogue.Line.times == 1")
-    return p.then("step_wake.toggle.Toggle.on == true").written()
+    return p.then("has_book.toggle.Toggle.on == false").written()
 
 
 def the_first_palm(gerun):
@@ -1146,9 +1204,9 @@ def the_line_on_the_sand(gerun):
 
 def the_first_noon(gerun):
     p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit and eaten.")
-    for part in WHOLE[:7]:
+    for part in WHOLE[:WHOLE.index(eats) + 1]:
         part(p)
-    return p.then("eaten.rules.Number.value == 2").then("step_shelter.toggle.Toggle.on == true").written()
+    return p.then("eaten.rules.Number.value == 2").then("make_shelter.recipes.Recipe.state == 1").written()
 
 
 def the_whole_age(gerun):

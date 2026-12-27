@@ -24,7 +24,7 @@ WORDS = {   # said here until words_home.py says it
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
-# plan of story.py: what is drawn on the page of the notebook while it is the one chosen
+# plan of book.py: what is drawn on the page of the notebook while one chooses its place
 DRAWN = {"shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
 
 
@@ -160,7 +160,7 @@ def mallet():
 
 
 def changing():
-    """The mallet takes the place of the hatchet before what is being built, which comes back a moment after one turns away.
+    """The mallet, once there is one, takes the place of the hatchet before what is being built, which comes back a moment after one turns away.
     Whoever takes the hatchet there keeps it, until they come back or strike the site with it."""
     building = while_on("site_there", False, "site_done", True)
     at = lambda *phases: {"phase.ActiveIn": {"phases": list(phases)}}
@@ -174,13 +174,14 @@ def changing():
         entity(None, watch("scout", "build3d.Bringer.share", "sees_site", -1, 0.9999, once=False)),
         entity(None, watch("scout", "build3d.Bringer.site", "leaves_site", -1, 0.5, once=False)),
         entity(None, watch("scout", "build3d.Bringer.share", "leaves_site", 0.9999, 2, once=False)),
-        entity(None, press("sees_site", "mallet_due", 6)), entity(None, press("leaves_site", "axe_due", 40)),
+        entity(None, press("sees_site", "mallet_due", 6), while_on("has_mallet")), entity(None, press("leaves_site", "axe_due", 40)),
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
         entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True)),
         entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done")),
         # With the rod or with nothing in hand it waits for a click: one may only be passing by, or fishing.
         entity(None, press("act", "wants_mallet"), building),
-        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_axe")),
+        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_mallet")),
+        entity(None, press("wants_mallet", "no_mallet"), while_on("has_mallet", True)),
         entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod")),
         entity(None, watch("hands", "phase.Phase.current", "mallet_in_hand", PHASE, PHASE, once=False)),
         # Each comes in from the corner of the view.
@@ -188,7 +189,9 @@ def changing():
         entity(None, on("axe_due", "axe", "model3d.InView.fov", AWAY), at("mallet")),
         # The hatchet says what is not for it; on a site, it gives way to the mallet.
         entity(None, press("axe_glances", "glanced"), while_on("site_there", True)),
-        entity(None, press("axe_glances", "mallet_due"), building), entity(None, press("axe_glances", "taps"), while_on("site_done")),
+        entity(None, press("axe_glances", "wants_better"), building),
+        entity(None, press("wants_better", "mallet_due"), while_on("has_mallet")),
+        entity(None, press("wants_better", "no_mallet"), while_on("has_mallet", True)), entity(None, press("axe_glances", "taps"), while_on("site_done")),
     ]
 
 
@@ -200,7 +203,6 @@ def building():
         entity("planner", tag("planner"), at_the_eye, {
             "build3d.Builder": {
                 "open": True, "keep_open": True, "place": "act", "turn_left": "turn_plan", "turn_right": "turn_back",
-                "next": "next_page", "previous": "last_page",
                 "range": 9, "turn_speed": 100, "placed_action": "placed", "refused_action": "refused"},
             "phase.ActiveIn": {"phases": ["plan"]}}),
         entity("carrier", tag("carrier"), at_the_eye, {
@@ -212,8 +214,8 @@ def building():
             "model3d.Model": {"model": f"notebook_{drawn}", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK),
             "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
           for name, drawn in DRAWN.items()],
-        entity("plan_opens", goes("plan", TOOLS, "plan"), while_on("may_plan")),
-        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("placed", "home", "plan")],
+        entity("plan_opens", goes("to_place", TOOLS, "plan")),
+        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("placed", "home")],
     ]
 
 
@@ -226,13 +228,15 @@ def choosing():
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
         entity("axe_made_taken", goes("axe_made", TOOLS, "axe")),
         entity("rod_made_taken", goes("rod_made", TOOLS, "rod")),
+        # Seen for a moment: from then on it comes when it is needed.
+        entity("mallet_made_taken", goes("mallet_made", TOOLS, "mallet")), entity(None, press("mallet_made", "axe_due", 150)),
         entity("take_axe", goes("take_axe", TOOLS, "axe"), while_on("has_axe")),
         entity("take_rod", goes("take_rod", TOOLS, "rod"), while_on("has_rod")),
         entity("next_is_rod", goes("next_tool", ["axe", "mallet"], "rod"), while_on("has_rod")),
         entity("next_is_axe", goes("next_tool", ["empty", "rod"], "axe"), while_on("has_axe")),
     ]
     return takes + [entity(name, tag(name), toggle(made)) for name, made in (("has_axe", "axe_made"),
-                                                                            ("has_rod", "rod_made"))]
+                                                                            ("has_mallet", "mallet_made"), ("has_rod", "rod_made"))]
 
 
 def feel():

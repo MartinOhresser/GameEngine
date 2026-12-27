@@ -16,7 +16,7 @@ import json
 import make_island as isle
 import maelle
 from kit import add, bind, entity, on, press, tag, there_while, track, watch, while_on, xyz
-from pieces import AMOUNT, VALUE, flag, on_ground
+from pieces import AMOUNT, flag, on_ground
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
 FLAT_X, FLAT_Y = "transform2d.Position.x", "transform2d.Position.y"
@@ -240,7 +240,7 @@ def props():
 def solids(start, at):
     """What stands on the beach from the first day, (x, z, how wide)."""
     rocks = [one["components"]["transform3d.Position"] for one in isle.camp(start) if one.get("name", "").startswith("boulder_")]
-    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (*at["fire"], 0.9), (*at["bench"], 0.7), (start[0] - 3.9, start[1] - 22, 0.6),
+    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (*at["fire"], 0.9), (start[0] - 3.9, start[1] - 22, 0.6),
             (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
 
 

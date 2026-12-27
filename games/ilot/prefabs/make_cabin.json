@@ -1,0 +1,32 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_cabin",
+  "components": {
+    "tag.Tag": {"tag": "make_cabin"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "buildings",
+      "order": 4,
+      "picture": 4,
+      "refused_action": "book_refused",
+      "title": "plan.cabin",
+      "text": "plan.cabin.words",
+      "after": "make_shelter",
+      "action": "plans_cabin",
+      "left": 1,
+      "closes": true,
+      "done_by": "cabin_built"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 10, "order": 0, "picture": 0, "keep": true}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 4, "order": 1, "picture": 2, "keep": true}}
+    }
+  ]
+}
