@@ -261,7 +261,7 @@ def house():
         *[entity(None, {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount},
                         "stats.Modifier": {"stat": f"house_{kind}"}}, bind("build3d.Supply.brought", "stats.Modifier.add", copy=True))
           for stage, kinds in enumerate(STAGES) for kind, amount in kinds.items()],
-    ], "house_built")
+    ], "house_built", knock="knocks_house")
     made["parts"] = made["parts"][sum(len(stage) for stage in STAGES):]     # (its Supplies are those above)
     made["components"] |= tag("house")
     return made
@@ -278,7 +278,10 @@ def building():
         entity(None, watch("house_stone", VALUE, "enough_stones", HOUSE["stone"]), during("house")),
         entity(None, watch("house_stone", VALUE, "half_the_stones", HOUSE["stone"] / 2), during("house")),
         entity(None, press("begin_house", "opens_book", 60)), entity(None, press("placed", "house_placed"), during("house")),
-        *HOURS, flag("has_house_site", "house_placed"), flag("has_house", "house_built"),
+        *HOURS, flag("has_house_site", "house_placed"),
+        # Stone first, then wood.
+        flag("in_stone", "house_placed", "house_half"), entity(None, press("knocks_house", "knocks_stone"), while_on("in_stone")),
+        entity(None, press("knocks_house", "knock"), while_on("in_stone", True)), flag("has_house", "house_built"),
         entity(None, on("begin_house", "carrier", "build3d.Bringer.load", LOAD)),
         entity(None, watch("house", "build3d.Site.stage", "first_wall", 1)),
         entity(None, watch("house", "build3d.Site.stage", "house_half", 2)),
@@ -304,7 +307,7 @@ def gathering():
         entity(None, on("house_gathers", "walker", YAW, 0, **{"from": "house", "from_field": "transform3d.Rotation.yaw"})),
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
-        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan"], "empty")) for action in ("house_gathers", "days_fly")],
+        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan", "mallet"], "empty")) for action in ("house_gathers", "days_fly")],
         flag("they_gather", "house_gathers", "whole_camp"),
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),

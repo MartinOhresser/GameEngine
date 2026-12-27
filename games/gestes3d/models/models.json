@@ -60,6 +60,92 @@
    ]
   },
   {
+   "name": "hand_open",
+   "about": "A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow\n    (socket_palm), or lies across it (socket_across, its length from side to side).",
+   "tags": [
+    "hand",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hand_open_a.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.046,
+      -0.268,
+      -0.109
+     ],
+     "max": [
+      0.195,
+      0.045,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "palm"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "hand_open_b.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.195,
+      -0.268,
+      -0.109
+     ],
+     "max": [
+      0.046,
+      0.045,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "palm"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hand_grip",
+   "about": "The right hand closed on something: a handle standing in it (socket_handle), or something that hangs from\n    it by its end (socket_hang, whose +z goes down).",
+   "tags": [
+    "hand",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hand_grip.glb",
+       "triangles": 528
+      }
+     ],
+     "min": [
+      -0.034,
+      -0.433,
+      -0.037
+     ],
+     "max": [
+      0.243,
+      0.046,
+      0.317
+     ],
+     "sockets": [
+      "handle",
+      "hang"
+     ]
+    }
+   ]
+  },
+  {
    "name": "notebook",
    "about": "An open notebook lying on the left hand, its pages up: the thumb holds the left page, the\n    fingers are under the cover. The right page is blank: a notebook_<drawing> at the same place fills it. Its far edge is towards -z, the forearm leaves towards +z.",
    "tags": [

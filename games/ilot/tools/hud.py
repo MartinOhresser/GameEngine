@@ -42,7 +42,7 @@ class words:
     ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
              "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS).items() if key not in words_home.WORDS["fr"]}
     # The names of things, as they are said when one picks them up: "+{value}  Bois".
     THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
               for key in words_home.WORDS["fr"] if key.startswith("gain.")}
@@ -174,13 +174,13 @@ def goals():
 def works():
     """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
     it is."""
-    on = ("carrier", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
-    site = hud.when("carrier", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
-    trough, bar, _ = hud.gauge("hud.strike", "carrier", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
+    on = ("scout", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
+    site = hud.when("scout", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
+    trough, bar, _ = hud.gauge("hud.strike", "scout", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
     strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
-        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "carrier", out_high=255),
+        **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "scout", out_high=255),
         **hud.when("lack_all", "build3d.Shortage.lacking_now", 0, 0.5, on)})
     lacks = lambda kind: hud.when(f"lack_{kind}", LACKING, 0.5, also=on)
     row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
@@ -193,7 +193,7 @@ def works():
                  hud.item(inner, 1, hud.text(f"lacks.{kind}", hud.look.line, GOLD_INK), lacks(kind),
                           bind(LACKING, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
-        "from": "carrier", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
+        "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     return [*counts, trough, bar, *made, strike, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
@@ -258,7 +258,7 @@ def talk():
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm"}
+LEARNT = {"empty": "done_wake", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done"}
 
 
 def helps():
@@ -290,7 +290,7 @@ def news():
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
-        *small("nothing_left", "nothing_left"),
+        *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),

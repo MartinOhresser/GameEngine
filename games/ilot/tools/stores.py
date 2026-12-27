@@ -8,7 +8,11 @@ from pieces import AMOUNT, VALUE, flag, mark, modelled, number, on_ground, piece
 
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
 WEEK = {"dried": 10, "coconut": 8, "water": 14, "wood": 14}
-BROUGHT = "build3d.Supply.brought"
+BROUGHT = AMOUNT
+WORDS = {                           # said here until words_home.py says it
+    "do.store": ("Déposer les provisions", "Put the stores down"),
+    "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
+}
 FALLS, DROPS = (240, 420), 14       # seconds before another coconut falls, and how far one has to be, in metres
 
 
@@ -73,7 +77,7 @@ def drying():
 
 # -------------------------------------------------------------------------------------- the pile
 def week_pile():
-    """Under the shelter: whatever is brought is seen there."""
+    """Under the shelter: one press puts down all that is carried and still asked for, and it is seen there."""
     part = {"transform3d.Position": {}}
 
     def seen(kind, least, model, at, yaw=0, scale=1.0):
@@ -81,9 +85,14 @@ def week_pile():
             "transform3d.Attach": {**xyz(*at), "around": False, "yaw": yaw}, "model3d.Model": {"model": model, "scale": scale},
             "bind.ShownWhen": {"source": BROUGHT, "from": f"week_{kind}", "min": least}, "transform2d.Hidden": {}})
 
-    made = site("week_pile", (2.6, 1.8), 1.2, 1, [{}], [
-        *[entity(f"week_{kind}", tag(f"week_{kind}"), {"build3d.Supply": {"stage": 0, "kind": kind, "amount": amount}})
+    return {"schema_version": 1, "name": "week_pile", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {}, "tag.Tag": {"tag": "week_pile"}, "scatter3d.Clearing": {"radius": 1.9},
+        "reserve.Stash": {"put": "stores", "put_action": "stored"}}, "parts": [
+        *[entity(f"week_{kind}", tag(f"week_{kind}"), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": amount}})
           for kind, amount in WEEK.items()],
+        entity("deposit", part, {
+            "transform3d.Attach": xyz(0, 0.4, 0), "collision3d.Sphere": {"radius": 0.9},
+            "interact3d.Usable": {"prompt": "do.store", "action": "stores", "range": 4}}, while_on("step_settle", False, "has_week", True)),
         # Marked out once stores are asked for: the shelter is there long before.
         *stakes(1.2, 0.8, there_while("step_settle", False, "has_week", True)),
         seen("dried", 1, "panier_c", (-0.95, 0, 0.35), 20), seen("dried", 6, "panier_c", (-0.95, 0, -0.35), 80),
@@ -91,10 +100,7 @@ def week_pile():
         seen("water", 1, "poterie_a", (0.15, 0, 0.4)), seen("water", 6, "poterie_a", (0.2, 0, -0.1), 60),
         seen("water", 11, "poterie_a", (0.15, 0, -0.6), 130),
         seen("wood", 1, "buches_a", (0.9, 0, 0.1), 90), seen("wood", 8, "buches_b", (0.9, 0, -0.5), 90),
-    ], "week_ready")
-    made["components"] |= tag("week_pile")
-    made["components"]["build3d.Site"]["stage_action"] = "pile_done"
-    return made
+    ]}
 
 
 def week(at):
@@ -103,7 +109,11 @@ def week(at):
         {"name": "week_pile", "prefab": "week_pile", "components": {
             "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {},
             **while_on("step_settle")}},
-        flag("has_week", "week_ready"), entity(None, watch("week_pile", "build3d.Site.share", "week_half", 0.5)),
+        flag("has_week", "week_ready"), *[entity(None, watch("week_pile", "reserve.Stash.held", told, sum(WEEK.values()) * share))
+                                          for told, share in (("week_half", 0.5), ("week_ready", 1))],
+        # With empty hands, it says so.
+        flag("just_stored", "stored", "stores_said"), entity(None, press("stores", "stores_told", 4)), entity(None, press("stores", "stores_said", 8)),
+        entity(None, press("stores_told", "nothing_to_store"), while_on("just_stored", True)),
         entity("by_the_pile", tag("by_the_pile"), on_ground(at), {
             "collision3d.Sphere": {"radius": 5}, "collision3d.Sensor": {}}),
         entity("step_week", tag("step_week"), {"toggle.Toggle": {"off": "week_ready"}}),
