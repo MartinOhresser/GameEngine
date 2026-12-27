@@ -1,16 +1,26 @@
 #include "ge/app/app.hpp"
+#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/spawn.hpp"
+#include "ge/ecs/commands.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/inventory/inventory.gen.hpp"
+#include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -18,7 +28,9 @@ namespace {
 namespace camera2d = ge::mod::camera2d;
 namespace grid2d = ge::mod::grid2d;
 namespace inventory = ge::mod::inventory;
+namespace reserve = ge::mod::reserve;
 namespace sprite2d = ge::mod::sprite2d;
+namespace tag = ge::mod::tag;
 namespace text2d = ge::mod::text2d;
 namespace transform2d = ge::mod::transform2d;
 
@@ -41,12 +53,15 @@ struct World {
         text2d::install(app);
         camera2d::install(app);
         grid2d::install(app);
+        reserve::install(app);
+        tag::install(app);
         inventory::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
         app.world().insert_resource(
             ge::app::ActionNames{{"left", "right", "up", "down", "select", "cancel", "pointer_x",
-                                  "pointer_y", "click"}});
+                                  "pointer_y", "click", "use", "drop", "drop_all", "eaten", "moved",
+                                  "used", "dropped", "refused", "gathered", "full"}});
     }
 
     ge::ecs::Entity slot(std::uint32_t container, std::uint32_t index, std::uint32_t accepts = 0,
@@ -429,4 +444,348 @@ TEST_CASE("inventory: a Disabled hand does nothing") {
     h.press("select");
     h.w.app.run_frames(2);
     CHECK(!h.hand().holding);
+}
+
+namespace {
+
+constexpr std::uint32_t wood = 0; // the game's resources
+constexpr std::uint32_t meat = 1;
+constexpr std::uint32_t stack_prefab = 0;  // the game's prefabs: what lies in a slot,
+constexpr std::uint32_t bundle_prefab = 1; // and in the world
+constexpr std::uint32_t use_action = 9;
+constexpr std::uint32_t drop_action = 10;
+constexpr std::uint32_t drop_all_action = 11;
+constexpr std::uint32_t eaten_action = 12;
+constexpr std::uint32_t moved_action = 13;
+
+/// A HandWorld whose backpack lays out reserves, with prefabs for what is made on the way.
+struct StockWorld {
+    HandWorld h;
+    ge::ecs::Entity logs;
+    ge::ecs::Entity food;
+    std::vector<std::string> raised;
+
+    StockWorld() {
+        auto& app = h.w.app;
+        app.set_prefab_spawner([](ge::app::App& made, const ge::app::SpawnRequest& request) {
+            const auto entity = made.world().spawn();
+            inventory::Item item;
+            if (request.prefab == stack_prefab) {
+                item.name = 40U;
+                item.use_text = 41U;
+                item.use_action = eaten_action;
+                item.use_spends = 1U;
+                item.drop_prefab = bundle_prefab;
+            }
+            CHECK(made.world().insert(entity, item));
+            CHECK(made.world().insert(entity, transform2d::Position{request.x, request.y}));
+            const auto& table = *made.world().resource<ge::app::FieldTable>();
+            for (const auto& [index, value] : request.fields) {
+                const auto& entry = table.entries.at(index);
+                CHECK(entry.component->write(made.world(), entity, entry.field,
+                                             ge::app::Scalar{value}));
+            }
+        });
+        app.add_system(ge::app::Stage::FixedUpdate, [this](ge::ecs::World& world) {
+            const auto* actions = world.resource<ge::app::Actions>();
+            for (const char* name :
+                 {"eaten", "moved", "used", "dropped", "refused", "gathered", "full"}) {
+                if (actions->pressed(name)) {
+                    raised.emplace_back(name);
+                }
+            }
+        });
+        CHECK(app.world().despawn(h.flask));
+        auto& hand = *app.world().get<inventory::Hand>(h.cursor);
+        hand.use = use_action;
+        hand.drop = drop_action;
+        hand.drop_all = drop_all_action;
+        hand.moved_action = moved_action;
+        hand.used_action = moved_action + 1U;
+        hand.dropped_action = moved_action + 2U;
+        hand.refused_action = moved_action + 3U;
+        app.world().each<inventory::Gatherer>(
+            [](ge::ecs::Entity /*entity*/, inventory::Gatherer& gatherer) {
+                gatherer.gathered_action = moved_action + 4U;
+                gatherer.full_action = moved_action + 5U;
+            });
+        logs = stock(wood, backpack, potion, 5);
+        food = stock(meat, backpack, key, 5);
+        app.run_frames(1);
+        h.at = app.tick_count();
+    }
+
+    ge::ecs::Entity stock(std::uint32_t resource, std::uint32_t container, std::uint32_t kind,
+                          std::uint32_t max_stack, bool follow_room = true) {
+        auto& world = h.w.app.world();
+        const auto entity = world.spawn();
+        reserve::Reserve held;
+        held.kind = resource;
+        held.amount = 0.0F;
+        held.max = 20.0F;
+        CHECK(world.insert(entity, held));
+        inventory::Stock stock;
+        stock.container = container;
+        stock.kind = kind;
+        stock.max_stack = max_stack;
+        stock.prefab = stack_prefab;
+        stock.follow_room = follow_room;
+        CHECK(world.insert(entity, stock));
+        return entity;
+    }
+
+    void run(std::uint32_t frames = 2) {
+        h.w.app.run_frames(frames);
+        h.at = h.w.app.tick_count();
+    }
+
+    [[nodiscard]] reserve::Reserve& held(ge::ecs::Entity entity) {
+        return *h.w.app.world().get<reserve::Reserve>(entity);
+    }
+
+    /// What the slots of a container hold: "kind:quantity" at each index, "-" when empty.
+    [[nodiscard]] std::string slots(std::uint32_t container = backpack, std::uint32_t count = 4) {
+        std::vector<std::string> seen(count, "-");
+        h.w.app.world().each<const inventory::Item>(
+            [&](ge::ecs::Entity /*entity*/, const inventory::Item& item) {
+                if (item.stored && item.container == container) {
+                    seen.at(item.slot) =
+                        std::to_string(item.kind) + ":" + std::to_string(item.quantity);
+                }
+            });
+        std::string all;
+        for (const std::string& one : seen) {
+            all += (all.empty() ? "" : " ") + one;
+        }
+        return all;
+    }
+
+    /// The loose items there are, and how much they hold.
+    [[nodiscard]] std::vector<ge::ecs::Entity> loose() {
+        std::vector<ge::ecs::Entity> found;
+        h.w.app.world().each<const inventory::Item>(
+            [&](ge::ecs::Entity entity, const inventory::Item& item) {
+                if (!item.stored) {
+                    found.push_back(entity);
+                }
+            });
+        return found;
+    }
+
+    [[nodiscard]] bool heard(const std::string& action) const {
+        return std::ranges::find(raised, action) != raised.end();
+    }
+};
+
+} // namespace
+
+TEST_CASE("inventory: a Stock lays out in slots what a Reserve holds, and follows it") {
+    StockWorld w;
+    CHECK(w.slots() == "- - - -");
+    CHECK(w.held(w.logs).max == 15.0F); // three slots of five: the fourth only takes weapons
+    CHECK(reserve::give(w.h.w.app.world(), wood, 7.0F) == 7.0F);
+    w.run();
+    CHECK(w.slots() == "1:5 1:2 - -");
+    // Another module spends: the last stack loses first.
+    CHECK(reserve::spend(w.h.w.app.world(), wood, 3.0F));
+    w.run();
+    CHECK(w.slots() == "1:4 - - -");
+    CHECK(reserve::give(w.h.w.app.world(), meat, 1.5F) == 1.5F);
+    w.run();
+    CHECK(w.slots() == "1:4 2:1 - -"); // half a one is not seen
+    CHECK(w.held(w.food).amount == 1.5F);
+}
+
+TEST_CASE("inventory: a full bag is a full Reserve, and nothing is lost") {
+    StockWorld w;
+    CHECK(reserve::give(w.h.w.app.world(), wood, 12.0F) == 12.0F);
+    w.run();
+    CHECK(w.slots() == "1:5 1:5 - 1:2");
+    CHECK(w.held(w.logs).max == 15.0F);
+    CHECK(w.held(w.food).max == 0.0F);                           // no slot left for it
+    CHECK(reserve::give(w.h.w.app.world(), meat, 1.0F) == 0.0F); // so it is refused
+    CHECK(reserve::give(w.h.w.app.world(), wood, 9.0F) == 3.0F);
+    // Written past what the slots hold, it waits for room.
+    w.held(w.food).max = 4.0F;
+    w.held(w.food).amount = 4.0F;
+    w.run();
+    CHECK(w.held(w.food).amount == 4.0F);
+    CHECK(w.h.w.app.world().get<inventory::Stock>(w.food)->unplaced == 4U);
+    CHECK(reserve::spend(w.h.w.app.world(), wood, 6.0F));
+    w.run();
+    CHECK(w.slots() == "1:5 1:4 - 2:4");
+    CHECK(w.h.w.app.world().get<inventory::Stock>(w.food)->unplaced == 0U);
+}
+
+TEST_CASE("inventory: moving stacks about changes nothing to the Reserve") {
+    StockWorld w;
+    w.held(w.logs).amount = 7.0F;
+    w.run();
+    w.h.click(105.0F, 40.0F); // the stack of two, in slot 1
+    w.h.click(105.0F, 50.0F); // to slot 3
+    w.run(5);
+    CHECK(w.slots() == "1:5 - - 1:2");
+    CHECK(w.held(w.logs).amount == 7.0F);
+    CHECK(w.heard("moved"));
+    // The slot it left is the first empty one, but the stacks there are fill first.
+    w.held(w.logs).amount = 9.0F;
+    w.run();
+    CHECK(w.slots() == "1:5 - - 1:4");
+}
+
+TEST_CASE("inventory: what goes to another container leaves the Reserve for the one there") {
+    StockWorld w;
+    const auto put_by = w.stock(wood, chest, potion, 5, false);
+    w.held(put_by).max = 4.0F;
+    w.held(w.logs).amount = 5.0F;
+    w.run();
+    w.h.w.request(backpack, 0, chest, 0);
+    w.run();
+    CHECK(w.slots(chest, 1) == "-"); // that chest holds four at most: a stack moves whole
+    w.held(put_by).max = 8.0F;
+    w.h.w.request(backpack, 0, chest, 0);
+    w.run();
+    CHECK(w.slots(chest, 1) == "1:5");
+    CHECK(w.slots() == "- - - -");
+    CHECK(w.held(w.logs).amount == 0.0F);
+    CHECK(w.held(put_by).amount == 5.0F);
+    // Onto another kind, the two swap, and both are counted where they go.
+    w.held(w.food).amount = 2.0F;
+    w.run();
+    w.h.w.request(backpack, 0, chest, 0);
+    w.run();
+    CHECK(w.slots(chest, 1) == "2:2"); // nothing counts it there: it is its own count
+    CHECK(w.slots() == "1:5 - - -");
+    CHECK(w.held(w.food).amount == 0.0F);
+    CHECK(w.held(w.logs).amount == 5.0F);
+    CHECK(w.held(put_by).amount == 0.0F);
+}
+
+TEST_CASE("inventory: an item is used from its slot, and is spent") {
+    StockWorld w;
+    w.held(w.food).amount = 2.0F;
+    w.run();
+    w.h.click(95.0F, 40.0F);
+    w.h.press("cancel");
+    w.h.press("use");
+    w.run(7);
+    CHECK(w.heard("eaten"));
+    CHECK(w.heard("used"));
+    CHECK(w.held(w.food).amount == 1.0F);
+    CHECK(w.slots() == "2:1 - - -");
+    w.h.press("use");
+    w.h.press("use"); // nothing is left there: nothing happens
+    w.run(5);
+    CHECK(w.held(w.food).amount == 0.0F);
+    CHECK(std::ranges::count(w.raised, std::string("eaten")) == 2);
+}
+
+TEST_CASE("inventory: what is dropped lies in the world, and is picked up again once wanted") {
+    StockWorld w;
+    w.held(w.logs).amount = 4.0F;
+    w.run();
+    w.h.click(95.0F, 40.0F);
+    w.h.press("cancel");
+    w.h.press("drop");
+    w.run(7);
+    CHECK(w.heard("dropped"));
+    CHECK(w.held(w.logs).amount == 3.0F);
+    REQUIRE(w.loose().size() == 1U); // a Gatherer is right there: it does not take it back
+    CHECK(w.h.w.get(w.loose()[0])->quantity == 1U);
+    CHECK(w.h.w.get(w.loose()[0])->kind == potion);
+    // The held stack goes whole.
+    w.h.press("select");
+    w.h.press("drop_all");
+    w.run(5);
+    CHECK(!w.h.hand().holding);
+    CHECK(w.held(w.logs).amount == 0.0F);
+    REQUIRE(w.loose().size() == 2U);
+    // Wanted, it comes back wherever it is.
+    for (const auto entity : w.loose()) {
+        w.h.w.app.world().get<transform2d::Position>(entity)->x = 900.0F;
+        w.h.w.app.world().get<inventory::Item>(entity)->wanted = true;
+    }
+    w.run();
+    CHECK(w.heard("gathered"));
+    CHECK(w.loose().empty());
+    CHECK(w.held(w.logs).amount == 4.0F);
+    CHECK(w.held(w.logs).gained == 4.0F);
+    CHECK(w.slots() == "1:4 - - -");
+}
+
+TEST_CASE("inventory: a dropped item is taken again by who comes back to it") {
+    StockWorld w;
+    w.held(w.logs).amount = 1.0F;
+    w.run();
+    w.h.click(95.0F, 40.0F);
+    w.h.press("drop");
+    w.run(5);
+    REQUIRE(w.loose().size() == 1U);
+    auto& at = *w.h.w.app.world().get<transform2d::Position>(w.loose()[0]);
+    at.x = 100.0F;
+    w.run();
+    w.h.w.app.world().get<transform2d::Position>(w.loose()[0])->x = 0.0F;
+    w.run();
+    CHECK(w.loose().empty());
+    CHECK(w.held(w.logs).amount == 1.0F);
+}
+
+TEST_CASE("inventory: a wanted item that finds no room stays where it is, and says so") {
+    StockWorld w;
+    w.held(w.food).amount = 15.0F;
+    w.held(w.food).max = 15.0F;
+    w.run();
+    const auto log = w.h.w.item(potion, 0, 3, 5);
+    auto& item = *w.h.w.app.world().get<inventory::Item>(log);
+    item.wanted = true;
+    w.run();
+    CHECK(w.heard("full"));
+    CHECK(w.h.w.app.world().is_alive(log));
+    CHECK(!w.h.w.get(log)->wanted);
+    // Room for a part of it: that part is taken, the rest stays.
+    CHECK(reserve::spend(w.h.w.app.world(), meat, 5.0F));
+    w.run();
+    w.held(w.logs).amount = 3.0F;
+    w.run();
+    w.h.w.app.world().get<inventory::Item>(log)->wanted = true;
+    w.run();
+    CHECK(w.held(w.logs).amount == 5.0F);
+    CHECK(w.h.w.get(log)->quantity == 1U);
+}
+
+TEST_CASE("inventory: captions tell about the item under the hand") {
+    StockWorld w;
+    std::vector<ge::ecs::Entity> words;
+    for (const std::uint32_t what : {0U, 1U, 2U, 3U}) {
+        words.push_back(w.h.w.app.world().spawn());
+        text2d::Text text;
+        text.string = 7U;
+        CHECK(w.h.w.app.world().insert(words.back(), text));
+        CHECK(w.h.w.app.world().insert(words.back(), inventory::Caption{what, 200U}));
+    }
+    const auto told = [&](std::size_t i) { return *w.h.w.app.world().get<text2d::Text>(words[i]); };
+    w.held(w.food).amount = 3.0F;
+    w.run();
+    CHECK(told(0).alpha == 0U); // over nothing
+    w.h.click(95.0F, 40.0F);
+    w.run(3);
+    CHECK(told(0).alpha == 200U);
+    CHECK(told(0).string == 40U);
+    CHECK(told(0).value == 3.0);
+    CHECK(told(1).string == 41U);
+    CHECK(told(2).string == 7U); // its own words
+    CHECK(told(3).alpha == 200U);
+    // Closed, the bag tells nothing, and its items go with their slots.
+    CHECK(w.h.w.app.world().insert(w.h.cursor, transform2d::Disabled{}));
+    w.h.w.app.world().each<const inventory::Slot>([&](ge::ecs::Entity slot, const auto& /*s*/) {
+        w.h.w.app.world().resource<ge::ecs::Commands>()->insert(slot, transform2d::Hidden{});
+    });
+    w.run(3);
+    CHECK(told(0).alpha == 0U);
+    CHECK(!w.h.hand().holding);
+    std::size_t seen = 0;
+    w.h.w.app.world().each<const inventory::Item>([&](ge::ecs::Entity item, const auto& /*i*/) {
+        seen += w.h.w.app.world().has<transform2d::Hidden>(item) ? 0U : 1U;
+    });
+    CHECK(seen == 0U);
 }

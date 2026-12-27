@@ -31,7 +31,7 @@ struct Slot {
     [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-/// Something that can be carried. kind names an item of the game's "item_kind" list; categories is the set of categories it belongs to; quantity is the size of the stack and max_stack the most that one stack of this kind holds (1 for things that do not stack). While stored is false the item lies in the world and a Gatherer can pick it up; once stored it is in the slot at the address container and slot, and is shown there (as part of the interface, not of the world): its Position follows the slot's, its Sprite and its Text become screen ones, and a Text on the item shows the quantity (put {value} in the text) while stored and is invisible while the item lies in the world. Slot indexes of a container are 0, 1, 2... without gaps.
+/// Something that can be carried. kind names an item of the game's "item_kind" list; categories is the set of categories it belongs to; quantity is the size of the stack and max_stack the most that one stack of this kind holds (1 for things that do not stack). While stored is false the item lies in the world and a Gatherer can pick it up: within its reach, or from anywhere once wanted is true (whatever says it is asked for: an interact3d.Usable whose field is "inventory.Item.wanted", a rule). Once stored it is in the slot at the address container and slot, and is shown there (as part of the interface, not of the world): its Position follows the slot's, it is transform2d.Hidden while its slot is, its Sprite and its Text become screen ones, and a Text on the item shows the quantity (put {value} in the text) while stored and is invisible while the item lies in the world. Slot indexes of a container are 0, 1, 2... without gaps. name is the game's text for it and use_text what using it does ("Eat", "Hold"), for a Caption. When a Hand uses it, use_action is raised (none: it cannot be used) and use_spends of it are gone. When a Hand drops it, an entity is made from drop_prefab (none: it cannot be dropped), whose Item gets the quantity, the kind and the categories; dropped is then true until every Gatherer has been out of reach once, so that it is not picked up at once.
 struct Item {
     std::uint32_t kind = 0U;
     std::uint32_t categories = 0U;
@@ -40,6 +40,13 @@ struct Item {
     bool stored = false;
     std::uint32_t container = 0U;
     std::uint32_t slot = 0U;
+    std::uint32_t name = 4294967295U;
+    std::uint32_t use_text = 4294967295U;
+    std::uint32_t use_action = 4294967295U;
+    std::uint32_t use_spends = 0U;
+    std::uint32_t drop_prefab = 4294967295U;
+    bool wanted = false;
+    bool dropped = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
@@ -49,19 +56,30 @@ struct Item {
         hasher.add(stored);
         hasher.add(container);
         hasher.add(slot);
+        hasher.add(name);
+        hasher.add(use_text);
+        hasher.add(use_action);
+        hasher.add(use_spends);
+        hasher.add(drop_prefab);
+        hasher.add(wanted);
+        hasher.add(dropped);
     }
 
     [[nodiscard]] friend bool operator==(const Item&, const Item&) = default;
 };
 
-/// Picks up the items that lie within radius of its Position into the container: each goes onto a stack of the same kind that has room, else into the first empty slot that accepts it. An item no slot can take stays where it is.
+/// Picks up the items that lie within radius of its Position, and the ones that are wanted wherever they lie, into the container: each goes onto a stack of the same kind that has room, else into the first empty slot that accepts it, and into the reserve.Reserve of the kind when a Stock lays one out in that container. gathered_action is raised when something was taken; when a wanted item finds no room, it stays, is not wanted any more and full_action is raised. An item no slot can take stays where it is. Actions left out are none.
 struct Gatherer {
     std::uint32_t container = 0U;
     float radius = 16.0F;
+    std::uint32_t gathered_action = 4294967295U;
+    std::uint32_t full_action = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(container);
         hasher.add(radius);
+        hasher.add(gathered_action);
+        hasher.add(full_action);
     }
 
     [[nodiscard]] friend bool operator==(const Gatherer&, const Gatherer&) = default;
@@ -86,10 +104,18 @@ struct Transfer {
     [[nodiscard]] friend bool operator==(const Transfer&, const Transfer&) = default;
 };
 
-/// Picks items up and puts them down on the cells of a board. Give the same entity a grid2d.GridCursor (the pointer, the keys or a pad move it) and give each Slot a grid2d.GridPos on that board: the slot under the Hand is the one on the cursor's cell. A click (or accept) of the cursor, or the action select, picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); select acts on the cursor's last cell even when the pointer has left the board. On a cell without a slot nothing happens. cancel lets go. The slots of one board may belong to several containers (a hotbar above a backpack, a bag beside a chest): the Hand moves items between them. An action left out is none: it does nothing. The Hand's own Position is put at the centre of the cell (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held, the one of held_container and held_slot. A Disabled Hand does nothing.
+/// Picks items up and puts them down on the cells of a board. Give the same entity a grid2d.GridCursor (the pointer, the keys or a pad move it) and give each Slot a grid2d.GridPos on that board: the slot under the Hand is the one on the cursor's cell. A click (or accept) of the cursor, or the action select, picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); select acts on the cursor's last cell even when the pointer has left the board. On a cell without a slot nothing happens. cancel lets go. use uses the item under the cursor (see Item: used_action is raised too, whatever the item; an item without a use_action cannot be used), drop puts one of it into the world and drop_all the whole stack (of the held item while one is held): what is made appears at the transform2d.Position of the entity that answers to drop_from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). moved_action, dropped_action and refused_action tell what happened, for a sound. The slots of one board may belong to several containers (a hotbar above a backpack, a bag beside a chest): the Hand moves items between them. An action left out is none: it does nothing. The Hand's own Position is put at the centre of the cell (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held, the one of held_container and held_slot. A Disabled Hand does nothing and lets go.
 struct Hand {
     std::uint32_t select = 4294967295U;
     std::uint32_t cancel = 4294967295U;
+    std::uint32_t use = 4294967295U;
+    std::uint32_t drop = 4294967295U;
+    std::uint32_t drop_all = 4294967295U;
+    std::uint32_t drop_from = 4294967295U;
+    std::uint32_t moved_action = 4294967295U;
+    std::uint32_t used_action = 4294967295U;
+    std::uint32_t dropped_action = 4294967295U;
+    std::uint32_t refused_action = 4294967295U;
     std::uint32_t cursor_frame = 0U;
     std::uint32_t holding_frame = 0U;
     bool holding = false;
@@ -99,6 +125,14 @@ struct Hand {
     void hash(::ge::Hasher& hasher) const {
         hasher.add(select);
         hasher.add(cancel);
+        hasher.add(use);
+        hasher.add(drop);
+        hasher.add(drop_all);
+        hasher.add(drop_from);
+        hasher.add(moved_action);
+        hasher.add(used_action);
+        hasher.add(dropped_action);
+        hasher.add(refused_action);
         hasher.add(cursor_frame);
         hasher.add(holding_frame);
         hasher.add(holding);
@@ -109,7 +143,45 @@ struct Hand {
     [[nodiscard]] friend bool operator==(const Hand&, const Hand&) = default;
 };
 
-/// Picks up or puts down the item under the cursor of every Hand, and puts the Hand on the cell.
+/// Lays out in the slots of container what the reserve.Reserve of the same entity holds, as stacks of the item kind: the Reserve is the only count, and whatever spends or gives (a cost, a building site, a recipe, a rule) goes on using it. Every tick the stacks of the kind are made to agree with it: when it went up they fill, then a new one, made from prefab, takes the first empty slot that accepts it; when it went down the last stack loses first. Moving stacks about changes nothing to the Reserve; what a Hand uses or drops, and what goes to another container, leaves it (and enters the Reserve of a Stock of the same kind there, a chest's). categories and max_stack are those of the items it makes; what they look like, their names and their uses come from the prefab (with an Item, a Sprite, a Text; give it a transform2d.Hidden so that it is not seen before it is in its slot). Only whole units are shown: 3.5 shows 3. placed is how many are in slots and unplaced how many have found none: nothing is lost, they wait in the Reserve. With follow_room, the max of the Reserve is kept at what the slots can hold, empty ones included, so that whatever looks at the room left in it knows when the bag is full.
+struct Stock {
+    std::uint32_t container = 0U;
+    std::uint32_t kind = 0U;
+    std::uint32_t categories = 0U;
+    std::uint32_t max_stack = 99U;
+    std::uint32_t prefab = 4294967295U;
+    bool follow_room = false;
+    std::uint32_t placed = 0U;
+    std::uint32_t unplaced = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(container);
+        hasher.add(kind);
+        hasher.add(categories);
+        hasher.add(max_stack);
+        hasher.add(prefab);
+        hasher.add(follow_room);
+        hasher.add(placed);
+        hasher.add(unplaced);
+    }
+
+    [[nodiscard]] friend bool operator==(const Stock&, const Stock&) = default;
+};
+
+/// Makes the text2d.Text of the entity tell about the item that is under the oldest Hand that is not Disabled (the held one while one is held): what 0 shows its name, 1 what using it does (its use_text), 2 its own text while the item can be dropped, 3 its own text while it can be used (the key to press, beside the words). {value} is its quantity. It is invisible (alpha 0) when there is nothing to tell, and shown at alpha otherwise.
+struct Caption {
+    std::uint32_t what = 0U;
+    std::uint32_t alpha = 255U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(what);
+        hasher.add(alpha);
+    }
+
+    [[nodiscard]] friend bool operator==(const Caption&, const Caption&) = default;
+};
+
+/// Picks up, puts down, uses or drops the item under the cursor of every Hand, and puts the Hand on the cell.
 /// Runs in FixedUpdate.
 void hand(::ge::ecs::World& world);
 
@@ -121,9 +193,17 @@ void transfer(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void gather(::ge::ecs::World& world);
 
+/// Makes the stacks of every Stock agree with its Reserve. List inventory after the modules that spend and give, so that the slots show this tick's count.
+/// Runs in FixedUpdate.
+void lay_out(::ge::ecs::World& world);
+
 /// Shows each stored item on its slot, as part of the interface, and each loose item in the world.
 /// Runs in FixedUpdate.
 void show(::ge::ecs::World& world);
+
+/// Writes what every Caption tells about the item under the Hand.
+/// Runs in FixedUpdate.
+void caption(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

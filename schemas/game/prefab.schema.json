@@ -5051,6 +5051,29 @@
           },
           "additionalProperties": false
         },
+        "interact3d.PutDown": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "distance": {
+              "type": "number"
+            },
+            "spread": {
+              "type": "number"
+            },
+            "fall": {
+              "type": "number"
+            },
+            "above": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "inventory.Slot": {
           "type": "object",
           "properties": {
@@ -5115,6 +5138,37 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "name": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_spends": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "wanted": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -5129,6 +5183,16 @@
             },
             "radius": {
               "type": "number"
+            },
+            "gathered_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "full_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -5177,6 +5241,46 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "use": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_all": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "moved_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "used_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "dropped_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "cursor_frame": {
               "type": "integer",
               "minimum": 0,
@@ -5196,6 +5300,66 @@
               "maximum": 4294967295
             },
             "held_slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "inventory.Stock": {
+          "type": "object",
+          "properties": {
+            "container": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "categories": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max_stack": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "follow_room": {
+              "type": "boolean"
+            },
+            "placed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "unplaced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "inventory.Caption": {
+          "type": "object",
+          "properties": {
+            "what": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "alpha": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -19323,6 +19487,29 @@
                 },
                 "additionalProperties": false
               },
+              "interact3d.PutDown": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "distance": {
+                    "type": "number"
+                  },
+                  "spread": {
+                    "type": "number"
+                  },
+                  "fall": {
+                    "type": "number"
+                  },
+                  "above": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "inventory.Slot": {
                 "type": "object",
                 "properties": {
@@ -19387,6 +19574,37 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "name": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_spends": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wanted": {
+                    "type": "boolean"
+                  },
+                  "dropped": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -19401,6 +19619,16 @@
                   },
                   "radius": {
                     "type": "number"
+                  },
+                  "gathered_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "full_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -19449,6 +19677,46 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "use": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_all": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "moved_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "used_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "dropped_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "cursor_frame": {
                     "type": "integer",
                     "minimum": 0,
@@ -19468,6 +19736,66 @@
                     "maximum": 4294967295
                   },
                   "held_slot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "inventory.Stock": {
+                "type": "object",
+                "properties": {
+                  "container": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "categories": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max_stack": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "follow_room": {
+                    "type": "boolean"
+                  },
+                  "placed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "unplaced": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "inventory.Caption": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "alpha": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

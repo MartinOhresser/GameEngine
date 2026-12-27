@@ -77,6 +77,29 @@ struct Prompt {
     [[nodiscard]] friend bool operator==(const Prompt&, const Prompt&) = default;
 };
 
+/// Puts the entity down in front of whoever drops it, once, as it is made (the component is then removed): something taken out of a bag, a tool laid at one's feet, a sign planted. It goes distance world units in front of the entity that answers to from (a tag.Tag, with a transform3d.Position; only the way it faces along the ground counts), turned by up to spread degrees to either side at random, so that several do not lie in one another. A Solid in the way stops it short, and it comes down onto the first Solid under it within fall world units, its transform3d.Position above over it; with nothing under it, it is left at the height of from (on a relief, give it a terrain3d.OnGround). Its yaw becomes the one of from. While no entity answers to from, it waits.
+struct PutDown {
+    std::uint32_t from = 4294967295U;
+    float distance = 1.0F;
+    float spread = 0.0F;
+    float fall = 5.0F;
+    float above = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(from);
+        hasher.add(distance);
+        hasher.add(spread);
+        hasher.add(fall);
+        hasher.add(above);
+    }
+
+    [[nodiscard]] friend bool operator==(const PutDown&, const PutDown&) = default;
+};
+
+/// Puts every new PutDown entity in front of whoever drops it, and removes the component. It runs before transform3d places the parts, so that they are never seen elsewhere.
+/// Runs in FixedUpdate.
+void put_down(::ge::ecs::World& world);
+
 /// Finds what every Aim aims at, marks it, and uses it when the use action is pressed or the eye dwelt on it. List interact3d after the module that moves the eye (fps3d) so that it aims from where the eye is this tick.
 /// Runs in FixedUpdate.
 void aim(::ge::ecs::World& world);
