@@ -3,6 +3,7 @@
 // The letters of a text laid out on their lines, and how much room they take: to draw a Text, and
 // for the modules that put something around it or beside it. Header only.
 
+#include "ge/app/control_label.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/text.hpp"
@@ -201,13 +202,16 @@ inline std::vector<Line> layout(const app::FontInfo& font, const std::string& wo
 
 /// The words to write: an item of a list filled at run time when the entity has a
 /// `Dynamic` that names one (nothing when the item does not exist), else the text
-/// of the game's strings.
+/// of the game's strings, its {key:...} replaced by the player's keys.
 inline std::optional<std::string> words_of(ecs::World& world, ecs::Entity entity,
                                            const app::TextTable& table, const Text& text) {
     const Dynamic* dynamic = world.get<Dynamic>(entity);
     if (dynamic == nullptr || dynamic->list == 4294967295U) {
-        return text.string < table.texts.size() ? std::optional(table.texts[text.string])
-                                                : std::nullopt;
+        if (text.string >= table.texts.size()) {
+            return std::nullopt;
+        }
+        return app::with_keys(table.texts[text.string], world.resource<app::ListNames>(), &table,
+                              world.resource<app::Settings>());
     }
     const auto* names = world.resource<app::ListNames>();
     const auto* lists = world.resource<app::RuntimeLists>();
