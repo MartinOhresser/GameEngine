@@ -23,9 +23,8 @@ def pot(wreck):
     """Thrown up by the sea, by the wreck."""
     at = settle.by_the_wreck(wreck, -12, 7)
     return [
-        entity("pot", on_ground(at, -0.05, lean=1), {
-            "transform3d.Rotation": {"yaw": 35}, "model3d.Model": {"model": "marmite", "scale": 0.9},
-            "model3d.Switch": {"part": "eau", "part2": "bouillons"}, "collision3d.Sphere": {"radius": 0.8},
+        entity("pot", on_ground(at, -0.02, lean=1), {
+            "transform3d.Rotation": {"yaw": 35}, "model3d.Model": {"model": "marmite_echouee"}, "collision3d.Sphere": {"radius": 0.8},
             "interact3d.Usable": {"prompt": "do.pot", "action": "got_pot", "vanish": True}}),
         flag("has_pot", "got_pot"), mark("pot", at, 2.0, there_while("step_water", False, "has_pot", True)),
     ]
@@ -42,7 +41,7 @@ def trail():
 
 
 def spring():
-    """Where the pot is filled, as often as one likes."""
+    """Water that comes out of the rock, into a pool: where the pot is filled, as often as one likes."""
     unseen = there_while("has_pot", False, "spring_found", True)
     return [
         # A niche in the slope: water lies flat.
@@ -52,6 +51,8 @@ def spring():
             "transform3d.Rotation": {"yaw": 90}, "model3d.Model": {"model": "source", "scale": 1.3},
             "collision3d.Box": {"width": 2.6, "height": 1.0, "depth": 2.0}, "collision3d.Solid": {},
             "scatter3d.Clearing": {"radius": 5}}),
+        entity("spring_rock", on_ground((SPRING[0] - 1.6, SPRING[1]), 0.9), {
+            "transform3d.Rotation": {"yaw": 90}, "collision3d.Box": {"width": 4.4, "height": 2.2, "depth": 1.2}, "collision3d.Solid": {}}),
         entity("heard_spring", on_ground(SPRING, 0.5), {
             "sound.Loop": {"sound": "brook", "fade": 1.5}, "sound3d.Source": {"full": 3, "reach": 34}}),
         entity("spring_near", on_ground(SPRING), {
