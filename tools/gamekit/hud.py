@@ -36,7 +36,8 @@ class Look:
 
 # The boxes, by their number in the atlas hud_box: name, corner (pixels), margin, radius.
 BOXES = {"pill": (24, 1, 99), "panel": (18, 1, 12), "key": (10, 1, 6), "row": (13, 1, 9), "row_on": (13, 1, 9),
-         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99), "talk": (18, 1, 12)}
+         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99), "talk": (18, 1, 12),
+         "cell": (13, 1, 7), "cell_on": (13, 1, 7)}  # (on paper)
 SIGNS = ["dot", "ring", "diamond", "todo", "done", "next", "before", "after", "sun", "moon", "touch", "use", "jump",
          "book", "pause", "run"]
 
@@ -570,6 +571,7 @@ class Hud:
             "key": (look.key, (255, 255, 255, 0.5), 1.0), "row": ((255, 255, 255, 0.07), (255, 255, 255, 0.10), 1.0),
             "row_on": ((*look.mark, 0.26), (*look.mark, 0.95), 1.6), "bar": ((10, 14, 20, 0.6), look.edge, 1.0),
             "talk": ((*look.glass[:3], 0.68), look.edge, 1.0),
+            "cell": ((*look.paper_ink, 0.08), (*look.paper_ink, 0.3), 1.0), "cell_on": ((236, 170, 72, 0.4), (178, 116, 44, 1.0), 2.0),
             "paper": ((*look.paper, 1.0), (122, 92, 62, 0.35), 1.2)}.get(name, (look.glass, look.edge, 1.0))
         half = width * k / 2
 
