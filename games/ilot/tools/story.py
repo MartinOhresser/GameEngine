@@ -335,10 +335,19 @@ DAYLIGHT = {name: ambiance.indoors(f"{name}_light") for name in ("cabin", "cabin
 CABIN_STANDS = 0.35  # of the unevenness of its ground, taken by its posts: the sand does not come through the floor
 
 
+def ramp(first, wide, top, foot, thick=0.3):
+    """What is walked on over steps, whose treads are shorter than the walker is wide: from top to foot, each (y, z)."""
+    leans, middle = math.atan2(top[0] - foot[0], foot[1] - top[1]), [(a + b) / 2 for a, b in zip(top, foot)]
+    made = wall(first, (0, middle[0] - thick / 2 * math.cos(leans), middle[1] - thick / 2 * math.sin(leans)),
+                (wide, thick, math.dist(top, foot)))
+    made["components"]["transform3d.Attach"].update(pitch=round(math.degrees(leans), 2), around=False)
+    return made
+
+
 def cabin_parts(name):
     """What a cabin is made of: its floor, its frame, its walls and its roof, and the light in it."""
     floor = [wall(1, (0, 0.3, 0), (4.2, 0.75, 3.5)), wall(1, (0, 0.12, 2.05), (1.3, 0.55, 0.7)),
-             wall(1, (0, -0.21, 2.65), (1.3, 0.58, 0.5))]     # (that one for a door that looks down the slope)
+             ramp(1, 1.3, (0.395, 2.4), (-0.42, 3.55))]    # over steps half in the sand, for a door that looks down the slope
     walls = [wall(3, (0, 1.7, -1.7), (4.2, 2.4, 0.16)), wall(3, (-2.05, 1.7, 0), (0.16, 2.4, 3.4)),
              wall(3, (2.05, 1.7, 0), (0.16, 2.4, 3.4)), wall(3, (-1.35, 1.7, 1.75), (1.5, 2.4, 0.16)),
              wall(3, (1.35, 1.7, 1.75), (1.5, 2.4, 0.16))]
