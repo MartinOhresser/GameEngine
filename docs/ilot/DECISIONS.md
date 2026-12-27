@@ -181,6 +181,21 @@ Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglai
 - **On entre dans la maison finie** : sa porte est dessinée ouverte, sans animation. Dedans, un âtre, un lit, un coffre et une table, qui ne servent encore à rien. Le jour y entre comme dans les cabanes, et un petit feu brûle le soir.
 - **Le changement d'âge** : le soir venu, les trois sont devant la porte. Les jours défilent sur la maison, puis sur la plage entière, et le titre est donné : « Chef de famille ».
 
+### Le temps libre (27 décembre 2026, première étape de [AGE0_LIBRE.md](AGE0_LIBRE.md))
+
+Ce qui suit remplace « Le jour suit l'histoire », « Une seule nuit de feu » et les points dorés des sections plus haut. Choix pris par défaut :
+
+- **Les heures passent seules dès le réveil.** Le premier jour dure 15 minutes, de l'aube à la nuit ; les suivants 9 minutes, et les nuits 3.
+- **L'histoire suit des faits, plus des étapes.** On dort sous un toit dès qu'il fait nuit, sans rien devoir au feu. Le radeau est là au matin de la première nuit sous un toit.
+- **Se réveiller près du feu après s'être évanoui n'est pas une nuit sous un toit** : le radeau n'en vient pas.
+- **Il pleut la nuit une fois le récupérateur ou la cabane de Maëlle bâtis**, et plus une fois le grand feu dressé, jusqu'à l'arrivée de Basile. Qui dort déjà n'est pas mouillé.
+- **L'orage vient la première nuit après la cabane de Maëlle.** Si le grand feu est dressé avant, il ne vient pas.
+- **Les pages du carnet arrivent avec ce qui les rend utiles** : l'abri avec la hachette, la cabane avec l'abri, les trois ouvrages de Maëlle quand elle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
+- **Aucune pensée ne donne d'ordre ni de quantité** : elles disent ce qu'on ressent, au moment où la chose arrive. Celles qui relançaient au bout de deux minutes sont parties.
+- **Un seul point doré reste**, là où va le premier feu : il n'y a encore rien à y voir. Il partira avec le feu qu'on pose soi-même.
+- **La liste d'objectifs reste à l'écran** jusqu'au carnet des recettes. Une ligne déjà faite est passée toute seule.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 7).
+
 ## Le plan des âges revu par Martin (23 décembre 2026)
 
 Martin a rempli le tableau des âges. [AGES.md](AGES.md) le suit. Ce qui change :

@@ -24,15 +24,11 @@ BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 HER_SIDE = 4.6                      # metres from the middle of her cabin to where she looks at it, on the side of the sea
 
 
-PLACED = ("cabin_two", "rainwater", "dryer")    # the pages of the notebook
+PLACED = ("cabin_two", "rainwater", "dryer")    # the pages of the notebook she brings
 
 
 def flag(name, turned_on, off=None, *more):
     return entity(name, tag(name), toggle(turned_on, off), *more)
-
-
-def during(*also):
-    return while_on("step_settle", False, *also)
 
 
 def by_the_wreck(wreck, along, out):
@@ -69,7 +65,7 @@ def wreck_prefab():
         # it only says that the hatchet is not enough.
         *[part(f"{whose}_{name}", box(*(side + 0.2 for side in size)), when,
                {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": answer}}, at=at)
-          for whose, answer, when in (("hers", "not_yet", there_while("step_settle", False, "wreck_told", True)),
+          for whose, answer, when in (("hers", "not_yet", there_while("she_is_home", False, "wreck_told", True)),
                                       ("nobodys", "wreck_solid", there_while("wreck_nobodys")))
           for name, size, at in (("hull", (11.4, 4, 5.2), (-4.4, 1.6, -0.6)), ("ribs", (8, 2.4, 2.6), (5.4, 1, -0.9)))],
         *[part(f"dust_{i}", {"strike3d.Stage": {"over": round(over, 4), "upto": round(upto, 4)}, "particles3d.Emitter": {
@@ -79,7 +75,7 @@ def wreck_prefab():
     ]}
 
 
-def wreck(at, mark):
+def wreck(at):
     """What it gives as it goes, and where to strike it."""
     given = []
     for load in range(1, LOADS + 1):
@@ -93,16 +89,14 @@ def wreck(at, mark):
         {"name": "wreck", "prefab": "wreck", "components": {
             "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": WRECK_YAW}}},
         *given, entity(None, press("not_yet", "knock")), entity(None, press("wreck_solid", "knock")),
-        entity("wreck_nobodys", tag("wreck_nobodys"), {"toggle.Toggle": {"on": True, "off": "begin_settle"}}),
+        entity("wreck_nobodys", tag("wreck_nobodys"), {"toggle.Toggle": {"on": True, "off": "home_told"}}),
         flag("wreck_told", "wreck_is_told"), flag("wreck_down", "keel_reached"),
-        mark("wreck", by_the_wreck(at, -4, 2.6), 2.2, there_while("wreck_told", False, "wreck_down", True), near=5),
     ]
 
 
 # -------------------------------------------------------------------------------------- Maelle
 def ear():
-    """What is spoken to, on her body (docs/GESTES.md: a shape at the height of the chest), and the golden point over
-    her head when she has something to say."""
+    """What is spoken to, on her body (docs/GESTES.md: a shape at the height of the chest)."""
     part = {"transform3d.Position": {}}
     listens = entity("ear", part, {
         "transform3d.Attach": xyz(0, 0.25, 0), "collision3d.Sphere": {"radius": 0.7},
@@ -110,16 +104,12 @@ def ear():
     return listens
 
 
-def over_her(name, spark, *when):
-    return entity(f"mark_{name}", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, spark, *when)
-
-
 def talks():
     """What is said when one comes to her: first of her ship, then what goes with what is being done
     (words_home.AGAIN)."""
     return [
         # From her first morning until all three stand before the house.
-        flag("she_listens", "begin_settle", "house_gathers"),
+        flag("she_listens", "home_told", "house_gathers"),
         # Her ship: nothing of it is touched before.
         entity(None, press("talk_maelle", "talk_wreck"), while_on("wreck_told", True)),
         flag("of_her_ship", "talk_wreck", "wreck_is_told"),
@@ -148,23 +138,15 @@ def asked(*works):
 
 
 # ------------------------------------------------------------------------------------ the thread
-def everything(wreck_at, mark):
+def everything(wreck_at):
     done = {"salvage": "keel_reached", "cabin_two": "she_thanked", "rainwater": "rainwater_built", "dryer": "dryer_built",
             "week": "week_ready"}
     return [
-        *wreck(wreck_at, mark), *talks(),
+        *wreck(wreck_at), *talks(),
         flag("has_cabin_two", "cabin_two_built"), flag("cabin_two_told", "she_thanked"),
         # Each work has its word as it begins, whichever comes first.
-        entity(None, press("begin_settle", "salvage_near", 660)),
-        entity(None, press("salvage_near", "begin_salvage"), while_on("wreck_told", True, "held_still", True)),
         entity(None, press("load_2", "begin_cabin_two", 260)),
         entity(None, press(f"load_{SAIL}", "begin_rainwater", 260)), entity(None, press("load_6", "begin_dryer", 260)),
-        # The notebook is spoken of each time there is enough for one more of its pages.
-        *[entity(None, press(f"load_{load}", "opens_book", 30), while_on("all_placed", True)) for load in (3, 5, 7)],
-        *[entity(None, watch(f"plan_{name}", "build3d.Plan.left", f"{name}_placed", 0, 0)) for name in PLACED],
-        entity("placed_there", tag("placed_there"), {"rules.Number": {}}),
-        *[entity(None, add(f"{name}_placed", "placed_there", VALUE, 1)) for name in PLACED],
-        entity(None, watch("placed_there", VALUE, "none_to_place", len(PLACED))), flag("all_placed", "none_to_place"),
         # Her cabin is placed: she comes to see, and stands on the side of the sea.
         entity(None, watch("cabin_two", "build3d.Site.stage", "cabin_two_half", 1)),
         # What the next one takes is said until it is placed, one at a time.
@@ -181,5 +163,5 @@ def everything(wreck_at, mark):
         # All of it is done.
         entity("settled", tag("settled"), {"rules.Number": {}}),
         *[entity(None, add(done[work], "settled", VALUE, 1)) for work in NEEDED],
-        entity(None, watch("settled", VALUE, "all_settled", len(NEEDED))), entity(None, press("all_settled", "done_settle", 90)),
+        entity(None, watch("settled", VALUE, "all_settled", len(NEEDED))), flag("has_settled", "all_settled"),
     ]

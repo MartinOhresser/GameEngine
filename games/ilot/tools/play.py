@@ -263,8 +263,8 @@ def fills(p):
     if not p.is_on("has_pot"):      # (whoever skipped the first morning)
         p.take("pot").on("has_pot")
     p.go(FOOT[0], FOOT[1], 1.2)
-    for name in ("mark_way_1", "mark_way_2"):
-        p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
+    for x, z in WAY:
+        p.climb(x, z, 1.5)
     at = p.places["spring"]
     p.climb(at["x"], at["z"], 2.8).look(at["x"], p.height("spring") + 0.5, at["z"])
     return p.press("use").on("pot_full")
@@ -272,8 +272,8 @@ def fills(p):
 
 def boils(p):
     """Down again, the pot over the fire."""
-    for name in ("mark_way_2", "mark_way_1"):
-        p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
+    for x, z in reversed(WAY):
+        p.climb(x, z, 1.5)
     if p.is_on("fire_low"):
         saves_fire(p)
     if amount(p, "wood") < 1:
@@ -320,9 +320,7 @@ def catches(p, fish):
 
 def eats(p):
     p.on("step_fish")
-    shore = p.places["mark_shore"]
-    p.go(shore["x"] - 1, shore["z"], 0.8)
-    p.look(shore["x"] + 12, 0, shore["z"])
+    p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1])
     catches(p, 2)
     p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30).reached("fish_fish", 2, "fish")
     x, y, z = fire_over(p)
@@ -366,11 +364,10 @@ def fells(p, *palms):
     return p
 
 
-def builds(p, x, z, away, built, page=None):
+def builds(p, x, z, away, built, page):
     """Opens the notebook at `away` from x, z, places what it shows there, then strikes until it stands."""
     p.press("take_axe").go(x + away[0], z + away[1], 0.8).look(x, ground(x, z), z).press("plan", 2, 30)
-    if page:
-        turns_to(p, page)
+    turns_to(p, page)
     before = p.see("planner.build3d.Builder.placed")
     p.press("act", 2, 30)
     p.stands[built] = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
@@ -396,14 +393,9 @@ def raises(p, x, z, built, blows=80):
 
 
 def shelters(p):
-    """The first evening: palms, a roof of their leaves, two logs for the fire, and to bed."""
-    p.on("step_shelter")
-    gathers_wood(p, 4, 6)
-    builds(p, *SHELTER, (1, 5), "has_shelter").on("step_camp")
-    p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30).on("camp_fed")
-    x, z = p.stands["has_shelter"]
-    p.go(x + 0.5, z + 3, 0.8).look(x, ground(x, z) + 0.8, z)
-    return p.press("use").on("step_wood")
+    """Palms, and a roof of their leaves."""
+    gathers_wood(p.on("step_shelter"), 4, 6)
+    return builds(p, *SHELTER, (1, 5), "has_shelter", "plan_shelter").on("step_wood")
 
 
 def cuts(p):
@@ -413,23 +405,34 @@ def cuts(p):
 
 
 def houses(p):
-    x, z = CABIN
-    return builds(p, x, z, (0.5, 5.5), "has_cabin").on("step_night")
+    return builds(p, *CABIN, (0.5, 5.5), "has_cabin", "plan_cabin")
+
+
+def goes_to_bed(p):
+    """Under the shelter, or in the cabin once there is one; one gets up in the morning."""
+    for _ in range(900):        # (the day may be young)
+        if p.is_on("may_rest"):
+            break
+        p.wait(60)
+    p.on("may_rest")
+    if p.is_on("has_cabin"):
+        x, z = CABIN
+        p.go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z)
+    else:
+        x, z = p.stands["has_shelter"]
+        p.go(x + 0.5, z + 3, 0.8).look(x, ground(x, z) + 0.8, z)
+    return p.press("use", 2, 120).until("held_still.toggle.Toggle.on", lambda held: not held)
 
 
 def sleeps(p):
-    x, z = CABIN
-    p.go(x + 5, z + 4, 1).go(x + 5, z - 5, 1).to("fire", 1.7, 0.4)
-    p.press("use", 2, 30).press("use", 2, 30).on("fire_fed")
-    p.go(x + 5, z - 5, 1).go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z)
-    return p.press("use").on("step_sign")
+    """The first night under a roof: in the morning someone waits out at sea."""
+    return goes_to_bed(p).on("raft_there")
 
 
 def sees(p):
     """Goes out of the cabin to the shore, and looks at the yellow dot."""
     x, z = CABIN
-    at = p.places["mark_lookout"]
-    p.go(x, z + 5, 1).go(x + 5, z + 4, 1).go(at["x"], at["z"], 1)
+    p.go(x, z + 5, 1).go(x + 5, z + 4, 1).go(*LOOKOUT, 1)
     return p.look(*RAFT_AT).on("sign_seen").on("step_boat")
 
 
@@ -537,7 +540,7 @@ def rows_home(p):
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
-    talks(p.on("held_still"), "step_settle")
+    talks(p.on("held_still"), "she_is_home").on("step_settle")
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
@@ -567,7 +570,7 @@ def gathers_wood(p, wood, leaves=0):
 def too_soon(p):
     """A blow on her ship before she agrees: it lands, says whose it is, and takes nothing."""
     p.on("step_settle").press("take_axe")
-    x, z = p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"]
+    x, z = BY_THE_WRECK
     middle = p.places["wreck"]
     p.go(x, z, 1.6).look(middle["x"] - 4, p.height("wreck") + 1.5, middle["z"] + 2)
     before = p.see("arm.strike3d.Swing.hits")
@@ -584,7 +587,7 @@ def salvages(p):
 
 
 def strikes_wreck(p, enough):
-    x, z = p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"]
+    x, z = BY_THE_WRECK
     p.go(x, z, 1.6)
     middle = p.places["wreck"]
     p.look(middle["x"] - 4, p.height("wreck") + 1.5, middle["z"] + 2)
@@ -608,7 +611,7 @@ def amount(p, kind):
 
 def turns_to(p, plan):
     """The page of the notebook: it opens on the last one it showed."""
-    for _ in range(6):
+    for _ in range(8):
         if p.see(f"{plan}.build3d.Plan.shown"):
             return p
         p.press("next_page", 2, 10)
@@ -627,8 +630,7 @@ def hangs_up(p):
 
 def fishes(p, many):
     p.press("take_rod", 2, 20)
-    shore = p.places["mark_shore"]
-    p.go(shore["x"] - 1, shore["z"], 0.8).look(shore["x"] + 12, 0, shore["z"])
+    p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1])
     return catches(p, many).press("take_axe", 2, 20)
 
 
@@ -728,7 +730,7 @@ def burns(p):
     x, z = BEACON
     gathers_wood(p, 20)
     past_the_cabins(p, z)
-    builds(p, x, z, (-4, 3), "has_beacon")
+    builds(p, x, z, (-4, 3), "has_beacon", "plan_beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
     p.reached("beacon_beacon_wood", 20, "wood")
     p.look(x, ground(x, z) + 1.2, z).on("night_falls", 1600).press("use")
@@ -800,25 +802,24 @@ def ends(p):
     """All three before the house, the days that fly, the title that is given, and the first screen again."""
     p.on("held_still").wait(420).then("maelle_model.model3d.Model.opacity == 1")    # whatever she was doing, she came
     she_is_near(p, *p.stands["has_house"], 5)
-    talks(p, "step_end")
+    talks(p, "time_flies")
     p.on("ended", 1600).wait(400).then("ended.toggle.Toggle.on == true").press("accept", 2, 120)
     return p.then("scene is title")
 
 
 def is_helped(p):
     """Maelle is asked for wood, and goes on with it until the house stands. At night she sleeps: so does the player."""
-    if p.see("turn.rules.Number.value") > 66:     # (days.NIGHT is 67.2)
-        p.on("may_rest", 6000)
-        x, z = CABIN
-        p.go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z).press("use", 2, 400)
-        p.until("is_night.toggle.Toggle.on", lambda night: not night)
+    if p.see("turn.rules.Number.value") > 18:     # (days.NIGHT is 19.2)
+        goes_to_bed(p).wait(200)
     return works_at(asks(meets(p, "tasks_told"), "wood"), "wood")
 
 
 SHELTER = (13.0, 15.5)
 CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
 STONE_HOUSE = (15.0, 50.0)
-FOOT = (9.0, 20.5)      # of the way to the spring
+FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the spring, and where it turns
+SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one sees the raft from
+BY_THE_WRECK = (20.8, -11.7)
 RAIN_AT, DRYER_AT = (11.5, 23.0), (20.5, 21.0)
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
 WHOLE = [gathers, knaps, lights, eats_shells, drinks, makes_rod, eats, shelters, cuts, houses, sleeps, sees, mends, rescues, rows_home, settles, is_helped, burns,
@@ -854,25 +855,27 @@ def the_play_goes_on(gerun):
     return lights(p).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
 
 
+# What each step comes to, as if it had been played: the facts, not that it was asked. (Who has slept under a roof sees the
+# raft; the way there and back, where she is not carried along, is only taken as done.)
+AS_IF = {"wake": ["done_wake"], "axe": ["axe_made"], "fire": ["fed", "fed", "lights"], "shells": ["done_shells"], "water": ["done_water"],
+         "rod": ["rod_made"], "fish": ["done_fish"], "shelter": ["shelter_built"], "wood": ["done_wood"], "cabin": ["cabin_built", "rested"],
+         "boat": ["boat_built"], "sail": ["done_sail"], "raft": ["done_raft"], "home": ["home_told"], "settle": ["all_settled"],
+         "beacon": ["last_view"], "basile": ["welcomed"]}
+
+
 def skips_to(p, step):
-    """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
+    """Everything before this step is so, as if it had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "shells", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle", "beacon",
-             "basile", "house"]
-    return skips(p, names[:names.index(step)]).on(f"step_{step}")
+    names = list(AS_IF)
+    return skips(p, names[:names.index(step)] if step in names else names).on(f"step_{step}")
 
 
 def skips(p, names):
-    # These end their step by themselves; the boat has to be there for what comes next.
-    ends = {"axe": "axe_made", "rod": "rod_made", "camp": "camp_slept", "night": "slept", "boat": "boat_built"}
     for name in names:
-        if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
-            p.on("step_cabin").on("may_plan").press("placed")
-        if name == "beacon":  # the raft comes, and ends the step as it lands
-            p.on("step_beacon").press("last_view").on("step_basile", 1500)
-            continue
-        p.on(f"step_{name}").press(ends.get(name, f"done_{name}"))
-    return p
+        p.on(f"step_{name}", 1500)
+        for fact in AS_IF[name]:
+            p.press(fact)
+    return p.on("step_basile", 1500) if names[-1:] == ["beacon"] else p     # (the raft comes, and ends it as it lands)
 
 
 def skips_water(p):
@@ -883,7 +886,6 @@ def skips_water(p):
 def the_first_shells(gerun):
     """The beach: three shellfish, eaten by the fire."""
     p = skips_to(Player(gerun, "the_first_shells", "Three shellfish of the beach, eaten by the fire."), "shells")
-    p.press("lights")       # (as if it burnt)
     return eats_shells(p).on("step_water").then("eaten_shells.rules.Number.value == 3").then("shell.reserve.Reserve.amount == 0").written()
 
 
@@ -900,7 +902,7 @@ def the_wrong_sips(gerun):
     p.take("driftwood_1", "driftwood_2", "driftwood_3")
     skips(lights(p), ["shells"]).on("step_water").take("pot").on("has_pot").press("take_axe")
     wreck, before = p.places["wreck"], p.see("arm.strike3d.Swing.hits")
-    p.go(p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"], 1.6)
+    p.go(*BY_THE_WRECK, 1.6)
     strikes(p.look(wreck["x"] - 4, p.height("wreck") + 1.5, wreck["z"] + 2), 1)
     p.then(f"arm.strike3d.Swing.hits == {before + 1:g}").then("plank.reserve.Reserve.amount == 0").then("wreck.strike3d.Sturdy.share == 1")
     _, _, z, *_ = p.body()
@@ -914,14 +916,14 @@ def the_wrong_sips(gerun):
 
 
 def the_storm(gerun):
-    """The night after the canvas is up: it rains in the barrel, and on the fire."""
+    """The night after Maelle has her cabin: it rains in the barrel, and on the fire."""
     p = skips_to(Player(gerun, "the_storm", "A canvas from the wreck, the first rain in it, and a fire to save."), "fire")
     p.take("driftwood_1", "driftwood_2", "driftwood_3")
     lights(p)
-    names = ["shells", "water", "rod", "fish", "shelter", "camp", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home"]
-    skips(p, names).on("step_settle").press("wreck_is_told").press("take_axe")
+    names = list(AS_IF)
+    skips(p, names[names.index("shells"):names.index("settle")]).on("step_settle").press("wreck_is_told").press("take_axe")
     strikes_wreck(p, lambda: amount(p, "canvas") > 0)
-    catches_rain(p).wait(60).press("night_comes")       # the night, as if the day had gone by
+    catches_rain(p).wait(60).press("cabin_two_built").press("night_comes")      # as if she had her cabin, and the day had gone by
     p.on("step_storm", 3000)
     return draws(saves_fire(p).on("barrel_full", 3000)).then("fire_low.toggle.Toggle.on == false").then("water.reserve.Reserve.amount == 7").written()
 
@@ -939,9 +941,8 @@ def the_fish_rack(gerun):
 def the_rescue(gerun):
     """The second morning: the yellow dot, the boat mended and pushed out, the raft, and Maelle brought home."""
     p = skips_to(Player(gerun, "the_rescue", "The yellow dot, the boat pushed out, the raft, and Maelle brought home."),
-                 "sign")
-    at = p.places["mark_lookout"]
-    p.wait(120).go(at["x"], at["z"], 1).look(*RAFT_AT).on("sign_seen").on("step_boat")
+                 "boat")
+    p.wait(120).go(*LOOKOUT, 1).look(*RAFT_AT).on("sign_seen").on("step_boat")
     return rows_home(rescues(mends(p))).written()
 
 
@@ -1048,15 +1049,17 @@ def the_settling_in(gerun):
 
 
 def the_first_night(gerun):
-    """Palms, the cabin where the player wants it, the fire kept, a night."""
-    p = Player(gerun, "the_first_night", "Three palms, a roof of their leaves, and the fire kept through the night.")
-    return shelters(skips_to(p, "shelter")).then("has_shelter.toggle.Toggle.on == true").written()
+    """Palms, a roof where the player wants it, a night under it, and the raft in the morning."""
+    p = Player(gerun, "the_first_night", "Two palms, a roof of their leaves, a night under it, and the raft in the morning.")
+    shelters(skips_to(p, "shelter")).then("raft_there.toggle.Toggle.on == false").press("night_comes")      # as if the day had gone by
+    return sleeps(p).then("is_night.toggle.Toggle.on == false").written()
 
 
 def the_first_cabin(gerun):
-    """The second day: a cabin where the player wants it, the fire kept, a night."""
-    p = Player(gerun, "the_first_cabin", "Two palms, a cabin, and the fire kept through the second night.")
-    return sleeps(houses(cuts(skips_to(p, "wood")))).written()
+    """A cabin where the player wants it, and a night in it."""
+    p = Player(gerun, "the_first_cabin", "Two palms, a cabin, and a night in it.")
+    houses(cuts(skips_to(p, "wood"))).press("night_comes")
+    return sleeps(p).then("has_cabin.toggle.Toggle.on == true").written()
 
 
 def the_tall_palm(gerun):
@@ -1106,8 +1109,8 @@ def walks_up(p):
     """From the beach to the spring, then by the trail to the top of the hill, never straying from it."""
     p.go(FOOT[0], FOOT[1], 1.2)
     ways = [name for name in p.places if name.startswith("trail_")]
-    for name in ("mark_way_1", "mark_way_2", *ways):
-        p.climb(p.places[name]["x"], p.places[name]["z"], 1.5)
+    for x, z in (*WAY, *((p.places[name]["x"], p.places[name]["z"]) for name in ways)):
+        p.climb(x, z, 1.5)
     return p.on("summit_seen")
 
 

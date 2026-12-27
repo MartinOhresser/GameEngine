@@ -69,9 +69,9 @@ def written(path, data):
 
 # ------------------------------------------------------------------------------------- the world
 def sky():
-    """The light of the island (ambiance.sky), as it is; the story says which hour it goes to."""
-    return atmosphere.keys_named(ambiance.sky(now=story.WAKES_AT, tween2d__Settle={
-        "field": "blend.Blend.now", "toward": story.STEPS[0][1], "rate": 0.0006}))
+    """The light of the island (ambiance.sky), as it is; the hours go by from the first one (days.hours)."""
+    return atmosphere.keys_named(ambiance.sky(now=days.WAKES_AT, tween2d__Settle={
+        "field": days.NOW, "toward": days.FAR, "rate": days.FIRST_DAY}))
 
 
 def sea():
@@ -168,7 +168,7 @@ def hands_heard():
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
         ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
-        *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES if name not in ("end", "night")],
+        *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES],
     ]
     made = [entity(None, {"sound.Sound": {
         "sound": sound, "action": action, "volume": volume, **({"variants": many} if many > 1 else {}),
@@ -343,7 +343,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 6,
+        "save_edition": 7,
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

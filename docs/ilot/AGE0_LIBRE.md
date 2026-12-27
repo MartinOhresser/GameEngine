@@ -69,6 +69,13 @@ Le poisson qu'on sort de l'eau, l'eau qu'on puise, boire, manger, fabriquer, ram
 - **Basile** répond au grand feu, quand le joueur choisit de le bâtir ;
 - **la maison en pierre** ferme l'âge. C'est la dernière recette du carnet.
 
+Et pour le reste :
+
+- **Le radeau attend sans limite** : il est au large tant qu'on ne l'a pas remarqué (Martin).
+- **L'abri vient après le maillet** : hachette → maillet → abri et canne (Martin). Sans maillet, un chantier dit qu'il en faut un.
+- **La recette de la maison en pierre** se débloque quand Basile a été accueilli (choix par défaut).
+- **Un seul feu de camp à l'âge 0**, qu'on peut démonter et reposer ailleurs ; la broche, la marmite, les braises et l'endroit où l'on se réveille le suivent (choix par défaut). On ne le pose pas sur ce qui est déjà là.
+
 ## L'ordre des travaux
 
 1. **En parallèle**, chacun dans ses fichiers : le maillet ; les pentes, l'emplacement des chantiers et les touches ; l'île et le monde avant nous ; le module des recettes ; l'inventaire et les gestes.

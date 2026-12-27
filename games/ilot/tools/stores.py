@@ -4,7 +4,7 @@ pile under the shelter where it is all brought.
 Flags that the screen reads too: has_dryer, has_week, and step_week while the player is near the pile."""
 
 from kit import add, bind, entity, on, press, tag, there_while, watch, while_on, xyz
-from pieces import AMOUNT, VALUE, flag, mark, modelled, number, on_ground, piece, site, spend, stakes
+from pieces import AMOUNT, VALUE, flag, modelled, number, on_ground, piece, site, spend, stakes
 
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
 WEEK = {"dried": 10, "coconut": 8, "water": 14, "wood": 14}
@@ -92,9 +92,9 @@ def week_pile():
           for kind, amount in WEEK.items()],
         entity("deposit", part, {
             "transform3d.Attach": xyz(0, 0.4, 0), "collision3d.Sphere": {"radius": 0.9},
-            "interact3d.Usable": {"prompt": "do.store", "action": "stores", "range": 4}}, while_on("step_settle", False, "has_week", True)),
+            "interact3d.Usable": {"prompt": "do.store", "action": "stores", "range": 4}}, while_on("she_is_home", False, "has_week", True)),
         # Marked out once stores are asked for: the shelter is there long before.
-        *stakes(1.2, 0.8, there_while("step_settle", False, "has_week", True)),
+        *stakes(1.2, 0.8, there_while("she_is_home", False, "has_week", True)),
         seen("dried", 1, "panier_c", (-0.95, 0, 0.35), 20), seen("dried", 6, "panier_c", (-0.95, 0, -0.35), 80),
         seen("coconut", 1, "panier_b", (-0.35, 0, 0.4), 50), seen("coconut", 5, "panier_b", (-0.35, 0, -0.3), 10),
         seen("water", 1, "poterie_a", (0.15, 0, 0.4)), seen("water", 6, "poterie_a", (0.2, 0, -0.1), 60),
@@ -104,11 +104,11 @@ def week_pile():
 
 
 def week(at):
-    zone = ("step_settle", False, "has_week", True)
+    zone = ("she_is_home", False, "has_week", True)
     return [
         {"name": "week_pile", "prefab": "week_pile", "components": {
             "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": 78}, "terrain3d.OnGround": {},
-            **while_on("step_settle")}},
+            **while_on("she_is_home")}},
         flag("has_week", "week_ready"), *[entity(None, watch("week_pile", "reserve.Stash.held", told, sum(WEEK.values()) * share))
                                           for told, share in (("week_half", 0.5), ("week_ready", 1))],
         # With empty hands, it says so.
@@ -119,10 +119,9 @@ def week(at):
         entity("step_week", tag("step_week"), {"toggle.Toggle": {"off": "week_ready"}}),
         entity(None, bind("collision3d.Sensor.inside", "toggle.Toggle.on", "by_the_pile", "step_week", rests=True), while_on(*zone)),
         entity(None, watch("step_week", "toggle.Toggle.on", "begin_week", 1)),
-        mark("week", at, 1.9, there_while(*zone), tag("mark_week")),
         # It is under the shelter, wherever that is.
         *[entity(None, on("shelter_placed", who, f"transform3d.{field}", 0, **{"from": "planner", "from_field": f"build3d.Builder.{own}"}))
-          for who, places in (("week_pile", ("x", "z", "yaw")), ("by_the_pile", ("x", "z")), ("mark_week", ("x", "z")))
+          for who, places in (("week_pile", ("x", "z", "yaw")), ("by_the_pile", ("x", "z")))
           for own in places for field in ("Rotation.yaw" if own == "yaw" else f"Position.{own}",)],
     ]
 

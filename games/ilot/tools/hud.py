@@ -22,11 +22,9 @@ class words:
     """What is said of the whole age (words_home.py), as far as the game goes."""
 
     SPEAKERS, FACES = words_home.SPEAKERS, words_home.FACES
-    TALKS = {**words_home.TALKS, "think_dusk": ([(None, "think.dusk.1")], [])}
-    THOUGHTS = {"evening_nears": "think_dusk"} | words_home.THOUGHTS
-    TALKS = TALKS | words_needs.TALKS
+    TALKS = words_home.TALKS | words_needs.TALKS
+    THOUGHTS = words_home.THOUGHTS
     CHATTER = words_home.CHATTER
-    LOST = {step: rows for step, rows in words_home.LOST.items() if step in story.NAMES}
     # (the talk of the house waits until all three are before it)
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
@@ -49,7 +47,6 @@ class words:
 
 
 GOLD = 0xFFD88A
-LOST_AFTER = 120 * 60               # ticks
 ASIDE = 330                         # pixels from the top: under the goals of "settle"
 icons.ICONS["water"] = [
     ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
@@ -130,7 +127,6 @@ GOALS = {
     "water": [*words.GOALS["water"][:-1], ("wood", "wood", AMOUNT, 1), words.GOALS["water"][-1]],
     "wood": [("fell", "cabin_ready", ON, 1), ("cabin_wood", "wood", AMOUNT, 10), ("leaf", "leaf", AMOUNT, 4)],
     "cabin": [("place", "cabin_sited", ON, 1), ("build", "has_cabin", ON, 1)],
-    "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
     **beginning.GOALS,
     **{step: rows for step, rows in words.GOALS.items() if step not in ("shelter", "water", *beginning.GOALS)},
 }
@@ -140,7 +136,7 @@ GOALS = {
 RECIPES = {work: [(kind, kind, AMOUNT, many) for kind, many in takes.items()] for work, takes in settle.TAKES.items()}
 # Their pictures are not known yet, or look like another: the word stays.
 NAMED = {"goal.fish.fish", "goal.shelter.leaf", "goal.rainwater.canvas", "goal.week.dried"}
-PICTURED = {**dict.fromkeys(("logs", "camp_logs", "night_logs", "storm_logs"), "wood"), "boat_planks": "plank"}    # counts of
+PICTURED = {**dict.fromkeys(("logs", "storm_logs"), "wood"), "boat_planks": "plank"}    # counts of
 
 
 def said(number, language):
@@ -245,15 +241,6 @@ def thoughts():
           for action, thought in words.THOUGHTS.items()],
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "busy": 1}})
           for action, said in words_home.RETURNS.items()],
-        # At the same step for two minutes, and nothing being said: the first of its rows that is still to be done.
-        *[one for step, rows in words.LOST.items() for one in (
-            entity(None, press("wakes" if step == "wake" else f"begin_{step}", f"lost_{step}", LOST_AFTER)),
-            entity(None, press(f"lost_{step}", f"lost_{step}", LOST_AFTER), while_on(f"step_{step}")),
-            *[entity(f"starts_{said}", while_on(f"step_{step}", False, "held_still", True), {
-                "dialogue.Start": {"action": f"lost_{step}", "talk": said, "on": "thoughts", "priority": len(rows) - i},
-                **({"dialogue.Condition": {"source": flag.removeprefix("not "), "field": ON, **dict.fromkeys(
-                    ("min", "max"), int(flag.startswith("not ")))}} if flag else {})})
-              for i, (flag, said) in enumerate(rows)])],
         *hunger.said(words_needs),
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
@@ -312,7 +299,7 @@ def news():
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
-        *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
+        *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
@@ -368,9 +355,9 @@ def paused():
         entity("saves", {"saved_game.Save": {
             "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
         *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"],
-        # Settling in is long: each thing done there is kept.
+        # What is made, and what happens, whatever is asked by then.
         *[entity(None, press(done, "save_game", 30)) for done in (
-            "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
+            "shelter_built", "cabin_built", "boat_built", "sees_sign", "all_settled", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
             "storm_over", "tells_task", "week_half", "week_ready", "beacon_built", "house_placed", "first_wall", "house_half")],
         entity(None, press("morning_comes", "save_game", 30), while_on("held_still", True))]
 

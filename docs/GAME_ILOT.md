@@ -22,7 +22,7 @@ gerun games/ilot/game.json --test
 | Tourner un plan | molette ou T | boutons d'épaule |
 | Pause | Échap | Start |
 
-L'objectif du moment est toujours écrit en haut à droite, et un point doré marque ce qu'il faut rejoindre. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
+L'objectif du moment est écrit en haut à droite, en attendant le carnet des recettes ([AGE0_LIBRE.md](ilot/AGE0_LIBRE.md)). Le temps passe tout seul. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
 
 ## Comment il est fait
 
@@ -41,9 +41,13 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 
 L'île, son relief, sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
 
-### Les étapes
+### Les faits et la liste
 
-`wake`, `axe`, `fire`, `rod`, `fish`, `wood`, `cabin`, `night`, `sign`, `boat`, `sail`, `raft`, `home`, `beacon`, `end`. Chacune a une bascule `step_<nom>` (`toggle.Toggle`), l'action `begin_<nom>` qui l'ouvre et l'action `done_<nom>` qui la finit et commence la suivante. Ce qui n'existe que pendant une étape y est lié par `toggle.ShownBy` ou `toggle.ActiveBy`. Chaque étape a son heure : le soleil y glisse, personne n'est pressé par la nuit.
+Ce qui arrive sur l'île suit des **faits** (`has_shelter`, `raft_there`, `has_met`, `she_is_home`…) : des bascules `toggle.Toggle`, ouvertes par l'action qui les rend vraies (`shelter_built`, `rested`, `met`, `home_told`…). Les heures passent seules (`days.py`).
+
+La liste à l'écran est à part : `story.STEPS`, une ligne après l'autre. Chacune a sa bascule `step_<nom>`, de `begin_<nom>` à `done_<nom>` ; `story.FACTS` dit quel fait la coche, et une ligne déjà vraie est passée aussitôt. À partir de l'abri, rien dans le monde ne regarde ces lignes ; ce qui se fabrique le premier jour attend encore la sienne.
+
+`story.PAGES` dit ce qui apporte chaque page du carnet.
 
 ### Ce qu'on voit, et ce qui le fait
 

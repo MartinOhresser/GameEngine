@@ -131,10 +131,10 @@ def front(night):
     made = [
         entity("front", tag("front"), settle),
         entity(None, watch("turn", VALUE, "front_nears", night - GATHERS, night, once=False)),
-        entity(None, press("front_nears", "front_comes"), while_on("has_rainwater", False, "step_settle")),
+        entity(None, press("front_nears", "front_comes"), while_on("rain_due")),
         entity(None, press("rain_comes", "front_comes")), entity(None, on("front_comes", "front", toward, 1)),
         entity(None, on("rain_stops", "front", toward, 0)), entity(None, press("rests", "front_passes", 110)),
-        entity(None, press("begin_beacon", "front_passes"), while_on("raining", True)),       # (settled in before the night: no rain)
+        entity(None, press("stays_dry", "front_passes"), while_on("raining", True)),
         entity(None, on("front_passes", "front", toward, 0)),
         follows("clouds", "day", "light3d.Sky.clouds", ambiance.CLOUDS, 1), follows("mist", "day", "light3d.Fog.start", ambiance.HAZE, 12),
         follows("wind", "wind", "wind3d.Wind.speed", 0.6, 2.6), follows("gusts", "wind", "wind3d.Wind.gust", 1.4, 6),
@@ -394,7 +394,7 @@ def hands():
             "cabin_two_built", "rainwater_built", "dryer_built", "week_ready", "beacon_built")],
         *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep")],
         once("boat_creak_1", "bump", 4, 1.2, 0.8), once("leaves_laid_1", "lies_down", 3, 0.6, 0.85),
-        *[entity(None, press(action, "lies_down")) for action in ("camp_sleep", "sleep", "rests")],
+        *[entity(None, press(action, "lies_down")) for action in ("rests",)],
         once("basket_1", "fish_dries", 3, 0.5),
         once("fire_takes", "lights_beacon", 1, 1.0, spread=0),
     ]

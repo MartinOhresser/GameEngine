@@ -2,12 +2,12 @@
 a rod; and, on the third day, the boat of the wreck, mended in three times, with a hull that shows how far it is.
 
 What the rest of the game reads: the stock `shell`, the action `eats_shell` for each one eaten (by the fire, here), and the
-flags shells_found, has_planks, can_mend."""
+flags shells_found and has_planks."""
 
 import make_island as isle
 import settle
-from kit import add, bind, entity, press, rgb, tag, there_while, watch, while_on, xyz
-from pieces import (AMOUNT, VALUE, burst, flag, mark, modelled, number, on_ground, piece, site, spark, spend, usable)
+from kit import add, bind, entity, press, rgb, tag, watch, while_on, xyz
+from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, piece, site, spend, usable)
 
 MEAL = 3                            # shellfish, for the first one
 HANDFULS = (3.6, -1.2, -5.2)        # the z of where the sea left several, along the shore between the camp and the wreck
@@ -46,7 +46,6 @@ def shore(at):
         (x, z), turn = at[name], (1, -1, 0.8)[i]
         made += [
             entity(name, on_ground((x, z)), {"scatter3d.Clearing": {"radius": 1.9}}),
-            mark(name, (x, z), 1.3, there_while("step_shells", False, "shells_found", True)),
             *[lies(f"shell_{4 * i + j + 1}", "shell_in_pool", (x + turn * right, z + turn * along), 97 * (i + 2 * j))
               for j, (right, along) in enumerate(IN_ONE)],
         ]
@@ -60,7 +59,7 @@ def meal(fire):
     return [
         entity(None, watch("shell", AMOUNT, "enough_shells", MEAL), while_on("step_shells")), flag("shells_found", "enough_shells"),
         usable("eat_shell", "opens_shell", fire, while_on(*eating)), entity(None, spend("opens_shell", "shell", 1, "eats_shell")),
-        mark("fire_shells", fire, 1.7, there_while(*eating)), number("eaten_shells"),
+        number("eaten_shells"),
         entity(None, add("eats_shell", "eaten_shells", VALUE, 1), while_on("step_shells")),
         entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)), entity(None, press("shells_eaten", "done_shells", 50)),
         entity(None, press("eats_shell", "first_shell", 20)),
@@ -76,7 +75,7 @@ def meal(fire):
 
 # ------------------------------------------------------------------------------------------ the boat
 def boat():
-    """The boat of the wreck, stove in, that lies there from the first day; planked again in three times when its step comes:
+    """The boat of the wreck, stove in, that lies there from the first day; planked again in three times once someone waits out at sea:
     its bottom, its sides, its benches. Once it is mended its site is empty, and the one that floats (sea.boat) is there
     instead."""
     made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": STAGE}, {"plank": STAGE}, {"plank": STAGE, "rope": 1}], [
@@ -86,12 +85,12 @@ def boat():
         piece("hull", 0, 2, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
                                             "collision3d.Solid": {}}),
     ], "boat_built")
-    made["components"] |= tag("wreck_boat") | while_on("step_boat")
+    made["components"] |= tag("wreck_boat") | while_on("raft_there")
     return made
 
 
 def board():
-    """A plank of the wreck, still sound: the hatchet frees it. It is pointed at while the boat asks for it."""
+    """A plank of the wreck, still sound: the hatchet frees it."""
     return {"schema_version": 1, "name": "board", "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.3},
         "model3d.Model": {"model": "barque_epave_planche", "scale": 1.2},
@@ -99,9 +98,7 @@ def board():
         "collision3d.Solid": {},
         "strike3d.Sturdy": {"material": "wood", "strength": 5, "vanish": True, "hit_action": "chop",
                             "broken_action": "board_off"},
-        "strike3d.Yield": {"source": "plank", "field": AMOUNT, "amount": 2}}, "parts": [
-            entity("mark_board", {"transform3d.Position": {}, "transform3d.Attach": {**xyz(0, 1.2, 0), "around": False}},
-                   spark(), there_while("step_boat"))]}
+        "strike3d.Yield": {"source": "plank", "field": AMOUNT, "amount": 2}}, "parts": []}
 
 
 def boards(wreck):
@@ -113,17 +110,13 @@ def boards(wreck):
 
 
 def wreck_boat(at):
-    """How many planks came off the wreck, whenever they did; the boat calls as soon as there are enough for a third of it."""
+    """How many planks came off the wreck, whenever they did."""
     stage = "build3d.Site.stage"
     return [
         {"name": "wreck_boat", "prefab": "wreck_boat", "components": {
             "transform3d.Position": xyz(at[0], 0.0, at[1]), "transform3d.Rotation": {"yaw": 90}}},
         number("boat_planks"), entity(None, add("board_off", "boat_planks", VALUE, 2)),
         flag("has_planks", "planks_ready"), entity(None, watch("boat_planks", VALUE, "planks_ready", PLANKS)),
-        flag("can_mend", "enough_to_mend", "short_of_planks"),
-        entity(None, watch("plank", AMOUNT, "enough_to_mend", STAGE, once=False)),
-        entity(None, watch("plank", AMOUNT, "short_of_planks", -1, STAGE - 0.5, once=False)),
-        mark("boat", at, 2.0, there_while("step_boat", False, "can_mend")),
         *[entity(None, watch("wreck_boat", stage, f"hull_{done}", done)) for done in (1, 2)],
     ]
 

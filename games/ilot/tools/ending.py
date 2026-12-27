@@ -1,7 +1,7 @@
 """The end of the first age, in games/ilot: the great fire and the raft that answers it, Basile who lands and is
 welcomed, the house of stone in four stages, and the age that changes.
 
-Steps (story.py): beacon, basile, house, end. Flags that the screen reads too: has_beacon, beacon_lit, has_house.
+Flags that the screen reads too: has_beacon, beacon_lit, basile_home, has_house.
 Actions other files may listen to: raft_answers, basile_lands, house_placed, house_gathers (Maelle and Basile are wanted
 before the house: whoever has something else to do lets it go) and time_flies (the days go by in the last scene)."""
 
@@ -14,7 +14,7 @@ import make_island as isle
 import settle
 import tasks
 from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
-from pieces import (AMOUNT, VALUE, burst, flag, in_stage, mark, modelled, number, on_ground, piece, site, spark, stakes,
+from pieces import (AMOUNT, VALUE, burst, flag, in_stage, modelled, number, on_ground, piece, site, stakes,
                     wall)
 
 BEACON_WOOD = 20
@@ -31,15 +31,11 @@ X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
 YAW, RATE, SET = "fps3d.Look.yaw", "tween2d.Settle.rate", "animation3d.Animator.set"
 MOODS = ["basile_waves", "basile_stands"]
 FAR = 10000                     # hours: what days.py makes the sun go towards
-EVENING = 65.4                  # the hour of the house: the sun is low
+EVENING = 17.4                  # the hour of the house: the sun is low
 DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
     "say.cracked": ("Il est fendu. À la hachette, il donnera des pierres.", "It is cracked. The hatchet will make stones of it."),
 }
-
-
-def during(step, *also):
-    return while_on(f"step_{step}", False, *also)
 
 
 def one(name, *when, **at):
@@ -112,7 +108,7 @@ def answer(start):
             "mesh3d.Material": {**rgb(0xFFD890), "glow": 3},
             "light3d.PointLight": {**rgb(0xFFC070), "radius": 12, "intensity": 1.6}}, comes,
             there_while("raft_comes", False, "beacon_out", True)),
-        entity(None, press("raft_lands", "let_go", 30)), entity(None, press("raft_lands", "done_beacon", 30)),
+        entity(None, press("raft_lands", "let_go", 30)),
     ]
 
 
@@ -135,8 +131,7 @@ def him():
     made["parts"] += [
         ear("talk_basile", "basile_waits", False, "held_still", True),
         ear("chats_with_basile", "basile_home", False, "held_still", True),
-        entity("mark_basile", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, spark(2.5),
-               there_while("basile_waits")), atmosphere.steps_of("basile", 0.92)]
+        atmosphere.steps_of("basile", 0.92)]
     return made
 
 
@@ -158,9 +153,9 @@ def welcome(start):
         entity(None, on("basile_lands", "basile", "fps3d.WalkTo.on", 1)),
         entity(None, press("last_view", "basile_comes", 5)),
         entity(None, press("raft_lands", "basile_leaves", 60)), entity(None, press("basile_stays", "basile_leaves", 60)),
-        flag("basile_waits", "raft_lands", "done_basile"), flag("basile_home", "done_basile"),
-        entity(None, press("talked", "done_basile"), during("basile")),
-        entity(None, press("chats_with_basile", "talk_basile_house"), during("house", "has_house_site")),
+        flag("basile_waits", "raft_lands", "welcomed"), flag("basile_home", "welcomed"), flag("with_basile", "talk_basile", "welcomed"),
+        entity(None, press("talked", "welcomed"), while_on("with_basile")),
+        entity(None, press("chats_with_basile", "talk_basile_house"), while_on("has_house_site")),
         entity(None, press("chats_with_basile", "talk_basile_waves"), while_on("has_house_site", True)),
     ]
 
@@ -194,15 +189,12 @@ def rocks(start):
     x, z = start
     spots = [(x + 5, z + 7), (x + 1.5, z + 13), (x + 7.5, z + 14), (x + 3, z + 22), (x + 10, z + 23), (x - 4.5, z + 26), (x + 6, z + 29),
              (x, z + 32), (x + 3, z + 3.5), (x + 4, z - 57), (x + 2, z - 64), (x + 4, z - 70)]
-    waits = lambda i: {"bind.ShownWhen": {"from": f"rock_{i}", "source": "renew.Spot.state", "min": 2, "max": 2,
-                                          "also_from": "wants_stones", "also": "toggle.Toggle.on", "also_min": 1, "also_max": 1}}
     return [entity(f"rock_{i + 1}", on_ground(at), tag(f"rock_{i + 1}"), {
         "transform3d.Rotation": {"yaw": 70 * i % 360},
         "renew.Spot": {"prefab": "rock", "after": SPLITS, "source": "walker", "away": 25, "spent": "strike3d.Sturdy.broken",
                        "barred": "build3d.Covered.over"},
         "build3d.Covered": {"margin": 0.8}, "scatter3d.Clearing": {"radius": 2.2}}) for i, at in enumerate(spots)] + [
-        mark(f"rock_{i + 1}", at, 1.7, waits(i + 1), near=3) for i, at in enumerate(spots)] + [
-        flag("wants_stones", "begin_house", "enough_stones"), entity(None, press("cracked", "says_cracked")),
+        entity(None, press("cracked", "says_cracked")),
         # What the hatchet is worth against it.
         entity(None, tag("edge"), {"strike3d.Edge": {"material": "stone", "power": 1}}, held("axe")),
     ]
@@ -275,14 +267,13 @@ def building():
                 "rules.Number": {}, "stats.Value": {"field": VALUE, "stat": f"house_{kind}"}}),
             entity(f"carried_{kind}", {"stats.Modifier": {"stat": f"house_{kind}"}},
                    bind(AMOUNT, "stats.Modifier.add", kind, copy=True)))],
-        entity(None, watch("house_stone", VALUE, "enough_stones", HOUSE["stone"]), during("house")),
-        entity(None, watch("house_stone", VALUE, "half_the_stones", HOUSE["stone"] / 2), during("house")),
-        entity(None, press("begin_house", "opens_book", 60)), entity(None, press("placed", "house_placed"), during("house")),
+        entity(None, watch("house_stone", VALUE, "enough_stones", HOUSE["stone"]), while_on("basile_home")),
+        entity(None, watch("house_stone", VALUE, "half_the_stones", HOUSE["stone"] / 2), while_on("basile_home")),
         *HOURS, flag("has_house_site", "house_placed"),
         # Stone first, then wood.
         flag("in_stone", "house_placed", "house_half"), entity(None, press("knocks_house", "knocks_stone"), while_on("in_stone")),
         entity(None, press("knocks_house", "knock"), while_on("in_stone", True)), flag("has_house", "house_built"),
-        entity(None, on("begin_house", "carrier", "build3d.Bringer.load", LOAD)),
+        entity(None, on("welcomed", "carrier", "build3d.Bringer.load", LOAD)),
         entity(None, watch("house", "build3d.Site.stage", "first_wall", 1)),
         entity(None, watch("house", "build3d.Site.stage", "house_half", 2)),
         # Basile comes to see, on the side of the sea.
@@ -318,7 +309,7 @@ def gathering():
               *[entity(None, on("house_gathers", who, field, 0, add=True, **{"from": name, "from_field": VALUE}), when)
                 for who, field in (("day", "blend.Blend.now"), ("turn", VALUE))])],
         *pace("house_talks", 0, 1),
-        entity(None, press("talked", "done_house"), during("house", "has_house")),
+        entity(None, press("talked", "age_ends"), while_on("they_gather")),
     ]
 
 
@@ -327,9 +318,9 @@ def lapse(start):
     x, z = start
     view = ((X, isle.coast(z - 27) - 1), (Y, 3.0), (Z, z - 27), (YAW, 162), ("fps3d.Look.pitch", -14))
     return [
-        *[entity(None, press("begin_end", then, wait)) for then, wait in (
+        *[entity(None, press("age_ends", then, wait)) for then, wait in (
             ("hold_still", 0), ("hold_still", 4), ("days_fly", 20), ("go_dark", 380), ("whole_camp", 445), ("go_light", 455),
-            ("title_end", 900), ("days_slow", 1080), ("done_end", 1100))],
+            ("title_end", 900), ("days_slow", 1080))],
         flag("time_flies", "days_fly"), *pace("days_fly", 24, 420), *pace("days_slow", 24, 9000),
         *[entity(None, on("whole_camp", "walker", field, round(value, 2))) for field, value in view],
         entity(None, on("whole_camp", "eye", "fps3d.Eye.height", 9)),

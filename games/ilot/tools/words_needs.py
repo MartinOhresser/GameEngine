@@ -44,17 +44,22 @@ URGENT = ("hunger_blurs", "thirst_blurs", "woke_alone", *CHATTER)
 
 # key: (French, English). Nothing here says whether the castaway is a man or a woman.
 _WORDS = {
-    "think.hungry.1": ("J'ai faim. Un poisson grillé me ferait du bien.", "I am hungry. A grilled fish would do me good."),
-    "think.hungry.2": ("Mon ventre se plaint. Un poisson, une noix de coco, il prend tout.",
-                       "My stomach is complaining. Fish or coconut, it will take either."),
-    "think.thirsty.1": ("J'ai soif. La mer, ça ne compte pas. Une noix de coco, si.",
-                        "I am thirsty. The sea does not count. A coconut does."),
-    "think.thirsty.2": ("J'ai la gorge sèche. De l'eau, ou une noix de coco, vite.", "My throat is dry. Water, or a coconut, quick."),
-    "think.hunger_blurs.1": ("La tête me tourne. Il faut que je mange, vite.", "My head is spinning. I must eat, quickly."),
-    "think.thirst_blurs.1": ("Je vois flou. Il faut que je boive, vite.", "Everything is a blur. I must drink, quickly."),
+    "think.hungry.1": ("J'ai faim. Mon ventre en parle à toute la plage.",
+                       "I am hungry. My stomach is telling the whole beach."),
+    "think.hungry.2": ("Mon ventre se plaint. Il a des arguments.",
+                       "My stomach is complaining. It makes a good case."),
+    "think.thirsty.1": ("J'ai soif. La mer, ça ne compte pas.",
+                        "I am thirsty. The sea does not count."),
+    "think.thirsty.2": ("J'ai la gorge sèche. J'entends couler de l'eau partout.",
+                        "My throat is dry. I hear running water everywhere."),
+    "think.hunger_blurs.1": ("La tête me tourne. Mes jambes aussi.",
+                             "My head is spinning. So are my legs."),
+    "think.thirst_blurs.1": ("Je vois flou. Ma langue colle.",
+                             "Everything is a blur. My tongue is sticking."),
     # --- awake again, before there is anyone else
     "think.woke_alone.1": ("Je ne sais pas comment j'ai fait pour rentrer.", "I do not know how I made it back."),
-    "think.woke_alone.2": ("D'abord, boire et manger. Ensuite, le reste.", "First, drink and eat. Then, the rest."),
+    "think.woke_alone.2": ("J'ai le ventre vide, et du sable plein la bouche.",
+                           "My stomach is empty, and my mouth is full of sand."),
     # --- brought back by Maëlle
     "found.first": ("Vous ouvrez les yeux… Oh, que j'ai eu peur.", "Your eyes are open… Oh, I was so frightened."),
     "found.again": ("Doucement. Je suis là. Vous m'avez encore fait peur.", "Gently. I am here. You frightened me again."),
@@ -75,8 +80,8 @@ _WORDS = {
     "think.sack_left.2": ("Le reste est dans mon sac, là où mes jambes ont lâché.",
                           "The rest is in my sack, where my legs gave way."),
     "think.sack_taken.1": ("Mon sac ! Il n'a pas bougé. Il est plus sage que moi.", "My sack! It has not moved. It is wiser than me."),
-    "think.nothing_to_eat.1": ("Je n'ai rien sur moi. Il y a des noix de coco sur la plage.",
-                               "I have nothing on me. There are coconuts on the beach."),
+    "think.nothing_to_eat.1": ("Je n'ai rien à manger ni à boire sur moi.",
+                               "I have nothing to eat or drink on me."),
     # --- on the screen
     "do.sack": ("Reprendre mon sac", "Take my sack back"),
     "help.consume": ("{key:consume} : manger ou boire ce que je porte", "{key:consume}: eat or drink what I carry"),
