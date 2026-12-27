@@ -191,8 +191,6 @@ Ce qui suit remplace « Le jour suit l'histoire », « Une seule nuit de feu » 
 - **Il pleut la nuit une fois le récupérateur ou la cabane de Maëlle bâtis**, et plus une fois le grand feu dressé, jusqu'à l'arrivée de Basile. Qui dort déjà n'est pas mouillé.
 - **L'orage vient la première nuit après la cabane de Maëlle.** Si le grand feu est dressé avant, il ne vient pas.
 - **Aucune pensée ne donne d'ordre ni de quantité** : elles disent ce qu'on ressent, au moment où la chose arrive. Celles qui relançaient au bout de deux minutes sont parties.
-- **Un seul point doré reste**, là où va le premier feu : il n'y a encore rien à y voir. Il partira avec le feu qu'on pose soi-même.
-- **La liste d'objectifs reste à l'écran** pour ce qui n'a pas de recette. Une ligne déjà faite est passée toute seule.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 7).
 
 ### Le vrai carnet (27 décembre 2026, deuxième étape de [AGE0_LIBRE.md](AGE0_LIBRE.md))
@@ -205,7 +203,6 @@ Le carnet se ramasse sur le sable, dans la première image au réveil. Il rempla
 - **Le maillet se voit deux secondes quand on le fabrique**, puis la hachette revient. Ensuite il vient tout seul devant un chantier.
 - **Le carnet ne s'ouvre ni pendant qu'on parle, ni aux rames, ni la ligne à l'eau.**
 - **La recette suivie est lâchée dès que son bâtiment est posé** : c'est le chantier qui dit alors ce qui manque.
-- **Les étapes qui n'ont pas encore de recette restent listées, à gauche** : le feu, les coquillages, l'eau, le poisson, la barque et la suite de l'histoire. Celles du premier jour s'effacent dès que le radeau est au large et la cabane debout.
 - **On ne dort plus sous l'abri une fois la cabane debout** : la nuit, le lit prenait la place du tas de réserves qui est dessous.
 - **La seconde cabane, le séchoir et le récupérateur** arrivent dans le carnet quand Maëlle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 8).
@@ -218,6 +215,21 @@ Le carnet se ramasse sur le sable, dans la première image au réveil. Il rempla
 - **À la manette, le sac s'ouvre en appuyant sur le stick droit** : le petit bouton près de Start ouvre déjà le carnet.
 - **Un petit rappel dans le coin dit la touche du sac**, à partir de la première hachette et jusqu'à ce qu'on l'ouvre.
 - **Le maillet n'entre dans le sac que fabriqué**, plus avec la hachette.
+
+### Plus rien n'est demandé (27 décembre 2026, suite de [AGE0_LIBRE.md](AGE0_LIBRE.md))
+
+Le jeu ne dit plus quoi faire. Choix pris par défaut :
+
+- **Le panneau d'objectifs disparaît en entier, et le dernier point doré avec lui.** À l'écran, il ne reste que la recette que le joueur a choisi de suivre. L'histoire continue de suivre ce qui est fait (`step_…`), sans l'afficher.
+- **Le feu est une recette du carnet** (Utilitaires, deux bois), connue une fois la hachette faite. On le pose où l'on veut, sur un sol assez plat et libre, puis on frotte les bâtons. Tout ce qui va avec le suit : flammes, marmite, broche, coquillages, orage, bruit, endroit où l'on se réveille.
+- **On ne bâtit pas sur le feu**, et Maëlle le contourne où qu'il soit.
+- **Il n'y a qu'un feu, et pour l'instant il reste où on l'a posé** : le démonter pour le reposer ailleurs vient ensuite.
+- **La broche est la recette d'après** (deux bois), connue quand le feu brûle. Elle se place toute seule au-dessus du feu, et s'efface tant que la marmite y est.
+- **Comment faire se lit sur l'objet regardé** : « Frotter les bâtons, vite ! », « Griller le poisson », « Mettre du bois au feu ». Un seul coquillage en poche suffit pour que le feu propose de l'ouvrir ; avant, il en fallait trois.
+- **La réserve de la semaine dit ce qu'elle contient quand on la regarde**, matière par matière, et plus dès qu'on passe à côté.
+- **Une recette faite ne montre plus ses quantités**, seulement « Déjà fabriqué ».
+- **Le carnet est appuyé contre une caisse**, dans la première image au réveil.
+- **Une cabane se pose sur la pente de la plage** : ses poteaux rattrapent le creux, et l'on monte ses marches jusqu'à la porte.
 
 ## Le plan des âges revu par Martin (23 décembre 2026)
 

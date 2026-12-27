@@ -221,7 +221,7 @@ def furnish_prefabs(prefabs):
     """The spit: what is cooked is taken, to be eaten when one likes."""
     made = copy.deepcopy(prefabs)
     for one in made:
-        for part in one.get("parts", ()) if one["name"] == "spit" else ():
+        for part in one.get("parts", ()) if one["name"] == "fire" else ():
             used = part.get("components", {}).get("interact3d.Usable", {})
             if used.get("action", "").startswith("eats_"):
                 used.update(prompt="do.take_fish", action=used["action"].replace("eats_", "takes_"))

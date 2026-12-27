@@ -23,7 +23,7 @@ gerun games/ilot/game.json --test
 | Tourner un plan | molette ou T | boutons d'épaule |
 | Pause | Échap | Start |
 
-Ce qui se fabrique vient du carnet trouvé sur la plage ; la recette suivie est en haut à droite. Ce qui n'a pas encore de recette est listé à gauche ([AGE0_LIBRE.md](ilot/AGE0_LIBRE.md)). Le temps passe tout seul. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
+Ce qui se fabrique vient du carnet trouvé sur la plage ; la recette suivie est en haut à droite. Rien d'autre n'est demandé : le feu et la broche sont des recettes aussi, et ce qu'on peut faire d'une chose se lit en la regardant ([AGE0_LIBRE.md](ilot/AGE0_LIBRE.md)). Le temps passe tout seul. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
 
 ## Comment il est fait
 
@@ -66,7 +66,7 @@ La liste à l'écran est à part : `story.STEPS`, une ligne après l'autre. Chac
 | La barque, le radeau, Maëlle à bord | `boat3d`, `ride3d`, `water3d` ([GESTES.md](GESTES.md#naviguer)) |
 | Maëlle et ses réponses, les pensées | `dialogue` |
 | Maëlle au travail : le chemin et les tournées, puis elle qui suit à pied | `jobs`, `nav2d`, `production` sur une grille `grid2d` ; `fps3d.WalkTo`, `animation3d` |
-| L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
+| Le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
 
 ### L'orage et les sons
 

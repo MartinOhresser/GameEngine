@@ -252,10 +252,12 @@ def sack_prefab(model="sac_affaires"):
 
 def everything(at):
     """at: the places of the story (story.places), with where one woke on the first morning under "start"."""
-    fire = (at["fire"][0] + 1.6, at["fire"][1] + 1.0)
     return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *looking_out(), *sack(),
-            spot("wake_on_the_beach", at["start"], BEACH),
-            spot("wake_by_the_fire", fire, FIRE, while_on("fire_lit"))]
+            spot("wake_on_the_beach", at["start"], BEACH)]
+
+
+def by_the_fire(at):
+    return spot("wake_by_the_fire", (at[0] + 1.6, at[1] + 1.0), FIRE, while_on("fire_lit"))
 
 
 def furnish(prefabs):

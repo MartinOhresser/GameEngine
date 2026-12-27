@@ -97,5 +97,5 @@ def storm(fire):
     ]
 
 
-def everything(fire):
-    return [*hours(), *rain(), *storm(fire)]
+def everything():
+    return [*hours(), *rain()]

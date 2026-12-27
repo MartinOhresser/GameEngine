@@ -33,20 +33,10 @@ class words:
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
         "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
-    GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
-             for step, lines in words_home.GOALS.items() if step in story.NAMES}
-    # Under those of the step: what the pile still lacks, for who stands by it, and the fire in the storm.
-    ASIDE = {"week": [(kind, f"week_{kind}", stores.BROUGHT, many) for kind, _, _, many in words_home.GOALS["week"]],
-             "storm": words_home.GOALS["storm"]}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
-    # The names of things, as they are said when one picks them up: "+{value}  Bois".
-    THINGS = {key[5:]: [words_home.WORDS[language][key].split("  ")[1] for language in ("fr", "en")]
-              for key in words_home.WORDS["fr"] if key.startswith("gain.")}
-
 
 GOLD = 0xFFD88A
-ASKED, ASIDE = 200, 430             # pixels from the top, on the left: under what was just gained, under the goals of "settle"
 icons.ICONS["water"] = [
     ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
     ([(50, 8), (26, 44), (20, 66), (32, 86), (50, 60)], 0x86CBEE), ([(50, 93), (68, 86), (80, 66), (50, 60)], 0x2F7DB4)]
@@ -85,63 +75,29 @@ kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
 FACES = os.path.join(kit.directory, "models", "portraits", "maelle_{}.png")
 hud = Hud(kit, STORES.values(), sketches=sketches.SKETCHES, faces={name: FACES.format(file) for name, file in words.FACES.items()})
 
-# step: (what is counted, on what, how many) or a line that is only said
-GOALS = {
-    "fire": [("logs", "logs", NUMBER, 2), ("spark", "ember", AMOUNT, 1)],
-    "fish": [("fish", "fish", AMOUNT, 2), ("cook", "cooked", NUMBER, 2)],
-    "water": [*words.GOALS["water"][:-1], ("wood", "wood", AMOUNT, 1), words.GOALS["water"][-1]],
-    **beginning.GOALS,
-    **{step: rows for step, rows in words.GOALS.items() if step not in ("water", *beginning.GOALS)},
-}
-
-
-# Their pictures are not known yet, or look like another: the word stays.
-NAMED = {"goal.fish.fish", "goal.week.dried"}
-PICTURED = {**dict.fromkeys(("logs", "storm_logs"), "wood"), "boat_planks": "plank"}    # counts of
-
 
 def said(number, language):
-    """Every text of one language: what a thing is made of is told by its name and how many."""
+    """Every text of one language."""
     made = {key: pair[number] for key, pair in words.MEANWHILE.items()}
-    for step, rows in GOALS.items():
-        for name, *counted in rows:
-            if counted and counted[0] in words.THINGS and f"goal.{step}.{name}" not in made:
-                made[f"goal.{step}.{name}"] = f"{words.THINGS[counted[0]][number]} : {{value}} / {counted[2]}".replace(
-                    " :", ":" if language == "en" else " :")
+    # (what is to be done is told by the notebook and by what one looks at: no list of it is on the screen)
+    made |= {key: text for key, text in words_home.WORDS[language].items() if not key.startswith("goal.")}
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
-    # What is counted here says how many: a text that does not is an older one.
-    counted = {f"goal.{step}.{name}" for step, rows in GOALS.items() for name, *what in rows if what and what[2] > 1}
-    better = {key: text for key, text in words_home.WORDS[language].items()
-              if key not in made or key not in counted or "{value}" in text}
-    # A line that only names what its picture shows is that picture and how many.
-    names = {pair[number].lower().rstrip("s") for pair in words.THINGS.values()}
-    made |= better
-    for key in {f"goal.{step}.{name}" for step, rows in (GOALS | words.ASIDE).items() for name, *_ in rows} - NAMED:
-        name, colon, count = made.get(key, "").partition(":")
-        if colon and name.strip().lower().rstrip("s") in names:
-            made[key] = count.strip()
+    made |= {f"pile.{kind}": f"{{value}} / {many}" for kind, many in stores.WEEK.items()}
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
     return {**made, **bag.words(language), **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
-def goals():
-    """What is asked, each thing it takes with its picture and how many there are of it."""
-    def line(step, name, counted):
-        if not counted:
-            return f"goal.{step}.{name}"
-        kind = PICTURED.get(counted[0], counted[0].removeprefix("week_"))
-        return (f"goal.{step}.{name}", *counted, *([STORES[kind]] if kind in STORES else []))
-
-    def panels(steps, toggles, titles, **where):
-        return hud.goals({toggles.format(step): (titles.format(step), [line(step, name, counted) for name, *counted in rows])
-                          for step, rows in steps.items()}, **where)
-
-    made = panels(GOALS, "step_{}", "goal.{}", top=ASKED) + panels(words.ASIDE, "step_{}", "goal.{}", top=ASIDE)
-    for one in made:        # on the left: the other corner is that of the recipe that is followed
-        if one["components"].get("transform2d.Anchor", {}).get("anchor_x") == 1:
-            one["components"]["transform2d.Anchor"].update(anchor_x=0, offset_x=hud.look.edge_gap)
-            one["components"]["ui.Stack"]["pivot_x"] = 0
+def pile():
+    """What the week's stores have of each thing, for as long as one looks at the pile."""
+    asked = hud.when("step_week", ON)
+    row, back = hud.stack("pile", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **asked}, gap=18)
+    made = [back]
+    for order, kind in enumerate(stores.WEEK):
+        inner, one = hud.inner(row, order, asked, gap=6)
+        made += [one, hud.item(inner, 0, hud.sprite(STORES[kind], hud.look.icon), asked),
+                 hud.item(inner, 1, hud.text(f"pile.{kind}", hud.look.line), asked, bind(stores.BROUGHT, "text2d.Text.value", f"week_{kind}", copy=True, step=1),
+                          tag=f"pile_{kind}")]
     return made
 
 
@@ -243,7 +199,7 @@ def news():
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
-        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("got_book", "got_book"),
+        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "lights"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
@@ -317,7 +273,7 @@ def paused():
             "action": "leave", "saved": "left", "failed": "left", "taken_up": "resume"}}),
         entity("saves", {"saved_game.Save": {
             "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
-        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS],
+        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in (*story.NAMES, "storm", "week")],
         # What is made, and what happens, whatever is asked by then.
         *[entity(None, press(done, "save_game", 30)) for done in (
             "got_book", "axe_made", "mallet_made", "rod_made", "shelter_built", "cabin_built", "boat_built", "sees_sign", "all_settled", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
@@ -329,7 +285,7 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *not_over_the_bag(hunger.screen(hud)),
         *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
-        *goals(), *works(), *not_over_the_bag(news())]) + [
+        *pile(), *works(), *not_over_the_bag(news())]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]

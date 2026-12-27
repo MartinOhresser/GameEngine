@@ -1,7 +1,7 @@
 """What is put by for a week, in games/ilot: fish dried on a rack, coconuts that fall again, wood the tide leaves, and the
 pile under the shelter where it is all brought.
 
-Flags that the screen reads too: has_dryer, has_week, and step_week while the player is near the pile."""
+Flags that the screen reads too: has_dryer, has_week, and step_week while the player looks at the pile."""
 
 from kit import add, bind, entity, on, press, tag, there_while, watch, while_on, xyz
 from pieces import AMOUNT, VALUE, flag, modelled, number, on_ground, piece, site, spend, stakes
@@ -90,7 +90,7 @@ def week_pile():
         "reserve.Stash": {"put": "stores", "put_action": "stored"}}, "parts": [
         *[entity(f"week_{kind}", tag(f"week_{kind}"), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": amount}})
           for kind, amount in WEEK.items()],
-        entity("deposit", part, {
+        entity("deposit", tag("deposit"), part, {
             "transform3d.Attach": xyz(0, 0.4, 0), "collision3d.Sphere": {"radius": 0.9},
             "interact3d.Usable": {"prompt": "do.store", "action": "stores", "range": 4}}, while_on("she_is_home", False, "has_week", True)),
         # Marked out once stores are asked for: the shelter is there long before.
@@ -114,14 +114,12 @@ def week(at):
         # With empty hands, it says so.
         flag("just_stored", "stored", "stores_said"), entity(None, press("stores", "stores_told", 4)), entity(None, press("stores", "stores_said", 8)),
         entity(None, press("stores_told", "nothing_to_store"), while_on("just_stored", True)),
-        entity("by_the_pile", tag("by_the_pile"), on_ground(at), {
-            "collision3d.Sphere": {"radius": 5}, "collision3d.Sensor": {}}),
         entity("step_week", tag("step_week"), {"toggle.Toggle": {"off": "week_ready"}}),
-        entity(None, bind("collision3d.Sensor.inside", "toggle.Toggle.on", "by_the_pile", "step_week", rests=True), while_on(*zone)),
+        entity(None, bind("interact3d.Usable.aimed", "toggle.Toggle.on", "deposit", "step_week", rests=True), while_on(*zone)),
         entity(None, watch("step_week", "toggle.Toggle.on", "begin_week", 1)),
         # It is under the shelter, wherever that is.
         *[entity(None, on("shelter_placed", who, f"transform3d.{field}", 0, **{"from": "planner", "from_field": f"build3d.Builder.{own}"}))
-          for who, places in (("week_pile", ("x", "z", "yaw")), ("by_the_pile", ("x", "z")))
+          for who, places in (("week_pile", ("x", "z", "yaw")),)
           for own in places for field in ("Rotation.yaw" if own == "yaw" else f"Position.{own}",)],
     ]
 

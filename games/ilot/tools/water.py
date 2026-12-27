@@ -128,9 +128,9 @@ def rainwater():
     ], "rainwater_built")
 
 
-def everything(wreck, fire):
+def everything(wreck, camp_z):
     return [
-        *pot(wreck), *trail(), *spring(), *boiling(fire), *sea(fire[1]),
+        *pot(wreck), *trail(), *spring(), *sea(camp_z),
         flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_fills", "draws"),
         entity(None, add("draws", "water", AMOUNT, A_RAIN)),
     ]

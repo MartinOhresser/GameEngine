@@ -145,9 +145,7 @@ def heard(start, storms=False):
                       **follows), *keys,
         entity("sea_far", {"sound.Loop": {"sound": "sea_far", "fade": 3}}),
     ]
-    for one in around:
-        if one["name"] == "heard_fire":
-            one["components"].update(there_while("fire_lit"))
+    around = [one for one in around if one["name"] != "heard_fire"]     # that of the player is heard where they lay it (story.hearth)
     return atmosphere.weathered(around) if storms else around
 
 
@@ -165,7 +163,7 @@ def hands_heard():
         ("axe_made", "knap_1", 2, 1), ("rod_made", "take_leaf_1", 3, 1), ("mallet_made", "hammer_1", 4, 0.8), ("got_book", "page_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
-        ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
+        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_made", "take_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
         ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("to_place", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
@@ -205,7 +203,7 @@ def written_scene(name, entities):
 
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
-TAKES_GROUND = {"fire": (2.2, 2.2), "pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
+TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
                 "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
 
 
@@ -226,8 +224,7 @@ def title():
     made = world((x, z))
     made[0]["components"]["blend.Blend"]["now"] = 7.6
     del made[0]["components"]["tween2d.Settle"]
-    heard_there = [one for one in heard((x, z)) if one["name"] != "heard_fire"]
-    return written_scene("title", [*made, *heard_there, entity("eye", {
+    return written_scene("title", [*made, *heard((x, z)), entity("eye", {
         "transform3d.Position": {"x": x - 1, "y": 3.4, "z": z + 2}, "transform3d.Rotation": {"yaw": -2, "pitch": 7},
         "camera3d.Camera": {"fov": 58, "near_clip": 0.05, "far_clip": 3000},
         "tween2d.Track": {"field": "transform3d.Position.x", "keys": 3, "t0": 0, "v0": x - 1, "t1": 1500, "v1": x + 1.2,
@@ -239,7 +236,7 @@ def scene():
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [*bag.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
+        *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,

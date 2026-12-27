@@ -21,16 +21,18 @@ CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful
 COSTS = {
     "axe": {"wood": 1, "stone": 2}, "mallet": {"wood": 2, "stone": 1}, "rod": {"wood": 1, "rope": 1},
     "shelter": {"wood": 4, "leaf": 6}, "cabin": {"wood": 10, "leaf": 4}, **settle.TAKES, "house": ending.HOUSE,
-    "beacon": {"wood": ending.BEACON_WOOD},
+    "beacon": {"wood": ending.BEACON_WOOD}, "fire": {"wood": 2}, "spit": {"wood": 2},
 }
 # name: its category, the recipe that opens it, the action that does (either is enough)
 RECIPES = {
     "axe": ("tools", None, None), "mallet": ("tools", "axe", "axe_made"), "rod": ("tools", "mallet", "mallet_made"),
     "shelter": ("buildings", "mallet", "mallet_made"), "cabin": ("buildings", "shelter", None),
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
+    "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"), "beacon": ("useful", None, "all_settled"),
 }
-TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools"]
+TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once
+DONE = {"fire": "fire_placed"}      # one lays it: there is nothing to build
 PLANS = [name for name in RECIPES if name not in TOOLS]
 MOST = max(len(cost) for cost in COSTS.values())       # lines of the longest recipe
 
@@ -41,6 +43,11 @@ WORDS = {
     "make.mallet": ("Maillet", "Mallet"),
     "make.mallet.line": ("Pour enfoncer, redresser et convaincre.", "To drive in, straighten out and persuade."),
     "make.rod": ("Canne à pêche", "Fishing rod"), "make.rod.line": ("La patience n'est pas fournie.", "Patience not included."),
+    "make.spit": ("Broche", "Spit"),
+    "make.spit.line": ("Au-dessus du feu. Le poisson n'a plus d'excuse.", "Over the fire. The fish has run out of excuses."),
+    "plan.fire": ("Feu de camp", "Campfire"),
+    "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
+    "say.spit_made": ("Une broche, au-dessus du feu", "A spit, over the fire"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),
@@ -61,7 +68,7 @@ def prefabs(things):
             words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,
             left=1, **({"action": f"{name}_made"} if tool else {
-                "action": f"plans_{name}", "closes": True, "done_by": f"{name}_built"}))})
+                "action": f"plans_{name}", "closes": True, "done_by": DONE.get(name, f"{name}_built")}))})
     return made
 
 

@@ -241,7 +241,7 @@ def props():
 def solids(start, at):
     """What stands on the beach from the first day, (x, z, how wide)."""
     rocks = [one["components"]["transform3d.Position"] for one in isle.camp(start) if one.get("name", "").startswith("boulder_")]
-    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (*at["fire"], 0.9), (start[0] - 3.9, start[1] - 22, 0.6),
+    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (start[0] - 3.9, start[1] - 22, 0.6),
             (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
 
 
@@ -331,7 +331,7 @@ def nights():
 
 
 def everything(start, at, home):
-    built = [("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
+    built = [("fire", 1.8), ("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
              ("house", 6.2)]
     return [
         *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *brought(), *nights(),

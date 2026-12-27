@@ -1,0 +1,21 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_spit",
+  "components": {
+    "tag.Tag": {"tag": "make_spit"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 8,
+      "picture": 11,
+      "refused_action": "book_refused",
+      "title": "make.spit",
+      "text": "make.spit.line",
+      "unlock": "lights",
+      "action": "spit_made",
+      "left": 1
+    }
+  },
+  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 2, "order": 0, "picture": 0}}}]
+}

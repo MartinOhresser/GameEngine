@@ -36,6 +36,8 @@ def faints(p, said="woke_alone"):
 
 def near(p, at, name, within=2.5):
     spot = p.see(f"{name}.transform3d.Position.x", f"{name}.transform3d.Position.z")
+    if None in spot:
+        spot = p.places[name]["x"], p.places[name]["z"]
     if math.dist((at[0], at[2]), spot) > within:
         p.fail(f"woke at {at}, {name} is at {spot}")
 
@@ -68,7 +70,7 @@ def the_sack_by_the_fire(gerun):
     p = eats_shells(lights(knaps(gathers(Player(gerun, "the_sack_by_the_fire", "Fainting once the fire burns.")))))
     p.on("step_water").wait(60).go(p.places["fire"]["x"] - 9, p.places["fire"]["z"] - 9, 2)
     fell, woke = faints(p)
-    near(p, woke, "wake_by_the_fire")
+    near(p, woke, "fire")
     return p.then("thirst.reserve.Reserve.amount >= 45").written()
 
 

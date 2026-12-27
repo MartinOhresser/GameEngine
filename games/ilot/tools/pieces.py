@@ -1,4 +1,4 @@
-"""What the scripts of games/ilot put together: things to use, golden points, counters, building sites. Nothing here
+"""What the scripts of games/ilot put together: things to use, counters, building sites. Nothing here
 knows the story."""
 
 from atmosphere import works
@@ -10,6 +10,25 @@ VALUE = "rules.Number.value"
 
 def on_ground(at, height=0.0, **more):
     return {"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": height, **more}}
+
+
+def carried(things):
+    """The same things, now parts of what they are put on, wherever that is: (the parts, what has no place). Each keeps
+    how far it was from (0, 0), and lies as high over the ground there."""
+    parts, rest = [], []
+    for one in things:
+        own = one["components"]
+        if "terrain3d.OnGround" not in own:
+            rest.append(one)
+            continue
+        at = own["transform3d.Position"]
+        own |= {"transform3d.Position": {}, "transform3d.Attach": xyz(at["x"], 0, at["z"])}
+        if "toggle.ShownBy" in own:
+            own.setdefault("transform2d.Hidden", {})
+        if "toggle.ActiveBy" in own:
+            own.setdefault("transform2d.Disabled", {})
+        parts.append(one)
+    return parts, rest
 
 
 def usable(prompt, action, at, *more, radius=0.8, height=0.4, **fields):
@@ -34,21 +53,6 @@ def number(name):
 
 def flag(name, turned_on, off=None):
     return entity(name, tag(name), toggle(turned_on, off))
-
-
-def spark(near=4.0):
-    """The look of a mark: a small golden ball, that goes out once whoever it calls is near."""
-    return {"mesh3d.Sphere": {"radius": 0.075}, "mesh3d.Material": {**rgb(0xFFD25A), "glow": 1.3},
-            "collision3d.Sphere": {"radius": near}, "collision3d.Sensor": {},
-            **bind("collision3d.Sensor.inside", "mesh3d.Material.alpha", out_low=255, out_high=0)}
-
-
-def mark(name, at, height, *when, near=4.0):
-    """A golden point that floats over what the step is about."""
-    return entity(f"mark_{name}", on_ground(at, height), {
-        **spark(near),
-        "tween2d.Track": {"field": "terrain3d.OnGround.offset", "keys": 3, "t0": 0, "v0": height, "t1": 50,
-                          "v1": height + 0.18, "t2": 100, "v2": height, "loop": True}}, *when)
 
 
 def burst(name, at, height, action, count, **fields):

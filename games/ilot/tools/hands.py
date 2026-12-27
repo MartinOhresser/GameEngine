@@ -25,7 +25,7 @@ WORDS = {   # said here until words_home.py says it
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of book.py: what is drawn on the page of the notebook while one chooses its place
-DRAWN = {"shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
+DRAWN = {"fire": "other", "shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
 
 
 def player(start, yaw):
@@ -215,7 +215,8 @@ def building():
             "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
           for name, drawn in DRAWN.items()],
         entity("plan_opens", goes("to_place", TOOLS, "plan")),
-        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("placed", "home")],
+        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("plan_done", "home")],
+        entity(None, press("placed", "plan_done", 14)),       # (the click that places does not strike as well)
     ]
 
 

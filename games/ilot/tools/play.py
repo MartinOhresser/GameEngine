@@ -145,7 +145,9 @@ class Player:
         return self.fail(f"cannot climb to {x:.1f}, {z:.1f} (at {body[0]:.1f}, {body[2]:.1f})")
 
     def height(self, name):
-        return self.see(f"{name}.transform3d.Position.y")
+        """How high it is; what was put there by the hand has no name of its own, and lies on the ground."""
+        seen = self.see(f"{name}.transform3d.Position.y")
+        return ground(self.places[name]["x"], self.places[name]["z"]) if seen is None else seen
 
     def go(self, x, z, near=1.4, tries=40):
         """Walks until near a point, around what stands in the way."""
@@ -182,12 +184,6 @@ class Player:
             self.to(name).press("use")
         return self
 
-    def reached(self, line, most, spent):
-        """This objective still says it was reached, though what it counted was spent since."""
-        if self.see(f"{spent}.reserve.Reserve.amount") >= most:
-            self.fail(f"{spent} was not spent")
-        return self.then(f"hud_goal_{line}.text2d.Text.value == {most}")
-
     # ------------------------------------------------------------------ the end
     def then(self, check, at=None):
         self.expect.append({"at": self.now if at is None else at, "check": check})
@@ -218,7 +214,7 @@ def laid(scenario):
 # ------------------------------------------------------------------------------ the notebook
 MIDDLE = (640, 360)     # of the screen, in pixels
 PAGE = {name: (tab, place) for tab, names in enumerate((        # where each recipe is: its category, its place there
-    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("dryer", "rainwater", "beacon")))
+    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "dryer", "rainwater", "beacon")))
         for place, name in enumerate(names)}
 
 
@@ -256,7 +252,7 @@ def crafts(p, recipe):
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made: " + ", ".join(f"{kind} {amount(p, kind)}" for kind in ("wood", "stone", "leaf", "rope", "plank", "canvas")))
     clicks(p, 236, 206)
-    return closes(p) if recipe in ("axe", "mallet", "rod") else off_the_page(p).wait(12)
+    return closes(p) if recipe in ("axe", "mallet", "rod", "spit") else off_the_page(p).wait(12)
 
 
 # ------------------------------------------------------------------------------- the first age
@@ -275,11 +271,26 @@ def knaps(p):
 
 
 def lights(p):
-    p.on("step_fire").to("fire", 1.7, 0.4)
-    p.press("use", 2, 20).press("use", 2, 20)
+    """The fire of the notebook, laid at the edge of the sand, then two sticks rubbed until it burns."""
+    crafts(before_hearth(p), "fire")
+    lays_fire(p).to("fire", 1.7, 0.4)
     for _ in range(6):
         p.press("use", 2, 10)
     return p.on("fire_lit")
+
+
+def before_hearth(p):
+    x, z = HEARTH
+    return p.go(x + 1, z + 2, 0.8).look(x, ground(x, z), z)
+
+
+def lays_fire(p):
+    p.wait(20).press("act", 2, 30)
+    if not p.see("planner.build3d.Builder.placed"):
+        p.fail(f"not placed, why {p.see('planner.build3d.Builder.why')}")
+    x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
+    p.places["fire"] = {"x": x, "z": z}
+    return p
 
 
 def eats_shells(p):
@@ -292,10 +303,10 @@ def eats_shells(p):
         p.to(min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))).press("use")
         if amount(p, "shell") != before + 1:
             p.fail("this shell is not to be taken")
-    p.on("shells_found").to("fire", 1.7, 0.4)
+    p.to("fire", 1.7, 0.4)
     for _ in range(3):
         p.press("use", 2, 30)
-    return p.reached("shells_shell", 3, "shell")
+    return p.then("eaten_shells.rules.Number.value == 3").then("shell.reserve.Reserve.amount == 0")
 
 
 def drinks(p):
@@ -361,6 +372,12 @@ def makes_rod(p):
     return crafts(p.take("rope_ashore"), "rod").on("has_rod")
 
 
+def makes_spit(p):
+    while amount(p, "wood") < 2:
+        finds_wood(p, 2)
+    return crafts(p, "spit").on("has_spit")
+
+
 def catches(p, fish):
     """Casts, waits for the bite, answers it, and keeps the tension where it must be."""
     amount = "fish.reserve.Reserve.amount"
@@ -387,6 +404,7 @@ def eats(p):
     p.on("step_fish")
     p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1])
     catches(p, 2)
+    makes_spit(p)
     p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30)
     x, y, z = fire_over(p)
     for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is taken, for later
@@ -559,8 +577,7 @@ def mends(p):
         if third < 3:
             p.wait(10).then(f"wreck_boat.build3d.Site.stage == {third}")
             found = p.see("boat_planks.rules.Number.value")     # 4 at least, more when a blow took two boards
-            p.then(f"hud_goal_boat_plank.text2d.Text.value == {found:g}")
-            p.then(f"hud_goal_boat_mend.text2d.Text.value == {third}")
+            p.then(f"boat_planks.rules.Number.value == {found:g}")
     return p.on("step_sail")
 
 
@@ -878,7 +895,7 @@ def is_helped(p):
     return works_at(asks(meets(p, "tasks_told"), "wood"), "wood")
 
 
-SHELTER = (13.0, 15.5)
+HEARTH, SHELTER = (17.2, 16.0), (13.0, 15.5)
 CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
 STONE_HOUSE = (15.0, 50.0)
 FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the spring, and where it turns
@@ -938,7 +955,7 @@ def the_play_goes_on(gerun):
 # What each part of the age comes to, as if it had been played: the facts, not that it was asked. Those of story.STEPS wait until
 # they are asked. (Who has slept under a roof sees the
 # raft; the way there and back, where she is not carried along, is only taken as done.)
-AS_IF = {"book": ["got_book"], "axe": ["axe_made"], "fire": ["fed", "fed", "lights"], "shells": ["done_shells"], "water": ["done_water"],
+AS_IF = {"book": ["got_book"], "axe": ["axe_made"], "fire": ["lights"], "shells": ["done_shells"], "water": ["done_water"],
          "mallet": ["mallet_made"], "rod": ["rod_made"], "fish": ["done_fish"], "shelter": ["shelter_built"], "cabin": ["cabin_built", "rested"],
          "boat": ["boat_built"], "sail": ["done_sail"], "raft": ["done_raft"], "home": ["home_told"], "settle": ["all_settled"],
          "beacon": ["last_view"], "basile": ["welcomed"]}
@@ -957,6 +974,8 @@ def skips(p, names):
     for name in names:
         if name not in MADE:
             p.on(f"step_{name}", 1500)
+        if name == "fire":      # it has a place: the player's
+            lays_fire(before_hearth(p).press("plans_fire"))
         for fact in AS_IF[name]:
             p.press(fact)
     return p.on("step_basile", 1500) if names[-1:] == ["beacon"] else p     # (the raft comes, and ends it as it lands)
@@ -995,7 +1014,8 @@ def the_wrong_sips(gerun):
     p.go(at["x"] - 2.6, at["z"], 0.5).look(at["x"] - 1.2, at["y"], at["z"])
     p.until(f"{edge}.interact3d.Usable.aimed", bool, 10).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
     fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
-    boils(p).wait(30).look(*fire_over(p)).press("use").then("raw_pot.interact3d.Usable.uses == 1").then("water.reserve.Reserve.amount == 0")
+    boils(p).wait(30).look(*fire_over(p)).press("use")
+    p.then("eye.interact3d.Aim.has_target == true").then("water.reserve.Reserve.amount == 0")
     return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").written()
 
 

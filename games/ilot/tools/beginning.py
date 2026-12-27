@@ -2,7 +2,7 @@
 a rod; and, on the third day, the boat of the wreck, mended in three times, with a hull that shows how far it is.
 
 What the rest of the game reads: the stock `shell`, the action `eats_shell` for each one eaten (by the fire, here), and the
-flags shells_found and has_planks."""
+flag has_planks."""
 
 import make_island as isle
 import settle
@@ -55,16 +55,14 @@ def shore(at):
 
 def meal(fire):
     """Three of them, opened with a stone by the fire, and eaten there."""
-    eating = ("step_shells", False, "shells_found")
     return [
-        entity(None, watch("shell", AMOUNT, "enough_shells", MEAL), while_on("step_shells")), flag("shells_found", "enough_shells"),
-        usable("eat_shell", "opens_shell", fire, while_on(*eating)), entity(None, spend("opens_shell", "shell", 1, "eats_shell")),
+        # (lower than all else that a fire is for: whoever carries some may still cook and boil)
+        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25), entity(None, spend("opens_shell", "shell", 1, "eats_shell")),
         number("eaten_shells"),
-        entity(None, add("eats_shell", "eaten_shells", VALUE, 1), while_on("step_shells")),
-        entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)), entity(None, press("shells_eaten", "done_shells", 50)),
+        entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
+        entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)),
+        entity(None, watch("eaten_shells", VALUE, "shells_done", MEAL), while_on("step_shells")), entity(None, press("shells_done", "done_shells", 50)),
         entity(None, press("eats_shell", "first_shell", 20)),
-        # The pot does not go on a fire one eats by (water.boiling).
-        entity(None, press("enough_shells", "fire_wanted")), entity(None, press("shells_eaten", "fire_free")),
         burst("shell_chips", fire, 0.7, "eats_shell", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
               size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}})
@@ -124,17 +122,10 @@ def wreck_boat(at):
 # What words_home.py does not say yet: hud.MEANWHILE.
 WORDS = {
     "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),
-    "goal.shells.eat": ("Mangés près du feu : {value} / 3", "Eaten by the fire: {value} / 3"),
-    "goal.boat.mend": ("Réparer la coque : {value} / 3", "Mend the hull: {value} / 3"),
     "say.shells": ("De quoi tenir jusqu'à midi", "Enough to last until noon"),
     "say.hull_1": ("Le fond est refait. Au tour des flancs.", "The bottom is whole. Now for the sides."),
     "say.hull_2": ("Plus un trou. Restent les bancs et l'amarre.", "Not a hole left. Now the benches and the rope."),
 }
-GOALS = {
-    "shells": [("shell", "shell", AMOUNT, MEAL), ("eat", "eaten_shells", VALUE, MEAL)],
-    "boat": [("plank", "boat_planks", VALUE, PLANKS), ("rope", "rope", AMOUNT, 1), ("mend", "wreck_boat", "build3d.Site.stage", 3)],
-}
-
 
 def screen(hud):
     """What just happened, said for a moment."""
@@ -147,4 +138,4 @@ def prefabs():
 
 
 def everything(at):
-    return [*shore(at), *meal(at["fire"]), *boards(at["wreck"]), *wreck_boat(at["boat"])]
+    return [*shore(at), *boards(at["wreck"]), *wreck_boat(at["boat"])]

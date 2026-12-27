@@ -409,7 +409,7 @@ def weathered(around):
         parts = one["components"]
         if one["name"] in ("heard_crickets", "heard_birds"):
             parts |= while_on("raining", True)
-        elif one["name"] in ("heard_surf", "heard_fire"):
+        elif one["name"] == "heard_surf":
             parts |= tag(one["name"])
         if one["name"] == "heard_surf":
             made.append({"name": "heard_breakers", "components": {**parts, **tag("heard_breakers"), "sound.Loop": {
@@ -418,6 +418,6 @@ def weathered(around):
     return [*made, entity("fire_sinks_heard", bind("toggle.Toggle.on", VOLUME, "fire_low", "heard_fire", out_low=1, out_high=0.3))]
 
 
-def everything(start, fire, wreck_at, spring_at, jungle, night, raft_from):
-    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(), *hearth(fire),
+def everything(start, wreck_at, spring_at, jungle, night, raft_from):
+    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(),
             *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]
