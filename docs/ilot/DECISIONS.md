@@ -206,6 +206,7 @@ Le carnet se ramasse sur le sable, dans la première image au réveil. Il rempla
 - **Le carnet ne s'ouvre ni pendant qu'on parle, ni aux rames, ni la ligne à l'eau.**
 - **La recette suivie est lâchée dès que son bâtiment est posé** : c'est le chantier qui dit alors ce qui manque.
 - **Les étapes qui n'ont pas encore de recette restent listées, à gauche** : le feu, les coquillages, l'eau, le poisson, la barque et la suite de l'histoire. Celles du premier jour s'effacent dès que le radeau est au large et la cabane debout.
+- **On ne dort plus sous l'abri une fois la cabane debout** : la nuit, le lit prenait la place du tas de réserves qui est dessous.
 - **La seconde cabane, le séchoir et le récupérateur** arrivent dans le carnet quand Maëlle est à terre, le grand feu quand tout est installé, la maison quand Basile est accueilli.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 8).
 

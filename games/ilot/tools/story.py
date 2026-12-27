@@ -311,7 +311,7 @@ def shelter():
         modelled("roof", "abri_palmes", 2, scale=by),
         entity("nap", part, {
             "transform3d.Attach": xyz(0, 0.7, 0), "collision3d.Sphere": {"radius": 1.1},
-            "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("may_rest")),
+            "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("may_rest", False, "has_cabin", True)),
     ], "shelter_built")
 
 

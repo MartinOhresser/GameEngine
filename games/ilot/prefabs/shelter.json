@@ -144,7 +144,7 @@
         "transform3d.Attach": {"x": 0, "y": 0.7, "z": 0},
         "collision3d.Sphere": {"radius": 1.1},
         "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5},
-        "toggle.ActiveBy": {"toggle": "may_rest"}
+        "toggle.ActiveBy": {"toggle": "may_rest", "also": "has_cabin", "also_inverse": true}
       }
     },
     {

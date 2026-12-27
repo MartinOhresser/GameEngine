@@ -740,7 +740,7 @@ def finds_coconuts(p):
             continue
         x, _, z, *_ = p.body()
         name = min(left, key=lambda n: math.dist((x, z), (p.places[n]["x"], p.places[n]["z"])))
-        p.to(name).press("use")
+        past_the_cabins(p, p.places[name]["z"]).to(name).press("use")
     return p.fail("not enough coconuts")
 
 
