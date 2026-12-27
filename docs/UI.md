@@ -122,6 +122,21 @@ Ce qui les fait bouger, toujours dans la simulation (donc testable en scénario)
 | `Transfer` | une demande de déplacement d'une case à une autre, éventuellement d'un autre conteneur : sur une case vide la pile entière passe ; sur le même genre les piles fusionnent autant qu'il y a de place ; sur un autre genre les deux objets s'échangent si chaque case accepte l'objet de l'autre. `status` devient 1 (fait) ou 2 (refusé) |
 | `Hand` | la main d'un joueur, sur la même entité qu'un `grid2d.GridCursor` (souris, doigt, touches) : la case visée est le `Slot` dont le `GridPos` est sous le curseur. Un clic ou `select` prend l'objet, puis le pose sur la case suivante ; `cancel` le lâche. Les cases d'une même grille peuvent être de plusieurs conteneurs (une barre au-dessus d'un sac, un sac à côté d'un coffre). Mêmes règles que `Transfer` |
 
+La `Hand` fait aussi autre chose que déplacer, avec ce qui est sous le curseur ou ce qu'elle tient :
+
+- **`use`** lève l'action de l'objet (`Item.use_action` : manger, boire, prendre en main) et en dépense `use_spends` ;
+- **`drop`** en jette un, `drop_all` toute la pile : l'objet redevient une chose du monde, faite de son `drop_prefab`, à l'endroit de l'entité étiquetée `drop_from`. Un objet sans `drop_prefab` ne se jette pas. Celui qui vient d'être jeté ne se ramasse qu'une fois qu'on s'en est éloigné ;
+- `can_use`, `can_drop` et `on_item` disent ce qui est possible, pour n'afficher que les touches utiles ; `moved_action`, `used_action`, `dropped_action` et `refused_action` servent aux sons ;
+- `inventory.Caption`, sur un texte, écrit le nom de l'objet (`what` 0) ou ce que fait son usage (`what` 1).
+
+En 3D, le `drop_prefab` porte un `interact3d.PutDown` : la chose part devant celui qui la jette, s'arrête au mur, et descend jusqu'au sol. On la reprend avec un `interact3d.Usable` qui met son `inventory.Item.wanted` à 1.
+
+### Des cases pour un stock
+
+Un jeu qui compte ce qu'on possède dans des `reserve.Reserve` (celles que dépensent les achats et les chantiers) n'en tient pas un second compte : un **`inventory.Stock`**, sur l'entité de la réserve, la range en piles dans un conteneur. La réserve reste la seule vérité ([ADR 0027](adr/0027-inventaire-et-stocks.md)) : un chantier qui prend trois bois vide les cases au même tick, un objet mangé dans sa case sort de la réserve. Les piles restent où le joueur les a mises. Avec `follow_room`, `Reserve.max` suit la place qu'il y a : un sac plein refuse. `unplaced` compte ce qui n'a pas trouvé de case.
+
+L'écran tout fait, clavier, souris et manette, est `gamekit.bag` ([HUD.md](HUD.md#un-sac-à-cases)).
+
 Un objet rangé est **affiché** sur sa case : sa position suit celle de la case, son `Sprite` et son `Text` passent en coordonnées d'écran ; un `Text` de l'objet affiche la quantité (`"x{value}"`) tant qu'il est rangé. Un objet posé dans le monde reste un sprite du monde.
 
 ```jsonc
