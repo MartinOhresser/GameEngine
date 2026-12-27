@@ -25,8 +25,8 @@ Déplacer, réunir ou échanger des piles ne change pas la réserve. Ce qui sort
 Ce qui en découle :
 
 - **Rien ne change pour les modules qui dépensent** : ils ne savent pas que l'inventaire existe.
-- **Rien ne se perd.** Une unité qui n'a pas de case reste dans la réserve, `unplaced` la compte, et elle se range dès qu'une case se libère.
-- **Un sac plein se dit par `Reserve.max`** : avec `follow_room`, le module y met ce que les cases peuvent encore prendre. Qui vérifie déjà la place d'une réserve sait donc refuser quand le sac est plein.
+- **Rien ne se perd par manque de case.** Une unité qui n'a pas de case reste dans la réserve, `unplaced` la compte, et elle se range dès qu'une case se libère.
+- **Un sac plein se dit par `Reserve.max`** : avec `follow_room`, le module y met ce que les cases peuvent encore prendre. Qui vérifie déjà la place d'une réserve sait donc refuser quand le sac est plein. En échange, une règle qui ajoute sans vérifier (`rules.OnAction` sur `Reserve.amount`) perd ce qui dépasse, comme au-delà de n'importe quel `max`. Un jeu dont les gains passent par de telles règles laisse `follow_room` éteint.
 - **Une part d'unité ne se voit pas** : 3,5 litres montrent 3, et la moitié reste dans la réserve.
 - **La reprise d'une partie ne demande rien** : réserves, piles et cases sont des composants, donc dans la copie du monde ([ADR 0026](0026-copie-du-monde.md)).
 - Un objet sans `Stock` (la potion de `treasure_run`) garde sa propre quantité, comme avant.

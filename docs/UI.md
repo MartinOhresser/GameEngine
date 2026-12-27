@@ -133,7 +133,7 @@ En 3D, le `drop_prefab` porte un `interact3d.PutDown` : la chose part devant cel
 
 ### Des cases pour un stock
 
-Un jeu qui compte ce qu'on possède dans des `reserve.Reserve` (celles que dépensent les achats et les chantiers) n'en tient pas un second compte : un **`inventory.Stock`**, sur l'entité de la réserve, la range en piles dans un conteneur. La réserve reste la seule vérité ([ADR 0027](adr/0027-inventaire-et-stocks.md)) : un chantier qui prend trois bois vide les cases au même tick, un objet mangé dans sa case sort de la réserve. Les piles restent où le joueur les a mises. Avec `follow_room`, `Reserve.max` suit la place qu'il y a : un sac plein refuse. `unplaced` compte ce qui n'a pas trouvé de case.
+Un jeu qui compte ce qu'on possède dans des `reserve.Reserve` (celles que dépensent les achats et les chantiers) n'en tient pas un second compte : un **`inventory.Stock`**, sur l'entité de la réserve, la range en piles dans un conteneur. La réserve reste la seule vérité ([ADR 0027](adr/0027-inventaire-et-stocks.md)) : un chantier qui prend trois bois vide les cases au même tick, un objet mangé dans sa case sort de la réserve. Les piles restent où le joueur les a mises. Avec `follow_room`, `Reserve.max` suit la place qu'il y a : un sac plein refuse, et ce qu'une règle ajoute sans vérifier la place est perdu, comme au-delà de tout `max`. `unplaced` compte ce qui n'a pas trouvé de case.
 
 L'écran tout fait, clavier, souris et manette, est `gamekit.bag` ([HUD.md](HUD.md#un-sac-à-cases)).
 

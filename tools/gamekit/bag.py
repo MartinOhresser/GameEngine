@@ -25,7 +25,9 @@ class Thing:
 
 class Bag:
     """The bag of one scene. things: {resource: Thing}; the entity that counts a resource answers to its name.
-    tag is the name of the bag (its toggle, its container, its grid), so that a game may have several: a chest."""
+    tag is the name of the bag (its toggle, its container, its grid), so that a game may have several: a chest.
+    limited: a full bag is a full reserve (its max), so what a rule adds to it is lost, as past any max: ask for the
+    room first. Not limited, what finds no slot waits in the reserve, still counted, and takes the next empty one."""
 
     WORDS = {
         "fr": {"bag.title": "Sac", "bag.move": "Déplacer", "bag.put": "Poser", "bag.drop": "Jeter", "bag.key.use": "{key:bag_use}",
@@ -40,9 +42,10 @@ class Bag:
         "bag_drop_all": {"key:x": 1, "pad:right_shoulder": 1},
     }
 
-    def __init__(self, hud, things, columns=6, rows=4, cell=78, gap=8, tag="bag"):
+    def __init__(self, hud, things, columns=6, rows=4, cell=78, gap=8, tag="bag", limited=True):
         self.hud, self.kit, self.things = hud, hud.kit, dict(things)
         self.columns, self.rows, self.cell, self.gap, self.tag = columns, rows, cell, gap, tag
+        self.limited = limited
 
     # --- what it holds -------------------------------------------------------------------------------
 
@@ -52,7 +55,7 @@ class Bag:
         return {"tag.Tag": {"tag": kind},
                 "reserve.Reserve": {"kind": kind, "amount": thing.start, "max": 9999},
                 "inventory.Stock": {"container": self.tag, "kind": kind, "categories": thing.categories,
-                                    "max_stack": thing.stack, "prefab": f"{self.tag}_{kind}", "follow_room": True}}
+                                    "max_stack": thing.stack, "prefab": f"{self.tag}_{kind}", "follow_room": self.limited}}
 
     def stocks(self):
         return [self.kit.thing(kind, self.stock(kind)) for kind in self.things]
