@@ -11,6 +11,7 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -196,4 +197,54 @@ TEST_CASE("interact3d: the prompt shows what is aimed at, and hides otherwise") 
     scene.app.run_frames(1);
     CHECK(scene.app.world().get<text2d::Text>(words)->alpha == 0U);
     CHECK(scene.app.world().get<text2d::Text>(key)->alpha == 0U);
+}
+
+TEST_CASE("interact3d: what is put down lies in front of whoever drops it, on what is there") {
+    Scene scene;
+    CHECK(scene.app.world().insert(scene.eye, tag::Tag{0U}));
+    auto& turned = *scene.app.world().get<transform3d::Rotation>(scene.eye);
+    turned.yaw = 90.0F;    // towards -X,
+    turned.pitch = -60.0F; // looking down: only the way along the ground counts
+    const auto put = [&scene](const interact3d::PutDown& how) {
+        const Entity thing = scene.app.world().spawn();
+        CHECK(scene.app.world().insert(thing, transform3d::Position{}));
+        CHECK(scene.app.world().insert(thing, transform3d::Rotation{}));
+        CHECK(scene.app.world().insert(thing, how));
+        scene.app.run_frames(1);
+        CHECK(!scene.app.world().has<interact3d::PutDown>(thing));
+        return *scene.app.world().get<transform3d::Position>(thing);
+    };
+    const auto near = [](float a, float b) { return std::abs(a - b) < 0.01F; };
+    interact3d::PutDown how;
+    how.from = 0U;
+    how.distance = 1.5F;
+    auto at = put(how); // nothing under it: at the height of the eye
+    CHECK(near(at.x, -1.5F));
+    CHECK(near(at.y, 1.6F));
+    CHECK(near(at.z, 0.0F));
+    const auto solid = [&scene](transform3d::Position where, collision3d::Box box) {
+        const Entity entity = scene.app.world().spawn();
+        CHECK(scene.app.world().insert(entity, where));
+        CHECK(scene.app.world().insert(entity, box));
+        CHECK(scene.app.world().insert(entity, collision3d::Solid{}));
+    };
+    solid({-1.5F, -0.5F, 0.0F}, {4.0F, 1.0F, 4.0F}); // a floor whose top is at 0
+    how.above = 0.1F;
+    at = put(how);
+    CHECK(near(at.y, 0.1F));
+    solid({-1.5F, 1.5F, 0.0F}, {1.0F, 3.0F, 4.0F}); // a wall a metre ahead
+    at = put(how);
+    CHECK(near(at.x, -0.7F));
+}
+
+TEST_CASE("interact3d: what is put down waits for whoever drops it") {
+    Scene scene;
+    const Entity thing = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(thing, transform3d::Position{5.0F, 0.0F, 0.0F}));
+    interact3d::PutDown how;
+    how.from = 1U;
+    CHECK(scene.app.world().insert(thing, how));
+    scene.app.run_frames(2);
+    CHECK(scene.app.world().has<interact3d::PutDown>(thing));
+    CHECK(scene.app.world().get<transform3d::Position>(thing)->x == 5.0F);
 }

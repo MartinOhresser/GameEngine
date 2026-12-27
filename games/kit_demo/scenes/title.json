@@ -119,13 +119,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 361.2
+          "y": 323.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": -114.0
+          "offset_y": -152.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -164,13 +164,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 361.2
+          "y": 323.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": -114.0
+          "offset_y": -152.0
         },
         "text2d.Text": {
           "string": "kit.continue",
@@ -204,13 +204,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 437.2
+          "y": 399.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": -38.0
+          "offset_y": -76.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -243,13 +243,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 437.2
+          "y": 399.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": -38.0
+          "offset_y": -76.0
         },
         "text2d.Text": {
           "string": "kit.new_game",
@@ -275,13 +275,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 513.2
+          "y": 475.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": 38.0
+          "offset_y": 0.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -314,16 +314,87 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 513.2
+          "y": 475.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": 38.0
+          "offset_y": 0.0
         },
         "text2d.Text": {
           "string": "kit.options",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 236,
+          "green": 240,
+          "blue": 248
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true,
+          "also": "confirm",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "title_to_bag",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 551.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.66,
+          "offset_x": 0,
+          "offset_y": 76.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_button",
+          "width": 368,
+          "height": 90,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "title",
+          "order": 3,
+          "action": "to_bag",
+          "width": 340,
+          "height": 62,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true,
+          "also": "confirm",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "title_to_bag_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 551.2
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.66,
+          "offset_x": 0,
+          "offset_y": 76.0
+        },
+        "text2d.Text": {
+          "string": "bag.show",
           "font": "font",
           "size": 32,
           "pivot_x": 0.5,
@@ -346,13 +417,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 589.2
+          "y": 627.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": 114.0
+          "offset_y": 152.0
         },
         "sprite2d.Sprite": {
           "atlas": "kit_button",
@@ -364,7 +435,7 @@
         },
         "ui.Button": {
           "menu": "title",
-          "order": 3,
+          "order": 4,
           "action": "quit",
           "width": 340,
           "height": 62,
@@ -385,13 +456,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 589.2
+          "y": 627.2
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.66,
           "offset_x": 0,
-          "offset_y": 114.0
+          "offset_y": 152.0
         },
         "text2d.Text": {
           "string": "kit.quit",
@@ -602,7 +673,7 @@
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -96
+          "offset_y": -96.0
         },
         "text2d.Text": {
           "string": "kit.erase",
@@ -3413,6 +3484,15 @@
       }
     },
     {
+      "name": "title_sound_to_bag",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "to_bag"
+        }
+      }
+    },
+    {
       "name": "title_sound_quit",
       "components": {
         "sound.Sound": {
@@ -3463,6 +3543,58 @@
           "ticks": 18,
           "easing": 2,
           "despawn_when_done": true
+        }
+      }
+    },
+    {
+      "name": "bag_way_to_bag_way",
+      "components": {
+        "scene_switch.GoToScene": {
+          "scene": "bag",
+          "use_action": true,
+          "action": "to_bag",
+          "delay": 18
+        },
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "bag_way_curtain",
+          "start": "to_bag",
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 17,
+          "v1": 255
+        }
+      }
+    },
+    {
+      "name": "bag_way_curtain",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 360.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_plain",
+          "width": 2560,
+          "height": 2560,
+          "screen": true,
+          "unlit": true,
+          "layer": 1000,
+          "red": 2,
+          "green": 8,
+          "blue": 10,
+          "alpha": 0,
+          "over_texts": true
+        },
+        "tag.Tag": {
+          "tag": "bag_way_curtain"
         }
       }
     }

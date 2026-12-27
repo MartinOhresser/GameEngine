@@ -1,0 +1,65 @@
+// The slots show what the fire left.
+{
+  "schema_version": 1,
+  "name": "the_fire_takes_from_the_bag",
+  "scene": "bag",
+  "ticks": 240,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 180,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "feed",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "feed",
+      "value": 0
+    },
+    {
+      "tick": 210,
+      "action": "feed",
+      "value": 1
+    },
+    {
+      "tick": 211,
+      "action": "feed",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "feed",
+      "value": 1
+    },
+    {
+      "tick": 221,
+      "action": "feed",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 199,
+      "check": "wood.reserve.Reserve.amount == 6"
+    },
+    {
+      "at": 205,
+      "check": "wood.reserve.Reserve.amount == 3"
+    },
+    {
+      "at": 205,
+      "check": "wood.inventory.Stock.placed == 3"
+    },
+    "wood.reserve.Reserve.amount == 0",
+    "wood.inventory.Stock.placed == 0"
+  ]
+}
