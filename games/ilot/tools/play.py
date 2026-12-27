@@ -809,8 +809,8 @@ def ends(p):
 
 def is_helped(p):
     """Maelle is asked for wood, and goes on with it until the house stands. At night she sleeps: so does the player."""
-    if p.see("turn.rules.Number.value") > 66:     # (days.NIGHT is 67.2)
-        p.on("may_rest", 6000)
+    if p.see("turn.rules.Number.value") > 64.5:   # (days.NIGHT is 67.2) the talk and her way there take a while
+        p.on("may_rest", 9000)
         x, z = CABIN
         p.go(x + 5, z + 4, 1).go(x, z + 4, 0.6).look(x, ground(x, z) + 1.6, z).press("use", 2, 400)
         p.until("is_night.toggle.Toggle.on", lambda night: not night)

@@ -29,6 +29,11 @@ BOUCHON_ROUGE = M("bouchon_rouge", 0xC24332, 0.5)
 OSIER = M("osier", 0xB78F55, 0.85)
 OSIER_SOMBRE = M("osier_sombre", 0x8A6638, 0.85)
 TROU = M("trou", 0x0B0D0C, 1.0)
+GRAVIER = M("gravier", 0x8F866E, 0.9, tint=True)
+TERRE_MOUILLEE = M("terre_mouillee", 0x4F4A38, 0.7, tint=True)
+HERBE_COLLINE = M("herbe_colline", 0x457433, 0.95, tint=True)
+EAU_SOURCE = M("eau_source", 0x6DBDBE, 0.06, 0.2, double_sided=True)
+ECUME = M("ecume", 0xF4FBFA, 0.8, double_sided=True)
 EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
 MOUSSE = M("mousse", 0x5C7C3A, 0.95, tint=True)
 POISSON_SECHE = M("poisson_seche", 0xC79A5E, 0.6, double_sided=True)
@@ -678,63 +683,118 @@ def grand_feu(v):
     return m
 
 
-@kit.model("source", lods=2, ground=0.3, tags=TAGS + ("decor",))
+# The pool of the spring, in the frame of the model "source" (metres before its scale): the game digs it in the ground, its
+# water lies POOL_LOW under the grass.
+POOL_LOW = 0.17
+POOL_AT, POOL_WIDE = 0.615, 1.12        # its middle (z) and about its radius
+FALL_FOOT = (0.05, -0.26)               # where the water that falls meets it (x, z)
+
+
+def _stone(v, size, at, tall=None, points=(20, 12), **more):
+    """A rock of this size; `tall`: exactly how high its top is."""
+    made = pieces.rock(size, v.gen, points=v.detail(*points), **{"flat": 0.2} | more)
+    if tall is not None:
+        made = made.at(T.scale(1.0, tall / made.bounds()[1][1], 1.0))
+    return made.moved(*at).painted((float(v.gen.uniform(0.86, 1.1)),) * 3)
+
+
+@kit.model("source", lods=2, ground=1.0, tags=TAGS + ("decor",))
 def source(v):
-    """The spring on the hill, as nobody made it: water comes out of a hole in a rock face, at z = -0.7, and falls into a
-    pool among stones, on the level ground before it."""
+    """The spring on the hill, as nobody made it: a hole in a rock face, at z = -0.7, over a pool that is dug in the ground
+    before it. The water is in source_eau and source_ecume. Its stones go down under the grass."""
     g = v.gen
     m = Model("source")
-    n = v.detail(20, 12)
-
-    def stone(size, at, tall=None, **more):
-        """A rock of this size; `tall`: exactly how high its top is."""
-        made = pieces.rock(size, g, points=n, **{"flat": 0.2} | more)
-        if tall is not None:
-            made = made.at(T.scale(1.0, tall / made.bounds()[1][1], 1.0))
-        return made.moved(*at).painted((float(g.uniform(0.86, 1.1)),) * 3)
-
-    # The face: two shoulders, what lies over the hole, and the sill the water runs over.
-    face = [stone((1.45, 1.5, 1.15), (-1.02, -0.12, -1.12), 1.5), stone((1.35, 1.3, 1.1), (0.98, -0.12, -1.15), 1.3),
-            stone((2.7, 1.15, 1.3), (-0.1, 1.0, -1.32)), stone((1.7, 0.9, 1.0), (0.0, -0.1, -1.0), 0.87),
-            stone((1.3, 0.95, 1.0), (-1.95, -0.12, -1.2)), stone((1.2, 0.8, 0.95), (1.85, -0.12, -1.25)),
-            stone((3.6, 2.5, 1.3), (0.1, -0.1, -2.1), 2.2, flat=0.35)]
+    # The face: two shoulders, what lies over the hole, and the sill the water runs over. All of it stands in the water.
+    face = [_stone(v, (1.45, 2.1, 1.15), (-1.02, -0.72, -1.12), 1.5 + 0.6), _stone(v, (1.35, 1.9, 1.1), (0.98, -0.72, -1.15), 1.3 + 0.6),
+            _stone(v, (2.7, 1.15, 1.3), (-0.1, 1.0, -1.32)), _stone(v, (1.7, 1.5, 1.0), (0.0, -0.7, -1.0), 0.87 + 0.6),
+            _stone(v, (1.3, 1.5, 1.0), (-1.95, -0.7, -1.2)), _stone(v, (1.2, 1.4, 0.95), (1.85, -0.7, -1.25)),
+            _stone(v, (3.6, 3.1, 1.3), (0.1, -0.7, -2.1), 2.2 + 0.6, flat=0.35)]
     m.add(merge(*face).shaded(g, 0.12), PIERRE)
     m.add(pieces.box(1.0, 0.7, 0.05).moved(0.0, 0.7, -1.2), TROU)
-    # The pool: no circle, and hardly over the grass.
-    sides = 16
+    # The bed: gravel under the water, wet earth, then the grass of the hill up to where the ground takes over.
+    sides = 22
     turn = np.arange(sides) * TAU / sides
-    wide = 1 + 0.1 * np.sin(turn * 2 + 0.7) + 0.07 * np.sin(turn * 3 + 2.0) + g.uniform(-0.03, 0.03, sides)
+    edge = POOL_WIDE * (1 + 0.1 * np.sin(turn * 2 + 0.6) + 0.08 * np.sin(turn * 3 + 2.0) + g.uniform(-0.05, 0.05, sides))
 
-    def lying(share, y):
-        return np.array([(1.12 * share * w * math.cos(a), y, 0.05 - 0.78 * share * w * math.sin(a)) for a, w in zip(turn, wide)])
+    def ring(share, y, more=0.0, rough=0.0):
+        return np.array([((e * share + more) * math.cos(a), y + g.uniform(-rough, rough), POOL_AT - (e * share + more) * math.sin(a))
+                         for a, e in zip(turn, edge)])
 
-    m.add(pieces.loft([lying(1.16, -0.25), lying(1.12, 0.035), lying(1.0, 0.05)], True, True).shaded(g, 0.15), PIERRE_SOMBRE)
-    m.add(pieces.loft([lying(1.03, 0.0), lying(1.0, 0.075)], True, True), EAU_DOUCE)
-    rim, moss = [], []
-    for k in range(v.detail(12, 8)):
-        a = TAU * (k + 0.5) / v.detail(12, 8) + g.uniform(-0.12, 0.12)
-        if 0.9 < a / math.pi < 1.1 or 1.42 < a / math.pi < 1.62:        # it is open where one comes to it
-            continue
-        size = g.uniform((0.34, 0.2, 0.3), (0.66, 0.42, 0.5))
-        rim.append(stone(size, (1.27 * math.cos(a), 0, 0.05 - 0.92 * math.sin(a)), flat=0.3, sink=0.1))
-    for one in [*face, *rim[::2]]:      # moss is the top of the stone itself, a hair above
+    rings = [ring(0.25, -0.46, rough=0.02), ring(0.6, -0.38, rough=0.03), ring(0.9, -0.23, rough=0.015), ring(1.0, -0.15), ring(1.0, -0.06, 0.06, 0.015),
+             ring(1.0, -0.008, 0.14), ring(1.0, -0.004, 1.35)]
+    m.add(pieces.loft(rings[:4], True, False).shaded(g, 0.22), GRAVIER)
+    m.add(pieces.loft(rings[3:6], False, False).shaded(g, 0.18), TERRE_MOUILLEE)
+    m.add(pieces.loft(rings[5:], False, False).shaded(g, 0.08), HERBE_COLLINE)
+    pebbles = []
+    for _ in range(v.detail(18, 8)):
+        a, r = g.uniform(0, TAU), g.uniform(0.15, 0.85) * POOL_WIDE
+        pebbles.append(pieces.rock(g.uniform((0.08, 0.05, 0.07), (0.2, 0.1, 0.16)), g, points=8, flat=0.3).moved(
+            r * math.cos(a), -0.45 + 0.2 * (r / POOL_WIDE) ** 2, POOL_AT - r * math.sin(a)).painted((float(g.uniform(0.75, 1.2)),) * 3))
+    m.add(merge(*pebbles), PIERRE)
+    # Wet ones where the water falls and in the pool; dry ones, half in the grass, here and there on its bank.
+    wet = [_stone(v, size, (x, y, z), points=(14, 9), flat=0.3) for size, x, y, z in (
+        ((0.5, 0.42, 0.4), -0.45, -0.4, -0.42), ((0.62, 0.5, 0.42), 0.55, -0.42, -0.36), ((0.4, 0.34, 0.34), -0.95, -0.36, 0.05),
+        ((0.34, 0.3, 0.3), 0.92, -0.36, 0.22), ((0.3, 0.24, 0.26), 0.7, -0.36, 1.2))]
+    m.add(merge(*wet).shaded(g, 0.15), PIERRE_SOMBRE)
+    bank = [_stone(v, size, (x, y, z), points=(14, 9), flat=0.3) for size, x, y, z in (
+        ((0.75, 0.6, 0.6), -1.42, -0.32, 0.0), ((0.5, 0.42, 0.44), -1.45, -0.24, 0.72), ((0.32, 0.28, 0.3), -1.12, -0.2, 1.42),
+        ((0.8, 0.62, 0.56), 1.45, -0.34, 0.1), ((0.44, 0.38, 0.4), 1.42, -0.22, 0.95), ((0.3, 0.26, 0.28), 0.55, -0.2, 1.88))]
+    m.add(merge(*bank).shaded(g, 0.12), PIERRE)
+    moss = []
+    for one in [*face, *bank[::2]]:     # moss is the top of the stone itself, a hair above
         top = [f for f, normal in zip(one.faces, one.face_normals()) if normal[1] > 0.62]
         if top:
             moss.append(Mesh(one.vertices + (0.0, 0.008, 0.0), top, closed=False))
-    m.add(merge(*rim).shaded(g, 0.12), PIERRE)
     m.add(merge(*moss).shaded(g, 0.2), MOUSSE)
-    # What comes out: flat over the sill, narrower as it falls.
-    falls = pieces.sweep([(0, 0.82, -1.2), (0, 0.82, -0.66), (0, 0.75, -0.55), (0.01, 0.56, -0.48), (0, 0.3, -0.43), (0, 0.06, -0.4)],
-                         (0.05, 0.05, 0.05, 0.042, 0.036, 0.05), sides=7)
-    m.add(falls.at(T.scale(2.9, 1.0, 1.0)), EAU_DOUCE)
     ferns = []
-    for x, z in ((-1.45, -0.55), (1.4, -0.55), (-1.5, 0.35), (0.62, -1.0)):
+    for x, y, z in ((-1.55, -0.12, -0.45), (1.5, -0.12, -0.45), (-1.75, -0.03, 0.42), (1.8, -0.03, 0.55), (-1.5, -0.03, 1.15), (0.62, 1.28, -1.0)):
         for k in range(v.detail(7, 4)):
-            f = pieces.frond(g.uniform(0.45, 0.7), 0.16, droop=0.35, segments=5, gen=g, rise=0.3, fold=0.2, rachis=0.006)
-            ferns.append(f.at(T.translate(x, 1.28 if x == 0.62 else 0.05, z), T.rotate_y(k * TAU / 7 + g.uniform(-0.3, 0.3)),
+            f = pieces.frond(g.uniform(0.45, 0.75), 0.16, droop=0.35, segments=5, gen=g, rise=0.3, fold=0.2, rachis=0.006)
+            ferns.append(f.at(T.translate(x, y, z), T.rotate_y(k * TAU / 7 + g.uniform(-0.3, 0.3)),
                               T.rotate_z(g.uniform(0.4, 0.9))).shaded(g, 0.15))
     m.add(merge(*ferns), FOUGERE)
-    m.socket("eau", T.translate(0, 0.1, 0.2))
+    m.socket("eau", T.translate(0, -POOL_LOW, 0.2))
+    return m
+
+
+def _strand(x, bend, thick):
+    """One thread of the water that falls: over the sill, then down in a curve that wavers."""
+    foot, z = FALL_FOOT
+    at = [(x * 0.6, 0.83, -1.2), (x, 0.83, -0.68), (x + bend, 0.74, -0.52), (x + bend * 1.6, 0.5, -0.4),
+          (x * 0.7 + foot + bend * 0.5, 0.18, -0.32), (x * 0.6 + foot, -POOL_LOW - 0.02, z)]
+    return pieces.sweep(at, tuple(thick * share for share in (1, 1, 0.9, 0.75, 0.8, 1.1)), sides=5)
+
+
+@kit.model("source_eau", ground=0.3, tags=TAGS + ("decor",))
+def source_eau(v):
+    """The water of source: still in the pool (it goes on under the grass, which draws its edge), and falling from the hole
+    in two thin threads. To be drawn with some opacity."""
+    m = Model("source_eau")
+    m.add(pieces.cylinder(1.5, 0.01, 18).moved(0, -POOL_LOW - 0.01, POOL_AT), EAU_SOURCE)
+    for x, bend, thick in ((-0.05, 0.03, 0.05), (0.09, -0.04, 0.032)):
+        m.add(_strand(x, bend, thick), EAU_DOUCE)
+    return m
+
+
+@kit.model("source_ecume", ground=0.3, tags=TAGS + ("decor",))
+def source_ecume(v):
+    """The foam where source falls into its pool: broken rings that widen, and white threads in what falls."""
+    g = v.gen
+    m = Model("source_ecume")
+    x0, z0 = FALL_FOOT
+    made = []
+    for radius, wide, parts, open_ in ((0.07, 0.05, 5, 0.0), (0.17, 0.035, 6, 0.2), (0.31, 0.018, 5, 0.3), (0.5, 0.011, 5, 0.45)):
+        for k in range(parts):
+            start, turn = TAU * k / parts + g.uniform(-0.2, 0.2), TAU / parts * (1 - open_)
+            along = np.linspace(start, start + turn, 5)
+            swell = radius * (1 + g.uniform(-0.08, 0.08))
+            thin = np.sin(np.linspace(0.25, math.pi - 0.25, 5)) * wide
+            inner = [(x0 + (swell - w) * math.cos(a), -POOL_LOW + 0.006, z0 + (swell - w) * math.sin(a) * 0.85) for a, w in zip(along, thin)]
+            outer = [(x0 + (swell + w) * math.cos(a), -POOL_LOW + 0.006, z0 + (swell + w) * math.sin(a) * 0.85) for a, w in zip(along, thin)]
+            faces = [f for i in range(4) for f in ((i, i + 5 + 1, i + 5), (i, i + 1, i + 5 + 1))]
+            made.append(Mesh(np.array(inner + outer), faces, closed=False))
+    m.add(merge(*made), ECUME)
+    m.add(merge(*[_strand(x, bend, thick).moved(0, 0, 0.03) for x, bend, thick in ((-0.03, 0.03, 0.011), (0.1, -0.04, 0.007))]), ECUME)
     return m
 
 

@@ -30,6 +30,7 @@ BROW = [(-33, -55), (-48, -53), (-62, -49)]    # the jungle climbs to there: bel
 AROUND_BAY = [*WEST, *SOUTH[1:], *REEF_S[1:], (230, 110), (245, 0), (230, -110), *REEF_N[::-1], *NORTH[-2:0:-1]]
 SPUR, SPUR_WIDE = 13.0, 8.0         # metres over the ground, and from its middle to its edge
 TIP_DEEP = 17.0                      # metres of deep water around the end of a spur
+VERGE = 9.0                         # metres of grass before it, for the wall of leaves to be seen
 THICK = 9.0                         # metres from the middle of the jungle to its edge
 
 
@@ -200,8 +201,9 @@ def make():
     x, z = square((0, 0), OLD, STEP)
     h = heights(x, z)
     near = out_of_bay(x, z) <= NEAR
-    isle.grid(forest(x, z, h) * near, "forest", 2)
-    isle.grid(palms(x, z, h) * near, "palms", 2)
+    seen = in_jungle(x, z)[0] > THICK + VERGE
+    isle.grid(forest(x, z, h) * near * seen, "forest", 2)
+    isle.grid(palms(x, z, h) * near * seen, "palms", 2)
     isle.grid(crest(x, z) * 1.0, "crest", 0)
     isle.grid(near * 1.0, "wild", 0)
     x, z = square(CENTRE, WIDE, 2 * STEP, DEEP)
@@ -251,8 +253,8 @@ def nature():
     ]
     for i, (name, share) in enumerate(THICKETS.items()):
         centre, size = box_of(share)
-        made += isle.sow(name, JUNGLE, grid=name, at=centre, width=size, depth=size, spacing=2.6, jitter=0.35, scale_low=1.15,
-                         scale_high=1.7, offset=0.2, vary=0.6, lod=40, seed=70 + i)
+        made += isle.sow(name, JUNGLE | {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid=name, at=centre, width=size,
+                         depth=size, spacing=2.6, jitter=0.35, scale_low=1.1, scale_high=1.6, offset=0.1, vary=0.6, lod=40, seed=70 + i)
     # No boulder hangs from the walls of the spurs.
     for ax, az, bx, bz in [(*a, *b) for line in (NORTH, SOUTH) for a, b in zip(line, line[1:])]:
         made += [isle.clearing((round((ax + bx) / 2, 1), round((az + bz) / 2, 1)), 19, scatter=rocks_of)
@@ -263,7 +265,8 @@ def nature():
             del one["components"]["scatter3d.Scatter"]["grid"]
         choice = one["components"].get("scatter3d.Choice", {})
         if choice.get("scatter") in THICKETS:
-            choice["height"] = 9.0  # from the slope above one would jump on a lower one, and over
+            # Solid up to its leaves, or the eye would be among them; and from the slope above one would jump on a lower one, and over.
+            choice |= {"radius": 1.0 if "palm" in choice["model"] else 2.5, "height": 9.0}
     return made
 
 

@@ -262,6 +262,8 @@
     "models/sechoir_poisson.lod1.glb",
     "models/source.glb",
     "models/source.lod1.glb",
+    "models/source_eau.glb",
+    "models/source_ecume.glb",
     "models/table_a.glb",
     "models/tas_planches_b.glb",
     "models/nature/undergrowth_a.glb",
