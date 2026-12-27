@@ -56,7 +56,7 @@ scene += kit.pause(busy="bag")                     # Échap ferme le sac, sans o
 ```
 
 - **Un seul compte** : chaque chose est une `reserve.Reserve`, que lisent aussi les prix, les chantiers et les jauges ([ADR 0027](adr/0027-inventaire-et-stocks.md)). Un jeu qui a déjà ses réserves leur ajoute `bag.stock(sorte)["inventory.Stock"]`.
-- **Les touches** (`Bag.BINDINGS`) : I ou Tab (Y à la manette) ouvre et ferme ; flèches ou souris choisissent ; Entrée, clic ou A prend puis pose ; E, clic droit ou X utilise ; G ou LB en jette un ; X ou RB jette la pile.
+- **Les touches** (`Bag.BINDINGS`) : I ou Tab (Y à la manette) ouvre et ferme ; flèches ou souris choisissent ; Entrée, clic ou A prend puis pose ; E, clic droit ou X utilise ; G ou LB en jette un ; X ou RB jette la pile. L'aide de l'écran montre les touches que le joueur a choisies (`{key:bag_use}`).
 - **`use=(mots, action, dépense)`** : se servir d'une chose lève une action du jeu, à laquelle il répond (un effet, un geste). Une dépense de 0 convient à un outil qu'on prend en main.
 - **`bag.closed()`** donne les composants de ce qui ne marche que sac fermé : les jambes, le regard, les outils. La simulation, elle, continue : ne pas mettre le sac en pause.
 - **`extra`** pose des cases d'un autre conteneur sur la même page : un coffre à côté du sac.

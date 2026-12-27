@@ -28,10 +28,10 @@ class Bag:
     tag is the name of the bag (its toggle, its container, its grid), so that a game may have several: a chest."""
 
     WORDS = {
-        "fr": {"bag.title": "Sac", "bag.move": "Déplacer", "bag.put": "Poser", "bag.drop": "Jeter", "bag.key.use": "E",
-               "bag.key.drop": "G", "bag.key.move": "Clic", "bag.pad.use": "X", "bag.pad.drop": "LB", "bag.pad.move": "A"},
-        "en": {"bag.title": "Bag", "bag.move": "Move", "bag.put": "Put down", "bag.drop": "Drop", "bag.key.use": "E",
-               "bag.key.drop": "G", "bag.key.move": "Click", "bag.pad.use": "X", "bag.pad.drop": "LB", "bag.pad.move": "A"},
+        "fr": {"bag.title": "Sac", "bag.move": "Déplacer", "bag.put": "Poser", "bag.drop": "Jeter", "bag.key.use": "{key:bag_use}",
+               "bag.key.drop": "{key:bag_drop}", "bag.key.move": "Clic", "bag.pad.use": "X", "bag.pad.drop": "LB", "bag.pad.move": "A"},
+        "en": {"bag.title": "Bag", "bag.move": "Move", "bag.put": "Put down", "bag.drop": "Drop", "bag.key.use": "{key:bag_use}",
+               "bag.key.drop": "{key:bag_drop}", "bag.key.move": "Click", "bag.pad.use": "X", "bag.pad.drop": "LB", "bag.pad.move": "A"},
     }
     BINDINGS = {
         "bag": {"key:i": 1, "key:tab": 1, "pad:north": 1},
