@@ -12711,6 +12711,16 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "group": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "replaced_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -27295,6 +27305,16 @@
                     "type": "boolean"
                   },
                   "unless": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "group": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "replaced_action": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

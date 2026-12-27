@@ -8,6 +8,7 @@
 #include "mini_test.hpp"
 
 #include <cstdint>
+#include <initializer_list>
 
 namespace {
 
@@ -230,29 +231,79 @@ TEST_CASE("toggle: turn_on only switches on, however often it is pressed") {
     CHECK(!app.world().get<toggle::Toggle>(screen)->on);
 }
 
-TEST_CASE("toggle: with unless it does not listen while the other toggle is on") {
+namespace {
+
+constexpr std::uint32_t pages = 0U;
+
+/// Two pages of one group (a bag, a book that pauses) and a pause that waits for both.
+struct Pages {
     ge::app::App app;
-    transform2d::install(app);
-    tag::install(app);
-    toggle::install(app);
-    app.world().insert_resource(ge::app::ActionNames{{"page", "escape"}});
-    const auto page = app.world().spawn();
-    toggle::Toggle opened{0U};
-    opened.on = true;
-    CHECK(app.world().insert(page, opened));
-    CHECK(app.world().insert(page, tag::Tag{1U}));
-    const auto pause = app.world().spawn();
-    toggle::Toggle waits{1U};
-    waits.unless = 1U;
-    CHECK(app.world().insert(pause, waits));
-    auto* input = app.world().resource<ge::app::ScriptedInput>();
-    input->add(0, "escape", 1.0F);
-    input->add(1, "escape", 0.0F);
-    input->add(3, "page", 1.0F);
-    input->add(4, "page", 0.0F);
-    input->add(6, "escape", 1.0F);
-    app.run_frames(3);
-    CHECK(!app.world().get<toggle::Toggle>(pause)->on);
-    app.run_frames(5); // the page is closed: the key is heard
-    CHECK(app.world().get<toggle::Toggle>(pause)->on);
+    ge::ecs::Entity bag;
+    ge::ecs::Entity book;
+    ge::ecs::Entity pause;
+
+    Pages() {
+        transform2d::install(app);
+        tag::install(app);
+        toggle::install(app);
+        app.world().insert_resource(
+            ge::app::ActionNames{{"bag", "book", "escape", "book_close", "pause"}});
+        toggle::Toggle carried{0U};
+        carried.off = 2U;
+        carried.group = pages;
+        carried.while_paused = true;
+        bag = spawn(carried);
+        toggle::Toggle read{1U};
+        read.group = pages;
+        read.pauses = true;
+        read.replaced_action = 3U;
+        book = spawn(read);
+        toggle::Toggle waits{4U};
+        waits.unless = pages;
+        waits.pauses = true;
+        pause = spawn(waits);
+    }
+    ge::ecs::Entity spawn(const toggle::Toggle& made) {
+        const auto entity = app.world().spawn();
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    }
+    bool on(ge::ecs::Entity entity) { return app.world().get<toggle::Toggle>(entity)->on; }
+    /// Presses actions together for one tick, and says whether another one was raised after it.
+    bool press(std::initializer_list<const char*> actions, const char* raised = nullptr) {
+        auto* input = app.world().resource<ge::app::Actions>();
+        for (const char* action : actions) {
+            input->raise(action);
+        }
+        bool seen = false;
+        for (int i = 0; i < 4; ++i) {
+            app.run_frames(1);
+            seen = seen || (i > 0 && raised != nullptr && input->pressed(raised));
+        }
+        return seen;
+    }
+};
+
+} // namespace
+
+TEST_CASE("toggle: one page of a group is on at a time, and the one replaced says so") {
+    Pages scene;
+    scene.press({"book"});
+    CHECK(scene.on(scene.book));
+    CHECK(scene.press({"bag"}, "book_close")); // the book pauses: the bag hears all the same
+    CHECK(scene.on(scene.bag));
+    CHECK(!scene.on(scene.book));
+    scene.press({"book"});
+    CHECK(scene.on(scene.book));
+    CHECK(!scene.on(scene.bag));
+}
+
+TEST_CASE("toggle: the key that closes a page is not heard by what waits for it") {
+    Pages scene;
+    scene.press({"bag"});
+    scene.press({"escape", "pause"}); // one key, both actions
+    CHECK(!scene.on(scene.bag));
+    CHECK(!scene.on(scene.pause));
+    scene.press({"pause"});
+    CHECK(scene.on(scene.pause));
 }

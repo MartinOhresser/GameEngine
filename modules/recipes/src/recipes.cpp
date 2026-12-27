@@ -134,9 +134,10 @@ bool room_for(ecs::World& world, const Recipe& recipe, ecs::Entity maker) {
     return stock != nullptr && stock->max - stock->amount + slack >= recipe.gives_amount;
 }
 
-bool can_make(ecs::World& world, ecs::Entity entity, const Recipe& recipe, ecs::Entity maker) {
+bool can_make(ecs::World& world, const Recipe& recipe, const std::vector<ecs::Entity>& lines,
+              ecs::Entity maker) {
     return recipe.state != unknown && recipe.left != 0U && room_for(world, recipe, maker) &&
-           all_there(world, ingredients_of(world, entity), maker);
+           all_there(world, lines, maker);
 }
 
 /// The thing is there: it counts as made.
@@ -254,14 +255,20 @@ void select(ecs::World& world, Book& book, const Output& out) {
     }
 }
 
+void unfollow(Book& book) {
+    book.followed = 0U;
+    book.ready = false;
+}
+
 /// Takes what the recipe asks for and makes it, or starts it (done_by).
 void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, const Output& out) {
     Recipe& recipe = *world.get<Recipe>(entity);
-    if (!can_make(world, entity, recipe, maker)) {
+    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
+    if (!can_make(world, recipe, lines, maker)) {
         out.raise(recipe.refused_action);
         return;
     }
-    for (const ecs::Entity line : ingredients_of(world, entity)) {
+    for (const ecs::Entity line : lines) {
         const Ingredient& ingredient = *world.get<Ingredient>(line);
         if (!ingredient.keep) {
             reserve::drain(world, ingredient.kind, ingredient.amount, maker);
@@ -275,9 +282,8 @@ void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, 
     }
     recipe.pending += 1U;
     out.raise(book.crafted_action);
-    if (book.followed == entity.to_link()) {
-        book.followed = 0U;
-        book.ready = false;
+    if (recipe.done_by == none && book.followed == entity.to_link()) {
+        unfollow(book);
     }
     if (recipe.closes && book.open) {
         book.open = false;
@@ -287,8 +293,7 @@ void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, 
 
 void step(ecs::World& world, ecs::Entity maker, Book& book, const Output& out) {
     if (out.pressed(book.unfollow)) {
-        book.followed = 0U;
-        book.ready = false;
+        unfollow(book);
     }
     const bool was_open = book.open;
     open_or_close(book, out);
@@ -469,26 +474,36 @@ void hide_unless(ecs::World& world, ecs::Commands& commands, ecs::Entity entity,
     }
 }
 
-/// Counts what there is of each ingredient, and says what can be made.
+/// Counts what there is of each ingredient of a recipe, and says whether it can be made.
+void count_one(ecs::World& world, ecs::Entity entity, ecs::Entity maker) {
+    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
+    for (const ecs::Entity line : lines) {
+        Ingredient& ingredient = *world.get<Ingredient>(line);
+        ingredient.have = had(world, ingredient.kind, maker);
+        ingredient.enough = ingredient.have + slack >= ingredient.amount;
+    }
+    Recipe& recipe = *world.get<Recipe>(entity);
+    recipe.craftable = can_make(world, recipe, lines, maker);
+}
+
+/// Says what is known and followed, and counts: every recipe of an open book, only the followed
+/// one of a closed book (nothing else of it is on the screen, and counting costs every tick).
 void count(ecs::World& world) {
     for (const ecs::Entity maker : books(world)) {
-        const std::uint32_t book = world.get<Book>(maker)->book;
-        std::vector<ecs::Entity> all;
-        world.each<const Recipe>([&](ecs::Entity entity, const Recipe& recipe) {
-            if (recipe.book == book) {
-                all.push_back(entity);
+        const Book& book = *world.get<Book>(maker);
+        std::vector<ecs::Entity> counted;
+        world.each<Recipe>([&](ecs::Entity entity, Recipe& recipe) {
+            if (recipe.book != book.book) {
+                return;
+            }
+            recipe.known = recipe.state != unknown;
+            recipe.followed = book.followed == entity.to_link();
+            if (book.open || recipe.followed) {
+                counted.push_back(entity);
             }
         });
-        for (const ecs::Entity entity : all) {
-            for (const ecs::Entity line : ingredients_of(world, entity)) {
-                Ingredient& ingredient = *world.get<Ingredient>(line);
-                ingredient.have = had(world, ingredient.kind, maker);
-                ingredient.enough = ingredient.have + slack >= ingredient.amount;
-            }
-            Recipe& recipe = *world.get<Recipe>(entity);
-            recipe.craftable = can_make(world, entity, recipe, maker);
-            recipe.known = recipe.state != unknown;
-            recipe.followed = world.get<Book>(maker)->followed == entity.to_link();
+        for (const ecs::Entity entity : counted) {
+            count_one(world, entity, maker);
         }
     }
 }
@@ -521,10 +536,17 @@ void learn(ecs::World& world) {
     const Output out = output_of(world);
     const tag::Tagged tagged = tag::tagged(world);
     std::vector<std::uint32_t> learnt;
-    // What making only started is there.
-    world.each<Recipe>([&](ecs::Entity, Recipe& recipe) {
-        if (recipe.state != unknown && recipe.left != 0U && out.pressed(recipe.done_by)) {
-            finish(recipe);
+    // What making only started is there: it is no longer followed.
+    world.each<Recipe>([&](ecs::Entity entity, Recipe& recipe) {
+        if (recipe.state == unknown || recipe.left == 0U || !out.pressed(recipe.done_by)) {
+            return;
+        }
+        finish(recipe);
+        for (const ecs::Entity maker : books(world)) {
+            Book& book = *world.get<Book>(maker);
+            if (book.followed == entity.to_link()) {
+                unfollow(book);
+            }
         }
     });
     world.each<Recipe>([&](ecs::Entity, Recipe& recipe) {
