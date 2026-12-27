@@ -167,6 +167,14 @@ std::array<Vec3, 8> corners_of(const collision3d::Shape& box) {
     return corners;
 }
 
+/// Whether two plots of ground are closer than `gap`.
+bool overlaps(const Plot& plot, const Plot& other, float gap) {
+    const auto a = plot.corners();
+    const auto b = other.corners();
+    const std::array<Vec3, 4> axes = {plot.right(), plot.back(), other.right(), other.back()};
+    return std::ranges::none_of(axes, [&](Vec3 axis) { return apart(a, b, axis, gap); });
+}
+
 /// Whether a shape goes over the plot between the heights `low` and `high`.
 bool stands_on(const collision3d::Shape& shape, const Plot& plot, float low, float high) {
     const std::array<Vec3, 4> ground = plot.corners();
@@ -298,6 +306,9 @@ bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const 
     bool found = false;
     const float low = footing.high + 0.05F;
     const float high = std::max(plot.middle.y + plan.height, low + 0.05F);
+    const std::array<Vec3, 4> corners = plot.corners();
+    const auto [west, east] = extent(corners, {1.0F, 0.0F, 0.0F});
+    const auto [north, south] = extent(corners, {0.0F, 0.0F, 1.0F});
     world.each<const transform3d::Position>(
         [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
             const bool body =
@@ -308,6 +319,34 @@ bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const 
             }
             const auto shape = collision3d::shape_of(world, entity);
             found = shape.has_value() && stands_on(*shape, plot, low, high);
+            // What a Scatter sowed there: its trees, its rocks.
+            if (const auto* sown = collision3d::obstacles_of(world, entity); sown != nullptr) {
+                sown->near(west, north, east, south,
+                           [&](std::size_t /*index*/, const transform3d::Obstacle& thing) {
+                               found = found ||
+                                       stands_on(collision3d::shape_of(thing), plot, low, high);
+                           });
+            }
+        });
+    return found;
+}
+
+/// Whether ground a Footprint takes lies under the plot.
+bool taken(ecs::World& world, const Plot& plot, const Plan& plan) {
+    bool found = false;
+    world.each<const Footprint, const transform3d::Position>(
+        [&](ecs::Entity entity, const Footprint& print, const transform3d::Position& at) {
+            const float above = at.y - plot.middle.y;
+            if (found || above > plan.height || above < -(plan.uneven + 0.5F) ||
+                world.has<transform2d::Hidden>(entity) ||
+                world.has<transform2d::Disabled>(entity)) {
+                return;
+            }
+            const auto* turned = world.get<transform3d::Rotation>(entity);
+            found = overlaps(plot,
+                             Plot{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw,
+                                  print.width, print.depth},
+                             0.0F);
         });
     return found;
 }
@@ -320,11 +359,7 @@ bool crowded(ecs::World& world, const Plot& plot, float gap) {
         const auto* turned = world.get<transform3d::Rotation>(entity);
         const Plot other{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw, site.width,
                          site.depth};
-        const auto a = plot.corners();
-        const auto b = other.corners();
-        const std::array<Vec3, 4> axes = {plot.right(), plot.back(), other.right(), other.back()};
-        found =
-            found || std::ranges::none_of(axes, [&](Vec3 axis) { return apart(a, b, axis, gap); });
+        found = found || overlaps(plot, other, gap);
     });
     return found;
 }
@@ -357,7 +392,7 @@ std::uint32_t judge(ecs::World& world, Plot& plot, const Plan& plan) {
     if (crowded(world, plot, std::max(plan.gap, 0.0F))) {
         return too_close;
     }
-    if (blocked(world, plot, plan, footing)) {
+    if (blocked(world, plot, plan, footing) || taken(world, plot, plan)) {
         return no_room;
     }
     if (is_far(world, plot, plan)) {

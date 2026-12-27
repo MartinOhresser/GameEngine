@@ -75,7 +75,7 @@ struct Builder {
     [[nodiscard]] friend bool operator==(const Builder&, const Builder&) = default;
 };
 
-/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
+/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
 struct Plan {
     float order = 0.0F;
     std::uint32_t prefab = 0U;
@@ -264,6 +264,19 @@ struct Shortage {
     }
 
     [[nodiscard]] friend bool operator==(const Shortage&, const Shortage&) = default;
+};
+
+/// Ground that the entity takes though nothing there stops a body: no Plan may be placed over it (why 3, something is in the way). width (along X) by depth (along Z) world units around its transform3d.Position, turned with its transform3d.Rotation. It counts where that ground is: not far above the plot nor under it. A transform2d.Hidden or Disabled one (a thing picked up, a fire not yet there) takes nothing. A fire, a pot, things put down, a young tree, a doorway to keep clear.
+struct Footprint {
+    float width = 1.0F;
+    float depth = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(width);
+        hasher.add(depth);
+    }
+
+    [[nodiscard]] friend bool operator==(const Footprint&, const Footprint&) = default;
 };
 
 /// Whether a Site stands over this entity, whatever its stage: over is true while the entity's transform3d.Position is on the ground of one (its width by its depth, turned with it, whatever the height), or within margin world units of it. For what must not grow, land, open or wait where something was built since: a field another module reads (renew.Spot.barred, bind.Bind). The rest of the world does not count.

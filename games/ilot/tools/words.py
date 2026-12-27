@@ -198,7 +198,7 @@ _WORDS = {
     "hud.missing": ("Il manque encore : {value}", "Still missing: {value}"),
     "hud.strike": ("Frapper pour assembler", "Strike to put it together"),
     "why.ground": ("Pas de sol ici.", "No ground here."), "why.uneven": ("Trop en pente.", "Too steep."),
-    "why.room": ("Il n'y a pas la place.", "There is no room."),
+    "why.room": ("Il y a quelque chose ici.", "Something is in the way."),
     "why.neighbour": ("Trop près d'un autre bâtiment.", "Too close to another building."),
     "why.near": ("Trop loin.", "Too far."), "why.left": ("Déjà bâti.", "Already built."),
     # --- the notebook, and the fish

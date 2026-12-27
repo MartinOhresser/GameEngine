@@ -1601,6 +1601,18 @@
           },
           "additionalProperties": false
         },
+        "build3d.Footprint": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "build3d.Covered": {
           "type": "object",
           "properties": {
@@ -15868,6 +15880,18 @@
                     "type": "number"
                   },
                   "lacking_now": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "build3d.Footprint": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
                     "type": "number"
                   }
                 },
