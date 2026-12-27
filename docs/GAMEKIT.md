@@ -78,6 +78,7 @@ made += kit.pause(unless="craft_book")
 - B ou le bouton du haut de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas, Tab ou les gâchettes changent de catégorie.
 - Le jeu est en pause tant que le carnet est ouvert. `kit.pause(unless="craft_book")` évite qu'Échap, qui le ferme, ouvre aussi la pause.
 - **Les autres menus du jeu qui écoutent les flèches et Entrée doivent disparaître** pendant que le carnet est ouvert (`shown("craft_book", True)` sur leurs boutons), sinon une touche presse les deux.
+- Un compteur du jeu lié à un stock (`bind.Bind`) ne se redessine pas pendant la pause : le cacher de même, le carnet dit lui-même ce qu'on a.
 
 Voir l'atelier de `games/kit_demo`.
 

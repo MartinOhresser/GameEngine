@@ -110,10 +110,13 @@ def workshop():
             "reserve.Reserve": {"kind": kind, "amount": START[kind], "max": 99},
             "rules.OnAction": {"action": f"gather_{kind}", "own": True, "field": "reserve.Reserve.amount",
                                "value": GATHERED[kind], "add": True}}))
-        made.append(kit.picture(f"stock_{kind}_picture", "things", (0, 0), 40, y, 40, 40, -20, frame=i))
+        # (The counts are not redrawn while the game is paused: gone while the book is open, which says
+        # them itself.)
+        away = shown("craft_book", True)
+        made.append(kit.picture(f"stock_{kind}_picture", "things", (0, 0), 40, y, 40, 40, -20, away, frame=i))
         made.append(kit.label(f"stock_{kind}_count", "stock", (0, 0), 72, y, 30, (0, 0.5), in_pause=True,
                               extra={"bind.Bind": {"source": "reserve.Reserve.amount", "from": f"stock_{kind}",
-                                                   "target": "text2d.Text.value", "copy": True}}))
+                                                   "target": "text2d.Text.value", "copy": True}, **away}))
     made.append(kit._controller("bench"))
     for i, kind in enumerate(THINGS):
         # (Gone while the book is open: the keys are the book's then.)

@@ -2490,6 +2490,10 @@
           "unlit": true,
           "layer": 880,
           "frame": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
@@ -2523,6 +2527,10 @@
           "from": "stock_wood",
           "target": "text2d.Text.value",
           "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
@@ -2567,6 +2575,10 @@
           "unlit": true,
           "layer": 880,
           "frame": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
@@ -2600,6 +2612,10 @@
           "from": "stock_stone",
           "target": "text2d.Text.value",
           "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
@@ -2644,6 +2660,10 @@
           "unlit": true,
           "layer": 880,
           "frame": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
@@ -2677,6 +2697,10 @@
           "from": "stock_leaf",
           "target": "text2d.Text.value",
           "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "craft_book",
+          "inverse": true
         }
       }
     },
