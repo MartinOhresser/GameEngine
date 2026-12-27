@@ -9,7 +9,7 @@ import numpy as np
 
 from age0 import put
 from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
-                    POTEAU, TAU, Mesh, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
+                    POTEAU, SABLE, TAU, Mesh, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
 
 TAGS = ("age0",)
 
@@ -419,6 +419,29 @@ def maison_pierre(v):
 
 
 # ---------------------------------------------------------------------- the pot
+def kettle(radius, height, sides):
+    """The iron pot itself, its bottom at 0."""
+    return pieces.lathe([(0.0, 0.0), (radius * 0.66, 0.012), (radius * 0.98, 0.09), (radius, 0.17), (radius * 0.84, 0.26),
+                         (radius * 0.92, height), (radius * 0.8, height), (radius * 0.74, 0.25), (radius * 0.86, 0.15),
+                         (radius * 0.6, 0.05), (0.0, 0.045)], sides)
+
+
+@kit.model("marmite_echouee", lods=2, ground=0.1, tags=TAGS + ("camp",))
+def marmite_echouee(v):
+    """The same pot as the sea left it: on its side in the sand, its handle fallen, sand in its mouth (towards +z)."""
+    g = v.gen
+    m = Model("marmite_echouee")
+    radius, height, tipped = 0.24, 0.3, 74
+    lies = [T.translate(0, 0.2, -0.13), T.rotate_x(math.radians(tipped))]
+    m.add(kettle(radius, height, v.sides(12)).at(*lies).shaded(g, 0.08), FONTE)
+    handle = pieces.curve([(-radius * 0.9, height - 0.02, 0), (-radius * 0.7, height + 0.02, 0.19), (0, height + 0.03, 0.27),
+                           (radius * 0.7, height + 0.02, 0.19), (radius * 0.9, height - 0.02, 0)], 4)
+    m.add(pieces.sweep(handle, 0.012, sides=4).at(*lies), FER)
+    m.add(merge(pieces.rock((0.36, 0.13, 0.3), g, points=14, flat=0.4, sink=0.03).moved(0.02, 0, 0.17),
+                pieces.rock((0.62, 0.12, 0.42), g, points=16, flat=0.45, sink=0.04).moved(-0.06, 0, -0.12)).shaded(g, 0.1), SABLE)
+    return m
+
+
 @kit.model("marmite", lods=2, tags=TAGS + ("camp",))
 def marmite(v):
     """An iron pot from the wreck under a tripod of branches, to set where the camp fire is (same
@@ -438,9 +461,7 @@ def marmite(v):
     ties = [pieces.torus(0.055, 0.013, 10, 4).moved(0, apex[1] + dy, 0) for dy in (-0.03, 0.0, 0.03)]
     m.add(merge(*ties), CORDE)
     bottom, height, radius = 0.6, 0.3, 0.24
-    pot = pieces.lathe([(0.0, 0.0), (radius * 0.66, 0.012), (radius * 0.98, 0.09), (radius, 0.17), (radius * 0.84, 0.26),
-                        (radius * 0.92, height), (radius * 0.8, height), (radius * 0.74, 0.25), (radius * 0.86, 0.15),
-                        (radius * 0.6, 0.05), (0.0, 0.045)], v.sides(12))
+    pot = kettle(radius, height, v.sides(12))
     m.add(pot.moved(0, bottom, 0).shaded(g, 0.08), FONTE)
     bail = pieces.curve([(-radius * 0.9, bottom + height - 0.02, 0), (-radius * 0.6, bottom + height + 0.17, 0),
                          (0, bottom + height + 0.24, 0), (radius * 0.6, bottom + height + 0.17, 0),
