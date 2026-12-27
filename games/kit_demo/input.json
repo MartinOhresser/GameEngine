@@ -124,6 +124,28 @@
       "sources": {
         "mouse:left": 1
       }
+    },
+    {
+      "action": "open_book",
+      "sources": {
+        "key:b": 1,
+        "pad:north": 1
+      }
+    },
+    {
+      "action": "book_next",
+      "sources": {
+        "key:pagedown": 1,
+        "key:tab": 1,
+        "pad:right_shoulder": 1
+      }
+    },
+    {
+      "action": "book_previous",
+      "sources": {
+        "key:pageup": 1,
+        "pad:left_shoulder": 1
+      }
     }
   ]
 }
