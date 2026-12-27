@@ -306,7 +306,7 @@ def news():
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until something is placed.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
-        entity("help_book", on_screen(0, 1, 40, -24), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
+        entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON, also=("hands", "phase.Phase.current", 0, 2))),
     ]
