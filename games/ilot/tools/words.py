@@ -211,8 +211,8 @@ _WORDS = {
     "fish.rouget": ("Rouget, {value} g", "Red mullet, {value} g"),
     "fish.maquereau": ("Maquereau, {value} g", "Mackerel, {value} g"), "fish.bar": ("Bar, {value} g", "Sea bass, {value} g"),
     # --- how to
-    "help.empty": ("{key:move_y-}  {key:move_x-}  {key:move_y}  {key:move_x} : marcher     Souris : regarder     {key:use} : agir     {key:run} : courir     {key:jump} : sauter",
-                   "{key:move_y-}  {key:move_x-}  {key:move_y}  {key:move_x}: walk     Mouse: look     {key:use}: use     {key:run}: run     {key:jump}: jump"),
+    "help.empty": ("{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x} : marcher     Souris : regarder     {key:use} : agir     {key:run} : courir     {key:jump} : sauter",
+                   "{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x}: walk     Mouse: look     {key:use}: use     {key:run}: run     {key:jump}: jump"),
     "help.axe": ("{key:act} : frapper, en rythme     {key:next_tool} : changer d'outil",
                  "{key:act}: strike, in rhythm     {key:next_tool}: change tool"),
     "help.rod": ("{key:act} : tenir pour armer, lâcher pour lancer     {key:next_tool} : changer d'outil",

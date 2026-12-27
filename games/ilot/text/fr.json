@@ -202,7 +202,7 @@
     "fish.rouget": "Rouget, {value} g",
     "fish.maquereau": "Maquereau, {value} g",
     "fish.bar": "Bar, {value} g",
-    "help.empty": "{key:move_y-}  {key:move_x-}  {key:move_y}  {key:move_x} : marcher     Souris : regarder     {key:use} : agir     {key:run} : courir     {key:jump} : sauter",
+    "help.empty": "{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x} : marcher     Souris : regarder     {key:use} : agir     {key:run} : courir     {key:jump} : sauter",
     "help.axe": "{key:act} : frapper, en rythme     {key:next_tool} : changer d'outil",
     "help.rod": "{key:act} : tenir pour armer, lâcher pour lancer     {key:next_tool} : changer d'outil",
     "help.line_out": "{key:act} : ferrer quand ça mord, puis garder l'aiguille dans le vert     {key:home} : rentrer",

@@ -202,7 +202,7 @@
     "fish.rouget": "Red mullet, {value} g",
     "fish.maquereau": "Mackerel, {value} g",
     "fish.bar": "Sea bass, {value} g",
-    "help.empty": "{key:move_y-}  {key:move_x-}  {key:move_y}  {key:move_x}: walk     Mouse: look     {key:use}: use     {key:run}: run     {key:jump}: jump",
+    "help.empty": "{key:move_y-}, {key:move_x-}, {key:move_y}, {key:move_x}: walk     Mouse: look     {key:use}: use     {key:run}: run     {key:jump}: jump",
     "help.axe": "{key:act}: strike, in rhythm     {key:next_tool}: change tool",
     "help.rod": "{key:act}: hold to draw back, let go to cast     {key:next_tool}: change tool",
     "help.line_out": "{key:act}: strike when it bites, then keep the needle in the green     {key:home}: reel in",
