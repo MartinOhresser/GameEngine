@@ -1,0 +1,148 @@
+// A stack is dragged onto another, one is dropped, and what was dropped is picked up by coming back to it.
+{
+  "schema_version": 1,
+  "name": "bag_with_the_mouse",
+  "scene": "bag",
+  "ticks": 390,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 180,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 220,
+      "action": "pointer_y",
+      "value": 247.0
+    },
+    {
+      "tick": 221,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 222,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 240,
+      "action": "pointer_x",
+      "value": 554.0
+    },
+    {
+      "tick": 240,
+      "action": "pointer_y",
+      "value": 247.0
+    },
+    {
+      "tick": 241,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 242,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "pointer_x",
+      "value": 554.0
+    },
+    {
+      "tick": 260,
+      "action": "pointer_y",
+      "value": 247.0
+    },
+    {
+      "tick": 261,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 262,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 280,
+      "action": "bag_drop_all",
+      "value": 1
+    },
+    {
+      "tick": 281,
+      "action": "bag_drop_all",
+      "value": 0
+    },
+    {
+      "tick": 300,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 301,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 310,
+      "action": "move_x",
+      "value": -1
+    },
+    {
+      "tick": 340,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 340,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 372,
+      "action": "move_x",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 199,
+      "check": "wood.reserve.Reserve.amount == 6"
+    },
+    {
+      "at": 250,
+      "check": "wood.inventory.Stock.placed == 6"
+    },
+    {
+      "at": 285,
+      "check": "wood.reserve.Reserve.amount == 1"
+    },
+    {
+      "at": 338,
+      "check": "wood.reserve.Reserve.amount == 1"
+    },
+    "wood.reserve.Reserve.amount == 6"
+  ]
+}

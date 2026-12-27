@@ -1,0 +1,159 @@
+// Berries are eaten from their slot, a flask is moved, and Escape closes the bag without opening the pause.
+{
+  "schema_version": 1,
+  "name": "bag_with_the_keys",
+  "scene": "bag",
+  "ticks": 330,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 180,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "bag",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "bag",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 221,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 230,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 231,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 240,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 241,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 250,
+      "action": "bag_use",
+      "value": 1
+    },
+    {
+      "tick": 251,
+      "action": "bag_use",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 270,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 271,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 280,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 281,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 290,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 291,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 310,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 310,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 311,
+      "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 311,
+      "action": "pause",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 199,
+      "check": "wood.reserve.Reserve.amount == 6"
+    },
+    {
+      "at": 215,
+      "check": "bag.toggle.Toggle.on == true"
+    },
+    {
+      "at": 245,
+      "check": "bag_hand.inventory.Hand.can_use == true"
+    },
+    {
+      "at": 255,
+      "check": "berry.reserve.Reserve.amount == 1"
+    },
+    {
+      "at": 255,
+      "check": "hunger.reserve.Reserve.amount == 60"
+    },
+    {
+      "at": 275,
+      "check": "bag_hand.inventory.Hand.holding == true"
+    },
+    "flask.inventory.Stock.placed == 1",
+    "bag_hand.inventory.Hand.on_item == false",
+    "bag.toggle.Toggle.on == false",
+    "pause.toggle.Toggle.on == false"
+  ]
+}
