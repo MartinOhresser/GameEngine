@@ -339,3 +339,10 @@ TEST_CASE("recipes: the shows write the details and hide the rest") {
     CHECK_EQ(scene.app.world().get<sprite2d::Sprite>(box)->frame, 10U);
     CHECK(hidden(title));
 }
+
+TEST_CASE("recipes: a disabled book ignores its actions") {
+    Scene scene;
+    CHECK(scene.app.world().insert(scene.maker, transform2d::Disabled{}));
+    scene.press("open");
+    CHECK(!scene.book().open);
+}

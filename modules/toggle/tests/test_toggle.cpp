@@ -229,3 +229,30 @@ TEST_CASE("toggle: turn_on only switches on, however often it is pressed") {
     app.run_frames(2);
     CHECK(!app.world().get<toggle::Toggle>(screen)->on);
 }
+
+TEST_CASE("toggle: with unless it does not listen while the other toggle is on") {
+    ge::app::App app;
+    transform2d::install(app);
+    tag::install(app);
+    toggle::install(app);
+    app.world().insert_resource(ge::app::ActionNames{{"page", "escape"}});
+    const auto page = app.world().spawn();
+    toggle::Toggle opened{0U};
+    opened.on = true;
+    CHECK(app.world().insert(page, opened));
+    CHECK(app.world().insert(page, tag::Tag{1U}));
+    const auto pause = app.world().spawn();
+    toggle::Toggle waits{1U};
+    waits.unless = 1U;
+    CHECK(app.world().insert(pause, waits));
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(0, "escape", 1.0F);
+    input->add(1, "escape", 0.0F);
+    input->add(3, "page", 1.0F);
+    input->add(4, "page", 0.0F);
+    input->add(6, "escape", 1.0F);
+    app.run_frames(3);
+    CHECK(!app.world().get<toggle::Toggle>(pause)->on);
+    app.run_frames(5); // the page is closed: the key is heard
+    CHECK(app.world().get<toggle::Toggle>(pause)->on);
+}

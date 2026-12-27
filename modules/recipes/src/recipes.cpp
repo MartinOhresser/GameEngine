@@ -375,6 +375,9 @@ bool passes(ecs::World& world, const Page& page, const Show& show, ecs::Entity t
             const Ingredient* line) {
     const Recipe& recipe = *world.get<Recipe>(target);
     if (show.when == when_enough || show.when == when_lacking) {
+        if (recipe.state == unknown) {
+            return false; // what an unknown recipe asks for is not told
+        }
         const bool enough = line != nullptr
                                 ? line->enough
                                 : all_there(world, ingredients_of(world, target), page.maker);
@@ -492,7 +495,9 @@ void watch(ecs::World& world, const Output& out) {
 void choose(ecs::World& world) {
     const Output out = output_of(world);
     for (const ecs::Entity maker : books(world)) {
-        step(world, maker, *world.get<Book>(maker), out);
+        if (!world.has<transform2d::Disabled>(maker)) {
+            step(world, maker, *world.get<Book>(maker), out);
+        }
     }
 }
 

@@ -23,9 +23,12 @@ void listen(ecs::World& world, const app::Actions& actions, const app::ActionNam
     const auto pressed = [&](std::uint32_t action) {
         return action < names.names.size() && actions.pressed(names.names[action]);
     };
+    const tag::Tagged tags(world);
     world.each<Toggle>([&](ecs::Entity entity, Toggle& toggle) {
-        if (world.has<transform2d::Disabled>(entity)) {
-            return; // switched off (ActiveBy): it does not listen
+        const ecs::Entity other = toggle.unless == none ? ecs::Entity{} : tags.find(toggle.unless);
+        const auto* holding = other.is_null() ? nullptr : world.get<Toggle>(other);
+        if (world.has<transform2d::Disabled>(entity) || (holding != nullptr && holding->on)) {
+            return; // switched off (ActiveBy), or another one is on (unless): it does not listen
         }
         const bool listens = toggle.pauses || toggle.while_paused || !was_paused;
         const bool was_on = toggle.on;
