@@ -1,4 +1,4 @@
-"""The long beginning of games/ilot: the shellfish of the rock pools, gathered by hand and eaten by the fire before there is
+"""The long beginning of games/ilot: the shellfish of the beach, gathered by hand and eaten by the fire before there is
 a rod; and, on the third day, the boat of the wreck, mended in three times, with a hull that shows how far it is.
 
 What the rest of the game reads: the stock `shell`, the action `eats_shell` for each one eaten (by the fire, here), and the
@@ -10,10 +10,8 @@ from kit import add, bind, entity, press, rgb, tag, there_while, watch, while_on
 from pieces import (AMOUNT, VALUE, burst, flag, mark, modelled, number, on_ground, piece, site, spark, spend, usable)
 
 MEAL = 3                            # shellfish, for the first one
-POOLS = (3.6, -1.2, -5.2)           # the z of the rock pools, along the shore between the camp and the wreck
-SIZES = (1.0, 0.72, 0.88)
-WATER = 0.15                        # of a pool, over the sand
-IN_POOL = ((0.34, 0.12), (-0.26, 0.3), (-0.2, -0.36), (0.22, -0.3))     # where the shells of one lie, from its middle
+HANDFULS = (3.6, -1.2, -5.2)        # the z of where the sea left several, along the shore between the camp and the wreck
+IN_ONE = ((0.7, 0.35), (-0.55, 0.95), (-0.4, -0.8), (0.5, -1.25))       # where the shells of one lie, from its middle
 ON_SAND = ((11.6, 0.8), (8.4, 3.4), (1.4, 0.7), (-3.2, 3.4),
            (-12.4, 1.1), (-15.2, 2.2), (34.5, 1.4), (39.0, 2.1), (44.0, 1.0), (-22, 1.5), (-30, 1.0))     # z, metres inland
 BACK, UNSEEN = 420, 14              # seconds before another one is there, and how far the player has to be, in metres
@@ -22,8 +20,8 @@ PLANKS, STAGE = 12, 4               # what the boat takes, and each time
 
 # ---------------------------------------------------------------------------------- the first meal
 def pools():
-    """Their places, by name (story.places)."""
-    return {f"pool_{i + 1}": (isle.coast(z, 2.6), z) for i, z in enumerate(POOLS)}
+    """The places of the handfuls, by name (story.places)."""
+    return {f"pool_{i + 1}": (isle.coast(z, 2.6), z) for i, z in enumerate(HANDFULS)}
 
 
 def shellfish(name, model, scale, offset, lean):
@@ -45,15 +43,12 @@ def shore(at):
     """Every shell that is seen is one to take: no other lies on the island (make_game.nature)."""
     made = []
     for i, name in enumerate(pools()):
-        x, z = at[name]
+        (x, z), turn = at[name], (1, -1, 0.8)[i]
         made += [
-            entity(name, on_ground((x, z)), {
-                "transform3d.Rotation": {"yaw": 70 * i}, "model3d.Model": {"model": f"flaque_{'abc'[i % 3]}", "scale": SIZES[i]},
-                "scatter3d.Clearing": {"radius": 1.9}}),
-            entity(f"{name}_water", on_ground((x, z), WATER * SIZES[i]), {"model3d.Model": {"model": "flaque_eau", "scale": SIZES[i], "opacity": 0.32}}),
+            entity(name, on_ground((x, z)), {"scatter3d.Clearing": {"radius": 1.9}}),
             mark(name, (x, z), 1.3, there_while("step_shells", False, "shells_found", True)),
-            *[lies(f"shell_{4 * i + j + 1}", "shell_in_pool", (x + right * SIZES[i], z + along * SIZES[i]), 97 * (i + 2 * j))
-              for j, (right, along) in enumerate(IN_POOL)],
+            *[lies(f"shell_{4 * i + j + 1}", "shell_in_pool", (x + turn * right, z + turn * along), 97 * (i + 2 * j))
+              for j, (right, along) in enumerate(IN_ONE)],
         ]
     return made + [lies(f"shell_ashore_{i + 1}", "shell_ashore", (isle.coast(z, inland), z), 75 * i)
                    for i, (z, inland) in enumerate(ON_SAND)]
@@ -155,7 +150,7 @@ def screen(hud):
 
 
 def prefabs():
-    return [board(), boat(), shellfish("shell_in_pool", "coquillage_b", 1.5, 0.05, 0), shellfish("shell_ashore", "coquillage_a", 1.3, 0.0, 1)]
+    return [board(), boat(), shellfish("shell_in_pool", "coquillage_b", 1.5, 0.0, 1), shellfish("shell_ashore", "coquillage_a", 1.3, 0.0, 1)]
 
 
 def everything(at):

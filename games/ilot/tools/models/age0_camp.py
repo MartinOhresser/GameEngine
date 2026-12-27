@@ -28,6 +28,7 @@ BOIS_DUR_BOUT = M("bois_dur_bout", 0xC4935C, 0.85)
 BOUCHON_ROUGE = M("bouchon_rouge", 0xC24332, 0.5)
 OSIER = M("osier", 0xB78F55, 0.85)
 OSIER_SOMBRE = M("osier_sombre", 0x8A6638, 0.85)
+TROU = M("trou", 0x0B0D0C, 1.0)
 EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
 MOUSSE = M("mousse", 0x5C7C3A, 0.95, tint=True)
 POISSON_SECHE = M("poisson_seche", 0xC79A5E, 0.6, double_sided=True)
@@ -679,42 +680,61 @@ def grand_feu(v):
 
 @kit.model("source", lods=2, ground=0.3, tags=TAGS + ("decor",))
 def source(v):
-    """The spring on the hill: a basin of fresh water held by mossy rocks, a split bamboo spout."""
+    """The spring on the hill, as nobody made it: water comes out of a hole in a rock face, at z = -0.7, and falls into a
+    pool among stones, on the level ground before it."""
     g = v.gen
     m = Model("source")
+    n = v.detail(20, 12)
+
+    def stone(size, at, tall=None, **more):
+        """A rock of this size; `tall`: exactly how high its top is."""
+        made = pieces.rock(size, g, points=n, **{"flat": 0.2} | more)
+        if tall is not None:
+            made = made.at(T.scale(1.0, tall / made.bounds()[1][1], 1.0))
+        return made.moved(*at).painted((float(g.uniform(0.86, 1.1)),) * 3)
+
+    # The face: two shoulders, what lies over the hole, and the sill the water runs over.
+    face = [stone((1.45, 1.5, 1.15), (-1.02, -0.12, -1.12), 1.5), stone((1.35, 1.3, 1.1), (0.98, -0.12, -1.15), 1.3),
+            stone((2.7, 1.15, 1.3), (-0.1, 1.0, -1.32)), stone((1.7, 0.9, 1.0), (0.0, -0.1, -1.0), 0.87),
+            stone((1.3, 0.95, 1.0), (-1.95, -0.12, -1.2)), stone((1.2, 0.8, 0.95), (1.85, -0.12, -1.25)),
+            stone((3.6, 2.5, 1.3), (0.1, -0.1, -2.1), 2.2, flat=0.35)]
+    m.add(merge(*face).shaded(g, 0.12), PIERRE)
+    m.add(pieces.box(1.0, 0.7, 0.05).moved(0.0, 0.7, -1.2), TROU)
+    # The pool: no circle, and hardly over the grass.
+    sides = 16
+    turn = np.arange(sides) * TAU / sides
+    wide = 1 + 0.1 * np.sin(turn * 2 + 0.7) + 0.07 * np.sin(turn * 3 + 2.0) + g.uniform(-0.03, 0.03, sides)
+
+    def lying(share, y):
+        return np.array([(1.12 * share * w * math.cos(a), y, 0.05 - 0.78 * share * w * math.sin(a)) for a, w in zip(turn, wide)])
+
+    m.add(pieces.loft([lying(1.16, -0.25), lying(1.12, 0.035), lying(1.0, 0.05)], True, True).shaded(g, 0.15), PIERRE_SOMBRE)
+    m.add(pieces.loft([lying(1.03, 0.0), lying(1.0, 0.075)], True, True), EAU_DOUCE)
     rim, moss = [], []
-    n = v.detail(13, 9)
-    for k in range(n):
-        a = k * TAU / n + g.uniform(-0.08, 0.08)
-        back = max(0.0, -math.sin(a))
-        s = g.uniform((0.36, 0.22, 0.34), (0.56, 0.36, 0.5)) * (1 + 0.3 * back, 1 + 1.6 * back, 1 + 0.3 * back)
-        at = T.compose(T.translate(0.82 * math.cos(a), 0, 0.82 * math.sin(a)), T.rotate_y(g.uniform(0, TAU)))
-        stone = pieces.rock(s, g, points=v.detail(20, 12), flat=0.25, sink=0.1).at(at)
-        rim.append(stone.painted((float(g.uniform(0.82, 1.15)),) * 3))
-        if k % 2 == 0:                  # moss is the top of the stone itself, a hair above: it cannot float
-            top = [f for f, n in zip(stone.faces, stone.face_normals()) if n[1] > 0.55]
-            moss.append(Mesh(stone.vertices + (0.0, 0.008, 0.0), top, closed=False))
-    prop = pieces.rock((0.52, 0.9, 0.46), g, points=v.detail(20, 12), flat=0.25)
-    rim.append(prop.at(T.scale(1.0, 0.81 / prop.bounds()[1][1], 1.0)).moved(0.0, 0.0, -0.93))   # the spout rests on it
+    for k in range(v.detail(12, 8)):
+        a = TAU * (k + 0.5) / v.detail(12, 8) + g.uniform(-0.12, 0.12)
+        if 0.9 < a / math.pi < 1.1 or 1.42 < a / math.pi < 1.62:        # it is open where one comes to it
+            continue
+        size = g.uniform((0.34, 0.2, 0.3), (0.66, 0.42, 0.5))
+        rim.append(stone(size, (1.27 * math.cos(a), 0, 0.05 - 0.92 * math.sin(a)), flat=0.3, sink=0.1))
+    for one in [*face, *rim[::2]]:      # moss is the top of the stone itself, a hair above
+        top = [f for f, normal in zip(one.faces, one.face_normals()) if normal[1] > 0.62]
+        if top:
+            moss.append(Mesh(one.vertices + (0.0, 0.008, 0.0), top, closed=False))
     m.add(merge(*rim).shaded(g, 0.12), PIERRE)
     m.add(merge(*moss).shaded(g, 0.2), MOUSSE)
-    m.add(pieces.cylinder(0.72, 0.02, 16).moved(0, 0.13, 0), EAU_DOUCE)
-    m.add(pieces.cylinder(0.78, 0.13, 16).shaded(g, 0.2), PIERRE_SOMBRE)
-    spout = pieces.sweep([(0.0, 0.86, -1.02), (0.0, 0.72, -0.56), (0.0, 0.66, -0.36)], 0.05, sides=8, caps=True)
-    m.add(spout, BAMBOU)
-    m.add(merge(*[pieces.torus(0.056, 0.011, 9, 4).at(T.translate(0, y, z), T.rotate_x(1.85)) for y, z in
-                  ((0.8, -0.82), (0.685, -0.45))]), BAMBOU_NOEUD)
-    stream = pieces.sweep([(0, 0.65, -0.35), (0, 0.56, -0.27), (0, 0.38, -0.22), (0, 0.15, -0.2)], (0.03, 0.026, 0.022, 0.04),
-                          sides=6)
-    m.add(stream, EAU_DOUCE)
+    # What comes out: flat over the sill, narrower as it falls.
+    falls = pieces.sweep([(0, 0.82, -1.2), (0, 0.82, -0.66), (0, 0.75, -0.55), (0.01, 0.56, -0.48), (0, 0.3, -0.43), (0, 0.06, -0.4)],
+                         (0.05, 0.05, 0.05, 0.042, 0.036, 0.05), sides=7)
+    m.add(falls.at(T.scale(2.9, 1.0, 1.0)), EAU_DOUCE)
     ferns = []
-    for x, z in ((-0.95, -0.75), (0.9, -0.85), (-1.15, 0.2)):
+    for x, z in ((-1.45, -0.55), (1.4, -0.55), (-1.5, 0.35), (0.62, -1.0)):
         for k in range(v.detail(7, 4)):
             f = pieces.frond(g.uniform(0.45, 0.7), 0.16, droop=0.35, segments=5, gen=g, rise=0.3, fold=0.2, rachis=0.006)
-            ferns.append(f.at(T.translate(x, 0.05, z), T.rotate_y(k * TAU / 7 + g.uniform(-0.3, 0.3)),
+            ferns.append(f.at(T.translate(x, 1.28 if x == 0.62 else 0.05, z), T.rotate_y(k * TAU / 7 + g.uniform(-0.3, 0.3)),
                               T.rotate_z(g.uniform(0.4, 0.9))).shaded(g, 0.15))
     m.add(merge(*ferns), FOUGERE)
-    m.socket("eau", T.translate(0, 0.2, 0.2))
+    m.socket("eau", T.translate(0, 0.1, 0.2))
     return m
 
 

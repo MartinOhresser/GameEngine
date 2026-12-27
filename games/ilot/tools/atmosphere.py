@@ -267,7 +267,7 @@ def hearth(at):
 
 def spring(at):
     """Water that runs over the stones: drops, a little spray, and butterflies by day; the pot that fills."""
-    foot = (at[0] - 0.26, at[1])        # where the jet meets the basin (models/age0_camp.py, source)
+    foot = (at[0] - 0.52, at[1])        # where the water meets the pool (models/age0_camp.py, source)
     water = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
     follows_day, keys = ambiance.by_the_hour("butterflies", lambda night: {"particles3d__Emitter": {"rate": 0.7 * (1 - night)}})
     return [

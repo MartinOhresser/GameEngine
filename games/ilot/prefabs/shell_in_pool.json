@@ -5,7 +5,7 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
-    "terrain3d.OnGround": {"offset": 0.05, "lean": 0},
+    "terrain3d.OnGround": {"offset": 0.0, "lean": 1},
     "model3d.Model": {"model": "coquillage_b", "scale": 1.5},
     "collision3d.Sphere": {"radius": 0.3},
     "interact3d.Usable": {
