@@ -79,6 +79,10 @@ made += kit.pause()
 - `found="book_found"` : le carnet (et son bouton) n'existe qu'une fois ce `toggle.Toggle` allumé.
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
 - B ou le bouton Retour (Select) de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas ou les gâchettes changent de catégorie.
+- **En carnet ouvert** : `recipes.screen(..., paper=hud, sketches="hud_sketch")` remplace la page par deux pages de papier (celui d'un `hud.Hud`) : à gauche les recettes de la catégorie, une par ligne (six au plus) ; à droite la recette choisie, son croquis en grand et jusqu'à quatre matériaux ; les catégories sont des marque-pages. Il tient à la plus grande taille d'interface (120 %).
+  - Les images de `sketches` sont numérotées comme celles des recettes (`picture`) ; elles servent aussi, en petit, à la liste. Une recette inconnue est à peine esquissée, avec « ? » ; une recette faite est cochée.
+  - Une recette se choisit par un clic, Entrée ou Sud, **pas en la survolant** (la souris en changerait en allant vers Fabriquer). Au clavier : descendre la liste, passer en dessous jusqu'à Fabriquer ou Suivre. La croix est pour la souris et le doigt.
+  - Le papier est dessiné par script (`gamekit.paper`) : `hud.sheet(nom, largeur, hauteur)` donne la même feuille, à sa taille, à tout autre panneau.
 - Le jeu est en pause tant que le carnet est ouvert.
 - Le carnet et le sac (`bag.Bag`) sont des **pages** : une seule est ouverte à la fois (ouvrir l'une ferme l'autre), et Échap ferme la page sans ouvrir la pause. Rien à régler : c'est le groupe `page` de `toggle.Toggle`.
 - **Les autres menus du jeu qui écoutent les flèches et Entrée doivent disparaître** pendant que le carnet est ouvert (`shown("craft_book", True)` sur leurs boutons), sinon une touche presse les deux.
