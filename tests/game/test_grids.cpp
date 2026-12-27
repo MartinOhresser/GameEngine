@@ -67,6 +67,21 @@ TEST_CASE("grids: a table of numbers of the manifest reaches the world and the p
     CHECK(ge::app::NumberGrid{}.at(0.5F, 0.5F) == 0.0F);
 }
 
+TEST_CASE("grids: the boards of the manifest's list are named after its tables") {
+    Files files = game_with(R"({"schema_version": 1, "name": "hills", "rows": [[0, 1]]})");
+    files["g/game.json"] = R"({"schema_version": 1, "name": "hills", "modules": [],
+        "grids": ["grids/hills.json"], "lists": {"grid": ["camp", "hills", "bag"]},
+        "scenes": ["main.json"], "start_scene": "main"})";
+    const ge::game::LoadedGame loaded = load(files);
+    CHECK(loaded.diagnostics.empty());
+    CHECK(loaded.game.ref_names("grid") == std::vector<std::string>{"hills", "camp", "bag"});
+    ge::app::App app;
+    CHECK(ge::game::setup_game(app, loaded.game, {}).ok());
+    CHECK(app.world().resource<ge::app::ListNames>()->name("grid", 2U) == "bag");
+    REQUIRE(app.world().resource<ge::app::NumberGrids>()->find(0U) != nullptr);
+    CHECK(app.world().resource<ge::app::NumberGrids>()->find(1U) == nullptr);
+}
+
 TEST_CASE("grids: what is wrong in a table is said with its place") {
     CHECK(mentions(load(game_with(R"({"schema_version": 1, "name": "hills"})")), "list of rows"));
     CHECK(mentions(

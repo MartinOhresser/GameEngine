@@ -1217,7 +1217,16 @@ std::vector<std::string> Game::ref_names(std::string_view ref) const {
         return names_in_models(models, &app::ModelData::sockets);
     }
     if (ref == "grid") {
-        return detail::names_of(grids);
+        // The tables first (NumberGrids holds them by this index), then the boards the manifest names.
+        std::vector<std::string> names = detail::names_of(grids);
+        for (const auto& [list, items] : manifest.lists) {
+            for (const std::string& name : items) {
+                if (list == ref && std::ranges::find(names, name) == names.end()) {
+                    names.push_back(name);
+                }
+            }
+        }
+        return names;
     }
     if (ref == "scene") {
         return detail::names_of(scenes);
@@ -1389,7 +1398,6 @@ LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
             }
             game.grids.push_back(std::move(grid));
         }));
-    context.refs["grid"] = loaded.game.ref_names("grid");
     context.refs["atlas"] = loaded.game.ref_names("atlas");
     context.refs["model"] = loaded.game.ref_names("model");
     context.refs["model_animation"] = loaded.game.ref_names("model_animation");
@@ -1399,6 +1407,7 @@ LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
     for (const auto& list : loaded.game.manifest.lists) {
         context.refs[list.first] = list.second;
     }
+    context.refs["grid"] = loaded.game.ref_names("grid");
 
     // The actions come from the input file and the manifest's lists; the scenes'
     // names are read ahead, because a prefab may lead to a scene that comes later.
