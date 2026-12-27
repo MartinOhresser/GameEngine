@@ -13,6 +13,7 @@ Flags that the screen reads too: may_task (she may be asked), task_back (she cam
 
 import json
 
+import land
 import make_island as isle
 import maelle
 from kit import add, bind, entity, on, press, tag, there_while, track, watch, while_on, xyz
@@ -58,9 +59,9 @@ def grid(name):
     return json.loads("\n".join(line for line in text.splitlines() if not line.startswith("//")))["rows"]
 
 
-def read(rows, x, z):
-    """What a grid of the island says there."""
-    across, down = x / isle.STEP + (len(rows[0]) - 1) / 2, z / isle.STEP + (len(rows) - 1) / 2
+def read(rows, x, z, middle=(0, 0)):
+    """What a grid of the island, that lies around middle, says there."""
+    across, down = (x - middle[0]) / isle.STEP + (len(rows[0]) - 1) / 2, (z - middle[1]) / isle.STEP + (len(rows) - 1) / 2
     i, j = int(across), int(down)
     u, v = across - i, down - j
     return (rows[j][i] * (1 - u) + rows[j][i + 1] * u) * (1 - v) + (rows[j + 1][i] * (1 - u) + rows[j + 1][i + 1] * u) * v
@@ -72,8 +73,8 @@ def open_cells(solids):
     heights, palms = grid("heights"), grid("palms")
 
     def is_open(x, z, low, high):
-        up = read(heights, x, z)
-        slope = max(abs(read(heights, x + 0.5, z) - read(heights, x - 0.5, z)), abs(read(heights, x, z + 0.5) - read(heights, x, z - 0.5)))
+        at = lambda right, along: read(heights, x + right, z + along, land.CENTRE)
+        up, slope = at(0, 0), max(abs(at(0.5, 0) - at(-0.5, 0)), abs(at(0, 0.5) - at(0, -0.5)))
         return low <= up <= high and slope <= STEEP and read(palms, x, z) <= WOODED and all(
             (x - ax) ** 2 + (z - az) ** 2 > (radius + 0.5) ** 2 for ax, az, radius in solids)
 
@@ -319,7 +320,10 @@ def nights():
         entity(None, watch("her_door", "jobs.Workplace.working", "she_is_at_door", 1, once=False), while_on("she_turns_in")),
         entity(None, press("she_is_at_door", "she_steps_in", 3)),
         *[entity(None, on("she_steps_in", "maelle_spot", axis, 0, **{"from": "her_door", "from_field": axis})) for axis in (X, Z)],
-        entity(None, press("she_is_at_door", "she_fades", 200)), entity(None, press("she_fades", "she_is_inside", 40)),
+        # Who sleeps may bring the morning before she is in: she then stays out, and is seen.
+        entity(None, press("she_is_at_door", "she_may_fade", 200)), entity(None, press("she_may_fade", "she_fades"), while_on("she_enters")),
+        entity(None, press("she_fades", "she_may_be_in", 40)), entity(None, press("she_may_be_in", "she_is_inside"), while_on("she_enters")),
+        entity(None, press("morning_comes", "she_is_seen", 50)), entity(None, on("she_is_seen", "maelle_model", alpha, 1)),
         flag("she_is_in", "she_is_inside", "morning_comes"),
         entity(None, track("maelle_model", alpha, "she_fades", [(0, 1), (40, 0)])),
         entity(None, track("maelle_model", alpha, "morning_comes", [(0, 0), (40, 1)]), while_on("she_is_in")),
