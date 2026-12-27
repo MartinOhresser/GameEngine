@@ -62,7 +62,7 @@ Le poisson qu'on sort de l'eau, l'eau qu'on puise, boire, manger, fabriquer, ram
 
 ## Ce qui arrive sans qu'on le demande
 
-*Proposition, à confirmer par Martin.* Le temps passe tout seul : le jour, la nuit, la faim, la soif. Les événements de l'histoire arrivent quand l'île est prête, jamais sur commande :
+*Validé par Martin le 27 décembre 2026.* Le temps passe tout seul : le jour, la nuit, la faim, la soif. Les événements de l'histoire arrivent quand l'île est prête, jamais sur commande :
 
 - **le radeau de Maëlle** apparaît au large un matin, après la première nuit passée sous un toit. Il reste là : on le remarque, ou pas encore ;
 - **l'orage** vient une fois que Maëlle est installée ;
