@@ -1327,7 +1327,7 @@
   },
   {
    "name": "cabane",
-   "about": "The hut the player keeps until the end, in three building stages: a (footings, beams, half\n    the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank\n    walls, thatched gable roof, door, window with its shutter, porch and steps).",
+   "about": "The hut the player keeps until the end, in three building stages: a (footings, beams, half\n    the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank\n    walls, thatched gable roof, door, window with its shutter, porch). Steps go up to all three. It stands on a slope too: its\n    stones and its steps go on under y = 0.",
    "tags": [
     "age0",
     "batiment",
@@ -1338,22 +1338,22 @@
      "files": [
       {
        "file": "cabane_a.glb",
-       "triangles": 1244
+       "triangles": 1536
       },
       {
        "file": "cabane_a.lod1.glb",
-       "triangles": 1244
+       "triangles": 1536
       }
      ],
      "min": [
-      -2.17,
-      -0.0,
-      -1.742
+      -2.172,
+      -0.581,
+      -1.751
      ],
      "max": [
-      2.178,
-      0.75,
-      2.663
+      2.175,
+      0.925,
+      3.97
      ],
      "sockets": []
     },
@@ -1361,22 +1361,22 @@
      "files": [
       {
        "file": "cabane_b.glb",
-       "triangles": 2068
+       "triangles": 2344
       },
       {
        "file": "cabane_b.lod1.glb",
-       "triangles": 2068
+       "triangles": 2344
       }
      ],
      "min": [
       -2.5,
-      0.0,
+      -0.581,
       -2.072
      ],
      "max": [
       2.5,
       4.382,
-      2.617
+      3.97
      ],
      "sockets": []
     },
@@ -1384,22 +1384,22 @@
      "files": [
       {
        "file": "cabane_c.glb",
-       "triangles": 10004
+       "triangles": 10128
       },
       {
        "file": "cabane_c.lod1.glb",
-       "triangles": 5774
+       "triangles": 5900
       }
      ],
      "min": [
       -2.594,
-      -0.033,
-      -2.376
+      -0.581,
+      -2.372
      ],
      "max": [
       2.594,
       4.82,
-      3.623
+      3.97
      ],
      "sockets": [
       "lanterne",
