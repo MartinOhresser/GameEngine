@@ -52,6 +52,8 @@ Pour tester et équilibrer, chaque âge a une **scène de départ** : une île d
 
 ## Âge 0 — Le naufrage
 
+> **Refait en découverte libre** (retours de Martin, décembre 2026) : voir [AGE0_LIBRE.md](AGE0_LIBRE.md), qui compte dès qu'elle dit autre chose que cette section.
+
 *L'aube, une plage, une épave. Personne.*
 
 **L'âge 0 est le tutoriel**, sans le dire. Chaque besoin apprend une commande ou un système : la soif apprend à regarder et utiliser (la source, l'eau à faire bouillir), la faim à pêcher, la nuit à bâtir (l'abri), le froid à faire un feu, l'épave à construire en plusieurs étapes, et le carnet sert de premier outil de gestion. Il n'y a ni fenêtre d'aide ni texte long : une invite discrète, et les pensées du personnage écrites dans le carnet.
