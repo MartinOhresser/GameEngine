@@ -23,6 +23,9 @@ BINDINGS = {
 PLACE = (96, 96)       # a recipe
 TAB = (210, 46)        # a category
 BUTTON = (224, 52)     # make, follow, close
+# Order of the buttons. When the one that has the focus goes away (Make once made, Follow once followed),
+# ui.Menu falls back on the first by order: another action of the same recipe, never another recipe.
+MAKE, KEEP, CLOSE, PLACES, TABS = 1, 2, 3, 10, 100
 PANEL = (920, 610)
 LACKING = (236, 112, 92)
 
@@ -60,10 +63,12 @@ class _Screen:
         self.menu = f"{book}_book"
         self.made = []
 
-    def show(self, of, what=0, when=0, index=0, line=None):
+    def show(self, of, what=0, when=0, index=0, line=None, category=None):
         made = {"book": self.book, "of": of, "index": index, "what": what, "when": when}
         if line is not None:
             made["line"] = line
+        if category is not None:
+            made["category"] = category
         return {"recipes.Show": made}
 
     def picture(self, name, atlas, at, dx, dy, size, layer, parts, **sprite):
@@ -104,16 +109,16 @@ class _Screen:
         for i, (category, words) in enumerate(categories):
             dx = (i - (len(categories) - 1) / 2) * step
             tab = {"recipes.Tab": {"book": self.book, "category": category}}
-            self.button(f"{self.menu}_tab_{category}", 100 + i, None, TAB, "kit_tab", middle, dx, -208, tab)
+            self.button(f"{self.menu}_tab_{category}", TABS + i, None, TAB, "kit_tab", middle, dx, -208, tab)
             self.label(f"{self.menu}_tab_{category}_label", words, middle, dx, -208, 24,
-                       self.show(CATEGORY, index=category))
+                       self.show(CATEGORY, category=category))
             self.mark(f"{self.menu}_tab_{category}_mark", middle, dx, -178, TAB[0] - 60,
-                      self.show(CATEGORY, when=CHOSEN, index=category))
+                      self.show(CATEGORY, when=CHOSEN, category=category))
         # The recipes of the one shown.
         step = PLACE[0] + 20
         for i in range(places):
             dx = (i - (places - 1) / 2) * step
-            self.button(f"{self.menu}_place_{i}", i, None, PLACE, "kit_slot", middle, dx, -112,
+            self.button(f"{self.menu}_place_{i}", PLACES + i, None, PLACE, "kit_slot", middle, dx, -112,
                         {"recipes.Slot": {"book": self.book, "index": i}})
             self.picture(f"{self.menu}_place_{i}_picture", self.atlas, middle, dx, -112, (68, 68), 25,
                          self.show(SLOT, PICTURE, KNOWN, i))
@@ -141,16 +146,16 @@ class _Screen:
         self.label(f"{self.menu}_all", "kit.ready", middle, 0, 194, 22,
                    self.show(SELECTED, when=CRAFTABLE), colour=theme.accent)
         self.label(f"{self.menu}_spent", "kit.made", middle, 0, 194, 22, self.show(SELECTED, when=SPENT))
-        # What can be done. (Craft and Follow never show together; Follow and Stop share a place.)
+        # What can be done. (Make and Follow never show together; Follow and Stop share a place.)
         for name, order, words, action, when, dx in (
-                ("make", 200, "kit.make", "book_craft", CRAFTABLE, -250),
-                ("follow", 201, "kit.follow", "book_follow", FOLLOWABLE, 0),
-                ("unfollow", 202, "kit.unfollow", "book_unfollow", TRACKED, 0)):
+                ("make", MAKE, "kit.make", "book_craft", CRAFTABLE, -250),
+                ("follow", KEEP, "kit.follow", "book_follow", FOLLOWABLE, 0),
+                ("unfollow", KEEP, "kit.unfollow", "book_unfollow", TRACKED, 0)):
             self.button(f"{self.menu}_{name}", order, action, BUTTON, "kit_small", middle, dx, 244,
                         self.show(SELECTED, when=when))
             self.label(f"{self.menu}_{name}_label", words, middle, dx, 244, 24,
                        self.show(SELECTED, when=when))
-        self.button(f"{self.menu}_close", 203, "back", BUTTON, "kit_small", middle, 250, 244, self.show(BOOK))
+        self.button(f"{self.menu}_close", CLOSE, "back", BUTTON, "kit_small", middle, 250, 244, self.show(BOOK))
         self.label(f"{self.menu}_close_label", "kit.close", middle, 250, 244, 24, self.show(BOOK))
 
     def box(self, lines):
@@ -201,7 +206,7 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
     made.box(lines)
     kit.places[f"{made.menu}_corner"] = (theme.screen[0] - 98, 38)
     made.made += [
-        kit._controller(made.menu),
+        kit._controller(made.menu, PLACES),
         kit.thing(f"{made.menu}_rules", {"recipes.Book": {
             "book": book, "category": categories[0][0], "open_action": "open_book", "close_action": "back",
             "craft": "book_craft", "follow": "book_follow", "unfollow": "book_unfollow",

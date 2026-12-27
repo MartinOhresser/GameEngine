@@ -225,9 +225,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "tools",
+          "index": 0,
           "what": 0,
-          "when": 0
+          "when": 0,
+          "category": "tools"
         }
       }
     },
@@ -258,9 +259,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "tools",
+          "index": 0,
           "what": 0,
-          "when": 9
+          "when": 9,
+          "category": "tools"
         }
       }
     },
@@ -328,9 +330,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "buildings",
+          "index": 0,
           "what": 0,
-          "when": 0
+          "when": 0,
+          "category": "buildings"
         }
       }
     },
@@ -361,9 +364,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "buildings",
+          "index": 0,
           "what": 0,
-          "when": 9
+          "when": 9,
+          "category": "buildings"
         }
       }
     },
@@ -431,9 +435,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "useful",
+          "index": 0,
           "what": 0,
-          "when": 0
+          "when": 0,
+          "category": "useful"
         }
       }
     },
@@ -464,9 +469,10 @@
         "recipes.Show": {
           "book": "craft",
           "of": 3,
-          "index": "useful",
+          "index": 0,
           "what": 0,
-          "when": 9
+          "when": 9,
+          "category": "useful"
         }
       }
     },
@@ -493,7 +499,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 0,
+          "order": 10,
           "width": 96,
           "height": 96,
           "normal_frame": 0,
@@ -657,7 +663,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 1,
+          "order": 11,
           "width": 96,
           "height": 96,
           "normal_frame": 0,
@@ -821,7 +827,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 2,
+          "order": 12,
           "width": 96,
           "height": 96,
           "normal_frame": 0,
@@ -985,7 +991,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 3,
+          "order": 13,
           "width": 96,
           "height": 96,
           "normal_frame": 0,
@@ -1592,7 +1598,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 200,
+          "order": 1,
           "width": 224,
           "height": 52,
           "normal_frame": 0,
@@ -1666,7 +1672,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 201,
+          "order": 2,
           "width": 224,
           "height": 52,
           "normal_frame": 0,
@@ -1740,7 +1746,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 202,
+          "order": 2,
           "width": 224,
           "height": 52,
           "normal_frame": 0,
@@ -1814,7 +1820,7 @@
         },
         "ui.Button": {
           "menu": "craft_book",
-          "order": 203,
+          "order": 3,
           "width": 224,
           "height": 52,
           "normal_frame": 0,
@@ -2274,7 +2280,7 @@
           "pointer_x": "pointer_x",
           "pointer_y": "pointer_y",
           "click": "menu_click",
-          "focused": 0,
+          "focused": 10,
           "left": "menu_left",
           "right": "menu_right"
         }
