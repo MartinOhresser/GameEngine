@@ -1,0 +1,182 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "recipes",
+  "version": "0.1.0",
+  "description": "A book of things to make from stocks: recipes with their ingredients, sorted in categories, unknown until something opens them, made at once when everything is there, else followed (one at a time) until it is. Crafting tools, buildings, dishes, upgrades; a blueprint book, a research list. It holds the screen's logic too: places, tabs, details, the box of the followed recipe.",
+  "depends": ["transform2d", "sprite2d", "text2d", "tag", "ui", "reserve"],
+  "components": [
+    {
+      "name": "Book",
+      "description": "Whoever makes things from a book of recipes (the character, or the screen that serves it): what it pays with is the reserve.Reserve that serves this entity (its own, its owner's, else the game's). open_action opens the book and closes it, close_action only closes it; opened_action and closed_action follow (for a toggle.Toggle that pauses the game, a sound). While it is open: a Tab or next and previous change the category, a Slot (or the focus on its button) selects a recipe, craft makes the selected one, follow follows it instead. unfollow works open or closed. One recipe is followed at a time (followed; 0: none); it stops being followed once made. ready is true while the followed one can be made, and ready_action is raised when that becomes so. crafted_action is raised as soon as something is made, learnt_action when a recipe becomes known. selected and followed are links to Recipes. There is one Book of each book (the oldest).",
+      "replicable": true,
+      "fields": [
+        { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
+        { "name": "category", "type": "u32", "default": 0, "ref": "recipe_category" },
+        { "name": "open", "type": "bool", "default": false },
+        { "name": "open_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "close_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "craft", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "follow", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "unfollow", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "next", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "previous", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "opened_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "closed_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "crafted_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "learnt_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "ready_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "selected", "type": "u64", "default": 0 },
+        { "name": "followed", "type": "u64", "default": 0 },
+        { "name": "ready", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Recipe",
+      "description": "Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, raises action once the game is not paused (what making it does: give the thing, open the choice of a place), and with closes closes the book. When it cannot be made, craft raises refused_action. craftable is written: known, left, and everything there.",
+      "replicable": true,
+      "fields": [
+        { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
+        { "name": "category", "type": "u32", "default": 0, "ref": "recipe_category" },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "title", "type": "u32", "default": 0, "ref": "string" },
+        { "name": "text", "type": "u32", "default": 0, "ref": "string" },
+        { "name": "picture", "type": "u32", "default": 0 },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "after", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "unlock", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "left", "type": "u32", "default": 4294967295 },
+        { "name": "times", "type": "u32", "default": 0 },
+        { "name": "closes", "type": "bool", "default": false },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "pending", "type": "u32", "default": 0 },
+        { "name": "craftable", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Ingredient",
+      "description": "What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, or materials a building site will ask for itself. order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.",
+      "replicable": true,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "amount", "type": "f32", "default": 1 },
+        { "name": "keep", "type": "bool", "default": false },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "picture", "type": "u32", "default": 0 },
+        { "name": "have", "type": "f32", "default": 0 },
+        { "name": "enough", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Slot",
+      "description": "The place number index (0 the first) of the recipes of the category the Book of the same book shows, in their order: it selects that recipe when its ui.Button is pressed, when action is pressed or, with on_focus, when its button has the focus (places side by side, so that the focus does not cross them on its way to a button below). The entity is transform2d.Hidden while the book is closed or the place holds no recipe. An entity carries one of Slot, Tab and Show.",
+      "replicable": true,
+      "fields": [
+        { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
+        { "name": "index", "type": "u32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "on_focus", "type": "bool", "default": true }
+      ]
+    },
+    {
+      "name": "Tab",
+      "description": "Shows the category of the Book of the same book: when its ui.Button is pressed, or action. The entity is transform2d.Hidden while the book is closed or no recipe is in that category.",
+      "replicable": true,
+      "fields": [
+        { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
+        { "name": "category", "type": "u32", "default": 0, "ref": "recipe_category" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" }
+      ]
+    },
+    {
+      "name": "Show",
+      "description": "Shows something of the Book of the same book on this entity, and hides it (transform2d.Hidden) the rest of the time. of says of what: 0 the recipe at place index of the category shown, 1 the selected recipe, 2 the followed one, 3 the category index, 4 the book itself; with line (4294967295: none), the ingredient number line (0 the first) of that recipe. what says what is written: 0 nothing (a panel, a mark, a button), 1 its title and 2 its text (the string of the entity's text2d.Text), 3 its picture (the frame of its sprite2d.Sprite), 4 the amount asked for and 5 the amount had (the {value} of its Text, of an ingredient), 6 how many times it was made. when adds a condition: 0 none, 1 known, 2 unknown, 3 made, 4 can be made now, 5 can be followed (known, not makeable now, not followed), 6 followed, 7 enough (the ingredient, or all of them), 8 lacking, 9 selected (a recipe, or the category shown), 10 no more to make. What shows the followed recipe (of 2) is seen while the book is closed, everything else while it is open. The craft, follow and unfollow buttons are Shows of the selected recipe with a ui.Button.",
+      "replicable": true,
+      "fields": [
+        { "name": "book", "type": "u32", "default": 0, "ref": "recipe_book" },
+        { "name": "of", "type": "u32", "default": 0 },
+        { "name": "index", "type": "u32", "default": 0 },
+        { "name": "line", "type": "u32", "default": 4294967295 },
+        { "name": "what", "type": "u32", "default": 0 },
+        { "name": "when", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "choose",
+      "description": "Opens and closes the books, changes the category, selects, makes and follows.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Slot",
+        "Tab",
+        "Ingredient",
+        "ui.Button",
+        "tag.Tag",
+        "transform2d.Owner"
+      ],
+      "writes": [
+        "Book",
+        "Recipe",
+        "reserve.Reserve"
+      ],
+      "after": [
+        "ui.menu",
+        "reserve.trade"
+      ],
+      "while_paused": true
+    },
+    {
+      "name": "learn",
+      "description": "Makes known the recipes whose condition is met.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Book",
+        "tag.Tag"
+      ],
+      "writes": [
+        "Recipe"
+      ],
+      "after": [
+        "choose"
+      ],
+      "while_paused": true
+    },
+    {
+      "name": "show",
+      "description": "Counts what each ingredient has and needs, says what can be made, writes what the Shows show and hides the rest.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Slot",
+        "Tab",
+        "Show",
+        "reserve.Reserve",
+        "transform2d.Owner"
+      ],
+      "writes": [
+        "Book",
+        "Recipe",
+        "Ingredient",
+        "text2d.Text",
+        "sprite2d.Sprite",
+        "transform2d.Hidden"
+      ],
+      "after": [
+        "learn"
+      ],
+      "while_paused": true
+    },
+    {
+      "name": "deliver",
+      "description": "Raises the action of what was made, once the game is not paused.",
+      "stage": "FixedUpdate",
+      "writes": [
+        "Recipe"
+      ],
+      "after": [
+        "choose"
+      ]
+    }
+  ]
+}

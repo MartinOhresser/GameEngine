@@ -1,0 +1,552 @@
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
+#include "ge/ecs/commands.hpp"
+#include "ge/mod/recipes/recipes.gen.hpp"
+#include "ge/mod/reserve/stock.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/find.hpp"
+#include "ge/mod/text2d/text2d.gen.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/ui/ui.gen.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace ge::mod::recipes {
+
+namespace {
+
+constexpr std::uint32_t none = 0xFFFFFFFFU;
+constexpr std::uint32_t endless = 0xFFFFFFFFU;
+
+// The states of a Recipe.
+constexpr std::uint32_t unknown = 0;
+constexpr std::uint32_t known = 1;
+constexpr std::uint32_t made = 2;
+
+// What a Show is of.
+constexpr std::uint32_t of_slot = 0;
+constexpr std::uint32_t of_selected = 1;
+constexpr std::uint32_t of_followed = 2;
+constexpr std::uint32_t of_category = 3;
+
+// What it shows (0, nothing but itself, writes nothing).
+constexpr std::uint32_t shows_title = 1;
+constexpr std::uint32_t shows_text = 2;
+constexpr std::uint32_t shows_picture = 3;
+constexpr std::uint32_t shows_need = 4;
+constexpr std::uint32_t shows_have = 5;
+constexpr std::uint32_t shows_times = 6;
+
+// When it shows it.
+constexpr std::uint32_t when_known = 1;
+constexpr std::uint32_t when_unknown = 2;
+constexpr std::uint32_t when_made = 3;
+constexpr std::uint32_t when_craftable = 4;
+constexpr std::uint32_t when_followable = 5;
+constexpr std::uint32_t when_followed = 6;
+constexpr std::uint32_t when_enough = 7;
+constexpr std::uint32_t when_lacking = 8;
+constexpr std::uint32_t when_selected = 9;
+constexpr std::uint32_t when_spent = 10;
+
+/// What a float sum of amounts may be short by.
+constexpr float slack = 0.001F;
+
+struct Output {
+    app::Actions* actions = nullptr;
+    const app::ActionNames* names = nullptr;
+
+    [[nodiscard]] bool knows(std::uint32_t action) const {
+        return actions != nullptr && names != nullptr &&
+               static_cast<std::size_t>(action) < names->names.size();
+    }
+    [[nodiscard]] bool pressed(std::uint32_t action) const {
+        return knows(action) && actions->pressed(names->names[action]);
+    }
+    [[nodiscard]] bool down(std::uint32_t action) const {
+        return knows(action) && actions->down(names->names[action]);
+    }
+    void raise(std::uint32_t action) const {
+        if (knows(action)) {
+            actions->raise(names->names[action]);
+        }
+    }
+};
+
+Output output_of(ecs::World& world) {
+    return {world.resource<app::Actions>(), world.resource<app::ActionNames>()};
+}
+
+struct Line {
+    ecs::Entity entity;
+    std::uint32_t order = 0;
+};
+
+/// The Ingredients of a Recipe (those on it and on what belongs to it), in their order.
+std::vector<ecs::Entity> ingredients_of(ecs::World& world, ecs::Entity recipe) {
+    std::vector<Line> lines;
+    world.each<const Ingredient>([&](ecs::Entity entity, const Ingredient& ingredient) {
+        const auto* owner = world.get<transform2d::Owner>(entity);
+        const bool its = entity == recipe || (!world.has<Recipe>(entity) && owner != nullptr &&
+                                              owner->entity == recipe.to_link());
+        if (its) {
+            lines.push_back({entity, ingredient.order});
+        }
+    });
+    std::ranges::stable_sort(lines, {}, &Line::order);
+    std::vector<ecs::Entity> found;
+    found.reserve(lines.size());
+    for (const Line& line : lines) {
+        found.push_back(line.entity);
+    }
+    return found;
+}
+
+/// What the maker has of a kind: what is above the floor of the Reserve that serves it.
+float had(ecs::World& world, std::uint32_t kind, ecs::Entity maker) {
+    const reserve::Reserve* stock = reserve::stock_of(world, kind, maker);
+    return stock == nullptr ? 0.0F : std::max(stock->amount - stock->floor, 0.0F);
+}
+
+/// Whether everything the lines ask for is there (two lines of a kind add up).
+bool all_there(ecs::World& world, const std::vector<ecs::Entity>& lines, ecs::Entity maker) {
+    return std::ranges::all_of(lines, [&](ecs::Entity line) {
+        const std::uint32_t kind = world.get<Ingredient>(line)->kind;
+        float need = 0.0F;
+        for (const ecs::Entity other : lines) {
+            const Ingredient& ingredient = *world.get<Ingredient>(other);
+            need += ingredient.kind == kind ? ingredient.amount : 0.0F;
+        }
+        return had(world, kind, maker) + slack >= need;
+    });
+}
+
+bool can_make(ecs::World& world, ecs::Entity entity, const Recipe& recipe, ecs::Entity maker) {
+    return recipe.state != unknown && recipe.left != 0U &&
+           all_there(world, ingredients_of(world, entity), maker);
+}
+
+struct Entry {
+    ecs::Entity entity;
+    std::uint32_t order = 0;
+};
+
+/// The recipes of a category of a book, in their order.
+std::vector<ecs::Entity> in_category(ecs::World& world, std::uint32_t book,
+                                     std::uint32_t category) {
+    std::vector<Entry> entries;
+    world.each<const Recipe>([&](ecs::Entity entity, const Recipe& recipe) {
+        if (recipe.book == book && recipe.category == category) {
+            entries.push_back({entity, recipe.order});
+        }
+    });
+    std::ranges::stable_sort(entries, {}, &Entry::order);
+    std::vector<ecs::Entity> found;
+    found.reserve(entries.size());
+    for (const Entry& entry : entries) {
+        found.push_back(entry.entity);
+    }
+    return found;
+}
+
+/// The categories of a book that have a recipe, from the first to the last.
+std::vector<std::uint32_t> categories_of(ecs::World& world, std::uint32_t book) {
+    std::vector<std::uint32_t> found;
+    world.each<const Recipe>([&](ecs::Entity, const Recipe& recipe) {
+        if (recipe.book == book) {
+            found.push_back(recipe.category);
+        }
+    });
+    std::ranges::sort(found);
+    const auto [first, last] = std::ranges::unique(found);
+    found.erase(first, last);
+    return found;
+}
+
+/// The Recipe a link names, when it is alive.
+ecs::Entity recipe_at(const ecs::World& world, std::uint64_t link) {
+    const ecs::Entity entity = ecs::Entity::from_link(link);
+    return link != 0U && world.is_alive(entity) && world.has<Recipe>(entity) ? entity
+                                                                             : ecs::Entity{};
+}
+
+/// The Books there are: of each book, the oldest one.
+std::vector<ecs::Entity> books(ecs::World& world) {
+    std::vector<ecs::Entity> found;
+    std::vector<std::uint32_t> seen;
+    world.each<const Book>([&](ecs::Entity entity, const Book& book) {
+        if (std::ranges::find(seen, book.book) == seen.end()) {
+            seen.push_back(book.book);
+            found.push_back(entity);
+        }
+    });
+    return found;
+}
+
+void open_or_close(Book& book, const Output& out) {
+    const bool toggled = out.pressed(book.open_action);
+    if (!book.open && toggled) {
+        book.open = true;
+        out.raise(book.opened_action);
+    } else if (book.open && (toggled || out.pressed(book.close_action))) {
+        book.open = false;
+        out.raise(book.closed_action);
+    }
+}
+
+/// The category asked for by a Tab or by next and previous; the one shown when none is.
+std::uint32_t asked_category(ecs::World& world, const Book& book, const Output& out) {
+    std::uint32_t category = book.category;
+    world.each<const Tab>([&](ecs::Entity entity, const Tab& tab) {
+        const auto* button = world.get<ui::Button>(entity);
+        if (tab.book == book.book &&
+            ((button != nullptr && button->pressed) || out.pressed(tab.action))) {
+            category = tab.category;
+        }
+    });
+    const int step = (out.pressed(book.next) ? 1 : 0) - (out.pressed(book.previous) ? 1 : 0);
+    const std::vector<std::uint32_t> all = categories_of(world, book.book);
+    if (step != 0 && !all.empty()) {
+        const auto at = std::ranges::find(all, category);
+        const std::size_t index = at == all.end() ? 0U : static_cast<std::size_t>(at - all.begin());
+        const std::size_t count = all.size();
+        category =
+            all[(index + count + static_cast<std::size_t>(step + static_cast<int>(count))) % count];
+    }
+    return category;
+}
+
+/// Selects what a Slot asks for; else keeps a recipe of the category selected.
+void select(ecs::World& world, Book& book, const Output& out) {
+    const std::vector<ecs::Entity> shown = in_category(world, book.book, book.category);
+    world.each<const Slot>([&](ecs::Entity entity, const Slot& slot) {
+        const auto* button = world.get<ui::Button>(entity);
+        const bool asked =
+            (button != nullptr && (button->pressed || (slot.on_focus && button->focused))) ||
+            out.pressed(slot.action);
+        if (slot.book == book.book && slot.index < shown.size() && asked) {
+            book.selected = shown[slot.index].to_link();
+        }
+    });
+    const ecs::Entity selected = recipe_at(world, book.selected);
+    if (std::ranges::find(shown, selected) == shown.end()) {
+        book.selected = shown.empty() ? 0U : shown.front().to_link();
+    }
+}
+
+/// Takes what the recipe asks for and makes it.
+void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, const Output& out) {
+    Recipe& recipe = *world.get<Recipe>(entity);
+    if (recipe.state == unknown || recipe.left == 0U) {
+        out.raise(recipe.refused_action);
+        return;
+    }
+    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
+    if (!all_there(world, lines, maker)) {
+        out.raise(recipe.refused_action);
+        return;
+    }
+    for (const ecs::Entity line : lines) {
+        const Ingredient& ingredient = *world.get<Ingredient>(line);
+        if (!ingredient.keep) {
+            reserve::drain(world, ingredient.kind, ingredient.amount, maker);
+        }
+    }
+    recipe.state = made;
+    recipe.times += 1U;
+    recipe.left -= recipe.left == endless ? 0U : 1U;
+    recipe.pending += 1U;
+    out.raise(book.crafted_action);
+    if (book.followed == entity.to_link()) {
+        book.followed = 0U;
+        book.ready = false;
+    }
+    if (recipe.closes && book.open) {
+        book.open = false;
+        out.raise(book.closed_action);
+    }
+}
+
+void step(ecs::World& world, ecs::Entity maker, Book& book, const Output& out) {
+    if (out.pressed(book.unfollow)) {
+        book.followed = 0U;
+        book.ready = false;
+    }
+    const bool was_open = book.open;
+    open_or_close(book, out);
+    if (!book.open) {
+        return;
+    }
+    const std::uint32_t category = asked_category(world, book, out);
+    if (category != book.category) {
+        book.category = category;
+        book.selected = 0U;
+    }
+    select(world, book, out);
+    const ecs::Entity selected = recipe_at(world, book.selected);
+    if (!was_open || selected.is_null()) {
+        return;
+    }
+    if (out.pressed(book.craft)) {
+        make(world, maker, book, selected, out);
+    } else if (out.pressed(book.follow)) {
+        const Recipe& recipe = *world.get<Recipe>(selected);
+        if (recipe.state != unknown && recipe.left != 0U) {
+            book.followed = selected.to_link();
+            book.ready = false;
+        }
+    }
+}
+
+/// Whether the recipe a chain waits for has been made.
+bool made_one(const ecs::World& world, const tag::Tagged& tagged, std::uint32_t after) {
+    if (after == none) {
+        return false;
+    }
+    const ecs::Entity before = tagged.find(after);
+    const Recipe* recipe = before.is_null() ? nullptr : world.get<Recipe>(before);
+    return recipe != nullptr && recipe->times > 0U;
+}
+
+/// What the screen needs to know of a Book, once everything has moved.
+struct Page {
+    std::uint32_t book = 0;
+    ecs::Entity maker;
+    bool open = false;
+    std::uint32_t category = 0;
+    ecs::Entity selected;
+    ecs::Entity followed;
+    std::vector<ecs::Entity> shown;
+    std::vector<std::uint32_t> categories;
+};
+
+std::vector<Page> pages_of(ecs::World& world) {
+    std::vector<Page> pages;
+    for (const ecs::Entity maker : books(world)) {
+        const Book& book = *world.get<Book>(maker);
+        pages.push_back({book.book, maker, book.open, book.category,
+                         recipe_at(world, book.selected), recipe_at(world, book.followed),
+                         in_category(world, book.book, book.category),
+                         categories_of(world, book.book)});
+    }
+    return pages;
+}
+
+/// The recipe a Show is of (the null entity when there is none, or it is not of a recipe).
+ecs::Entity target_of(const Page& page, const Show& show) {
+    if (show.of == of_slot) {
+        return show.index < page.shown.size() ? page.shown[show.index] : ecs::Entity{};
+    }
+    if (show.of == of_selected) {
+        return page.selected;
+    }
+    return show.of == of_followed ? page.followed : ecs::Entity{};
+}
+
+bool recipe_passes(const Page& page, ecs::Entity entity, const Recipe& recipe, std::uint32_t when) {
+    const bool open_to_make = recipe.state != unknown && recipe.left != 0U;
+    switch (when) {
+    case when_known:
+        return recipe.state != unknown;
+    case when_unknown:
+        return recipe.state == unknown;
+    case when_made:
+        return recipe.state == made;
+    case when_craftable:
+        return recipe.craftable;
+    case when_followable:
+        return open_to_make && !recipe.craftable && entity != page.followed;
+    case when_followed:
+        return entity == page.followed;
+    case when_selected:
+        return entity == page.selected;
+    case when_spent:
+        return recipe.state != unknown && recipe.left == 0U;
+    default:
+        return true;
+    }
+}
+
+bool passes(ecs::World& world, const Page& page, const Show& show, ecs::Entity target,
+            const Ingredient* line) {
+    const Recipe& recipe = *world.get<Recipe>(target);
+    if (show.when == when_enough || show.when == when_lacking) {
+        const bool enough = line != nullptr
+                                ? line->enough
+                                : all_there(world, ingredients_of(world, target), page.maker);
+        return enough == (show.when == when_enough);
+    }
+    return recipe_passes(page, target, recipe, show.when);
+}
+
+void write_text(ecs::World& world, ecs::Entity entity, const Show& show, const Recipe& recipe,
+                const Ingredient* line) {
+    auto* text = world.get<text2d::Text>(entity);
+    if (text == nullptr) {
+        return;
+    }
+    if (show.what == shows_title) {
+        text->string = recipe.title;
+    } else if (show.what == shows_text) {
+        text->string = recipe.text;
+    } else if (show.what == shows_times) {
+        text->value = static_cast<double>(recipe.times);
+    } else if (line != nullptr && show.what == shows_need) {
+        text->value = static_cast<double>(line->amount);
+    } else if (line != nullptr && show.what == shows_have) {
+        text->value = static_cast<double>(line->have);
+    }
+}
+
+/// Whether a Show has something to show, and writes it.
+bool apply(ecs::World& world, ecs::Entity entity, const Show& show,
+           const std::vector<Page>& pages) {
+    const auto page = std::ranges::find(pages, show.book, &Page::book);
+    if (page == pages.end() || page->open == (show.of == of_followed)) {
+        return false;
+    }
+    if (show.of == of_category) {
+        const bool there =
+            std::ranges::find(page->categories, show.index) != page->categories.end();
+        return there && (show.when != when_selected || page->category == show.index);
+    }
+    if (show.of > of_category) {
+        return true; // the book itself
+    }
+    const ecs::Entity target = target_of(*page, show);
+    if (target.is_null()) {
+        return false;
+    }
+    const Ingredient* line = nullptr;
+    if (show.line != none) {
+        const std::vector<ecs::Entity> lines = ingredients_of(world, target);
+        if (show.line >= lines.size()) {
+            return false;
+        }
+        line = world.get<Ingredient>(lines[show.line]);
+    }
+    if (!passes(world, *page, show, target, line)) {
+        return false;
+    }
+    const Recipe& recipe = *world.get<Recipe>(target);
+    if (show.what == shows_picture) {
+        if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
+            sprite->frame = line != nullptr ? line->picture : recipe.picture;
+        }
+    } else {
+        write_text(world, entity, show, recipe, line);
+    }
+    return true;
+}
+
+void hide_unless(ecs::World& world, ecs::Commands& commands, ecs::Entity entity, bool seen) {
+    const bool hidden = world.has<transform2d::Hidden>(entity);
+    if (seen && hidden) {
+        commands.remove<transform2d::Hidden>(entity);
+    } else if (!seen && !hidden) {
+        commands.insert(entity, transform2d::Hidden{});
+    }
+}
+
+/// Counts what there is of each ingredient, and says what can be made.
+void count(ecs::World& world) {
+    for (const ecs::Entity maker : books(world)) {
+        const std::uint32_t book = world.get<Book>(maker)->book;
+        std::vector<ecs::Entity> all;
+        world.each<const Recipe>([&](ecs::Entity entity, const Recipe& recipe) {
+            if (recipe.book == book) {
+                all.push_back(entity);
+            }
+        });
+        for (const ecs::Entity entity : all) {
+            for (const ecs::Entity line : ingredients_of(world, entity)) {
+                Ingredient& ingredient = *world.get<Ingredient>(line);
+                ingredient.have = had(world, ingredient.kind, maker);
+                ingredient.enough = ingredient.have + slack >= ingredient.amount;
+            }
+            Recipe& recipe = *world.get<Recipe>(entity);
+            recipe.craftable = can_make(world, entity, recipe, maker);
+        }
+    }
+}
+
+/// Says when the followed recipe can be made.
+void watch(ecs::World& world, const Output& out) {
+    for (const ecs::Entity maker : books(world)) {
+        Book& book = *world.get<Book>(maker);
+        const ecs::Entity followed = recipe_at(world, book.followed);
+        const bool ready = !followed.is_null() && world.get<Recipe>(followed)->craftable;
+        if (ready && !book.ready) {
+            out.raise(book.ready_action);
+        }
+        book.ready = ready;
+    }
+}
+
+} // namespace
+
+void choose(ecs::World& world) {
+    const Output out = output_of(world);
+    for (const ecs::Entity maker : books(world)) {
+        step(world, maker, *world.get<Book>(maker), out);
+    }
+}
+
+void learn(ecs::World& world) {
+    const Output out = output_of(world);
+    const tag::Tagged tagged = tag::tagged(world);
+    std::vector<std::uint32_t> learnt;
+    world.each<Recipe>([&](ecs::Entity, Recipe& recipe) {
+        if (recipe.state == unknown &&
+            (out.pressed(recipe.unlock) || made_one(world, tagged, recipe.after))) {
+            recipe.state = known;
+            learnt.push_back(recipe.book);
+        }
+    });
+    for (const ecs::Entity maker : books(world)) {
+        const Book& book = *world.get<Book>(maker);
+        if (std::ranges::find(learnt, book.book) != learnt.end()) {
+            out.raise(book.learnt_action);
+        }
+    }
+}
+
+void show(ecs::World& world) {
+    count(world);
+    watch(world, output_of(world));
+    const std::vector<Page> pages = pages_of(world);
+    auto& commands = *world.resource<ecs::Commands>();
+    world.each<const Show>([&](ecs::Entity entity, const Show& shown) {
+        hide_unless(world, commands, entity, apply(world, entity, shown, pages));
+    });
+    world.each<const Slot>([&](ecs::Entity entity, const Slot& slot) {
+        const auto page = std::ranges::find(pages, slot.book, &Page::book);
+        hide_unless(world, commands, entity,
+                    page != pages.end() && page->open && slot.index < page->shown.size());
+    });
+    world.each<const Tab>([&](ecs::Entity entity, const Tab& tab) {
+        const auto page = std::ranges::find(pages, tab.book, &Page::book);
+        hide_unless(world, commands, entity,
+                    page != pages.end() && page->open &&
+                        std::ranges::find(page->categories, tab.category) !=
+                            page->categories.end());
+    });
+}
+
+void deliver(ecs::World& world) {
+    // (Not run while the game is paused: what is made in a paused book happens once it is over.)
+    const Output out = output_of(world);
+    world.each<Recipe>([&](ecs::Entity, Recipe& recipe) {
+        // One raise at a time: an action still down would not be pressed again.
+        if (recipe.pending > 0U && !out.down(recipe.action)) {
+            out.raise(recipe.action);
+            recipe.pending -= 1U;
+        }
+    });
+}
+
+} // namespace ge::mod::recipes

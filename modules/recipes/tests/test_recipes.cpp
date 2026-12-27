@@ -1,0 +1,341 @@
+#include "ge/app/app.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
+#include "ge/mod/recipes/recipes.gen.hpp"
+#include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
+#include "ge/mod/text2d/text2d.gen.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/ui/ui.gen.hpp"
+
+#include "mini_test.hpp"
+
+#include <cstdint>
+
+namespace {
+
+namespace recipes = ge::mod::recipes;
+namespace reserve = ge::mod::reserve;
+namespace sprite2d = ge::mod::sprite2d;
+namespace tag = ge::mod::tag;
+namespace text2d = ge::mod::text2d;
+namespace transform2d = ge::mod::transform2d;
+namespace ui = ge::mod::ui;
+
+using ge::ecs::Entity;
+
+// The actions of the scene, in the order of their names.
+constexpr std::uint32_t open = 0;
+constexpr std::uint32_t close = 1;
+constexpr std::uint32_t craft = 2;
+constexpr std::uint32_t follow = 3;
+constexpr std::uint32_t unfollow = 4;
+constexpr std::uint32_t next = 5;
+constexpr std::uint32_t previous = 6;
+constexpr std::uint32_t got = 7;     // what making the first thing does
+constexpr std::uint32_t refused = 8; // what a refusal raises
+constexpr std::uint32_t learnt = 9;
+constexpr std::uint32_t ready = 10;
+constexpr std::uint32_t unlock = 11;
+constexpr std::uint32_t closed = 12;
+constexpr std::uint32_t crafted = 13;
+
+constexpr std::uint32_t wood = 0;
+constexpr std::uint32_t stone = 1;
+
+constexpr std::uint32_t tools = 0;
+constexpr std::uint32_t buildings = 1;
+
+constexpr std::uint32_t axe_tag = 4;
+
+/// A book on a character who has wood and stone, an axe (2 wood, 1 stone) that opens a mallet
+/// (5 wood), and a hut (10 wood) among the buildings.
+struct Scene {
+    ge::app::App app;
+    Entity maker;
+    Entity axe;
+    Entity mallet;
+    Entity hut;
+    Entity axe_wood;
+
+    Scene() {
+        transform2d::install(app);
+        sprite2d::install(app);
+        text2d::install(app);
+        tag::install(app);
+        ui::install(app);
+        reserve::install(app);
+        recipes::install(app);
+        CHECK(app.module_problems().empty());
+        CHECK(app.schedule().problems().empty());
+        app.world().insert_resource(ge::app::ActionNames{
+            {"open", "close", "craft", "follow", "unfollow", "next", "previous", "got", "refused",
+             "learnt", "ready", "unlock", "closed", "crafted"}});
+        recipes::Book book;
+        book.open_action = open;
+        book.close_action = close;
+        book.craft = craft;
+        book.follow = follow;
+        book.unfollow = unfollow;
+        book.next = next;
+        book.previous = previous;
+        book.learnt_action = learnt;
+        book.ready_action = ready;
+        book.closed_action = closed;
+        book.crafted_action = crafted;
+        maker = spawn(book);
+        stock(wood, 0.0F);
+        stock(stone, 0.0F);
+        recipes::Recipe first;
+        first.state = 1;
+        first.action = got;
+        first.refused_action = refused;
+        first.title = 7;
+        first.picture = 3;
+        axe = spawn(first, tag::Tag{axe_tag});
+        axe_wood = ingredient(axe, wood, 2.0F, 0);
+        ingredient(axe, stone, 1.0F, 1);
+        recipes::Recipe second;
+        second.order = 1;
+        second.after = axe_tag;
+        second.refused_action = refused;
+        mallet = spawn(second);
+        ingredient(mallet, wood, 5.0F, 0);
+        recipes::Recipe building;
+        building.category = buildings;
+        building.unlock = unlock;
+        building.closes = true;
+        hut = spawn(building);
+        ingredient(hut, wood, 10.0F, 0);
+    }
+
+    template <typename... Components>
+    Entity spawn(Components... components) {
+        const Entity entity = app.world().spawn();
+        CHECK((app.world().insert(entity, components) && ...));
+        return entity;
+    }
+
+    void stock(std::uint32_t kind, float amount) {
+        reserve::Reserve made;
+        made.kind = kind;
+        made.amount = amount;
+        made.max = 100.0F;
+        spawn(made, transform2d::Owner{maker.to_link()});
+    }
+
+    Entity ingredient(Entity recipe, std::uint32_t kind, float amount, std::uint32_t order,
+                      bool keep = false) {
+        recipes::Ingredient made;
+        made.kind = kind;
+        made.amount = amount;
+        made.order = order;
+        made.keep = keep;
+        made.picture = kind + 10U;
+        return spawn(made, transform2d::Owner{recipe.to_link()});
+    }
+
+    void have(std::uint32_t kind, float amount) {
+        app.world().each<reserve::Reserve>([&](Entity, reserve::Reserve& held) {
+            if (held.kind == kind) {
+                held.amount = amount;
+            }
+        });
+    }
+    float amount(std::uint32_t kind) {
+        float found = 0.0F;
+        app.world().each<reserve::Reserve>([&](Entity, reserve::Reserve& held) {
+            if (held.kind == kind) {
+                found = held.amount;
+            }
+        });
+        return found;
+    }
+
+    recipes::Book& book() { return *app.world().get<recipes::Book>(maker); }
+    recipes::Recipe& of(Entity entity) { return *app.world().get<recipes::Recipe>(entity); }
+
+    bool pressed(const char* action) {
+        return app.world().resource<ge::app::Actions>()->pressed(action);
+    }
+    /// Presses an action for one tick, and says whether another one was raised on it.
+    bool press(const char* action, const char* raised = nullptr) {
+        app.world().resource<ge::app::Actions>()->raise(action);
+        app.run_frames(1);
+        bool seen = false;
+        for (int i = 0; i < 3; ++i) {
+            app.run_frames(1);
+            seen = seen || (raised != nullptr && pressed(raised));
+        }
+        return seen;
+    }
+};
+
+} // namespace
+
+TEST_CASE("recipes: everything there, the thing is made and paid for") {
+    Scene scene;
+    scene.have(wood, 3.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.book().open);
+    CHECK(scene.book().selected == scene.axe.to_link());
+    CHECK(scene.of(scene.axe).craftable);
+    CHECK(scene.press("craft", "got"));
+    CHECK_EQ(scene.of(scene.axe).state, 2U);
+    CHECK_EQ(scene.of(scene.axe).times, 1U);
+    CHECK_EQ(scene.amount(wood), 1.0F);
+    CHECK_EQ(scene.amount(stone), 0.0F);
+}
+
+TEST_CASE("recipes: something missing, it is refused and nothing is taken") {
+    Scene scene;
+    scene.have(wood, 3.0F);
+    scene.press("open");
+    CHECK(!scene.of(scene.axe).craftable);
+    CHECK(scene.press("craft", "refused"));
+    CHECK_EQ(scene.of(scene.axe).times, 0U);
+    CHECK_EQ(scene.amount(wood), 3.0F);
+    const auto* line = scene.app.world().get<recipes::Ingredient>(scene.axe_wood);
+    CHECK_EQ(line->have, 3.0F);
+    CHECK(line->enough);
+}
+
+TEST_CASE("recipes: what is made opens the next, and an action opens another") {
+    Scene scene;
+    scene.have(wood, 9.0F);
+    scene.have(stone, 9.0F);
+    scene.press("open");
+    CHECK_EQ(scene.of(scene.mallet).state, 0U);
+    CHECK(scene.press("craft", "learnt"));
+    CHECK_EQ(scene.of(scene.mallet).state, 1U);
+    CHECK_EQ(scene.of(scene.hut).state, 0U);
+    scene.press("unlock");
+    CHECK_EQ(scene.of(scene.hut).state, 1U);
+}
+
+TEST_CASE("recipes: the followed recipe says when it can be made, and is dropped once made") {
+    Scene scene;
+    scene.press("open");
+    scene.press("follow");
+    CHECK(scene.book().followed == scene.axe.to_link());
+    scene.press("close");
+    CHECK(!scene.book().open);
+    CHECK(!scene.book().ready);
+    scene.have(wood, 2.0F);
+    scene.app.world().resource<ge::app::Actions>()->raise("unlock");
+    scene.have(stone, 1.0F);
+    CHECK(scene.press("unlock", "ready") || scene.book().ready);
+    scene.press("unfollow");
+    CHECK(scene.book().followed == 0U);
+    scene.press("open");
+    scene.press("follow");
+    CHECK(scene.book().followed == scene.axe.to_link());
+    scene.press("craft");
+    CHECK(scene.book().followed == 0U);
+}
+
+TEST_CASE("recipes: tabs, keys and places choose the category and the recipe") {
+    Scene scene;
+    recipes::Slot second;
+    second.index = 1;
+    const Entity place = scene.spawn(second, ui::Button{});
+    recipes::Tab tab;
+    tab.category = buildings;
+    const Entity page = scene.spawn(tab, ui::Button{});
+    scene.press("open");
+    CHECK(!scene.app.world().has<transform2d::Hidden>(place));
+    scene.app.world().get<ui::Button>(place)->focused = true;
+    scene.app.run_frames(1);
+    CHECK(scene.book().selected == scene.mallet.to_link());
+    scene.press("next");
+    CHECK_EQ(scene.book().category, buildings);
+    CHECK(scene.book().selected == scene.hut.to_link());
+    CHECK(scene.app.world().has<transform2d::Hidden>(place));
+    scene.press("previous");
+    CHECK_EQ(scene.book().category, tools);
+    scene.app.world().get<ui::Button>(page)->pressed = true;
+    scene.app.run_frames(1);
+    CHECK_EQ(scene.book().category, buildings);
+    scene.press("close");
+    CHECK(scene.app.world().has<transform2d::Hidden>(page));
+}
+
+TEST_CASE("recipes: making what closes the book waits for the game, and only so often") {
+    Scene scene;
+    scene.have(wood, 30.0F);
+    scene.of(scene.hut).state = 1;
+    scene.of(scene.hut).left = 1;
+    scene.of(scene.hut).action = got;
+    scene.book().category = buildings;
+    scene.press("open");
+    scene.app.world().resource<ge::app::Time>()->paused = true;
+    CHECK(!scene.press("craft", "got"));
+    CHECK(!scene.book().open);
+    CHECK_EQ(scene.of(scene.hut).pending, 1U);
+    scene.app.world().resource<ge::app::Time>()->paused = false;
+    scene.app.run_frames(1);
+    CHECK(scene.pressed("got"));
+    scene.press("open");
+    CHECK(!scene.of(scene.hut).craftable);
+    scene.press("craft");
+    CHECK_EQ(scene.of(scene.hut).times, 1U);
+    CHECK_EQ(scene.amount(wood), 20.0F);
+}
+
+TEST_CASE("recipes: what is kept must be there and stays") {
+    Scene scene;
+    scene.ingredient(scene.axe, wood, 4.0F, 2, true);
+    scene.have(wood, 5.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(!scene.of(scene.axe).craftable); // 2 taken and 4 kept: 6 of wood
+    scene.have(wood, 6.0F);
+    scene.press("craft");
+    CHECK_EQ(scene.of(scene.axe).times, 1U);
+    CHECK_EQ(scene.amount(wood), 4.0F);
+}
+
+TEST_CASE("recipes: the shows write the details and hide the rest") {
+    Scene scene;
+    const auto show = [&scene](std::uint32_t of, std::uint32_t what, std::uint32_t when,
+                               std::uint32_t line = 0xFFFFFFFFU) {
+        recipes::Show made;
+        made.of = of;
+        made.what = what;
+        made.when = when;
+        made.line = line;
+        return scene.spawn(made, text2d::Text{}, sprite2d::Sprite{});
+    };
+    const Entity title = show(1, 1, 1);
+    const Entity picture = show(1, 3, 0);
+    const Entity need = show(1, 4, 0, 1);
+    const Entity had = show(1, 5, 8, 0);
+    const Entity make = show(1, 0, 4);
+    const Entity keep_on = show(1, 0, 5);
+    const Entity no_third = show(1, 4, 0, 2);
+    const Entity box = show(2, 3, 0, 0);
+    const auto hidden = [&scene](Entity entity) {
+        return scene.app.world().has<transform2d::Hidden>(entity);
+    };
+    scene.app.run_frames(2);
+    CHECK(hidden(title));
+    scene.have(wood, 1.0F);
+    scene.press("open");
+    CHECK_EQ(scene.app.world().get<text2d::Text>(title)->string, 7U);
+    CHECK_EQ(scene.app.world().get<sprite2d::Sprite>(picture)->frame, 3U);
+    CHECK_EQ(scene.app.world().get<text2d::Text>(need)->value, 1.0);
+    CHECK_EQ(scene.app.world().get<text2d::Text>(had)->value, 1.0);
+    CHECK(hidden(make));
+    CHECK(!hidden(keep_on));
+    CHECK(hidden(no_third));
+    CHECK(hidden(box));
+    scene.press("follow");
+    CHECK(hidden(keep_on));
+    scene.press("close");
+    CHECK(!hidden(box));
+    CHECK_EQ(scene.app.world().get<sprite2d::Sprite>(box)->frame, 10U);
+    CHECK(hidden(title));
+}
