@@ -90,6 +90,33 @@ MADE = {  # one picture a recipe, in the order of the atlas "made"
               ([(42, 58), (60, 58), (60, 86), (42, 86)], 0x3A2010)],
     "fire": icons.ICONS["fire"],
 }
+
+
+def pen(*lines, width=2.4):
+    return [shape for points in lines for shape in icons.line(points, width, 0x5E432C)]
+
+
+SKETCHES = {  # the large drawing of each, in ink on the page, in a frame of 160 by 100: as MADE
+    "hatchet": [([(48, 90), (92, 26), (100, 32), (56, 95)], 0xD6B98A)] + pen(
+        [(48, 90), (92, 26), (100, 32), (56, 95), (48, 90)], [(26, 97), (134, 97)]) + [
+        ([(78, 14), (112, 10), (124, 44), (98, 52), (86, 34)], 0xBDB3A6)] + pen(
+        [(78, 14), (112, 10), (124, 44), (98, 52), (86, 34), (78, 14)]),
+    "mallet": [([(42, 90), (84, 40), (92, 47), (50, 96)], 0xD6B98A)] + pen(
+        [(42, 90), (84, 40), (92, 47), (50, 96), (42, 90)], [(24, 98), (136, 98)]) + [
+        ([(64, 30), (92, 10), (126, 44), (98, 64)], 0xC9A06E)] + pen(
+        [(64, 30), (92, 10), (126, 44), (98, 64), (64, 30)], [(78, 20), (112, 54)]),
+    "rod": pen([(28, 92), (122, 12)], [(122, 12), (126, 68)], [(126, 68), (118, 76), (112, 68), (116, 63)],
+               [(20, 84), (60, 84), (84, 90), (150, 90)], width=2.0),
+    "shelter": [([(80, 14), (136, 86), (24, 86)], 0xA9B37A)] + pen(
+        [(80, 14), (136, 86), (24, 86), (80, 14)], [(80, 46), (100, 86), (60, 86), (80, 46)], [(72, 4), (88, 26)],
+        [(88, 4), (72, 26)], [(10, 90), (150, 90)]),
+    "cabin": [([(30, 50), (80, 14), (130, 50)], 0xA9B37A), ([(40, 48), (120, 48), (120, 86), (40, 86)], 0xD6B98A)] + pen(
+        [(40, 86), (40, 48), (120, 48), (120, 86)], [(30, 52), (80, 14), (130, 52)], [(70, 86), (70, 60), (90, 60), (90, 86)],
+        [(18, 88), (146, 88)], [(55, 33), (105, 33)]),
+    "fire": [([(80, 12), (102, 48), (94, 70), (66, 70), (58, 46), (72, 52)], 0xE79A4C),
+             ([(80, 36), (90, 56), (80, 68), (70, 56)], 0xF6D27A)] + pen(
+        [(48, 90), (112, 70)], [(48, 70), (112, 90)], [(30, 94), (44, 86)], [(130, 94), (116, 86)]),
+}
 RECIPES = [  # name, category, what it asks for, what opens it
     ("hatchet", "tools", {"wood": 2, "stone": 1}, None),
     ("mallet", "tools", {"wood": 4}, "hatchet"),
@@ -113,7 +140,8 @@ def made_by():
 def workshop():
     """A bench where things are made from what is gathered: the book of recipes over a plain scene."""
     made = scenery()
-    made += recipes.screen(kit, CATEGORIES, "craft", places=4, lines=2, atlas="made", things="things")
+    made += recipes.screen(kit, CATEGORIES, "craft", places=4, lines=2, atlas="made", things="things",
+                           paper=hud, sketches="hud_sketch")
     made += [{"name": name, "prefab": name} for name, *_ in RECIPES]
     for i, kind in enumerate(STOCKS):
         y = 40 + i * 46
@@ -316,7 +344,7 @@ THINGS = {"wood": Thing("wood", "thing.wood", stack=5, drop="on_ground_wood"),
                          drop="on_ground_flask"),
           "hatchet": Thing("hatchet", "thing.hatchet", stack=1, use=("bag.hold", "holds", 0),
                            start=1)}  # (used, it is not spent; it cannot be left behind)
-hud = Hud(kit, list(THINGS))
+hud = Hud(kit, list(THINGS), sketches=SKETCHES)
 bag = Bag(hud, THINGS, columns=5, rows=3)
 for words in (Hud.WORDS, Bag.WORDS):
     for language, own in words.items():
@@ -370,7 +398,8 @@ def camp():
         made.append(thing)
     made.append(kit.thing("plays_gathered", {"sound.Sound": {"sound": "pickup", "action": "gathered"}}))
     # And a book, whose hatchet goes into the bag: of the two pages, one at a time.
-    made += recipes.screen(kit, CATEGORIES[:1], "craft", places=1, lines=1, atlas="made", things="things")
+    made += recipes.screen(kit, CATEGORIES[:1], "craft", places=1, lines=1, atlas="made", things="things",
+                           paper=hud, sketches="hud_sketch")
     made.append({"name": "camp_hatchet", "prefab": "camp_hatchet"})
     return made + kit.pause(restart="bag") + stick() + kit.fade_in()
 
