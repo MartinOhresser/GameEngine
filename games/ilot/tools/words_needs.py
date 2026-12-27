@@ -79,7 +79,7 @@ _WORDS = {
                                "I have nothing on me. There are coconuts on the beach."),
     # --- on the screen
     "do.sack": ("Reprendre mon sac", "Take my sack back"),
-    "help.consume": ("C : manger ou boire ce que je porte", "C: eat or drink what I carry"),
+    "help.consume": ("{key:consume} : manger ou boire ce que je porte", "{key:consume}: eat or drink what I carry"),
     "gain.ate": ("La faim s'éloigne", "Less hungry"), "gain.drank": ("La soif s'éloigne", "Less thirsty"),
 }
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}

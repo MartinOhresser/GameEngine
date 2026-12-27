@@ -55,6 +55,8 @@ Les lignes d'un menu d'options. Les noms des options sont la liste `setting` du 
     "text2d.Text": { "font": "font", "screen": true }, "settings.Show": { "setting": "mode" } } }
 ```
 
+**Nommer une touche dans un texte.** Un texte du jeu qui dit une touche l'écrit `{key:action}` (`{key:jump}` ; `{key:move_x-}` pour le côté négatif d'un axe) : le joueur voit la touche qu'il a choisie, sous les mêmes noms que la page des commandes. Une invite, une phrase d'aide ou un tutoriel ne ment donc pas après un changement.
+
 ## Côté plateforme
 
 `ge::platform::run_loop` applique les options à chaque changement de `Settings::revision` (voir [PLATFORM.md](PLATFORM.md)) ; `geplay` et le lanceur lisent et écrivent `settings.txt`. `ScriptedBackend` retient ce qu'on lui a demandé d'afficher (`display`, `displays`), le temps qu'on l'a fait attendre (`waited`) et des tailles d'écran (`set_display_sizes`), pour les tests.
