@@ -31,7 +31,7 @@ OSIER_SOMBRE = M("osier_sombre", 0x8A6638, 0.85)
 TROU = M("trou", 0x0B0D0C, 1.0)
 GRAVIER = M("gravier", 0x8F866E, 0.9, tint=True)
 TERRE_MOUILLEE = M("terre_mouillee", 0x4F4A38, 0.7, tint=True)
-HERBE_COLLINE = M("herbe_colline", 0x457433, 0.95, tint=True)
+HERBE_COLLINE = M("herbe_colline", 0x54833B, 0.95, tint=True)
 EAU_SOURCE = M("eau_source", 0x6DBDBE, 0.06, 0.2, double_sided=True)
 ECUME = M("ecume", 0xF4FBFA, 0.8, double_sided=True)
 EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
@@ -687,6 +687,7 @@ def grand_feu(v):
 # water lies POOL_LOW under the grass.
 POOL_LOW = 0.17
 POOL_AT, POOL_WIDE = 0.615, 1.12        # its middle (z) and about its radius
+DUG = 3.0 / 1.3                         # the hole of the ground under it: a square on its corner, so far from its middle to each
 FALL_FOOT = (0.05, -0.26)               # where the water that falls meets it (x, z)
 
 
@@ -698,7 +699,7 @@ def _stone(v, size, at, tall=None, points=(20, 12), **more):
     return made.moved(*at).painted((float(v.gen.uniform(0.86, 1.1)),) * 3)
 
 
-@kit.model("source", lods=2, ground=1.0, tags=TAGS + ("decor",))
+@kit.model("source", lods=2, ground=1.0, tags=TAGS + ("decor", "place"))
 def source(v):
     """The spring on the hill, as nobody made it: a hole in a rock face, at z = -0.7, over a pool that is dug in the ground
     before it. The water is in source_eau and source_ecume. Its stones go down under the grass."""
@@ -719,8 +720,17 @@ def source(v):
         return np.array([((e * share + more) * math.cos(a), y + g.uniform(-rough, rough), POOL_AT - (e * share + more) * math.sin(a))
                          for a, e in zip(turn, edge)])
 
+    def around(more, y):
+        """The edge of the hole in the ground, corners included, `more` metres further."""
+        flat = turn.copy()
+        for corner in range(4):
+            flat[round(corner * sides / 4)] = corner * TAU / 4
+        far = DUG / (np.abs(np.cos(flat)) + np.abs(np.sin(flat))) + more
+        return np.stack((far * np.cos(flat), np.full(sides, y), POOL_AT - far * np.sin(flat)), axis=1)
+
+    # The grass is a hair under the ground where the hole ends, then goes down into it: the hill covers its edge.
     rings = [ring(0.25, -0.46, rough=0.02), ring(0.6, -0.38, rough=0.03), ring(0.9, -0.23, rough=0.015), ring(1.0, -0.15), ring(1.0, -0.06, 0.06, 0.015),
-             ring(1.0, -0.008, 0.14), ring(1.0, -0.004, 1.35)]
+             ring(1.0, -0.008, 0.14), around(0.0, -0.02), around(0.25, -0.6)]
     m.add(pieces.loft(rings[:4], True, False).shaded(g, 0.22), GRAVIER)
     m.add(pieces.loft(rings[3:6], False, False).shaded(g, 0.18), TERRE_MOUILLEE)
     m.add(pieces.loft(rings[5:], False, False).shaded(g, 0.08), HERBE_COLLINE)
