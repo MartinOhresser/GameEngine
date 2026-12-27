@@ -1601,6 +1601,18 @@
           },
           "additionalProperties": false
         },
+        "build3d.Footprint": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "build3d.Covered": {
           "type": "object",
           "properties": {
@@ -5051,6 +5063,29 @@
           },
           "additionalProperties": false
         },
+        "interact3d.PutDown": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "distance": {
+              "type": "number"
+            },
+            "spread": {
+              "type": "number"
+            },
+            "fall": {
+              "type": "number"
+            },
+            "above": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "inventory.Slot": {
           "type": "object",
           "properties": {
@@ -5115,6 +5150,37 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "name": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "use_spends": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "wanted": {
+              "type": "boolean"
+            },
+            "dropped": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -5129,6 +5195,16 @@
             },
             "radius": {
               "type": "number"
+            },
+            "gathered_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "full_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -5177,6 +5253,46 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "use": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_all": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "drop_from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "moved_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "used_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "dropped_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "cursor_frame": {
               "type": "integer",
               "minimum": 0,
@@ -5196,6 +5312,78 @@
               "maximum": 4294967295
             },
             "held_slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "lift": {
+              "type": "number"
+            },
+            "on_item": {
+              "type": "boolean"
+            },
+            "can_use": {
+              "type": "boolean"
+            },
+            "can_drop": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "inventory.Stock": {
+          "type": "object",
+          "properties": {
+            "container": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "categories": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max_stack": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "follow_room": {
+              "type": "boolean"
+            },
+            "placed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "unplaced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "inventory.Caption": {
+          "type": "object",
+          "properties": {
+            "what": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "alpha": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -8650,6 +8838,316 @@
             },
             "feint_at": {
               "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Book": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "category": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "open": {
+              "type": "boolean"
+            },
+            "open_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "close_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "craft": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "follow": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "unfollow": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "next": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "previous": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "opened_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "closed_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "crafted_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "learnt_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ready_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "selected": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "followed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ready": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Recipe": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "category": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "title": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "picture": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "after": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "unlock": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "closes": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "gives": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "gives_amount": {
+              "type": "number"
+            },
+            "done_by": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "pending": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "craftable": {
+              "type": "boolean"
+            },
+            "known": {
+              "type": "boolean"
+            },
+            "followed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Ingredient": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "amount": {
+              "type": "number"
+            },
+            "keep": {
+              "type": "boolean"
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "picture": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "have": {
+              "type": "number"
+            },
+            "enough": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Slot": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "on_focus": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Tab": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "category": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "recipes.Show": {
+          "type": "object",
+          "properties": {
+            "book": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "of": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "category": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "what": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "when": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -12396,6 +12894,21 @@
             },
             "while_paused": {
               "type": "boolean"
+            },
+            "unless": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "group": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "replaced_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -15873,6 +16386,18 @@
                 },
                 "additionalProperties": false
               },
+              "build3d.Footprint": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "build3d.Covered": {
                 "type": "object",
                 "properties": {
@@ -19323,6 +19848,29 @@
                 },
                 "additionalProperties": false
               },
+              "interact3d.PutDown": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "distance": {
+                    "type": "number"
+                  },
+                  "spread": {
+                    "type": "number"
+                  },
+                  "fall": {
+                    "type": "number"
+                  },
+                  "above": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "inventory.Slot": {
                 "type": "object",
                 "properties": {
@@ -19387,6 +19935,37 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "name": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "use_spends": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wanted": {
+                    "type": "boolean"
+                  },
+                  "dropped": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -19401,6 +19980,16 @@
                   },
                   "radius": {
                     "type": "number"
+                  },
+                  "gathered_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "full_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -19449,6 +20038,46 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "use": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_all": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "drop_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "moved_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "used_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "dropped_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "cursor_frame": {
                     "type": "integer",
                     "minimum": 0,
@@ -19468,6 +20097,78 @@
                     "maximum": 4294967295
                   },
                   "held_slot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "lift": {
+                    "type": "number"
+                  },
+                  "on_item": {
+                    "type": "boolean"
+                  },
+                  "can_use": {
+                    "type": "boolean"
+                  },
+                  "can_drop": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "inventory.Stock": {
+                "type": "object",
+                "properties": {
+                  "container": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "categories": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max_stack": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "follow_room": {
+                    "type": "boolean"
+                  },
+                  "placed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "unplaced": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "inventory.Caption": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "alpha": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -22922,6 +23623,316 @@
                   },
                   "feint_at": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Book": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "category": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "open": {
+                    "type": "boolean"
+                  },
+                  "open_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "close_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "craft": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "follow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "unfollow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "next": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "previous": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "opened_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "closed_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "crafted_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "learnt_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ready_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "selected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "followed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ready": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Recipe": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "category": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "title": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "picture": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "state": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "after": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "unlock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "closes": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gives": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gives_amount": {
+                    "type": "number"
+                  },
+                  "done_by": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pending": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "craftable": {
+                    "type": "boolean"
+                  },
+                  "known": {
+                    "type": "boolean"
+                  },
+                  "followed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Ingredient": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "keep": {
+                    "type": "boolean"
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "picture": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "have": {
+                    "type": "number"
+                  },
+                  "enough": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Slot": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on_focus": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Tab": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "category": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recipes.Show": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "of": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "category": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "what": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "when": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -26668,6 +27679,21 @@
                   },
                   "while_paused": {
                     "type": "boolean"
+                  },
+                  "unless": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "group": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "replaced_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

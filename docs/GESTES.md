@@ -160,7 +160,7 @@ Le module `build3d` tient tout le chantier, du plan à la version suivante. Il n
 | --- | --- | --- |
 | Choisir | `Builder`, `Plan` | les `Plan` de la scène sont offerts dans leur `order` ; un plan pas encore appris porte `transform2d.Disabled` |
 | Viser | `Builder` | le plan se pose sur le sol regardé, à `range` au plus ; librement ou, avec `on_grid`, à la case de `grid` et au pas de `turn_step` |
-| Savoir si ça tient | `Builder.valid`, `Builder.why` | sous le plan : du sol partout (1), assez plat (`uneven`, 2), rien ni personne dans le volume (3), pas trop près d'un autre chantier (`gap`, 4), près de ce qu'il lui faut (`near`, 5), et il en reste (`left`, 6) |
+| Savoir si ça tient | `Builder.valid`, `Builder.why` | sous le plan : du sol partout (1), assez plat (`uneven`, 2), rien ni personne dans le volume ni sur le sol (3), pas trop près d'un autre chantier (`gap`, 4), près de ce qu'il lui faut (`near`, 5), et il en reste (`left`, 6) |
 | Le voir | `Ghost` | une pièce montrée tant que le plan est visé : toujours, seulement quand il tient (la verte), seulement quand il ne tient pas (la rouge), ou pour une seule raison (un texte) |
 | Apporter | `Bringer`, `Supply` | tenir l'action devant le chantier prend `load` unités d'une réserve (`reserve.Reserve`) toutes les `rest` secondes, tant qu'il en manque à l'étape |
 | Frapper | `Site.effort` | ce qui bâtit ajoute à ce nombre ; ici un `strike3d.Yield` avec `each_hit` et `by_power` : le rythme compte aussi au marteau |
@@ -179,6 +179,8 @@ Un chantier est un préfab : sa racine porte `Site`, une boîte `collision3d.Sen
 | 0,5 | à mi-hauteur | un sol aplani : ce qu'on ôte d'un côté comble l'autre |
 
 Pour aplanir, une partie du chantier porte un `terrain3d.Shape` avec `mode` 3, `height` 0 et `from_self` (la hauteur est alors celle du chantier, tourné comme lui). Avec un `InStage`, le terrassement ne se fait qu'au début des travaux ; démonter le chantier rend son sol à la colline. Dans `gestes3d`, c'est `earthworks()`.
+
+**Ne pas bâtir sur ce qui est là.** Un plan refuse (3) ce qui arrête un corps : un solide, un corps qui bouge, les arbres et les rochers qu'un `scatter3d.Scatter` solide a semés, un autre chantier. Ce qui n'arrête rien mais occupe son coin de sol (un feu, une marmite, un sac posé, une souche) le dit avec `build3d.Footprint` : une largeur et une profondeur autour de sa position, tournées avec lui. Caché ou désactivé (ramassé, pas encore là), il ne prend rien. Le menu fretin qu'on ramasse (cailloux, coquillages) n'en a pas besoin.
 
 Le même bouton pose, apporte et frappe. Seul le marteau bâtit : la hache et la pioche ont un `Edge` de force 0 contre la matière `frame`.
 

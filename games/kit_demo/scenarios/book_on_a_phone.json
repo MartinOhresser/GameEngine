@@ -1,0 +1,83 @@
+// A finger opens the book from the corner and makes the hatchet.
+{
+  "schema_version": 1,
+  "name": "book_on_a_phone",
+  "scene": "workshop",
+  "ticks": 90,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 1502
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 38
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 564.0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 218.0
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 1036.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 566.0
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "check": "craft_book.toggle.Toggle.on == true"
+    },
+    {
+      "at": 80,
+      "check": "hatchet.recipes.Recipe.times == 1"
+    }
+  ]
+}

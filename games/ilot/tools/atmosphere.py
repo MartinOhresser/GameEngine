@@ -265,18 +265,18 @@ def hearth(at):
     ]
 
 
-def spring(at):
-    """Water that runs over the stones: drops, a little spray, and butterflies by day; the pot that fills."""
-    foot = (at[0] - 0.26, at[1])        # where the jet meets the basin (models/age0_camp.py, source)
-    water = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
+def spring(at, foot):
+    """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the pot that fills."""
+    foot = {"transform3d.Position": xyz(*foot)}
+    drops = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
     follows_day, keys = ambiance.by_the_hour("butterflies", lambda night: {"particles3d__Emitter": {"rate": 0.7 * (1 - night)}})
     return [
-        entity("spring_drops", on_ground(foot, 0.22), {"particles3d.Emitter": {
+        entity("spring_drops", foot, {"particles3d.Emitter": {
             "rate": 34, "lifetime": 0.45, "speed": 1.0, "speed_spread": 0.5, "spread": 110, "area_x": 0.1, "area_z": 0.1, "size": 0.03,
-            "end_size": 0.015, "opacity": 0.8, "opacity_end": 0.5, "reach": 40, "max": 30, **water}}),
-        entity("spring_splash", on_ground(foot, 0.26), {"particles3d.Emitter": {
+            "end_size": 0.015, "opacity": 0.8, "opacity_end": 0.5, "reach": 40, "max": 30, **drops}}),
+        entity("spring_splash", foot, {"particles3d.Emitter": {
             "action": "fills_pot", "burst": 45, "rate": 0, "lifetime": 0.6, "speed": 1.9, "speed_spread": 0.9, "spread": 100, "area_x": 0.15, "area_z": 0.15, "size": 0.032,
-            "end_size": 0.02, **water}}),
+            "end_size": 0.02, **drops}}),
         entity("butterflies", on_ground(at, 1.0), {"particles3d.Emitter": {
             "rate": 0.7, "lifetime": 9, "lifetime_spread": 2, "speed": 0.35, "speed_spread": 0.2, "spread": 360, "wander": 1.6, "area_x": 6, "area_y": 1,
             "area_z": 6, "size": 0.1, "end_size": 0.1, "shape": 3, "spin": 900, "max": 10, "reach": 45, **rgb(0xFFD65A), **rgb(0xFF9E4A, "end_")}},
@@ -420,4 +420,4 @@ def weathered(around):
 
 def everything(start, fire, wreck_at, spring_at, jungle, night, raft_from):
     return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(), *hearth(fire),
-            *spring(spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]
+            *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]

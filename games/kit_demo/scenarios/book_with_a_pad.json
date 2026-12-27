@@ -1,0 +1,83 @@
+// The shoulders change the category; a shelter that cannot be made yet is followed, then let go.
+{
+  "schema_version": 1,
+  "name": "book_with_a_pad",
+  "scene": "workshop",
+  "ticks": 90,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "open_book",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "open_book",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "book_next",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "book_next",
+      "value": 0
+    },
+    {
+      "tick": 36,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 42,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 43,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 51,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "craft_book_rules.recipes.Book.followed != 0"
+    },
+    {
+      "at": 60,
+      "check": "shelter.recipes.Recipe.times == 0"
+    },
+    {
+      "at": 80,
+      "check": "craft_book_rules.recipes.Book.followed == 0"
+    }
+  ]
+}

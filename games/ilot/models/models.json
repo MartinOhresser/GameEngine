@@ -2937,7 +2937,7 @@
   },
   {
    "name": "source",
-   "about": "The spring on the hill: a basin of fresh water held by mossy rocks, a split bamboo spout.",
+   "about": "The spring on the hill, as nobody made it: a hole in a rock face, at z = -0.7, over a pool that is dug in the ground\n    before it. The water is in source_eau and source_ecume. Its stones go down under the grass.",
    "tags": [
     "age0",
     "decor"
@@ -2947,26 +2947,84 @@
      "files": [
       {
        "file": "source.glb",
-       "triangles": 1639
+       "triangles": 2769
       },
       {
        "file": "source.lod1.glb",
-       "triangles": 1027
+       "triangles": 1741
       }
      ],
      "min": [
-      -1.531,
-      -0.1,
-      -1.292
+      -2.461,
+      -0.72,
+      -2.587
      ],
      "max": [
-      1.355,
-      0.908,
-      0.991
+      2.658,
+      2.108,
+      3.005
      ],
      "sockets": [
       "eau"
      ]
+    }
+   ]
+  },
+  {
+   "name": "source_eau",
+   "about": "The water of source: still in the pool (it goes on under the grass, which draws its edge), and falling from the hole\n    in two thin threads. To be drawn with some opacity.",
+   "tags": [
+    "age0",
+    "decor"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "source_eau.glb",
+       "triangles": 180
+      }
+     ],
+     "min": [
+      -1.5,
+      -0.199,
+      -1.202
+     ],
+     "max": [
+      1.5,
+      0.878,
+      2.092
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "source_ecume",
+   "about": "The foam where source falls into its pool: broken rings that widen, and white threads in what falls.",
+   "tags": [
+    "age0",
+    "decor"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "source_ecume.glb",
+       "triangles": 280
+      }
+     ],
+     "min": [
+      -0.457,
+      -0.192,
+      -1.171
+     ],
+     "max": [
+      0.558,
+      0.84,
+      0.19
+     ],
+     "sockets": []
     }
    ]
   },
@@ -3554,6 +3612,39 @@
       "lit",
       "porte"
      ]
+    }
+   ]
+  },
+  {
+   "name": "marmite_echouee",
+   "about": "The same pot as the sea left it: on its side in the sand, its handle fallen, sand in its mouth (towards +z).",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "marmite_echouee.glb",
+       "triangles": 392
+      },
+      {
+       "file": "marmite_echouee.lod1.glb",
+       "triangles": 324
+      }
+     ],
+     "min": [
+      -0.325,
+      -0.04,
+      -0.288
+     ],
+     "max": [
+      0.24,
+      0.495,
+      0.281
+     ],
+     "sockets": []
     }
    ]
   },

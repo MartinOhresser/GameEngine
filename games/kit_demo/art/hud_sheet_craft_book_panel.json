@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_sheet_craft_book_panel",
+  "image": "hud_sheet_craft_book_panel.png",
+  "cell_width": 1440,
+  "cell_height": 804,
+  "filter": "linear"
+}

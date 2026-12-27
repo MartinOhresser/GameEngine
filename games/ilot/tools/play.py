@@ -30,11 +30,13 @@ def uncommented(path):
     return json.loads("\n".join(line for line in lines if not line.startswith("//")))
 
 
-def ground(x, z, rows=[]):
-    """How high the island is there."""
+def ground(x, z, rows=[], middle=[]):
+    """How high the island is there. Its table lies around the place of the entity "island"."""
     if not rows:
         rows += uncommented(RELIEF)["rows"]
-    across, down = x / STEP + (len(rows[0]) - 1) / 2, z / STEP + (len(rows) - 1) / 2
+        island = next(one for one in uncommented(GAME / "scenes" / "age_0.json")["entities"] if one.get("name") == "island")
+        middle += [island["components"]["transform3d.Position"].get(axis, 0) for axis in "xz"]
+    across, down = (x - middle[0]) / STEP + (len(rows[0]) - 1) / 2, (z - middle[1]) / STEP + (len(rows) - 1) / 2
     i, j = int(across), int(down)
     u, v = across - i, down - j
     return ((rows[j][i] * (1 - u) + rows[j][i + 1] * u) * (1 - v) +
@@ -235,7 +237,7 @@ def lights(p):
 
 
 def eats_shells(p):
-    """Three from the nearest pools, opened and eaten by the fire."""
+    """Three from the sand nearby, opened and eaten by the fire."""
     p.on("step_shells", 400)
     while amount(p, "shell") < 3:
         left = [name for name in p.places if name.startswith("shell_") and "ashore" not in name and p.see(f"{name}.renew.Spot.state") == 2]
@@ -881,8 +883,8 @@ def skips_water(p):
 
 
 def the_first_shells(gerun):
-    """The rock pools: three shellfish, eaten by the fire."""
-    p = skips_to(Player(gerun, "the_first_shells", "Three shellfish from the rock pools, eaten by the fire."), "shells")
+    """The beach: three shellfish, eaten by the fire."""
+    p = skips_to(Player(gerun, "the_first_shells", "Three shellfish of the beach, eaten by the fire."), "shells")
     p.press("lights")       # (as if it burnt)
     return eats_shells(p).on("step_water").then("eaten_shells.rules.Number.value == 3").then("shell.reserve.Reserve.amount == 0").written()
 
@@ -1037,7 +1039,11 @@ def the_night_of_maelle(gerun):
         p.wait(120).then("maelle_model.model3d.Model.opacity <= 0.05").press("morning_comes").wait(60)
         p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
         works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
-    return p.press("morning_comes").wait(60).written()
+    p.press("morning_comes")
+    for early in (100, 215):    # the morning comes as she is at her door, then as she fades: she is not left inside for the day
+        works_at(p, "pick").press("night_comes").on("she_enters", 4000).wait(early).press("morning_comes").wait(300)
+        p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
+    return works_at(p, "pick").written()
 
 
 def the_settling_in(gerun):

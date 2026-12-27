@@ -40,6 +40,10 @@ USUAL_OPTIONS = ("display_mode", "display_size", "vsync", "volume_master", "volu
                  "volume_effects", "language")
 
 # The keys of the menus. A pad is named by the places of its buttons.
+# The toggle group of what takes the screen over a game (a bag, a book): one of them is open at a
+# time, and the key that closes it is not heard by the pause.
+PAGE = "page"
+
 BINDINGS = {
     "menu_up": {"key:up": 1, "key:w": 1, "key:z": 1, "pad:dpad_up": 1, "pad:left_stick_up": 1},
     "menu_down": {"key:down": 1, "key:s": 1, "pad:dpad_down": 1, "pad:left_stick_down": 1},
@@ -96,6 +100,9 @@ class Kit:
         self._made = []     # every entity made here
         self._later = []    # what waits for the order of the scenes
         self._panels = {}
+        self._cells = {}    # other sizes of buttons, {atlas: (style, width, height)}
+        self._drawn = {}    # other pictures of the pages, {atlas: cells}
+        self._bindings = {}  # the controls of the pages beyond those of the menus
         self._modules = {}
 
     # --- small parts ------------------------------------------------------------------------
@@ -573,12 +580,16 @@ class Kit:
 
     # --- during a game -------------------------------------------------------------------------
 
-    def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title")):
+    def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title"),
+              busy="ended"):
         """The pause, on Escape, P, Start or a button in the corner (touch), with the options.
         restart is the scene to start again, levels the one where a level is chosen.
         leaves is, for a game that saves as one goes back to the title, the action of that button (it saves) and
         the one that leaves once it is done: neither may be to_title when the game has a chapter_end, or what was
-        saved while leaving would leave again as it is taken up."""
+        saved while leaving would leave again as it is taken up.
+        busy is the tag of a toggle that keeps the pause shut while it is on: the end of a level. A
+        page of the group PAGE (a bag, a book) needs nothing here: Escape closes it and the pause does
+        not hear it."""
         pressed, left = leaves
         buttons = [("kit.resume", "resume")]
         buttons += [("kit.restart", "restart")] if restart else []
@@ -594,8 +605,8 @@ class Kit:
             # Escape closes the options, not the pause, while they are open; a game that is over
             # is not paused.
             self.thing("pause", {"tag.Tag": {"tag": "pause"}, "toggle.Toggle": {
-                "action": "pause", "off": "resume", "pauses": True},
-                **active("options", True, "ended", True)}),
+                "action": "pause", "off": "resume", "pauses": True, "unless": PAGE},
+                **active("options", True, busy, True)}),
             self._curtain("pause_shade", theme.shade, 0, shown("pause")),
             *self._panel("pause", theme.button[0] + 110, tall + theme.heading_size * 2.2, 0, page),
             self.heading("pause_title", "kit.pause", (0.5, 0.5), dy - tall / 2 -
@@ -606,9 +617,9 @@ class Kit:
         made += self._click_sounds("pause", [a for _, a in buttons], active("pause"))
         if self.sounds:
             made.append(self.thing("pause_sound", {"sound.Sound": {
-                "sound": "ui_back", "action": "pause"}, **active("ended", True)}))
+                "sound": "ui_back", "action": "pause"}, **active(busy, True)}))
         if touch:
-            free = shown("pause", True, "ended", True)
+            free = shown("pause", True, busy, True)
             self.places["corner_pause"] = (theme.screen[0] - 38, 38)
             made += [self._pointer_menu("corner"),
                      self.picture("corner_pause", "kit_pause", (1, 0), -38, 38, 48, 48, -10, {
@@ -824,6 +835,10 @@ class Kit:
         if any("kit_level" in json.dumps(entity) for entity in self._made):
             save_atlas(art, "kit_level", theme.level_cells())
         style = theme.style if theme.style in STYLES[:4] and theme.style != "pill" else "round"
+        for atlas, (cells_style, width, height) in self._cells.items():
+            save_atlas(art, atlas, theme.cells(cells_style, width, height), 1)
+        for atlas, cells in self._drawn.items():
+            save_atlas(art, atlas, cells)
         for atlas, (width, height) in self._panels.items():
             save_atlas(art, atlas, theme._boxed(style, width, height, theme.panel,
                                                 theme.panel_edge or theme.edge))
@@ -877,8 +892,9 @@ class Kit:
         kept = manifest.setdefault("lists", {})
         lists["setting"] = [line[0] for line in self.options_lines]
         for name, items in lists.items():
-            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "grid", "model_animation",
-                            "model_socket"):  # built by the engine
+            # (Built by the engine; so are the grids, when they come from files.)
+            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "model_animation", "model_socket",
+                            *(["grid"] if manifest.get("grids") else [])):
                 have = kept.setdefault(name, [])
                 have += [item for item in items if item not in have]
         atlases = manifest.setdefault("atlases", [])
@@ -901,7 +917,7 @@ class Kit:
         """The bindings of input.json: the game's own, {action: {source: value}}, and those of the
         menus (an action in both gets the sources of both)."""
         made = {action: dict(sources) for action, sources in dict(own).items()}
-        for action, sources in BINDINGS.items():
+        for action, sources in {**BINDINGS, **self._bindings}.items():
             made[action] = {**sources, **made.get(action, {})}
         return [{"action": action, "sources": sources} for action, sources in made.items()]
 
@@ -930,15 +946,18 @@ class Kit:
         manifest.setdefault("scenarios", [f"scenarios/{play.name}.json" for play in scenarios])
         manifest.setdefault("start_scene", next(iter(scenes)))
         entities = [entity for made in scenes.values() for entity in made]
-        self.merge(manifest, entities + [{"components": parts} for parts in prefabs.values()])
+        # (A prefab is its components, or {"components": ..., "parts": [...]}.)
+        prefabs = {name: made if "components" in made else {"components": made}
+                   for name, made in prefabs.items()}
+        self.merge(manifest, entities + [part for made in prefabs.values()
+                                         for part in [made, *made.get("parts", [])]])
         self.save_art()
         self.write("input.json", {"schema_version": 1, "bindings": self.bindings(bindings)})
         for language, words in self.texts(texts).items():
             self.write(f"text/{language}.json", {"schema_version": 1, "locale": language,
                                                  "entries": words})
-        for name, parts in prefabs.items():
-            self.write(f"prefabs/{name}.json", {"schema_version": 1, "name": name,
-                                                "components": parts})
+        for name, made in prefabs.items():
+            self.write(f"prefabs/{name}.json", {"schema_version": 1, "name": name, **made})
         for name, made in scenes.items():
             self.write(f"scenes/{name}.json", {"schema_version": 1, "name": name,
                                                "entities": made})

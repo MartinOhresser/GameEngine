@@ -130,7 +130,8 @@ def fire(at):
     return [
         entity("fire", on_ground(at, lean=1), {
             "model3d.Model": {"model": "feu_de_camp"}, "model3d.Switch": {"part": "allume", "off": "eteint"}},
-            bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")),
+            bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit"), there_while("hearth_laid")),
+        flag("hearth_laid", "fed"),     # there is nothing here before the player lays wood
         *flames, flag("fire_lit", "lights"), flag("two_logs", "logs_laid"), flag("fire_fed", "night_is_fed", "slept"),
         # Lighting it.
         entity(None, spend("feed", "wood", 1, "fed", "no_wood")), number("logs"), entity(None, add("fed", "logs", VALUE, 1)),
@@ -324,6 +325,11 @@ def young_palm():
             leaves.update(size=0.09, end_size=0.09)
         if "collision3d.Capsule" in one["components"]:
             one["components"]["collision3d.Capsule"]["radius"] = 0.2      # thicker than it is: one aims at it
+    # What the fallen palm leaves takes its ground: nothing is built over its stump, nor over a log not yet taken.
+    for one in parts:
+        name = one.get("name", "")
+        if name == "palm_stump" or name.startswith("log_"):
+            one["components"]["build3d.Footprint"] = {"width": 1.0, "depth": 1.0}
     made["parts"] = parts + [
         {"components": {"strike3d.Yield": {"source": "leaf", "field": AMOUNT, "amount": 2, "high": 2}}}]
     root["terrain3d.OnGround"]["offset"] = round(root["terrain3d.OnGround"]["offset"] * YOUNG, 3)
