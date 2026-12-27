@@ -558,12 +558,15 @@ class Kit:
 
     # --- during a game -------------------------------------------------------------------------
 
-    def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title")):
+    def pause(self, restart=None, levels=None, title="title", touch=True, leaves=("to_title", "to_title"),
+              busy="ended"):
         """The pause, on Escape, P, Start or a button in the corner (touch), with the options.
         restart is the scene to start again, levels the one where a level is chosen.
         leaves is, for a game that saves as one goes back to the title, the action of that button (it saves) and
         the one that leaves once it is done: neither may be to_title when the game has a chapter_end, or what was
-        saved while leaving would leave again as it is taken up."""
+        saved while leaving would leave again as it is taken up.
+        busy is the tag of a toggle that keeps the pause shut while it is on: the end of a level, or an open
+        bag that Escape closes first (bag.Bag)."""
         pressed, left = leaves
         buttons = [("kit.resume", "resume")]
         buttons += [("kit.restart", "restart")] if restart else []
@@ -580,7 +583,7 @@ class Kit:
             # is not paused.
             self.thing("pause", {"tag.Tag": {"tag": "pause"}, "toggle.Toggle": {
                 "action": "pause", "off": "resume", "pauses": True},
-                **active("options", True, "ended", True)}),
+                **active("options", True, busy, True)}),
             self._curtain("pause_shade", theme.shade, 0, shown("pause")),
             *self._panel("pause", theme.button[0] + 110, tall + theme.heading_size * 2.2, 0, page),
             self.heading("pause_title", "kit.pause", (0.5, 0.5), dy - tall / 2 -
@@ -591,9 +594,9 @@ class Kit:
         made += self._click_sounds("pause", [a for _, a in buttons], active("pause"))
         if self.sounds:
             made.append(self.thing("pause_sound", {"sound.Sound": {
-                "sound": "ui_back", "action": "pause"}, **active("ended", True)}))
+                "sound": "ui_back", "action": "pause"}, **active(busy, True)}))
         if touch:
-            free = shown("pause", True, "ended", True)
+            free = shown("pause", True, busy, True)
             self.places["corner_pause"] = (theme.screen[0] - 38, 38)
             made += [self._pointer_menu("corner"),
                      self.picture("corner_pause", "kit_pause", (1, 0), -38, 38, 48, 48, -10, {
@@ -862,8 +865,9 @@ class Kit:
         kept = manifest.setdefault("lists", {})
         lists["setting"] = [line[0] for line in self.options_lines]
         for name, items in lists.items():
-            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "grid", "model_animation",
-                            "model_socket"):  # built by the engine
+            # (Built by the engine; so are the grids, when they come from files.)
+            if name not in ("atlas", "string", "field", "prefab", "scene", "model", "model_animation", "model_socket",
+                            *(["grid"] if manifest.get("grids") else [])):
                 have = kept.setdefault(name, [])
                 have += [item for item in items if item not in have]
         atlases = manifest.setdefault("atlases", [])
