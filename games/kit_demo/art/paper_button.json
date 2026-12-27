@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_button",
+  "image": "paper_button.png",
+  "cell_width": 342,
+  "cell_height": 117,
+  "filter": "linear"
+}

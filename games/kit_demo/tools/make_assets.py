@@ -491,11 +491,12 @@ def plays():
         .expect("levels_buy_speed.ui.Button.enabled == false").lasts(60),
         key(Play("book_crafts_and_follows", "workshop", "The book: a hatchet made with the keys opens the "
                  "mallet, which is followed; wood gathered until everything is there, then made with the pointer."),
-            ("open_book", 20), ("menu_down", 40), ("accept", 50))
+            # (Down the list of three, then to Make under the other page.)
+            ("open_book", 20), ("menu_down", 30), ("menu_down", 36), ("menu_down", 42), ("accept", 50))
         .expect("hatchet.recipes.Recipe.times == 1", 60).expect("mallet.recipes.Recipe.state == 1", 60)
         .expect("stock_wood.reserve.Reserve.amount == 1", 60)
-        # (The focus stayed with the buttons: up reaches the mallet, down its Follow.)
-        .press("menu_up", 70).press("menu_down", 80).press("accept", 90)
+        # (The focus stayed with the buttons: up to the mallet, chosen, then down to its Follow.)
+        .press("menu_up", 70).press("menu_up", 73).press("accept", 76).press("menu_down", 82).press("menu_down", 88).press("accept", 94)
         .expect("craft_book_rules.recipes.Book.followed != 0", 110)
         .press("back", 120).press("book_close", 120).expect("craft_book.toggle.Toggle.on == false", 130)
         .expect("made_hatchet.toggle.Toggle.on == true", 130)
@@ -513,14 +514,16 @@ def plays():
         .press("open_book", 80).expect("craft_book_rules.recipes.Book.open == false", 90).lasts(100),
         key(Play("book_with_a_pad", "workshop", "The shoulders change the category; a shelter that "
                  "cannot be made yet is followed, then let go."), ("open_book", 20), ("book_next", 30),
-            ("menu_down", 40), ("accept", 50))
+            ("menu_down", 36), ("menu_down", 42), ("accept", 50))
         .expect("craft_book_rules.recipes.Book.followed != 0", 60)
         .expect("shelter.recipes.Recipe.times == 0", 60)
         .press("accept", 70).expect("craft_book_rules.recipes.Book.followed == 0", 80).lasts(90),
         Play("book_on_a_phone", "workshop", "A finger opens the book from the corner and makes the hatchet.",
              screen={"width": 2400, "height": 1080})
         .click((1600 - 98, 38), 20).expect("craft_book.toggle.Toggle.on == true", 30)
-        .click((800 - 174, 248), 40).click((800 - 250, 604), 60)
+        # (This view is 1600 wide where the game's is 1280: what is centred moves by 160.)
+        .click((here["craft_book_place_0"][0] + 160, here["craft_book_place_0"][1]), 40)
+        .click((here["craft_book_make"][0] + 160, here["craft_book_make"][1]), 60)
         .expect("hatchet.recipes.Recipe.times == 1", 80).lasts(90),
         *bag_plays(here, key),
         both_pages(),

@@ -16,6 +16,7 @@ COMMON = {
     "kit.unfollow": ("Ne plus suivre", "Stop following"),
     "kit.close": ("Fermer", "Close"),
     "kit.unknown": ("???", "???"),
+    "kit.question": ("?", "?"),
     "kit.ready": ("Tout est là", "Everything is there"),
     "kit.made": ("Déjà fabriqué", "Already made"),
     "kit.amount": ("{value}", "{value}"),

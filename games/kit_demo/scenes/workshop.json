@@ -98,28 +98,334 @@
       }
     },
     {
+      "name": "craft_book_tab_tools",
+      "components": {
+        "transform2d.Position": {
+          "x": 256.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -384.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 902
+        },
+        "ui.Button": {
+          "menu": "craft_book",
+          "order": 100,
+          "width": 132,
+          "height": 48,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "recipes.Tab": {
+          "book": "craft",
+          "category": "tools"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_tools_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 256.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -384.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark_open",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 903
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 9,
+          "category": "tools"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_tools_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 256.0,
+          "y": 94.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -384.0,
+          "offset_y": -266.0
+        },
+        "text2d.Text": {
+          "string": "book.tools",
+          "font": "font",
+          "size": 21,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 0,
+          "category": "tools"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_buildings",
+      "components": {
+        "transform2d.Position": {
+          "x": 400.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -240.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 902
+        },
+        "ui.Button": {
+          "menu": "craft_book",
+          "order": 101,
+          "width": 132,
+          "height": 48,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "recipes.Tab": {
+          "book": "craft",
+          "category": "buildings"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_buildings_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 400.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -240.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark_open",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 903
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 9,
+          "category": "buildings"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_buildings_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 400.0,
+          "y": 94.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -240.0,
+          "offset_y": -266.0
+        },
+        "text2d.Text": {
+          "string": "book.buildings",
+          "font": "font",
+          "size": 21,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 0,
+          "category": "buildings"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_useful",
+      "components": {
+        "transform2d.Position": {
+          "x": 544.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -96.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 902
+        },
+        "ui.Button": {
+          "menu": "craft_book",
+          "order": 102,
+          "width": 132,
+          "height": 48,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "disabled_frame": 2
+        },
+        "recipes.Tab": {
+          "book": "craft",
+          "category": "useful"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_useful_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 544.0,
+          "y": 100.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -96.0,
+          "offset_y": -260.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_mark_open",
+          "width": 160,
+          "height": 76,
+          "screen": true,
+          "unlit": true,
+          "layer": 903
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 9,
+          "category": "useful"
+        }
+      }
+    },
+    {
+      "name": "craft_book_tab_useful_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 544.0,
+          "y": 94.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -96.0,
+          "offset_y": -266.0
+        },
+        "text2d.Text": {
+          "string": "book.useful",
+          "font": "font",
+          "size": 21,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 3,
+          "index": 0,
+          "what": 0,
+          "when": 0,
+          "category": "useful"
+        }
+      }
+    },
+    {
       "name": "craft_book_panel",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 360.0
+          "y": 380.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": 0
+          "offset_y": 20
         },
-        "ui.Frame": {
-          "atlas": "hud_box",
-          "frame": 5,
-          "corner": 26,
-          "margin": 9,
-          "pad_x": 0,
-          "pad_y": 0,
-          "layer": 905,
-          "width": 920,
-          "height": 580
+        "sprite2d.Sprite": {
+          "atlas": "hud_sheet_craft_book_panel",
+          "width": 960,
+          "height": 536,
+          "screen": true,
+          "unlit": true,
+          "layer": 905
         },
         "recipes.Show": {
           "book": "craft",
@@ -134,19 +440,19 @@
       "name": "craft_book_title",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 108.0
+          "x": 404.0,
+          "y": 158.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": -252.0
+          "offset_x": -236.0,
+          "offset_y": -202
         },
         "text2d.Text": {
           "string": "kit.book",
           "font": "title",
-          "size": 40,
+          "size": 36,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
@@ -166,340 +472,22 @@
       }
     },
     {
-      "name": "craft_book_tab_tools",
-      "components": {
-        "transform2d.Position": {
-          "x": 414.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -226.0,
-          "offset_y": -204
-        },
-        "sprite2d.Sprite": {
-          "atlas": "paper_kit_tab",
-          "width": 238,
-          "height": 74,
-          "screen": true,
-          "unlit": true,
-          "layer": 920
-        },
-        "ui.Button": {
-          "menu": "craft_book",
-          "order": 100,
-          "width": 210,
-          "height": 46,
-          "normal_frame": 0,
-          "focus_frame": 1,
-          "disabled_frame": 2
-        },
-        "recipes.Tab": {
-          "book": "craft",
-          "category": "tools"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_tools_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 414.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -226.0,
-          "offset_y": -204
-        },
-        "text2d.Text": {
-          "string": "book.tools",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
-          "in_pause": true,
-          "shadow": 0
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 0,
-          "category": "tools"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_tools_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 414.0,
-          "y": 185.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -226.0,
-          "offset_y": -175
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 150,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 9,
-          "category": "tools"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_buildings",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0.0,
-          "offset_y": -204
-        },
-        "sprite2d.Sprite": {
-          "atlas": "paper_kit_tab",
-          "width": 238,
-          "height": 74,
-          "screen": true,
-          "unlit": true,
-          "layer": 920
-        },
-        "ui.Button": {
-          "menu": "craft_book",
-          "order": 101,
-          "width": 210,
-          "height": 46,
-          "normal_frame": 0,
-          "focus_frame": 1,
-          "disabled_frame": 2
-        },
-        "recipes.Tab": {
-          "book": "craft",
-          "category": "buildings"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_buildings_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0.0,
-          "offset_y": -204
-        },
-        "text2d.Text": {
-          "string": "book.buildings",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
-          "in_pause": true,
-          "shadow": 0
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 0,
-          "category": "buildings"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_buildings_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 185.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0.0,
-          "offset_y": -175
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 150,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 9,
-          "category": "buildings"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_useful",
-      "components": {
-        "transform2d.Position": {
-          "x": 866.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 226.0,
-          "offset_y": -204
-        },
-        "sprite2d.Sprite": {
-          "atlas": "paper_kit_tab",
-          "width": 238,
-          "height": 74,
-          "screen": true,
-          "unlit": true,
-          "layer": 920
-        },
-        "ui.Button": {
-          "menu": "craft_book",
-          "order": 102,
-          "width": 210,
-          "height": 46,
-          "normal_frame": 0,
-          "focus_frame": 1,
-          "disabled_frame": 2
-        },
-        "recipes.Tab": {
-          "book": "craft",
-          "category": "useful"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_useful_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 866.0,
-          "y": 156.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 226.0,
-          "offset_y": -204
-        },
-        "text2d.Text": {
-          "string": "book.useful",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
-          "in_pause": true,
-          "shadow": 0
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 0,
-          "category": "useful"
-        }
-      }
-    },
-    {
-      "name": "craft_book_tab_useful_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 866.0,
-          "y": 185.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 226.0,
-          "offset_y": -175
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 150,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 3,
-          "index": 0,
-          "what": 0,
-          "when": 9,
-          "category": "useful"
-        }
-      }
-    },
-    {
       "name": "craft_book_place_0",
       "components": {
         "transform2d.Position": {
-          "x": 466.0,
-          "y": 248.0
+          "x": 404.0,
+          "y": 210.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -174.0,
-          "offset_y": -112
+          "offset_x": -236.0,
+          "offset_y": -150
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_slot",
-          "width": 124,
-          "height": 124,
+          "atlas": "paper_row",
+          "width": 448,
+          "height": 88,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -507,15 +495,46 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 10,
-          "width": 96,
-          "height": 96,
+          "width": 420,
+          "height": 60,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
         },
         "recipes.Slot": {
           "book": "craft",
-          "index": 0
+          "index": 0,
+          "on_focus": false
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_0_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 404.0,
+          "y": 210.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -236.0,
+          "offset_y": -150
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_wash",
+          "width": 420,
+          "height": 60,
+          "screen": true,
+          "unlit": true,
+          "layer": 922
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 0,
+          "what": 0,
+          "when": 9
         }
       }
     },
@@ -523,19 +542,19 @@
       "name": "craft_book_place_0_picture",
       "components": {
         "transform2d.Position": {
-          "x": 466.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 210.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -174.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -150
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -553,26 +572,26 @@
       "name": "craft_book_place_0_shadow",
       "components": {
         "transform2d.Position": {
-          "x": 466.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 210.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -174.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -150
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925,
           "red": 62,
           "green": 44,
           "blue": 30,
-          "alpha": 80
+          "alpha": 66
         },
         "recipes.Show": {
           "book": "craft",
@@ -584,26 +603,95 @@
       }
     },
     {
-      "name": "craft_book_place_0_done",
+      "name": "craft_book_place_0_name",
       "components": {
         "transform2d.Position": {
-          "x": 502.0,
-          "y": 212.0
+          "x": 312.0,
+          "y": 210.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -138.0,
-          "offset_y": -148
+          "offset_x": -328.0,
+          "offset_y": -150
+        },
+        "text2d.Text": {
+          "string": "kit.book",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 0,
+          "what": 1,
+          "when": 1
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_0_unnamed",
+      "components": {
+        "transform2d.Position": {
+          "x": 312.0,
+          "y": 210.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -328.0,
+          "offset_y": -150
+        },
+        "text2d.Text": {
+          "string": "kit.question",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 0,
+          "what": 0,
+          "when": 2
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_0_done",
+      "components": {
+        "transform2d.Position": {
+          "x": 582.0,
+          "y": 210.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -58.0,
+          "offset_y": -150
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_badge",
+          "atlas": "paper_tick",
           "width": 30,
           "height": 30,
           "screen": true,
           "unlit": true,
-          "layer": 930,
-          "frame": 1
+          "layer": 930
         },
         "recipes.Show": {
           "book": "craft",
@@ -615,55 +703,22 @@
       }
     },
     {
-      "name": "craft_book_place_0_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 466.0,
-          "y": 306.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -174.0,
-          "offset_y": -54
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 60,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 0,
-          "index": 0,
-          "what": 0,
-          "when": 9
-        }
-      }
-    },
-    {
       "name": "craft_book_place_1",
       "components": {
         "transform2d.Position": {
-          "x": 582.0,
-          "y": 248.0
+          "x": 404.0,
+          "y": 278.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -58.0,
-          "offset_y": -112
+          "offset_x": -236.0,
+          "offset_y": -82
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_slot",
-          "width": 124,
-          "height": 124,
+          "atlas": "paper_row",
+          "width": 448,
+          "height": 88,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -671,15 +726,46 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 11,
-          "width": 96,
-          "height": 96,
+          "width": 420,
+          "height": 60,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
         },
         "recipes.Slot": {
           "book": "craft",
-          "index": 1
+          "index": 1,
+          "on_focus": false
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_1_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 404.0,
+          "y": 278.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -236.0,
+          "offset_y": -82
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_wash",
+          "width": 420,
+          "height": 60,
+          "screen": true,
+          "unlit": true,
+          "layer": 922
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 1,
+          "what": 0,
+          "when": 9
         }
       }
     },
@@ -687,19 +773,19 @@
       "name": "craft_book_place_1_picture",
       "components": {
         "transform2d.Position": {
-          "x": 582.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 278.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -58.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -82
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -717,26 +803,26 @@
       "name": "craft_book_place_1_shadow",
       "components": {
         "transform2d.Position": {
-          "x": 582.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 278.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -58.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -82
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925,
           "red": 62,
           "green": 44,
           "blue": 30,
-          "alpha": 80
+          "alpha": 66
         },
         "recipes.Show": {
           "book": "craft",
@@ -748,26 +834,95 @@
       }
     },
     {
-      "name": "craft_book_place_1_done",
+      "name": "craft_book_place_1_name",
       "components": {
         "transform2d.Position": {
-          "x": 618.0,
-          "y": 212.0
+          "x": 312.0,
+          "y": 278.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -22.0,
-          "offset_y": -148
+          "offset_x": -328.0,
+          "offset_y": -82
+        },
+        "text2d.Text": {
+          "string": "kit.book",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 1,
+          "what": 1,
+          "when": 1
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_1_unnamed",
+      "components": {
+        "transform2d.Position": {
+          "x": 312.0,
+          "y": 278.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -328.0,
+          "offset_y": -82
+        },
+        "text2d.Text": {
+          "string": "kit.question",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 1,
+          "what": 0,
+          "when": 2
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_1_done",
+      "components": {
+        "transform2d.Position": {
+          "x": 582.0,
+          "y": 278.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -58.0,
+          "offset_y": -82
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_badge",
+          "atlas": "paper_tick",
           "width": 30,
           "height": 30,
           "screen": true,
           "unlit": true,
-          "layer": 930,
-          "frame": 1
+          "layer": 930
         },
         "recipes.Show": {
           "book": "craft",
@@ -779,55 +934,22 @@
       }
     },
     {
-      "name": "craft_book_place_1_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 582.0,
-          "y": 306.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -58.0,
-          "offset_y": -54
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 60,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 0,
-          "index": 1,
-          "what": 0,
-          "when": 9
-        }
-      }
-    },
-    {
       "name": "craft_book_place_2",
       "components": {
         "transform2d.Position": {
-          "x": 698.0,
-          "y": 248.0
+          "x": 404.0,
+          "y": 346.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 58.0,
-          "offset_y": -112
+          "offset_x": -236.0,
+          "offset_y": -14
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_slot",
-          "width": 124,
-          "height": 124,
+          "atlas": "paper_row",
+          "width": 448,
+          "height": 88,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -835,15 +957,46 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 12,
-          "width": 96,
-          "height": 96,
+          "width": 420,
+          "height": 60,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
         },
         "recipes.Slot": {
           "book": "craft",
-          "index": 2
+          "index": 2,
+          "on_focus": false
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_2_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 404.0,
+          "y": 346.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -236.0,
+          "offset_y": -14
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_wash",
+          "width": 420,
+          "height": 60,
+          "screen": true,
+          "unlit": true,
+          "layer": 922
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 2,
+          "what": 0,
+          "when": 9
         }
       }
     },
@@ -851,19 +1004,19 @@
       "name": "craft_book_place_2_picture",
       "components": {
         "transform2d.Position": {
-          "x": 698.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 346.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 58.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -14
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -881,26 +1034,26 @@
       "name": "craft_book_place_2_shadow",
       "components": {
         "transform2d.Position": {
-          "x": 698.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 346.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 58.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": -14
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925,
           "red": 62,
           "green": 44,
           "blue": 30,
-          "alpha": 80
+          "alpha": 66
         },
         "recipes.Show": {
           "book": "craft",
@@ -912,26 +1065,95 @@
       }
     },
     {
-      "name": "craft_book_place_2_done",
+      "name": "craft_book_place_2_name",
       "components": {
         "transform2d.Position": {
-          "x": 734.0,
-          "y": 212.0
+          "x": 312.0,
+          "y": 346.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 94.0,
-          "offset_y": -148
+          "offset_x": -328.0,
+          "offset_y": -14
+        },
+        "text2d.Text": {
+          "string": "kit.book",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 2,
+          "what": 1,
+          "when": 1
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_2_unnamed",
+      "components": {
+        "transform2d.Position": {
+          "x": 312.0,
+          "y": 346.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -328.0,
+          "offset_y": -14
+        },
+        "text2d.Text": {
+          "string": "kit.question",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 2,
+          "what": 0,
+          "when": 2
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_2_done",
+      "components": {
+        "transform2d.Position": {
+          "x": 582.0,
+          "y": 346.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -58.0,
+          "offset_y": -14
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_badge",
+          "atlas": "paper_tick",
           "width": 30,
           "height": 30,
           "screen": true,
           "unlit": true,
-          "layer": 930,
-          "frame": 1
+          "layer": 930
         },
         "recipes.Show": {
           "book": "craft",
@@ -943,55 +1165,22 @@
       }
     },
     {
-      "name": "craft_book_place_2_mark",
-      "components": {
-        "transform2d.Position": {
-          "x": 698.0,
-          "y": 306.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 58.0,
-          "offset_y": -54
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 60,
-          "height": 4,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 0,
-          "index": 2,
-          "what": 0,
-          "when": 9
-        }
-      }
-    },
-    {
       "name": "craft_book_place_3",
       "components": {
         "transform2d.Position": {
-          "x": 814.0,
-          "y": 248.0
+          "x": 404.0,
+          "y": 414.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 174.0,
-          "offset_y": -112
+          "offset_x": -236.0,
+          "offset_y": 54
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_slot",
-          "width": 124,
-          "height": 124,
+          "atlas": "paper_row",
+          "width": 448,
+          "height": 88,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -999,15 +1188,46 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 13,
-          "width": 96,
-          "height": 96,
+          "width": 420,
+          "height": 60,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2
         },
         "recipes.Slot": {
           "book": "craft",
-          "index": 3
+          "index": 3,
+          "on_focus": false
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_3_mark",
+      "components": {
+        "transform2d.Position": {
+          "x": 404.0,
+          "y": 414.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -236.0,
+          "offset_y": 54
+        },
+        "sprite2d.Sprite": {
+          "atlas": "paper_wash",
+          "width": 420,
+          "height": 60,
+          "screen": true,
+          "unlit": true,
+          "layer": 922
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 3,
+          "what": 0,
+          "when": 9
         }
       }
     },
@@ -1015,19 +1235,19 @@
       "name": "craft_book_place_3_picture",
       "components": {
         "transform2d.Position": {
-          "x": 814.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 414.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 174.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": 54
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -1045,26 +1265,26 @@
       "name": "craft_book_place_3_shadow",
       "components": {
         "transform2d.Position": {
-          "x": 814.0,
-          "y": 248.0
+          "x": 252.0,
+          "y": 414.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 174.0,
-          "offset_y": -112
+          "offset_x": -388.0,
+          "offset_y": 54
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 68,
-          "height": 68,
+          "atlas": "hud_sketch_list",
+          "width": 88,
+          "height": 55,
           "screen": true,
           "unlit": true,
           "layer": 925,
           "red": 62,
           "green": 44,
           "blue": 30,
-          "alpha": 80
+          "alpha": 66
         },
         "recipes.Show": {
           "book": "craft",
@@ -1076,26 +1296,95 @@
       }
     },
     {
-      "name": "craft_book_place_3_done",
+      "name": "craft_book_place_3_name",
       "components": {
         "transform2d.Position": {
-          "x": 850.0,
-          "y": 212.0
+          "x": 312.0,
+          "y": 414.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 210.0,
-          "offset_y": -148
+          "offset_x": -328.0,
+          "offset_y": 54
+        },
+        "text2d.Text": {
+          "string": "kit.book",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 3,
+          "what": 1,
+          "when": 1
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_3_unnamed",
+      "components": {
+        "transform2d.Position": {
+          "x": 312.0,
+          "y": 414.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -328.0,
+          "offset_y": 54
+        },
+        "text2d.Text": {
+          "string": "kit.question",
+          "font": "font",
+          "size": 32,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "in_pause": true,
+          "shadow": 0
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 0,
+          "index": 3,
+          "what": 0,
+          "when": 2
+        }
+      }
+    },
+    {
+      "name": "craft_book_place_3_done",
+      "components": {
+        "transform2d.Position": {
+          "x": 582.0,
+          "y": 414.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -58.0,
+          "offset_y": 54
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_badge",
+          "atlas": "paper_tick",
           "width": 30,
           "height": 30,
           "screen": true,
           "unlit": true,
-          "layer": 930,
-          "frame": 1
+          "layer": 930
         },
         "recipes.Show": {
           "book": "craft",
@@ -1107,35 +1396,66 @@
       }
     },
     {
-      "name": "craft_book_place_3_mark",
+      "name": "craft_book_sketch",
       "components": {
         "transform2d.Position": {
-          "x": 814.0,
-          "y": 306.0
+          "x": 876.0,
+          "y": 220.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 174.0,
-          "offset_y": -54
+          "offset_x": 236.0,
+          "offset_y": -140
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 60,
-          "height": 4,
+          "atlas": "hud_sketch",
+          "width": 220,
+          "height": 138,
           "screen": true,
           "unlit": true,
-          "layer": 925,
-          "red": 178,
-          "green": 116,
-          "blue": 44
+          "layer": 925
         },
         "recipes.Show": {
           "book": "craft",
-          "of": 0,
-          "index": 3,
-          "what": 0,
-          "when": 9
+          "of": 1,
+          "index": 0,
+          "what": 3,
+          "when": 1
+        }
+      }
+    },
+    {
+      "name": "craft_book_outline",
+      "components": {
+        "transform2d.Position": {
+          "x": 876.0,
+          "y": 220.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 236.0,
+          "offset_y": -140
+        },
+        "sprite2d.Sprite": {
+          "atlas": "hud_sketch",
+          "width": 220,
+          "height": 138,
+          "screen": true,
+          "unlit": true,
+          "layer": 925,
+          "red": 62,
+          "green": 44,
+          "blue": 30,
+          "alpha": 66
+        },
+        "recipes.Show": {
+          "book": "craft",
+          "of": 1,
+          "index": 0,
+          "what": 3,
+          "when": 2
         }
       }
     },
@@ -1143,14 +1463,14 @@
       "name": "craft_book_name",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 338.0
+          "x": 876.0,
+          "y": 314.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": -22
+          "offset_x": 236.0,
+          "offset_y": -46
         },
         "text2d.Text": {
           "string": "kit.book",
@@ -1178,19 +1498,19 @@
       "name": "craft_book_unnamed",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 338.0
+          "x": 876.0,
+          "y": 314.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": -22
+          "offset_x": 236.0,
+          "offset_y": -46
         },
         "text2d.Text": {
-          "string": "kit.unknown",
+          "string": "kit.question",
           "font": "font",
-          "size": 34,
+          "size": 48,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
@@ -1213,27 +1533,27 @@
       "name": "craft_book_line",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 374.0
+          "x": 876.0,
+          "y": 336.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 14
+          "offset_x": 236.0,
+          "offset_y": -24
         },
         "text2d.Text": {
           "string": "kit.book",
           "font": "font",
-          "size": 22,
+          "size": 20,
           "pivot_x": 0.5,
-          "pivot_y": 0.5,
+          "pivot_y": 0,
           "screen": true,
           "red": 62,
           "green": 44,
           "blue": 30,
           "in_pause": true,
-          "wrap": 800,
+          "wrap": 420.0,
           "shadow": 0
         },
         "recipes.Show": {
@@ -1246,86 +1566,22 @@
       }
     },
     {
-      "name": "craft_book_sketch",
-      "components": {
-        "transform2d.Position": {
-          "x": 420.0,
-          "y": 478.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -220,
-          "offset_y": 118
-        },
-        "sprite2d.Sprite": {
-          "atlas": "hud_sketch",
-          "width": 240,
-          "height": 150,
-          "screen": true,
-          "unlit": true,
-          "layer": 925
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 1,
-          "index": 0,
-          "what": 3,
-          "when": 1
-        }
-      }
-    },
-    {
-      "name": "craft_book_outline",
-      "components": {
-        "transform2d.Position": {
-          "x": 420.0,
-          "y": 478.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -220,
-          "offset_y": 118
-        },
-        "sprite2d.Sprite": {
-          "atlas": "hud_sketch",
-          "width": 240,
-          "height": 150,
-          "screen": true,
-          "unlit": true,
-          "layer": 925,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
-          "alpha": 80
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 1,
-          "index": 0,
-          "what": 3,
-          "when": 2
-        }
-      }
-    },
-    {
       "name": "craft_book_need_0_picture",
       "components": {
         "transform2d.Position": {
-          "x": 678.0,
-          "y": 420.0
+          "x": 824.0,
+          "y": 410.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 38,
-          "offset_y": 60
+          "offset_x": 184.0,
+          "offset_y": 50
         },
         "sprite2d.Sprite": {
           "atlas": "things",
-          "width": 36,
-          "height": 36,
+          "width": 30,
+          "height": 30,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -1344,19 +1600,19 @@
       "name": "craft_book_need_0_have",
       "components": {
         "transform2d.Position": {
-          "x": 748.0,
-          "y": 420.0
+          "x": 894.0,
+          "y": 410.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 108,
-          "offset_y": 60
+          "offset_x": 254.0,
+          "offset_y": 50
         },
         "text2d.Text": {
           "string": "kit.amount",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 1,
           "pivot_y": 0.5,
           "screen": true,
@@ -1380,19 +1636,19 @@
       "name": "craft_book_need_0_short",
       "components": {
         "transform2d.Position": {
-          "x": 748.0,
-          "y": 420.0
+          "x": 894.0,
+          "y": 410.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 108,
-          "offset_y": 60
+          "offset_x": 254.0,
+          "offset_y": 50
         },
         "text2d.Text": {
           "string": "kit.amount",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 1,
           "pivot_y": 0.5,
           "screen": true,
@@ -1416,19 +1672,19 @@
       "name": "craft_book_need_0_of",
       "components": {
         "transform2d.Position": {
-          "x": 756.0,
-          "y": 420.0
+          "x": 902.0,
+          "y": 410.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 116,
-          "offset_y": 60
+          "offset_x": 262.0,
+          "offset_y": 50
         },
         "text2d.Text": {
           "string": "kit.need",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 0,
           "pivot_y": 0.5,
           "screen": true,
@@ -1452,19 +1708,19 @@
       "name": "craft_book_need_1_picture",
       "components": {
         "transform2d.Position": {
-          "x": 678.0,
-          "y": 460.0
+          "x": 824.0,
+          "y": 448.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 38,
-          "offset_y": 100
+          "offset_x": 184.0,
+          "offset_y": 88
         },
         "sprite2d.Sprite": {
           "atlas": "things",
-          "width": 36,
-          "height": 36,
+          "width": 30,
+          "height": 30,
           "screen": true,
           "unlit": true,
           "layer": 925
@@ -1483,19 +1739,19 @@
       "name": "craft_book_need_1_have",
       "components": {
         "transform2d.Position": {
-          "x": 748.0,
-          "y": 460.0
+          "x": 894.0,
+          "y": 448.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 108,
-          "offset_y": 100
+          "offset_x": 254.0,
+          "offset_y": 88
         },
         "text2d.Text": {
           "string": "kit.amount",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 1,
           "pivot_y": 0.5,
           "screen": true,
@@ -1519,19 +1775,19 @@
       "name": "craft_book_need_1_short",
       "components": {
         "transform2d.Position": {
-          "x": 748.0,
-          "y": 460.0
+          "x": 894.0,
+          "y": 448.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 108,
-          "offset_y": 100
+          "offset_x": 254.0,
+          "offset_y": 88
         },
         "text2d.Text": {
           "string": "kit.amount",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 1,
           "pivot_y": 0.5,
           "screen": true,
@@ -1555,19 +1811,19 @@
       "name": "craft_book_need_1_of",
       "components": {
         "transform2d.Position": {
-          "x": 756.0,
-          "y": 460.0
+          "x": 902.0,
+          "y": 448.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 116,
-          "offset_y": 100
+          "offset_x": 262.0,
+          "offset_y": 88
         },
         "text2d.Text": {
           "string": "kit.need",
           "font": "font",
-          "size": 26,
+          "size": 25,
           "pivot_x": 0,
           "pivot_y": 0.5,
           "screen": true,
@@ -1591,14 +1847,14 @@
       "name": "craft_book_all",
       "components": {
         "transform2d.Position": {
-          "x": 730.0,
-          "y": 558.0
+          "x": 876.0,
+          "y": 546.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 90,
-          "offset_y": 198
+          "offset_x": 236.0,
+          "offset_y": 186
         },
         "text2d.Text": {
           "string": "kit.ready",
@@ -1626,14 +1882,14 @@
       "name": "craft_book_spent",
       "components": {
         "transform2d.Position": {
-          "x": 730.0,
-          "y": 558.0
+          "x": 876.0,
+          "y": 546.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 90,
-          "offset_y": 198
+          "offset_x": 236.0,
+          "offset_y": 186
         },
         "text2d.Text": {
           "string": "kit.made",
@@ -1661,19 +1917,19 @@
       "name": "craft_book_make",
       "components": {
         "transform2d.Position": {
-          "x": 390.0,
-          "y": 610.0
+          "x": 770.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -250,
-          "offset_y": 250
+          "offset_x": 130.0,
+          "offset_y": 248
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_small",
-          "width": 252,
-          "height": 80,
+          "atlas": "paper_button",
+          "width": 228,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -1681,8 +1937,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 1,
-          "width": 224,
-          "height": 52,
+          "width": 200,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -1701,19 +1957,19 @@
       "name": "craft_book_make_label",
       "components": {
         "transform2d.Position": {
-          "x": 390.0,
-          "y": 610.0
+          "x": 770.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": -250,
-          "offset_y": 250
+          "offset_x": 130.0,
+          "offset_y": 248
         },
         "text2d.Text": {
           "string": "kit.make",
           "font": "font",
-          "size": 24,
+          "size": 23,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
@@ -1736,19 +1992,19 @@
       "name": "craft_book_follow",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 610.0
+          "x": 982.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 250
+          "offset_x": 342.0,
+          "offset_y": 248
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_small",
-          "width": 252,
-          "height": 80,
+          "atlas": "paper_button",
+          "width": 228,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -1756,8 +2012,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 2,
-          "width": 224,
-          "height": 52,
+          "width": 200,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -1776,19 +2032,19 @@
       "name": "craft_book_follow_label",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 610.0
+          "x": 982.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 250
+          "offset_x": 342.0,
+          "offset_y": 248
         },
         "text2d.Text": {
           "string": "kit.follow",
           "font": "font",
-          "size": 24,
+          "size": 23,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
@@ -1811,19 +2067,19 @@
       "name": "craft_book_unfollow",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 610.0
+          "x": 982.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 250
+          "offset_x": 342.0,
+          "offset_y": 248
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_small",
-          "width": 252,
-          "height": 80,
+          "atlas": "paper_button",
+          "width": 228,
+          "height": 78,
           "screen": true,
           "unlit": true,
           "layer": 920
@@ -1831,8 +2087,8 @@
         "ui.Button": {
           "menu": "craft_book",
           "order": 2,
-          "width": 224,
-          "height": 52,
+          "width": 200,
+          "height": 50,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
@@ -1851,19 +2107,19 @@
       "name": "craft_book_unfollow_label",
       "components": {
         "transform2d.Position": {
-          "x": 640.0,
-          "y": 610.0
+          "x": 982.0,
+          "y": 608.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 250
+          "offset_x": 342.0,
+          "offset_y": 248
         },
         "text2d.Text": {
           "string": "kit.unfollow",
           "font": "font",
-          "size": 24,
+          "size": 23,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
@@ -1883,70 +2139,48 @@
       }
     },
     {
+      "name": "craft_book_cross_menu",
+      "components": {
+        "ui.Menu": {
+          "group": "craft_book_cross",
+          "use_pointer": true,
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y",
+          "click": "menu_click",
+          "focused": 99
+        }
+      }
+    },
+    {
       "name": "craft_book_close",
       "components": {
         "transform2d.Position": {
-          "x": 890.0,
-          "y": 610.0
+          "x": 1080.0,
+          "y": 154.0
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_x": 250,
-          "offset_y": 250
+          "offset_x": 440.0,
+          "offset_y": -206
         },
         "sprite2d.Sprite": {
-          "atlas": "paper_kit_small",
-          "width": 252,
-          "height": 80,
+          "atlas": "paper_cross",
+          "width": 68,
+          "height": 68,
           "screen": true,
           "unlit": true,
           "layer": 920
         },
         "ui.Button": {
-          "menu": "craft_book",
+          "menu": "craft_book_cross",
           "order": 3,
-          "width": 224,
-          "height": 52,
+          "width": 40,
+          "height": 40,
           "normal_frame": 0,
           "focus_frame": 1,
           "disabled_frame": 2,
           "action": "book_close"
-        },
-        "recipes.Show": {
-          "book": "craft",
-          "of": 4,
-          "index": 0,
-          "what": 0,
-          "when": 0
-        }
-      }
-    },
-    {
-      "name": "craft_book_close_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 890.0,
-          "y": 610.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 250,
-          "offset_y": 250
-        },
-        "text2d.Text": {
-          "string": "kit.close",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 62,
-          "green": 44,
-          "blue": 30,
-          "in_pause": true,
-          "shadow": 0
         },
         "recipes.Show": {
           "book": "craft",
@@ -1970,16 +2204,13 @@
           "offset_x": -146.0,
           "offset_y": 162.0
         },
-        "ui.Frame": {
-          "atlas": "hud_box",
-          "frame": 5,
-          "corner": 26,
-          "margin": 9,
-          "pad_x": 0,
-          "pad_y": 0,
-          "layer": 860,
-          "width": 260,
-          "height": 172
+        "sprite2d.Sprite": {
+          "atlas": "hud_sheet_craft_book_followed",
+          "width": 280,
+          "height": 192,
+          "screen": true,
+          "unlit": true,
+          "layer": 860
         },
         "recipes.Show": {
           "book": "craft",
@@ -1994,19 +2225,19 @@
       "name": "craft_book_followed_picture",
       "components": {
         "transform2d.Position": {
-          "x": 1040,
+          "x": 1042,
           "y": 110
         },
         "transform2d.Anchor": {
           "anchor_x": 1,
           "anchor_y": 0,
-          "offset_x": -240,
+          "offset_x": -238,
           "offset_y": 110
         },
         "sprite2d.Sprite": {
-          "atlas": "made",
-          "width": 48,
-          "height": 48,
+          "atlas": "hud_sketch_list",
+          "width": 64,
+          "height": 40,
           "screen": true,
           "unlit": true,
           "layer": 865
@@ -2347,13 +2578,12 @@
           "offset_y": 96
         },
         "sprite2d.Sprite": {
-          "atlas": "kit_badge",
+          "atlas": "paper_tick",
           "width": 34,
           "height": 34,
           "screen": true,
           "unlit": true,
-          "layer": 870,
-          "frame": 1
+          "layer": 870
         },
         "recipes.Show": {
           "book": "craft",

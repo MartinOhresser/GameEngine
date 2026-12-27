@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_cross",
+  "image": "paper_cross.png",
+  "cell_width": 102,
+  "cell_height": 102,
+  "filter": "linear"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_mark_open",
+  "image": "paper_mark_open.png",
+  "cell_width": 240,
+  "cell_height": 114,
+  "filter": "linear"
+}

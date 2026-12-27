@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "paper_kit_small",
-  "image": "paper_kit_small.png",
-  "cell_width": 378,
-  "cell_height": 120,
-  "filter": "linear"
-}
