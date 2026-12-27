@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <iterator>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -127,33 +128,53 @@ bool blended(const app::FieldEntry& entry) {
            !entry.name.starts_with("tag.");
 }
 
-/// (The table is sorted: the fields of a component follow each other.)
-void mix_one(ecs::World& world, const app::FieldTable& table, ecs::Entity entity,
-             const Blend& blend, const std::vector<Held>& keys) {
-    Shared shared;
-    for (const app::FieldEntry& entry : table.entries) {
-        if (entry.component != shared.component) {
-            shared.component = entry.component;
-            shared.keys.clear();
-            if (blended(entry) && entry.component->read(world, entity, entry.field).has_value()) {
-                shared.keys = having(world, keys, entry);
-            }
-            if (!shared.keys.empty()) {
-                shared.place = between(shared.keys, blend.now, blend);
-            }
+/// The fields of one component that blends may write.
+using Fields = std::span<const app::FieldEntry>;
+
+/// The fields of the table, component by component, without those that are no part of a state or
+/// whose component no entity has. (The table is sorted: the fields of a component follow each
+/// other.)
+std::vector<Fields> states(const ecs::World& world, const app::FieldTable& table) {
+    std::vector<Fields> found;
+    const Fields all{table.entries};
+    std::size_t first = 0;
+    for (std::size_t i = 1; i <= all.size(); i += 1) {
+        if (i < all.size() && all[i].component == all[first].component) {
+            continue;
         }
+        const app::ComponentInfo* component = all[first].component;
+        if (blended(all[first]) &&
+            (component->entities == nullptr || !component->entities(world).empty())) {
+            found.push_back(all.subspan(first, i - first));
+        }
+        first = i;
+    }
+    return found;
+}
+
+void mix_one(ecs::World& world, const std::vector<Fields>& components, ecs::Entity entity,
+             const Blend& blend, const std::vector<Held>& keys) {
+    for (const Fields fields : components) {
+        const app::FieldEntry& head = fields.front();
+        if (!head.component->read(world, entity, head.field).has_value()) {
+            continue;
+        }
+        Shared shared{head.component, having(world, keys, head), {}};
         if (shared.keys.size() < 2) {
             continue;
         }
-        const app::FieldInfo* field = declared(*shared.component, entry.field);
-        if (field == nullptr || all_alike(world, shared, entry.field)) {
-            continue;
-        }
-        const auto from = shared.component->read(world, shared.place.from, entry.field);
-        const auto to = shared.component->read(world, shared.place.to, entry.field);
-        if (from && to) {
-            static_cast<void>(shared.component->write(
-                world, entity, entry.field, mixed(*field, *from, *to, shared.place.share)));
+        shared.place = between(shared.keys, blend.now, blend);
+        for (const app::FieldEntry& entry : fields) {
+            const app::FieldInfo* field = declared(*shared.component, entry.field);
+            if (field == nullptr || all_alike(world, shared, entry.field)) {
+                continue;
+            }
+            const auto from = shared.component->read(world, shared.place.from, entry.field);
+            const auto to = shared.component->read(world, shared.place.to, entry.field);
+            if (from && to) {
+                static_cast<void>(shared.component->write(
+                    world, entity, entry.field, mixed(*field, *from, *to, shared.place.share)));
+            }
         }
     }
 }
@@ -195,10 +216,12 @@ void mix(ecs::World& world) {
         work.blend.now = turned_into(blend.now, blend.length);
         all.push_back(work);
     });
+    // Once for all the blends: a blend writes fields, it gives no entity a component.
+    const std::vector<Fields> components = states(world, *table);
     for (const Work& work : all) {
         const std::vector<Held> keys = keys_of(world, work.name, work.blend.length);
         if (keys.size() > 1) {
-            mix_one(world, *table, work.entity, work.blend, keys);
+            mix_one(world, components, work.entity, work.blend, keys);
         }
     }
 }
