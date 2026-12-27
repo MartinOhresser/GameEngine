@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_badge",
+  "image": "kit_badge.png",
+  "cell_width": 72,
+  "cell_height": 72,
+  "filter": "linear"
+}

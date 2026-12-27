@@ -192,7 +192,7 @@
     "hud.strike": "Strike to put it together",
     "why.ground": "No ground here.",
     "why.uneven": "Too steep.",
-    "why.room": "There is no room.",
+    "why.room": "Something is in the way.",
     "why.neighbour": "Too close to another building.",
     "why.near": "Too far.",
     "why.left": "Already built.",

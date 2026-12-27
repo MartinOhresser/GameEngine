@@ -205,6 +205,22 @@ def written_scene(name, entities):
     return entities
 
 
+# What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
+TAKES_GROUND = {"fire": (2.2, 2.2), "pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
+                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
+
+
+def taking_ground(entities):
+    """The same entities, with the ground each of them takes."""
+    missing = set(TAKES_GROUND) - {one.get("name") for one in entities}
+    assert not missing, f"nothing named {sorted(missing)} is in the scene"
+    for one in entities:
+        if one.get("name") in TAKES_GROUND:
+            width, depth = TAKES_GROUND[one["name"]]
+            one.setdefault("components", {})["build3d.Footprint"] = {"width": width, "depth": depth}
+    return entities
+
+
 def title():
     """The bay early in the morning, before anyone wakes, seen by an eye that hardly moves."""
     x, z = beach()
@@ -222,7 +238,7 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    return written_scene("age_0", [
+    return written_scene("age_0", taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], water.SPRING, (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
@@ -232,7 +248,7 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ])
+    ]))
 
 
 # ---------------------------------------------------------------------------------- the manifest

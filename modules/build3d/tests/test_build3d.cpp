@@ -9,6 +9,7 @@
 #include "ge/mod/terrain3d/terrain3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform3d/ground.hpp"
+#include "ge/mod/transform3d/obstacles.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -314,6 +315,59 @@ TEST_CASE("build3d: it may not stand over a hole, on a steep place, in a wall or
     scene.run(1);
     CHECK(scene.builder().why == 3U);
     world.get<transform3d::Position>(body)->x = -1.4F;
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+}
+
+TEST_CASE("build3d: it may not stand on ground a Footprint takes, unless it is gone") {
+    Scene scene;
+    auto& world = scene.app.world();
+    scene.tap("open");
+    CHECK(scene.builder().why == 0U);
+    // A fire beside the plot, not Solid: then on it.
+    const ge::ecs::Entity fire = world.spawn();
+    CHECK(world.insert(fire, transform3d::Position{2.0F, 0.0F, -4.0F}));
+    CHECK(world.insert(fire, build3d::Footprint{1.0F, 1.0F}));
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+    world.get<transform3d::Position>(fire)->x = 1.4F;
+    scene.run(1);
+    CHECK(scene.builder().why == 3U);
+    // A long thin thing, along the side of the plot: turned, it reaches into it.
+    world.get<transform3d::Position>(fire)->x = 1.8F;
+    CHECK(world.insert(fire, build3d::Footprint{0.4F, 2.4F}));
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+    CHECK(world.insert(fire, transform3d::Rotation{90.0F, 0.0F, 0.0F}));
+    scene.run(1);
+    CHECK(scene.builder().why == 3U);
+    // Picked up (hidden), or far below, it takes nothing.
+    CHECK(world.insert(fire, transform2d::Hidden{}));
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+    CHECK(world.remove<transform2d::Hidden>(fire));
+    scene.run(1);
+    CHECK(scene.builder().why == 3U);
+    world.get<transform3d::Position>(fire)->y = -5.0F;
+    scene.run(1);
+    CHECK(scene.builder().why == 0U);
+}
+
+TEST_CASE("build3d: what a solid scatter sowed is in the way") {
+    Scene scene;
+    auto& world = scene.app.world();
+    world.insert_resource(transform3d::Obstacles{});
+    scene.tap("open");
+    CHECK(scene.builder().why == 0U);
+    const ge::ecs::Entity wood_of_trees = world.spawn();
+    CHECK(world.insert(wood_of_trees, transform3d::Position{}));
+    CHECK(world.insert(wood_of_trees, collision3d::Solid{}));
+    world.resource<transform3d::Obstacles>()->set(
+        wood_of_trees, {transform3d::Obstacle{{0.0F, 1.0F, -4.0F}, 0.3F, 0.7F}});
+    scene.run(1);
+    CHECK(scene.builder().why == 3U);
+    world.resource<transform3d::Obstacles>()->set(
+        wood_of_trees, {transform3d::Obstacle{{6.0F, 1.0F, -4.0F}, 0.3F, 0.7F}});
     scene.run(1);
     CHECK(scene.builder().why == 0U);
 }

@@ -283,6 +283,11 @@ def young_palm():
             leaves.update(size=0.09, end_size=0.09)
         if "collision3d.Capsule" in one["components"]:
             one["components"]["collision3d.Capsule"]["radius"] = 0.2      # thicker than it is: one aims at it
+    # What the fallen palm leaves takes its ground: nothing is built over its stump, nor over a log not yet taken.
+    for one in parts:
+        name = one.get("name", "")
+        if name == "palm_stump" or name.startswith("log_"):
+            one["components"]["build3d.Footprint"] = {"width": 1.0, "depth": 1.0}
     made["parts"] = parts + [
         {"components": {"strike3d.Yield": {"source": "leaf", "field": AMOUNT, "amount": 2, "high": 2}}}]
     root["terrain3d.OnGround"]["offset"] = round(root["terrain3d.OnGround"]["offset"] * YOUNG, 3)

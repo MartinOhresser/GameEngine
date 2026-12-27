@@ -246,7 +246,7 @@ def sack_prefab(model="sac_affaires"):
         "parts": [{"components": {"reserve.Reserve": {"kind": kind, "amount": 0, "max": 9999}}} for kind in CARRIED] + [
             {"components": {
                 "transform3d.Position": {}, "transform3d.Attach": {}, "model3d.Model": {"model": model},
-                "collision3d.Sphere": {"radius": 0.8},
+                "collision3d.Sphere": {"radius": 0.8}, "build3d.Footprint": {"width": 0.9, "depth": 0.9},
                 "interact3d.Usable": {"prompt": "do.sack", "action": "take_sack"}, **there}}]}
 
 

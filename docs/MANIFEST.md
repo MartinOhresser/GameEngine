@@ -88,7 +88,7 @@ Un champ de composant déclaré avec `ref` désigne **un élément d'une liste**
 | `atlas` | `atlases`, dans l'ordre du manifeste |
 | `string` | les clés du premier fichier de `strings` |
 | `scene` | `scenes` |
-| `grid` | le `name` des fichiers de `grids` |
+| `grid` | le `name` des fichiers de `grids`, puis les plateaux que le manifeste nomme dans `lists.grid` (`grid2d.Grid`) |
 | `prefab` | `prefabs`, dans l'ordre du manifeste : de quoi créer une entité pendant la partie (un générateur de plateformes, un tir) |
 | `action` | `actions` de `input`, plus celles que le jeu déclare |
 | `field` | les champs des modules du jeu, `module.Composant.champ` : de quoi lier un texte ou une barre à une valeur |

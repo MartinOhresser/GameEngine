@@ -26,6 +26,7 @@
         "transform3d.Attach": {},
         "model3d.Model": {"model": "sac_affaires"},
         "collision3d.Sphere": {"radius": 0.8},
+        "build3d.Footprint": {"width": 0.9, "depth": 0.9},
         "interact3d.Usable": {"prompt": "do.sack", "action": "take_sack"},
         "toggle.ActiveBy": {"toggle": "sack_waits"},
         "toggle.ShownBy": {"toggle": "sack_waits"}
