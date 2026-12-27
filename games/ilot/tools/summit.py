@@ -1,5 +1,4 @@
-"""The top of the hill of games/ilot: a trail one guesses, worn by whatever grazes up there, from the spring to a bare rock
-from which the whole island is seen, and a smoke in the north. It is never asked for: nothing on the screen speaks of it,
+"""The top of the hill of games/ilot: a way between the trees, from the spring to a bare rock from which the whole island is seen, and a smoke in the north. It is never asked for: nothing on the screen speaks of it,
 and what is thought there (words_home.py) is thought once.
 
 Flag: summit_seen, on for good once the player has been up there; it is kept with the play."""
@@ -21,8 +20,6 @@ TREES = ("forest", "forest_steep", "hill_palms", "hill_palms_steep")
 ROCKS = [((-45.2, -22.6), "rocher_grand_a", 1.5, 60), ((-46.6, -20.6), "rocher_c", 1.5, 10),
          ((-43.6, -24.6), "rocher_b", 1.2, 200), ((-37.6, -17.6), "rocher_d", 1.1, 90)]
 SMOKE = (-130.0, -330.0)            # out at sea, beyond the reef, where the hill hides it from the bay
-WORN = 0x9EB8BB                     # what the colours of the earth are multiplied by: dull, not orange, next to the grass
-EARTH = ("chemin_a", "chemin_b", "chemin_c")
 
 
 def along(points, step):
@@ -39,17 +36,10 @@ def along(points, step):
 
 
 def trail():
-    """Nothing tall grows on it, and the earth is bare here and there."""
+    """Nothing tall grows on it; nobody ever walked it."""
     made = [entity(None, {"transform3d.Position": xyz(x, 0, z), "scatter3d.Clearing": {"radius": 2.4}})
             for x, z, _ in along([water.WAY[-1], *TRAIL, TOP], 2.4)]
     made += [entity(f"trail_{i + 1}", {"transform3d.Position": xyz(x, 0, z)}) for i, (x, z) in enumerate((*TRAIL, TOP))]
-    for i, (x, z, yaw) in enumerate(along(TRAIL, 3.1)):
-        if i % 5 == 3:              # it is lost for a while, then found again
-            continue
-        aside = 0.35 * math.sin(i * 2.4)
-        made.append(entity(None, on_ground((x + aside, z - aside), -0.02, lean=1), {
-            "transform3d.Rotation": {"yaw": round(yaw + 14 * math.sin(i * 1.7), 1)},
-            "model3d.Model": {"model": EARTH[i % 3], "scale": round(0.8 + 0.2 * math.sin(i * 3.1), 2), **rgb(WORN)}}))
     return made
 
 
