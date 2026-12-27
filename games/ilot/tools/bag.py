@@ -6,10 +6,10 @@ story has not: the cooked fish, taken off the spit, and one of each tool. What e
 needs.py: using a thing here raises the action that is raised there.
 
 What to plug:
-    make_game.py    BINDINGS | bag.BINDINGS; the phase "bag" after the others (bag.PHASES) and the grid "bag"; in models(), what a hand holds
-                    (model3d.Held); bag.furnish(...) around the entities of the scene, + bag.everything(hud.hud);
+    make_game.py    BINDINGS | bag.BINDINGS; the phase "bag" after the others (bag.PHASES) and the grid "bag"; in models(),
+                    what a hand holds (model3d.Held); bag.furnish(...) around the entities of the scene, + bag.everything(hud.hud);
                     bag.furnish_prefabs(...) around the prefabs, + bag.prefabs(hud.hud), which hud.finish must read too
-    hud.py          bag.words(language) with its texts, bag.GAINS with its gains, kit.pause(busy=bag.BAG)"""
+    hud.py          bag.words(language) with its texts, bag.GAINS with its gains"""
 
 import copy
 import os
@@ -179,6 +179,7 @@ def everything(hud):
         *[entity(f"kept_{kind}", tag(f"kept_{kind}"), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": 1}}, lays_out(kind))
           for kind in ONCE],
         *[entity(None, on(KEPT[kind].made, f"kept_{kind}", AMOUNT, 1)) for kind in ONCE],
+        entity(None, watch("water", AMOUNT, "got_gourd", 1)),  # nothing gives the gourd in the story: the first water kept does
         # Said as for the rest of what is eaten in needs.py.
         *hud.news("gain.ate", "eats", size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222)),
         entity(None, on("eats", "help_consume", "bind.ShownWhen.max", -1)),
