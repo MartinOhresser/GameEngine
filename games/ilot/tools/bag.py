@@ -53,7 +53,7 @@ class Kept:
         self.picture, self.name, self.stack, self.use, self.ground, self.hand, self.made = picture, name, stack, use, ground, hand, made
 
 
-FLAT = {"roll": 90}  # a fish lies on its side
+FLAT = {"pitch": 90}  # a fish lies on its side
 KEPT = {
     "wood": Kept("wood", ("Bois", "Wood"), ground=("buches_b", 1.0, 0, {}), hand=("buches_b", 0.45)),
     "stone": Kept("stone", ("Pierre", "Stone"), ground=("caillou_a", 1.7, 0, {}), hand=("caillou_a", 1.0)),
@@ -200,6 +200,8 @@ def furnish(entities):
             parts = {**parts, **while_on("held_still", True, BAG, True)}
         elif name == "camera":  # nothing is aimed at behind the page
             parts = {**parts, **while_on(BAG, True)}
+        elif name == "subtitle":  # nor does the name of the age cross it
+            parts = {**parts, "toggle.ShownBy": {"toggle": BAG, "inverse": True}}
         elif name in {tool for tool, _ in TOOLS}:
             parts = {**parts, **tag(name)}
         made.append({**one, "components": parts} if parts else one)
@@ -225,7 +227,7 @@ def prefabs(hud):
             model, scale, height, turn = one.ground
             made.append({"schema_version": 1, "name": f"ground_{kind}", "components": {
                 "transform3d.Position": {}, "transform3d.Rotation": dict(turn), "transform2d.Position": {},
-                "interact3d.PutDown": {"from": "eye", "distance": 1.5, "spread": 28, "fall": 6, "above": height},
+                "interact3d.PutDown": {"from": "eye", "distance": 2, "spread": 32, "fall": 6, "above": height},
                 "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": 0.45},
                 "interact3d.Usable": {"prompt": "do.take_back", "action": f"takes_back_{kind}", "field": "inventory.Item.wanted", "value": 1},
                 "inventory.Item": {"kind": kind, "max_stack": KEPT[kind].stack},

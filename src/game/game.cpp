@@ -1217,7 +1217,8 @@ std::vector<std::string> Game::ref_names(std::string_view ref) const {
         return names_in_models(models, &app::ModelData::sockets);
     }
     if (ref == "grid") {
-        // The tables first (NumberGrids holds them by this index), then the boards the manifest names.
+        // The tables first (NumberGrids holds them by this index), then the boards the manifest
+        // names.
         std::vector<std::string> names = detail::names_of(grids);
         for (const auto& [list, items] : manifest.lists) {
             for (const std::string& name : items) {
