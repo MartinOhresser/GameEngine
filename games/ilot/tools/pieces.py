@@ -61,8 +61,8 @@ def number(name):
     return entity(name, tag(name), {"rules.Number": {}})
 
 
-def flag(name, turned_on, off=None):
-    return entity(name, tag(name), toggle(turned_on, off))
+def flag(name, turned_on, off=None, **more):
+    return entity(name, tag(name), toggle(turned_on, off, **more))
 
 
 def burst(name, at, height, action, count, **fields):
