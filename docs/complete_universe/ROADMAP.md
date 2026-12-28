@@ -20,7 +20,7 @@ On ne lance ni `check.sh`, ni clang-tidy, ni clang-format, ni WSL, ni export. La
 **À chaque jalon** (J1 à J7 ci-dessous), on vérifie tout :
 
 1. `dev` est fusionné dans `complete-universe` s'il a avancé.
-2. Dans WSL (`~/ge-verify`) : `TIDY=changed TIDY_BASE=dev CLANG_FORMAT=clang-format-18 ./scripts/check.sh`. C'est clang-tidy sur tout ce que la branche a changé, plus format, ASan, tests et scénarios de tous les jeux. On corrige tout ce qui tombe.
+2. Dans WSL (`~/ge-verify`) : `CHECK=all TIDY=changed CHECK_BASE=dev CLANG_FORMAT=clang-format-18 ./scripts/check.sh`. C'est clang-tidy sur tout ce que la branche a changé, plus format, ASan, tests et scénarios de tous les jeux. On corrige tout ce qui tombe.
 3. Sous Windows : tous les tests, `gectl list` (tous les jeux valides) et l'export Windows de `complete_universe`, lancé pour vérifier.
 4. Une PR `complete-universe` → `dev` déclenche la CI normale. Martin la fusionne, puis la branche continue.
 
