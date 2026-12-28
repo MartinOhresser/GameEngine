@@ -37,7 +37,8 @@ def player(start, yaw):
             "collision3d.Capsule": {"radius": 0.35, "height": 1.8},
             "collision3d.Contacts": {},
             "fps3d.Look": {"yaw": yaw},
-            "fps3d.Walk": {"min_ground": -1.0, "speed": 4.2, "run_speed": 7},  # waist deep at most
+            "fps3d.Walk": {"min_ground": -1.0, "speed": 4.2, "run_speed": 7,
+                          "sure_footed": True},  # waist deep at most; slopes as level ground
         }, sea.rider(), while_on("held_still", inverse=True)),
         entity("camera", tag("eye"), {
             "transform3d.Position": {},

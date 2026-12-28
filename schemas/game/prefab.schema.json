@@ -3730,6 +3730,9 @@
             "min_ground": {
               "type": "number"
             },
+            "sure_footed": {
+              "type": "boolean"
+            },
             "grounded": {
               "type": "boolean"
             },
@@ -18553,6 +18556,9 @@
                   },
                   "min_ground": {
                     "type": "number"
+                  },
+                  "sure_footed": {
+                    "type": "boolean"
                   },
                   "grounded": {
                     "type": "boolean"
