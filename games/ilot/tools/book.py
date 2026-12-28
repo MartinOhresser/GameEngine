@@ -25,13 +25,14 @@ BOOK = "craft"
 CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful"), ("age", "book.age")]
 COSTS = {
     "axe": {"stick": 1, "stone": 2}, "pick": {"stick": 2, "stone": 3}, "mallet": {"stick": 1, "wood": 1}, "rod": {"stick": 1, "rope": 1},
-    "rope": {"leaf": 4}, "spit": {"stick": 3},
+    "rope": {"leaf": 4}, "gourd": {"coconut": 1, "rope": 1}, "spit": {"stick": 3},
     "fire": {"stick": 4}, "shelter": {"stick": 10, "leaf": 12}, "bench": {"wood": 4, "stone": 2},
     "cabin": {"plank": 40, "wood": 6, "leaf": 20, "rope": 4}, **settle.TAKES, "house": ending.HOUSE, "beacon": ending.BEACON, "boat": beginning.BOAT,
 }
 # name: its category, the recipe that opens it, the action that does (either is enough)
 RECIPES = {
     "axe": ("tools", None, None), "pick": ("tools", "axe", None), "mallet": ("tools", "axe", None), "rod": ("tools", "axe", None),
+    "gourd": ("tools", "rope", None),
     "shelter": ("buildings", "axe", None), "bench": ("buildings", "mallet", None), "cabin": ("buildings", None, "bench_built"),
     "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", None), "rope": ("useful", "axe", None), "spit": ("useful", None, "lights"),
@@ -39,7 +40,7 @@ RECIPES = {
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"),
     "beacon": ("age", None, "home_told"),
 }
-MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "spit": "spit"}        # made at once: what it gives
+MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "spit": "spit", "gourd": None}        # made at once: what it gives
 IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
@@ -87,7 +88,7 @@ def prefabs(things):
         made.append({"schema_version": 1, "name": f"make_{name}", **recipes.recipe(
             f"make_{name}", category, kinds(name), words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,
-            **({"action": f"{name}_made", "gives": MADE[name]} if tool else {"action": f"plans_{name}", "closes": True}))})
+            **({"action": f"{name}_made", **({"gives": MADE[name]} if MADE[name] else {})} if tool else {"action": f"plans_{name}", "closes": True}))})
     return made
 
 

@@ -314,7 +314,7 @@ def gathering():
         entity(None, on("house_gathers", "walker", YAW, 0, **{"from": "house", "from_field": "transform3d.Rotation.yaw"})),
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
-        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan", "mallet"], "empty")) for action in ("house_gathers", "days_fly")],
+        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan", "mallet", "pick"], "empty")) for action in ("house_gathers", "days_fly")],
         flag("they_gather", "house_gathers", "whole_camp"),
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),

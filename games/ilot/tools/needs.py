@@ -3,24 +3,27 @@
 Two stocks that empty by themselves. At a quarter the castaway thinks of it, at a tenth the view clouds, at nothing
 they faint: the materials they carried stay in a sack where they fell (tools and what the story needs stay on them)
 and they wake at the best shelter built, half fed. Nobody faints while someone speaks or aboard the boat: the gauge
-waits. Through the scenes of the end the gauges stop."""
+waits. Through the scenes of the end the gauges stop.
+
+One wakes on the beach with little left of either. C drinks from the gourd (water.py), wherever one is; raw water turns the
+stomach: for a while the hunger goes faster."""
 
 from kit import add, bind, entity, on, on_screen, press, tag, there_while, toggle, watch, while_on, xyz
 
 AMOUNT = "reserve.Reserve.amount"
 VALUE = "rules.Number.value"
-FULL = 100
+FULL, START = 100, 30  # and what is left on the first morning
 HUNGER, THIRST = 25 * 60, 18 * 60  # seconds from full to nothing
 DRAIN = {"hunger": round(FULL / HUNGER, 5), "thirst": round(FULL / THIRST, 5)}  # what goes each second
 SPOKEN, BLURRED = 25, 10  # what is left when the castaway thinks of it, and when the view starts to cloud
-CARRIED = ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried", "shell")
+CARRIED = ("wood", "stick", "stone", "leaf", "fish", "rope", "plank", "coconut", "dried", "shell")
 # What one meal or one drink gives back.
 FISH = {"hunger": 45}  # off the spit, or dried
-BOWL = {"thirst": 60}  # boiled over the fire, drunk there
-WATER = {"thirst": 35}  # a measure of what is kept
+SIP = {"thirst": 35}  # a measure of water, wherever it is drunk
+ACHES, SICK = 60, 3  # seconds the stomach hurts after raw water, and how many times faster hunger then goes
 COCONUT = {"thirst": 35, "hunger": 12}
 SHELL = {"hunger": 15}  # a small meal, eaten by the fire or from what is carried
-WANTS = {"food": ("hunger", 60), "drink": ("thirst", 70)}  # under this, C takes some
+WANTS = {"food": ("hunger", 60), "drink": ("thirst", 70)}  # under this, C takes some to eat
 EATS_AT = (SPOKEN + 10, SPOKEN + 5)  # hunger and thirst at which the scripted player takes some (kept_fed)
 # The ranks of the places one wakes at; what is built later goes above.
 BEACH, FIRE, SHELTER, CABIN = 0, 1, 2, 3
@@ -37,7 +40,7 @@ def gauges():
     for need, low, blurs in (("hunger", "hungry", "hunger_blurs"), ("thirst", "thirsty", "thirst_blurs")):
         made += [
             entity(need, tag(need), {"reserve.Reserve": {
-                "kind": need, "amount": FULL, "max": FULL, "drain": DRAIN[need]}}),
+                "kind": need, "amount": START, "max": FULL, "drain": DRAIN[need]}}),
             entity(None, watch(need, AMOUNT, low, -1, SPOKEN, once=False)),
             entity(None, watch(need, AMOUNT, blurs, -1, BLURRED, once=False)),
         ]
@@ -104,10 +107,23 @@ def nights():
             for need, price in NIGHT.items()]
 
 
+def belly():
+    """Raw water (raw_drunk): what was eaten goes faster until the stomach settles. Drunk again, it hurts as long again."""
+    drain = "reserve.Reserve.drain"
+    fed = while_on("gauges_rest", True)
+    return [
+        entity(None, press("raw_drunk", "belly_aches", 240), while_on("belly_hurts", True)), flag("belly_hurts", "belly_aches", "belly_rests"),
+        entity("belly", tag("belly"), {"reserve.Reserve": {
+            "kind": "heat", "amount": 0, "max": ACHES, "drain": 1, "empty_action": "belly_rests"}}),
+        *[entity(None, on(start, "belly", AMOUNT, ACHES)) for start in ("raw_drunk", "belly_aches")],
+        entity(None, on("belly_aches", "hunger", drain, round(SICK * DRAIN["hunger"], 5)), fed),
+        entity(None, on("belly_rests", "hunger", drain, DRAIN["hunger"]), fed),
+    ]
+
+
 def meals():
-    """A fish off the spit (eats) and the bowl at the fire (drinks) feed by themselves. C (consume) takes what one
-    carries, only what is wanted: water first, else a coconut; a shellfish, else a dried fish; a coconut too when there
-    is neither."""
+    """A fish off the spit (eats) feeds by itself, as does each drink. C (consume) drinks from the gourd, and takes what one
+    carries to eat, only what is wanted: a shellfish, else a dried fish; a coconut too when there is neither."""
     def take(action, kind, done, refused, *when):
         return entity(None, {"reserve.Purchase": {"action": action, "kind": kind, "price": 1, "done_action": done,
                                                   "refused_action": refused}}, *when)
@@ -120,10 +136,8 @@ def meals():
     return [
         *made,
         *[entity(None, add("eats", need, AMOUNT, value)) for need, value in FISH.items()],
-        *[entity(None, add("drinks", need, AMOUNT, value)) for need, value in BOWL.items()],
         *[entity(None, add("eats_shell", need, AMOUNT, value)) for need, value in SHELL.items()],
-        take("consume", "water", "drank_water", "no_water", while_on("wants_drink")),
-        take("no_water", "coconut", "drank_nut", "nothing_to_eat"),
+        take("consume", "gourd_water", "drank_water", "gourd_empty", while_on("has_gourd")),
         # A stock the game does not keep costs nothing: shellfish are only offered while some are known to be held.
         flag("holds_shell", "shell_held", "no_shell_held"),
         entity(None, watch("shell", AMOUNT, "shell_held", 0.5, 10_000, once=False)),
@@ -133,7 +147,7 @@ def meals():
              while_on("wants_food", also="holds_shell", also_inverse=True)),
         take("no_dried", "coconut", "drank_nut", "nothing_to_eat", while_on("wants_drink", True)),
         *[entity(None, add(action, need, AMOUNT, value)) for action, gives in (
-            ("drank_water", WATER), ("drank_nut", COCONUT), ("ate_dried", FISH)) for need, value in gives.items()],
+            *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], ("drank_nut", COCONUT), ("ate_dried", FISH)) for need, value in gives.items()],
     ]
 
 
@@ -189,7 +203,9 @@ def fainting():
 def spared():
     """While the great fire is answered, and from the moment the house stands, the gauges stop: no one drops in the
     middle of a scene. One that is nearly empty is brought back above the thought first, so the view is clear."""
-    made = []
+    made = [flag("gauges_rest", "gauges_stop", "gauges_go")]
+    for start, end in SPARED:
+        made += [entity(None, press(start, "gauges_stop"))] + ([entity(None, press(end, "gauges_go"))] if end else [])
     for need, rate in DRAIN.items():
         low = f"{need}_low"
         made += [flag(low, low, f"{need}_fine"),
@@ -245,7 +261,7 @@ def sack_prefab(model="sac_affaires"):
 
 def everything(at):
     """at: the places of the story (story.places), with where one woke on the first morning under "start"."""
-    return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *sack(),
+    return [*gauges(), *test_hook(), *nights(), *belly(), *meals(), *blur(), *fainting(), *spared(), *sack(),
             spot("wake_on_the_beach", at["start"], BEACH)]
 
 
@@ -281,13 +297,19 @@ def screen(hud):
                                                    ("thirst", "drop", (127, 184, 216)))):
         made += hud.gauge(None, need, AMOUNT, high=FULL, at=(0, 1), dy=-29 - 42 * (1 - row), length=126, colour=colour,
                           dx=126, picture=picture, beats=SPOKEN, size=34, thick=8)
-    # How to drink what is carried, said once thirst shows, until it has been done.
-    made += [entity("help_consume", tag("help_consume"), on_screen(0.5, 1, 0, -58),
-                    hud.text("help.consume", 17, (236, 240, 242), (0.5, 0.5)),
-                    hud.frame("pill", (16, 6), layer=hud.look.layer - 1), hud.when("thirst", AMOUNT, 0, 60)),
+    made += hud.gauge(None, "gourd_water", AMOUNT, high=3, at=(0, 1), dy=-29, length=54, colour=(127, 184, 216), dx=262,
+                      picture="gourd", size=32, thick=8, when=hud.when("has_gourd", "toggle.Toggle.on"))
+    # What the water is like, and where it is.
+    for words, action in (("raw_water", "drinks_spring"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
+                          ("pot_waits", "boiled"), ("gourd_made", "gourd_made")):
+        made += hud.news(f"say.{words}", action, size=27, seconds=3, at=(0.5, 0.42), colour=(236, 232, 222))
+    # How to drink from the gourd, said once there is something in it, until it has been done.
+    made += [entity("help_consume", tag("help_consume"), on_screen(0, 1, 222, -71),
+                    hud.text("help.gourd", 17, (236, 240, 242), (0, 0.5)),
+                    hud.frame("pill", (16, 6), layer=hud.look.layer - 1), hud.when("gourd_water", AMOUNT, 1, 9)),
              *[entity(None, on(done, "help_consume", "bind.ShownWhen.max", -1))
-               for done in ("drank_water", "drank_nut", "ate_dried")]]
-    for gain, actions in (("drank", ("drank_water", "drank_nut")), ("ate", ("ate_dried", "eats_shell"))):
+               for done in ("drank_water",)]]
+    for gain, actions in (("drank", ("drank_water", "drinks", "drank_nut")), ("ate", ("ate_dried", "eats_shell"))):
         for action in actions:
             made += hud.news(f"gain.{gain}", action, size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222))
     return made

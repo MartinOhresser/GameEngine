@@ -77,6 +77,20 @@ TEST_CASE("phase: a transition only applies from the phases it lists") {
     CHECK(scene.current() == play);
 }
 
+TEST_CASE("phase: of several ways open to one action, the lowest order is taken") {
+    Scene scene;
+    // Written in any order: what counts is their order field, among those that are not switched off.
+    CHECK(scene.app.world().insert(scene.app.world().spawn(), phase::Transition{0, 0, true, paused, 3}));
+    const auto first = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(first, phase::Transition{0, 0, true, won, 1}));
+    scene.press("win");
+    CHECK(scene.current() == won);
+
+    CHECK(scene.app.world().insert(first, transform2d::Disabled{}));
+    scene.press("win");
+    CHECK(scene.current() == paused);
+}
+
 TEST_CASE("phase: an entity shown in some phases is hidden in the others") {
     Scene scene;
     scene.with_transition(0, 0, true, won);

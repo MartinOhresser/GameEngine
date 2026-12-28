@@ -129,9 +129,9 @@ void stow_one(ecs::World& world, ecs::Entity entity, Stash& stash) {
             continue;
         }
         if (put) {
-            moved_in += move_stock(world, theirs, mine, stash.amount);
+            moved_in += move_stock(world, theirs, mine, stash.put_amount);
         } else if (take) {
-            moved_out += move_stock(world, mine, theirs, stash.amount);
+            moved_out += move_stock(world, mine, theirs, stash.take_amount);
         }
     }
     stash.held = 0.0F;

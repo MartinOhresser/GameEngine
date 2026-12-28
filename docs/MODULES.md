@@ -135,7 +135,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 
 ```json
 {"components": {"reserve.Stash": {"put": "deposer", "store": "stock", "carrier": "porte"}}},
-{"components": {"reserve.Stash": {"take": "reprendre_bois", "store": "stock", "carrier": "porte", "kind": "wood", "amount": 1}}}
+{"components": {"reserve.Stash": {"take": "reprendre_bois", "store": "stock", "carrier": "porte", "kind": "wood", "take_amount": 1}}}
 ```
 
 **Un outil qui s'use** (`reserve.Wear`) : n'activer l'entité que tant que l'outil est en main (`toggle`, `phase`). Au bout de `uses` coups, un exemplaire quitte le stock ; `left` (de 1 à 0) sert de jauge.
@@ -153,10 +153,10 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
   {"components": {"build3d.Heap": {"kind": "plank", "above": 6}, "model3d.Model": {"model": "tas_planches"}}}]}
 ```
 
-**Démolir** (`build3d.Salvage`, sur l'entité du `Site`) : une part tirée entre `low` et `high` de chaque ressource revient. « Avec le bon outil » est l'affaire de `strike3d` : une partie bâtie est un `Sturdy` de la matière voulue (l'`Edge` de l'outil la choisit), qui verse ses coups dans `Salvage.effort`.
+**Démolir** (`build3d.Salvage`, sur l'entité du `Site`) : une part tirée entre `low` et `high` de chaque ressource revient. « Avec le bon outil » est l'affaire de `strike3d` : une partie bâtie est un `Sturdy` de la matière voulue (l'`Edge` de l'outil la choisit), qui verse ses coups dans `Salvage.effort`. La part revient à `carrier` tant que sa limite de poids le permet, le reste à `to`.
 
 ```json
-{"components": {"build3d.Site": {"stages": 1}, "build3d.Salvage": {"low": 0.2, "high": 0.5, "work": 4, "to": "porte", "action": "demoli"}},
+{"components": {"build3d.Site": {"stages": 1}, "build3d.Salvage": {"low": 0.2, "high": 0.5, "work": 4, "carrier": "porte", "to": "stock", "action": "demoli"}},
  "parts": [{"components": {"build3d.InStage": {"first": 1}, "collision3d.Box": {"width": 2, "height": 2, "depth": 2},
    "strike3d.Sturdy": {"material": "wood", "strength": 0},
    "strike3d.Yield": {"field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}}}]}

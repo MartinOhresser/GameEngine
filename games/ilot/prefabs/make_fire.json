@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 8,
+      "order": 9,
       "picture": 9,
       "refused_action": "book_refused",
       "title": "plan.fire",
@@ -20,7 +20,7 @@
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 4, "order": 0, "picture": 10, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 4, "order": 0, "picture": 9, "later": true}}
     }
   ]
 }

@@ -213,6 +213,29 @@ TEST_CASE("input map: problems say where and why") {
                    "listed twice"));
 }
 
+TEST_CASE("input map: each way of the wheel drives its own action") {
+    const auto result = ge::platform::parse_input_map(R"({"schema_version": 1, "bindings": [
+        {"action": "next", "sources": {"mouse:wheel_down": 1}},
+        {"action": "previous", "sources": {"mouse:wheel_up": 1}}]})",
+                                                      "input.json");
+    REQUIRE(result.ok());
+    CHECK(ge::platform::is_motion_source("mouse:wheel_up"));
+    RawState raw;
+    raw.add("mouse:wheel", -2.0F);
+    LiveInput live;
+    result.map.apply(raw, live);
+    auto motions = live.take_motions();
+    CHECK(motions["next"] == 2.0F);
+    CHECK(!motions.contains("previous"));
+
+    raw.clear_motions();
+    raw.add("mouse:wheel", 1.0F);
+    result.map.apply(raw, live);
+    motions = live.take_motions();
+    CHECK(motions["previous"] == 1.0F);
+    CHECK(motions["next"] == 0.0F); // back to rest, for one tick
+}
+
 TEST_CASE("input map: the mouse's motion is a motion, not clamped, also through a chord") {
     const auto result = ge::platform::parse_input_map(R"({"schema_version": 1, "bindings": [
         {"action": "look_x", "sources": {"mouse:dx": 0.5}},

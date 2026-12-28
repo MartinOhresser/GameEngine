@@ -49,7 +49,7 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "water", "shell", "stick", "spit")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick", "spit")}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
 # language, the control it gives a key to, and True for the negative side of its axis.
@@ -117,10 +117,10 @@ def works():
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
 GOLD_INK = (255, 216, 138)
-CARRIED = {kind: picture for kind, picture in STORES.items() if kind != "water"}
+CARRIED = {kind: picture for kind, picture in STORES.items()}
 # From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
 TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), (f"wear_{tool}", "reserve.Wear.left")) for tool, picture in (
-    ("axe", "hatchet"), ("pick", "pick"), ("mallet", "mallet"), ("rod", "rod"))]
+    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"))]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -137,9 +137,6 @@ def thoughts():
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
-        entity("hush", {"dialogue.Line": {"talk": "hush", "text": "hud.space", "hold": 0.02}}),
-        *[entity(f"hush_{said}", {"dialogue.Start": {"action": action, "talk": "hush", "on": "thoughts", "busy": 2}})
-          for action, said in words.MEETINGS.items()],
     ]
 
 
@@ -152,7 +149,7 @@ def talk():
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done"}
+LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done", "pick": "chipped"}
 
 
 def helps():
@@ -186,15 +183,15 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
+        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("keel", "keel_reached"),
-        *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
+        *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_loaded", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *helps(), *beginning.screen(hud),

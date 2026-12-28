@@ -1603,6 +1603,11 @@
             "worked": {
               "type": "number"
             },
+            "carrier": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "to": {
               "type": "integer",
               "minimum": 0,
@@ -2953,6 +2958,11 @@
               "maximum": 4294967295
             },
             "closed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "yields_to": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -7953,6 +7963,11 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
             }
           },
           "additionalProperties": false
@@ -9722,7 +9737,10 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "amount": {
+            "put_amount": {
+              "type": "number"
+            },
+            "take_amount": {
               "type": "number"
             },
             "held": {
@@ -16618,6 +16636,11 @@
                   "worked": {
                     "type": "number"
                   },
+                  "carrier": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "to": {
                     "type": "integer",
                     "minimum": 0,
@@ -17968,6 +17991,11 @@
                     "maximum": 4294967295
                   },
                   "closed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "yields_to": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -22968,6 +22996,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
                   }
                 },
                 "additionalProperties": false
@@ -24737,7 +24770,10 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "amount": {
+                  "put_amount": {
+                    "type": "number"
+                  },
+                  "take_amount": {
                     "type": "number"
                   },
                   "held": {

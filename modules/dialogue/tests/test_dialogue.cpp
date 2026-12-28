@@ -380,6 +380,35 @@ TEST_CASE("dialogue: busy: a call is left aside, waits its turn or cuts in") {
     CHECK(scene.said() == fine);
 }
 
+TEST_CASE("dialogue: a conversation leaves the floor to another, then says what had to wait") {
+    Scene scene;
+    dialogue::Conversation mind;
+    mind.speed = 0.0F;
+    mind.yields_to = 7U;
+    const auto thoughts = scene.put(mind, tag::Tag{9U});
+    CHECK(scene.app.world().insert(scene.talk, tag::Tag{7U}));
+    scene.line(greeting, 0, hello);
+    scene.line(secret, 0, fine);
+    scene.start(greeting);
+    const auto thought = scene.start(secret, call);
+    scene.get<dialogue::Start>(thought).on = 9U;
+    scene.get<dialogue::Start>(thought).busy = 2U;
+    const auto open = [&] { return scene.get<dialogue::Conversation>(thoughts).open; };
+    scene.press("call");
+    CHECK(open());
+    scene.press("speak"); // someone speaks: the thought is cut short
+    CHECK(scene.state().open);
+    CHECK(!open());
+    scene.press("call"); // it waits, though it would cut in on its own conversation
+    CHECK(!open());
+    CHECK(scene.get<dialogue::Start>(thought).waiting);
+    scene.press("advance"); // the talk is over
+    CHECK(!scene.state().open);
+    scene.run(3);
+    CHECK(open());
+    CHECK(!scene.get<dialogue::Start>(thought).waiting);
+}
+
 TEST_CASE("dialogue: a line without a text only sorts out where to go") {
     Scene scene;
     const auto fork = scene.line(greeting, 0, none);

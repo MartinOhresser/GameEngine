@@ -14,7 +14,7 @@ from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG = 40                         # kilos one can carry
-CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit", "water")
+CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
 TOOLS = ("axe", "pick", "mallet", "rod")      # one of each at hand, the others in the stores
@@ -68,7 +68,7 @@ def stores():
 
 def doors():
     return [entity(f"door_{kind}", {"reserve.Stash": {
-        "store": "stores", "carrier": "carried", "kind": kind, "amount": LOADS.get(kind, 1), "take": f"takes_{kind}", "take_action": f"took_{kind}"}})
+        "store": "stores", "carrier": "carried", "kind": kind, "take_amount": LOADS.get(kind, 1), "take": f"takes_{kind}", "take_action": f"took_{kind}"}})
         for kind in (*KEPT, *TOOLS)]
 
 

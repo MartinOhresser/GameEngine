@@ -7,8 +7,8 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "buildings",
-      "order": 5,
-      "picture": 14,
+      "order": 6,
+      "picture": 15,
       "refused_action": "book_refused",
       "title": "plan.bench",
       "text": "plan.bench.words",

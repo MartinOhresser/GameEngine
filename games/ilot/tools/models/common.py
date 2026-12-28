@@ -195,10 +195,12 @@ def thatch_roof(gen, width: float, depth: float, height: float, overhang: float 
     return thatch, merge(*poles), merge(*ties)
 
 
-def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CCB0, way=(0.34, -0.78, 0.52)):
+def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CCB0, way=(0.34, -0.78, 0.52),
+         thumb_to: float = 118.0):
     """A right hand closed around a handle of the given radius standing on the y axis, gripping at
     height grip, with its forearm going way from the wrist (down and back to the viewer, +z):
-    [(mesh, material)]."""
+    [(mesh, material)]. thumb_to is the angle round the handle where the thumb ends (it starts at 35): less
+    on something thick, so that the thumb keeps a thumb's length."""
     tone = lin(SKINS[skin])
 
     def around(angle, y, r):
@@ -216,7 +218,7 @@ def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CC
         angles = (18, -35, -90, -145, -192, -236 + 8 * k)
         path = [around(a, y - 0.0016 * i, radius + thick * (1.35 if i == 0 else 0.85)) for i, a in enumerate(angles)]
         flesh.append(pieces.sweep(path, [thick * f for f in (1.1, 1.05, 1.0, 0.95, 0.88, 0.72)], sides=6))
-    thumb = [around(a, grip + dy, radius + r) for a, dy, r in
+    thumb = [around(35 + (a - 35) * (thumb_to - 35) / 83, grip + dy, radius + r) for a, dy, r in
              ((35, 0.0, 0.024), (64, 0.022, 0.018), (92, 0.031, 0.0185), (118, 0.027, 0.0175))]
     flesh.append(pieces.sweep(thumb, (0.019, 0.0145, 0.012, 0.0085), sides=6))
     wrist = np.array(around(30, grip - 0.035, radius + 0.022))

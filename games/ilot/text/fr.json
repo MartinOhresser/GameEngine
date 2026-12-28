@@ -84,6 +84,7 @@
     "say.boat_begun": "La barque de l'épave a retrouvé un charpentier",
     "help.mallet": "Clic gauche : frapper",
     "hud.bring": "{key:use}  Apporter",
+    "help.pick": "{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
     "do.store": "Déposer",
     "do.takes_wood": "Prendre des rondins",
     "do.takes_stick": "Prendre des bâtons",

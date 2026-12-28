@@ -129,7 +129,7 @@
     },
     {
       "name": "Stash",
-      "description": "A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. With store (a tag.Tag) it is instead a door to the stocks of the entity that answers to it: a store that several places give onto, the same from each, and that outlives them. When put is pressed, what the stocks of carrier (a tag.Tag; none: its owner, else the shared stocks) hold above their floor goes into it, as far as it has room; when take is pressed, it goes back, as far as the carrier has room (see Load), and what does not fit stays. Only of kind (none: every kind), and no more than amount of each at a press (0: all). A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.",
+      "description": "A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. With store (a tag.Tag) it is instead a door to the stocks of the entity that answers to it: a store that several places give onto, the same from each, and that outlives them. When put is pressed, what the stocks of carrier (a tag.Tag; none: its owner, else the shared stocks) hold above their floor goes into it, as far as it has room; when take is pressed, it goes back, as far as the carrier has room (see Load), and what does not fit stays. Only of kind (none: every kind), and no more than put_amount or take_amount of each at a press (0: all), so one press may leave everything and another take back one. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.",
       "replicable": true,
       "fields": [
         { "name": "put", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -139,7 +139,8 @@
         { "name": "store", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "carrier", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "kind", "type": "u32", "default": 4294967295, "ref": "resource" },
-        { "name": "amount", "type": "f32", "default": 0 },
+        { "name": "put_amount", "type": "f32", "default": 0 },
+        { "name": "take_amount", "type": "f32", "default": 0 },
         { "name": "held", "type": "f32", "default": 0 }
       ]
     }

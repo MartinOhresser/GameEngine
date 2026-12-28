@@ -463,18 +463,6 @@
       }
     },
     {
-      "name": "raw_pot",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.9},
-        "collision3d.Sphere": {"radius": 0.8},
-        "interact3d.Usable": {"prompt": "do.drink", "action": "raw"},
-        "toggle.ActiveBy": {"toggle": "pot_raw_1", "also": "fire_lit_1"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
       "name": "pot_on_fire",
       "components": {
         "transform3d.Position": {},
@@ -507,8 +495,19 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.9},
         "collision3d.Sphere": {"radius": 0.8},
-        "interact3d.Usable": {"prompt": "do.drink", "action": "drinks_1"},
-        "toggle.ActiveBy": {"toggle": "to_drink_1"},
+        "interact3d.Usable": {"prompt": "do.gourd", "action": "fills_from_pot"},
+        "toggle.ActiveBy": {"toggle": "pot_ready_1", "also": "gourd_wants"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.9},
+        "collision3d.Sphere": {"radius": 0.8},
+        "interact3d.Usable": {"prompt": "do.drink", "action": "sips_pot"},
+        "toggle.ActiveBy": {"toggle": "pot_ready_1", "also": "gourd_wants", "also_inverse": true},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }

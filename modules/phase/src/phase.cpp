@@ -39,14 +39,16 @@ void transition(ecs::World& world) {
         return;
     }
     std::optional<std::uint32_t> next;
+    std::int32_t order = 0; // of the transition taken so far
     world.each<const Transition>([&](ecs::Entity entity, const Transition& change) {
-        if (next || world.has<transform2d::Disabled>(entity) ||
+        if ((next && change.order >= order) || world.has<transform2d::Disabled>(entity) ||
             change.action >= names->names.size() ||
             !actions->pressed(names->names[change.action])) {
             return;
         }
         if (change.from_any || in_set(change.from, *current)) {
             next = change.to;
+            order = change.order;
         }
     });
     if (!next) {

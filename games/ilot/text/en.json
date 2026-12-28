@@ -84,6 +84,7 @@
     "say.boat_begun": "The wreck's boat has a carpenter again",
     "help.mallet": "Left click: strike",
     "hud.bring": "{key:use}  Bring",
+    "help.pick": "{key:act}: break stone     {key:next_tool}: change tool",
     "do.store": "Put it all down",
     "do.takes_wood": "Take logs",
     "do.takes_stick": "Take sticks",

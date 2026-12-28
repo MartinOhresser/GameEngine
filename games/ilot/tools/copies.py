@@ -69,7 +69,8 @@ def numbered(things, names, number):
     """These things with the number after each of these names."""
     def renamed(node, key=None):
         if isinstance(node, dict):
-            return {at: renamed(value, at) for at, value in node.items()}
+            # (a Transfer names stocks by their kind)
+            return {at: value if at == "reserve.Transfer" else renamed(value, at) for at, value in node.items()}
         if isinstance(node, list):
             return [renamed(value, key) for value in node]
         return f"{node}_{number}" if isinstance(node, str) and key not in OTHERS and node in names else node

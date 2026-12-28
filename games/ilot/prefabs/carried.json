@@ -98,13 +98,6 @@
       }
     },
     {
-      "name": "water",
-      "components": {
-        "tag.Tag": {"tag": "water"},
-        "reserve.Reserve": {"kind": "water", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0}
-      }
-    },
-    {
       "name": "tool_axe",
       "components": {
         "tag.Tag": {"tag": "tool_axe"},

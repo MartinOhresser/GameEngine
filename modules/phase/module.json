@@ -16,13 +16,14 @@
     },
     {
       "name": "Transition",
-      "description": "When the action is pressed, the current phase becomes to, if the current phase is one of from (a set of phases) or from_any is on. Any number of entities can carry one: a button of a menu, a Watch's action, a key. A transform2d.Disabled one does nothing (a tool not found yet, a door still locked).",
+      "description": "When the action is pressed, the current phase becomes to, if the current phase is one of from (a set of phases) or from_any is on. Any number of entities can carry one: a button of a menu, a Watch's action, a key. A transform2d.Disabled one does nothing (a tool not found yet, a door still locked). Among several that the same tick could apply, the one with the lowest order wins: an action that goes to the first of several places that is open.",
       "replicable": false,
       "fields": [
         { "name": "action", "type": "u32", "default": 0, "ref": "action" },
         { "name": "from", "type": "u32", "default": 0, "ref_set": "phase" },
         { "name": "from_any", "type": "bool", "default": true },
-        { "name": "to", "type": "u32", "default": 0, "ref": "phase" }
+        { "name": "to", "type": "u32", "default": 0, "ref": "phase" },
+        { "name": "order", "type": "i32", "default": 0 }
       ]
     },
     {

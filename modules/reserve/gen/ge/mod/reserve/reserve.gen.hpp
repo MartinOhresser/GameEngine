@@ -209,7 +209,7 @@ struct Ladder {
     [[nodiscard]] friend bool operator==(const Ladder&, const Ladder&) = default;
 };
 
-/// A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. With store (a tag.Tag) it is instead a door to the stocks of the entity that answers to it: a store that several places give onto, the same from each, and that outlives them. When put is pressed, what the stocks of carrier (a tag.Tag; none: its owner, else the shared stocks) hold above their floor goes into it, as far as it has room; when take is pressed, it goes back, as far as the carrier has room (see Load), and what does not fit stays. Only of kind (none: every kind), and no more than amount of each at a press (0: all). A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.
+/// A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. With store (a tag.Tag) it is instead a door to the stocks of the entity that answers to it: a store that several places give onto, the same from each, and that outlives them. When put is pressed, what the stocks of carrier (a tag.Tag; none: its owner, else the shared stocks) hold above their floor goes into it, as far as it has room; when take is pressed, it goes back, as far as the carrier has room (see Load), and what does not fit stays. Only of kind (none: every kind), and no more than put_amount or take_amount of each at a press (0: all), so one press may leave everything and another take back one. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.
 struct Stash {
     std::uint32_t put = 4294967295U;
     std::uint32_t take = 4294967295U;
@@ -218,7 +218,8 @@ struct Stash {
     std::uint32_t store = 4294967295U;
     std::uint32_t carrier = 4294967295U;
     std::uint32_t kind = 4294967295U;
-    float amount = 0.0F;
+    float put_amount = 0.0F;
+    float take_amount = 0.0F;
     float held = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
@@ -229,7 +230,8 @@ struct Stash {
         hasher.add(store);
         hasher.add(carrier);
         hasher.add(kind);
-        hasher.add(amount);
+        hasher.add(put_amount);
+        hasher.add(take_amount);
         hasher.add(held);
     }
 

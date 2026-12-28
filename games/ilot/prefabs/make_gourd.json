@@ -1,0 +1,26 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_gourd",
+  "components": {
+    "tag.Tag": {"tag": "make_gourd"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 4,
+      "picture": 11,
+      "refused_action": "book_refused",
+      "title": "make.gourd",
+      "text": "make.gourd.line",
+      "after": "make_rope",
+      "action": "gourd_made"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "coconut", "amount": 1, "order": 0, "picture": 7}}
+    },
+    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4}}}
+  ]
+}

@@ -779,10 +779,24 @@ std::vector<std::pair<std::uint32_t, float>> made_of(ecs::World& world, ecs::Ent
     return kinds;
 }
 
+/// Gives to first what it has room for and the rest to rest; with only one of them, all to it;
+/// with neither, to the shared stocks.
+void give_back(ecs::World& world, std::uint32_t kind, float amount, ecs::Entity first,
+               ecs::Entity rest) {
+    if (first.is_null() || rest.is_null()) {
+        static_cast<void>(reserve::give(world, kind, amount, first.is_null() ? rest : first));
+        return;
+    }
+    const float fits = std::min(amount, reserve::room_of(world, kind, first));
+    static_cast<void>(reserve::give(world, kind, fits, first));
+    static_cast<void>(reserve::give(world, kind, amount - fits, rest));
+}
+
 /// Gives back what a Salvage says of each resource a Site is made of; by: whoever takes it down.
 void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salvage& rule,
              ecs::Entity by) {
-    const ecs::Entity to = rule.to == none ? by : tag::find(world, rule.to);
+    const ecs::Entity first = rule.carrier == none ? by : tag::find(world, rule.carrier);
+    const ecs::Entity rest = rule.to == none ? ecs::Entity{} : tag::find(world, rule.to);
     const float low = std::clamp(rule.low, 0.0F, 1.0F);
     const float high = std::clamp(rule.high, low, 1.0F);
     auto* random = world.resource<Random>();
@@ -792,7 +806,7 @@ void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salv
         if (rule.step > 0.0F) {
             back = std::floor((back / rule.step) + 0.5F) * rule.step;
         }
-        static_cast<void>(reserve::give(world, kind, std::min(back, units), to));
+        give_back(world, kind, std::min(back, units), first, rest);
     }
 }
 

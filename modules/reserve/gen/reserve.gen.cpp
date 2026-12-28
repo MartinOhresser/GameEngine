@@ -824,8 +824,10 @@ void insert_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.carrier = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "kind") {
             component.kind = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "amount") {
-            component.amount = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "put_amount") {
+            component.put_amount = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "take_amount") {
+            component.take_amount = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "held") {
             component.held = ::ge::app::scalar_as<float>(field.value);
         }
@@ -860,8 +862,11 @@ std::optional<::ge::app::Scalar> read_component_9(const ::ge::ecs::World& world,
     if (field == "kind") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->kind)};
     }
-    if (field == "amount") {
-        return ::ge::app::Scalar{static_cast<double>(component->amount)};
+    if (field == "put_amount") {
+        return ::ge::app::Scalar{static_cast<double>(component->put_amount)};
+    }
+    if (field == "take_amount") {
+        return ::ge::app::Scalar{static_cast<double>(component->take_amount)};
     }
     if (field == "held") {
         return ::ge::app::Scalar{static_cast<double>(component->held)};
@@ -904,8 +909,12 @@ bool write_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->kind = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
-    if (field == "amount") {
-        component->amount = ::ge::app::scalar_as<float>(value);
+    if (field == "put_amount") {
+        component->put_amount = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "take_amount") {
+        component->take_amount = ::ge::app::scalar_as<float>(value);
         return true;
     }
     if (field == "held") {
@@ -915,7 +924,7 @@ bool write_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_9_fields{{{"put", "u32", "action", false}, {"take", "u32", "action", false}, {"put_action", "u32", "action", false}, {"take_action", "u32", "action", false}, {"store", "u32", "tag", false}, {"carrier", "u32", "tag", false}, {"kind", "u32", "resource", false}, {"amount", "f32", "", false}, {"held", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_9_fields{{{"put", "u32", "action", false}, {"take", "u32", "action", false}, {"put_action", "u32", "action", false}, {"take_action", "u32", "action", false}, {"store", "u32", "tag", false}, {"carrier", "u32", "tag", false}, {"kind", "u32", "resource", false}, {"put_amount", "f32", "", false}, {"take_amount", "f32", "", false}, {"held", "f32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
