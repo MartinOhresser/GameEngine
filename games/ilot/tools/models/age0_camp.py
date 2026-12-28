@@ -12,7 +12,7 @@ import math
 import numpy as np
 
 from age0 import FISH, PROFILES, barrel, flame, put
-from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CORDE, CUIR, ECORCE, FER,
+from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CORDE, CUIR, EAU_DOUCE, ECORCE, FER,
                     FLAMME, FLAMME_COEUR, FOUGERE, GALET, NOIX, OEIL, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, SABLE, TAU, VOILE, VOILE_SALE, M, Material, Mesh,
                     Model, T, fish, hand, kit, lin, merge, pieces)
@@ -34,7 +34,6 @@ TERRE_MOUILLEE = M("terre_mouillee", 0x4F4A38, 0.7, tint=True)
 HERBE_COLLINE = M("herbe_colline", 0x54833B, 0.95, tint=True)
 EAU_SOURCE = M("eau_source", 0x6DBDBE, 0.06, 0.2, double_sided=True)
 ECUME = M("ecume", 0xF4FBFA, 0.8, double_sided=True)
-EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
 MOUSSE = M("mousse", 0x5C7C3A, 0.95, tint=True)
 POISSON_SECHE = M("poisson_seche", 0xC79A5E, 0.6, double_sided=True)
 PLUMES = M("plumes", 0xFFFFFF, 0.75, double_sided=True)
@@ -448,56 +447,6 @@ def sechoir_poisson(v):
         cords.append(pieces.rope((x, H + 0.02, z), (x, y - 0.1, z), 0.006, segments=2, sides=3))
     catch.add(merge(*fish_), POISSON_SECHE)
     catch.add(merge(*cords), CORDE)
-    return m
-
-
-@kit.model("recuperateur_pluie", lods=2, tags=TAGS + ("camp", "batiment"))
-def recuperateur_pluie(v):
-    """A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water
-    (node 'eau': hide it when the barrel is empty)."""
-    g = v.gen
-    m = Model("recuperateur_pluie")
-    R, H = 0.95, 1.75
-    corners = [np.array((x * R, H + g.uniform(-0.06, 0.1), z * R)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    frame, lines, ties = [], [], []
-    for c in corners:
-        foot = np.array((c[0] * 1.06, 0.0, c[2] * 1.06))
-        frame.append(pieces.sweep([foot, (foot + c) / 2 + g.uniform(-0.02, 0.02, 3), c + (0, 0.1, 0)],
-                                  (0.06, 0.048, 0.04), sides=v.sides(7)))
-        ties.append(lashing((c[0], c[1], c[2]), 0.052, 3, 0.022, 0.009))
-        away = np.array((c[0] * 1.55, 0.05, c[2] * 1.55))
-        lines.append(pieces.rope(c + (0, 0.04, 0), away, 0.012, sag=0.04, segments=4, sides=3))
-        frame.append(pieces.beam(away + (0, -0.05, 0), away + (-c[0] * 0.03, 0.14, -c[2] * 0.03), 0.045, sides=5))
-    m.add(merge(*frame).shaded(g, 0.14), BOIS_FLOTTE)
-    m.add(merge(*lines, *ties).shaded(g, 0.12), CORDE)
-    mouth = np.array((0.0, 1.02, 0.0))
-    n = v.detail(8, 4)
-    verts, faces = [], []
-    rows = v.detail(5, 3)
-    ring = []
-    for k in range(4):
-        a, b = corners[k], corners[(k + 1) % 4]
-        for i in range(n):
-            t = i / n
-            ring.append(a * (1 - t) + b * t + (0, -0.16 * math.sin(math.pi * t), 0) * np.ones(3))
-    count = len(ring)
-    for r in range(rows + 1):
-        u = r / rows
-        for i, p in enumerate(ring):
-            target = mouth + (0.09 * math.cos(math.atan2(p[2], p[0])), 0.0, 0.09 * math.sin(math.atan2(p[2], p[0])))
-            q = p * (1 - u) + target * u
-            q = q + (0, -0.22 * math.sin(math.pi * u), 0) * np.ones(3)
-            verts.append(q)
-    for r in range(rows):
-        for i in range(count):
-            a, b = r * count + i, r * count + (i + 1) % count
-            faces.append((a, b, b + count, a + count))
-    cloth = Mesh(np.array(verts), faces, closed=False).triangulated()
-    m.add(cloth.shaded(g, 0.08), VOILE_SALE)
-    m.add(pieces.sweep([corners[k % 4] for k in range(4)], 0.014, sides=4, closed_path=True), CORDE)
-    put(m.root, barrel(g), T.scale(1.15))
-    m.child("eau").add(pieces.cylinder(0.3, 0.012, 14).moved(0, 0.875, 0), EAU_DOUCE)   # hidden when empty
-    m.socket("eau", T.translate(0, 0.9, 0))
     return m
 
 
