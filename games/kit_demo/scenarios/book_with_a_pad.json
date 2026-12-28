@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "book_with_a_pad",
   "scene": "workshop",
-  "ticks": 90,
+  "ticks": 114,
   "inputs": [
     {
       "tick": 20,
@@ -16,67 +16,67 @@
       "value": 0
     },
     {
-      "tick": 30,
+      "tick": 54,
       "action": "book_next",
       "value": 1
     },
     {
-      "tick": 31,
+      "tick": 55,
       "action": "book_next",
       "value": 0
     },
     {
-      "tick": 36,
+      "tick": 60,
       "action": "menu_down",
       "value": 1
     },
     {
-      "tick": 37,
-      "action": "menu_down",
-      "value": 0
-    },
-    {
-      "tick": 42,
-      "action": "menu_down",
-      "value": 1
-    },
-    {
-      "tick": 43,
+      "tick": 61,
       "action": "menu_down",
       "value": 0
     },
     {
-      "tick": 50,
+      "tick": 66,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 67,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 74,
       "action": "accept",
       "value": 1
     },
     {
-      "tick": 51,
+      "tick": 75,
       "action": "accept",
       "value": 0
     },
     {
-      "tick": 70,
+      "tick": 94,
       "action": "accept",
       "value": 1
     },
     {
-      "tick": 71,
+      "tick": 95,
       "action": "accept",
       "value": 0
     }
   ],
   "expect": [
     {
-      "at": 60,
+      "at": 84,
       "check": "craft_book_rules.recipes.Book.followed != 0"
     },
     {
-      "at": 60,
+      "at": 84,
       "check": "shelter.recipes.Recipe.times == 0"
     },
     {
-      "at": 80,
+      "at": 104,
       "check": "craft_book_rules.recipes.Book.followed == 0"
     }
   ]

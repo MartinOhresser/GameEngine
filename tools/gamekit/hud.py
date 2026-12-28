@@ -274,7 +274,7 @@ class Hud:
         while it is held, worn)]. worn: the (tag, field) of what is left of it, from 0 to 1, a line under its picture that
         shortens and reddens; None for a tool that does not wear."""
         look, made = self.look, []
-        dy = -look.edge_gap - 74 if dy is None else dy
+        dy = -look.edge_gap - 82 if dy is None else dy      # (clear of the two lines of what is carried)
         for order, (picture, has, held, worn) in enumerate(tools):
             if picture not in self.things:
                 self.things.append(picture)
