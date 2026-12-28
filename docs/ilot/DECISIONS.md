@@ -271,4 +271,5 @@ Conséquences, réglées par défaut :
 - **La nourriture du grand feu est ce qui est en réserve et se mange** : noix de coco et poissons séchés, une part chacun. Elle doit y être, et elle y reste.
 - **Une broche prend une place du feu, la marmite l'autre** : un feu qui porte une broche refuse la marmite, et il faut un second feu. Faire bouillir coûte un bâton.
 - **Rien ne s'épuise.** Les pierres du rivage reviennent en 7 à 12 minutes et les bâtons en 4 à 8, comme déjà les noix, les palmiers et les rochers : dès qu'on s'en éloigne, et jamais là où quelque chose est bâti. Un outil cassé se refait donc toujours.
+- **La pierre était ce qui durait le plus** au grand feu et à la maison. Les coûts de Martin restent ; un rocher donne 8 pierres au lieu de 6 et revient en 8 minutes au lieu de 15, et six rochers de plus sont derrière le camp.
 - **Le chantier passe avant le caillou.** Tant qu'on porte de quoi le nourrir, la touche dépose, même si une pierre traîne au milieu.

@@ -26,8 +26,8 @@ STAGES = [{"stone": 20}, {"stone": 40}, {"plank": 20, "wood": 12}, {"leaf": 8}]
 HOUSE = {kind: sum(stage.get(kind, 0) for stage in STAGES) for kind in ("stone", "plank", "wood", "leaf")}
 GROUND = (6.2, 5.2)             # metres it takes
 UNEVEN = 1.1                    # how far the ground may go up and down under it: it is levelled
-A_ROCK, BLOWS = 3, 5            # stones in each half of a rock, and the blows that split it
-SPLITS = 900                    # seconds before another one is there
+A_ROCK, BLOWS = 4, 5            # stones in each half of a rock, and the blows that split it
+SPLITS = 480                    # seconds before another one is there
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
 YAW, RATE, SET = "fps3d.Look.yaw", "tween2d.Settle.rate", "animation3d.Animator.set"
@@ -217,11 +217,12 @@ def rock():
 
 
 def rocks(start):
-    """Along the beach, more of them to the south, where there is room for a house. There are enough stones without a
+    """Along the beach, more of them to the south, where there is room for a house, and some behind the camp. There are enough stones without a
     second round, and another rock comes in time where one was split, once nobody is there to see it."""
     x, z = start
     spots = [(x + 5, z + 7), (x + 1.5, z + 13), (x + 7.5, z + 14), (x + 3, z + 22), (x + 10, z + 23), (x - 4.5, z + 26), (x + 6, z + 29),
-             (x, z + 32), (x + 3, z + 3.5), (x + 4, z - 57), (x + 2, z - 64), (x + 4, z - 70)]
+             (x, z + 32), (x + 3, z + 3.5), (x + 4, z - 57), (x + 2, z - 64), (x + 4, z - 70),
+             (x - 15, z - 24.5), (x - 13.5, z - 17), (x - 12, z - 37), (x - 9, z - 37.5), (x - 7.5, z - 46), (x - 11, z - 45)]     # (behind the camp)
     return [entity(f"rock_{i + 1}", on_ground(at), tag(f"rock_{i + 1}"), {
         "transform3d.Rotation": {"yaw": 70 * i % 360},
         "renew.Spot": {"prefab": "rock", "after": SPLITS, "source": "walker", "away": 25, "spent": "strike3d.Sturdy.broken",

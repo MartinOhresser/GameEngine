@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Plays games/ilot with gerun --play, as a player who sees where they are, and writes its scenarios.
 
-    python3 games/ilot/tools/play.py path/to/gerun [part of a scenario's name] [--keep] [--from part]
+    python3 games/ilot/tools/play.py path/to/gerun [part of a scenario's name] [--keep] [--from part] [--trips]
 
 Where a walk ends, when a fish bites and how it pulls depend on the relief and on the seed: this player looks at
 the game as it goes, decides, and what it did is kept as a scenario. Run it again after a change of the rules or of the places, then run
 make_game.py, which lists the scenarios in the manifest. Without --keep nothing is written: it only plays, and says how long each part
 takes. Each part leaves its play beside gerun (plays/): with --from piles_up, the great fire is played from there, without the hour
-that comes before it. No library needed.
+that comes before it. With --trips, each trip to a site is told. No library needed.
 """
 
 import json
@@ -25,7 +25,7 @@ SCENARIOS = GAME / "scenarios"
 RELIEF, STEP = GAME / "grids" / "heights.json", 3.0  # metres between two of its numbers
 SPEED = 4.2 / 60  # metres a tick
 EYE = 0.8
-KEEPS = "--keep" in sys.argv
+KEEPS, TELLS = "--keep" in sys.argv, "--trips" in sys.argv
 FROM = sys.argv.pop(sys.argv.index("--from") + 1) if "--from" in sys.argv else ""
 
 
@@ -68,7 +68,7 @@ class Player:
         self.refused = set()                                # what could not be taken: something stands before it
         # What the age asks of whoever plays it.
         self.waited = self.trips = self.felled = self.lost = self.broken = self.nights = 0
-        self.lowest, self.unreached = 100, []
+        self.lowest, self.unreached, self.fainted, self.stormed = 100, [], 0, False
         self.places = {one["name"]: one["components"]["transform3d.Position"]
                        for one in uncommented(GAME / "scenes" / "age_0.json")["entities"]
                        if "name" in one and "transform3d.Position" in one.get("components", {})}
@@ -84,7 +84,7 @@ class Player:
             self.wait(60)
 
     # What a play that is taken up has to know, besides what the game does.
-    KNOWN = ("now", "stands", "places", "lying", "halves", "sawn", "houses", "waited", "trips", "felled", "lost", "broken", "nights", "lowest", "unreached")
+    KNOWN = ("now", "stands", "places", "lying", "halves", "sawn", "houses", "waited", "trips", "felled", "lost", "broken", "nights", "lowest", "unreached", "fainted", "stormed")
 
     def left(self, part, kind):
         return Path(self.gerun).parent / "plays" / f"{part}.{kind}"
@@ -205,11 +205,12 @@ class Player:
             self.walks(*min(way)[1:], 0.9)
 
     def go(self, x, z, near=1.4, tries=40):
+        if self.houses:
+            self.around(x, z, near)
         here = self.body()[2]
         if (here - WRECK) * (z - WRECK) < 0 and min(here, z) < WRECK - 1:
             for one in ((WRECK + 6, WRECK - 6) if here > WRECK else (WRECK - 6, WRECK + 6)):
                 self.walks(14.5, one, 2)
-        if self.houses:
             self.around(x, z, near)
         return self.walks(x, z, near, tries)
 
@@ -237,10 +238,10 @@ class Player:
             self.hold("move_y", max(3, int((far - near) / SPEED)), -1).wait(6)
         return self.fail(f"cannot reach {x:.1f}, {z:.1f} (at {body[0]:.1f}, {body[2]:.1f})")
 
-    def to(self, name, near=1.4, over=0.1):
+    def to(self, name, near=1.4, over=0.1, tries=40):
         """Walks to a thing of the scene, and looks at it."""
         at = self.places[name]
-        self.go(at["x"], at["z"], near)
+        self.go(at["x"], at["z"], near, tries)
         return self.look(at["x"], self.height(name) + over, at["z"])
 
     def take(self, *names):
@@ -381,7 +382,7 @@ def picks(p, start, kind, many, far=1e9):
             p.wait(300)     # (they come back)
             continue
         try:
-            p.to(name).press("use")
+            p.to(name, tries=12).press("use")
         except Unreachable:
             p.unreached.append(name)
         if amount(p, kind) <= had:      # something stands before it
@@ -446,7 +447,7 @@ def tool(p, name):
 
 def quarries(p, many):
     """Splits rocks with the pick, and picks up the two halves."""
-    while amount(p, "stone") < many and room(p, "stone") >= 3:
+    while amount(p, "stone") < many and room(p, "stone") >= 4:
         if not p.halves:
             name = there(p, "rock_")
             if name is None:
@@ -517,7 +518,7 @@ def fetches(p, kind, many):
     if kind == "coconut":
         return picks(p, "coconut_", kind, many)
     if kind == "stone":
-        picks(p, "stone_", kind, many, 14 if p.is_on("has_pick") else 1e9)
+        picks(p, "stone_", kind, many, 8 if p.is_on("has_pick") else 1e9)
         return quarries(p, many)
     if kind == "plank":
         return saws(p, many)
@@ -542,7 +543,7 @@ def puts_down(p):
 
 
 # ------------------------------------------------------------------------------------- what is built
-def places_it(p, name, x, z, away):
+def places_it(p, name, x, z, away, known=None):
     """Chooses it in the notebook, seen from away metres, and lays its plan at x, z, or as near as it goes."""
     before = p.see("planner.build3d.Builder.placed")
     spot = lambda dx, dz: p.go(x + dx + away * 0.6, z + dz + away * 0.8, 0.6).look(x + dx, ground(x + dx, z + dz), z + dz)
@@ -552,8 +553,8 @@ def places_it(p, name, x, z, away):
         if p.see("planner.build3d.Builder.why") == 0:
             p.press("act", 2, 30)
             if p.see("planner.build3d.Builder.placed") > before:
-                p.stands[name] = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
-                p.places[name] = dict(zip("xz", p.stands[name]))
+                p.stands[known or name] = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
+                p.places[known or name] = dict(zip("xz", p.stands[known or name]))
                 return p
     return p.fail(f"{name} is not placed, why {p.see('planner.build3d.Builder.why')}")
 
@@ -569,17 +570,19 @@ def brings(p, x, z, near):
     return p
 
 
-def empties(p, keeps):
+def empties(p, keeps, least=10):
     """What this work does not ask for is put down in the stores, once it weighs."""
     more = sum(amount(p, kind) * KILOS[kind] for kind in KILOS if kind not in keeps)
-    return puts_down(p) if more > 10 and "shelter" in p.stands else p
+    return puts_down(p) if more > least and "shelter" in p.stands else p
 
 
 def supplies(p, x, z, takes, near):
     """As many trips as it takes; what weighs most fills the arms, the rest comes with it."""
     left = {kind: many for kind, many in takes.items() if kind in KILOS}       # (food waits in the stores)
     while any(many > 0 for many in left.values()):
+        began, felled = p.now, p.felled
         cares(p)
+        cared = p.now - began
         empties(p, left)
         heavy = False       # one of what weighs a lot at a time
         for kind in sorted(left, key=lambda kind: (kind == "rope", KILOS[kind]), reverse=True):
@@ -587,6 +590,8 @@ def supplies(p, x, z, takes, near):
                 continue
             fetches(p, kind, left[kind])
             heavy = heavy or KILOS[kind] > 1
+        if TELLS:
+            print(f"    {(p.now - began) / 60:4.0f} s ({cared / 60:.0f} s to eat and drink, {p.felled - felled} palms) for {carries(p)}", flush=True)
         brings(p, x, z, near)
         # (what the site says: something may have been put down there on the way)
         asked, left = left, {kind: p.see(f"lack_{kind}.build3d.Shortage.needed") for kind in left}
@@ -631,8 +636,13 @@ def builds(p, name, x, z, away=5, near=3.0, flag=None):
 def cares(p):
     """Drinks and eats before it is urgent."""
     hunger, thirst = p.see("hunger.reserve.Reserve.amount", "thirst.reserve.Reserve.amount")
-    if not p.is_on("fire_lit") or p.see("walker.ride3d.Rider.stage"):       # (nor at the oars)
+    p.fainted = sum(p.see(f"starts_{said}.dialogue.Start.times") or 0 for said in ("woke_alone", "woke_found"))
+    if "fire" not in p.stands or p.see("walker.ride3d.Rider.stage"):       # (nor at the oars)
         return p
+    if p.is_on("storm_rages"):
+        p.stormed = True
+    if not p.is_on("fire_lit_1"):   # the storm put it out
+        rubs(p)
     p.lowest = min(p.lowest, hunger, thirst)
     if thirst < 45:
         drinks(p)
@@ -644,12 +654,20 @@ def cares(p):
 
 
 def drinks(p):
-    """From the gourd; when it is empty, from the pot, filled at the spring and boiled."""
-    if not (p.is_on("has_gourd") and p.see("gourd_water.reserve.Reserve.amount") >= 1):
-        if not p.is_on("pot_ready_1"):
+    """From the gourd; when it is empty, it is filled where rain was caught, or else from the pot, once the water of the
+    spring has boiled in it."""
+    empty = not (p.is_on("has_gourd") and p.see("gourd_water.reserve.Reserve.amount") >= 1)
+    if empty and "rainwater" in p.stands and p.is_on("barrel_full_1"):
+        x, z = p.stands["rainwater"]
+        p.go(x, z, 2.2).look(x, ground(x, z) + 0.9, z).wait(4).press("use", 2, 20)
+    elif empty:
+        name = "fire" if not p.is_on("has_spit_1") else "pot_fire"      # (a spit leaves no room for the pot)
+        if name not in p.stands:
+            lights(p, name, (HEARTH[0] - 3.5, HEARTH[1] - 2.5))
+        if not p.is_on(f"pot_ready_{FIRES[name]}"):
             fills(p)
-            boils(p)
-        x, y, z = fire_over(p)
+            boils(p, name)
+        x, y, z = fire_over(p, name)
         p.go(x, z, 1.7).look(x, y + 0.4, z).wait(4).press("use", 2, 20)
         if not p.is_on("has_gourd"):
             for _ in range(2):
@@ -688,11 +706,13 @@ def fills(p):
     return p
 
 
-def boils(p):
+def boils(p, name):
     """The pot over the fire, for a stick."""
     fetches(p, "stick", 1)
-    x, y, z = fire_over(p)
-    return p.go(x, z, 1.7).look(x, y, z).wait(4).press("use").on("pot_ready_1", 600).wait(10)
+    if not p.is_on(f"fire_lit_{FIRES[name]}"):
+        rubs(p, name)
+    x, y, z = fire_over(p, name)
+    return p.go(x, z, 1.7).look(x, y, z).wait(4).press("use").on(f"pot_ready_{FIRES[name]}", 600).wait(10)
 
 
 # ------------------------------------------------------------------------------- the first age
@@ -708,26 +728,29 @@ def knaps(p):
     return makes(p, "axe").on("has_axe")
 
 
-def lights(p):
+FIRES = {"fire": 1, "pot_fire": 2}      # what the game numbers them
+
+
+def lights(p, name="fire", at=None):
     """The fire, laid at the edge of the sand, its sticks brought, then two of them rubbed until it burns."""
     picks(p, "driftwood_", "stick", 5)
-    places_it(p, "fire", *HEARTH, 2.4)
-    supplies(p, *p.stands["fire"], BOOK["fire"][2], 1.6)
-    return rubs(p)
+    places_it(p, "fire", *(at or HEARTH), 2.4, name)
+    supplies(p, *p.stands[name], BOOK["fire"][2], 1.6)
+    return rubs(p, name)
 
 
-def rubs(p):
-    p.to("fire", 1.7, 0.3)
+def rubs(p, name="fire"):
+    p.to(name, 1.7, 0.3)
     for _ in range(8):
-        if p.is_on("fire_lit"):
+        if p.is_on(f"fire_lit_{FIRES[name]}"):
             break
         p.press("use", 2, 10)
-    return p.on("fire_lit")
+    return p.on(f"fire_lit_{FIRES[name]}")
 
 
-def fire_over(p):
-    at = p.places["fire"]
-    return at["x"], p.height("fire") + 0.5, at["z"]
+def fire_over(p, name="fire"):
+    at = p.places[name]
+    return at["x"], p.height(name) + 0.5, at["z"]
 
 
 def quenches(p):
@@ -831,7 +854,7 @@ def sees(p):
 
 def mends(p):
     """The boards of the wreck and a rope, its page of the notebook, then the hull, which is seen to change each time."""
-    empties(p, BOOK["boat"][2])
+    empties(p, BOOK["boat"][2], 3)     # (all of it in one load)
     if amount(p, "rope") < 1:
         p.take("rope_wreck")
     while amount(p, "plank") < 12:
@@ -994,8 +1017,19 @@ def puts_by(p):
     return p
 
 
+def gleans(p):
+    """The coconuts that have fallen by now, for the stores."""
+    while there(p, "coconut_", 45) and room(p, "coconut"):
+        had = amount(p, "coconut")
+        picks(p, "coconut_", "coconut", had + 1, 45)
+        if amount(p, "coconut") == had and not there(p, "coconut_", 45):
+            break
+    return puts_down(p)
+
+
 def piles_up(p):
     """The great fire: its wood, its stones and its ropes, in many trips."""
+    gleans(p)
     if not p.is_on("has_pick"):
         makes(p, "pick")
     builds(p, "beacon", *BEACON, 5, 2.8, "has_beacon")
@@ -1062,10 +1096,11 @@ def plays(p, upto=None):
             p.leaves(part.__name__)
         began, trips, felled, waited = p.now, p.trips, p.felled, p.waited
         part(p)
-        cares(p)
+        if part is not ends:
+            cares(p)
         print(f"  {part.__name__:<14}{(p.now - began) / 3600:5.1f} min, {p.trips - trips:3} trips, {p.felled - felled:2} palms, "
               f"{(p.waited - waited) / 3600:.1f} min waited; at {p.now / 3600:.1f} min, {p.nights} nights, {p.broken} tools broken, "
-              f"lowest gauge {p.lowest:.0f}" + (f", not reached: {', '.join(p.unreached)}" if p.unreached else ""), flush=True)
+              f"lowest gauge {p.lowest:.0f}, fainted {p.fainted:.0f} times{', a storm' if p.stormed else ''}" + (f", not reached: {', '.join(p.unreached)}" if p.unreached else ""), flush=True)
         if part is upto:
             break
     return p
