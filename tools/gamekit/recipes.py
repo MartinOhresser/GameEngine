@@ -380,9 +380,9 @@ class _Screen:
                 if work.get("why"):
                     self.label(f"{line}_why", work["why"], middle, right + 10, y, 19, self.show(SELECTED), (0, 0.5), colour=pale,
                                wrap=190)
-        self.button(f"{name}_begin", MAKE, "book_craft", ON_PAGE, "paper_button", middle, right, at(206),
+        self.button(f"{name}_begin", MAKE, "book_craft", ON_PAGE, "paper_button", middle, right, at(186),
                     self.show(SELECTED, when=CRAFTABLE), pencil.pencil_box(*ON_PAGE, ink))
-        self.label(f"{name}_begin_label", "kit.work.begin", middle, right, at(206), 23, self.show(SELECTED, when=CRAFTABLE))
+        self.label(f"{name}_begin_label", "kit.work.begin", middle, right, at(186), 23, self.show(SELECTED, when=CRAFTABLE))
         self.on = {}
 
     def box(self, lines):
