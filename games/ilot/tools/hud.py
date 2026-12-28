@@ -57,7 +57,7 @@ CONTROLS = {
     "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
-    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
+    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "home"),
     "tool": ("Changer d'outil", "Change tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
     "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
@@ -91,14 +91,14 @@ def works():
     it is."""
     on = ("scout", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
     site = hud.when("scout", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
-    trough, bar, _ = hud.gauge("hud.strike", "scout", "build3d.Bringer.share", at=(0.5, 0.5), dy=112, when=site)
+    trough, bar, _ = hud.gauge("hud.strike", "scout", "build3d.Bringer.share", at=(0.5, 0.5), dy=98, when=site)
     pill = lambda: hud.frame("pill", (16, 6), layer=hud.look.layer - 1)  # pale sand is often behind these words
-    strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
+    strike = kit.place("site_strike", (0.5, 0.5), 0, 68, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
         **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "scout", out_high=255),
         **hud.when("scout", "build3d.Bringer.missing", 0, 0.5, on)})      # (all of this stage is there)
     lacks = lambda kind: hud.when(f"lack_{kind}", NEEDED, 0.5, also=on)
-    row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
+    row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 136, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
     made = [back, hud.item(row, 0, hud.text("hud.site", hud.look.line), lacks("all"))]
     for order, (kind, picture) in enumerate(STORES.items(), 1):
         if kind not in BUILT_OF:
@@ -112,8 +112,8 @@ def works():
     # What one has of it can be put down, as long as the key does nothing else.
     brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
               *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held"),
-              # Nothing is built yet: it can still be given up (hands.building). Under what the site asks for.
-              *hud.prompt("do.undo", ("hud.key.home", "hud.pad.home"), "undoes", "build3d.Bringer.site", at=(0.5, 0.5), dy=206)]
+              # Nothing is built yet: it can still be given up (hands.building). Under what the site asks for, above what one thinks.
+              *hud.prompt("do.undo", ("hud.key.home", "hud.pad.home"), "undoes", "build3d.Bringer.site", at=(0.5, 0.5), dy=189)]
     # The last thing it asks for, put down, is said.
     ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
              entity(None, press("site_fed", "site_ready", 3), while_on("all_there"))]
