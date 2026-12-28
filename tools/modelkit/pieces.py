@@ -249,7 +249,8 @@ def sweep(path, radius, sides: int = 6, caps: bool = True, closed_path: bool = F
         mesh = weld(mesh)
         mesh.closed = True
         return _outwards(mesh)
-    return loft(rings, caps or radii[0] == 0, caps or radii[-1] == 0)
+    mesh = loft(rings, caps or radii[0] == 0, caps or radii[-1] == 0)
+    return mesh if mesh.closed else mesh.flipped()   # an open loft is not turned by itself
 
 
 def torus(radius: float, tube: float, segments: int = 12, sides: int = 5, arc: float = TAU) -> Mesh:
