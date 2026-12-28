@@ -1403,6 +1403,10 @@ def palmier_entaille_b(v):
     return felling_palm(v, "palmier_entaille_b", 0.22, 1.25, 12)
 
 
+# The bark of logs one handles: lighter than a standing trunk's, so that no side of it goes black.
+ECORCE_CLAIRE = Material("ecorce_claire", 0x8C6A4A, roughness=0.85)
+
+
 @kit.model("buches", variants=2, lods=2, tags=TAGS + ("ressource",))
 def buches(v):
     """Logs to pick up: a small stack (a) or a single split log (b), pale at their cut ends."""
@@ -1413,9 +1417,9 @@ def buches(v):
     for x, y, z in spots:
         L, r = g.uniform(0.62, 0.74), g.uniform(0.09, 0.105)
         turn = T.rotate_y(g.uniform(-0.09, 0.09))
-        bark = pieces.cylinder(r, L, sides, caps=False).painted((1.0, 1.0, 1.0)).shaded(g, 0.2)
+        bark = pieces.cylinder(r, L, sides, caps=False).shaded(g, 0.2)
         lie = T.compose(T.translate(x, max(y, r), z), turn, T.rotate_x(math.pi / 2), T.translate(0, -L / 2, 0))
-        m.add(bark, ECORCE, lie)
+        m.add(bark, ECORCE_CLAIRE, lie)
         for end, way in ((-L / 2, -math.pi / 2), (L / 2, math.pi / 2)):
             face = T.compose(T.translate(x, max(y, r), z), turn, T.translate(0, 0, end), T.rotate_x(way))
             for mesh, mat in cut_face(r * 0.96, sides):
