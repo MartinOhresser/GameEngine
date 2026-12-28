@@ -1956,8 +1956,7 @@
       "sack_taken",
       "nothing_to_eat",
       "woke_found",
-      "woke_found_basile",
-      "hush"
+      "woke_found_basile"
     ],
     "speaker": ["maelle", "me", "basile"],
     "recipe_book": ["craft"],
