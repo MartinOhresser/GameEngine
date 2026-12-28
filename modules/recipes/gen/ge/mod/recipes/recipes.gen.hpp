@@ -118,7 +118,7 @@ struct Recipe {
     [[nodiscard]] friend bool operator==(const Recipe&, const Recipe&) = default;
 };
 
-/// What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, or materials a building site will ask for itself. order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.
+/// What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, or materials a building site will ask for itself. With from (a tag.Tag) it is counted and taken in the stocks of the entity that answers to it (on it or belonging to it) and nowhere else, instead of the maker's: a common store. order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.
 struct Ingredient {
     std::uint32_t kind = 0U;
     float amount = 1.0F;
@@ -127,6 +127,7 @@ struct Ingredient {
     std::uint32_t picture = 0U;
     float have = 0.0F;
     bool enough = false;
+    std::uint32_t from = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
@@ -136,9 +137,25 @@ struct Ingredient {
         hasher.add(picture);
         hasher.add(have);
         hasher.add(enough);
+        hasher.add(from);
     }
 
     [[nodiscard]] friend bool operator==(const Ingredient&, const Ingredient&) = default;
+};
+
+/// What one resource counts for in a sum that Ingredients may ask for: one unit of kind counts as worth units of as (a resource of the game's list that needs no Reserve: meals, fuel value, building stone). An Ingredient whose kind is that as has the sum of all that counts for it (and what a Reserve of that kind itself holds, if there is one): food for a week out of dried meat and nuts. What is summed is only needed, never taken (give such an ingredient keep, to say so). One Counts an entity, anywhere in the scene.
+struct Counts {
+    std::uint32_t kind = 0U;
+    std::uint32_t as = 0U;
+    float worth = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(as);
+        hasher.add(worth);
+    }
+
+    [[nodiscard]] friend bool operator==(const Counts&, const Counts&) = default;
 };
 
 /// The place number index (0 the first) of the recipes of the category the Book of the same book shows, in their order: it selects that recipe when its ui.Button is pressed, when action is pressed or, with on_focus, when its button has the focus (places side by side, so that the focus does not cross them on its way to a button below). On a leaf (Book.places) index counts from its first recipe. The entity is transform2d.Hidden while the book is closed, the place holds no recipe or the category shown is except (none by default: one that is laid out otherwise). An entity carries one of Slot, Tab and Show.

@@ -4,6 +4,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/stats/stats.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -33,6 +34,7 @@ struct Scene {
 
     Scene() {
         transform2d::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
         stats::install(app);
         CHECK(app.module_problems().empty());

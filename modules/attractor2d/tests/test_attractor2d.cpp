@@ -2,6 +2,7 @@
 #include "ge/mod/attractor2d/attractor2d.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -23,6 +24,7 @@ ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
     collision2d::install(app);
+    ge::mod::tag::install(app);
     reserve::install(app);
     attractor2d::install(app);
     CHECK(app.module_problems().empty());

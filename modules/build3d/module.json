@@ -75,7 +75,7 @@
     },
     {
       "name": "Site",
-      "description": "Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.",
+      "description": "Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. With partial, work need not wait for all of a stage: it goes in as far as what has been brought allows (half the materials, half the work), and lacking_action is raised once no more can. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.",
       "replicable": true,
       "fields": [
         { "name": "stages", "type": "u32", "default": 3 },
@@ -94,7 +94,8 @@
         { "name": "share", "type": "f32", "default": 0 },
         { "name": "stage_share", "type": "f32", "default": 0 },
         { "name": "built", "type": "bool", "default": false },
-        { "name": "evolve", "type": "bool", "default": false }
+        { "name": "evolve", "type": "bool", "default": false },
+        { "name": "partial", "type": "bool", "default": false }
       ]
     },
     {
@@ -120,7 +121,7 @@
     },
     {
       "name": "Bringer",
-      "description": "Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something, load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.",
+      "description": "Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something (with ahead: at this stage or one to come, this one served first), load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -138,7 +139,34 @@
         { "name": "missing", "type": "f32", "default": 0 },
         { "name": "share", "type": "f32", "default": 0 },
         { "name": "time", "type": "f32", "default": 1000000 },
-        { "name": "brought", "type": "f32", "default": 0 }
+        { "name": "brought", "type": "f32", "default": 0 },
+        { "name": "ahead", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Salvage",
+      "description": "What taking a Site down (on this entity) gives back: of each resource it is made of (what its Supplies brought, and all they asked for at the stages done), a share drawn at random between low and high, rounded to a whole multiple of step (0: not rounded), given back to the stocks of the entity that answers to the tag.Tag carrier (none: the Bringer that demolishes), as far as its reserve.Load lets it, and what finds no room there to those of the entity that answers to to (none: it is lost). With neither (taken apart by work and no carrier) it all goes to to, else to the game's shared stocks. It is taken down by a Bringer's demolish (which then uses this share and not its refund), or by work: whatever takes it apart adds to effort (a blow of the right tool: a strike3d.Sturdy on a part of the Site, with a strike3d.Yield into this field), and once work of it has been put in (0: never that way) action is raised and the Site goes, with all its parts.",
+      "replicable": true,
+      "fields": [
+        { "name": "low", "type": "f32", "default": 0.2 },
+        { "name": "high", "type": "f32", "default": 0.5 },
+        { "name": "step", "type": "f32", "default": 1 },
+        { "name": "work", "type": "f32", "default": 4 },
+        { "name": "effort", "type": "f32", "default": 0 },
+        { "name": "worked", "type": "f32", "default": 0 },
+        { "name": "carrier", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "to", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" }
+      ]
+    },
+    {
+      "name": "Heap",
+      "description": "What lies on a Site (the one on its transform2d.Owner), brought and not yet built with, of one resource (kind; none: all of them): amount, which goes down as the work goes on and is 0 once built. The entity is there (neither transform2d.Hidden nor Disabled) only while amount is above above: several of them with a rising above show a pile that grows. Give it no InStage as well.",
+      "replicable": false,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 4294967295, "ref": "resource" },
+        { "name": "above", "type": "f32", "default": 0 },
+        { "name": "amount", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -198,10 +226,10 @@
     },
     {
       "name": "build",
-      "description": "Takes the work put into every Site, moves it from stage to stage, and makes what evolves make way.",
+      "description": "Takes the work put into every Site, moves it from stage to stage, makes what evolves make way, and takes down what has been taken apart (Salvage).",
       "stage": "FixedUpdate",
       "reads": ["transform2d.Owner", "Supply", "transform3d.Position", "transform3d.Rotation"],
-      "writes": ["Site"],
+      "writes": ["Site", "Salvage", "reserve.Reserve"],
       "after": ["bring"]
     },
     {
@@ -222,10 +250,10 @@
     },
     {
       "name": "show",
-      "description": "Shows and hides the parts of every Site as its stages go by.",
+      "description": "Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used.",
       "stage": "FixedUpdate",
       "reads": ["InStage", "Site", "transform2d.Owner"],
-      "writes": ["transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Heap", "transform2d.Hidden", "transform2d.Disabled"],
       "after": ["build"]
     }
   ]

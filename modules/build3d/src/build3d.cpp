@@ -5,6 +5,7 @@
 #include "ge/app/time.hpp"
 #include "ge/core/math.hpp"
 #include "ge/core/math3d.hpp"
+#include "ge/core/random.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/build3d/build3d.gen.hpp"
 #include "ge/mod/collision3d/query.hpp"
@@ -712,12 +713,30 @@ ecs::Entity site_in_front(const ecs::World& world, ecs::Entity self, float range
     return met ? site_of(met->entity) : ecs::Entity{};
 }
 
-/// Brings one load to what is missing; how much was brought.
-float bring_load(ecs::World& world, ecs::Entity self, const Bringer& bringer, ecs::Entity entity,
-                 const Site& site) {
-    float room = std::max(bringer.load, 0.0F);
+/// The last stage a Bringer brings for: this one, or with ahead the last of the Site.
+std::uint32_t last_stage_of(const Site& site, const Bringer& bringer) {
+    return bringer.ahead && site.stages > site.stage ? site.stages - 1U : site.stage;
+}
+
+/// What a Bringer may still bring to a Site.
+float to_bring(ecs::World& world, ecs::Entity entity, const Site& site, const Bringer& bringer) {
+    float lacking = 0.0F;
+    const std::uint32_t last = last_stage_of(site, bringer);
+    if (!site.built) {
+        each_supply(world, entity, [&](const Supply& supply) {
+            if (supply.stage >= site.stage && supply.stage <= last) {
+                lacking += std::max(supply.amount - supply.brought, 0.0F);
+            }
+        });
+    }
+    return lacking;
+}
+
+/// Brings up to room units to what is missing at one stage; how much room is left.
+float bring_stage(ecs::World& world, ecs::Entity self, ecs::Entity entity, std::uint32_t stage,
+                  float room) {
     each_supply(world, entity, [&](Supply& supply) {
-        if (supply.stage != site.stage || room <= 0.0F) {
+        if (supply.stage != stage || room <= 0.0F) {
             return;
         }
         const reserve::Reserve* stock = reserve::stock_of(world, supply.kind, self);
@@ -730,12 +749,75 @@ float bring_load(ecs::World& world, ecs::Entity self, const Bringer& bringer, ec
             room -= given;
         }
     });
+    return room;
+}
+
+/// Brings one load to what is missing, this stage first; how much was brought.
+float bring_load(ecs::World& world, ecs::Entity self, const Bringer& bringer, ecs::Entity entity,
+                 const Site& site) {
+    float room = std::max(bringer.load, 0.0F);
+    const std::uint32_t last = last_stage_of(site, bringer);
+    for (std::uint32_t stage = site.stage; stage <= last && room > 0.0F; stage += 1U) {
+        room = bring_stage(world, self, entity, stage, room);
+    }
     return std::max(bringer.load, 0.0F) - room;
+}
+
+/// What a Site is made of, by resource: what was brought, and all that the stages done asked for.
+std::vector<std::pair<std::uint32_t, float>> made_of(ecs::World& world, ecs::Entity entity,
+                                                     const Site& site) {
+    std::vector<std::pair<std::uint32_t, float>> kinds;
+    each_supply(world, entity, [&](const Supply& supply) {
+        const float units = supply.stage < site.stage ? std::max(supply.amount, supply.brought)
+                                                      : supply.brought;
+        auto of_kind = std::ranges::find(kinds, supply.kind, &std::pair<std::uint32_t, float>::first);
+        if (of_kind == kinds.end()) {
+            of_kind = kinds.insert(kinds.end(), {supply.kind, 0.0F});
+        }
+        of_kind->second += units;
+    });
+    return kinds;
+}
+
+/// Gives to first what it has room for and the rest to rest; with only one of them, all to it;
+/// with neither, to the shared stocks.
+void give_back(ecs::World& world, std::uint32_t kind, float amount, ecs::Entity first,
+               ecs::Entity rest) {
+    if (first.is_null() || rest.is_null()) {
+        static_cast<void>(reserve::give(world, kind, amount, first.is_null() ? rest : first));
+        return;
+    }
+    const float fits = std::min(amount, reserve::room_of(world, kind, first));
+    static_cast<void>(reserve::give(world, kind, fits, first));
+    static_cast<void>(reserve::give(world, kind, amount - fits, rest));
+}
+
+/// Gives back what a Salvage says of each resource a Site is made of; by: whoever takes it down.
+void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salvage& rule,
+             ecs::Entity by) {
+    const ecs::Entity first = rule.carrier == none ? by : tag::find(world, rule.carrier);
+    const ecs::Entity rest = rule.to == none ? ecs::Entity{} : tag::find(world, rule.to);
+    const float low = std::clamp(rule.low, 0.0F, 1.0F);
+    const float high = std::clamp(rule.high, low, 1.0F);
+    auto* random = world.resource<Random>();
+    for (const auto& [kind, units] : made_of(world, entity, site)) {
+        const float draw = random == nullptr ? 0.0F : random->unit_float();
+        float back = units * (low + ((high - low) * draw));
+        if (rule.step > 0.0F) {
+            back = std::floor((back / rule.step) + 0.5F) * rule.step;
+        }
+        give_back(world, kind, std::min(back, units), first, rest);
+    }
 }
 
 /// Takes a Site down and gives back a share of what it is made of.
 void demolish(ecs::World& world, ecs::Commands& commands, ecs::Entity self, const Bringer& bringer,
               ecs::Entity site) {
+    if (const auto* rule = world.get<Salvage>(site); rule != nullptr) {
+        salvage(world, site, *world.get<Site>(site), *rule, self);
+        take_down(world, commands, site);
+        return;
+    }
     std::vector<std::pair<std::uint32_t, float>> back;
     each_supply(world, site, [&](const Supply& supply) {
         back.emplace_back(supply.kind, supply.brought * std::clamp(bringer.refund, 0.0F, 1.0F));
@@ -769,12 +851,13 @@ void bring_one(ecs::World& world, ecs::Commands& commands, ecs::Entity self, Bri
     site.evolve = site.evolve || (site.built && tools.pressed(bringer.evolve));
     bringer.missing = missing_at(world, entity, site);
     const bool asked = bringer.wanted || tools.down(bringer.action);
-    if (!asked || bringer.missing <= 0.0F || bringer.time < bringer.rest) {
+    if (!asked || bringer.time < bringer.rest ||
+        to_bring(world, entity, site, bringer) <= 0.0F) {
         return;
     }
     const float given = bring_load(world, self, bringer, entity, site);
     bringer.time = 0.0F;
-    bringer.missing = std::max(bringer.missing - given, 0.0F);
+    bringer.missing = missing_at(world, entity, site);
     bringer.brought += given;
     tools.raise(given > 0.0F ? bringer.brought_action : bringer.empty_action);
 }
@@ -813,6 +896,49 @@ void finish_stage(Site& site, const Tools& tools) {
     }
 }
 
+/// The share of this stage's resources that are there.
+float supplied_share(ecs::World& world, ecs::Entity entity, const Site& site) {
+    float asked = 0.0F;
+    float there = 0.0F;
+    each_supply(world, entity, [&](const Supply& supply) {
+        if (supply.stage == site.stage) {
+            asked += std::max(supply.amount, 0.0F);
+            there += std::clamp(supply.brought, 0.0F, std::max(supply.amount, 0.0F));
+        }
+    });
+    return asked > 0.0F ? there / asked : 1.0F;
+}
+
+/// Puts work into a stage that still lacks something: as far as what is there allows, if partial.
+void work_on_what_is_there(ecs::World& world, ecs::Entity entity, Site& site, float effort,
+                           const Tools& tools) {
+    if (effort <= 0.0F) {
+        return;
+    }
+    const float limit = site.partial ? site.work * supplied_share(world, entity, site) : 0.0F;
+    if (site.worked < limit - 1e-4F) {
+        site.worked = std::min(site.worked + effort, limit);
+    } else {
+        tools.raise(site.lacking_action);
+    }
+}
+
+/// Takes the work of taking apart; whether the Site has been taken apart.
+bool take_apart(ecs::World& world, ecs::Entity entity, const Site& site, const Tools& tools) {
+    auto* rule = world.get<Salvage>(entity);
+    if (rule == nullptr) {
+        return false;
+    }
+    rule->worked += std::max(rule->effort, 0.0F);
+    rule->effort = 0.0F;
+    if (rule->work <= 0.0F || rule->worked < rule->work - 1e-4F) {
+        return false;
+    }
+    salvage(world, entity, site, *rule, {});
+    tools.raise(rule->action);
+    return true;
+}
+
 /// Moves a Site by a tick.
 void build_one(ecs::World& world, ecs::Entity entity, Site& site, const Tools& tools) {
     const float effort = std::max(site.effort, 0.0F);
@@ -831,8 +957,8 @@ void build_one(ecs::World& world, ecs::Entity entity, Site& site, const Tools& t
             finish_stage(site, tools);
             site.missing = missing_at(world, entity, site);
         }
-    } else if (!site.built && effort > 0.0F) {
-        tools.raise(site.lacking_action);
+    } else if (!site.built) {
+        work_on_what_is_there(world, entity, site, effort, tools);
     }
     site.stage_share = site.built ? 1.0F : 0.0F;
     if (!site.built && site.work > 0.0F) {
@@ -854,6 +980,10 @@ void build(ecs::World& world) {
     std::vector<ecs::Entity> old;
     world.each<Site>([&](ecs::Entity entity, Site& site) {
         if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        if (take_apart(world, entity, site, tools)) {
+            old.push_back(entity);
             return;
         }
         build_one(world, entity, site, tools);
@@ -961,6 +1091,26 @@ void cover(ecs::World& world) {
         });
 }
 
+namespace {
+
+/// What lies on a Site of one resource (none: all), brought and not yet built with.
+float lying(ecs::World& world, ecs::Entity entity, const Site& site, std::uint32_t kind) {
+    float units = 0.0F;
+    if (site.built) {
+        return units;
+    }
+    each_supply(world, entity, [&](const Supply& supply) {
+        if (supply.stage < site.stage || (kind != none && supply.kind != kind)) {
+            return;
+        }
+        const float used = supply.stage == site.stage ? supply.amount * site.stage_share : 0.0F;
+        units += std::max(supply.brought - used, 0.0F);
+    });
+    return units;
+}
+
+} // namespace
+
 void show(ecs::World& world) {
     auto* commands = world.resource<ecs::Commands>();
     if (commands == nullptr) {
@@ -975,6 +1125,14 @@ void show(ecs::World& world) {
         const bool there = site.stage >= part.first && site.stage <= part.last &&
                            (!part.lacking || site.missing > 0.0F);
         set_there(world, *commands, entity, there, true);
+    });
+    world.each<Heap>([&](ecs::Entity entity, Heap& heap) {
+        const ecs::Entity holder = holder_of<Site>(world, entity);
+        if (holder.is_null()) {
+            return;
+        }
+        heap.amount = lying(world, holder, *world.get<Site>(holder), heap.kind);
+        set_there(world, *commands, entity, heap.amount > heap.above, true);
     });
 }
 

@@ -4,6 +4,7 @@
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/sketch2d/sketch2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -27,6 +28,7 @@ ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
     collision2d::install(app);
+    ge::mod::tag::install(app);
     reserve::install(app);
     sprite2d::install(app);
     sketch2d::install(app);

@@ -5,7 +5,7 @@ import json
 import math
 import os
 
-from .pictures import Picture, save_atlas
+from .pictures import Picture, kept_atlas, save_atlas
 from .texts import COMMON, word
 from .theme import MARGIN, STYLES, Theme
 
@@ -101,7 +101,7 @@ class Kit:
         self._later = []    # what waits for the order of the scenes
         self._panels = {}
         self._cells = {}    # other sizes of buttons, {atlas: (style, width, height)}
-        self._drawn = {}    # other pictures of the pages, {atlas: cells}
+        self._drawn = {}    # other pictures of the pages, {atlas: cells, or (what they depend on, a function)}
         self._bindings = {}  # the controls of the pages beyond those of the menus
         self._modules = {}
 
@@ -827,21 +827,24 @@ class Kit:
         """The pictures of the menus, in the game's art/ folder. The font is the game's to make
         (fonts.save_font)."""
         theme, art = self.theme, os.path.join(self.directory, "art")
-        save_atlas(art, "kit_button", theme.cells(theme.style, *theme.button), 1)
-        save_atlas(art, "kit_row", theme.cells(theme.row_style, *theme.row)[:2], 1)
+        kept_atlas(art, "kit_button", theme, lambda: theme.cells(theme.style, *theme.button), 1)
+        kept_atlas(art, "kit_row", theme, lambda: theme.cells(theme.row_style, *theme.row)[:2], 1)
         save_atlas(art, "kit_plain", Picture(4, 4).paint(lambda x, y: (255, 255, 255, 1)))
         theme.save_arrows(art)
         theme.save_badges(art)
         if any("kit_level" in json.dumps(entity) for entity in self._made):
-            save_atlas(art, "kit_level", theme.level_cells())
+            kept_atlas(art, "kit_level", theme, theme.level_cells)
         style = theme.style if theme.style in STYLES[:4] and theme.style != "pill" else "round"
         for atlas, (cells_style, width, height) in self._cells.items():
-            save_atlas(art, atlas, theme.cells(cells_style, width, height), 1)
+            kept_atlas(art, atlas, (theme, cells_style, width, height), lambda: theme.cells(cells_style, width, height), 1)
         for atlas, cells in self._drawn.items():
-            save_atlas(art, atlas, cells)
+            if isinstance(cells, tuple):    # (what they depend on, the function that paints them)
+                kept_atlas(art, atlas, *cells)
+            else:
+                save_atlas(art, atlas, cells)
         for atlas, (width, height) in self._panels.items():
-            save_atlas(art, atlas, theme._boxed(style, width, height, theme.panel,
-                                                theme.panel_edge or theme.edge))
+            kept_atlas(art, atlas, (theme, style, width, height), lambda: theme._boxed(
+                style, width, height, theme.panel, theme.panel_edge or theme.edge))
 
     def _module(self, name):
         if name not in self._modules:

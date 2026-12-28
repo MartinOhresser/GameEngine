@@ -32,6 +32,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.opened = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "closed") {
             component.closed = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "yields_to") {
+            component.yields_to = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "open") {
             component.open = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "state") {
@@ -83,6 +85,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "closed") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->closed)};
+    }
+    if (field == "yields_to") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->yields_to)};
     }
     if (field == "open") {
         return ::ge::app::Scalar{static_cast<bool>(component->open)};
@@ -152,6 +157,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->closed = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "yields_to") {
+        component->yields_to = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "open") {
         component->open = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -195,7 +204,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 17> component_0_fields{{{"advance", "u32", "action", false}, {"skip", "u32", "action", false}, {"speed", "f32", "", false}, {"breath", "f32", "", false}, {"in_pause", "bool", "", false}, {"opened", "u32", "action", false}, {"closed", "u32", "action", false}, {"open", "bool", "", false}, {"state", "u32", "", false}, {"talk", "u32", "talk", false}, {"speaker", "u32", "speaker", false}, {"line", "u64", "", false}, {"letters", "f32", "", false}, {"rest", "f32", "", false}, {"waited", "f32", "", false}, {"choices", "u32", "", false}, {"times", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"advance", "u32", "action", false}, {"skip", "u32", "action", false}, {"speed", "f32", "", false}, {"breath", "f32", "", false}, {"in_pause", "bool", "", false}, {"opened", "u32", "action", false}, {"closed", "u32", "action", false}, {"yields_to", "u32", "tag", false}, {"open", "bool", "", false}, {"state", "u32", "", false}, {"talk", "u32", "talk", false}, {"speaker", "u32", "speaker", false}, {"line", "u64", "", false}, {"letters", "f32", "", false}, {"rest", "f32", "", false}, {"waited", "f32", "", false}, {"choices", "u32", "", false}, {"times", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

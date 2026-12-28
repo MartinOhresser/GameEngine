@@ -5,6 +5,7 @@
 #include "ge/mod/build3d/build3d.gen.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/terrain3d/terrain3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -769,4 +770,148 @@ TEST_CASE("build3d: a site that does not work yet is not one for a Bringer") {
     yard.scene.run(20);
     CHECK(world.get<build3d::Bringer>(yard.scene.eye)->site == yard.site.to_link());
     CHECK(world.get<build3d::Bringer>(yard.scene.eye)->brought == 2.0F);
+}
+
+TEST_CASE("build3d: a partial site is worked as far as what was brought allows") {
+    Yard yard;
+    yard.item().partial = true;
+    yard.hold("bring", 1); // one wood of the two
+    yard.item().effort = 10.0F;
+    yard.scene.run(1);
+    CHECK(near(yard.item().worked, 1.5F));
+    CHECK(yard.scene.heard["lacking"] == 0);
+    yard.item().effort = 1.0F;
+    yard.scene.run(2);
+    CHECK(near(yard.item().worked, 1.5F));
+    CHECK(yard.scene.heard["lacking"] == 1);
+    CHECK(yard.item().stage == 0U);
+}
+
+TEST_CASE("build3d: a Bringer with ahead brings for the stages to come, this one first") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    world.get<build3d::Bringer>(yard.scene.eye)->ahead = true;
+    world.each<reserve::Reserve>([](ge::ecs::Entity /*entity*/, reserve::Reserve& stock) {
+        if (stock.kind == stone) {
+            stock.amount = 3.0F;
+        }
+    });
+    yard.hold("bring", 60);
+    CHECK(world.get<build3d::Bringer>(yard.scene.eye)->brought == 3.0F);
+    CHECK(yard.item().missing == 0.0F);
+    CHECK(yard.item().stage == 0U);
+    CHECK(reserve::stock_of(world, wood)->amount == 3.0F);
+    CHECK(reserve::stock_of(world, stone)->amount == 2.0F);
+}
+
+TEST_CASE("build3d: a Heap shows what lies on a site, and goes as it is used") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    const auto heap = [&](float above) {
+        const ge::ecs::Entity entity = yard.scene.part(yard.site);
+        build3d::Heap made;
+        made.kind = wood;
+        made.above = above;
+        CHECK(world.insert(entity, made));
+        return entity;
+    };
+    const ge::ecs::Entity first = heap(0.0F);
+    const ge::ecs::Entity second = heap(1.0F);
+    yard.scene.run(2);
+    CHECK(!yard.scene.there(first));
+    yard.hold("bring", 1);
+    CHECK(yard.scene.there(first));
+    CHECK(!yard.scene.there(second));
+    yard.scene.run(10); // the hands rest between two loads
+    yard.hold("bring", 1);
+    CHECK(yard.scene.there(second));
+    CHECK(world.get<build3d::Heap>(second)->amount == 2.0F);
+    yard.item().effort = 1.5F; // half of the stage: half of the wood is in the walls
+    yard.scene.run(2);
+    CHECK(near(world.get<build3d::Heap>(first)->amount, 1.0F));
+    CHECK(!yard.scene.there(second));
+    yard.item().effort = 1.5F;
+    yard.scene.run(2);
+    CHECK(!yard.scene.there(first));
+}
+
+TEST_CASE("build3d: taken down, a Salvage gives back a share of all the stages done") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    build3d::Salvage rule;
+    rule.low = 0.5F;
+    rule.high = 0.5F;
+    CHECK(world.insert(yard.site, rule));
+    yard.item().stage = 2; // placed as built: it is made of all it asks for
+    yard.scene.run(2);
+    yard.scene.tap("demolish");
+    CHECK(!world.is_alive(yard.site));
+    CHECK(reserve::stock_of(world, wood)->amount == 6.0F);  // half of 2
+    CHECK(reserve::stock_of(world, stone)->amount == 1.0F); // half of 1, rounded up
+}
+
+TEST_CASE("build3d: a Salvage gives its carrier what it can bear, and the rest to the store") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    const auto made = [&world](auto... components) {
+        const ge::ecs::Entity entity = world.spawn();
+        CHECK((world.insert(entity, components) && ...));
+        return entity;
+    };
+    constexpr std::uint32_t arms = 7;
+    constexpr std::uint32_t pile = 8;
+    const ge::ecs::Entity carried = made(tag::Tag{arms});
+    CHECK(world.insert(carried, reserve::Load{3.0F}));
+    reserve::Reserve held;
+    held.kind = wood;
+    held.amount = 0.0F;
+    held.max = 100.0F;
+    held.unit_weight = 1.0F;
+    const ge::ecs::Entity in_arms = made(held, transform2d::Owner{carried.to_link()});
+    const ge::ecs::Entity store = made(tag::Tag{pile});
+    held.unit_weight = 0.0F;
+    const ge::ecs::Entity in_store = made(held, transform2d::Owner{store.to_link()});
+    build3d::Salvage rule;
+    rule.low = 0.5F;
+    rule.high = 0.5F;
+    rule.work = 1.0F;
+    rule.carrier = arms;
+    rule.to = pile;
+    CHECK(world.insert(yard.site, rule));
+    // 10 more wood in its first stage: it is made of 12 wood and 1 stone.
+    CHECK(world.insert(yard.scene.part(yard.site), build3d::Supply{0, wood, 10.0F, 0.0F}));
+    yard.item().stage = 2;
+    world.get<build3d::Salvage>(yard.site)->effort = 1.0F;
+    yard.scene.run(2);
+    CHECK(world.get<reserve::Reserve>(in_arms)->amount == 3.0F); // all it may bear
+    CHECK(world.get<reserve::Reserve>(in_store)->amount == 3.0F); // the rest of the 6
+}
+
+TEST_CASE("build3d: a Salvage is taken apart by work, and draws its share between its bounds") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    world.each<build3d::Supply>([](ge::ecs::Entity /*entity*/, build3d::Supply& supply) {
+        if (supply.kind == wood) {
+            supply.amount = 100.0F;
+        }
+    });
+    world.each<reserve::Reserve>([](ge::ecs::Entity /*entity*/, reserve::Reserve& stock) {
+        stock.amount = 0.0F;
+        stock.max = 200.0F;
+    });
+    build3d::Salvage rule;
+    rule.work = 2.0F;
+    rule.action = 15;
+    CHECK(world.insert(yard.site, rule));
+    yard.item().stage = 2;
+    world.get<build3d::Salvage>(yard.site)->effort = 1.0F;
+    yard.scene.run(2);
+    CHECK(world.is_alive(yard.site));
+    world.get<build3d::Salvage>(yard.site)->effort = 1.0F;
+    yard.scene.run(2);
+    CHECK(!world.is_alive(yard.site));
+    CHECK(yard.scene.heard["demolished"] == 1);
+    const float back = reserve::stock_of(world, wood)->amount;
+    CHECK(back >= 20.0F);
+    CHECK(back <= 50.0F);
 }

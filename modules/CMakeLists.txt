@@ -32,6 +32,8 @@ endfunction()
 # here. The `depends` of its module.json become link dependencies.
 file(GLOB module_files CONFIGURE_DEPENDS LIST_DIRECTORIES false
      "${CMAKE_CURRENT_SOURCE_DIR}/*/module.json")
+# A module whose `depends` change is configured again: the glob only watches which files there are.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${module_files})
 foreach(module_file IN LISTS module_files)
   get_filename_component(module_dir "${module_file}" DIRECTORY)
   get_filename_component(module_name "${module_dir}" NAME)

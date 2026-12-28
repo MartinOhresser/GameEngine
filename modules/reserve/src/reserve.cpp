@@ -5,6 +5,7 @@
 #include "ge/core/math.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
+#include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -16,6 +17,8 @@
 namespace ge::mod::reserve {
 
 namespace {
+
+constexpr std::uint32_t none = 0xFFFFFFFFU;
 
 /// The number a field of the game names, on this entity; nothing when it has no such field.
 std::optional<float> number_of(const ecs::World& world, ecs::Entity entity,
@@ -71,54 +74,69 @@ void transfer(ecs::World& world, ecs::Entity entity, Transfer& move, float tick)
         amount = std::min(amount, move.per_second * tick);
     }
     if (move.ratio > 0.0F) {
-        amount = std::min(amount, std::max(to->max - to->amount, 0.0F) / move.ratio);
+        amount = std::min(amount, room_of(world, move.to, entity) / move.ratio);
     }
     const float taken = drain(world, move.from, amount, entity);
     give(world, move.to, taken * move.ratio, entity);
     move.moved += taken;
 }
 
-/// The Reserves of a Stash: the one on it, and those on the entities that belong to it.
-std::vector<Reserve*> held_by(ecs::World& world, ecs::Entity stash) {
-    std::vector<Reserve*> held;
+/// The Reserves of an entity: the one on it, and those on the entities that belong to it.
+std::vector<detail::Found> held_by(ecs::World& world, ecs::Entity holder) {
+    std::vector<detail::Found> held;
     world.each<Reserve>([&](ecs::Entity entity, Reserve& stock) {
-        if (entity == stash || detail::owner_of(world, entity) == stash) {
-            held.push_back(&stock);
+        if (entity == holder || detail::owner_of(world, entity) == holder) {
+            held.push_back({entity, &stock});
         }
     });
     return held;
 }
 
-/// Moves what there is above the floor of from into to, as far as it has room; returns how much.
-/// (Not a gift: what comes back from a Stash was not gathered, `gained` stays as it is.)
-float move_stock(Reserve& from, Reserve& to) {
-    const float amount = std::max(std::min(from.amount - from.floor, to.max - to.amount), 0.0F);
-    from.amount -= amount;
-    to.amount += amount;
+/// Moves what there is above the floor of from into to, at most `most` (0: all), as far as to has
+/// room; returns how much. (Not a gift: what comes back from a Stash was not gathered, `gained`
+/// stays as it is.)
+float move_stock(ecs::World& world, detail::Found from, detail::Found to, float most) {
+    float there = std::max(from.stock->amount - from.stock->floor, 0.0F);
+    if (most > 0.0F) {
+        there = std::min(there, most);
+    }
+    const float amount = std::min(there, room_in(world, to.entity, *to.stock));
+    if (amount < std::min(there, std::max(to.stock->max - to.stock->amount, 0.0F))) {
+        refuse(world, to.entity);
+    }
+    from.stock->amount -= amount;
+    to.stock->amount += amount;
     return amount;
 }
 
 void stow_one(ecs::World& world, ecs::Entity entity, Stash& stash) {
-    const std::vector<Reserve*> held = held_by(world, entity);
-    const ecs::Entity owner = detail::owner_of(world, entity);
+    const ecs::Entity store = stash.store == none ? entity : tag::find(world, stash.store);
+    if (store.is_null()) {
+        stash.held = 0.0F;
+        return;
+    }
+    const std::vector<detail::Found> held = held_by(world, store);
+    const ecs::Entity carrier = stash.carrier == none ? detail::owner_of(world, entity)
+                                                      : tag::find(world, stash.carrier);
     const bool put = pressed(world, stash.put);
     const bool take = pressed(world, stash.take);
     float moved_in = 0.0F;
     float moved_out = 0.0F;
-    for (Reserve* mine : held) {
-        Reserve* theirs = stock_of(world, mine->kind, owner);
-        if (theirs == nullptr || theirs == mine) {
+    for (const detail::Found mine : held) {
+        const bool meant = stash.kind == none || mine.stock->kind == stash.kind;
+        const detail::Found theirs = detail::find_stock(world, mine.stock->kind, carrier);
+        if (!meant || theirs.stock == nullptr || theirs.stock == mine.stock) {
             continue;
         }
         if (put) {
-            moved_in += move_stock(*theirs, *mine);
+            moved_in += move_stock(world, theirs, mine, stash.put_amount);
         } else if (take) {
-            moved_out += move_stock(*mine, *theirs);
+            moved_out += move_stock(world, mine, theirs, stash.take_amount);
         }
     }
     stash.held = 0.0F;
-    for (const Reserve* mine : held) {
-        stash.held += mine->amount;
+    for (const detail::Found mine : held) {
+        stash.held += mine.stock->amount;
     }
     if (moved_in > 0.0F) {
         press(world, stash.put_action);
@@ -128,7 +146,92 @@ void stow_one(ecs::World& world, ecs::Entity entity, Stash& stash) {
     }
 }
 
+/// Takes back what was written into the stocks of a carrier past what its Load allows.
+void cut_excess(const std::vector<detail::Found>& held, Load& load) {
+    float excess = -load.max;
+    for (const detail::Found one : held) {
+        excess += one.stock->amount * one.stock->unit_weight;
+    }
+    for (const detail::Found one : held) {
+        Reserve& stock = *one.stock;
+        const float added = stock.amount - stock.weighed;
+        if (excess <= 1e-4F || added <= 0.0F || stock.unit_weight <= 0.0F) {
+            continue;
+        }
+        float cut = excess / stock.unit_weight;
+        if (load.step > 0.0F) {
+            cut = std::ceil((cut / load.step) - 1e-4F) * load.step;
+        }
+        cut = std::min(cut, added);
+        stock.amount -= cut;
+        stock.fill = stock.max > 0.0F ? stock.amount / stock.max : 0.0F;
+        excess -= cut * stock.unit_weight;
+        load.refused = true;
+    }
+}
+
+void weigh_one(ecs::World& world, ecs::Entity carrier, Load& load) {
+    const std::vector<detail::Found> held = held_by(world, carrier);
+    cut_excess(held, load);
+    load.weight = 0.0F;
+    float lightest = 0.0F;
+    for (const detail::Found one : held) {
+        Reserve& stock = *one.stock;
+        stock.weighed = stock.amount;
+        load.weight += stock.amount * stock.unit_weight;
+        if (stock.unit_weight > 0.0F && (lightest <= 0.0F || stock.unit_weight < lightest)) {
+            lightest = stock.unit_weight;
+        }
+    }
+    load.free = std::max(load.max - load.weight, 0.0F);
+    load.full = load.free < std::max(lightest * std::max(load.step, 0.0F), 1e-4F);
+    if (load.refused) {
+        load.refused = false;
+        press(world, load.refused_action);
+    }
+}
+
+/// Wears the unit in use of a Wear by one press; takes it away once worn out.
+void wear_one(ecs::World& world, ecs::Entity entity, Wear& worn) {
+    Reserve* stock = stock_of(world, worn.kind, entity);
+    const bool any = stock == nullptr || stock->amount >= 1.0F - 1e-4F;
+    if (any && !world.has<transform2d::Disabled>(entity) && pressed(world, worn.action)) {
+        worn.used += std::max(worn.per, 0.0F);
+        if (worn.uses > 0.0F && worn.used >= worn.uses - 1e-4F) {
+            worn.used = 0.0F;
+            if (stock != nullptr) {
+                stock->amount = std::max(stock->amount - 1.0F, 0.0F);
+            }
+            press(world, worn.broken_action);
+        }
+    }
+    const bool left_some = stock == nullptr || stock->amount >= 1.0F - 1e-4F;
+    worn.left = 0.0F;
+    if (left_some) {
+        worn.left = worn.uses > 0.0F ? std::clamp(1.0F - (worn.used / worn.uses), 0.0F, 1.0F) : 1.0F;
+    }
+}
+
 } // namespace
+
+void weigh(ecs::World& world) {
+    // (held_by goes through the Reserves: the Loads are listed first.)
+    std::vector<ecs::Entity> carriers;
+    world.each<const Load>(
+        [&carriers](ecs::Entity entity, const Load&) { carriers.push_back(entity); });
+    for (const ecs::Entity entity : carriers) {
+        weigh_one(world, entity, *world.get<Load>(entity));
+    }
+}
+
+void wear(ecs::World& world) {
+    // (stock_of goes through the Reserves: the Wears are listed first.)
+    std::vector<ecs::Entity> worn;
+    world.each<const Wear>([&worn](ecs::Entity entity, const Wear&) { worn.push_back(entity); });
+    for (const ecs::Entity entity : worn) {
+        wear_one(world, entity, *world.get<Wear>(entity));
+    }
+}
 
 void stow(ecs::World& world) {
     // (held_by and stock_of go through the Reserves: the Stashes are listed first.)
