@@ -103,16 +103,14 @@ def beached(rng, time=1.7):
     return made + slip(rng, count, 22 * push, JOINT, 0.5) * push * 0.10
 
 
-def _snaps(rng, count, times, louds, turned=False):
+def _snaps(rng, count, times, louds):
     """The folds of a cloth that fill and clap at those times (seconds)."""
     made = np.zeros(count)
     for at, loud in zip(times, louds):
-        shape = round_bump if turned else bump
         dull = rng.uniform(1300, 3000) * (0.6 + 0.5 * loud)
-        made += noise(rng, count, band(170, dull, 1)) * shape(
+        made += noise(rng, count, band(170, dull, 1)) * bump(
             count, at, 0.012, rng.uniform(0.028, 0.055)) * 0.55 * loud
-        if not turned:
-            made += thump(count, rng.uniform(88, 125), 0.035, at) * 0.35 * loud
+        made += thump(count, rng.uniform(88, 125), 0.035, at) * 0.35 * loud
     return made
 
 
@@ -130,20 +128,32 @@ def flap(rng, claps=None):
 
 
 def cloth(rng, time=18):
-    """A cloth left to the wind: it ripples, and claps with the gusts. A loop."""
+    """A cloth left to the wind, close by: it breathes, ripples low and fills now and then. Nothing in it is sharp:
+    what claps is heard as static when it never stops. A loop."""
     count = loop_length(time)
-    gust = drift(rng, count, 0.3, 0.12, 1.0)
-    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(drift(rng, count, 0.5, 5.0, 9.0)) / RATE)
-    made = noise(rng, count, band(220, 1700, 1)) * gust ** 1.5 * (0.25 + 0.75 * ripple ** 2) * 0.20
-    clock, times, louds = 0.0, [], []
-    whole_time = count / RATE
-    while clock < whole_time:
-        here = gust[min(int(clock * RATE), count - 1)]
-        if rng.uniform() < here ** 1.6:
-            times.append(clock)
-            louds.append(here ** 2 * rng.uniform(0.15, 0.55))
-        clock += rng.uniform(0.10, 0.24)
-    return made + _snaps(rng, count, times, louds, turned=True)
+    gust = drift(rng, count, 0.25, 0.25, 1.0)
+    turns = np.cumsum(drift(rng, count, 0.4, 2.2, 4.5)) / RATE
+    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * turns * round(turns[-1]) / turns[-1])      # whole turns: the end meets the start
+    made = noise(rng, count, band(130, 620, 2)) * gust * (0.45 + 0.55 * ripple) * 0.16
+    made += noise(rng, count, band(500, 1300, 2)) * gust ** 2 * ripple * 0.030
+    clock = 0.4
+    while clock < count / RATE - 0.4:
+        here = gust[int(clock * RATE)]
+        fills = round_bump(count, clock, rng.uniform(0.07, 0.13), rng.uniform(0.10, 0.20)) * here
+        made += noise(rng, count, band(95, rng.uniform(380, 700), 2)) * fills * rng.uniform(0.10, 0.24)
+        clock += rng.uniform(0.7, 1.9)
+    return made
+
+
+def hull_knock(rng):
+    """A small boat that leans on wood or stone: one dull blow in its hull, and the water it pushes away."""
+    count = length(1.1)
+    small = [(pitch * 1.7, dies * 0.8, loud) for pitch, dies, loud in HULL]
+    made = _strike(rng, count, small, 0.0025, 0.01, 0.08) * 0.8 + thump(count, rng.uniform(95, 120), 0.05, 0.01) * 0.12
+    away = bump(count, 0.16, 0.07, 0.16)
+    made += noise(rng, count, band(200, 1100, 2)) * away * 0.14
+    made += shower(rng, count, bubbles(rng, 220, 900), 34 * away, 0.4) * 0.14
+    return _outside(rng, made, 0.12)
 
 
 def horn(rng, calls=(1.5, 2.3)):

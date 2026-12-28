@@ -12,7 +12,7 @@
 
 namespace ge::mod::fps3d {
 
-/// Where the body looks: yaw (degrees around the vertical, as transform3d.Rotation: 0 looks towards -Z, positive turns left) and pitch (degrees above the horizontal, kept between min_pitch and max_pitch). Two kinds of actions turn it. A motion (look_x, look_y: look_x and look_y when they are none), how far the mouse moved or a finger dragged since the last tick (input sources mouse:dx and mouse:dy, a touch_controls.TouchDrag), turns it by sensitivity degrees per unit. A held value (turn_x, turn_y: turn_x and turn_y when they are none), a stick or keys, turns it by turn_speed degrees a second at full tilt, the tilt raised to the power curve first (1: as it is; 2: fine aim near the middle, fast at the edge). Right turns right, up (a negative value, as up on a stick or the mouse going up) looks up; invert looks down instead. The body's transform3d.Rotation is given the yaw (it is added if missing): what it carries and how it walks turn with it. With capture, the host is asked to capture the pointer (hidden, kept in the window: app::PointerCapture) while an entity with this Look is there and not transform2d.Disabled; it is let go when there is none (a menu, a scene without it) and while the game is paused. A Disabled body does not turn.
+/// Where the body looks: yaw (degrees around the vertical, as transform3d.Rotation: 0 looks towards -Z, positive turns left) and pitch (degrees above the horizontal, kept between min_pitch and max_pitch). Two kinds of actions turn it. A motion (look_x, look_y: look_x and look_y when they are none), how far the mouse moved or a finger dragged since the last tick (input sources mouse:dx and mouse:dy, a touch_controls.TouchDrag), turns it by sensitivity degrees per unit. A held value (turn_x, turn_y: turn_x and turn_y when they are none), a stick or keys, turns it by turn_speed degrees a second at full tilt, the tilt raised to the power curve first (1: as it is; 2: fine aim near the middle, fast at the edge). Right turns right, up (a negative value, as up on a stick or the mouse going up) looks up; invert looks down instead. The body's transform3d.Rotation is given the yaw (it is added if missing): what it carries and how it walks turn with it. With capture, the host is asked to capture the pointer (hidden, kept in the window: app::PointerCapture) while an entity with this Look is there and not transform2d.Disabled; it is let go when there is none (a menu, a scene without it). A Disabled body does not turn.
 struct Look {
     float yaw = 0.0F;
     float pitch = 0.0F;
@@ -211,7 +211,7 @@ void climb(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
 
-/// Asks the host to capture the pointer while a Look with capture is there and not Disabled and the game is not paused, and to let it go otherwise.
+/// Asks the host to capture the pointer while a Look with capture is there and not Disabled, and to let it go otherwise.
 /// Runs in Update.
 void capture(::ge::ecs::World& world);
 
