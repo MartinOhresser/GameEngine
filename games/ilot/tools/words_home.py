@@ -13,6 +13,8 @@ that another is done.
 THOUGHTS, CHATTER (on "thoughts" too, busy 1) and MEETINGS (Hud.talk) are as in words_sea.py. New here: RETURNS, what
 Maelle says each time she comes back from a task (as CHATTER, but not once), AGAIN, what someone answers when one comes
 back to them, and TASKS, the actions her answers raise.
+Spoken to, Maelle opens "hub": her cabin, the great fire, a hand; each is asked as often as one likes, and leads back.
+No thought tells what to do, but she may say what she needs, and how it is made when she is asked.
 Basile comes from words_age1.py, where he used to land: that age loses its step "basile" when it is taken up again."""
 
 import sys
@@ -54,6 +56,14 @@ def _in_turn(who, keys):
     return lines, []
 
 
+def _while(flag, on=True):
+    """For a line or an answer that is there only while this flag of the story is on, or off."""
+    return {"dialogue.Condition": {"source": flag, "field": "toggle.Toggle.on", **({} if on else {"min": 0, "max": 0})}}
+
+
+# What the great fire waits for. The story turns beacon_has_<what> on once there is enough of it (stored, or brought to its
+# site), beacon_ready once there is enough of all.
+BEACON = ("wood", "stone", "rope", "food")
 _BASILE = ("basile", "basile_ask", "basile_skill", "basile_sea", "basile_come", "think_basile")
 TALKS = {
     **{name: talk for name, talk in sea.TALKS.items() if name != "maelle_beacon"},
@@ -61,7 +71,7 @@ TALKS = {
     **{f"think_{name}": _thought(name, lines) for name, lines in (
         ("shell", 1), ("water", 1), ("spring", 1), ("pot", 1), ("drunk", 1), ("settle", 2), ("bowl_two", 1), ("letter", 1), ("keel", 1),
         ("cabin_two", 2), ("rainwater", 2), ("drops", 1), ("storm", 1), ("held", 1), ("out", 1), ("dryer", 2), ("dried", 1), ("tasks", 2), ("helped", 1),
-        ("pile", 1), ("week", 2), ("stored", 1), ("beacon", 1), ("answer", 2), ("house", 2), ("wall", 1), ("dusk", 1))},
+        ("pile", 1), ("week", 2), ("stored", 1), ("beacon", 1), ("answer", 2), ("house", 2), ("wall", 1), ("dusk", 1), ("broken", 1), ("torn", 1))},
     **{name: ([(None, line) for line in lines], []) for name, lines in {
         "think_wake": ("think.wake.1", "think.wake.3"), "think_axe": ("think.axe.2",), "think_fire": ("think.fire.1",),
         "think_lit": ("think.rod.1", "think.rod.2"), "think_fish": ("think.fish.1", "think.fish.2"), "think_meal": ("think.wood.1",),
@@ -73,15 +83,29 @@ TALKS = {
     "think_end": ([(None, "think.end.1"), (None, "think.end.2", _told("smoke_told", before=True)),
                    (None, "think.end.3", _told("smoke_told"))], []),
     # --- both feet on the sand
-    "landing": ([("maelle", "home.land", GLAD), ("maelle", "home.fire"), ("me", "me.fires"), ("maelle", "home.first")], []),
-    # --- before the first plank of the wreck, that she built
-    "wreck": ([("maelle", "wreck.look", WORRIED), ("me", "me.gently"), ("maelle", "wreck.nails", _asks("wreck_ask"))], []),
-    "wreck_ask": (_asked("maelle", "wreck"), [
-        ("ask.wreck_sad", "wreck_sad", ONCE), ("ask.wreck_strong", "wreck_strong", ONCE),
-        ("ask.wreck_start", "wreck_start")]),
-    "wreck_sad": ([("maelle", "wreck.sad", _asks("wreck_ask"))], []),
-    "wreck_strong": ([("maelle", "wreck.strong", _asks("wreck_ask"))], []),
-    "wreck_start": ([("maelle", "wreck.deck"), ("maelle", "wreck.keel", WORRIED)], []),
+    # She says what she needs, and what may be used for it; how to go about it is asked at once, or later.
+    "landing": ([("maelle", "home.land", GLAD), ("maelle", "home.cabin", WORRIED), ("maelle", "home.ship"), ("me", "me.sad"),
+                 ("maelle", "home.second", _asks("cabin_ask"))], []),
+    # --- whenever one comes to her: what she can be asked, again and again
+    "hub": (_asked("maelle", "hub"), [
+        ("ask.cabin", "cabin_ask", _while("has_cabin_two", False)), ("ask.beacon", "beacon", _while("beacon_lit", False)),
+        ("ask.help", "tasks", _while("may_task"), {"choice": {"action": "talk_tasks"}}), ("ask.nothing", "hub_bye")]),
+    "hub_bye": ([("maelle", "hub.bye", GLAD)], []),
+    # Her cabin: where each thing comes from.
+    "cabin_ask": (_asked("maelle", "cabin"), [
+        ("ask.planks", "cabin_planks"), ("ask.rope", "cabin_rope"), ("ask.tools", "cabin_tools"), ("ask.enough", "cabin_bye")]),
+    "cabin_planks": ([("maelle", "cabin.wreck"), ("maelle", "cabin.keel", {"line": {"once": True}}),
+                      ("maelle", "cabin.bench", _asks("cabin_ask"))], []),
+    "cabin_rope": ([("maelle", "cabin.rope", _asks("cabin_ask"))], []),
+    "cabin_tools": ([("maelle", "cabin.tools"), ("maelle", "cabin.site", _asks("cabin_ask"))], []),
+    "cabin_bye": ([("maelle", "cabin.thanks", GLAD), ("maelle", "cabin.after", {"line": {"once": True}})], []),
+    # The great fire: why, the first time; from then on, what it still waits for.
+    "beacon": ([("maelle", "beacon.high", _told("beacon_said", before=True)), ("me", "me.beacon", _told("beacon_said", before=True)),
+                ("maelle", "beacon.much", _told("beacon_said", before=True)),
+                ("maelle", "beacon.food", {"line": {"once": True, "to": "hub"}, "tag.Tag": {"tag": "beacon_said"}}),
+                ("maelle", "beacon.stands", _while("has_beacon"), _asks("hub")), ("maelle", "beacon.ready", GLAD, _while("beacon_ready"), _asks("hub")),
+                ("maelle", "beacon.look"), *[("maelle", f"beacon.no_{what}", _while(f"beacon_has_{what}", False)) for what in BEACON],
+                ("maelle", "beacon.slowly", _asks("hub"))], []),
     # --- her cabin
     "cabin_two_here": ([("maelle", "maelle.here", SAYS, GLAD)], []),
     "cabin_two_nail": ([("maelle", "maelle.nail", SAYS), ("me", "me.nail", SAYS), ("maelle", "maelle.holds", SAYS)], []),
@@ -89,9 +113,10 @@ TALKS = {
                    ("maelle", "maelle.stays", GLAD)], []),
     "rainwater_done": ([("maelle", "maelle.sail", SAYS)], []),
     "dryer_done": ([("maelle", "maelle.gulls", SAYS)], []),
+    "wreck_first": ([("maelle", "maelle.gold", SAYS)], []),
     # --- what she is asked to do. Asked again, she goes straight to the question.
-    "tasks": ([("maelle", "tasks.idle"), ("me", "me.help"), ("maelle", "tasks.wondered", GLAD, _asks("tasks_ask"))], []),
-    "tasks_ask": (_asked("maelle", "tasks"), [
+    "tasks": ([*[(who, key, {"line": {"once": True}}, *more) for who, key, *more in (
+        ("maelle", "tasks.idle"), ("me", "me.help"), ("maelle", "tasks.wondered", GLAD))], *_asked("maelle", "tasks")], [
         (f"ask.task_{task}", f"task_{task}", {"choice": {"action": action}}) for task, action in TASKS.items()]),
     **{f"task_{task}": ([("maelle", f"tasks.{task}")], []) for task in TASKS},
     **{f"back_{task}": _in_turn("maelle", [f"back.{task}_{i}" for i in (1, 2, 3)]) for task in ("wood", "pick", "fish")},
@@ -107,11 +132,6 @@ TALKS = {
     "house": ([("basile", "basile.adds_up"), ("maelle", "maelle.decide", GLAD), ("me", "me.why"), ("maelle", "maelle.door", GLAD),
                ("basile", "basile.noted"), ("me", "me.dinner")], []),
     # --- when one comes back to them
-    "maelle_settle": ([("maelle", "maelle.any")], []),
-    "maelle_salvage": ([("maelle", "maelle.gold")], []),
-    "maelle_cabin_two": ([("maelle", "maelle.planks")], []),
-    "maelle_rainwater": ([("maelle", "maelle.hollow")], []),
-    "maelle_dryer": ([("maelle", "maelle.high")], []),
     "basile_house": ([("basile", "basile.one")], []),
     "basile_waves": ([("basile", "basile.waves")], []),
 }
@@ -138,10 +158,12 @@ THOUGHTS = {
     "week_ready": "think_stored",
     "raft_answers": "think_answer", "raft_lands": "think_basile",         # the great fire burns, a light answers
     "first_wall": "think_wall",
+    "tool_broke": "think_broken",           # the first tool that wears out
+    "torn_down": "think_torn",              # the first thing one built that is taken down
 }
 # action: what is said while the hands are busy, once
 CHATTER = {
-    **sea.CHATTER, "cabin_two_placed": "cabin_two_here", "cabin_two_half": "cabin_two_nail",
+    **sea.CHATTER, "load_1": "wreck_first", "cabin_two_placed": "cabin_two_here", "cabin_two_half": "cabin_two_nail",
     "rainwater_built": "rainwater_done", "dryer_built": "dryer_done", "week_half": "week_half",
     "beacon_built": "beacon_high", "lights_beacon": "beacon_back",
     "half_the_stones": "snores", "house_placed": "house_sixty", "house_half": "house_half",
@@ -151,13 +173,12 @@ RETURNS = {"brings_wood": "back_wood", "brings_pick": "back_pick", "brings_fish"
 # (the older tellings thought more, and at other moments)
 TALKS = {name: talk for name, talk in TALKS.items() if not name.startswith("think_") or name in THOUGHTS.values()}
 # action that opens a talk held face to face, the player still
-MEETINGS = {**sea.MEETINGS, "talk_wreck": "wreck", "talk_cabin_two": "cabin_two", "talk_tasks": "tasks",
+MEETINGS = {**sea.MEETINGS, "small_talk": "hub", "talk_cabin_two": "cabin_two",
             "talk_basile": "basile", "house_built": "house"}
-# who: their talks when one comes back, (talk, what it goes with: a step, a work in hand, or None for always); the first
-# that fits is said. "tasks" goes on once she was given a first one: from then on she always asks for the next.
+# who: their talks when one comes back, (talk, what it goes with: a work in hand, or None for always); the first that fits
+# is said.
 AGAIN = {
-    "maelle": [("tasks_ask", "tasks"), ("maelle_salvage", "salvage"), ("maelle_cabin_two", "cabin_two"),
-               ("maelle_rainwater", "rainwater"), ("maelle_dryer", "dryer"), ("maelle_settle", None)],
+    "maelle": [("hub", None)],
     "basile": [("basile_house", "house"), ("basile_waves", None)],
 }
 
@@ -200,46 +221,75 @@ _WORDS = {
                     "It looks pure. My stomach asks for a guarantee."),
     "think.drunk.1": ("Tiède, avec un goût de fumée. Un grand cru.", "Lukewarm, with a hint of smoke. A fine vintage."),
     # --- both feet on the sand
-    "home.fire": ("Votre feu m'a sauvée. Un jour, on en fera un bien plus grand.",
-                  "Your fire saved me. One day, we will make a much bigger one."),
-    "me.fires": ("Les feux, je sais faire. Depuis cette semaine.", "Fires, I can do. As of this week."),
-    "home.first": ("Avant ça, laissez-moi vous aider : un toit, de l'eau, des vivres.",
-                   "Before that, let me help you: a roof, water, food."),
+    "home.cabin": ("Il me faut absolument une cabane. J'ai encore la mer dans les os.",
+                   "I absolutely need a cabin. I still have the sea in my bones."),
+    "home.ship": ("Servez-vous de mon bateau, l'épave, là-bas. Démontez-le, planche par planche.",
+                  "Use my ship, the wreck over there. Take it apart, plank by plank."),
+    "me.sad": ("Ça ne vous fait pas de peine ?", "Does it not make you sad?"),
+    "home.second": ("Un peu. Mais une deuxième vie, tous les bateaux n'y ont pas droit.",
+                    "A little. But not every ship is given a second life."),
+    # --- what she can be asked
+    "hub.ask": ("Demandez-moi tout ce que vous voulez. J'aime bien qu'on me parle.", "Ask me anything. I like being talked to."),
+    "hub.more": ("Je vous écoute.", "I am listening."),
+    "hub.bye": ("Alors, bonjour quand même. Ça me fait plaisir.", "Then hello all the same. I am glad you came."),
+    "ask.cabin": ("Comment bâtir votre cabane ?", "How do I build your cabin?"),
+    "ask.beacon": ("Et ce grand feu ?", "What about that great fire?"),
+    "ask.help": ("Vous me donnez un coup de main ?", "Will you lend me a hand?"),
+    "ask.nothing": ("Rien. Je passais.", "Nothing. I was passing by."),
+    "cabin.ask": ("Je suis du métier. Demandez-moi comment faire, si vous voulez.", "It is my trade. Ask me how it is done, if you like."),
+    "cabin.more": ("Autre chose, pour la cabane ?", "Anything else, about the cabin?"),
+    "ask.planks": ("Où trouver assez de planches ?", "Where do I find enough planks?"),
+    "ask.rope": ("Et la corde ?", "And the rope?"),
+    "ask.tools": ("Avec quels outils ?", "With what tools?"),
+    "ask.enough": ("Je crois que j'ai compris.", "I think I have got it."),
+    "cabin.wreck": ("Mon bateau en est plein. Frappez à la hachette, entre les clous.",
+                    "My ship is full of them. Strike with the hatchet, between the nails."),
+    "cabin.keel": ("Laissez-moi juste la quille. C'est bête, mais j'y tiens.",
+                   "Just leave me the keel. It is silly, but I am fond of it."),
+    "cabin.bench": ("Sinon, un établi : un rondin y devient trois planches. Et un peu de sciure.",
+                    "Or a workbench: there a log becomes three planks. And some sawdust."),
+    "cabin.rope": ("Des feuilles de palmier, bien tressées. Mes nœuds tiennent, c'est promis.",
+                   "Palm leaves, tightly braided. My knots hold, I promise."),
+    "cabin.tools": ("La hachette pour le bois, le maillet pour bâtir. Et vos deux mains.",
+                    "The hatchet for wood, the mallet for building. And your two hands."),
+    "cabin.site": ("Apportez tout en plusieurs fois. Personne ne porte une cabane d'un coup.",
+                   "Lay it all down there, bit by bit. Nobody carries a cabin in one go."),
+    "cabin.thanks": ("Merci. Je n'ose pas vous dire à quel point.", "Thank you. I dare not tell you how much."),
+    "cabin.after": ("Et après, si vous voulez bien, on parlera d'un grand feu.",
+                    "And afterwards, if you like, we will talk about a great fire."),
+    "beacon.high": ("Le vôtre m'a sauvée. Un feu dix fois plus grand ferait venir du secours.",
+                    "Yours saved me. A fire ten times bigger would bring help."),
+    "me.beacon": ("Dix fois ? J'ai déjà mis une heure pour le petit.", "Ten times? The small one took me an hour."),
+    "beacon.much": ("Il faut beaucoup de rondins, des pierres pour le caler, et de la corde.",
+                    "It takes a lot of logs, stones to prop it up, and some rope."),
+    "beacon.food": ("Et de quoi manger une semaine, en réserve. Le secours, ça se fait attendre.",
+                    "And a week of food, put by. Help takes its time."),
+    "beacon.look": ("Je suis allée voir ce que nous avons.", "I went to see what we have."),
+    "beacon.no_wood": ("Il manque des rondins. Beaucoup. Pardon pour les palmiers.", "We are short of logs. Very short. I am sorry for the palms."),
+    "beacon.no_stone": ("Il n'y a pas assez de pierres pour qu'il tienne debout.", "There are not enough stones to keep it standing."),
+    "beacon.no_rope": ("De la corde, aussi. J'en tresse dans ma tête.", "Rope, too. I am braiding some in my head."),
+    "beacon.no_food": ("Et nous n'avons pas une semaine de repas devant nous.", "And we do not have a week of meals ahead of us."),
+    "beacon.slowly": ("On y arrivera. Tout le reste, vous l'avez bien fait.", "We will get there. You managed all the rest."),
+    "beacon.ready": ("Tout est là. J'ai recompté deux fois, tellement j'y croyais peu !",
+                     "It is all here. I counted twice, I could hardly believe it!"),
+    "beacon.stands": ("Il est debout, et il est immense. Il n'attend plus qu'une flamme.",
+                      "It stands, and it is huge. All it is waiting for is a flame."),
     # --- settling in
     "think.settle.1": ("Nous voilà deux, avec un seul bol.",
                        "There are two of us now, and one bowl."),
-    "think.settle.2": ("Tout est à faire, et rien ne presse. C'est presque des vacances.",
-                       "Everything needs doing, and nothing is urgent. Almost a holiday."),
-    "maelle.any": ("Choisissez par où commencer, je vous suis. À deux, ça ira plus vite.",
-                   "Choose where to start, I am with you. It will be faster with two."),
+    "think.settle.2": ("Quelqu'un à qui dire bonjour, le matin. Je vais devoir m'entraîner.",
+                       "Someone to say good morning to. I will have to practise."),
     # --- the wreck
     "think.bowl_two.1": ("Un deuxième bol ! La vaisselle est au complet.", "A second bowl! The set is complete."),
     "think.letter.1": ("Une lettre, toute délavée. Disons qu'elle disait bonjour.",
                        "A letter, all washed out. Let us say it said hello."),
     "think.keel.1": ("Il ne reste que la quille. On dirait qu'elle dort.",
                      "Only the keel is left. It looks as if it were asleep."),
-    "wreck.look": ("Trois ans de ma vie… Allez-y. Elle va nous garder au sec.",
-                   "Three years of my life… Go on. It will keep us dry."),
-    "me.gently": ("Je peux y aller doucement.", "I can be gentle."),
-    "wreck.nails": ("C'est gentil. Frappez entre les clous, vous vous fatiguerez moins.",
-                    "That is kind. Strike between the nails, it is less tiring."),
-    "wreck.ask": ("Vous voulez me demander quelque chose, avant ?", "Is there anything you want to ask me first?"),
-    "wreck.more": ("Quoi d'autre ? J'aime bien parler d'elle.", "What else? I like talking about it."),
-    "ask.wreck_sad": ("Ça vous fait de la peine ?", "Does it make you sad?"),
-    "ask.wreck_strong": ("C'est solide, au moins ?", "Is it sturdy, at least?"),
-    "ask.wreck_start": ("Par où commencer ?", "Where do I start?"),
-    "wreck.sad": ("Un peu. Mais une deuxième vie, tous les bateaux n'y ont pas droit.",
-                  "A little. But not every ship is given a second life."),
-    "wreck.strong": ("Très. J'avais pensé à tout. Sauf aux rochers.", "Very. I had thought of everything. Except rocks."),
-    "wreck.deck": ("Le pont d'abord, la coque ensuite. Je vous montrerai où taper.",
-                   "The deck first, then the hull. I will show you where to strike."),
-    "wreck.keel": ("Laissons la quille, s'il vous plaît. C'est bête, mais j'y tiens.",
-                   "Let us leave the keel, please. It is silly, but I am fond of it."),
     "maelle.gold": ("Gardez les clous, je les redresserai. J'aime m'occuper les mains.",
                     "Keep the nails, I will straighten them. I like to keep busy."),
     # --- her cabin
-    "think.cabin_two.1": ("Maëlle veut dormir sous la barque, par politesse.",
-                          "Maëlle would sleep under the boat, to be polite."),
+    "think.cabin_two.1": ("D'un bateau, faire une cabane. La mer n'avait pas prévu ça.",
+                          "A cabin out of a ship. The sea did not plan for that."),
     "think.cabin_two.2": ("Bâtir avec une charpentière. Mes murs vont avoir honte.",
                           "Building with a shipwright. My walls will be ashamed."),
     "maelle.here": ("Ici ? Avec la vue sur la mer ? Vous me gâtez.", "Here? With a view of the sea? You are spoiling me."),
@@ -250,11 +300,10 @@ _WORDS = {
                      "And with no help at all! My own first boat sank."),
     "maelle.straight": ("C'est pour moi, tout ça ?", "Is all this for me?"),
     "me.fault": ("Quatre murs et une porte. Elle ferme, j'ai vérifié.", "Four walls and a door. It shuts, I checked."),
-    "maelle.beside": ("Je n'ai pas dormi au sec depuis la tempête.", "I have not slept in the dry since the storm."),
+    "maelle.beside": ("Ce soir, je dors au sec. Je vais peut-être ronfler, je vous préviens.",
+                      "Tonight I sleep in the dry. I may snore, be warned."),
     "maelle.stays": ("Merci. Vraiment. On n'avait jamais rien bâti pour moi.",
                      "Thank you. Truly. Nobody had ever built anything for me."),
-    "maelle.planks": ("Attendez, je prends l'autre bout. À deux, c'est moins lourd.",
-                      "Wait, I will take the other end. It is lighter with two."),
     # --- the rain
     "think.rainwater.1": ("La colline, la marmite, la colline. Mes jambes ont une idée.",
                           "The hill, the pot, the hill. My legs have an idea."),
@@ -267,8 +316,6 @@ _WORDS = {
     "think.held.1": ("Il a tenu. Moi aussi, à peu près.", "It held. So did I, more or less."),
     "maelle.sail": ("Ma grand-voile attrape la pluie ! Quelle bonne idée vous avez eue.",
                     "My mainsail is catching rain! What a good idea you had."),
-    "maelle.hollow": ("Creusez bien la toile, elle en gardera plus. Je tiens ce coin.",
-                      "Let the canvas sag, it will hold more. I have this corner."),
     # --- the dried fish
     "think.dryer.1": ("Un poisson se mange le jour même, ou se regrette le lendemain.",
                       "Fish is eaten the same day, or regretted the next."),
@@ -276,8 +323,6 @@ _WORDS = {
     "think.dried.1": ("Dur comme une semelle. Donc, il se garde.", "Tough as a boot. Therefore, it keeps."),
     "maelle.gulls": ("Bravo ! Je surveille les mouettes. Elles me connaissent, maintenant.",
                      "Well done! I will watch the gulls. They know me by now."),
-    "maelle.high": ("Plus haut que les crabes. J'ai déjà perdu un déjeuner comme ça.",
-                    "Higher than the crabs. I once lost a lunch that way."),
     # --- the first tasks
     "think.tasks.1": ("Maëlle a balayé la plage. La plage. Elle cherche à aider.",
                       "Maëlle has swept the beach. The beach. She wants to help."),
@@ -320,8 +365,8 @@ _WORDS = {
     "back.empty": ("Rien, cette fois. Je suis désolée. J'y retournerai.",
                    "Nothing, this time. I am sorry. I will try again."),
     # --- a week of stores
-    "think.week.1": ("Sept jours de feu, d'eau et de poisson. Ensuite, on respire.",
-                     "Seven days of fire, water and fish. Then we can breathe."),
+    "think.week.1": ("Sept jours de repas d'avance. Ensuite, on respire.",
+                     "Seven days of meals ahead. Then we can breathe."),
     "think.week.2": ("Compter, c'est moins drôle que pêcher. Mais on dort mieux.",
                      "Counting is less fun than fishing. But one sleeps better."),
     "think.stored.1": ("Une semaine d'avance. Je n'ai jamais été si riche.", "A week ahead. I have never been so rich."),
@@ -412,14 +457,14 @@ _WORDS = {
     "goal.fish.fish": ("Poissons, à pêcher dans la mer : {value} / 2", "Fish, to catch in the sea: {value} / 2"),
     "goal.fish.cook": ("Les griller sur le feu : {value} / 2", "Grill them on the fire: {value} / 2"),
     "goal.water.wood": ("Bois pour le feu : {value} / 1", "Wood for the fire: {value} / 1"),
-    "do.lift": ("Soulever le rocher", "Lift the rock"),
+    "do.lift": ("Examiner le rocher", "Examine the rock"),
     "say.too_thin": ("Rien que des feuilles. Il en faut un avec un tronc.", "Nothing but leaves. I need one with a trunk."),
     "say.big_rock": ("Trop lourd pour moi. Une plus petite fera l'affaire.", "Too heavy for me. A smaller one will do."),
     "say.shells": ("De quoi tenir jusqu'à midi", "Enough to last until noon"),
     "say.hull_1": ("Le fond est refait. Il y avait surtout du vide.", "The bottom is whole. It was mostly a hole."),
     "say.hull_2": ("Plus un trou. L'eau va être déçue.", "Not a hole left. The water will be disappointed."),
-    "say.cracked": ("Fendu, mais trop lourd. À la hachette, il fera de belles pierres.",
-                    "Cracked, but too heavy. With the hatchet, it will make fine stones."),
+    "say.cracked": ("Fendu, mais trop lourd. En morceaux, il fera de belles pierres.",
+                    "Cracked, but too heavy. In pieces, it will make fine stones."),
     "say.salty": ("Salée. Évidemment.", "Salty. Of course."),
     "say.raw": ("Il faut d'abord la faire bouillir.", "It has to be boiled first."),
     "say.boiled": ("L'eau est bonne à boire", "The water is fit to drink"),
@@ -429,7 +474,6 @@ _WORDS = {
                     "I need wood. The beach has some, and so do the young palms."),
     "say.lacking": ("Je n'en ai plus sur moi.", "I have none left on me."),
     "say.nothing_left": ("Il me manque de quoi bâtir.", "I am short of something to build with."),
-    "say.her_ship": ("C'est le bateau de Maëlle. Parlons-lui d'abord.", "This is Maëlle's ship. Let us ask her first."),
     "say.wreck_solid": ("Cette coque est trop solide. Les planches tombées suffiront.",
                         "This hull is too solid. The fallen planks will do."),
     "say.keel": ("La quille reste.", "The keel stays."),
@@ -441,9 +485,64 @@ _WORDS = {
     "say.task_given": ("Maëlle est au travail", "Maëlle is at work"),
     "say.week": ("Une semaine de réserves", "A week of stores"),
     "say.house_built": ("La maison est debout", "The house stands"),
-    # --- the notebook
+    # --- what one carries, and what is put by
+    "do.stick": ("Ramasser un bâton", "Pick up a stick"), "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
+    "do.deposit": ("Déposer ce que je porte", "Put down what I carry"), "do.withdraw": ("Prendre dans le stock", "Take from the store"),
+    "say.too_much": ("Je porte déjà trop. Mes bras ont voté, et c'est non.", "I am carrying too much already. My arms voted, and it is no."),
+    "say.fresh_fish": ("Frais, il ne se garde pas. Séché, si.", "Fresh, it does not keep. Dried, it does."),
+    # --- drinking and eating
+    "do.gourd": ("Remplir la gourde", "Fill the gourd"),
+    "say.raw_water": ("Bien fraîche. Mon ventre, lui, se méfie.", "Nice and cool. My stomach has its doubts."),
+    "say.gourd_raw": ("La gourde est pleine. D'eau crue, hélas.", "The gourd is full. Of raw water, alas."),
+    "say.gourd_safe": ("La gourde est pleine d'eau saine.", "The gourd is full of safe water."),
+    "say.gourd_empty": ("La gourde est vide. J'ai vérifié en la secouant.", "The gourd is empty. I shook it to make sure."),
+    "say.pot_waits": ("L'eau a bouilli. Elle attend dans la marmite.", "The water has boiled. It is waiting in the pot."),
+    "say.raw_fish": ("Cru. Disons que c'est très frais.", "Raw. Let us call it very fresh."),
+    "say.spit_there": ("La broche prend toute la place. Il faudrait un autre feu.", "The spit takes all the room. This needs another fire."),
+    "say.pot_there": ("La marmite prend toute la place. Il faudrait un autre feu.", "The pot takes all the room. This needs another fire."),
+    # --- the tools
+    "say.axe_on_stone": ("La hachette rebondit. La pierre n'a rien senti.", "The hatchet bounces off. The stone felt nothing."),
+    "say.pick_made": ("Pioche", "Pickaxe"), "say.gourd_made": ("Gourde", "Gourd"),
+    "say.tool_worn": ("Il ne tiendra plus longtemps, cet outil.", "This tool will not last much longer."),
+    "say.axe_broke": ("La hachette a cassé. Elle a bien travaillé.", "The hatchet broke. It worked well."),
+    "say.pick_broke": ("La pioche a cassé. La pierre a gagné, cette fois.", "The pickaxe broke. The stone won, this time."),
+    "say.mallet_broke": ("Le maillet a cassé. Il était convaincu.", "The mallet broke. It had been persuaded."),
+    "say.rod_broke": ("La canne a cassé. Les poissons sont au courant.", "The rod broke. The fish have heard."),
+    "think.broken.1": ("Rien ne dure, ici. À part le sable dans mes poches.", "Nothing lasts here. Except the sand in my pockets."),
+    # --- the sites, and what is taken down
+    "do.bring": ("Déposer sur le chantier", "Put it down on the site"),
+    "hud.site": ("Le chantier attend", "The site is waiting for"),
+    "say.site_ready": ("Tout est là. Il n'y a plus qu'à taper.", "It is all here. Now for the hammering."),
+    "say.site_hungry": ("Le maillet tape dans le vide. Il manque des matériaux.", "The mallet hits thin air. Materials are missing."),
+    "say.torn_down": ("Il n'en reste qu'un tas. J'en ai sauvé un peu.", "Only a heap is left. I saved some of it."),
+    "think.torn.1": ("Une journée pour bâtir, deux minutes pour défaire. C'est injuste.",
+                     "A day to build, two minutes to undo. It is not fair."),
+    # --- the work of the age, on its own page of the notebook
+    "aim.0": ("Le grand feu", "The great fire"),
+    "aim.0.words": ("Assez haut pour qu'on le voie de l'horizon. Quelqu'un viendrait nous chercher.",
+                    "Tall enough to be seen from the horizon. Someone would come for us."),
+    "aim.0.food": ("De quoi manger une semaine, dans le stock", "A week of food, in the store"),
+    "aim.kept": ("À avoir, pas à donner", "To have, not to give"),
+    # --- the notebook: what is made at once (make), what is built (plan)
+    "make.pick": ("Pioche", "Pickaxe"),
+    "make.pick.line": ("La hachette, mais pour les gens têtus.", "A hatchet, for stubborn people."),
+    "make.gourd": ("Gourde", "Gourd"),
+    "make.gourd.line": ("Une noix de coco qui a trouvé sa vocation.", "A coconut that found its calling."),
+    "make.rope": ("Corde", "Rope"),
+    "make.rope.line": ("Des feuilles, tressées serré. Comme des cheveux, en plus calme.", "Leaves, tightly braided. Like hair, only calmer."),
+    "make.plank": ("Planches", "Planks"),
+    "make.plank.line": ("Un rondin, trois planches. À faire sur l'établi.", "One log, three planks. Made on the workbench."),
+    "plan.bench": ("Établi", "Workbench"),
+    "plan.bench.words": ("Une table qui n'a pas peur des coups.", "A table that is not afraid of a knock."),
+    "say.bench_built": ("L'établi est prêt", "The workbench is ready"),
+    "plan.spit": ("Broche", "Spit"),
+    "plan.spit.words": ("À poser sur un feu. Le poisson n'a plus d'excuse.", "Goes over a fire. The fish has run out of excuses."),
+    "plan.cabin": ("Cabane", "Cabin"),
+    "plan.cabin.words": ("Quatre murs de planches, une porte, vue sur la mer.", "Four plank walls, a door, a view of the sea."),
+    "plan.beacon": ("Grand feu", "Great fire"),
+    "plan.beacon.words": ("Assez haut pour qu'on le voie de l'horizon.", "Tall enough to be seen from the horizon."),
     "plan.shelter": ("Abri de palmes", "Palm shelter"),
-    "plan.shelter.words": ("Un toit. Les murs sont en option.", "A roof. Walls are optional."),
+    "plan.shelter.words": ("Des bâtons debout, des palmes dessus. Les murs sont en option.", "Sticks standing, palm leaves on top. Walls are optional."),
     "plan.cabin_two": ("Cabane de Maëlle", "Maëlle's cabin"),
     "plan.cabin_two.words": ("Comme la première, mais droite.", "Like the first one, but straight."),
     "plan.rainwater": ("Récupérateur de pluie", "Rain collector"),
@@ -455,11 +554,12 @@ _WORDS = {
 }
 
 _LANDS = ("basile.", "name.basile", "think.basile.", "ask.basile", "me.three", "me.about", "goal.basile", "do.talk_basile")
+_BEFORE = ("home.fire", "me.fires")       # what she said on the sand in words_sea.py
 _LATER = ("basile.works", "basile.season", "basile.thirteen")       # what he says in age 1 only
 _SAID = {key for lines, answers in TALKS.values() for key in [line[1] for line in lines] + [answer[0] for answer in answers]}
 # (what the older tellings thought, and that is thought no more, is left out)
 KEPT = {key: pair for key, pair in {**sea.KEPT, **{key: pair for key, pair in age1._WORDS.items() if key.startswith(_LANDS) and key not in _LATER},
-                                    **_WORDS}.items() if not key.startswith("think.") or key in _SAID}
+                                    **_WORDS}.items() if key not in _BEFORE and (not key.startswith("think.") or key in _SAID)}
 WORDS = {language: {key: pair[number] for key, pair in KEPT.items()} for number, language in enumerate(("fr", "en"))}
 
 
@@ -473,7 +573,7 @@ def problems():
     said = {key for lines, answers in TALKS.values() for key in [line[1] for line in lines] + [answer[0] for answer in answers]}
     found += [f"{key} is {len(text)} letters long" for key in said & set(_WORDS) for text in _WORDS[key]
               if len(text) > words.LONGEST]
-    shown = ("goal", "do", "gain", "say", "plan", "title", "hud")
+    shown = ("goal", "do", "gain", "say", "plan", "make", "aim", "title", "hud")
     found += [f"nobody says {key}" for key in _WORDS if key.split(".")[0] not in shown and key not in said]
     reached = set(opened.values()) | {talk for talks in AGAIN.values() for talk, _ in talks} | {
         to for lines, answers in TALKS.values() for to in [answer[1] for answer in answers] + [

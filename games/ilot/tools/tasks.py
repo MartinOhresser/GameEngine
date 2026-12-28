@@ -257,10 +257,6 @@ def asked():
     return [
         flag("may_task", "may_help"), *[entity(None, press(built, "may_help")) for built in FIRST_HELP],
         entity(None, watch("may_task", "toggle.Toggle.on", "first_help", 1)), entity(None, press("first_help", "begin_tasks", 420)),
-        # The first time she has something to say; from then on she asks for the next.
-        flag("tasks_told", "talk_tasks"),
-        entity(None, press("small_talk", "talk_tasks"), while_on("may_task", False, "tasks_told", True)),
-        entity(None, press("small_talk", "asks_task"), while_on("may_task", False, "tasks_told")),
         *[entity(None, on(f"task_{trade}", "maelle_way", "jobs.Worker.trade", i)) for i, trade in enumerate(TRADES)],
         *[entity(None, press(action, "task_given")) for action in told],
         flag("tasked", "task_given", "task_rest"), flag("just_asked", "task_given", "tells_task"),
