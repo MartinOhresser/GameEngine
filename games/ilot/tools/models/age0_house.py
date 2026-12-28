@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from age0 import put
-from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
+from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, NOIX, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
                     POTEAU, SABLE, TAU, Mesh, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
 
 TAGS = ("age0",)
@@ -20,7 +20,6 @@ FONTE = M("fonte", 0x3A3632, 0.5, 0.6)
 EAU_MARMITE = M("eau_marmite", 0x5E9C9A, 0.08)
 ECUME = M("ecume", 0xDCEDEA, 0.4)
 VAPEUR = M("vapeur", 0xEDEDE8, 1.0, emissive=0x55554E, double_sided=True)
-CALEBASSE = M("calebasse", 0xC08A3E, 0.55)
 
 # ---------------------------------------------------------------------- the stone house
 W, D, WALL, H, RISE = 5.0, 4.0, 0.36, 2.42, 1.25       # outside; walls; eaves; ridge above them
@@ -488,19 +487,38 @@ def marmite(v):
 
 # ---------------------------------------------------------------------- the gourd
 def gourd(g, sides: int) -> list:
-    """A calabash with its neck, cord and stopper, standing on y = 0, 0.27 m tall: [(mesh, material)]."""
-    body = pieces.lathe([(0.0, 0.0), (0.05, 0.008), (0.078, 0.052), (0.074, 0.098), (0.038, 0.14), (0.03, 0.155),
-                         (0.046, 0.182), (0.042, 0.208), (0.019, 0.232), (0.017, 0.252), (0.0, 0.252)], sides)
-    cords = merge(pieces.torus(0.033, 0.006, 12, 4).moved(0, 0.147, 0), pieces.torus(0.033, 0.006, 12, 4).moved(0, 0.159, 0),
-                  pieces.sweep(pieces.curve([(0.036, 0.152, 0), (0.105, 0.14, 0), (0.105, 0.06, 0), (0.082, 0.05, 0)], 5),
-                               0.0055, sides=4))
-    stopper = pieces.cylinder(0.019, 0.03, 7, top=0.015).moved(0, 0.248, 0)
-    return [(body.shaded(g, 0.12), CALEBASSE), (cords, CUIR), (stopper, PLANCHE_SOMBRE)]
+    """A water gourd: a coconut shell, stopped with a wooden peg, held in a net of rope with a loop to
+    carry it. Its bottom on y = 0, 0.29 m tall to the top of the loop: [(mesh, material)]."""
+    R, H = 0.082, 0.19
+    profile = [(0.0, 0.0), (0.046, 0.007), (0.072, 0.036), (R, 0.086), (0.076, 0.138), (0.052, 0.172),
+               (0.022, H), (0.0, H - 0.004)]
+    body = pieces.lathe(profile, sides)
+    body = body.painted(lambda c, n: (1.12, 1.08, 1.0) if math.sin(math.atan2(c[2], c[0]) * 23 + c[1] * 40) > 0.45
+                        else (0.9, 0.9, 0.9))
+    eyes = [pieces.icosphere(0.0075, 0).moved(0.031 * math.cos(a), H - 0.013, 0.031 * math.sin(a))
+            for a in (0.5, 2.6, 4.6)]
+    mouth = pieces.cylinder(0.019, 0.016, 8, top=0.017).moved(0, H - 0.005, 0)
+    stopper = pieces.cylinder(0.013, 0.034, 7, top=0.016).moved(0, H + 0.006, 0)
+
+    def on_shell(a: float, i: int):
+        r, y = profile[i]
+        return ((r + 0.004) * math.cos(a), y, (r + 0.004) * math.sin(a))
+
+    ropes = [pieces.torus(R + 0.003, 0.0055, 18, 4).moved(0, 0.088, 0),
+             pieces.torus(0.053, 0.0055, 14, 4).moved(0, 0.171, 0)]
+    for k in range(4):                                            # the net under the belt
+        a = k * math.pi / 2 + 0.25
+        ropes.append(pieces.sweep([on_shell(a, 1), on_shell(a, 2), on_shell(a, 3), on_shell(a, 4), on_shell(a, 5)],
+                                  0.0045, sides=4))
+    loop = pieces.curve([(-0.055, 0.17, 0), (-0.046, 0.235, 0), (0.0, 0.29, 0), (0.046, 0.235, 0), (0.055, 0.17, 0)], 4)
+    ropes.append(pieces.sweep(loop, 0.0065, sides=5))
+    return [(merge(body, mouth).shaded(g, 0.14), NOIX), (merge(*eyes).painted((0.4, 0.4, 0.4)), NOIX),
+            (stopper.shaded(g, 0.1), PLANCHE_CLAIRE), (merge(*ropes).shaded(g, 0.1), CORDE)]
 
 
 @kit.model("gourde", ground=0.01, tags=TAGS + ("ressource",))
 def gourde(v):
-    """A water gourd standing."""
+    """The water gourd standing: a coconut shell in a net of rope."""
     m = Model("gourde")
     put(m.root, gourd(v.gen, v.sides(12)))
     return m
@@ -508,11 +526,13 @@ def gourde(v):
 
 @kit.model("gourde_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
 def gourde_vue(v):
-    """The gourd held, seen in first person (nodes 'outil' and 'main')."""
+    """The gourd in the player's left hand, seen in first person (nodes 'outil' and 'main'), its origin
+    in the middle of the shell (socket_grip)."""
     g = v.gen
     m = Model("gourde_vue")
-    put(m.child("outil"), gourd(g, v.sides(14)), T.translate(0, -0.165, 0))
-    put(m.child("main"), hand(g, 0.034, 0.0))
+    put(m.child("outil"), gourd(g, v.sides(14)), T.translate(0, -0.09, 0))
+    left = T.scale(-1, 1, 1)
+    put(m.child("main"), [(mesh.transformed(left), material) for mesh, material in hand(g, 0.083, -0.012)])
     m.socket("grip", T.identity())
     return m
 

@@ -77,13 +77,14 @@ class Sounds(unittest.TestCase):
                      gestures.pluck, gestures.put_down, gestures.page, gestures.drink,
                      gestures.eat, gestures.ignite, gestures.quench, gestures.cast,
                      gestures.splash, gestures.bite, gestures.snap, gestures.catch, gestures.swim,
-                     boats.oar_in, boats.oar_pull, boats.creak, boats.nail, boats.beached,
+                     boats.oar_in, boats.oar_pull, boats.creak, boats.hull_knock, boats.nail, boats.beached,
                      boats.flap, crafts.flint, crafts.stone_drag, crafts.stone_stands, crafts.dig,
                      crafts.plant, crafts.pour, crafts.step_earth, crafts.clay, crafts.pot,
                      crafts.post_driven, crafts.basket, crafts.grind, crafts.net_throw,
                      crafts.net_haul, crafts.goat, crafts.gate, crafts.fill, crafts.beam_set,
                      crafts.leaves_laid, crafts.stones_set, crafts.planks_fall, crafts.fire_takes,
-                     crafts.log_cracks, crafts.written, boats.horn, nature.days_pass):
+                     crafts.log_cracks, crafts.written, crafts.saw, crafts.braid, crafts.gourd_fill, crafts.tool_breaks,
+                     crafts.torn_wood, crafts.torn_stone, crafts.book_opens, crafts.book_closes, crafts.belly, boats.horn, nature.days_pass):
             with self.subTest(make.__name__):
                 made = dsp.trimmed(make(rng))
                 self.assertTrue(np.isfinite(made).all())
