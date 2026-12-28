@@ -3125,6 +3125,7 @@
     {"components": {"rules.OnAction": {"action": "bag_takes_mallet", "source": "bag_hands", "field": "rules.Number.value", "value": 6}}},
     {"components": {"rules.OnAction": {"action": "bag_takes_rod", "source": "bag_hands", "field": "rules.Number.value", "value": 2}}},
     {"components": {"rules.OnAction": {"action": "bag_closes", "source": "hands", "field": "phase.Phase.current", "value": 0, "from": "bag_hands", "from_field": "rules.Number.value"}}},
+    {"components": {"rules.OnAction": {"action": "bag_closes", "source": "hud_away", "field": "toggle.Toggle.on", "value": 0}, "toggle.ActiveBy": {"toggle": "held_still", "inverse": true}}},
     {"components": {"rules.OnAction": {"action": "bag_used", "source": "bag", "field": "toggle.Toggle.on", "value": 0}}},
     {"components": {"rules.OnAction": {"action": "hold_still", "source": "bag", "field": "toggle.Toggle.on", "value": 0}}},
     {"name": "hand_eats_on", "components": {"tag.Tag": {"tag": "hand_eats_on"}, "toggle.Toggle": {"turn_on": "bag_eats", "off": "hand_eats_done"}}},

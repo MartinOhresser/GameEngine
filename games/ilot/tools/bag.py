@@ -160,6 +160,8 @@ def opening():
         entity(None, on("bag_is_open", "hands", "phase.Phase.current", PHASES.index(BAG))),
         *[entity(None, on(action, "bag_hands", VALUE, PHASES.index(tool))) for action, tool in HELD.items()],
         entity(None, on("bag_closes", "hands", "phase.Phase.current", 0, **{"from": "bag_hands", "from_field": VALUE})),
+        # Escape closes it, and is heard as a pause by what puts the screen away (hud.away): the screen comes back.
+        entity(None, on("bag_closes", "hud_away", ON, 0), while_on("held_still", True)),
         # What is used is seen: the bag closes. So it does when the story speaks.
         *[entity(None, on(action, BAG, ON, 0)) for action in ("bag_used", "hold_still")],
     ]
