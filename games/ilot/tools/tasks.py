@@ -29,6 +29,7 @@ DRY, HIGH, STEEP, WOODED = 0.35, 2.2, 0.5, 0.12  # where one walks: metres over 
 WET, SHORE, SPLASHES = -0.2, 7, 2               # and, from this z on, ankles in the sea at half the pace: round what is built
 AHEAD, CREEPS, HURRIES = 1.5, 0.35, 1.9         # how far maelle_way goes ahead, and its pace without her and with her
 LOADED = 1.1                                    # metres a second, with a basket
+CLOSE = 0.5                                     # how far maelle_way goes ahead of her then
 HER_SIDE = 4.6                                  # metres from the middle of her cabin to where she rests, on the side of the sea
 BEFORE = 90 * 60                                # ticks between two things she says as she comes back
 STEPS, INSIDE = 4.6, 0.6                        # metres from the middle of her cabin to the foot of its steps, and to where she sleeps
@@ -229,6 +230,9 @@ def gestures():
         entity(None, on("she_puts_down", "maelle_model", SET, mood("stands"))),
         entity(None, on("she_carries", "maelle", "fps3d.Walk.speed", LOADED)),
         entity(None, on("she_puts_down", "maelle", "fps3d.Walk.speed", maelle.WALKS)),
+        # Loaded, she is right behind her way: what she brings counts as she gets there, not before.
+        entity(None, on("she_carries", "maelle_spot", "collision3d.Sphere.radius", CLOSE)),
+        entity(None, on("she_puts_down", "maelle_spot", "collision3d.Sphere.radius", AHEAD)),
     ]
 
 
