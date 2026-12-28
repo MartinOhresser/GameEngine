@@ -3684,6 +3684,37 @@
    ]
   },
   {
+   "name": "rondin",
+   "about": "One log to hold in the hand, 0.68 m along x, its bark lighter than a felled trunk's so that no side\n    of it goes black close to the eye. The measures of buches_b, turned across: the same scale holds it.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin.glb",
+       "triangles": 164
+      }
+     ],
+     "min": [
+      -0.355,
+      0.0,
+      -0.09
+     ],
+     "max": [
+      0.355,
+      0.19,
+      0.09
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "tas_batons",
    "about": "Sticks brought together, in three sizes: a (small), b, c (large), about 1.1 m along x.",
    "tags": [
