@@ -637,7 +637,7 @@ def rows_home(p):
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
-    talks(p.on("held_still"), "she_is_home").on("step_settle")
+    talks(p.on("held_still"), "she_is_home", (3,)).on("step_settle")     # how her cabin is made is asked later
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
@@ -678,8 +678,8 @@ def too_soon(p):
 
 
 def salvages(p):
-    """Her leave first, then the wreck, load after load."""
-    meets(p, "wreck_told", (2,)).then("wreck_down.toggle.Toggle.on == false")
+    """The wreck, load after load: she gave it as she landed."""
+    p.on("wreck_told").then("wreck_down.toggle.Toggle.on == false")
     return strikes_wreck(p.press("take_axe"), lambda: p.is_on("wreck_down"))
 
 
@@ -896,7 +896,7 @@ def is_helped(p):
     """Maelle is asked for wood, and goes on with it until the house stands. At night she sleeps: so does the player."""
     if p.see("turn.rules.Number.value") > 18:     # (days.NIGHT is 19.2)
         goes_to_bed(p).wait(200)
-    return works_at(asks(meets(p, "tasks_told"), "wood"), "wood")
+    return works_at(asks(meets(p, "held_still"), "wood"), "wood")
 
 
 HEARTH, SHELTER = (17.2, 16.0), (13.0, 15.5)
@@ -1061,16 +1061,17 @@ def may_ask(p):
     """Maelle home and something built for her: she says that she can help."""
     rows_home(rescues(skips_to(p, "sail")))
     p.press("wreck_is_told").wait(60).press("dryer_built").on("may_task").wait(60)
-    return meets(p, "tasks_told")
+    return meets(p, "held_still")
 
 
 def asks(p, task):
-    """What she is to do next, among her four answers; she sets off once they have talked."""
-    while p.see("talk.dialogue.Conversation.state") != 3:  # up to the question
-        p.press("talk_on", 2, 60)
-    for _ in range(("wood", "pick", "fish", "rest").index(task)):
-        p.press("menu_down", 2, 20)
-    p.press("accept", 2, 60)
+    """A hand, among all she can be asked, then what she is to do next; she sets off once they have talked."""
+    for row in (1 if p.is_on("has_cabin_two") else 2, ("wood", "pick", "fish", "rest").index(task)):
+        while p.see("talk.dialogue.Conversation.state") != 3:  # up to the question
+            p.press("talk_on", 2, 60)
+        for _ in range(row):
+            p.press("menu_down", 2, 20)
+        p.press("accept", 2, 60)
     for _ in range(12):
         if not p.is_on("held_still"):
             return p
@@ -1140,7 +1141,7 @@ def the_night_of_maelle(gerun):
     """Her cabin built, she is asked to pick; at night she goes in, and the morning finds her at work again."""
     p = Player(gerun, "the_night_of_maelle", "Maelle's cabin, a task, the night she spends inside, and the morning.")
     houses_her(salvages(rows_home(rescues(skips_to(p, "sail"))))).on("may_task")
-    asks(meets(p, "tasks_told"), "pick")
+    asks(meets(p, "held_still"), "pick")
     works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
     for _ in range(2):      # the second night as the first
         she_is_near(p, *p.stands["has_cabin_two"], 1.5)  # inside, not on the steps nor beside them
@@ -1165,7 +1166,7 @@ def the_task_at_dusk(gerun):
         works_at(p, "wood").then("her_wood.jobs.Workplace.working == 1").then("she_is_in.toggle.Toggle.on == false")
         return asks(meets_again(p), "rest").until("her_place.jobs.Workplace.working", lambda working: working == 1, 4000).wait(60)
 
-    asks(meets(p, "tasks_told"), "wood").wait(30).press("night_comes")      # she has just set off
+    asks(meets(p, "held_still"), "wood").wait(30).press("night_comes")      # she has just set off
     by_morning()
     meets_again(p).press("night_comes", 2, 20)                              # while they talk
     asks(p, "wood")

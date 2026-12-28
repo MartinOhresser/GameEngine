@@ -42,7 +42,7 @@
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "tears_down"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
         "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -51,7 +51,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "bois_flotte_b", "scale": 0.5},
+        "model3d.Model": {"model": "tas_batons_a", "scale": 1.0},
         "transform3d.Attach": {"x": -0.75, "y": 0, "z": -0.65, "around": false, "yaw": 20},
         "build3d.Heap": {"kind": "stick", "above": 0},
         "transform2d.Hidden": {},

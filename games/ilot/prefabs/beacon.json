@@ -46,7 +46,7 @@
         "build3d.InStage": {"first": 3},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "tears_down"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
         "strike3d.Yield": {"source": "beacon", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -91,7 +91,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": 1.95, "y": 0, "z": -0.95, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 0},
         "transform2d.Hidden": {},
@@ -103,7 +103,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": -1.95, "y": 0, "z": -0.15, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 5},
         "transform2d.Hidden": {},
@@ -115,7 +115,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": 1.95, "y": 0, "z": 0.05, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 11},
         "transform2d.Hidden": {},
@@ -127,7 +127,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "debris_d", "scale": 0.7},
+        "model3d.Model": {"model": "corde", "scale": 1.0},
         "transform3d.Attach": {"x": -1.95, "y": 0, "z": 0.65, "around": false, "yaw": 20},
         "build3d.Heap": {"kind": "rope", "above": 0},
         "transform2d.Hidden": {},

@@ -43,7 +43,7 @@
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "tears_down"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
         "strike3d.Yield": {"source": "bench_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -52,7 +52,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": -0.85, "y": 0, "z": -0.25, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 0},
         "transform2d.Hidden": {},
@@ -115,7 +115,7 @@
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "model3d.Model": {"model": "table_a", "scale": 1.15}
+        "model3d.Model": {"model": "etabli", "scale": 1.0}
       }
     },
     {
@@ -149,7 +149,7 @@
       }
     },
     {
-      "name": "sawn_2",
+      "name": "sawn",
       "components": {
         "tag.Tag": {"tag": "bench_stock_2"},
         "reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0},
@@ -192,7 +192,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {"x": -0.4, "y": 0.95, "z": 0},
         "particles3d.Emitter": {
-          "action": "sawn_2",
+          "action": "planks_made_2",
           "burst": 26,
           "rate": 0,
           "lifetime": 0.9,

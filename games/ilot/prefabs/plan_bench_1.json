@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "plan_bench_1",
   "components": {
-    "build3d.Plan": {"order": 8, "prefab": "bench_1", "width": 2.4, "depth": 1.6, "height": 1.5, "left": 1, "uneven": 1.15},
+    "build3d.Plan": {"order": 8, "prefab": "bench_1", "width": 2.4, "depth": 1.6, "height": 1.5, "left": 1, "uneven": 1.0},
     "tag.Tag": {"tag": "plan_bench_1"},
     "toggle.ActiveBy": {"toggle": "chosen_bench_1"}
   },
@@ -13,7 +13,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 1},
-        "model3d.Model": {"model": "table_a", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "etabli", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
       }
     },
     {
@@ -21,7 +21,7 @@
         "transform3d.Position": {},
         "transform2d.Hidden": {},
         "build3d.Ghost": {"when": 2},
-        "model3d.Model": {"model": "table_a", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+        "model3d.Model": {"model": "etabli", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
       }
     },
     {

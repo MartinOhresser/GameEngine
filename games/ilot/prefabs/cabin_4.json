@@ -50,7 +50,7 @@
         "build3d.InStage": {"first": 3},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "tears_down"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
         "strike3d.Yield": {"source": "cabin_4", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -83,7 +83,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": -2.25, "y": 0, "z": -0.75, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 0},
         "transform2d.Hidden": {},
@@ -95,7 +95,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "buches_a", "scale": 1.1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
         "transform3d.Attach": {"x": 2.25, "y": 0, "z": -0.75, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 5},
         "transform2d.Hidden": {},
@@ -107,7 +107,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "debris_d", "scale": 0.7},
+        "model3d.Model": {"model": "corde", "scale": 1.0},
         "transform3d.Attach": {"x": -2.25, "y": 0, "z": 0.05, "around": false, "yaw": 20},
         "build3d.Heap": {"kind": "rope", "above": 0},
         "transform2d.Hidden": {},
@@ -119,7 +119,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
-        "model3d.Model": {"model": "fibres_b", "scale": 1.1},
+        "model3d.Model": {"model": "tas_feuilles_a", "scale": 1.0},
         "transform3d.Attach": {"x": 2.25, "y": 0, "z": 0.2, "around": false, "yaw": 20},
         "build3d.Heap": {"kind": "leaf", "above": 0},
         "transform2d.Hidden": {},
@@ -737,6 +737,126 @@
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {"prompt": "do.takes_dried", "action": "takes_dried", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "some_dried"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_axe",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 2.05, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "hachette_pierre"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_axe",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_4"
+        }
+      }
+    },
+    {
+      "name": "spare_axe_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 2.05},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_axe", "action": "takes_axe", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "some_axe"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_pick",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.55, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "pioche"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_pick",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_4"
+        }
+      }
+    },
+    {
+      "name": "spare_pick_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.55},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_pick", "action": "takes_pick", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "some_pick"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_mallet",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.05, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "maillet"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_mallet",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_4"
+        }
+      }
+    },
+    {
+      "name": "spare_mallet_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.05},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_mallet", "action": "takes_mallet", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "some_mallet"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_rod",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 0.55, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "canne_peche"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_rod",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_4"
+        }
+      }
+    },
+    {
+      "name": "spare_rod_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 0.55},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_rod", "action": "takes_rod", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "some_rod"},
         "transform2d.Disabled": {}
       }
     },
