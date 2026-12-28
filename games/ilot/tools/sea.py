@@ -2,6 +2,8 @@
 who comes aboard, and the beach. The boat is the one of games/gestes3d (ride3d, boat3d, water3d: docs/GESTES.md),
 Maelle's gestures are in maelle.py, what is said in words_sea.py, the steps in story.py.
 
+The page of the notebook that has the boat mended opens as the sign is seen (book.RECIPES).
+
 Flags (toggles) of the story, that the screen reads too: sign_seen, boat_ready, aboard, raft_reached, maelle_aboard,
 landed. rowing is on while the player sits in the boat, rows while their hands are free to row."""
 

@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 10,
+      "order": 11,
       "picture": 8,
       "refused_action": "book_refused",
       "title": "plan.rainwater",

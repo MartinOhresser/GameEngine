@@ -3,12 +3,14 @@ draws it, the module recipes keeps it).
 
 A tool is made at once, wherever one stands: its action (axe_made, mallet_made, rod_made) says it is there. A building is
 asked for with all it takes, which is kept: `plans_<name>` makes its plan the only one, one chooses the place, and the site
-takes its due under the mallet; it counts as made once it stands.
+takes its due under the mallet; it counts as made once it stands. The boat of the wreck is mended where it lies: there is no
+place to choose, its hull is a site from then on (IN_PLACE).
 
 Flags that the screen reads too: has_book, book_at_hand (the hands are free to open it), book_calls (something in it has
 not been seen yet)."""
 
 import bag
+import beginning
 import ending
 import settle
 from gamekit import recipes
@@ -21,7 +23,7 @@ CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful
 COSTS = {
     "axe": {"wood": 1, "stone": 2}, "mallet": {"wood": 2, "stone": 1}, "rod": {"wood": 1, "rope": 1},
     "shelter": {"wood": 4, "leaf": 6}, "cabin": {"wood": 10, "leaf": 4}, **settle.TAKES, "house": ending.HOUSE,
-    "beacon": {"wood": ending.BEACON_WOOD}, "fire": {"wood": 2}, "spit": {"wood": 2},
+    "beacon": {"wood": ending.BEACON_WOOD}, "fire": {"wood": 2}, "spit": {"wood": 2}, "boat": beginning.BOAT,
 }
 # name: its category, the recipe that opens it, the action that does (either is enough)
 RECIPES = {
@@ -29,11 +31,13 @@ RECIPES = {
     "shelter": ("buildings", "mallet", "mallet_made"), "cabin": ("buildings", "shelter", None),
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),
+    "boat": ("useful", None, "sees_sign"),      # someone is out there
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"), "beacon": ("useful", None, "all_settled"),
 }
 TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once
 DONE = {"fire": "fire_placed"}      # one lays it: there is nothing to build
-PLANS = [name for name in RECIPES if name not in TOOLS]
+IN_PLACE = ["boat"]
+PLANS = [name for name in RECIPES if name not in (*TOOLS, *IN_PLACE)]
 MOST = max(len(cost) for cost in COSTS.values())       # lines of the longest recipe
 
 WORDS = {
@@ -47,6 +51,8 @@ WORDS = {
     "make.spit.line": ("Au-dessus du feu. Le poisson n'a plus d'excuse.", "Over the fire. The fish has run out of excuses."),
     "plan.fire": ("Feu de camp", "Campfire"),
     "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
+    "plan.boat": ("Barque de l'épave", "The wreck's boat"),
+    "plan.boat.words": ("Des planches, une corde, et l'espoir que ça flotte.", "Planks, a rope, and the hope that it floats."),
     "say.spit_made": ("Une broche, au-dessus du feu", "A spit, over the fire"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
@@ -123,18 +129,29 @@ def at_hand():
 def plans():
     """One plan at a time: that of the recipe chosen last. Placed, its site waits: the notebook has no other."""
     made = []
+    for name in IN_PLACE:
+        made += [
+            flag(f"{name}_sited", f"{name}_begun"),
+            entity(None, press(f"plans_{name}", f"{name}_begun", 2), while_on(f"{name}_sited", True)),
+            entity(None, press(f"plans_{name}", "site_waits"), while_on(f"{name}_sited")),
+            *followed(name, f"{name}_begun"),
+        ]
     for name in PLANS:
         made += [
             entity(f"chosen_{name}", tag(f"chosen_{name}"), toggle(f"plans_{name}", group="plans")),
             entity(None, watch(f"plan_{name}", "build3d.Plan.left", f"{name}_placed", 0, 0)), flag(f"{name}_sited", f"{name}_placed"),
             entity(None, press(f"plans_{name}", "to_place", 2), while_on(f"{name}_sited", True)),
             entity(None, press(f"plans_{name}", "site_waits"), while_on(f"{name}_sited")),
-            # What is placed is told by its site: the box in the corner goes.
-            entity(f"follows_{name}", tag(f"follows_{name}"), {"toggle.Toggle": {}},
-                   bind("recipes.Recipe.followed", "toggle.Toggle.on", f"make_{name}", copy=True)),
-            entity(None, press(f"{name}_placed", "book_unfollow"), while_on(f"follows_{name}")),
+            *followed(name, f"{name}_placed"),
         ]
     return made
+
+
+def followed(name, begun):
+    """What is begun is told by its site: the box in the corner goes."""
+    return [entity(f"follows_{name}", tag(f"follows_{name}"), {"toggle.Toggle": {}},
+                   bind("recipes.Recipe.followed", "toggle.Toggle.on", f"make_{name}", copy=True)),
+            entity(None, press(begun, "book_unfollow"), while_on(f"follows_{name}"))]
 
 
 def everything(at, crate):
