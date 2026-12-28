@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Plays games/ilot with gerun --play, as a player who sees where they are, and writes its scenarios.
 
-    python3 games/ilot/tools/play.py path/to/gerun [part of a scenario's name] [--keep]
+    python3 games/ilot/tools/play.py path/to/gerun [part of a scenario's name] [--keep] [--from part]
 
 Where a walk ends, when a fish bites and how it pulls depend on the relief and on the seed: this player looks at
 the game as it goes, decides, and what it did is kept as a scenario. Run it again after a change of the rules or of the places, then run
 make_game.py, which lists the scenarios in the manifest. Without --keep nothing is written: it only plays, and says how long each part
-takes. No library needed.
+takes. Each part leaves its play beside gerun (plays/): with --from piles_up, the great fire is played from there, without the hour
+that comes before it. No library needed.
 """
 
 import json
@@ -25,6 +26,7 @@ RELIEF, STEP = GAME / "grids" / "heights.json", 3.0  # metres between two of its
 SPEED = 4.2 / 60  # metres a tick
 EYE = 0.8
 KEEPS = "--keep" in sys.argv
+FROM = sys.argv.pop(sys.argv.index("--from") + 1) if "--from" in sys.argv else ""
 
 
 def uncommented(path):
@@ -50,6 +52,10 @@ def ground(x, z, rows=[], middle=[]):
 SHORT = 1500  # ticks
 
 
+class Unreachable(SystemExit):
+    """No way was found there."""
+
+
 class Player:
     """The game, played live by gerun --play: what is done is kept for the scenario. now is the tick reached."""
 
@@ -58,17 +64,37 @@ class Player:
         self.now, self.inputs, self.expect = 0, [], []
         self.stands = {}    # where what was built stands, by its name in the notebook
         self.lying, self.halves, self.sawn = [], [], 0      # what felled palms and split rocks left there, the planks on the bench
+        self.houses = []                                    # those one walks around: where they stand, and how wide they are
         self.refused = set()                                # what could not be taken: something stands before it
         # What the age asks of whoever plays it.
         self.waited = self.trips = self.felled = self.lost = self.broken = self.nights = 0
-        self.lowest = 100
+        self.lowest, self.unreached = 100, []
         self.places = {one["name"]: one["components"]["transform3d.Position"]
                        for one in uncommented(GAME / "scenes" / "age_0.json")["entities"]
                        if "name" in one and "transform3d.Position" in one.get("components", {})}
         self.live = subprocess.Popen([self.gerun, str(GAME / "game.json"), "--play"], stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, encoding="utf-8")
-        # The title first, then a new game.
+        # The title first, then a new game, or the one that was left.
+        if FROM:
+            self.ask(f"take {self.left(FROM, 'save')}")
         self.wait(60).press("accept").until("walker.transform3d.Position.y", lambda y: True)
+        if FROM:
+            self.__dict__ |= json.loads(self.left(FROM, "json").read_text(encoding="utf-8"))
+            self.refused = set()
+            self.wait(60)
+
+    # What a play that is taken up has to know, besides what the game does.
+    KNOWN = ("now", "stands", "places", "lying", "halves", "sawn", "houses", "waited", "trips", "felled", "lost", "broken", "nights", "lowest", "unreached")
+
+    def left(self, part, kind):
+        return Path(self.gerun).parent / "plays" / f"{part}.{kind}"
+
+    def leaves(self, part):
+        """The play as it is before this part, for --from."""
+        self.press("save_game", 2, 40)
+        self.left(part, "json").parent.mkdir(exist_ok=True)
+        self.ask(f"keep {self.left(part, 'save')}")
+        self.left(part, "json").write_text(json.dumps({one: getattr(self, one) for one in self.KNOWN}), encoding="utf-8")
 
     def ask(self, order):
         self.live.stdin.write(order + "\n")
@@ -82,7 +108,7 @@ class Player:
         seen = ("hands.phase.Phase.current", "camera.interact3d.Aim.has_target", "aims.toggle.Toggle.on", "held_still.toggle.Toggle.on",
                 "carrier.build3d.Bringer.site", "carrier.build3d.Bringer.missing", "scout.build3d.Bringer.site", "scout.build3d.Bringer.share")
         said = ", ".join(f"{one.split('.')[0]} {one.split('.')[-1]} {value}" for one, value in zip(seen, self.see(*seen)))
-        sys.exit(f"{self.name}, tick {self.now}: {why}\n  at {self.body()}, {said}")
+        raise (Unreachable if why.startswith("cannot reach") else SystemExit)(f"{self.name}, tick {self.now}: {why}\n  at {self.body()}, {said}, {self.stands}")
 
     # ------------------------------------------------------------------ what the hands do
     def set(self, action, value=1):
@@ -159,7 +185,35 @@ class Player:
         seen = self.see(f"{name}.transform3d.Position.y")
         return ground(self.places[name]["x"], self.places[name]["z"]) if seen is None else seen
 
+    def around(self, x, z, near):
+        """Goes past the cabins that stand between here and there; out by the door first, if one is inside."""
+        for _ in range(8):
+            px, _, pz, *_ = self.body()
+            far = math.hypot(x - px, z - pz)
+            if far < 0.1:
+                return
+            ux, uz, way = (x - px) / far, (z - pz) / far, []
+            for hx, hz, wide in self.houses:
+                along, aside = (hx - px) * ux + (hz - pz) * uz, (hx - px) * uz - (hz - pz) * ux
+                if math.dist((px, pz), (hx, hz)) < 2.2:
+                    way.append((-1, hx, hz + wide + 1))
+                elif 0 < along < far - 0.5 and abs(aside) < wide and math.dist((x, z), (hx, hz)) > wide - 0.3:
+                    side = (1 if aside > 0 else -1) * (wide + 1)       # (on the side it is not)
+                    way.append((along, hx - uz * side, hz + ux * side))
+            if not way:
+                return
+            self.walks(*min(way)[1:], 0.9)
+
     def go(self, x, z, near=1.4, tries=40):
+        here = self.body()[2]
+        if (here - WRECK) * (z - WRECK) < 0 and min(here, z) < WRECK - 1:
+            for one in ((WRECK + 6, WRECK - 6) if here > WRECK else (WRECK - 6, WRECK + 6)):
+                self.walks(14.5, one, 2)
+        if self.houses:
+            self.around(x, z, near)
+        return self.walks(x, z, near, tries)
+
+    def walks(self, x, z, near=1.4, tries=40):
         """Walks until near a point, around what stands in the way."""
         aside, before = 0, None
         for _ in range(tries):
@@ -326,7 +380,10 @@ def picks(p, start, kind, many, far=1e9):
             p.waited += 300
             p.wait(300)     # (they come back)
             continue
-        p.to(name).press("use")
+        try:
+            p.to(name).press("use")
+        except Unreachable:
+            p.unreached.append(name)
         if amount(p, kind) <= had:      # something stands before it
             p.refused.add(name)
     return p
@@ -554,6 +611,9 @@ def assembles(p, name, x, z, near, done):
     return p.fail(f"{name} never stands")
 
 
+WIDE = {"cabin": 3.8, "house": 5}
+
+
 def builds(p, name, x, z, away=5, near=3.0, flag=None):
     """From the notebook to the last blow of the mallet."""
     before = p.see(f"count_{name}.rules.Number.value") or 0
@@ -561,7 +621,10 @@ def builds(p, name, x, z, away=5, near=3.0, flag=None):
     x, z = p.stands[name]
     supplies(p, x, z, BOOK[name][2], near)
     stands = (lambda: p.is_on(flag)) if flag else (lambda: (p.see(f"count_{name}.rules.Number.value") or 0) > before)
-    return assembles(p, name, x, z, near, stands)
+    assembles(p, name, x, z, near, stands)
+    if name in WIDE:
+        p.houses.append((x, z, WIDE[name]))
+    return p
 
 
 # ----------------------------------------------------------------------------- hunger and thirst
@@ -931,12 +994,15 @@ def puts_by(p):
     return p
 
 
-def burns(p):
-    """The great fire: what it takes, the evening, the light, and a raft that answers."""
+def piles_up(p):
+    """The great fire: its wood, its stones and its ropes, in many trips."""
     if not p.is_on("has_pick"):
         makes(p, "pick")
-    builds(p, "beacon", *BEACON, 5, 2.8, "beacon_stands")
-    puts_by(p)
+    builds(p, "beacon", *BEACON, 5, 2.8, "has_beacon")
+
+
+def burns(p):
+    """The evening, the light, and a raft that answers."""
     x, z = p.stands["beacon"]
     p.go(x, z, 2.8)
     while not p.is_on("night_falls"):
@@ -978,6 +1044,7 @@ def ends(p):
     return p.then("scene is title")
 
 
+WRECK = -16.0             # its z: it lies across the beach
 HEARTH, SHELTER, BENCH = (17.2, 16.0), (18.7, 22.0), (23.0, 14.0)
 CABIN, HERS, BEACON = (18.2, 29.0), (15.2, 40.0), (18.2, 5.0)
 STONE_HOUSE, RAIN_AT, DRYER_AT = (15.0, 50.0), (11.5, 24.0), (23.0, 19.0)
@@ -985,18 +1052,20 @@ FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the sp
 SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one sees the raft from
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
 WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, sees, mends, rescues, rows_home,
-         houses_her, catches_rain, hangs_up, burns, welcomes, builds_in_stone, ends]
+         houses_her, catches_rain, hangs_up, piles_up, puts_by, burns, welcomes, builds_in_stone, ends]
 
 
 def plays(p, upto=None):
     """The age, in the order that suits whoever is in no hurry, and what each part of it asks for."""
-    for part in WHOLE:
+    for part in WHOLE[[part.__name__ for part in WHOLE].index(FROM) if FROM else 0:]:
+        if part is not WHOLE[0]:
+            p.leaves(part.__name__)
         began, trips, felled, waited = p.now, p.trips, p.felled, p.waited
         part(p)
         cares(p)
         print(f"  {part.__name__:<14}{(p.now - began) / 3600:5.1f} min, {p.trips - trips:3} trips, {p.felled - felled:2} palms, "
               f"{(p.waited - waited) / 3600:.1f} min waited; at {p.now / 3600:.1f} min, {p.nights} nights, {p.broken} tools broken, "
-              f"lowest gauge {p.lowest:.0f}", flush=True)
+              f"lowest gauge {p.lowest:.0f}" + (f", not reached: {', '.join(p.unreached)}" if p.unreached else ""), flush=True)
         if part is upto:
             break
     return p

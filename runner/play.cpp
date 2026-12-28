@@ -5,8 +5,12 @@
 #include "ge/game/scenario.hpp"
 #include "ge/json/json.hpp"
 
+#include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <istream>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -94,6 +98,37 @@ void tell(const Played& played, const std::vector<game::Check>& fields, std::ost
     out << '\n';
 }
 
+/// Writes the saved game of this play to a file, for another play to take it up.
+std::string keep_saved(Played& played, const std::string& path) {
+    const std::vector<std::vector<std::byte>> saved = played.store.read();
+    if (saved.empty()) {
+        return "nothing was saved yet";
+    }
+    std::string bytes;
+    for (const std::byte one : saved.front()) {
+        bytes.push_back(static_cast<char>(one));
+    }
+    std::ofstream file(std::filesystem::path(path), std::ios::binary);
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    file.close();
+    return file ? std::string{} : "cannot write " + path;
+}
+
+/// The saved game of this play is the one of a file, from now on: the game may go on with it.
+std::string take_saved(Played& played, const std::string& path) {
+    std::ifstream file(std::filesystem::path(path), std::ios::binary);
+    if (!file) {
+        return "cannot read " + path;
+    }
+    std::vector<std::byte> bytes;
+    for (auto one = std::istreambuf_iterator<char>(file); one != std::istreambuf_iterator<char>();
+         ++one) {
+        bytes.push_back(static_cast<std::byte>(*one));
+    }
+    played.store.write(std::move(bytes));
+    return {};
+}
+
 /// Obeys a line; returns what is wrong with it, or nothing.
 std::string obey(Played& played, const std::string& line, std::ostream& out) {
     std::istringstream words(line);
@@ -109,6 +144,18 @@ std::string obey(Played& played, const std::string& line, std::ostream& out) {
                                                                 value);
         out << played.ticks << '\n';
         return {};
+    }
+    if (order == "keep" || order == "take") {
+        std::string path;
+        if (!std::getline(words >> std::ws, path)) {
+            return order + " needs a file";
+        }
+        std::string problem =
+            order == "keep" ? keep_saved(played, path) : take_saved(played, path);
+        if (problem.empty()) {
+            out << played.ticks << '\n';
+        }
+        return problem;
     }
     std::uint32_t count = 0;
     if (order == "run" && !(words >> count)) {

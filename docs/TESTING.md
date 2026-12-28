@@ -79,8 +79,10 @@ Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible �
 | `set ACTION VALEUR` | donne cette valeur à l'action dès le prochain tick |
 | `run N [CHAMP…]` | joue N ticks ; avec des champs (`entite.module.Composant.champ`), une ligne par tick |
 | `see CHAMP…` | les valeurs de ces champs, maintenant (`none` si l'entité n'est plus là) |
+| `keep FICHIER` | écrit dans ce fichier la partie que le jeu a sauvée |
+| `take FICHIER` | la partie sauvée est désormais celle de ce fichier |
 
-Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play`. Modèle : `games/ilot/tools/play.py`, un robot qui regarde, marche, vise et écrit le scénario de ce qu'il a fait.
+Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play` ; `keep FICHIER` l'écrit et `take FICHIER` la donne à une autre partie, qui la reprend par le « Continuer » du jeu : de quoi essayer la fin d'un long jeu sans tout rejouer. Modèle : `games/ilot/tools/play.py`, un robot qui regarde, marche, vise et écrit le scénario de ce qu'il a fait.
 
 ### L'empreinte : à manier avec précaution
 

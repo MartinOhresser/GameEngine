@@ -268,8 +268,8 @@ def paused():
         *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in (*story.NAMES, "storm")],
         # What is made, and what happens, whatever is asked by then.
         *[entity(None, press(done, "save_game", 30)) for done in (
-            "got_book", "axe_made", "mallet_made", "rod_made", "shelter_built", "cabin_built", "boat_built", "sees_sign", "home_told", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
-            "storm_over", "tells_task", "week_half", "week_ready", "beacon_built", "house_placed", "first_wall", "house_half")],
+            "got_book", "axe_made", "mallet_made", "rod_made", "shelter_built", "cabin_built", "boat_built", "sees_sign", "home_told", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "her_cabin_built", "rainwater_built", "dryer_built",
+            "storm_over", "tells_task", "week_half", "beacon_has_food_on", "beacon_built", "house_placed", "first_wall", "house_half")],
         entity(None, press("morning_comes", "save_game", 30), while_on("held_still", True))]
 
 
