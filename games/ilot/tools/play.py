@@ -568,7 +568,7 @@ def builds(p, name, x, z, away=5, near=3.0, flag=None):
 def cares(p):
     """Drinks and eats before it is urgent."""
     hunger, thirst = p.see("hunger.reserve.Reserve.amount", "thirst.reserve.Reserve.amount")
-    if not p.is_on("fire_lit"):
+    if not p.is_on("fire_lit") or p.see("walker.ride3d.Rider.stage"):       # (nor at the oars)
         return p
     p.lowest = min(p.lowest, hunger, thirst)
     if thirst < 45:
