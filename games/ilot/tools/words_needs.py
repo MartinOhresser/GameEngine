@@ -34,6 +34,7 @@ TALKS = {
     "thirsty": _in_turn(None, ["think.thirsty.1", "think.thirsty.2"]),
     # Raw water: it hurts a while, and hunger comes faster.
     "belly_aches": _in_turn(None, ["think.belly_aches.1", "think.belly_aches.2"]), "belly_rests": ([(None, "think.belly_rests.1", SAYS)], []),
+    "storm_awake": ([(None, "think.storm_awake.1", SAYS)], []),        # one lies down, and the storm is for tonight
     **{name: ([(None, f"think.{name}.{i + 1}", SAYS) for i in range(lines)], []) for name, lines in (
         ("hunger_blurs", 1), ("thirst_blurs", 1), ("woke_alone", 2), ("sack_left", 2), ("sack_taken", 1),
         ("nothing_to_eat", 1))},
@@ -64,6 +65,8 @@ _WORDS = {
                             "That bellyache again. And it makes me hungrier."),
     "think.belly_rests.1": ("Mon ventre s'est calmé. Nous sommes de nouveau en bons termes.",
                             "My belly has settled. We are on good terms again."),
+    "think.storm_awake.1": ("Impossible de dormir. L'orage arrive, et il n'a pas l'air de chuchoter.",
+                            "No way to sleep. The storm is coming, and it does not whisper."),
     # --- awake again, before there is anyone else
     "think.woke_alone.1": ("Je ne sais pas comment j'ai fait pour rentrer.", "I do not know how I made it back."),
     "think.woke_alone.2": ("J'ai le ventre vide, et du sable plein la bouche.",
@@ -92,8 +95,12 @@ _WORDS = {
                                "I have nothing to eat or drink on me."),
     # --- on the screen
     "do.sack": ("Reprendre mes affaires", "Take my things back"),
-    "help.consume": ("{key:consume} : manger ou boire ce que je porte", "{key:consume}: eat or drink what I carry"),
+    "help.consume": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
     "help.gourd": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
+    "do.eat_camp": ("Manger un morceau", "Have a bite"),
+    "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
+    "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),
+    "gain.ate_raw": ("Du poisson cru. Il me regardait encore.", "Raw fish. It was still looking at me."),
     "gain.ate": ("La faim s'éloigne", "Less hungry"), "gain.drank": ("La soif s'éloigne", "Less thirsty"),
 }
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}

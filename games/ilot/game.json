@@ -900,6 +900,7 @@
       "turn_back",
       "torn_down",
       "belly_rests",
+      "storm_awake",
       "woke_found_basile"
     ],
     "tag": [
@@ -1902,6 +1903,7 @@
       "thirsty",
       "belly_aches",
       "belly_rests",
+      "storm_awake",
       "hunger_blurs",
       "thirst_blurs",
       "woke_alone",
