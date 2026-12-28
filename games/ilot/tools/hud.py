@@ -18,7 +18,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
+from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
 
 
 class words:
@@ -253,8 +253,11 @@ def one_at_a_time(entities):
 
 def away():
     """What puts it all away: a pause, the notebook open, and the moments the player is held still."""
-    return [entity("hud_away", tag("hud_away"), toggle("hud_off", "resume", action="pause", on=True, while_paused=True)),
-            entity(None, press("hold_still", "hud_off")), entity(None, press("let_go", "resume"))]
+    return [entity("hud_away", tag("hud_away"), toggle("hud_off", "resume", action="pause", on=True, while_paused=True),
+                   while_on("options", True)),      # (Escape closes the options, not the pause)
+            entity(None, press("hold_still", "hud_off")), entity(None, press("let_go", "resume")),
+            # Whatever happened, hunger and thirst are never away while one plays.
+            entity(None, watch("hud_away", ON, "resume", 1, once=False), while_on("held_still", True))]
 
 
 def paused():
