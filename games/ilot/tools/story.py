@@ -334,8 +334,8 @@ def young_palm():
             one["components"]["build3d.Footprint"] = {"width": 1.0, "depth": 1.0}
     broad, big = drawn("tas_feuilles_a", ("fibres_b", 1.5))
     made["parts"] = parts + [entity("fronds", {
-        "transform3d.Position": {}, "transform3d.Attach": xyz(0.5, 0, UP["palm_crown"]), "terrain3d.OnGround": {"offset": 0, "lean": 1},
-        "model3d.Model": {"model": broad, "scale": big}, "collision3d.Sphere": {"radius": 0.6}, "strike3d.Stage": {"over": -1, "upto": 0},
+        "transform3d.Position": {}, "transform3d.Attach": xyz(0.3, UP["palm_crown"] + 0.5, 0), "terrain3d.OnGround": {"offset": 0, "lean": 1},
+        "model3d.Model": {"model": broad, "scale": big}, "collision3d.Sphere": {"radius": 0.6}, "strike3d.Topple": {"angle": 90, "give": 0}, "strike3d.Stage": {"over": -1, "upto": 0},
         "interact3d.Usable": {"prompt": "do.fronds", "action": "got_leaf", "vanish": True, "range": 3, **taken("leaf", FRONDS)}}, unseen)]
     root["terrain3d.OnGround"]["offset"] = round(root["terrain3d.OnGround"]["offset"] * YOUNG, 3)
     return made

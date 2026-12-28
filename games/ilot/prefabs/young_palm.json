@@ -363,10 +363,11 @@
       "name": "fronds",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.5, "y": 0, "z": 3.7},
+        "transform3d.Attach": {"x": 0.3, "y": 4.2, "z": 0},
         "terrain3d.OnGround": {"offset": 0, "lean": 1},
         "model3d.Model": {"model": "tas_feuilles_a", "scale": 1.0},
         "collision3d.Sphere": {"radius": 0.6},
+        "strike3d.Topple": {"angle": 90, "give": 0},
         "strike3d.Stage": {"over": -1, "upto": 0},
         "interact3d.Usable": {
           "prompt": "do.fronds",

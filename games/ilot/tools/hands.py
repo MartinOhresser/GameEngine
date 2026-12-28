@@ -88,7 +88,7 @@ def hatchet():
         entity("axe_kicks", on("struck", "axe", "model3d.InView.fov", HAND_FOV + 2)),
         # What it is good at. The big trunks and the wreck's timbers are not for it.
         *[entity(None, tag("edge"), {"strike3d.Edge": {"material": kind, "power": power}}, held("axe"))
-          for kind, power in (("wood", 2), ("built_wood", 1), ("frame", 1), ("trunk", 0), ("works", 0))],
+          for kind, power in (("wood", 2), ("built_wood", 1), ("frame", 1), ("trunk", 0), ("works", 0), ("stone", 0), ("built_stone", 0))],
     ]
 
 
@@ -120,7 +120,7 @@ def pick():
         if one["name"] == "pick":
             one["components"]["model3d.Model"]["model"] = model
     return made + [entity(None, tag("point"), {"strike3d.Edge": {"material": kind, "power": power}}, held("pick"))
-                   for kind, power in (("stone", 1), ("built_stone", 1), ("wood", 0), ("built_wood", 0), ("frame", 0), ("trunk", 0), ("works", 0), ("stone", 0), ("built_stone", 0))]
+                   for kind, power in (("stone", 1), ("built_stone", 1), ("wood", 0), ("built_wood", 0), ("frame", 0), ("trunk", 0), ("works", 0))]
 
 
 def fishing():
