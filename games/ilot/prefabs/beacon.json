@@ -13,6 +13,7 @@
       "width": 4.6,
       "depth": 4.6,
       "supplied_action": "supplied",
+      "lacking_action": "site_hungry",
       "stage_action": "stage_done",
       "built_action": "beacon_built"
     },

@@ -360,12 +360,21 @@ InputMap rebound(const InputMap& base, const app::Settings& settings) {
     return map;
 }
 
+namespace {
+
+/// What a menu says of a control: what a player may choose for it, and the wheel, which stays its own.
+bool is_told(std::string_view source) {
+    return is_choosable_source(source) || source.starts_with("mouse:wheel");
+}
+
+} // namespace
+
 void publish_controls(const InputMap& map, app::Settings& settings) {
     for (const auto& [action, negative] : controls_of(map)) {
         std::string sources;
         for (const Binding& binding : map.bindings()) {
             if (binding.action == action && (binding.scale < 0.0F) == negative &&
-                is_choosable_source(binding.source)) {
+                is_told(binding.source)) {
                 if (!sources.empty()) {
                     sources += ',';
                 }

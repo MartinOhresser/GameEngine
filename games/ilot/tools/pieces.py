@@ -161,7 +161,7 @@ def site(name, ground, height, work, stages, parts, built, knock="knock", of="wo
         "transform3d.Position": {}, "transform3d.Rotation": {}, "tag.Tag": {"tag": name},     # (what tells its stages looks for it)
         "scatter3d.Clearing": {"radius": max(ground) / 2 + 0.6},
         "build3d.Site": {"stages": len(stages), "work": work, "width": ground[0], "depth": ground[1],
-                         "supplied_action": "supplied", "stage_action": "stage_done", "built_action": built},
+                         "supplied_action": "supplied", "lacking_action": "site_hungry", "stage_action": "stage_done", "built_action": built},
         "build3d.Salvage": {"work": HARD[of], "carrier": "carried", "to": "stores", "action": f"{name}_down"},
         "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": knock},
         "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
