@@ -256,8 +256,9 @@ def away():
     return [entity("hud_away", tag("hud_away"), toggle("hud_off", "resume", action="pause", on=True, while_paused=True),
                    while_on("options", True)),      # (Escape closes the options, not the pause)
             entity(None, press("hold_still", "hud_off")), entity(None, press("let_go", "resume")),
-            # Whatever happened, hunger and thirst are never away while one plays.
-            entity(None, watch("hud_away", ON, "resume", 1, once=False), while_on("held_still", True))]
+            # Whatever happened, hunger and thirst are never away while one plays. (The wait does not run in a pause.)
+            entity(None, watch("hud_away", ON, "hud_lost", 1, once=False), while_on("held_still", True)),
+            entity(None, press("hud_lost", "resume", 12), while_on("held_still", True))]
 
 
 def paused():
