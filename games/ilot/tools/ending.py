@@ -36,7 +36,6 @@ FAR = 10000                     # hours: what days.py makes the sun go towards
 EVENING = 17.4                  # the hour of the house: the sun is low
 DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
-    "beacon.why_food": ("De quoi tenir à deux, en attendant une réponse.", "Enough for two, until someone answers."),
     "say.no_week": ("Pas encore. Il faut d'abord de quoi manger une semaine dans la réserve.", "Not yet. A week of food has to be in the stores first."),
 }
 

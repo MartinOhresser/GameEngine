@@ -1659,6 +1659,9 @@
             },
             "lacking_now": {
               "type": "number"
+            },
+            "held": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -16691,6 +16694,9 @@
                     "type": "number"
                   },
                   "lacking_now": {
+                    "type": "number"
+                  },
+                  "held": {
                     "type": "number"
                   }
                 },

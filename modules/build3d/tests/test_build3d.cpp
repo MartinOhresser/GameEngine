@@ -627,6 +627,15 @@ TEST_CASE("build3d: what a site lacks is told kind by kind, less what is carried
     CHECK(told(of_wood, 8.0F, 3.0F, 0.0F));
     CHECK(told(of_stone, 1.0F, 1.0F, 0.0F));
     CHECK(told(of_all, 9.0F, 4.0F, 0.0F));
+    CHECK(near(world.get<build3d::Shortage>(of_wood)->held, 5.0F));
+    CHECK(near(world.get<build3d::Shortage>(of_stone)->held, 0.0F));
+    CHECK(near(world.get<build3d::Shortage>(of_all)->held, 5.0F));
+    CHECK(world.insert(yard.scene.eye, transform2d::Disabled{})); // who brings nothing now
+    yard.scene.run(2);
+    CHECK(told(of_all, 0.0F, 0.0F, 0.0F));
+    CHECK(near(world.get<build3d::Shortage>(of_all)->held, 0.0F));
+    CHECK(world.remove<transform2d::Disabled>(yard.scene.eye));
+    yard.scene.run(2);
     yard.hold("bring", 20);
     CHECK(told(of_wood, 6.0F, 3.0F, 0.0F));
     yard.item().effort = 3.0F;
