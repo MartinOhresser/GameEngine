@@ -2,6 +2,7 @@
 
 #include "ge/app/host.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/save.hpp"
 #include "ge/app/saved_game.hpp"
 #include "ge/app/settings.hpp"
@@ -352,8 +353,11 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
             backend.audio()->stop_all();
             // Before anything of it is seen: the play is told that it was taken up and closes the
             // menu it was saved from (two ticks), then what stood still during that pause (the
-            // relief, the interface) is made again.
+            // relief, the interface) is made again. What they load (the shapes of the particles, the
+            // relief) goes to the renderer that will draw it; their pictures are not shown.
+            app->world().insert_resource(app::RenderBackend{backend.renderer()});
             app->run_frames(4);
+            backend.renderer()->drop_frame();
         }
         copy.reset();
         if (options.max_frames != 0) {
