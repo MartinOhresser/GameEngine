@@ -81,16 +81,14 @@ def spring():
 
 
 def boiling(fire):
-    """The pot over the fire, for a piece of wood. The first one is drunk there, the others are kept."""
+    """The pot over the fire, for a stick. The first one is drunk there, the others are kept."""
     return [
-        # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
+        # The fire is free while it burns well, and bears no spit: it has room for one of the two.
         entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
-        *[entity(None, press(start, "fire_wanted")) for start in ("spit_taken", "fire_sinks", "fire_out")],
-        flag("spit_bears", "spit_taken", "spit_emptied"),
-        *[entity(None, press(start, "fire_free"), while_on("spit_bears", True)) for start in ("lights", "fire_saved")],
-        entity(None, press("spit_emptied", "fire_free"), while_on("fire_lit", False, "fire_low", True)),
+        *[entity(None, press(start, "fire_wanted")) for start in ("spit_set", "fire_sinks", "fire_out")],
+        *[entity(None, press(start, "fire_free"), while_on("has_spit", True)) for start in ("lights", "fire_saved")],
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
-        entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
+        entity(None, spend("boils", "stick", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
         # Too soon: it does not boil yet.
         flag("pot_raw", "pot_on", "boiled"), {"name": "raw_pot", **usable("drink", "raw", fire, while_on("pot_raw", False, "fire_lit"), height=0.9)},

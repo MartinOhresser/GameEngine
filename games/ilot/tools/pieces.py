@@ -167,6 +167,8 @@ def site(name, ground, height, work, stages, parts, built, knock="knock", of="wo
         "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
         "parts": needs(*stages) + [
             entity("yard", zone, in_stage(0, len(stages) - 1)),
+            # (one who stands on its ground is inside that zone, and sees nothing of it: they look down at this one)
+            entity("yard_floor", zone, {"collision3d.Box": {"width": ground[0], "height": 1.1, "depth": ground[1]}}, in_stage(0, len(stages) - 1)),
             entity("whole", zone, in_stage(len(stages)), {
                 "strike3d.Sturdy": {"material": f"built_{of}", "strength": 0, "hit_action": f"torn_{tears or of}"},
                 "strike3d.Yield": {"source": name, "field": "build3d.Salvage.effort", "amount": 1, "each_hit": True, "by_power": True}}),

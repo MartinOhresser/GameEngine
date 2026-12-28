@@ -41,6 +41,16 @@
       }
     },
     {
+      "name": "yard_floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 5.2, "height": 1.1, "depth": 5.4},
+        "build3d.InStage": {"first": 0, "last": 2}
+      }
+    },
+    {
       "name": "whole",
       "components": {
         "transform3d.Position": {},

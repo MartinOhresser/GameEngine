@@ -14,7 +14,7 @@ import maelle
 import make_island as isle
 import stores
 import tasks
-from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
+from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, modelled, number, on_ground, piece, site, stakes,
                     taken, wall)
 
@@ -107,7 +107,7 @@ def told():
                  entity(None, {"stats.Modifier": {"stat": "beacon_kinds", "add": 1}, "transform2d.Disabled": {}}, while_on(has))]
     return made + [
         entity("beacon_kinds", tag("beacon_kinds"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "beacon_kinds"}}),
-        flag("beacon_ready", "beacon_all", "beacon_not_all"), entity(None, watch("beacon_kinds", VALUE, "beacon_all", len(BEACON) + 1, once=False)),
+        entity("beacon_has_all", tag("beacon_ready"), toggle("beacon_all", "beacon_not_all")), entity(None, watch("beacon_kinds", VALUE, "beacon_all", len(BEACON) + 1, once=False)),
         entity(None, watch("beacon_kinds", VALUE, "beacon_not_all", -1, len(BEACON), once=False))]
 
 

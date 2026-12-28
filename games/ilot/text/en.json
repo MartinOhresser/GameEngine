@@ -78,6 +78,7 @@
     "hud.pad.use": "X",
     "hud.load": "{value} kg",
     "hud.load.limit": "/ {value} kg",
+    "beacon.why_food": "Enough for two, until someone answers.",
     "say.no_week": "Not yet. A week of food has to be in the stores first.",
     "say.hull_holed": "The hull is stove in",
     "say.boat_begun": "The wreck's boat has a carpenter again",

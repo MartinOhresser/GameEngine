@@ -78,6 +78,7 @@
     "hud.pad.use": "X",
     "hud.load": "{value} kg",
     "hud.load.limit": "/ {value} kg",
+    "beacon.why_food": "De quoi tenir à deux, en attendant une réponse.",
     "say.no_week": "Pas encore. Il faut d'abord de quoi manger une semaine dans la réserve.",
     "say.hull_holed": "La coque est crevée",
     "say.boat_begun": "La barque de l'épave a retrouvé un charpentier",
