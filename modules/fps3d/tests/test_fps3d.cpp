@@ -276,47 +276,51 @@ TEST_CASE("fps3d: the step's sway moves while walking, even with no head bob, an
 }
 
 TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going down stairs") {
-    ge::app::App app = game();
-    floor(app);
-    // A step 30 cm high from z = -1 to z = -3, then a wall 1 m high from z = -5.
-    box(app, {0.0F, 0.15F, -3.0F}, {6.0F, 0.3F, 4.0F});
-    box(app, {0.0F, 0.5F, -7.0F}, {6.0F, 1.0F, 4.0F});
-    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
-    app.run_frames(5);
-    live(app).set("move_y", -1.0F);
-    app.run_frames(60);
-    CHECK(std::abs(where(app, body).y - 1.2F) < 0.03F); // on the step
-    CHECK(where(app, body).z < -1.5F);
-    app.run_frames(90);
-    CHECK(where(app, body).z > -4.7F); // stopped by the wall
-    CHECK(std::abs(where(app, body).y - 1.2F) < 0.05F);
+    for (const bool sure : {false, true}) {
+        ge::app::App app = game();
+        floor(app);
+        // A step 30 cm high from z = -1 to z = -3, then a wall 1 m high from z = -5.
+        box(app, {0.0F, 0.15F, -3.0F}, {6.0F, 0.3F, 4.0F});
+        box(app, {0.0F, 0.5F, -7.0F}, {6.0F, 1.0F, 4.0F});
+        const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+        app.world().get<fps3d::Walk>(body)->sure_footed = sure;
+        app.run_frames(5);
+        live(app).set("move_y", -1.0F);
+        app.run_frames(60);
+        CHECK(std::abs(where(app, body).y - 1.2F) < 0.03F); // on the step
+        CHECK(where(app, body).z < -1.5F);
+        app.run_frames(90);
+        CHECK(where(app, body).z > -4.7F); // stopped by the wall
+        CHECK(std::abs(where(app, body).y - 1.2F) < 0.05F);
 
-    // Stairs down towards -Z: a landing at 0 that ends at z = -0.3, then four steps of 20 cm,
-    // 30 cm deep, and the floor at -1.
-    ge::app::App stairs = game();
-    floor(stairs, -1.0F);
-    box(stairs, {0.0F, -0.5F, 1.35F}, {4.0F, 1.0F, 3.3F});
-    for (int i = 1; i < 5; i += 1) {
-        const float top = -0.2F * static_cast<float>(i);
-        const float near = -0.3F * static_cast<float>(i);
-        box(stairs, {0.0F, (top - 1.0F) * 0.5F, near - 0.15F}, {4.0F, top + 1.0F, 0.3F});
-    }
-    const ge::ecs::Entity down = walker(stairs, {0.0F, 0.0F, 1.0F});
-    stairs.run_frames(5);
-    live(stairs).set("move_y", -1.0F);
-    int airborne = 0;
-    for (int frame = 0; frame < 60; frame += 1) {
-        stairs.run_frames(1);
-        airborne += walk_of(stairs, down).grounded ? 0 : 1;
-    }
-    CHECK(airborne == 0); // never in the air: it went down step by step
-    CHECK(where(stairs, down).y < 0.0F);
+        // Stairs down towards -Z: a landing at 0 that ends at z = -0.3, then four steps of 20 cm,
+        // 30 cm deep, and the floor at -1.
+        ge::app::App stairs = game();
+        floor(stairs, -1.0F);
+        box(stairs, {0.0F, -0.5F, 1.35F}, {4.0F, 1.0F, 3.3F});
+        for (int i = 1; i < 5; i += 1) {
+            const float top = -0.2F * static_cast<float>(i);
+            const float near = -0.3F * static_cast<float>(i);
+            box(stairs, {0.0F, (top - 1.0F) * 0.5F, near - 0.15F}, {4.0F, top + 1.0F, 0.3F});
+        }
+        const ge::ecs::Entity down = walker(stairs, {0.0F, 0.0F, 1.0F});
+        stairs.world().get<fps3d::Walk>(down)->sure_footed = sure;
+        stairs.run_frames(5);
+        live(stairs).set("move_y", -1.0F);
+        int airborne = 0;
+        for (int frame = 0; frame < 60; frame += 1) {
+            stairs.run_frames(1);
+            airborne += walk_of(stairs, down).grounded ? 0 : 1;
+        }
+        CHECK(airborne == 0); // never in the air: it went down step by step
+        CHECK(where(stairs, down).y < 0.0F);
 
-    // And back up the same stairs, from the floor.
-    live(stairs).set("move_y", 1.0F);
-    stairs.run_frames(90);
-    CHECK(std::abs(where(stairs, down).y - 0.9F) < 0.05F);
-    CHECK(where(stairs, down).z > 0.0F);
+        // And back up the same stairs, from the floor.
+        live(stairs).set("move_y", 1.0F);
+        stairs.run_frames(90);
+        CHECK(std::abs(where(stairs, down).y - 0.9F) < 0.05F);
+        CHECK(where(stairs, down).z > 0.0F);
+    }
 }
 
 TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a slope") {
@@ -341,28 +345,31 @@ TEST_CASE("fps3d: it goes at its speed along the ground, up, down and across a s
 }
 
 TEST_CASE("fps3d: it walks over the top of a slope without leaving the ground") {
-    ge::app::App app = game();
-    // A ramp of 35 degrees that rises towards -Z from the floor, to a level top.
-    floor(app);
-    const float rise = 35.0F * std::numbers::pi_v<float> / 180.0F;
-    const float top = 8.0F * std::sin(rise);
-    const float end = -2.0F - (8.0F * std::cos(rise));
-    box(app,
-        {0.0F, (top * 0.5F) - (0.5F * std::cos(rise)),
-         ((end - 2.0F) * 0.5F) - (0.5F * std::sin(rise))},
-        {6.0F, 1.0F, 8.0F}, 35.0F);
-    box(app, {0.0F, top - 0.5F, end - 5.0F}, {6.0F, 1.0F, 10.0F});
-    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
-    app.run_frames(5);
-    live(app).set("move_y", -1.0F);
-    int airborne = 0;
-    for (int frame = 0; frame < 180; frame += 1) {
-        app.run_frames(1);
-        airborne += walk_of(app, body).grounded ? 0 : 1;
+    for (const bool sure : {false, true}) {
+        ge::app::App app = game();
+        // A ramp of 35 degrees that rises towards -Z from the floor, to a level top.
+        floor(app);
+        const float rise = 35.0F * std::numbers::pi_v<float> / 180.0F;
+        const float top = 8.0F * std::sin(rise);
+        const float end = -2.0F - (8.0F * std::cos(rise));
+        box(app,
+            {0.0F, (top * 0.5F) - (0.5F * std::cos(rise)),
+             ((end - 2.0F) * 0.5F) - (0.5F * std::sin(rise))},
+            {6.0F, 1.0F, 8.0F}, 35.0F);
+        box(app, {0.0F, top - 0.5F, end - 5.0F}, {6.0F, 1.0F, 10.0F});
+        const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+        app.world().get<fps3d::Walk>(body)->sure_footed = sure;
+        app.run_frames(5);
+        live(app).set("move_y", -1.0F);
+        int airborne = 0;
+        for (int frame = 0; frame < 180; frame += 1) {
+            app.run_frames(1);
+            airborne += walk_of(app, body).grounded ? 0 : 1;
+        }
+        CHECK(airborne == 0);
+        CHECK(where(app, body).z < end - 0.5F);
+        CHECK(std::abs(where(app, body).y - (top + 0.9F)) < 0.05F);
     }
-    CHECK(airborne == 0);
-    CHECK(where(app, body).z < end - 0.5F);
-    CHECK(std::abs(where(app, body).y - (top + 0.9F)) < 0.05F);
 }
 
 TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it cannot walk up") {
@@ -385,6 +392,129 @@ TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it ca
     steep.run_frames(60);
     CHECK(!walk_of(steep, slider).grounded);
     CHECK(where(steep, slider).y < start - 0.5F);
+}
+
+namespace {
+
+/// A slope of `angle` degrees through the origin that rises towards -Z.
+void slope(ge::app::App& app, float angle) {
+    const float rise = angle * std::numbers::pi_v<float> / 180.0F;
+    box(app, {0.0F, -0.5F * std::cos(rise), -0.5F * std::sin(rise)}, {80.0F, 1.0F, 80.0F}, angle);
+}
+
+/// A sure-footed walker, its feet at `at`, turned by `yaw`.
+ge::ecs::Entity sure_walker(ge::app::App& app, ge::Vec3 at, float yaw) {
+    const ge::ecs::Entity entity = walker(app, at);
+    app.world().get<fps3d::Walk>(entity)->sure_footed = true;
+    app.world().get<fps3d::Look>(entity)->yaw = yaw;
+    return entity;
+}
+
+} // namespace
+
+TEST_CASE("fps3d: a sure-footed body walks slopes, up, down and across, as it walks level ground") {
+    for (const float angle : {10.0F, 25.0F, 40.0F, 49.0F}) {
+        // Looking down -Z, the way the slope rises: up, down, across, and aslant.
+        for (const float yaw : {0.0F, 180.0F, 90.0F, -90.0F, 35.0F, 150.0F}) {
+            ge::app::App level = game();
+            floor(level);
+            ge::app::App hill = game();
+            slope(hill, angle);
+            const ge::ecs::Entity flat = sure_walker(level, {0.0F, 0.0F, 0.0F}, yaw);
+            const ge::ecs::Entity body = sure_walker(hill, {0.0F, 0.3F, 0.0F}, yaw);
+            level.run_frames(20);
+            hill.run_frames(20);
+            const transform3d::Position from_level = where(level, flat);
+            const transform3d::Position from_hill = where(hill, body);
+            float apart = 0.0F;
+            int airborne = 0;
+            // The keys pressed, held, then let go: the same way over the map, tick for tick.
+            for (int tick = 0; tick < 110; tick += 1) {
+                if (tick == 0 || tick == 80) {
+                    live(level).set("move_y", tick == 0 ? -1.0F : 0.0F);
+                    live(hill).set("move_y", tick == 0 ? -1.0F : 0.0F);
+                }
+                level.run_frames(1);
+                hill.run_frames(1);
+                const transform3d::Position& a = where(level, flat);
+                const transform3d::Position& b = where(hill, body);
+                apart = std::max({apart, std::abs((a.x - from_level.x) - (b.x - from_hill.x)),
+                                  std::abs((a.z - from_level.z) - (b.z - from_hill.z))});
+                airborne += walk_of(hill, body).grounded ? 0 : 1;
+            }
+            CHECK(apart < 0.01F);
+            CHECK(airborne == 0);
+            CHECK(std::hypot(where(level, flat).x - from_level.x,
+                             where(level, flat).z - from_level.z) > 4.0F);
+        }
+    }
+}
+
+TEST_CASE("fps3d: a sure-footed body left alone on a slope does not creep") {
+    for (const float angle : {20.0F, 45.0F, 49.0F}) {
+        ge::app::App app = game();
+        slope(app, angle);
+        const ge::ecs::Entity body = sure_walker(app, {0.0F, 0.3F, 0.0F}, 0.0F);
+        app.run_frames(30);
+        const transform3d::Position from = where(app, body);
+        app.run_frames(600);
+        const transform3d::Position& to = where(app, body);
+        CHECK(std::hypot(to.x - from.x, to.y - from.y, to.z - from.z) < 0.005F);
+        CHECK(walk_of(app, body).grounded);
+    }
+}
+
+TEST_CASE("fps3d: a sure-footed body does not get up what is too steep, head on or aslant") {
+    for (const float angle : {52.0F, 60.0F, 75.0F}) {
+        for (const float yaw : {0.0F, 45.0F, 75.0F}) {
+            ge::app::App app = game();
+            // A floor, and a ramp that leaves it at z = -2.
+            floor(app);
+            const float rise = angle * std::numbers::pi_v<float> / 180.0F;
+            box(app,
+                {0.0F, (10.0F * std::sin(rise)) - (0.5F * std::cos(rise)),
+                 -2.0F - (10.0F * std::cos(rise)) - (0.5F * std::sin(rise))},
+                {60.0F, 1.0F, 20.0F}, angle);
+            const ge::ecs::Entity body = sure_walker(app, {0.0F, 0.0F, 0.0F}, yaw);
+            app.run_frames(5);
+            live(app).set("move_y", -1.0F);
+            float highest = 0.0F;
+            for (int tick = 0; tick < 150; tick += 1) {
+                app.run_frames(1);
+                highest = std::max(highest, where(app, body).y - 0.9F);
+            }
+            CHECK(highest < 0.1F);
+            // Aslant, it goes on along the foot of it.
+            CHECK((yaw == 0.0F || where(app, body).x < -3.0F));
+        }
+    }
+    // Set down on it, it slides.
+    ge::app::App steep = game();
+    floor(steep, -20.0F);
+    slope(steep, 65.0F);
+    const ge::ecs::Entity slider = sure_walker(steep, {0.0F, 1.0F, 0.0F}, 0.0F);
+    steep.run_frames(10);
+    const float start = where(steep, slider).y;
+    live(steep).set("move_y", -1.0F);
+    steep.run_frames(60);
+    CHECK(!walk_of(steep, slider).grounded);
+    CHECK(where(steep, slider).y < start - 0.5F);
+}
+
+TEST_CASE("fps3d: a sure-footed body jumps, lands on a slope and stays on it") {
+    ge::app::App app = game();
+    slope(app, 35.0F);
+    const ge::ecs::Entity body = sure_walker(app, {0.0F, 0.3F, 0.0F}, 90.0F);
+    app.run_frames(30);
+    live(app).set("move_y", -1.0F);
+    live(app).set("run", 1.0F);
+    app.run_frames(20);
+    app.world().resource<ge::app::Actions>()->raise("jump");
+    app.run_frames(10);
+    CHECK(!walk_of(app, body).grounded);
+    app.run_frames(60);
+    CHECK(walk_of(app, body).jumps == 1U);
+    CHECK(walk_of(app, body).grounded);
 }
 
 TEST_CASE("fps3d: the eye follows the body at its height and its look, and sways as it walks") {
