@@ -273,7 +273,12 @@ def knaps(p):
 def lights(p):
     """The fire of the notebook, laid at the edge of the sand, then two sticks rubbed until it burns."""
     crafts(before_hearth(p), "fire")
-    lays_fire(p).to("fire", 1.7, 0.4)
+    return rubs(lays_fire(p))
+
+
+def rubs(p):
+    """Two sticks, until it burns."""
+    p.to("fire", 1.7, 0.4)
     for _ in range(6):
         p.press("use", 2, 10)
     return p.on("fire_lit")
@@ -335,6 +340,8 @@ def boils(p):
         p.climb(x, z, 1.5)
     if p.is_on("fire_low"):
         saves_fire(p)
+    if not p.is_on("fire_lit"):     # the storm put it out while one was away
+        rubs(p)
     if amount(p, "wood") < 1:
         finds_wood(p)
     return p.to("fire", 1.7, 0.5).press("use").on("pot_there")
@@ -741,8 +748,10 @@ def dries(p, many):
 
 
 def saves_fire(p):
-    """The first rain: the fire sinks, and two pieces of wood save it."""
+    """The first rain: the fire sinks, and two pieces of wood save it, unless they come too late: it is lit again."""
     gathers_wood(p, 2)
+    if p.is_on("storm_rages") and not p.is_on("fire_lit"):
+        return rubs(p)
     p.on("fire_low", 3000).to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30)
     return p.until("fire_low.toggle.Toggle.on", lambda on: on == 0)
 
