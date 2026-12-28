@@ -823,6 +823,17 @@
       }
     },
     {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": -0.35},
+        "collision3d.Sphere": {"radius": 1.05},
+        "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"},
+        "toggle.ActiveBy": {"toggle": "fire_lit_1", "also": "may_eat"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
       "name": "heard_fire_1",
       "components": {
         "tag.Tag": {"tag": "heard_fire_1"},

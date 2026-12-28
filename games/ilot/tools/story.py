@@ -122,7 +122,7 @@ def hearth():
         entity(None, spend("feed", "stick", 1, "fed", "no_wood")),
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
-        *beginning.meal(HERE), *water.boiling(HERE), *days.sinks(HERE), *atmosphere.hearth(HERE), hunger.by_the_fire(HERE),
+        *beginning.meal(HERE), *water.boiling(HERE), *days.sinks(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
         entity(None, bind("reserve.Reserve.fill", "sound.Loop.volume", "fire_life", "heard_fire", out_low=0.12)),

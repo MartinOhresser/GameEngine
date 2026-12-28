@@ -175,17 +175,17 @@ _WORDS = {
     "do.wood": ("Ramasser du bois flotté", "Pick up driftwood"), "do.stone": ("Ramasser des pierres", "Pick up stones"),
     "do.coconut": ("Boire l'eau de coco", "Drink the coconut"), "do.rope": ("Prendre la corde", "Take the rope"),
     "do.knap": ("Tailler la hachette", "Carve the hatchet"), "do.tie": ("Nouer la canne à pêche", "Tie the fishing rod"),
-    "do.feed": ("Mettre du bois au feu", "Put wood on the fire"),
+    "do.feed": ("Mettre un bâton au feu", "Put a stick on the fire"),
     "do.rub": ("Frotter les bâtons, vite !", "Rub the sticks, fast!"),
     "do.grill": ("Griller le poisson", "Grill the fish"), "do.eat": ("Manger", "Eat"), "do.eats": ("Manger", "Eat"),
     "do.sleep": ("Dormir jusqu'à l'aube", "Sleep until dawn"), "do.talk": ("Parler à l'inconnue", "Talk to the stranger"),
     "do.talk_maelle": ("Parler à Maëlle", "Talk to Maëlle"), "do.light": ("Allumer le grand feu", "Light the great fire"),
-    "gain.wood": ("+{value}  Bois", "+{value}  Wood"), "gain.stone": ("+{value}  Pierre", "+{value}  Stone"),
+    "gain.wood": ("+{value}  Rondin", "+{value}  Log"), "gain.stone": ("+{value}  Pierre", "+{value}  Stone"),
     "gain.leaf": ("+{value}  Palmes", "+{value}  Palm leaves"), "gain.fish": ("+{value}  Poisson", "+{value}  Fish"),
     "gain.plank": ("+{value}  Planches", "+{value}  Planks"), "gain.rope": ("+{value}  Corde", "+{value}  Rope"),
     # --- what just happened
-    "say.bite": ("Ça mord !", "A bite!"), "say.tough": ("Trop gros pour cette hachette. Un plus jeune fera l'affaire.",
-                                                        "Too big for this hatchet. A younger one will do."),
+    "say.bite": ("Ça mord !", "A bite!"), "say.tough": ("Pas une égratignure. Mauvais outil, ou mauvaise cible.",
+                                                        "Not a scratch. Wrong tool, or wrong target."),
     "say.lacking": ("Il n'y en a plus.", "None left."),
     "say.nothing_left": ("Il manque de quoi bâtir.", "Not enough to build with."),
     "say.snapped": ("Le fil a cassé.", "The line snapped."), "say.escaped": ("Il s'est échappé.", "It got away."),
@@ -221,7 +221,6 @@ _WORDS = {
     "help.plan": ("{key:act} : poser     Molette ou {key:turn_plan} : tourner     {key:home} : renoncer",
                   "{key:act}: place     Wheel or {key:turn_plan}: turn     {key:home}: give up"),
     "help.book": ("{key:open_book} : ouvrir le carnet", "{key:open_book}: open the notebook"),
-    "help.bag": ("{key:bag} : ouvrir le sac", "{key:bag}: open the bag"),
 }
 
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}

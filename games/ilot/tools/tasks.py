@@ -43,7 +43,8 @@ WORK = {
     "fish": ("dried", 1, 40, (24, 31), (34.0, 31.0), "fishes"),
 }
 LEAVES = 2                                      # that come with each coconut
-DEPOT, CRATE = (18, 12), (15.2, 10.9)
+DEPOT, CRATE = (18, 12), (15.2, 10.9)          # where she puts things down, as long as she has no cabin
+BY_HERS = (4.6, 1.3)                            # and from then on: before the basket of her cabin (stores.depot), from its middle
 MOODS = ["chops", "picks", "fishes", "carries"]
 FIRST_HELP = ("her_cabin_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
 
@@ -176,6 +177,11 @@ def rounds(home):
                           **{"from": "her_cabin", "from_field": f"transform3d.Position.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
         entity(None, press("her_cabin_built", "she_comes_to_see", 1)), entity(None, add("she_comes_to_see", "her_place", FLAT_X, HER_SIDE)),
         entity(None, press("she_comes_to_see", "she_moves", 1)),
+        # What she brings goes to the stores by her cabin, for as long as it stands.
+        entity(None, press("her_cabin_built", "her_stores_open", 3)),
+        *[one for store, *_ in WORK.values() for field, first in zip((FLAT_X, FLAT_Y), DEPOT) for one in (
+            entity(None, on("her_stores_open", f"stores_{store}", field, 0, **{"from": "her_stores", "from_field": field})),
+            entity(None, on("her_cabin_down", f"stores_{store}", field, first)))],
         *[entity(None, on("she_moves", "maelle_way", f"jobs.Worker.{field}", 0), while_on("she_works", True)) for field in ("state", "place")],
     ]
 
@@ -227,7 +233,8 @@ def gestures():
 
 
 def props():
-    """The trunk she cuts up, the low palm she picks from, and the baskets by the crate of the camp."""
+    """The trunk she cuts up, the low palm she picks from, and the basket by the crate of the camp, until
+    she has a cabin."""
     says = lambda action: {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
     trunk, low = WORK["wood"][4], WORK["pick"][4]
     return [
@@ -240,7 +247,7 @@ def props():
         entity("her_palm", on_ground(low, -0.05), {
             "transform3d.Rotation": {"yaw": 60}, "model3d.Model": {"model": "palmier_jeune_a", "scale": 0.68},
             "collision3d.Capsule": {"radius": 0.2, "height": 2.0}, "collision3d.Solid": {}}, says("too_thin")),
-        entity("her_basket", on_ground(CRATE), {"model3d.Model": {"model": "panier_a"}}, there_while("task_back")),
+        entity("her_basket", on_ground(CRATE), {"model3d.Model": {"model": "panier_a"}}, there_while("task_back", False, "has_cabin_two", True)),
     ]
 
 
@@ -313,6 +320,7 @@ def her_cabin():
         "transform3d.Position": {}, "transform3d.Rotation": {}, **tag("her_cabin")}, "parts": [
         entity("her_door", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, STEPS), "transform3d.ToPlane": {}},
                flat((0, 0)), tag("her_door"), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_turns_in")),
+        entity("her_stores", {"transform3d.Position": {}, "transform3d.Attach": xyz(BY_HERS[0], 0.9, BY_HERS[1]), "transform3d.ToPlane": {}}, flat((0, 0)), tag("her_stores")),
         entity("her_room", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, INSIDE)}, tag("her_room"))]}
 
 
