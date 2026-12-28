@@ -200,7 +200,7 @@ def news():
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
         *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
-        *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "lights"),
+        *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),

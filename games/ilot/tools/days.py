@@ -46,7 +46,7 @@ def hours():
         flag("may_rest", "rest_allowed", "rest_over"),
         entity(None, press("night_comes", "rest_allowed", 30), while_on("storm_due", True, "has_beacon", True)),
         entity(None, press("night_comes", "rest_allowed", 30), while_on("beacon_lit", False, "time_flies", True)),
-        entity(None, press("fire_saved", "rest_allowed", 60), while_on("is_night")),
+        *[entity(None, press(start, "rest_allowed", 60), while_on("is_night")) for start in ("fire_saved", "storm_spares")],
         entity(None, press("morning_comes", "rest_over")), entity(None, press("beacon_built", "rest_over")),
         entity("to_morning", tag("to_morning"), {"rules.Number": {}},
                bind(VALUE, VALUE, "turn", high=100, out_low=MORNING + 0.2, out_high=MORNING + 0.2 - 100)),
@@ -86,7 +86,9 @@ def storm(fire):
         *[entity(None, press(start, "storm_is_off")) for start in ("storm_comes", "beacon_built")],
         entity(None, press("rain_comes", "storm_comes", 2), while_on("storm_due")),
         *[entity(None, press("storm_comes", f"bolt_{i}", wait)) for i, wait in enumerate((420, 1500, 2900), 1)],   # (atmosphere.lightning)
-        entity(None, press("storm_comes", "fire_sinks", 1000)),
+        entity(None, press("storm_comes", "storm_pours", 1000)), entity(None, press("storm_pours", "fire_sinks"), while_on("fire_lit")),
+        # (no fire is lit: there is none to save)
+        entity(None, press("storm_pours", "storm_spares"), while_on("fire_lit", True)), entity(None, press("storm_spares", "storm_over", 100)),
         flag("fire_low", "fire_sinks", "fire_saved"), flag("step_storm", "fire_sinks", "storm_over"),
         number("storm_logs"), entity(None, add("fed", "storm_logs", VALUE, 1), while_on("fire_low")),
         entity(None, watch("storm_logs", VALUE, "fire_saved", 2)), entity(None, press("fire_saved", "storm_over", 100)),

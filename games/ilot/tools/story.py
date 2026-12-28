@@ -25,7 +25,7 @@ import summit
 import tasks
 import water
 
-from kit import (add, bind, entity, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
+from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, carried, flag, found, in_stage, modelled, number, on_ground, piece, site, spend,
                     stakes, store, usable, wall)
 
@@ -106,12 +106,14 @@ def hearth():
         if "blend.Key" not in one["components"]:
             one["components"].update(burning)
     return carried([
-        *flames, flag("fire_lit", "lights"),
+        *flames, flag("fire_lit", "lights", "fire_down"),
         # Laid with the wood it asked for, then lit.
         entity(None, spend("fire_placed", "wood", book.COSTS["fire"]["wood"], "fire_laid", "no_wood")),
         entity("ember", tag("ember"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "max": 1, "drain": 0.12}}),
-        usable("rub", "rub", HERE, while_on("fire_lit", True), source="ember", field=AMOUNT, value=0.24),
-        entity(None, watch("ember", AMOUNT, "lights", 0.9)),
+        usable("rub", "rub", HERE, while_on("fire_lit", True), radius=0.6, source="ember", field=AMOUNT, value=0.24),
+        entity(None, watch("ember", AMOUNT, "lights", 0.9, once=False)),
+        # (what is only said of the first of them)
+        flag("was_lit", "first_fire"), entity(None, press("lights", "first_fire"), while_on("was_lit", True)),
         entity("first_smoke", on_ground(HERE, 0.3), {"particles3d.Emitter": {
             "rate": 0, "lifetime": 1.6, "speed": 0.8, "spread": 14, "size": 0.05, "end_size": 0.22, "wind": 0.4,
             "shape": 4, **rgb(0x8A8488), **rgb(0xA8A2A6, "end_")}},
@@ -122,16 +124,43 @@ def hearth():
         entity(None, spend("feed", "wood", 1, "fed", "no_wood")),
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
-        *beginning.meal(HERE), *water.boiling(HERE), *days.storm(HERE), *atmosphere.hearth(HERE), hunger.by_the_fire(HERE),
+        *beginning.meal(HERE), *water.boiling(HERE), *days.storm(HERE), *atmosphere.hearth(HERE), hunger.by_the_fire(HERE), *undone(HERE),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
     ])
 
 
+FOR_EVER = 2**31 - 1     # ticks
+
+
+def undone(at):
+    """The fire is taken apart by its stones, when nothing cooks on it and it needs nobody: its wood is given back, what goes with
+    it goes too, and the notebook offers it again. The spit is of the notebook: it is over the next one as well."""
+    spot = lambda when: entity(None, on_ground(at, 0.1), {
+        "collision3d.Box": {"width": 1.9, "height": 0.34, "depth": 1.9},
+        "interact3d.Usable": {"prompt": "do.undo_fire", "action": "fire_down"}}, when)
+    return [
+        # Burning, it waits a moment after it was of use: whoever takes the last fish and presses once more keeps their fire.
+        spot(while_on("may_undo")), flag("may_undo", "undo_opens", "undo_closes"),
+        *[entity(None, press(start, "hearth_waits", 50)) for start in ("fire_free", "pot_taken", "opens_shell")],
+        entity(None, press("hearth_waits", "undo_opens"), while_on("fire_busy", True, "pot_there", True)),
+        *[entity(None, press(start, "undo_closes")) for start in ("fire_wanted", "pot_on", "opens_shell")],
+        # Not lit yet, it may be laid better, but not while one rubs.
+        spot(while_on("fire_lit", True, "ember_warm", True)), flag("ember_warm", "ember_warms", "ember_cools"),
+        entity(None, watch("ember", AMOUNT, "ember_warms", 0.01, once=False)), entity(None, watch("ember", AMOUNT, "ember_cools", 0, 0.009, once=False)),
+        *[entity(None, press("fire_down", then)) for then in ("fire_wanted", "fire_undone")],
+        entity(None, on("fire_down", "ember", AMOUNT, 0)), entity(None, add("fire_down", "wood", AMOUNT, book.COSTS["fire"]["wood"])),
+        entity(None, on("fire_down", "fire", "lifetime.Lifetime.ticks", 1)),
+        # Maelle no longer walks around it (tasks.stands_there).
+        *[entity(None, on("fire_down", "under_fire", f"transform2d.Position.{way}", -500)) for way in "xy"],
+        entity(None, on("fire_undone", "under_fire", "grid2d.GridPos.from_position", 1)),
+    ]
+
+
 def fire():
     """The camp fire, that takes its ground though nobody is stopped by it."""
     return {"schema_version": 1, "name": "fire", "components": {
-        "tag.Tag": {"tag": "fire"}, "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"lean": 1},
+        "tag.Tag": {"tag": "fire"}, "lifetime.Lifetime": {"ticks": FOR_EVER}, "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"lean": 1},
         "build3d.Footprint": {"width": 2.2, "depth": 2.2}, "scatter3d.Clearing": {"radius": 1.4},
         "model3d.Model": {"model": "feu_de_camp"}, "model3d.Switch": {"part": "allume", "off": "eteint"},
         **bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")}, "parts": [*hearth()[0], *spit()]}

@@ -12,7 +12,7 @@ import bag
 import ending
 import settle
 from gamekit import recipes
-from kit import bind, entity, press, tag, toggle, watch, while_on
+from kit import bind, entity, on, press, tag, toggle, watch, while_on
 from pieces import flag, on_ground
 from sketches import SKETCHES
 
@@ -33,6 +33,7 @@ RECIPES = {
 }
 TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once
 DONE = {"fire": "fire_placed"}      # one lays it: there is nothing to build
+UNDONE = {"fire": "fire_down"}      # what takes it away again: the notebook then has it to make once more
 PLANS = [name for name in RECIPES if name not in TOOLS]
 MOST = max(len(cost) for cost in COSTS.values())       # lines of the longest recipe
 
@@ -48,6 +49,7 @@ WORDS = {
     "plan.fire": ("Feu de camp", "Campfire"),
     "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
     "say.spit_made": ("Une broche, au-dessus du feu", "A spit, over the fire"),
+    "do.undo_fire": ("Démonter le feu", "Take the fire apart"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),
@@ -126,7 +128,11 @@ def plans():
     for name in PLANS:
         made += [
             entity(f"chosen_{name}", tag(f"chosen_{name}"), toggle(f"plans_{name}", group="plans")),
-            entity(None, watch(f"plan_{name}", "build3d.Plan.left", f"{name}_placed", 0, 0)), flag(f"{name}_sited", f"{name}_placed"),
+            entity(None, watch(f"plan_{name}", "build3d.Plan.left", f"{name}_placed", 0, 0, once=name not in UNDONE)),
+            flag(f"{name}_sited", f"{name}_placed", UNDONE.get(name)),
+            *([entity(None, on(UNDONE[name], *one)) for one in (
+                (f"plan_{name}", "build3d.Plan.left", 1), (f"make_{name}", "recipes.Recipe.left", 1), (f"make_{name}", "recipes.Recipe.state", 1))]
+              if name in UNDONE else []),
             entity(None, press(f"plans_{name}", "to_place", 2), while_on(f"{name}_sited", True)),
             entity(None, press(f"plans_{name}", "site_waits"), while_on(f"{name}_sited")),
             # What is placed is told by its site: the box in the corner goes.

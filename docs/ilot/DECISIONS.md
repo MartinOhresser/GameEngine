@@ -223,7 +223,10 @@ Le jeu ne dit plus quoi faire. Choix pris par défaut :
 - **Le panneau d'objectifs disparaît en entier, et le dernier point doré avec lui.** À l'écran, il ne reste que la recette que le joueur a choisi de suivre. L'histoire continue de suivre ce qui est fait (`step_…`), sans l'afficher.
 - **Le feu est une recette du carnet** (Utilitaires, deux bois), connue une fois la hachette faite. On le pose où l'on veut, sur un sol assez plat et libre, puis on frotte les bâtons. Tout ce qui va avec le suit : flammes, marmite, broche, coquillages, orage, bruit, endroit où l'on se réveille.
 - **On ne bâtit pas sur le feu**, et Maëlle le contourne où qu'il soit.
-- **Il n'y a qu'un feu, et pour l'instant il reste où on l'a posé** : le démonter pour le reposer ailleurs vient ensuite.
+- **Il n'y a qu'un feu, et on le démonte pour le poser ailleurs** (28 décembre 2026) : en visant ses pierres, « Démonter le feu » rend les deux morceaux de bois, et le carnet propose de nouveau la recette. La broche, une fois faite, se retrouve au-dessus du feu suivant ; il faut le rallumer.
+  - On ne démonte pas un feu où cuit un poisson, où chauffe la marmite, ni celui que la pluie est en train d'éteindre. Rien ne se perd donc.
+  - Juste après avoir servi (un poisson pris, l'eau bue, un coquillage ouvert), il attend une seconde : appuyer une fois de trop ne le défait pas.
+  - Si l'orage arrive quand aucun feu ne brûle, il n'y a rien à sauver : l'orage passe, et on peut dormir.
 - **La broche est la recette d'après** (deux bois), connue quand le feu brûle. Elle se place toute seule au-dessus du feu, et s'efface tant que la marmite y est.
 - **Comment faire se lit sur l'objet regardé** : « Frotter les bâtons, vite ! », « Griller le poisson », « Mettre du bois au feu ». Un seul coquillage en poche suffit pour que le feu propose de l'ouvrir ; avant, il en fallait trois.
 - **La réserve de la semaine dit ce qu'elle contient quand on la regarde**, matière par matière, et plus dès qu'on passe à côté.

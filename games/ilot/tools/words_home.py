@@ -119,7 +119,7 @@ TALKS = {
 # action of the story: the thought it wakes, once
 THOUGHTS = {
     **sea.ON_THE_WAY,
-    "wakes": "think_wake", "got_stone": "think_axe", "axe_made": "think_fire", "lights": "think_lit", "rod_made": "think_fish",
+    "wakes": "think_wake", "got_stone": "think_axe", "axe_made": "think_fire", "first_fire": "think_lit", "rod_made": "think_fish",
     "escaped": "think_escaped", "well_fed": "think_meal", "salty": "think_water",
     "got_book": "think_notebook", "plans_shelter": "think_palace", "shelter_built": "think_shelter", "cabin_placed": "think_cabin", "cabin_built": "think_walls",
     "evening_nears": "think_dusk", "night_comes": "think_night",        # there is no clock on the screen

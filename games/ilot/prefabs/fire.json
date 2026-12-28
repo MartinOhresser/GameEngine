@@ -4,6 +4,7 @@
   "name": "fire",
   "components": {
     "tag.Tag": {"tag": "fire"},
+    "lifetime.Lifetime": {"ticks": 2147483647},
     "transform3d.Position": {},
     "transform3d.Rotation": {},
     "terrain3d.OnGround": {"lean": 1},
@@ -197,7 +198,7 @@
       "components": {
         "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.4},
-        "collision3d.Sphere": {"radius": 0.8},
+        "collision3d.Sphere": {"radius": 0.6},
         "interact3d.Usable": {"prompt": "do.rub", "action": "rub", "source": "ember", "field": "reserve.Reserve.amount", "value": 0.24},
         "toggle.ActiveBy": {"toggle": "fire_lit", "inverse": true},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
@@ -570,6 +571,28 @@
         "checkpoint.Spot": {"rank": 1},
         "toggle.ActiveBy": {"toggle": "fire_lit"},
         "transform3d.Attach": {"x": 1.6, "y": 0, "z": 1.0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.1},
+        "collision3d.Box": {"width": 1.9, "height": 0.34, "depth": 1.9},
+        "interact3d.Usable": {"prompt": "do.undo_fire", "action": "fire_down"},
+        "toggle.ActiveBy": {"toggle": "may_undo"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.1},
+        "collision3d.Box": {"width": 1.9, "height": 0.34, "depth": 1.9},
+        "interact3d.Usable": {"prompt": "do.undo_fire", "action": "fire_down"},
+        "toggle.ActiveBy": {"toggle": "fire_lit", "inverse": true, "also": "ember_warm", "also_inverse": true},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
     },
