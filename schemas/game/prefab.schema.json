@@ -7878,6 +7878,11 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
             }
           },
           "additionalProperties": false
@@ -22705,6 +22710,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
                   }
                 },
                 "additionalProperties": false
