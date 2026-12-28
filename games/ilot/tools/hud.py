@@ -18,7 +18,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, shown_while, tag, text, toggle, track, while_on
+from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
 
 
 class words:
@@ -241,12 +241,20 @@ def curtain():
     ]
 
 
-def not_over_the_bag(entities):
-    """Words are drawn over every panel, and the game goes on while the bag is open: what is said large waits outside it."""
+def one_at_a_time(entities):
+    """What is said large takes the place of what was said there before, and waits outside the bag, for words are drawn over
+    every panel. Changes the entities, and gives those to add: a number for each place, which of the words is shown there."""
+    said, rules = {}, []
     for one in entities:
-        if "tween2d.Track" in one["components"] and "text2d.Text" in one["components"]:
-            one["components"].update(shown_while("bag", True))
-    return entities
+        if one.get("name", "").startswith("hud_news"):
+            said.setdefault(one["components"]["transform2d.Anchor"]["anchor_y"], []).append(one["components"])
+    for row, there in enumerate(said[at] for at in sorted(said)):
+        place = f"said_{row}"
+        rules += [entity(place, tag(place), {"rules.Number": {}}), entity(None, on("bag_opens", place, NUMBER, 0))]
+        for number, parts in enumerate(there, 1):
+            parts.update(hud.when(place, NUMBER, number, number, ("hud_away", ON, 0, 0)))
+            rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number), while_on("bag", True)))
+    return rules
 
 
 def away():
@@ -283,9 +291,9 @@ def paused():
 
 def everything():
     return hud.put_away([
-        *hud.device(), *hud.aim(), *not_over_the_bag(hunger.screen(hud)),
+        *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
-        *pile(), *works(), *not_over_the_bag(news())]) + [
+        *pile(), *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]

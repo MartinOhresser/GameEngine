@@ -235,7 +235,7 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    return written_scene("age_0", [*bag.furnish(taking_ground([
+    made = [*bag.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
@@ -245,7 +245,8 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ])), *hud.not_over_the_bag(bag.everything(hud.hud))])
+    ])), *bag.everything(hud.hud)]
+    return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
 # ---------------------------------------------------------------------------------- the manifest

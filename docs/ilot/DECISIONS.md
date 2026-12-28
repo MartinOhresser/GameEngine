@@ -228,6 +228,7 @@ Le jeu ne dit plus quoi faire. Choix pris par défaut :
 - **Comment faire se lit sur l'objet regardé** : « Frotter les bâtons, vite ! », « Griller le poisson », « Mettre du bois au feu ». Un seul coquillage en poche suffit pour que le feu propose de l'ouvrir ; avant, il en fallait trois.
 - **La réserve de la semaine dit ce qu'elle contient quand on la regarde**, matière par matière, et plus dès qu'on passe à côté.
 - **Une recette faite ne montre plus ses quantités**, seulement « Déjà fabriqué ».
+- **Une annonce remplace celle d'avant au même endroit** : plusieurs outils fabriqués à la suite ne s'écrivent plus l'un sur l'autre. Rien ne s'annonce par-dessus le sac ouvert.
 - **Le carnet est appuyé contre une caisse**, dans la première image au réveil.
 - **Une cabane se pose sur la pente de la plage** : ses poteaux rattrapent le creux, et l'on monte ses marches jusqu'à la porte.
 
