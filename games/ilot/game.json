@@ -672,6 +672,7 @@
       "wakes",
       "hud_off",
       "resume",
+      "hud_lost",
       "begin_storm",
       "begin_week",
       "rod_made",
