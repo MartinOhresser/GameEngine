@@ -303,7 +303,8 @@ TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going do
             const float near = -0.3F * static_cast<float>(i);
             box(stairs, {0.0F, (top - 1.0F) * 0.5F, near - 0.15F}, {4.0F, top + 1.0F, 0.3F});
         }
-        const ge::ecs::Entity down = walker(stairs, {0.0F, 0.0F, 1.0F});
+        // (Started a little off, so that no tick puts it exactly over the joint of two steps.)
+        const ge::ecs::Entity down = walker(stairs, {0.0F, 0.0F, 1.01F});
         stairs.world().get<fps3d::Walk>(down)->sure_footed = sure;
         stairs.run_frames(5);
         live(stairs).set("move_y", -1.0F);
