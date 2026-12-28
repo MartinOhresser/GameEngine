@@ -233,7 +233,7 @@ TEST_CASE("input map: each way of the wheel drives its own action") {
     result.map.apply(raw, live);
     motions = live.take_motions();
     CHECK(motions["previous"] == 1.0F);
-    CHECK(!motions.contains("next"));
+    CHECK(motions["next"] == 0.0F); // back to rest, for one tick
 }
 
 TEST_CASE("input map: the mouse's motion is a motion, not clamped, also through a chord") {
