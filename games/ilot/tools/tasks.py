@@ -240,8 +240,13 @@ def props():
 
 def solids(start, at):
     """What stands on the beach from the first day, (x, z, how wide)."""
-    rocks = [one["components"]["transform3d.Position"] for one in isle.camp(start) if one.get("name", "").startswith("boulder_")]
-    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (start[0] - 3.9, start[1] - 22, 0.6),
+    from ending import rocks    # (it needs the moods of this file first)
+
+    def places(entities, name):
+        return [one["components"]["transform3d.Position"] for one in entities if (one.get("name") or "").startswith(name)]
+
+    return [*[(rock["x"], rock["z"], 0.9) for rock in places(isle.camp(start), "boulder_")],
+            *[(rock["x"], rock["z"], 0.7) for rock in places(rocks(start), "rock_")], (start[0] - 3.9, start[1] - 22, 0.6),
             (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
 
 
@@ -328,8 +333,6 @@ def nights():
           for action, place in (("she_faces_it", "her_door"), ("she_steps_in", "her_room")) for axis in (X, Z)],
         *[entity(None, on(action, "maelle", f"fps3d.WalkTo.{field}", value)) for field, near, usual in (("stop", 0.1, 0.3), ("slack", 0, 0.5))
           for action, value in (("she_faces_it", near), ("she_steps_in", usual), ("morning_comes", usual))],
-        # On sand as on steps, five leaves her no strength for more than a slow walk: not enough to climb straight.
-        *[entity(None, on(action, "maelle", "fps3d.Walk.acceleration", value)) for action, value in (("she_faces_it", 12), ("morning_comes", 5))],
         # Who sleeps may bring the morning before she is in: she then stays out, and is seen.
         entity(None, press("she_is_at_door", "she_may_fade", 380)), entity(None, press("she_may_fade", "she_fades"), while_on("she_enters")),
         entity(None, press("she_fades", "she_may_be_in", 40)), entity(None, press("she_may_be_in", "she_is_inside"), while_on("she_enters")),
