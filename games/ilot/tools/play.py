@@ -193,11 +193,16 @@ class Player:
             if far < 0.1:
                 return
             ux, uz, way = (x - px) / far, (z - pz) / far, []
+            within = lambda one, x, z: abs(x - one[0]) < 2.1 and -1.75 < z - one[1] < 2.6
+            home = next((one for one in self.houses if within(one, px, pz) and not within(one, x, z)), None)
+            if home:
+                hx, hz, wide = home
+                self.walks(hx, hz + (1.1 if pz - hz < 1.7 else 2.1), 0.4)       # (before the door, then straight out)
+                self.walks(hx, hz + wide + 1, 0.9)
+                continue
             for hx, hz, wide in self.houses:
                 along, aside = (hx - px) * ux + (hz - pz) * uz, (hx - px) * uz - (hz - pz) * ux
-                if math.dist((px, pz), (hx, hz)) < 2.2:
-                    way.append((-1, hx, hz + wide + 1))
-                elif 0 < along < far - 0.5 and abs(aside) < wide and math.dist((x, z), (hx, hz)) > wide - 0.3:
+                if 0 < along < far - 0.5 and abs(aside) < wide and math.dist((x, z), (hx, hz)) > wide - 0.3:
                     side = (1 if aside > 0 else -1) * (wide + 1)       # (on the side it is not)
                     way.append((along, hx - uz * side, hz + ux * side))
             if not way:
@@ -210,6 +215,7 @@ class Player:
         here = self.body()[2]
         if (here - WRECK) * (z - WRECK) < 0 and min(here, z) < WRECK - 1:
             for one in ((WRECK + 6, WRECK - 6) if here > WRECK else (WRECK - 6, WRECK + 6)):
+                self.around(11.5, one, 1.5)
                 self.walks(11.5, one, 1.5)
             self.around(x, z, near)
         return self.walks(x, z, near, tries)
@@ -499,7 +505,7 @@ def saws(p, many):
                 p.fail("the log is not sawn")
             p.sawn += 3 * (had - amount(p, "wood"))
         had = amount(p, "plank")
-        p.look(x + 0.55, ground(x, z) + 0.95, z).wait(12)
+        p.go(x + 0.9, z + 1.7, 0.4).look(x + 1.32, ground(x, z) + 0.35, z).wait(12)
         for _ in range(3):
             p.press("use", 2, 16)
         p.sawn -= amount(p, "plank") - had

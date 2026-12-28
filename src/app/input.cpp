@@ -94,6 +94,15 @@ void ScriptedInput::apply(std::uint64_t tick, Actions& actions) {
     }
 }
 
+void ScriptedInput::let_go() {
+    std::erase_if(held_, [this](const auto& held) {
+        return std::none_of(events_.begin() + static_cast<std::ptrdiff_t>(next_), events_.end(),
+                            [&held](const InputEvent& event) {
+                                return event.action == held.first && event.value == 0.0F;
+                            });
+    });
+}
+
 void ScriptedInput::hash(Hasher& hasher) const {
     // What was applied is in the actions: only what is still to come counts.
     hasher.add(static_cast<std::uint64_t>(events_.size() - next_));

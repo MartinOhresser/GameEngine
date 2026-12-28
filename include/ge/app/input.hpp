@@ -97,6 +97,10 @@ public:
     /// ticks" (a cutscene that walks the hero) lasts N ticks in a window too.
     void apply(std::uint64_t tick, Actions& actions);
 
+    /// Lets go of what is held with no event to come that puts it back to 0: what a hand held as
+    /// the game was saved. What the game holds for a time, and what it will press, stay.
+    void let_go();
+
     [[nodiscard]] std::size_t size() const noexcept { return events_.size(); }
 
     void hash(Hasher& hasher) const;

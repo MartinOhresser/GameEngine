@@ -47,7 +47,7 @@ void run_tick(Played& played) {
     auto next = std::make_unique<app::App>();
     game::SetupResult setup = game::setup_game(*next, *played.game, played.modules);
     if (setup.ok() && app::take_up(*next, *played.app, *copy)) {
-        next->world().insert_resource(app::ScriptedInput{});
+        next->world().resource<app::ScriptedInput>()->let_go();
         played.app = std::move(next);
         played.setup = std::move(setup);
     }

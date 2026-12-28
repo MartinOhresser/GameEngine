@@ -6,11 +6,11 @@
     "transform3d.Position": {},
     "transform3d.Rotation": {},
     "tag.Tag": {"tag": "bench_2"},
-    "scatter3d.Clearing": {"radius": 1.7999999999999998},
+    "scatter3d.Clearing": {"radius": 2.2},
     "build3d.Site": {
       "stages": 1,
       "work": 4,
-      "width": 2.4,
+      "width": 3.2,
       "depth": 1.6,
       "supplied_action": "supplied",
       "lacking_action": "site_hungry",
@@ -30,7 +30,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 2.4, "height": 2.4, "depth": 1.6},
+        "collision3d.Box": {"width": 3.2, "height": 2.4, "depth": 1.6},
         "build3d.InStage": {"first": 0, "last": 0}
       }
     },
@@ -40,7 +40,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 2.4, "height": 1.1, "depth": 1.6},
+        "collision3d.Box": {"width": 3.2, "height": 1.1, "depth": 1.6},
         "build3d.InStage": {"first": 0, "last": 0}
       }
     },
@@ -50,7 +50,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 2.4, "height": 2.4, "depth": 1.6},
+        "collision3d.Box": {"width": 3.2, "height": 2.4, "depth": 1.6},
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
@@ -64,7 +64,7 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
         "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
-        "transform3d.Attach": {"x": -0.85, "y": 0, "z": -0.25, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": -1.25, "y": 0, "z": -0.25, "around": false, "yaw": 90},
         "build3d.Heap": {"kind": "wood", "above": 0},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {}
@@ -76,7 +76,7 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"lean": 1},
         "model3d.Model": {"model": "tas_pierres_a", "scale": 1.0},
-        "transform3d.Attach": {"x": 0.85, "y": 0, "z": -0.35, "around": false, "yaw": 20},
+        "transform3d.Attach": {"x": 1.25, "y": 0, "z": -0.35, "around": false, "yaw": 20},
         "build3d.Heap": {"kind": "stone", "above": 0},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {}
@@ -153,8 +153,8 @@
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.55, "y": 0.95, "z": 0},
-        "collision3d.Sphere": {"radius": 0.55},
+        "transform3d.Attach": {"x": 1.32, "y": 0.35, "z": 0},
+        "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.take_planks", "action": "takes_sawn_2", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "bench_up_2", "also": "bench_full_2"}
       }
@@ -171,8 +171,8 @@
       "name": "sawn_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.1, "y": 0.86, "z": 0, "around": false, "yaw": 90},
-        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 1.32, "y": 0.0, "z": 0, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 0.72},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 1, "max": 1000000.0}
       }
@@ -181,8 +181,8 @@
       "name": "sawn_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.1, "y": 1.02, "z": 0, "around": false, "yaw": 94},
-        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 1.32, "y": 0.135, "z": 0, "around": false, "yaw": 93},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 0.72},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 10, "max": 1000000.0}
       }
@@ -191,8 +191,8 @@
       "name": "sawn_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.1, "y": 1.18, "z": 0, "around": false, "yaw": 98},
-        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 1.32, "y": 0.27, "z": 0, "around": false, "yaw": 96},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 0.72},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 22, "max": 1000000.0}
       }
@@ -252,7 +252,7 @@
           "burst": 46,
           "rate": 0,
           "spread": 150,
-          "area_x": 2.16,
+          "area_x": 2.8800000000000003,
           "area_z": 1.4400000000000002,
           "max": 60,
           "shape": 4,

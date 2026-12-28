@@ -273,4 +273,5 @@ Conséquences, réglées par défaut :
 - **Rien ne s'épuise.** Les pierres du rivage reviennent en 7 à 12 minutes et les bâtons en 4 à 8, comme déjà les noix, les palmiers et les rochers : dès qu'on s'en éloigne, et jamais là où quelque chose est bâti. Un outil cassé se refait donc toujours.
 - **La pierre était ce qui durait le plus** au grand feu et à la maison. Les coûts de Martin restent ; un rocher donne 8 pierres au lieu de 6 et revient en 8 minutes au lieu de 15, et six rochers de plus sont derrière le camp.
 - **Un chantier où rien n'est encore bâti s'abandonne** avec la touche qui renonce au plan (clic droit ou R) : il disparaît et rend tout ce qu'on y a posé, sans perte. Dès le premier coup de maillet, on le finit, puis il se démonte à l'outil, comme le reste, contre 20 à 50 %.
+- **Les planches sciées s'empilent par terre, au bout de l'établi**, et c'est le tas qu'on vise pour les prendre. Posées sur l'établi, elles flottaient au-dessus de la scie.
 - **Le chantier passe avant le caillou.** Tant qu'on porte de quoi le nourrir, la touche dépose, même si une pierre traîne au milieu.

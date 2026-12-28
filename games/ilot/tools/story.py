@@ -52,7 +52,16 @@ def washed_up(start):
     x, z = start
     stones = [(x + 1.0, z - 4.2), (x - 2.6, z - 9.2), (x + 3.0, z - 13)]
     stones += [(isle.coast(z + along + 3, 2 + 3 * (i % 2)), z + along + 3) for i, along in enumerate((-22, -29, -35, -41, -58, -66, 8, 14, 21, 28))]
-    return [*stones, *strewn(start)]
+    return [at for at in (*stones, *strewn(start)) if not under_the_wreck(at, start)]
+
+
+def under_the_wreck(at, start, margin=0.45):
+    """Whether its keel, its ribs or its hull lie over a point: no hand gets there (settle.wreck, turned by 30 degrees)."""
+    wx, wz = places(start)["wreck"]
+    dx, dz, turn = at[0] - wx, at[1] - wz, math.radians(30)
+    x, z = dx * math.cos(turn) - dz * math.sin(turn), dx * math.sin(turn) + dz * math.cos(turn)
+    return any(abs(x - cx) < wide / 2 + margin and abs(z - cz) < deep / 2 + margin
+               for cx, cz, wide, deep in ((-4.4, -0.6, 11.4, 5.2), (5.4, -0.9, 8, 2.6), (0.8, -1.4, 17, 0.9)))
 
 
 def come_back(start):
@@ -415,23 +424,23 @@ def home(name):
 
 
 def bench():
-    """Where a log becomes planks, that lie on it until they are taken."""
-    part, low = {"transform3d.Position": {}}, 0.86
+    """Where a log becomes planks, that lie in a pile on the ground at its end until they are taken."""
+    part, pile_at = {"transform3d.Position": {}}, 1.32
     model, scale = drawn("etabli", ("table_a", 1.15))
     pile, small = drawn("tas_planches_a", ("tas_planches_a", 0.6))
 
-    def use(prompt, action, x, *when):
-        return entity(None, part, {"transform3d.Attach": xyz(x, 0.95, 0), "collision3d.Sphere": {"radius": 0.55}, "interact3d.Usable": {
+    def use(prompt, action, x, *when, up=0.95, wide=0.55):
+        return entity(None, part, {"transform3d.Attach": xyz(x, up, 0), "collision3d.Sphere": {"radius": wide}, "interact3d.Usable": {
             "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when))
 
     return site("bench", BENCH, 1.2, 4, [book.COSTS["bench"]], [
         *stakes(1.0, 0.6), modelled("top", model, 1, None, scale=scale),
         piece("legs", 1, None, (0, 0.45, 0), **{"collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8}, "collision3d.Solid": {}}),
-        use("saw", "saws", -0.5, "bench_up"), use("take_planks", "takes_sawn", 0.55, "bench_up", False, "bench_full"),
+        use("saw", "saws", -0.5, "bench_up"), use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
             "carrier": "carried", "kind": "plank", "take": "takes_sawn", "take_action": "took_plank"}}),
         *[entity(f"sawn_{i + 1}", part, {
-            "transform3d.Attach": {**xyz(0.1, low + 0.16 * i, 0), "around": False, "yaw": 90 + 4 * i}, "model3d.Model": {"model": pile, "scale": small},
+            "transform3d.Attach": {**xyz(pile_at, 0.135 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": 0.72 * small},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
         entity("sawdust", part, {"transform3d.Attach": xyz(-0.4, 0.95, 0), "particles3d.Emitter": {
             "action": "planks_made", "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.4, "speed_spread": 0.8, "spread": 120, "gravity": 6, "size": 0.035,
@@ -439,7 +448,7 @@ def bench():
     ], "bench_built")
 
 
-BENCH, IN_A_LOG = (2.4, 1.6), 3     # its ground, and the planks of a log
+BENCH, IN_A_LOG = (3.2, 1.6), 3     # its ground, and the planks of a log
 
 
 def sawing():
@@ -507,7 +516,7 @@ def thread():
 
 def families(start=None):
     """What may stand several times."""
-    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 3.0, "rainwater": 3.2, "bench": 2.4}
+    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 3.0, "rainwater": 3.2, "bench": 3.2}
     ghosts = {
         "fire": plan("fire", 7, FIRE, 1.6, "feu_de_camp"), "shelter": plan("shelter", 5, (4.6, 3.4), 2, "abri_batons", uneven=1),
         "cabin": plan("cabin", 0, CABIN, 3, "cabane_c", uneven=1, stand=CABIN_STANDS), "bench": plan("bench", 8, BENCH, 1.5, *drawn("etabli", ("table_a", 1.15))),

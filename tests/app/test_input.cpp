@@ -74,6 +74,27 @@ TEST_CASE("scripted input: events apply at their tick, in order") {
     CHECK(actions.value("move_x") == 0.0F);
 }
 
+TEST_CASE("scripted input: letting go keeps what is held for a time, and what is to come") {
+    ScriptedInput script;
+    script.add(1, "save", 1.0F); // no event puts it back: a hand holds it
+    script.add(1, "walk", 1.0F);
+    script.add(6, "walk", 0.0F);
+    script.add(4, "talk", 1.0F);
+    script.add(5, "talk", 0.0F);
+    Actions actions;
+    script.apply(1, actions);
+    script.let_go();
+    Actions later;
+    script.apply(2, later);
+    CHECK(later.value("save") == 0.0F);
+    CHECK(later.value("walk") == 1.0F);
+    script.apply(4, later);
+    CHECK(later.value("talk") == 1.0F);
+    script.apply(6, later);
+    CHECK(later.value("walk") == 0.0F);
+    CHECK(later.value("talk") == 0.0F);
+}
+
 TEST_CASE("app: the script drives the actions tick by tick") {
     App app;
     app.world().resource<ScriptedInput>()->add(0, "move_x", 1.0F);
