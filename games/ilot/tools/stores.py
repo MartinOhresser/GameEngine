@@ -48,7 +48,7 @@ def carried():
     """All that is on the player, no more than so many kilos of it; and their tools, that weigh nothing."""
     return {"schema_version": 1, "name": "carried", "components": {
         **tag("carried"), "reserve.Load": {"max": STRONG, "step": 1, "refused_action": "too_loaded"}}, "parts": [
-        *[stock(kind, kind, tasks.wanted(kind), counts("carried_many") if kind in KEPT else {}, unit_weight=KILOS.get(kind, 0)) for kind in CARRIED],
+        *[stock(kind, kind, counts("carried_many") if kind in KEPT else {}, unit_weight=KILOS.get(kind, 0)) for kind in CARRIED],
         *[stock(f"tool_{tool}", tool, floor=1) for tool in TOOLS]]}
 
 
@@ -59,7 +59,7 @@ def stores():
     """All that is put by; everything that keeps goes in at a press, and each kind comes out through a door of its own (doors)."""
     return {"schema_version": 1, "name": "stores", "components": {
         **tag("stores"), "reserve.Stash": {"put": "stores_put", "put_action": "stored", "carrier": "carried"}}, "parts": [
-        *[stock(f"stores_{kind}", kind, counts("food_stored") if kind in EATEN else {}) for kind in KEPT],
+        *[stock(f"stores_{kind}", kind, tasks.wanted(kind), counts("food_stored") if kind in EATEN else {}) for kind in KEPT],
         *[stock(f"stores_{tool}", tool) for tool in TOOLS]]}
 
 

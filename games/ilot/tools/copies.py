@@ -81,9 +81,9 @@ def numbered(things, names, number):
 
 class Family:
     """What may stand several times. prefabs: those of one of them, itself first; rules: what goes with it in the scene; anys:
-    its flags that the rest of the game reads."""
+    its flags that the rest of the game reads; own: the actions the rest of the game raises for one of them, by its number."""
 
-    def __init__(self, name, many, prefabs, rules=(), anys=()):
+    def __init__(self, name, many, prefabs, rules=(), anys=(), own=()):
         self.name, self.many, self.anys = name, many, anys
         root = prefabs[0]
         root["parts"].append(entity("counted", {"stats.Modifier": {"stat": f"count_{name}", "add": 1}},
@@ -91,7 +91,7 @@ class Family:
         both = [prefabs, list(rules)]
         both[1] += [entity(None, {"stats.Modifier": {"stat": f"any_{one}", "add": 1}}, while_on(one), {"transform2d.Disabled": {}}) for one in anys]
         self.base, self.told = both, raised(both)
-        self.names = tags(both) | (self.told & heard(both)) | {one["name"] for one in prefabs}
+        self.names = tags(both) | (self.told & heard(both)) | {one["name"] for one in prefabs} | set(own)
 
     def numbers(self):
         return range(1, self.many + 1)

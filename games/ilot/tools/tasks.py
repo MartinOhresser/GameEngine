@@ -29,22 +29,23 @@ DRY, HIGH, STEEP, WOODED = 0.35, 2.2, 0.5, 0.12  # where one walks: metres over 
 WET, SHORE, SPLASHES = -0.2, 7, 2               # and, from this z on, ankles in the sea at half the pace: round what is built
 AHEAD, CREEPS, HURRIES = 1.5, 0.35, 1.9         # how far maelle_way goes ahead, and its pace without her and with her
 LOADED = 1.1                                    # metres a second, with a basket
+HER_SIDE = 4.6                                  # metres from the middle of her cabin to where she rests, on the side of the sea
 BEFORE = 90 * 60                                # ticks between two things she says as she comes back
 STEPS, INSIDE = 4.6, 0.6                        # metres from the middle of her cabin to the foot of its steps, and to where she sleeps
 
 LINES_UP, CLIMBS = 170, 150                     # ticks: the most she takes to stand before them, and to be inside from there
 
 TRADES = ["rest", "wood", "pick", "fish"]
-# trade: (the store it fills, how many a round, seconds for each, where she stands, what she looks at, mood)
+# trade: (what she puts in the stores of everyone (stores.py); her fish she dries herself, how many a round, seconds for each, where she stands, what she looks at, mood)
 WORK = {
     "wood": ("wood", 2, 14, (14, 4), (12.9, 4.0), "chops"),
     "pick": ("coconut", 1, 26, (15, 33), (13.75, 33.0), "picks"),
-    "fish": ("fish", 1, 34, (24, 31), (34.0, 31.0), "fishes"),
+    "fish": ("dried", 1, 40, (24, 31), (34.0, 31.0), "fishes"),
 }
 LEAVES = 2                                      # that come with each coconut
 DEPOT, CRATE = (18, 12), (15.2, 10.9)
 MOODS = ["chops", "picks", "fishes", "carries"]
-FIRST_HELP = ("cabin_two_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
+FIRST_HELP = ("her_cabin_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
 
 
 def mood(name):
@@ -114,9 +115,9 @@ def board(solids):
     ]
 
 
-def stands_there(name, side, placed):
-    """What the player placed is walked around from then on: a square `side` metres wide, whichever way it is turned."""
-    reach, under = round(side / 2), f"under_{name}"
+def stands_there(name, side):
+    """What the player placed is walked around until it is taken down: a square `side` metres wide, whichever way it is turned."""
+    reach, under, placed, down = round(side / 2), f"under_{name}", f"{name}_placed", f"{name}_down"
     moves = [("Position.x", "x"), ("Position.y", "z")]
     return [
         entity(under, tag(under), flat((-500, -500)), {
@@ -127,12 +128,14 @@ def stands_there(name, side, placed):
         entity(None, press(placed, f"{under}_1", 1)), entity(None, press(placed, f"{under}_2", 2)),
         *[entity(None, add(f"{under}_1", under, f"transform2d.{field}", -reach)) for field, _ in moves],
         entity(None, on(f"{under}_2", under, "grid2d.GridPos.from_position", 1)),
+        *[entity(None, on(down, under, f"transform2d.{field}", -500)) for field, _ in moves],
+        entity(None, press(down, f"{under}_2", 1)),
     ]
 
 
 # ------------------------------------------------------------------------------------- the rounds
 def wanted(kind):
-    """What a store of the player wears when others fill it too."""
+    """What a store of the camp wears when others fill it too."""
     return {**flat(DEPOT), "jobs.Demand": {}} if kind in [store for store, *_ in WORK.values()] else {}
 
 
@@ -168,9 +171,10 @@ def rounds(home):
         entity(None, on("let_go", "maelle", TO, 1), while_on("she_is_home")),
         entity(None, press("hold_still", "way_waits", 2)), entity(None, on("way_waits", "maelle_way", SPEED, 0), while_on("held_still")),
         flag("she_is_home", "home_told"),
-        # Her cabin has its place: it is there that she rests from then on, on the side of the sea.
-        *[entity(None, on("cabin_two_placed", "her_place", f"transform2d.Position.{field}", 0,
-                          **{"from": "planner", "from_field": f"build3d.Builder.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
+        # She has a cabin: it is there that she rests from then on, on the side of the sea.
+        *[entity(None, on("her_cabin_built", "her_place", f"transform2d.Position.{field}", 0,
+                          **{"from": "her_cabin", "from_field": f"transform3d.Position.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
+        entity(None, press("her_cabin_built", "she_comes_to_see", 1)), entity(None, add("she_comes_to_see", "her_place", FLAT_X, HER_SIDE)),
         entity(None, press("she_comes_to_see", "she_moves", 1)),
         *[entity(None, on("she_moves", "maelle_way", f"jobs.Worker.{field}", 0), while_on("she_works", True)) for field in ("state", "place")],
     ]
@@ -294,25 +298,26 @@ def brought():
     ]
     for trade, (kind, *_) in WORK.items():
         made += [
-            entity(None, watch(kind, coming, f"{trade}_on_its_way", 0.01, once=False)),
-            entity(None, watch(kind, coming, f"{trade}_arrives", -1, 0, once=False)),
+            entity(None, watch(f"stores_{kind}", coming, f"{trade}_on_its_way", 0.01, once=False)),
+            entity(None, watch(f"stores_{kind}", coming, f"{trade}_arrives", -1, 0, once=False)),
             flag(f"{trade}_comes", f"{trade}_on_its_way", f"puts_{trade}"),
             entity(None, press(f"{trade}_arrives", f"puts_{trade}"), while_on(f"{trade}_comes")),
             entity(None, press(f"puts_{trade}", "task_over")),
             entity(None, press(f"puts_{trade}", f"brings_{trade}", 20), while_on("in_earshot", False, "she_said", True)),
             entity(None, press(f"brings_{trade}", "she_says")),
         ]
-    return [*made, entity(None, add("puts_pick", "leaf", AMOUNT, LEAVES))]
+    return [*made, entity(None, add("puts_pick", "stores_leaf", AMOUNT, LEAVES))]
 
 
 # -------------------------------------------------------------------------------------- the night
-def door():
-    """In her cabin: the foot of its steps, where she goes for the night, and the place inside, straight ahead."""
-    return [
+def her_cabin():
+    """The cabin that is hers, as she knows it (settle.her_cabin puts it where that one stands): the foot of its steps, where she
+    goes for the night, and the place inside, straight ahead."""
+    return {"schema_version": 1, "name": "her_cabin", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {}, **tag("her_cabin")}, "parts": [
         entity("her_door", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, STEPS), "transform3d.ToPlane": {}},
                flat((0, 0)), tag("her_door"), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_turns_in")),
-        entity("her_room", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, INSIDE)}, tag("her_room")),
-    ]
+        entity("her_room", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, INSIDE)}, tag("her_room"))]}
 
 
 def nights():
@@ -350,9 +355,8 @@ def nights():
 
 
 def everything(start, at, home):
-    built = [("fire", 1.8), ("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
-             ("house", 6.2)]
+    built = [("beacon", 4.2), ("house", 6.2)]      # (what may be built several times: story.families)
     return [
         *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *brought(), *nights(),
-        *[one for name, side in built for one in stands_there(name, side, f"{name}_placed")],
+        *[one for name, side in built for one in stands_there(name, side)],
     ]
