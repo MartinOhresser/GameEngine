@@ -18,7 +18,7 @@ from pieces import flag, on_ground
 from sketches import SKETCHES
 
 BOOK = "craft"
-CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful")]
+CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful"), ("age", "book.age")]
 COSTS = {
     "axe": {"wood": 1, "stone": 2}, "mallet": {"wood": 2, "stone": 1}, "rod": {"wood": 1, "rope": 1},
     "shelter": {"wood": 4, "leaf": 6}, "cabin": {"wood": 10, "leaf": 4}, **settle.TAKES, "house": ending.HOUSE,
@@ -31,17 +31,21 @@ RECIPES = {
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),
     "boat": ("useful", None, "boat_seen"),      # it lies by the wreck
-    "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"), "beacon": ("useful", None, "all_settled"),
+    "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"),
+    "beacon": ("age", None, "home_told"),
 }
 TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once
 DONE = {"fire": "fire_placed"}      # one lays it: there is nothing to build
 UNDONE = {"fire": "fire_down"}      # what takes it away again: the notebook then has it to make once more
 IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*TOOLS, *IN_PLACE)]
+# The page of the great work of the age (gamekit.recipes): what it takes, what must be in the stores, its site.
+AGE = {"category": "age", "takes": COSTS["beacon"], "stock": "stores_{}", "site": "beacon", "begun": "beacon_sited"}
 MOST = max(len(cost) for cost in COSTS.values())       # lines of the longest recipe
 
 WORDS = {
     "book.tools": ("Outils", "Tools"), "book.buildings": ("Bâtiments", "Buildings"), "book.useful": ("Utilitaires", "Useful things"),
+    "book.age": ("Le grand feu", "The great fire"),
     "make.axe": ("Hachette de pierre", "Stone hatchet"),
     "make.axe.line": ("Un caillou pointu au bout d'un bâton. Il fallait y penser.", "A sharp stone on a stick. Somebody had to think of it."),
     "make.mallet": ("Maillet", "Mallet"),
@@ -82,7 +86,7 @@ def prefabs(things):
 def screen(kit, hud):
     """The notebook, open on two pages, and the box of what is followed. Before kit.pause, and before hud.save_art."""
     made = recipes.screen(kit, CATEGORIES, BOOK, places=6, lines=MOST, atlas="hud_thing",
-                          blocked=("pause",), corner=False, found="book_at_hand", paper=hud, sketches="hud_sketch")
+                          blocked=("pause",), corner=False, found="book_at_hand", paper=hud, sketches="hud_sketch", ticks=False, work=AGE)
     for one in made:
         name, parts = one.get("name"), one["components"]
         # The rest of the screen is put away under it, and comes back as it does after a pause.

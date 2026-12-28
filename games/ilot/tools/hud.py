@@ -48,7 +48,7 @@ icons.ICONS["dried"] = [
 
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
-LACKING = "build3d.Shortage.lacking"
+NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
 STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water", "shell")}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
@@ -100,7 +100,7 @@ def pile():
 
 
 def works():
-    """What is being built: what is still to be fetched for it, thing by thing, or that it is time to strike, and how far
+    """What is being built: what is still to be brought to it, thing by thing, or that it is time to strike, and how far
     it is."""
     on = ("scout", "build3d.Bringer.share", 0, 0.9999)      # what stands before the player is not built yet
     site = hud.when("scout", "build3d.Bringer.site", high=1e30, also=on)      # (a link)
@@ -109,8 +109,8 @@ def works():
     strike = kit.place("site_strike", (0.5, 0.5), 0, 82, {
         **hud.text("hud.strike", hud.look.small, pivot=(0.5, 0.5), alpha=0),
         **pill(), **bind("build3d.Bringer.site", "text2d.Text.alpha", "scout", out_high=255),
-        **hud.when("lack_all", "build3d.Shortage.lacking_now", 0, 0.5, on)})
-    lacks = lambda kind: hud.when(f"lack_{kind}", LACKING, 0.5, also=on)
+        **hud.when("scout", "build3d.Bringer.missing", 0, 0.5, on)})      # (all of this stage is there)
+    lacks = lambda kind: hud.when(f"lack_{kind}", NEEDED, 0.5, also=on)
     row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
     made = [back, hud.item(row, 0, hud.text("hud.lacks", hud.look.line), lacks("all"))]
     for order, (kind, picture) in enumerate(STORES.items(), 1):
@@ -119,7 +119,7 @@ def works():
         inner, one = hud.inner(row, order, lacks(kind), gap=6)
         made += [one, hud.item(inner, 0, hud.sprite(picture, hud.look.icon), lacks(kind)),
                  hud.item(inner, 1, hud.text(f"lacks.{kind}", hud.look.line, GOLD_INK), lacks(kind),
-                          bind(LACKING, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
+                          bind(NEEDED, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
         "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     return [*counts, trough, bar, *made, strike, *[
@@ -286,10 +286,11 @@ def paused():
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
+        *hud.stores({f"stores_{kind}": picture for kind, picture in STORES.items()}, at=(0.5, 0)),     # the common stores
         *hud.load({**STORES, "cooked_fish": "grilled_fish"}), *hud.tools(TOOLS, "hands"),
         *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **gestures.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *pile(), *works(), *news()]) + [
-        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
+        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(dy=92),      # (under the stores)
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]
 
