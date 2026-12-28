@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "plan_beacon",
   "components": {
-    "build3d.Plan": {"order": 1, "prefab": "beacon", "width": 4.2, "depth": 4.2, "height": 2, "left": 1, "uneven": 0.7},
+    "build3d.Plan": {"order": 1, "prefab": "beacon", "width": 4.6, "depth": 4.6, "height": 2, "left": 1, "uneven": 0.7},
     "tag.Tag": {"tag": "plan_beacon"},
     "toggle.ActiveBy": {"toggle": "chosen_beacon"}
   },
@@ -28,8 +28,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": -2.1},
-        "mesh3d.Box": {"width": 4.2, "height": 0.05, "depth": 0.08},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": -2.3},
+        "mesh3d.Box": {"width": 4.6, "height": 0.05, "depth": 0.08},
         "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
       }
     },
@@ -37,8 +37,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": 2.1},
-        "mesh3d.Box": {"width": 4.2, "height": 0.05, "depth": 0.08},
+        "build3d.Ghost": {"when": 1, "x": 0, "y": 0.06, "z": 2.3},
+        "mesh3d.Box": {"width": 4.6, "height": 0.05, "depth": 0.08},
         "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
       }
     },
@@ -46,8 +46,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 1, "x": -2.1, "y": 0.06, "z": 0},
-        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.2},
+        "build3d.Ghost": {"when": 1, "x": -2.3, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.6},
         "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
       }
     },
@@ -55,8 +55,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 1, "x": 2.1, "y": 0.06, "z": 0},
-        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.2},
+        "build3d.Ghost": {"when": 1, "x": 2.3, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.6},
         "mesh3d.Material": {"red": 124, "green": 255, "blue": 160, "glow": 0.8}
       }
     },
@@ -64,8 +64,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": -2.1},
-        "mesh3d.Box": {"width": 4.2, "height": 0.05, "depth": 0.08},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": -2.3},
+        "mesh3d.Box": {"width": 4.6, "height": 0.05, "depth": 0.08},
         "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
       }
     },
@@ -73,8 +73,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": 2.1},
-        "mesh3d.Box": {"width": 4.2, "height": 0.05, "depth": 0.08},
+        "build3d.Ghost": {"when": 2, "x": 0, "y": 0.06, "z": 2.3},
+        "mesh3d.Box": {"width": 4.6, "height": 0.05, "depth": 0.08},
         "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
       }
     },
@@ -82,8 +82,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 2, "x": -2.1, "y": 0.06, "z": 0},
-        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.2},
+        "build3d.Ghost": {"when": 2, "x": -2.3, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.6},
         "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
       }
     },
@@ -91,8 +91,8 @@
       "components": {
         "transform3d.Position": {},
         "transform2d.Hidden": {},
-        "build3d.Ghost": {"when": 2, "x": 2.1, "y": 0.06, "z": 0},
-        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.2},
+        "build3d.Ghost": {"when": 2, "x": 2.3, "y": 0.06, "z": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.05, "depth": 4.6},
         "mesh3d.Material": {"red": 255, "green": 90, "blue": 70, "glow": 0.8}
       }
     }

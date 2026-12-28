@@ -13,7 +13,12 @@
       "action": "got_coconut",
       "vanish": true,
       "source": "coconut",
-      "field": "reserve.Reserve.amount"
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 1.5,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
     },
     "bind.Bind": {"source": "interact3d.Usable.aimed", "target": "model3d.Model.scale", "out_low": 1.2, "out_high": 1.38}
   },

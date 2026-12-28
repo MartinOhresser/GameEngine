@@ -1,0 +1,129 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "carried",
+  "components": {"tag.Tag": {"tag": "carried"}, "reserve.Load": {"max": 40, "step": 1, "refused_action": "too_loaded"}},
+  "parts": [
+    {
+      "name": "wood",
+      "components": {
+        "tag.Tag": {"tag": "wood"},
+        "reserve.Reserve": {"kind": "wood", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 8},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "stick",
+      "components": {
+        "tag.Tag": {"tag": "stick"},
+        "reserve.Reserve": {"kind": "stick", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "plank",
+      "components": {
+        "tag.Tag": {"tag": "plank"},
+        "reserve.Reserve": {"kind": "plank", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 3},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "stone",
+      "components": {
+        "tag.Tag": {"tag": "stone"},
+        "reserve.Reserve": {"kind": "stone", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 3},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "leaf",
+      "components": {
+        "tag.Tag": {"tag": "leaf"},
+        "reserve.Reserve": {"kind": "leaf", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.5},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "rope",
+      "components": {
+        "tag.Tag": {"tag": "rope"},
+        "reserve.Reserve": {"kind": "rope", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "coconut",
+      "components": {
+        "tag.Tag": {"tag": "coconut"},
+        "reserve.Reserve": {"kind": "coconut", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1.5},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "fish",
+      "components": {
+        "tag.Tag": {"tag": "fish"},
+        "reserve.Reserve": {"kind": "fish", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1}
+      }
+    },
+    {
+      "name": "dried",
+      "components": {
+        "tag.Tag": {"tag": "dried"},
+        "reserve.Reserve": {"kind": "dried", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "shell",
+      "components": {
+        "tag.Tag": {"tag": "shell"},
+        "reserve.Reserve": {"kind": "shell", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.1}
+      }
+    },
+    {
+      "name": "spit",
+      "components": {
+        "tag.Tag": {"tag": "spit"},
+        "reserve.Reserve": {"kind": "spit", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0}
+      }
+    },
+    {
+      "name": "tool_axe",
+      "components": {
+        "tag.Tag": {"tag": "tool_axe"},
+        "reserve.Reserve": {"kind": "axe", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
+      }
+    },
+    {
+      "name": "tool_pick",
+      "components": {
+        "tag.Tag": {"tag": "tool_pick"},
+        "reserve.Reserve": {"kind": "pick", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
+      }
+    },
+    {
+      "name": "tool_mallet",
+      "components": {
+        "tag.Tag": {"tag": "tool_mallet"},
+        "reserve.Reserve": {"kind": "mallet", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
+      }
+    },
+    {
+      "name": "tool_rod",
+      "components": {
+        "tag.Tag": {"tag": "tool_rod"},
+        "reserve.Reserve": {"kind": "rod", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
+      }
+    }
+  ]
+}

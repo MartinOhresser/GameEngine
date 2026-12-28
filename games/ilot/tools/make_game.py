@@ -55,7 +55,8 @@ BINDINGS = {
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
-    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
+    "take_axe": {"key:1": 1}, "take_pick": {"key:2": 1}, "take_mallet": {"key:3": 1}, "take_rod": {"key:4": 1},
+    "next_tool": {"key:tab": 1, "pad:north": 1, "mouse:wheel_down": 1}, "previous_tool": {"mouse:wheel_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
@@ -204,7 +205,7 @@ def written_scene(name, entities):
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
 TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
-                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
+                "her_basket": (0.7, 0.7)}
 
 
 def taking_ground(entities):
@@ -234,17 +235,26 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    made = [*gestures.furnish(taking_ground([
+    told, several = story.everything(start)
+    made = taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
-        *hands.everything(start, YAW), *story.everything(start),
+        *hands.everything(start, YAW), *told,
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
-        *hud.everything(),
-    ])), *gestures.gestures()]
+        *hud.everything(), *gestures.gestures(),
+    ])
+    # (what the hands do lowers the tool that is held: gestures.lowered)
+    for one in made:
+        if one.get("name") in {tool for tool, _ in gestures.TOOLS}:
+            one["components"].update(tag(one["name"]))
+    # What the rest of the game hears of what may stand several times (copies.py).
+    rest = [one for one in story.prefabs() if not one["name"].startswith(tuple(f"{family.name}_" for family in several))]
+    for one in several:
+        made += one.relays([*made, *rest])
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -302,7 +312,8 @@ def models(data):
 
 ACTION_FIELDS = {
     "rules.Press": ("start", "action"), "rules.OnAction": ("action",), "rules.Watch": ("action",),
-    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action",),
+    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action", "refused_action"), "build3d.Salvage": ("action",),
+    "reserve.Load": ("refused_action",), "reserve.Wear": ("action", "broken_action"),
     "reserve.Purchase": ("action", "done_action", "refused_action"), "tween2d.Track": ("start", "end_action"),
     "phase.Transition": ("action",), "particles3d.Emitter": ("action",), "sound.Sound": ("action",),
     "transform2d.Hitstop": ("action",), "camera3d.Shake": ("action",), "interact3d.Aim": ("use",),
@@ -344,11 +355,19 @@ def sounds_of(data):
     return list(dict.fromkeys(names))
 
 
+RECORDED = False
+
+
+def stats(data):
+    return list(dict.fromkeys(every(data, "stats.Modifier", "stat") + every(data, "stats.Value", "stat")))
+
+
 def manifest(entities, prefabs):
     data = [entities, prefabs]
     actions = list(dict.fromkeys(a for component, fields in ACTION_FIELDS.items()
                                  for a in every(data, component, *fields)))
-    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json"))
+    # The plays recorded before the common stores and the sites are of another game: they are made again once Martin likes this one.
+    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json")) if RECORDED else []
     resources = list(dict.fromkeys(every(data, "reserve.Reserve", "kind") + every(data, "build3d.Supply", "kind")))
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
@@ -369,7 +388,7 @@ def manifest(entities, prefabs):
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": hands.PHASES,
-            "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
+            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": stats(data), "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
@@ -388,7 +407,6 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    ending.enough(story.PLANKS, beginning.PLANKS)
     prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)

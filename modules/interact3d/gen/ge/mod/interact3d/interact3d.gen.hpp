@@ -12,7 +12,7 @@
 
 namespace ge::mod::interact3d {
 
-/// The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at ("Open", "Pick up", "Talk"). Used, it raises action, adds value to the number field ("module.Component.field") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.
+/// The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at ("Open", "Pick up", "Talk"). Used, it raises action, adds value to the number field ("module.Component.field") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). With needs_field, it can only be used while the number needs_field of the oldest entity with the tag needs_from (its own without needs_from) is at least needs: else refused_action is raised instead and nothing else happens (room for what is picked up, a key one has, power enough to start). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.
 struct Usable {
     std::uint32_t prompt = 0U;
     std::uint32_t action = 4294967295U;
@@ -24,6 +24,10 @@ struct Usable {
     std::uint32_t uses = 0U;
     bool aimed = false;
     float looked = 0.0F;
+    float needs = 1.0F;
+    std::uint32_t needs_field = 4294967295U;
+    std::uint32_t needs_from = 4294967295U;
+    std::uint32_t refused_action = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(prompt);
@@ -36,6 +40,10 @@ struct Usable {
         hasher.add(uses);
         hasher.add(aimed);
         hasher.add(looked);
+        hasher.add(needs);
+        hasher.add(needs_field);
+        hasher.add(needs_from);
+        hasher.add(refused_action);
     }
 
     [[nodiscard]] friend bool operator==(const Usable&, const Usable&) = default;

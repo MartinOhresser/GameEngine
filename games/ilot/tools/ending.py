@@ -6,25 +6,27 @@ Actions other files may listen to: raft_answers, basile_lands, house_placed, hou
 before the house: whoever has something else to do lets it go) and time_flies (the days go by in the last scene)."""
 
 import json
+import math
 
 import ambiance
 import atmosphere
 import maelle
 import make_island as isle
-import settle
+import stores
 import tasks
-from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
+from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, modelled, number, on_ground, piece, site, stakes,
-                    wall)
+                    taken, wall)
 
-BEACON_WOOD = 20
+PYRE = (4.6, 4.6)               # metres the great fire takes
+FIRE_STAGES = [{"stone": 30}, {"wood": 20, "rope": 5}, {"wood": 20, "rope": 5}]     # its ring, its foot, its top
+BEACON = {"wood": 40, "stone": 30, "rope": 10}
 # The house, stage by stage: its foundations, its walls, its frame, its roof.
 STAGES = [{"stone": 20}, {"stone": 40}, {"plank": 20, "wood": 12}, {"leaf": 8}]
 HOUSE = {kind: sum(stage.get(kind, 0) for stage in STAGES) for kind in ("stone", "plank", "wood", "leaf")}
 GROUND = (6.2, 5.2)             # metres it takes
 UNEVEN = 1.1                    # how far the ground may go up and down under it: it is levelled
-LOAD = 3                        # how many pieces go at once: there are a hundred of them
-A_ROCK, BLOWS = 5, 5            # stones in a rock, and the blows that split it
+A_ROCK, BLOWS = 3, 5            # stones in each half of a rock, and the blows that split it
 SPLITS = 900                    # seconds before another one is there
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
@@ -34,7 +36,8 @@ FAR = 10000                     # hours: what days.py makes the sun go towards
 EVENING = 17.4                  # the hour of the house: the sun is low
 DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
-    "say.cracked": ("Il est fendu. À la hachette, il donnera des pierres.", "It is cracked. The hatchet will make stones of it."),
+    "beacon.why_food": ("De quoi tenir à deux, en attendant une réponse.", "Enough for two, until someone answers."),
+    "say.no_week": ("Pas encore. Il faut d'abord de quoi manger une semaine dans la réserve.", "Not yet. A week of food has to be in the stores first."),
 }
 
 
@@ -52,8 +55,13 @@ def pace(action, hours, ticks, *when):
 def beacon():
     """A pile of wood taller than a man, seen from the open sea. In the morning it is a heap of embers."""
     burning = there_while("beacon_lit", False, "beacon_out", True)
-    return site("beacon", (4.2, 4.2), 3, 6, [{"wood": BEACON_WOOD}], [
-        *stakes(1.9, 1.9),
+    ring = [modelled(f"ring_{i + 1}", "tas_pierres_b", 1, None, (1.75 * math.sin(turn), 0, 1.75 * math.cos(turn)), {"yaw": 50 * i}, scale=0.55)
+            for i, turn in enumerate(math.pi * k / 4 for k in range(8))]
+    foot = [modelled(f"foot_{i + 1}", "buches_a", 2, 2, (0.55 * math.sin(turn), 0.25 * (i % 2), 0.55 * math.cos(turn)), {"yaw": 90 * i}, scale=1.6)
+            for i, turn in enumerate(math.pi * k / 2 for k in range(4))]
+    return site("beacon", PYRE, 3, 6, FIRE_STAGES, [
+        *ring, *foot,
+        *stakes(2.1, 2.1),
         one("pile", {"model3d.Model": {"model": "grand_feu"}, "model3d.Switch": {"part": "allume", "off": "eteint"}},
             there_while("has_beacon", False, "beacon_out", True), bind("toggle.Toggle.on", "model3d.Switch.on", "beacon_lit")),
         one("embers", {"model3d.Model": {"model": "feu_de_camp", "scale": 2.4}, "model3d.Switch": {"part": "allume", "off": "eteint"}},
@@ -64,9 +72,10 @@ def beacon():
             **rgb(0x8A8488), **rgb(0xB4AEB2, "end_")}}, there_while("beacon_out"), y=0.5),
         one("body", {"collision3d.Capsule": {"radius": 1.1, "height": 2.6}, "collision3d.Solid": {}},
             while_on("has_beacon", False, "beacon_out", True), y=1.2),
-        piece("torch", 1, None, (0, 1.2, 0), **{
+        piece("torch", 3, None, (0, 1.2, 0), **{
             "collision3d.Sphere": {"radius": 1.9},
-            "interact3d.Usable": {"prompt": "do.light", "action": "lights_beacon", "range": 4.5}} | while_on(
+            "interact3d.Usable": {"prompt": "do.light", "action": "lights_beacon", "range": 4.5, "needs": stores.WEEK, "needs_field": VALUE,
+                                  "needs_from": "food_stored", "refused_action": "no_week"}} | while_on(
                 "night_falls", False, "beacon_lit", True)),
         *[one(f"beacon_{name}", {"particles3d.Emitter": fields}, burning, y=height)
           for name, (height, fields) in ambiance.blaze(2.2, 4.6).items()],
@@ -76,6 +85,30 @@ def beacon():
             burning, y=3.2),
         *atmosphere.great_fire(),
     ], "beacon_built")
+
+
+def told():
+    """Whether there is enough of each thing it takes, put by or brought to its site already (beacon_has_<kind>), and of all
+    of them (beacon_ready): Maelle says it (words_home.BEACON)."""
+    made = []
+    for kind, many in BEACON.items():
+        name, lacks = f"beacon_{kind}", f"beacon_lacks_{kind}"
+        made += [
+            entity(name, tag(name), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": name}}),
+            entity(None, {"stats.Modifier": {"stat": name}}, bind(AMOUNT, "stats.Modifier.add", f"stores_{kind}", copy=True)),
+            entity(lacks, tag(lacks), {"build3d.Shortage": {"from": "beacon", "kind": kind}}),
+            entity(None, {"stats.Modifier": {"stat": name}, "transform2d.Disabled": {}}, while_on("beacon_sited"),
+                   bind("build3d.Shortage.needed", "stats.Modifier.add", lacks, high=many, out_low=many, out_high=0)),
+        ]
+    for kind, number, many in (*((kind, f"beacon_{kind}", many) for kind, many in BEACON.items()), ("food", "food_stored", stores.WEEK)):
+        has = f"beacon_has_{kind}"
+        made += [flag(has, f"{has}_on", f"{has}_off"), entity(None, watch(number, VALUE, f"{has}_on", many, once=False)),
+                 entity(None, watch(number, VALUE, f"{has}_off", -1, many - 0.01, once=False)),
+                 entity(None, {"stats.Modifier": {"stat": "beacon_kinds", "add": 1}, "transform2d.Disabled": {}}, while_on(has))]
+    return made + [
+        entity("beacon_kinds", tag("beacon_kinds"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "beacon_kinds"}}),
+        entity("beacon_has_all", tag("beacon_ready"), toggle("beacon_all", "beacon_not_all")), entity(None, watch("beacon_kinds", VALUE, "beacon_all", len(BEACON) + 1, once=False)),
+        entity(None, watch("beacon_kinds", VALUE, "beacon_not_all", -1, len(BEACON), once=False))]
 
 
 def answer(start):
@@ -89,7 +122,8 @@ def answer(start):
     lands = {"tween2d.Track": {**comes["tween2d.Track"], "end_action": "raft_lands"}}
     there = there_while("raft_comes")
     return [
-        flag("beacon_lit", "lights_beacon"), flag("beacon_out", "raft_lands"), flag("raft_comes", "last_view"),
+        flag("beacon_lit", "lights_beacon"), entity(None, on("lights_beacon", "beacon", "build3d.Salvage.work", 0)),      # (it is no longer to be taken apart)
+         flag("beacon_out", "raft_lands"), flag("raft_comes", "last_view"),
         *[entity(None, press("lights_beacon", then, wait)) for then, wait in (
             ("hold_still", 300), ("go_dark", 300), ("last_view", 370), ("go_light", 390), ("raft_answers", 490),
             ("night_flies", 800))],
@@ -162,21 +196,21 @@ def welcome(start):
 
 # -------------------------------------------------------------------------------------- the rocks
 def rock():
-    """A rock with a crack in it: the hatchet splits it into stones."""
+    """A rock with a crack in it: the pick splits it, in two heaps of stones to be taken."""
     def stage(over, upto):
         return {"strike3d.Stage": {"over": over, "upto": upto}} | (
             {} if upto == 1 else {"transform2d.Hidden": {}, "transform2d.Disabled": {}})
 
     return {"schema_version": 1, "name": "rock", "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": -0.04},
-        "strike3d.Sturdy": {"material": "stone", "strength": BLOWS, "hit_action": "splits", "broken_action": "rock_split"},
-        "strike3d.Yield": {"source": "stone", "field": AMOUNT, "amount": A_ROCK}}, "parts": [
+        "strike3d.Sturdy": {"material": "stone", "strength": BLOWS, "hit_action": "splits", "broken_action": "rock_split"}}, "parts": [
         one("whole", {"model3d.Model": {"model": "roc", "scale": 1.1}}, stage(0.5, 1)),
         one("split", {"model3d.Model": {"model": "roc_fendu", "scale": 1.1}}, stage(0, 0.5)),
-        one("rubble", {"model3d.Model": {"model": "roc_eclats", "scale": 1.1}}, stage(-1, 0)),
-        one("mass", {"collision3d.Sphere": {"radius": 0.6}, "collision3d.Solid": {},
-                     "interact3d.Usable": {"prompt": "do.lift", "action": "cracked", "range": 2.6}},
-            {"strike3d.Stage": {"over": 0, "upto": 1}}, y=0.45),
+        *[one(f"rubble_{i + 1}", {
+            "model3d.Model": {"model": "tas_pierres_a", "scale": 0.75}, "collision3d.Sphere": {"radius": 0.5}, "terrain3d.OnGround": {"offset": 0, "lean": 1},
+            "interact3d.Usable": {"prompt": "do.stones", "action": "got_stone", "vanish": True, "range": 3, **taken("stone", A_ROCK)}}, stage(-1, 0), x=x, z=z)
+          for i, (x, z) in enumerate(((-0.4, 0.1), (0.42, -0.15)))],
+        one("mass", {"collision3d.Sphere": {"radius": 0.6}, "collision3d.Solid": {}}, {"strike3d.Stage": {"over": 0, "upto": 1}}, y=0.45),
         one("rock_dust", {"particles3d.Emitter": {
             "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.8, "speed_spread": 1, "spread": 120, "gravity": 4, "size": 0.07,
             "end_size": 0.2, "size_spread": 0.6, "shape": 4, **rgb(0xB8AEA6), **rgb(0xD0C8C0, "end_")}}, stage(-1, 0), y=0.5),
@@ -193,11 +227,7 @@ def rocks(start):
         "transform3d.Rotation": {"yaw": 70 * i % 360},
         "renew.Spot": {"prefab": "rock", "after": SPLITS, "source": "walker", "away": 25, "spent": "strike3d.Sturdy.broken",
                        "barred": "build3d.Covered.over"},
-        "build3d.Covered": {"margin": 0.8}, "scatter3d.Clearing": {"radius": 2.2}}) for i, at in enumerate(spots)] + [
-        entity(None, press("cracked", "says_cracked")),
-        # What the hatchet is worth against it.
-        entity(None, tag("edge"), {"strike3d.Edge": {"material": "stone", "power": 1}}, held("axe")),
-    ]
+        "build3d.Covered": {"margin": 0.8}, "scatter3d.Clearing": {"radius": 2.2}}) for i, at in enumerate(spots)]
 
 
 # ------------------------------------------------------------------------------ the house of stone
@@ -249,31 +279,17 @@ def house():
         # Where each one stands for that talk.
         *[one(name, tag(name), {"terrain3d.OnGround": {"offset": 0.92}}, x=x, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
-        # What is brought is counted with what is carried.
-        *[entity(None, {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount},
-                        "stats.Modifier": {"stat": f"house_{kind}"}}, bind("build3d.Supply.brought", "stats.Modifier.add", copy=True))
-          for stage, kinds in enumerate(STAGES) for kind, amount in kinds.items()],
-    ], "house_built", knock="knocks_house")
-    made["parts"] = made["parts"][sum(len(stage) for stage in STAGES):]     # (its Supplies are those above)
-    made["components"] |= tag("house")
+    ], "house_built", knock="knocks_house", of="stone")
     return made
 
 
 def building():
     return [
-        # So many of each, carried or in the walls already.
-        *[one for kind in HOUSE for one in (
-            entity(f"house_{kind}", tag(f"house_{kind}"), {
-                "rules.Number": {}, "stats.Value": {"field": VALUE, "stat": f"house_{kind}"}}),
-            entity(f"carried_{kind}", {"stats.Modifier": {"stat": f"house_{kind}"}},
-                   bind(AMOUNT, "stats.Modifier.add", kind, copy=True)))],
-        entity(None, watch("house_stone", VALUE, "enough_stones", HOUSE["stone"]), while_on("basile_home")),
-        entity(None, watch("house_stone", VALUE, "half_the_stones", HOUSE["stone"] / 2), while_on("basile_home")),
-        *HOURS, flag("has_house_site", "house_placed"),
+        *HOURS, flag("has_house_site", "house_placed", "house_down"),
         # Stone first, then wood.
         flag("in_stone", "house_placed", "house_half"), entity(None, press("knocks_house", "knocks_stone"), while_on("in_stone")),
         entity(None, press("knocks_house", "knock"), while_on("in_stone", True)), flag("has_house", "house_built"),
-        entity(None, on("welcomed", "carrier", "build3d.Bringer.load", LOAD)),
+        entity(None, on("house_built", "house", "build3d.Salvage.work", 0)),
         entity(None, watch("house", "build3d.Site.stage", "first_wall", 1)),
         entity(None, watch("house", "build3d.Site.stage", "house_half", 2)),
         # Basile comes to see, on the side of the sea.
@@ -298,7 +314,7 @@ def gathering():
         entity(None, on("house_gathers", "walker", YAW, 0, **{"from": "house", "from_field": "transform3d.Rotation.yaw"})),
         entity(None, on("house_gathers", "walker", "fps3d.Look.pitch", 1)), entity(None, press("house_gathers", "rain_stops")),
         # What is in the hand is put away.
-        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan", "mallet"], "empty")) for action in ("house_gathers", "days_fly")],
+        *[entity(None, goes(action, ["axe", "rod", "line_out", "plan", "mallet", "pick"], "empty")) for action in ("house_gathers", "days_fly")],
         flag("they_gather", "house_gathers", "whole_camp"),
         # That evening, or the next one when the day is further already.
         flag("late", "grows_late", "morning_comes"),
@@ -327,15 +343,9 @@ def lapse(start):
     ]
 
 
-def enough(planks, boat):
-    """Planks are all the wreck has: what is built of them must not take more than there are."""
-    taken = boat + sum(made.get("plank", 0) for made in settle.TAKES.values()) + HOUSE["plank"]
-    assert taken <= planks, f"{taken} planks are asked for, and there are {planks}"
-
-
 def prefabs():
     return [beacon(), him(), rock(), house()]
 
 
 def everything(start):
-    return [*answer(start), *welcome(start), *rocks(start), *building(), *gathering(), *lapse(start)]
+    return [*told(), *answer(start), *welcome(start), *rocks(start), *building(), *gathering(), *lapse(start)]

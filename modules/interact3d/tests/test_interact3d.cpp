@@ -151,6 +151,47 @@ TEST_CASE("interact3d: a use adds to a field, of a tagged entity or its own, and
     CHECK(scene.app.world().get<transform3d::Scale>(bag)->x == 2.0F);
 }
 
+TEST_CASE("interact3d: what needs a number is refused under it") {
+    Scene scene;
+    scene.app.world().insert_resource(ge::app::ActionNames{{"use", "opened", "refused"}});
+    const Entity bag = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(bag, tag::Tag{7}));
+    CHECK(scene.app.world().insert(bag, transform3d::Position{5.0F, 0.0F, 0.0F}));
+    interact3d::Usable thing;
+    thing.action = opened;
+    thing.vanish = true;
+    thing.source = 7;
+    thing.field = scene.field("transform3d.Position.y");
+    thing.needs = 8.0F;
+    thing.needs_from = 7;
+    thing.needs_field = scene.field("transform3d.Position.x");
+    thing.refused_action = 2;
+    const Entity target = scene.usable(-2.0F, thing);
+    int raised = 0;
+    int refused = 0;
+    scene.app.add_system(
+        ge::app::Stage::FixedUpdate,
+        [&](ge::ecs::World& world) {
+            raised += world.resource<ge::app::Actions>()->pressed("opened") ? 1 : 0;
+            refused += world.resource<ge::app::Actions>()->pressed("refused") ? 1 : 0;
+        },
+        "test.read");
+    scene.app.run_frames(1);
+    scene.press_use();
+    scene.app.run_frames(2);
+    CHECK(scene.app.world().is_alive(target));
+    CHECK(scene.app.world().get<transform3d::Position>(bag)->y == 0.0F);
+    CHECK(raised == 0);
+    CHECK(refused == 1);
+    scene.app.world().get<transform3d::Position>(bag)->x = 8.0F;
+    scene.press_use();
+    scene.app.run_frames(2);
+    CHECK(!scene.app.world().is_alive(target));
+    CHECK(scene.app.world().get<transform3d::Position>(bag)->y == 1.0F);
+    CHECK(raised == 1);
+    CHECK(refused == 1);
+}
+
 TEST_CASE("interact3d: assist aims near the middle, dwell uses by looking") {
     Scene scene;
     // Off to the side by about 11 degrees.

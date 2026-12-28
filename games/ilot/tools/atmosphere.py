@@ -18,7 +18,7 @@ from kit import bind, entity, on, press, rgb, tag, there_while, toggle, track, w
 
 VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
-ROOMS = ("cabin", "cabin_two", "house")
+ROOMS = ("house",)     # (and every cabin: room)
 
 
 def flag(name, turned_on, off=None, **more):
@@ -71,8 +71,7 @@ def steps():
         flag("on_sand", "to_sand", "off_sand", on=True),
         *[entity(None, press(start, end)) for start, end in (
             ("steps_in", "off_sand"), ("steps_out", "to_sand"), ("to_grass", "off_sand"), ("off_grass", "to_sand"))],
-        *[entity(None, watch(f"{room}_air", "collision3d.Sensor.inside", action, low, high, once=False))
-          for room in ROOMS for action, low, high in (("goes_in", 1, 1e6), ("goes_out_of", 0, 0))],
+        *[one for name in ROOMS for one in room(name)],
         foot("sand", 0.8, "on_sand", False, "indoors", True), foot("grass", 0.9, "on_grass", False, "indoors", True),
         foot("water", 0.8, "wades"), foot("wood", 0.8, "indoors"),
         # Whoever wades leaves rings on the water.
@@ -83,6 +82,12 @@ def steps():
           for axis in "xyz"],
         *[once("step_water_1", action, 5, 1.0) for action in ("ashore", "steps_in")],
     ]
+
+
+def room(name):
+    """What tells that one walks indoors there."""
+    return [entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", action, low, high, once=False))
+            for action, low, high in (("goes_in", 1, 1e6), ("goes_out_of", 0, 0))]
 
 
 def steps_of(who, pitch=1.12):
@@ -320,7 +325,7 @@ def spring(at, foot):
 
 def barrel():
     """While it rains, the drops that leap on the canvas, and those that fall into the barrel. Parts of the rain collector."""
-    part, runs = {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, while_on("raining", False, "has_rainwater")
+    part, runs = {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, while_on("raining", False, "rainwater_up")
     return [
         entity("leaps_on_canvas", part, {"particles3d.Emitter": {
             "rate": 60, "lifetime": 0.3, "lifetime_spread": 0.06, "speed": 1.5, "speed_spread": 0.6, "spread": 90, "gravity": 9, "area_x": 0.8,
@@ -410,8 +415,8 @@ def ending(raft_from):
 
 
 # --------------------------------------------------------------------------------- what hands do
-PIECES = (("wood", "put_wood_1", 3, 0.8), ("plank", "put_wood_1", 3, 0.9), ("stone", "put_stone_1", 3, 0.9), ("leaf", "leaves_laid_1", 3, 0.45),
-          ("rope", "take_leaf_1", 3, 1.0), ("canvas", "sail_flap_1", 4, 0.8), ("water", "pour_1", 2, 0.7), ("coconut", "take_fruit_1", 3, 0.9),
+PIECES = (("wood", "put_wood_1", 3, 0.8), ("stick", "put_wood_1", 3, 0.5), ("plank", "put_wood_1", 3, 0.9), ("stone", "put_stone_1", 3, 0.9), ("leaf", "leaves_laid_1", 3, 0.45),
+          ("rope", "take_leaf_1", 3, 1.0), ("coconut", "take_fruit_1", 3, 0.9),
           ("dried", "basket_1", 3, 0.9))
 
 
@@ -440,7 +445,7 @@ def hands():
         flag("rests_hands", "hold_still", "let_go"),
         once("post_1", "placed", 4, 0.7),
         *[once("step_done", action, 1, 0.25, spread=0) for action in (
-            "cabin_two_built", "rainwater_built", "dryer_built", "week_ready", "beacon_built")],
+            "her_cabin_built", "rainwater_built", "dryer_built", "bench_built", "beacon_built")],
         *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep")],
         # A hull that leans on something says so at every tick: it knocks once, then again a while later.
         flag("hull_leans", "hull_knocks", "hull_rests"), entity(None, press("bump", "hull_knocks"), while_on("hull_leans", True)),
@@ -467,7 +472,7 @@ def weathered(around):
             made.append({"name": "heard_breakers", "components": {**parts, **tag("heard_breakers"), "sound.Loop": {
                 "sound": "surf_storm", "volume": 0, "fade": 1.5}}})
         made.append(one)
-    return [*made, entity("fire_sinks_heard", bind("reserve.Reserve.fill", VOLUME, "fire_life", "heard_fire", out_low=0.12))]
+    return made
 
 
 def everything(start, wreck_at, spring_at, jungle, night, raft_from):

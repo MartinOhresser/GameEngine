@@ -1,0 +1,1082 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "cabin_6",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "cabin_6"},
+    "scatter3d.Clearing": {"radius": 3.3000000000000003},
+    "build3d.Site": {
+      "stages": 3,
+      "work": 6,
+      "width": 5.2,
+      "depth": 5.4,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "cabin_built_6"
+    },
+    "build3d.Salvage": {"work": 10, "to": "carried", "action": "cabin_down_6"},
+    "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 14}}},
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 3}}},
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "rope", "amount": 1}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 6}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "wood", "amount": 3}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "rope", "amount": 2}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "plank", "amount": 20}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "leaf", "amount": 20}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "rope", "amount": 1}}},
+    {
+      "name": "yard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 5.2, "height": 6.8, "depth": 5.4},
+        "build3d.InStage": {"first": 0, "last": 2}
+      }
+    },
+    {
+      "name": "yard_floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 5.2, "height": 1.1, "depth": 5.4},
+        "build3d.InStage": {"first": 0, "last": 2}
+      }
+    },
+    {
+      "name": "whole",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 5.2, "height": 6.8, "depth": 5.4},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
+        "strike3d.Yield": {"source": "cabin_6", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+      }
+    },
+    {
+      "name": "brought_plank_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -2.25, "y": 0, "z": -1.95, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "plank", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_plank_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 2.25, "y": 0, "z": -1.95, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "plank", "above": 13},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_wood_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -2.25, "y": 0, "z": -0.75, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "wood", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_wood_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 2.25, "y": 0, "z": -0.75, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "wood", "above": 5},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_rope_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "corde", "scale": 1.0},
+        "transform3d.Attach": {"x": -2.25, "y": 0, "z": 0.05, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "rope", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_leaf_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_feuilles_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 2.25, "y": 0, "z": 0.2, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "leaf", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.3, "y": 0.3, "z": -2.2},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.3, "y": 0.3, "z": 2.2},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.3, "y": 0.3, "z": -2.2},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.3, "y": 0.3, "z": 2.2},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 1, "last": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "cabane_a"}
+      }
+    },
+    {
+      "name": "frame",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 2, "last": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "cabane_b"}
+      }
+    },
+    {
+      "name": "house",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "cabane_c"}
+      }
+    },
+    {
+      "name": "bed",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.33, "y": 0.68, "z": -0.45},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "lit_palmes"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.3, "z": 0.45},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 4.2, "height": 0.8, "depth": 4.3},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.024, "z": 3.185, "pitch": 39.47, "around": false},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.2, "height": 0.3, "depth": 1.761817243643619},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.33, "y": 1.15, "z": 2.55},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.26, "height": 0.9, "depth": 0.08},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.33, "y": 1.15, "z": 2.55},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.26, "height": 0.9, "depth": 0.08},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.7, "z": -1.7},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 4.2, "height": 2.4, "depth": 0.16},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -2.05, "y": 1.7, "z": 0},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 0.16, "height": 2.4, "depth": 3.4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 2.05, "y": 1.7, "z": 0},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 0.16, "height": 2.4, "depth": 3.4},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.35, "y": 1.7, "z": 1.75},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.5, "height": 2.4, "depth": 0.16},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.35, "y": 1.7, "z": 1.75},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.5, "height": 2.4, "depth": 0.16},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "air",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.7, "z": 0},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 3.9, "height": 2.4, "depth": 3.2},
+        "tag.Tag": {"tag": "cabin_air_6"},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "daylight",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.9, "z": 0},
+        "light3d.PointLight": {"radius": 6},
+        "tag.Tag": {"tag": "cabin_light_6"},
+        "blend.Blend": {"source": "day", "field": "blend.Blend.now", "length": 24},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lamp",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.9, "y": 2.8, "z": 2.4},
+        "light3d.PointLight": {"red": 255, "green": 176, "blue": 96, "radius": 7, "intensity": 1.1, "flicker": 0.12},
+        "toggle.ActiveBy": {"toggle": "evening", "also": "cabin_up_6"},
+        "toggle.ShownBy": {"toggle": "evening", "also": "cabin_up_6"}
+      }
+    },
+    {
+      "name": "rest",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.5, "z": 1.7},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5},
+        "toggle.ActiveBy": {"toggle": "may_rest", "also": "cabin_up_6"}
+      }
+    },
+    {
+      "name": "stores_basket",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 1.3, "around": false},
+        "model3d.Model": {"model": "panier_a", "scale": 1.15},
+        "transform2d.Hidden": {},
+        "toggle.ShownBy": {"toggle": "cabin_up_6"}
+      }
+    },
+    {
+      "name": "stores_put",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 1.3},
+        "collision3d.Sphere": {"radius": 0.42},
+        "interact3d.Usable": {"prompt": "do.store", "action": "stores_put", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_plank_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": -0.95, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 0.6},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_plank",
+          "min": 0.5,
+          "max": 8.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_plank_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": -0.95, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "tas_planches_b", "scale": 0.6},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_plank",
+          "min": 8.5,
+          "max": 24.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_plank_3",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": -0.95, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "tas_planches_c", "scale": 0.6},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_plank",
+          "min": 24.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_plank",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": -0.95},
+        "collision3d.Sphere": {"radius": 0.5},
+        "interact3d.Usable": {"prompt": "do.takes_plank", "action": "takes_plank", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_plank"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_stone_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 0.35, "around": false, "yaw": 20},
+        "model3d.Model": {"model": "tas_pierres_a", "scale": 0.7},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_stone",
+          "min": 0.5,
+          "max": 11.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_stone_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 0.35, "around": false, "yaw": 20},
+        "model3d.Model": {"model": "tas_pierres_b", "scale": 0.6},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_stone",
+          "min": 11.5,
+          "max": 29.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_stone_3",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 0.35, "around": false, "yaw": 20},
+        "model3d.Model": {"model": "tas_pierres_c", "scale": 0.5},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_stone",
+          "min": 29.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_stone",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 2.9, "y": 0, "z": 0.35},
+        "collision3d.Sphere": {"radius": 0.5},
+        "interact3d.Usable": {"prompt": "do.takes_stone", "action": "takes_stone", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_stone"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_wood_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -1.4, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "buches_b", "scale": 1.2},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_wood",
+          "min": 0.5,
+          "max": 3.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_wood_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -1.4, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "buches_a", "scale": 1.2},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_wood",
+          "min": 3.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_wood",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -1.4},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_wood", "action": "takes_wood", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_wood"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_leaf_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.8, "around": false, "yaw": 5},
+        "model3d.Model": {"model": "fibres_a", "scale": 0.9},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_leaf",
+          "min": 0.5,
+          "max": 7.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_leaf_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.8, "around": false, "yaw": 5},
+        "model3d.Model": {"model": "fibres_b", "scale": 1.2},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_leaf",
+          "min": 7.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_leaf",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.8},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_leaf", "action": "takes_leaf", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_leaf"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_stick_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.35, "around": false, "yaw": 4},
+        "model3d.Model": {"model": "bois_flotte_b", "scale": 0.45},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_stick",
+          "min": 0.5,
+          "max": 5.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_stick_2",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.35, "around": false, "yaw": 4},
+        "model3d.Model": {"model": "bois_flotte_c", "scale": 0.3},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_stick",
+          "min": 5.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_stick",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": -0.35},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_stick", "action": "takes_stick", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_stick"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_rope_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 0.12, "around": false, "yaw": 30},
+        "model3d.Model": {"model": "debris_d", "scale": 0.7},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_rope",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_rope",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 0.12},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_rope", "action": "takes_rope", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_rope"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_coconut_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 0.72, "around": false, "yaw": 50},
+        "model3d.Model": {"model": "panier_b", "scale": 0.9},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_coconut",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_coconut",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 0.72},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_coconut", "action": "takes_coconut", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_coconut"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "heap_dried_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 1.35, "around": false, "yaw": 20},
+        "model3d.Model": {"model": "panier_c", "scale": 0.9},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_dried",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "heap_dried",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": -2.9, "y": 0, "z": 1.35},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {"prompt": "do.takes_dried", "action": "takes_dried", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_dried"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_axe",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 2.05, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "hachette_pierre"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_axe",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "spare_axe_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 2.05},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_axe", "action": "takes_axe", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_axe"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_pick",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.55, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "pioche"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_pick",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "spare_pick_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.55},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_pick", "action": "takes_pick", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_pick"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_mallet",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.05, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "maillet"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_mallet",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "spare_mallet_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 1.05},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_mallet", "action": "takes_mallet", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_mallet"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "spare_rod",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 0.55, "around": false, "yaw": 80},
+        "model3d.Model": {"model": "canne_peche"},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_rod",
+          "min": 0.5,
+          "max": 1000000.0,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_up_6"
+        }
+      }
+    },
+    {
+      "name": "spare_rod_taken",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.25},
+        "transform3d.Attach": {"x": 3.35, "y": 0, "z": 0.55},
+        "collision3d.Sphere": {"radius": 0.25},
+        "interact3d.Usable": {"prompt": "do.takes_rod", "action": "takes_rod", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "some_rod"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "cabin_6",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "cabin_up_1_6",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "cabin_up_1_6", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "cabin_up_1_6",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 4.680000000000001,
+          "area_z": 4.86,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "cabin_6",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 2,
+          "action": "cabin_up_2_6",
+          "once": true,
+          "max": 2
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "cabin_up_2_6", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "cabin_up_2_6",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 4.680000000000001,
+          "area_z": 4.86,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "cabin_6",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 3,
+          "action": "cabin_up_3_6",
+          "once": true,
+          "max": 3
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "leaves_laid_1", "action": "cabin_up_3_6", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "cabin_up_3_6",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 4.680000000000001,
+          "area_z": 4.86,
+          "max": 60,
+          "shape": 3,
+          "size": 0.09,
+          "end_size": 0.09,
+          "lifetime": 2.6,
+          "speed": 1.4,
+          "speed_spread": 0.8,
+          "gravity": 1.6,
+          "drag": 1.2,
+          "wander": 2,
+          "spin": 360,
+          "offset_y": 2.2,
+          "wind": 0.5,
+          "red": 110,
+          "green": 138,
+          "blue": 60,
+          "end_red": 138,
+          "end_green": 138,
+          "end_blue": 70
+        }
+      }
+    },
+    {
+      "name": "wake_in_cabin",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.2, "y": 1.63, "z": -0.3},
+        "checkpoint.Spot": {"rank": 3},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "stump",
+      "components": {
+        "transform3d.Position": {},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "transform3d.Attach": {"x": 1.35, "y": 0.68, "z": -1.05, "around": false},
+        "model3d.Model": {"model": "palmier_souche", "scale": 0.8}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.35, "y": 1.03, "z": -1.05},
+        "collision3d.Sphere": {"radius": 0.5},
+        "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"},
+        "toggle.ActiveBy": {"toggle": "cabin_up_6", "also": "may_eat"}
+      }
+    },
+    {
+      "name": "sleepless",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.5, "z": 1.7},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.sleep", "action": "storm_awake", "range": 4.5},
+        "toggle.ActiveBy": {"toggle": "storm_near", "also": "cabin_up_6"}
+      }
+    },
+    {
+      "name": "counted",
+      "components": {
+        "stats.Modifier": {"stat": "count_cabin", "add": 1},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

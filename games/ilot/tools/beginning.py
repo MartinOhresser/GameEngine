@@ -8,7 +8,7 @@ flag has_planks."""
 import make_island as isle
 import settle
 from kit import add, bind, entity, press, rgb, tag, there_while, watch, while_on, xyz
-from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, piece, site, spend, usable)
+from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, piece, site, spend, taken, usable)
 
 MEAL = 3                            # shellfish, for the first one
 HANDFULS = (3.6, -1.2, -5.2)        # the z of where the sea left several, along the shore between the camp and the wreck
@@ -30,7 +30,7 @@ def shellfish(name, model, scale, offset, lean):
     return {"schema_version": 1, "name": name, "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": offset, "lean": lean},
         "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": 0.3},
-        "interact3d.Usable": {"prompt": "do.shell", "action": "got_shell", "vanish": True, "source": "shell", "field": AMOUNT},
+        "interact3d.Usable": {"prompt": "do.shell", "action": "got_shell", "vanish": True, **taken("shell")},
         **bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=scale, out_high=round(scale * 1.25, 3))}, "parts": []}
 
 
@@ -56,17 +56,23 @@ def shore(at):
 
 
 def meal(fire):
-    """Three of them, opened with a stone by the fire, and eaten there."""
+    """A shellfish, opened with a stone by this fire, and eaten there."""
     return [
         # (lower than all else that a fire is for: whoever carries some may still cook and boil)
-        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25), entity(None, spend("opens_shell", "shell", 1, "eats_shell")),
-        number("eaten_shells"),
-        entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
+        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25),
+        entity(None, spend("opens_shell", "shell", 1, "shell_opened")), entity(None, press("shell_opened", "eats_shell")),
+        burst("shell_chips", fire, 0.7, "shell_opened", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
+              size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
+    ]
+
+
+def first_meal():
+    """Three of them, whichever fire they are eaten by."""
+    return [
+        number("eaten_shells"), entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
         entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)),
         entity(None, watch("eaten_shells", VALUE, "shells_done", MEAL), while_on("step_shells")), entity(None, press("shells_done", "done_shells", 50)),
         entity(None, press("eats_shell", "first_shell", 20)),
-        burst("shell_chips", fire, 0.7, "eats_shell", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
-              size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}})
           for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "eats_shell"), ("eat_1", 3, "shell_eaten"))],
         entity(None, press("eats_shell", "shell_eaten", 16)),
@@ -92,16 +98,17 @@ def boat():
     return made
 
 
+BY_TWO = 2                          # planks in each of them
+
+
 def board():
-    """A plank of the wreck, still sound: the hatchet frees it."""
+    """Planks of the wreck the sea has thrown up, still sound."""
     return {"schema_version": 1, "name": "board", "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.3},
         "model3d.Model": {"model": "barque_epave_planche", "scale": 1.2},
-        "collision3d.Box": {"width": 2.3, "height": 0.7, "depth": 0.36},
-        "collision3d.Solid": {},
-        "strike3d.Sturdy": {"material": "wood", "strength": 5, "vanish": True, "hit_action": "chop",
-                            "broken_action": "board_off"},
-        "strike3d.Yield": {"source": "plank", "field": AMOUNT, "amount": 2}}, "parts": []}
+        "collision3d.Box": {"width": 2.3, "height": 0.9, "depth": 0.7}, "build3d.Footprint": {"width": 2.2, "depth": 0.5},
+        "interact3d.Usable": {"prompt": "do.planks", "action": "board_off", "vanish": True, **taken("plank", BY_TWO)},
+        **bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=1.2, out_high=1.3)}, "parts": []}
 
 
 def boards(wreck):
@@ -118,7 +125,7 @@ def wreck_boat(at):
     return [
         {"name": "wreck_boat", "prefab": "wreck_boat", "components": {
             "transform3d.Position": xyz(at[0], 0.0, at[1]), "transform3d.Rotation": {"yaw": 90}}},
-        number("boat_planks"), entity(None, add("board_off", "boat_planks", VALUE, 2)),
+        number("boat_planks"), entity(None, add("board_off", "boat_planks", VALUE, BY_TWO)),
         flag("has_planks", "planks_ready"), entity(None, watch("boat_planks", VALUE, "planks_ready", PLANKS)),
         *[entity(None, watch("wreck_boat", stage, f"hull_{done}", done)) for done in (1, 2)],
         entity(None, press("hull_is_holed", "knock")),

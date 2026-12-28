@@ -14,11 +14,14 @@
       "text": "make.axe.line",
       "state": 1,
       "action": "axe_made",
-      "left": 1
+      "gives": "axe"
     }
   },
   "parts": [
-    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 0, "picture": 0}}},
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 0, "picture": 9}}
+    },
     {
       "name": "needs_1",
       "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 1, "picture": 1}}

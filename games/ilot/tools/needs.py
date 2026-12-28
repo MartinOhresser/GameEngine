@@ -17,7 +17,7 @@ FULL, START = 100, 30  # and what is left on the first morning
 HUNGER, THIRST = 25 * 60, 18 * 60  # seconds from full to nothing
 DRAIN = {"hunger": round(FULL / HUNGER, 5), "thirst": round(FULL / THIRST, 5)}  # what goes each second
 SPOKEN, BLURRED = 25, 10  # what is left when the castaway thinks of it, and when the view starts to cloud
-CARRIED = ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried", "shell")
+CARRIED = ("wood", "stick", "stone", "leaf", "fish", "rope", "plank", "coconut", "dried", "shell")
 # What one meal or one drink gives back.
 FISH = {"hunger": 45}  # off the spit, or dried
 SIP = {"thirst": 35}  # a measure of water, wherever it is drunk
@@ -34,7 +34,6 @@ FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
 STUMPS = {"shelter": (-1.35, 0, 1.75), "cabin": (1.35, 0.68, -1.05)}  # where one sits down to eat
 BEDS = {"shelter": ((0, 0.7, 0), 1.1), "cabin": ((0, 1.5, 1.7), 1.0)}  # where one lies down, and how large it is to the eye (story.py)
-OUT = {"shelter": 180, "cabin": 180}  # from the way a home was placed to the way one looks on coming to
 # The scenes of the end, where nothing runs out: from the first action of each pair to the second (none: for good).
 SPARED = (("lights_beacon", "raft_lands"), ("house_built", None))
 NIGHT = {"hunger": 12, "thirst": 18}  # what a night's sleep takes: less than the hours it skips
@@ -198,24 +197,18 @@ def spared():
     return made
 
 
-def looking_out():
-    """Under a roof one comes to looking out, not into the thatch: the way each home was placed is remembered."""
+def looking_out(home):
+    """Under a roof one comes to looking out, not into the thatch: the way it was placed is remembered. (story.home)"""
     # (here, not at the top: play.py imports this file without the paths that pieces.py wants)
     from pieces import number
 
-    made = []
-    for home, turn in OUT.items():
-        faces = f"{home}_faces"
-        here = while_on("has_cabin") if home == "cabin" else while_on(f"has_{home}", also="has_cabin", also_inverse=True)
-        made += [
-            number(faces),
-            entity(None, on(f"{home}_placed", faces, VALUE, 0, **{"from": "planner", "from_field": "build3d.Builder.yaw"})),
-            entity(None, press(f"{home}_placed", f"{home}_turns", 2)),
-            entity(None, add(f"{home}_turns", faces, VALUE, turn)),
-            entity(None, press("woke", f"face_{home}", 10), here),
-            entity(None, on(f"face_{home}", "walker", "fps3d.Look.yaw", 0, **{"from": faces, "from_field": VALUE})),
-        ]
-    return made
+    faces = f"{home}_faces"
+    return [
+        number(faces), entity(None, on(f"{home}_placed", faces, VALUE, 0, **{"from": "planner", "from_field": "build3d.Builder.yaw"})),
+        entity(None, press(f"{home}_placed", f"{home}_turns", 2)), entity(None, add(f"{home}_turns", faces, VALUE, 180)),
+        entity(None, press("woke", f"face_{home}", 10), while_on(f"in_{home}")),
+        entity(None, on(f"face_{home}", "walker", "fps3d.Look.yaw", 0, **{"from": faces, "from_field": VALUE})),
+    ]
 
 
 def sack():
@@ -246,7 +239,7 @@ def sack_prefab(model="sac_affaires"):
 
 def everything(at):
     """at: the places of the story (story.places), with where one woke on the first morning under "start"."""
-    return [*gauges(), *test_hook(), *nights(), *belly(), *meals(), *blur(), *fainting(), *spared(), *looking_out(), *sack(),
+    return [*gauges(), *test_hook(), *nights(), *belly(), *meals(), *blur(), *fainting(), *spared(), *sack(),
             spot("wake_on_the_beach", at["start"], BEACH)]
 
 
@@ -274,11 +267,11 @@ def furnish(prefabs):
             lies = (lambda up: {}) if y else (lambda up: {"terrain3d.OnGround": {"offset": up}})      # on the sand, where there is no floor
             one["parts"] += [
                 entity("stump", part, stands, lies(0), {"transform3d.Attach": {**xyz(x, y, z), "around": False}, "model3d.Model": {"model": "palmier_souche", "scale": 0.8}}),
-                eats({**part, **lies(0.35), "transform3d.Attach": xyz(x, y + 0.35, z)}, while_on(f"has_{one['name']}", False, "may_eat")),
+                eats({**part, **lies(0.35), "transform3d.Attach": xyz(x, y + 0.35, z)}, while_on(f"{one['name']}_up", False, "may_eat")),
                 # The night of the storm nobody sleeps before it is over, and the bed says so (days.py).
                 entity("sleepless", part, {"transform3d.Attach": xyz(*BEDS[one["name"]][0]), "collision3d.Sphere": {"radius": BEDS[one["name"]][1]},
                                            "interact3d.Usable": {"prompt": "do.sleep", "action": "storm_awake", "range": 4.5}},
-                       while_on("storm_near", False, *(("has_cabin", True) if one["name"] == "shelter" else ())))]
+                       while_on("storm_near", False, f"{one['name']}_up"))]
     return prefabs
 
 

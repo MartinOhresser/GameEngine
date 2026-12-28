@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <set>
 #include <utility>
 
@@ -210,6 +211,10 @@ void RawState::set(std::string_view source, float value) {
 
 void RawState::add(std::string_view source, float amount) {
     set(source, value(source) + amount);
+    // Each way the wheel turns is also a motion of its own, so that two actions can tell them apart.
+    if (source == "mouse:wheel" && amount != 0.0F) {
+        add(amount > 0.0F ? "mouse:wheel_up" : "mouse:wheel_down", std::abs(amount));
+    }
 }
 
 void RawState::clear_motions() {
@@ -269,7 +274,8 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
 }
 
 bool is_motion_source(std::string_view source) {
-    return source == "mouse:dx" || source == "mouse:dy" || source == "mouse:wheel";
+    return source == "mouse:dx" || source == "mouse:dy" || source == "mouse:wheel" ||
+           source == "mouse:wheel_up" || source == "mouse:wheel_down";
 }
 
 bool is_valid_source(std::string_view source) {

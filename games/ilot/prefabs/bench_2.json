@@ -1,0 +1,286 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "bench_2",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "bench_2"},
+    "scatter3d.Clearing": {"radius": 1.7999999999999998},
+    "build3d.Site": {
+      "stages": 1,
+      "work": 4,
+      "width": 2.4,
+      "depth": 1.6,
+      "supplied_action": "supplied",
+      "stage_action": "stage_done",
+      "built_action": "bench_built_2"
+    },
+    "build3d.Salvage": {"work": 10, "to": "carried", "action": "bench_down_2"},
+    "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "wood", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "stone", "amount": 2}}},
+    {
+      "name": "yard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.4, "height": 2.4, "depth": 1.6},
+        "build3d.InStage": {"first": 0, "last": 0}
+      }
+    },
+    {
+      "name": "yard_floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.4, "height": 1.1, "depth": 1.6},
+        "build3d.InStage": {"first": 0, "last": 0}
+      }
+    },
+    {
+      "name": "whole",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.4, "height": 2.4, "depth": 1.6},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
+        "strike3d.Yield": {"source": "bench_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+      }
+    },
+    {
+      "name": "brought_wood_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_rondins_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -0.85, "y": 0, "z": -0.25, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "wood", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_stone_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_pierres_a", "scale": 1.0},
+        "transform3d.Attach": {"x": 0.85, "y": 0, "z": -0.35, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "stone", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.0, "y": 0.3, "z": -0.6},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.0, "y": 0.3, "z": 0.6},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.0, "y": 0.3, "z": -0.6},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.0, "y": 0.3, "z": 0.6},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "top",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "etabli", "scale": 1.0}
+      }
+    },
+    {
+      "name": "legs",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.45, "z": 0},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.5, "y": 0.95, "z": 0},
+        "collision3d.Sphere": {"radius": 0.55},
+        "interact3d.Usable": {"prompt": "do.saw", "action": "saws_2", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "bench_up_2"}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.55, "y": 0.95, "z": 0},
+        "collision3d.Sphere": {"radius": 0.55},
+        "interact3d.Usable": {"prompt": "do.take_planks", "action": "takes_sawn_2", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "bench_up_2", "also": "bench_full_2"}
+      }
+    },
+    {
+      "name": "sawn",
+      "components": {
+        "tag.Tag": {"tag": "bench_stock_2"},
+        "reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0},
+        "reserve.Stash": {"carrier": "carried", "kind": "plank", "take": "takes_sawn_2", "take_action": "took_plank"}
+      }
+    },
+    {
+      "name": "sawn_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.1, "y": 0.86, "z": 0, "around": false, "yaw": 90},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 1, "max": 1000000.0}
+      }
+    },
+    {
+      "name": "sawn_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.1, "y": 1.02, "z": 0, "around": false, "yaw": 94},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 10, "max": 1000000.0}
+      }
+    },
+    {
+      "name": "sawn_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.1, "y": 1.18, "z": 0, "around": false, "yaw": 98},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "bench_stock_2", "min": 22, "max": 1000000.0}
+      }
+    },
+    {
+      "name": "sawdust",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.4, "y": 0.95, "z": 0},
+        "particles3d.Emitter": {
+          "action": "planks_made_2",
+          "burst": 26,
+          "rate": 0,
+          "lifetime": 0.9,
+          "speed": 1.4,
+          "speed_spread": 0.8,
+          "spread": 120,
+          "gravity": 6,
+          "size": 0.035,
+          "end_size": 0.02,
+          "red": 226,
+          "green": 196,
+          "blue": 142,
+          "end_red": 201,
+          "end_green": 160,
+          "end_blue": 110
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "bench_2",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "bench_up_1_2",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "stones_set_1", "action": "bench_up_1_2", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "bench_up_1_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 2.16,
+          "area_z": 1.4400000000000002,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "name": "counted",
+      "components": {
+        "stats.Modifier": {"stat": "count_bench", "add": 1},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

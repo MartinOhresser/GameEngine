@@ -57,8 +57,8 @@ struct Village {
         camera2d::install(app);
         grid2d::install(app);
         nav2d::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
-        tag::install(app);
         goals::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());

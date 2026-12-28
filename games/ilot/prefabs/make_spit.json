@@ -7,15 +7,20 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 9,
-      "picture": 11,
+      "order": 11,
+      "picture": 10,
       "refused_action": "book_refused",
       "title": "make.spit",
       "text": "make.spit.line",
       "unlock": "lights",
       "action": "spit_made",
-      "left": 1
+      "gives": "spit"
     }
   },
-  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 2, "order": 0, "picture": 0}}}]
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 3, "order": 0, "picture": 9}}
+    }
+  ]
 }

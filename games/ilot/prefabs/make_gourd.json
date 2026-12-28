@@ -7,20 +7,19 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "tools",
-      "order": 3,
-      "picture": 12,
+      "order": 4,
+      "picture": 11,
       "refused_action": "book_refused",
       "title": "make.gourd",
       "text": "make.gourd.line",
-      "unlock": "lights",
-      "action": "gourd_made",
-      "left": 1
+      "after": "make_rope",
+      "action": "gourd_made"
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "coconut", "amount": 1, "order": 0, "picture": 8}}
+      "components": {"recipes.Ingredient": {"kind": "coconut", "amount": 1, "order": 0, "picture": 7}}
     },
     {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4}}}
   ]

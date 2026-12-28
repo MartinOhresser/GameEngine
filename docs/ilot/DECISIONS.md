@@ -256,3 +256,17 @@ Conséquences, réglées par défaut :
 - **Les quantités de l'âge 0** sont proposées dans AGES.md. Celles des autres âges se fixeront quand on les construira.
 
 À trancher par Martin, plus tard : les attaques contre l'île se jouent-elles à la première personne, ou se règlent-elles comme les autres crises ?
+
+## L'âge 0 après la partie complète de Martin (28 décembre 2026)
+
+[AGE0_RESSOURCES.md](AGE0_RESSOURCES.md) dit ce que Martin a décidé, et remplace ce qui précède quand les deux se contredisent. Ce qui a été réglé par défaut en le construisant :
+
+- **Ce qu'on porte et ce qu'on a en réserve sont deux stocks différents.** Une recette prend sur soi, un chantier aussi. La réserve commune s'ouvre de n'importe quel abri et de n'importe quelle cabane : un panier où l'on dépose tout d'un coup, et un tas par matière, que l'on regarde pour en reprendre.
+- **Le poisson cru, les coquillages et la broche ne se déposent pas.** Tout le reste se garde.
+- **On apporte avec la touche de ce qu'on regarde**, quel que soit l'outil en main, deux unités par appui. Le maillet ne sert qu'à bâtir. Sur un chantier incomplet, il monte déjà ce qui peut l'être.
+- **Combien il peut y en avoir à la fois** : quatre feux, deux abris, deux établis, six cabanes, trois séchoirs, trois récupérateurs de pluie. Au-delà, le carnet le dit : « Il y en a bien assez comme ça ».
+- **Ce que font les outils avant de casser** (réglage) : 60 coups de hachette, 45 de pioche, 90 de maillet, 12 poissons pour la canne. L'outil suivant se fabrique, ou se prend dans la réserve.
+- **On démonte avec l'outil de la matière** : la hachette pour le bois et les feuilles, la pioche pour la pierre et le feu.
+- **La cabane de Maëlle est la deuxième qui est bâtie**, où qu'elle soit. S'il y en a déjà deux à son arrivée, elle s'y installe tout de suite. Si on la démonte, elle prend la suivante.
+- **La nourriture du grand feu est ce qui est en réserve et se mange** : noix de coco et poissons séchés, une part chacun. Elle doit y être, et elle y reste.
+- **Une broche prend une place du feu, la marmite l'autre** : un feu qui porte une broche refuse la marmite, et il faut un second feu. Faire bouillir coûte un bâton.

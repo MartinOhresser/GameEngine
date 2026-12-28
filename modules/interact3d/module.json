@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Usable",
-      "description": "The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at (\"Open\", \"Pick up\", \"Talk\"). Used, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.",
+      "description": "The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at (\"Open\", \"Pick up\", \"Talk\"). Used, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). With needs_field, it can only be used while the number needs_field of the oldest entity with the tag needs_from (its own without needs_from) is at least needs: else refused_action is raised instead and nothing else happens (room for what is picked up, a key one has, power enough to start). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.",
       "replicable": true,
       "fields": [
         { "name": "prompt", "type": "u32", "default": 0, "ref": "string" },
@@ -20,7 +20,11 @@
         { "name": "range", "type": "f32", "default": 0 },
         { "name": "uses", "type": "u32", "default": 0 },
         { "name": "aimed", "type": "bool", "default": false },
-        { "name": "looked", "type": "f32", "default": 0 }
+        { "name": "looked", "type": "f32", "default": 0 },
+        { "name": "needs", "type": "f32", "default": 1 },
+        { "name": "needs_field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "needs_from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" }
       ]
     },
     {

@@ -12,21 +12,29 @@ _found = importlib.util.spec_from_file_location("gestures", GESTURES / "tools" /
 gestures = importlib.util.module_from_spec(_found)
 _found.loader.exec_module(gestures)
 
+from copies import MANY  # noqa: E402
 import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
-TOOLS = ["empty", "axe", "rod", "mallet"]
-PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet"]  # what the hands are at
+TOOLS = ["empty", "axe", "pick", "mallet", "rod"]  # nothing, then the tools in the order Tab goes through them
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick"]  # what the hands are at
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
-    "help.mallet": ("Clic gauche : apporter, puis frapper", "Left click: bring, then strike"),
+    "help.mallet": ("Clic gauche : frapper", "Left click: strike"),
+    "hud.bring": ("{key:use}  Apporter", "{key:use}  Bring"),
+    "say.nothing_left": ("Rien sur moi de ce qu'il faut ici", "I carry nothing of what this needs"),
+    "help.pick": ("{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
+                  "{key:act}: break stone     {key:next_tool}: change tool"),
 }
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of book.py: what is drawn on the page of the notebook while one chooses its place
-DRAWN = {"fire": "other", "shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
+DRAWN = {"cabin": "cabin", "shelter": "shelter", "house": "cabin", "beacon": "other", "fire": "other", "rainwater": "other", "dryer": "other", "bench": "other"}
+
+# (copies.MANY says how many plans there are of each)
+PAGES = {f"{name}{own}": drawn for name, drawn in DRAWN.items() for own in ([f"_{i + 1}" for i in range(MANY[name])] if name in MANY else [""])}
 
 
 def player(start, yaw):
@@ -57,32 +65,59 @@ def carried(name, x, y, z, **more):
                                     "fps3d.Carried": {"eye": "eye", "x": x, "y": y, "z": z, **more}})
 
 
-def hatchet():
-    """The chop of games/ile3d: raised on the right, then down and across to the middle of the view, edge first."""
+def swung(arm_name, name, phase, model, tool, hit, glance):
+    """A tool swung from the right, the chop of games/ile3d: raised, then down and across to the middle of the view, edge
+    first. The arm strikes, the model follows it; tool is the tag of what it is good at."""
     arm = "strike3d.Swing.swing"  # -0.6 wound up, 1 struck, 0 at rest
     return [
-        entity("arm", tag("arm"), held("axe"), {
+        entity(arm_name, tag(arm_name), held(phase), {
             "transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
-            "strike3d.Swing": {"action": "act", "tool": "edge", "range": 2.8, "swing_action": "swung", "delay": 0.28,
-                               "rest": 0.65, "stop": 0.07, "windup": 0.6, "hit_action": "struck",
-                               "glance_action": "axe_glances", "miss_action": "missed"}}),
-        entity("axe", tag("axe"), held("axe"), {
-            "model3d.Model": {"model": "hachette_pierre_vue", "scale": 0.67},
+            "strike3d.Swing": {"action": "act", "tool": tool, "range": 2.8, "swing_action": "swung", "delay": 0.28,
+                               "rest": 0.65, "stop": 0.07, "windup": 0.6, "hit_action": hit,
+                               "glance_action": glance, "miss_action": "missed"}}),
+        entity(name, tag(name), held(phase), {
+            "model3d.Model": {"model": model, "scale": 0.67},
             "model3d.InView": {"x": 0.295, "y": -0.336, "z": -0.695, "yaw": 10, "pitch": -5, "roll": -1,
                                "fov": HAND_FOV},
             "tween2d.Settle": {"field": "model3d.InView.fov", "toward": HAND_FOV, "rate": 0.16}}),
-        *[entity(f"axe_{field}", bind(arm, f"model3d.InView.{field}", "arm", "axe", low=-0.6, out_low=wound,
-                                      out_high=struck))
+        *[entity(f"{name}_{field}", bind(arm, f"model3d.InView.{field}", arm_name, name, low=-0.6, out_low=wound,
+                                         out_high=struck))
           for field, wound, struck in (("x", 0.34, 0.22), ("y", -0.366, -0.286), ("yaw", 2, 24), ("pitch", 22, -50),
                                        ("roll", -12, 18))],
-        entity("axe_dip", bind("fps3d.Eye.step_dip", "model3d.InView.z", "eye", "axe", out_low=-0.695,
-                               out_high=-0.735)),
+        entity(f"{name}_dip", bind("fps3d.Eye.step_dip", "model3d.InView.z", "eye", name, out_low=-0.695,
+                                   out_high=-0.735)),
         # A blow that lands sends the hand back for an instant.
-        entity("axe_kicks", on("struck", "axe", "model3d.InView.fov", HAND_FOV + 2)),
-        # What it is good at. The big trunks and the wreck's timbers are not for it.
-        *[entity(None, tag("edge"), {"strike3d.Edge": {"material": kind, "power": power}}, held("axe"))
-          for kind, power in (("wood", 2), ("frame", 1), ("trunk", 0), ("works", 0))],
+        entity(f"{name}_kicks", on(hit, name, "model3d.InView.fov", HAND_FOV + 2)),
     ]
+
+
+def edges(tool, phase, powers):
+    """What a tool is good at: {material: power}, None for any material; 0 only glances off."""
+    return [entity(None, tag(tool), {"strike3d.Edge": {**({"material": kind} if kind else {}), "power": power}}, held(phase))
+            for kind, power in powers.items()]
+
+
+def hatchet():
+    """For wood. The big trunks, the wreck's timbers and stone are not for it."""
+    return swung("arm", "axe", "axe", "hachette_pierre_vue", "edge", "struck", "axe_glances") + edges(
+        "edge", "axe", {"wood": 2, "frame": 1, "built_wood": 1, "trunk": 0, "works": 0, "stone": 0, "built_stone": 0})
+
+
+def pickaxe():
+    """For stone, the island's and what is built of it, and nothing else."""
+    return swung("pickaxe_arm", "pickaxe", "pick", "pioche_vue", "pickaxe_head", "chipped", "pick_glances") + edges(
+        "pickaxe_head", "pick", {"stone": 1, "built_stone": 1, None: 0}) + [
+        entity(None, press("pick_glances", "glanced"))]
+
+
+USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12}     # what each does before it breaks
+WEARS = {"axe": "struck", "pick": "chipped", "mallet": "hammered", "rod": "caught"}
+
+
+def wear():
+    """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
+    return [entity(None, tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
+        "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broke"}}) for tool, action in WEARS.items()]
 
 
 def fishing():
@@ -176,10 +211,11 @@ def changing():
         entity(None, watch("scout", "build3d.Bringer.share", "sees_site", -1, 0.9999, once=False)),
         entity(None, watch("scout", "build3d.Bringer.site", "leaves_site", -1, 0.5, once=False)),
         entity(None, watch("scout", "build3d.Bringer.share", "leaves_site", 0.9999, 2, once=False)),
-        entity(None, press("sees_site", "mallet_due", 6), while_on("has_mallet")), entity(None, press("leaves_site", "axe_due", 40)),
+        entity(None, press("sees_site", "mallet_due", 6), while_on("has_mallet"), at("axe")), entity(None, press("leaves_site", "axe_due", 40)),
+        entity("mallet_came", tag("mallet_came"), toggle("mallet_due", "tool_chosen")),
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
-        entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True)),
-        entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done")),
+        entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True, "mallet_came")),
+        entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done", False, "mallet_came")),
         # With the rod or with nothing in hand it waits for a click: one may only be passing by, or fishing.
         entity(None, press("act", "wants_mallet"), building),
         entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_mallet")),
@@ -207,15 +243,16 @@ def building():
                 "open": True, "keep_open": True, "place": "act", "turn_left": "turn_plan", "turn_right": "turn_back",
                 "range": 9, "turn_speed": 100, "placed_action": "placed", "refused_action": "refused"},
             "phase.ActiveIn": {"phases": ["plan"]}}),
+        # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at.
+        entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),
         entity("carrier", tag("carrier"), at_the_eye, {
-            "build3d.Bringer": {"action": "act", "range": 3.4, "rest": 0.22, "brought_action": "brought",
-                                "empty_action": "nothing_left"},
-            "phase.ActiveIn": {"phases": ["mallet"]}}),
+            "build3d.Bringer": {"action": "use", "range": 3.4, "rest": 0.22, "load": 2, "ahead": True, "brought_action": "site_fed",
+                                "empty_action": "nothing_left"}}, while_on("aims", True, "held_still", True)),
         entity("notebook", held("plan"), {"model3d.Model": {"model": "notebook", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK)}),
         *[entity(f"notebook_{name}", {
             "model3d.Model": {"model": f"notebook_{drawn}", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK),
             "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
-          for name, drawn in DRAWN.items()],
+          for name, drawn in PAGES.items()],
         entity("plan_opens", goes("to_place", TOOLS, "plan")),
         *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("plan_done", "home")],
         entity(None, press("placed", "plan_done", 14)),       # (the click that places does not strike as well)
@@ -223,35 +260,45 @@ def building():
 
 
 def choosing():
-    """One key for each tool, and one that goes from one to the next, among those already made."""
+    """One key for each tool, Tab and the wheel that go from one to the next, among those one has."""
+    # A tool that breaks, or is taken away, leaves the hands (<tool>_gone).
+    gone = [entity(f"{tool}_is_gone", goes(f"{tool}_gone", [tool, *(["line_out"] if tool == "rod" else [])], "empty"))
+            for tool in TOOLS[1:]]
     takes = [
         entity("puts_all_down", goes("last_view", TOOLS, "empty")),
         # A talk is held with empty hands.
         entity("talk_puts_down", goes("talk", TOOLS, "empty")),
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
-        entity("axe_made_taken", goes("axe_made", TOOLS, "axe")),
-        entity("rod_made_taken", goes("rod_made", TOOLS, "rod")),
-        # Seen for a moment: from then on it comes when it is needed.
-        entity("mallet_made_taken", goes("mallet_made", TOOLS, "mallet")), entity(None, press("mallet_made", "axe_due", 150)),
-        entity("take_axe", goes("take_axe", TOOLS, "axe"), while_on("has_axe")),
-        entity("take_rod", goes("take_rod", TOOLS, "rod"), while_on("has_rod")),
-        entity("next_is_rod", goes("next_tool", ["axe", "mallet"], "rod"), while_on("has_rod")),
-        entity("next_is_axe", goes("next_tool", ["empty", "rod"], "axe"), while_on("has_axe")),
+        *[entity(f"{tool}_made_taken", goes(f"{tool}_made", TOOLS, tool)) for tool in TOOLS[1:]],
+        # The mallet just made is seen for a moment: from then on it comes when it is needed.
+        entity(None, press("mallet_made", "mallet_due")), entity(None, press("mallet_made", "axe_due", 150)),
+        *[entity(f"take_{tool}", goes(f"take_{tool}", TOOLS, tool), while_on(f"has_{tool}")) for tool in TOOLS[1:]],
+        *[entity(None, press(chosen, "tool_chosen"))
+          for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS[1:]))],
     ]
-    return takes + [entity(name, tag(name), toggle(made)) for name, made in (("has_axe", "axe_made"),
-                                                                            ("has_mallet", "mallet_made"), ("has_rod", "rod_made"))]
+    # From each tool to the first of those after it that one has: the lowest order wins.
+    around = TOOLS[1:]
+    for action, way in (("next_tool", around), ("previous_tool", around[::-1])):
+        for held_now in TOOLS:
+            after = way if held_now == "empty" else way[way.index(held_now) + 1:] + way[:way.index(held_now)]
+            for order, tool in enumerate(after):
+                takes.append(entity(None, {"phase.Transition": {
+                    **goes(action, [held_now], tool)["phase.Transition"], "order": order}}, while_on(f"has_{tool}")))
+    return takes + gone + [entity(None, press("rope_made", "braids"))]     # (stores.kept says which one has)
 
 
 def feel():
     """What a blow, a find or a landing does to the view and to the ear."""
     look = {"rate": 0, "lifetime": 0.8, "speed": 2.6, "speed_spread": 1.2, "spread": 110, "gravity": 9, "size": 0.035,
              "end_size": 0.025, "lands": False, "shape": 2, "spin": 500}
-    blows = [one for arm, name, action, many, stops, shakes in (
-        ("arm", "chips", "struck", 14, 4, 0.3), ("mallet_arm", "splinters", "hammered", 8, 3, 0.2)) for one in (
+    wood, stone = (0xB07C46, 0x7E5630), (0xC9C4BA, 0x7D786F)  # what flies, from new to spent
+    blows = [one for arm, name, action, many, stops, shakes, flies in (
+        ("arm", "chips", "struck", 14, 4, 0.3, wood), ("mallet_arm", "splinters", "hammered", 8, 3, 0.2, wood),
+        ("pickaxe_arm", "shards", "chipped", 14, 4, 0.3, stone)) for one in (
             *[entity(f"{name}_{axis}", bind(f"strike3d.Swing.hit_{axis}", f"transform3d.Position.{axis}", arm, name, copy=True))
               for axis in "xyz"],
             entity(name, tag(name), {"transform3d.Position": {}, "particles3d.Emitter": {
-                "action": action, "burst": many, **look, **rgb(0xB07C46), **rgb(0x7E5630, "end_")}}),
+                "action": action, "burst": many, **look, **rgb(flies[0]), **rgb(flies[1], "end_")}}),
             entity(f"{name}_stop", {"transform2d.Hitstop": {"action": action, "ticks": stops}}),
             entity(f"{name}_shake", {"camera3d.Shake": {"action": action, "amount": shakes}}))]
     return [
@@ -284,6 +331,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *mallet(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
 
 

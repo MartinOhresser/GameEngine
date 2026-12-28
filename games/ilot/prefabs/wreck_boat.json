@@ -6,8 +6,6 @@
     "transform3d.Position": {},
     "transform3d.Rotation": {},
     "tag.Tag": {"tag": "wreck_boat"},
-    "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
-    "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 2.8000000000000003},
     "build3d.Site": {
       "stages": 3,
@@ -18,6 +16,7 @@
       "stage_action": "stage_done",
       "built_action": "boat_built"
     },
+    "build3d.Salvage": {"work": 10, "to": "carried", "action": "wreck_boat_down"},
     "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
     "toggle.ActiveBy": {"toggle": "boat_sited"}
@@ -27,6 +26,64 @@
     {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 4}}},
     {"components": {"build3d.Supply": {"stage": 2, "kind": "plank", "amount": 4}}},
     {"components": {"build3d.Supply": {"stage": 2, "kind": "rope", "amount": 1}}},
+    {
+      "name": "yard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
+        "build3d.InStage": {"first": 0, "last": 2}
+      }
+    },
+    {
+      "name": "yard_floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.0, "height": 1.1, "depth": 4.4},
+        "build3d.InStage": {"first": 0, "last": 2}
+      }
+    },
+    {
+      "name": "whole",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 2.0, "height": 2.8, "depth": 4.4},
+        "build3d.InStage": {"first": 3},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
+        "strike3d.Yield": {"source": "wreck_boat", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+      }
+    },
+    {
+      "name": "brought_plank_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_planches_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -0.65, "y": 0, "z": -1.45, "around": false, "yaw": 90},
+        "build3d.Heap": {"kind": "plank", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_rope_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "corde", "scale": 1.0},
+        "transform3d.Attach": {"x": 0.65, "y": 0, "z": -1.85, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "rope", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
     {
       "name": "stove_in",
       "components": {

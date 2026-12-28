@@ -7,27 +7,24 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "buildings",
-      "order": 4,
+      "order": 5,
       "picture": 3,
       "refused_action": "book_refused",
       "title": "plan.shelter",
       "text": "plan.shelter.words",
-      "after": "make_mallet",
-      "unlock": "mallet_made",
+      "after": "make_axe",
       "action": "plans_shelter",
-      "left": 1,
-      "closes": true,
-      "done_by": "shelter_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 4, "order": 0, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 10, "order": 0, "picture": 9, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 6, "order": 1, "picture": 2, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 12, "order": 1, "picture": 2, "later": true}}
     }
   ]
 }

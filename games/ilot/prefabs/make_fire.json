@@ -7,23 +7,20 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 8,
-      "picture": 10,
+      "order": 9,
+      "picture": 9,
       "refused_action": "book_refused",
       "title": "plan.fire",
       "text": "plan.fire.words",
       "after": "make_axe",
-      "unlock": "axe_made",
       "action": "plans_fire",
-      "left": 1,
-      "closes": true,
-      "done_by": "fire_placed"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 2, "order": 0, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 4, "order": 0, "picture": 9, "later": true}}
     }
   ]
 }

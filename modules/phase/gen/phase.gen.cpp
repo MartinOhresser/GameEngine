@@ -65,6 +65,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.from_any = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "to") {
             component.to = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "order") {
+            component.order = ::ge::app::scalar_as<std::int32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -87,6 +89,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "to") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->to)};
+    }
+    if (field == "order") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->order)};
     }
     return std::nullopt;
 }
@@ -114,10 +119,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->to = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "order") {
+        component->order = ::ge::app::scalar_as<std::int32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"action", "u32", "action", false}, {"from", "u32", "phase", true}, {"from_any", "bool", "", false}, {"to", "u32", "phase", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"action", "u32", "action", false}, {"from", "u32", "phase", true}, {"from_any", "bool", "", false}, {"to", "u32", "phase", false}, {"order", "i32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

@@ -110,7 +110,7 @@ def gourd():
         *[entity(None, press(start, "gourd_filled")) for start in ("fills_gourd_raw", "fills_clean")],
         entity(None, on("fills_gourd_raw", "gourd_water", AMOUNT, A_GOURD)), entity(None, on("fills_clean", "gourd_water", AMOUNT, 0), while_on("gourd_raw")),
         entity(None, press("drank_water", "raw_drunk"), while_on("gourd_raw")), entity(None, press("drinks_spring", "raw_drunk")),
-        *[one for source in ("pot", "barrel") for one in pours(source)],
+        *pours("pot"), flag("has_drunk", "drinks"), entity(None, press("drinks", "first_drink")),
         # The first thirst is over, whatever quenched it.
         *[entity(None, press(start, "done_water", 60)) for start in ("drinks", "drinks_spring", "drank_water")],
     ]
@@ -129,17 +129,20 @@ def pours(source):
     ]
 
 
+def in_barrel(one):
+    """What of pours belongs to the barrel itself: there may be several, each with its own water."""
+    return any(part in one["components"] for part in ("reserve.Reserve", "reserve.Purchase", "reserve.Transfer"))
+
+
 def boiling(fire):
-    """The pot over the fire, for a piece of wood."""
+    """The pot over the fire, for a stick."""
     return [
-        # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
+        # The fire is free while it burns well, and bears no spit: it has room for one of the two.
         entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
-        *[entity(None, press(start, "fire_wanted")) for start in ("spit_taken", "fire_sinks", "fire_out")],
-        flag("spit_bears", "spit_taken", "spit_emptied"),
-        *[entity(None, press(start, "fire_free"), while_on("spit_bears", True)) for start in ("lights", "fire_saved")],
-        entity(None, press("spit_emptied", "fire_free"), while_on("fire_lit", False, "fire_low", True)),
+        *[entity(None, press(start, "fire_wanted")) for start in ("spit_set", "fire_sinks", "fire_out")],
+        *[entity(None, press(start, "fire_free"), while_on("has_spit", True)) for start in ("lights", "fire_saved")],
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
-        entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
+        entity(None, spend("boils", "stick", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
         flag("pot_raw", "pot_on", "boiled"),
         *[entity(name, on_ground(fire, lean=1), {
@@ -154,7 +157,7 @@ def boiling(fire):
         usable("gourd", "fills_from_pot", fire, while_on("pot_ready", False, "gourd_wants"), height=0.9),
         usable("drink", "sips_pot", fire, while_on("pot_ready", False, "gourd_wants", True), height=0.9),
         entity(None, watch("pot_water", AMOUNT, "pot_dry", 0, 0, once=False), while_on("pot_ready")), entity(None, press("pot_dry", "pot_taken", 4)),
-        flag("has_drunk", "drinks"), entity(None, press("drinks", "first_drink")),
+        entity(None, on("pot_taken", "pot_water", AMOUNT, 0)),
     ]
 
 
@@ -171,7 +174,7 @@ def sea(start_z):
 def rainwater():
     """A canvas on four poles, over a barrel."""
     part = {"transform3d.Position": {}}
-    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"canvas": 1, "rope": 1}], [
+    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"leaf": 8, "rope": 2}], [
         *stakes(1.4, 1.4), modelled("boards", "tas_planches_b", 1, 1),
         entity("catcher", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
@@ -183,15 +186,20 @@ def rainwater():
             "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Sphere": {"radius": 0.9},
             "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, while_on("barrel_full", False, "gourd_wants", inverse))
           for prompt, action, inverse in (("gourd", "fills_from_barrel", False), ("drink", "sips_barrel", True))],
-        *atmosphere.barrel(),
+        *[one for one in pours("barrel") if in_barrel(one)], *atmosphere.barrel(),
     ], "rainwater_built")
 
 
-def everything(wreck, camp_z):
+def collecting():
+    """What goes with every rain collector: whether it stands, and whether there is water in it."""
     return [
-        *pot(wreck), *trail(), *spring(), *gourd(), *sea(camp_z),
-        flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_holds", "barrel_dry"),
+        flag("rainwater_up", "rainwater_built", "rainwater_down"), flag("barrel_full", "barrel_holds", "barrel_dry"),
         entity(None, watch("barrel_water", AMOUNT, "barrel_holds", 1, once=False)), entity(None, watch("barrel_water", AMOUNT, "barrel_dry", 0, 0, once=False)),
-        entity(None, add("barrel_fills", "barrel_water", AMOUNT, HOLDS["barrel"])),
-        entity(None, add("morning_comes", "barrel_water", AMOUNT, DAMP), while_on("has_rainwater")),
+        entity(None, add("barrel_fills", "barrel_water", AMOUNT, HOLDS["barrel"]), while_on("rainwater_up")),
+        entity(None, add("morning_comes", "barrel_water", AMOUNT, DAMP), while_on("rainwater_up")),
+        entity(None, press("rainwater_down", "barrel_dry")), *[one for one in pours("barrel") if not in_barrel(one)],
     ]
+
+
+def everything(wreck, camp_z):
+    return [*pot(wreck), *trail(), *spring(), *gourd(), *sea(camp_z)]
