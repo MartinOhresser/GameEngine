@@ -12,6 +12,7 @@ Flags that the screen reads too: has_book, book_at_hand (the hands are free to o
 not been seen yet)."""
 
 import beginning
+from copies import MANY
 import ending
 import settle
 import stores
@@ -41,7 +42,6 @@ RECIPES = {
 MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "spit": "spit"}        # made at once: what it gives
 IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
-MANY = {"fire": 4, "shelter": 2, "bench": 2, "cabin": 6, "dryer": 3, "rainwater": 3}     # how many may stand at once
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
 MOST = max(len(cost) + (name in FOOD) for name, cost in COSTS.items())       # lines of the longest recipe
 

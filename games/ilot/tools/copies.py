@@ -15,6 +15,7 @@ from kit import entity, press, tag, watch, while_on
 from pieces import VALUE, flag, in_stage
 
 # The fields that raise an action, or give one to raise.
+MANY = {"fire": 4, "shelter": 2, "bench": 2, "cabin": 6, "dryer": 3, "rainwater": 3}     # how many may stand at once
 RAISES = {
     "rules.Press": ("action",), "rules.Watch": ("action",), "rules.Change": ("action",), "rules.Chance": ("action",),
     "interact3d.Usable": ("action", "refused_action"), "build3d.Salvage": ("action",), "reserve.Purchase": ("done_action", "refused_action"), "reserve.Reserve": ("empty_action",),

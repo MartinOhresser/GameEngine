@@ -88,6 +88,10 @@ def places(start):
     }
 
 
+WORDS = {       # said here until words_home.py says it
+    "do.put_spit": ("Poser la broche", "Set the spit"), "do.log": ("Ramasser les rondins", "Pick up the logs"), "do.fronds": ("Ramasser les feuilles", "Pick up the leaves"),
+    "do.saw": ("Scier un rondin", "Saw a log"), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
+}
 HERE = (0, 0)       # the middle of the fire, for all that is on it, by it and over it
 
 

@@ -56,17 +56,23 @@ def shore(at):
 
 
 def meal(fire):
-    """Three of them, opened with a stone by the fire, and eaten there."""
+    """A shellfish, opened with a stone by this fire, and eaten there."""
     return [
         # (lower than all else that a fire is for: whoever carries some may still cook and boil)
-        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25), entity(None, spend("opens_shell", "shell", 1, "eats_shell")),
-        number("eaten_shells"),
-        entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
+        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25),
+        entity(None, spend("opens_shell", "shell", 1, "shell_opened")), entity(None, press("shell_opened", "eats_shell")),
+        burst("shell_chips", fire, 0.7, "shell_opened", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
+              size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
+    ]
+
+
+def first_meal():
+    """Three of them, whichever fire they are eaten by."""
+    return [
+        number("eaten_shells"), entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
         entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)),
         entity(None, watch("eaten_shells", VALUE, "shells_done", MEAL), while_on("step_shells")), entity(None, press("shells_done", "done_shells", 50)),
         entity(None, press("eats_shell", "first_shell", 20)),
-        burst("shell_chips", fire, 0.7, "eats_shell", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
-              size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}})
           for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "eats_shell"), ("eat_1", 3, "shell_eaten"))],
         entity(None, press("eats_shell", "shell_eaten", 16)),

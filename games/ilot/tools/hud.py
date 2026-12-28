@@ -4,7 +4,6 @@ actions come from story.py. While the player is held still (a talk, the night, t
 
 import os
 
-import bag
 import beginning
 import book
 import ending
@@ -34,7 +33,7 @@ class words:
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
         "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {"say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
@@ -51,7 +50,7 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 LACKING = "build3d.Shortage.lacking"
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "canvas", "fish", "dried", "coconut", "water", "shell")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "water", "shell", "stick", "spit")}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
 # language, the control it gives a key to, and True for the negative side of its axis.
@@ -82,23 +81,9 @@ def said(number, language):
     # (what is to be done is told by the notebook and by what one looks at: no list of it is on the screen)
     made |= {key: text for key, text in words_home.WORDS[language].items() if not key.startswith("goal.")}
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
-    made |= {f"pile.{kind}": f"{{value}} / {many}" for kind, many in stores.WEEK.items()}
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **bag.words(language), **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
-
-
-def pile():
-    """What the week's stores have of each thing, for as long as one looks at the pile."""
-    asked = hud.when("step_week", ON)
-    row, back = hud.stack("pile", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **asked}, gap=18)
-    made = [back]
-    for order, kind in enumerate(stores.WEEK):
-        inner, one = hud.inner(row, order, asked, gap=6)
-        made += [one, hud.item(inner, 0, hud.sprite(STORES[kind], hud.look.icon), asked),
-                 hud.item(inner, 1, hud.text(f"pile.{kind}", hud.look.line), asked, bind(stores.BROUGHT, "text2d.Text.value", f"week_{kind}", copy=True, step=1),
-                          tag=f"pile_{kind}")]
-    return made
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def works():
@@ -130,7 +115,7 @@ def works():
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
 
 
-BUILT_OF = ("stone", "wood", "leaf", "plank", "rope", "canvas")
+BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
 GOLD_INK = (255, 216, 138)
 
 
@@ -204,22 +189,16 @@ def news():
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
-        *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
+        *great("keel", "keel_reached"),
         *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
-        *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
+        *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_loaded", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
+        *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
         entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),
-        # The bag too, with the first tool that goes in it, unless it was already found.
-        entity("bag_known", tag("bag_known"), toggle("bag")), entity(None, press("axe_made", "has_tool", 200)),
-        entity(None, press("has_tool", "calls_bag"), while_on("bag_known", True)),
-        entity("bag_calls", tag("bag_calls"), toggle("calls_bag", "bag")),
-        entity("help_bag", on_screen(0, 1, 40, -148), hud.text("help.bag", 17, hud.look.gold, (0, 0.5)),
-               hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
-               hud.when("bag_calls", ON)),
     ]
 
 
@@ -250,10 +229,10 @@ def one_at_a_time(entities):
             said.setdefault(one["components"]["transform2d.Anchor"]["anchor_y"], []).append(one["components"])
     for row, there in enumerate(said[at] for at in sorted(said)):
         place = f"said_{row}"
-        rules += [entity(place, tag(place), {"rules.Number": {}}), entity(None, on("bag_opens", place, NUMBER, 0))]
+        rules += [entity(place, tag(place), {"rules.Number": {}}), ]
         for number, parts in enumerate(there, 1):
             parts.update(hud.when(place, NUMBER, number, number, ("hud_away", ON, 0, 0)))
-            rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number), while_on("bag", True)))
+            rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number)))
     return rules
 
 
@@ -281,10 +260,10 @@ def paused():
             "action": "leave", "saved": "left", "failed": "left", "taken_up": "resume"}}),
         entity("saves", {"saved_game.Save": {
             "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
-        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in (*story.NAMES, "storm", "week")],
+        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in (*story.NAMES, "storm")],
         # What is made, and what happens, whatever is asked by then.
         *[entity(None, press(done, "save_game", 30)) for done in (
-            "got_book", "axe_made", "mallet_made", "rod_made", "shelter_built", "cabin_built", "boat_built", "sees_sign", "all_settled", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
+            "got_book", "axe_made", "mallet_made", "rod_made", "shelter_built", "cabin_built", "boat_built", "sees_sign", "home_told", "welcomed", "age_ends", "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built", "rainwater_built", "dryer_built",
             "storm_over", "tells_task", "week_half", "week_ready", "beacon_built", "house_placed", "first_wall", "house_half")],
         entity(None, press("morning_comes", "save_game", 30), while_on("held_still", True))]
 
@@ -292,8 +271,8 @@ def paused():
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
-        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
-        *pile(), *works(), *news()]) + [
+        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, }, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]

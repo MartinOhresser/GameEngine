@@ -9,7 +9,7 @@ cabin of her own)."""
 import math
 
 from pieces import AMOUNT, VALUE, drawn, on_ground, taken
-from kit import (add, entity, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
+from kit import (add, entity, on, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
 
 SHARE = "strike3d.Sturdy.share"
 WRECK_YAW = 30

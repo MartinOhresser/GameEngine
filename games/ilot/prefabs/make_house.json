@@ -7,34 +7,32 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "buildings",
-      "order": 6,
-      "picture": 6,
+      "order": 7,
+      "picture": 5,
       "refused_action": "book_refused",
       "title": "plan.house",
       "text": "plan.house.words",
       "unlock": "welcomed",
       "action": "plans_house",
-      "left": 1,
-      "closes": true,
-      "done_by": "house_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 60, "order": 0, "picture": 1, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 60, "order": 0, "picture": 1, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 20, "order": 1, "picture": 3, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 20, "order": 1, "picture": 3, "later": true}}
     },
     {
       "name": "needs_2",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 12, "order": 2, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 12, "order": 2, "picture": 0, "later": true}}
     },
     {
       "name": "needs_3",
-      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 8, "order": 3, "picture": 2, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 8, "order": 3, "picture": 2, "later": true}}
     }
   ]
 }

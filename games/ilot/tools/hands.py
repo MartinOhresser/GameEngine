@@ -12,20 +12,26 @@ _found = importlib.util.spec_from_file_location("gestures", GESTURES / "tools" /
 gestures = importlib.util.module_from_spec(_found)
 _found.loader.exec_module(gestures)
 
+from copies import MANY  # noqa: E402
 import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
-TOOLS = ["empty", "axe", "rod", "mallet"]
+TOOLS = ["empty", "axe", "rod", "mallet", "pick"]
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
-    "help.mallet": ("Clic gauche : apporter, puis frapper", "Left click: bring, then strike"),
+    "help.mallet": ("Clic gauche : frapper", "Left click: strike"),
+    "hud.bring": ("{key:use}  Apporter", "{key:use}  Bring"),
+    "say.nothing_left": ("Rien sur moi de ce qu'il faut ici", "I carry nothing of what this needs"),
 }
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of book.py: what is drawn on the page of the notebook while one chooses its place
-DRAWN = {"fire": "other", "shelter": "shelter", "cabin": "cabin", "cabin_two": "cabin", "beacon": "other", "rainwater": "other", "dryer": "other", "house": "cabin"}
+DRAWN = {"cabin": "cabin", "shelter": "shelter", "house": "cabin", "beacon": "other", "fire": "other", "rainwater": "other", "dryer": "other", "bench": "other"}
+
+# (copies.MANY says how many plans there are of each)
+PAGES = {f"{name}{own}": drawn for name, drawn in DRAWN.items() for own in ([f"_{i + 1}" for i in range(MANY[name])] if name in MANY else [""])}
 
 
 def player(start, yaw):
@@ -79,7 +85,7 @@ def hatchet():
         entity("axe_kicks", on("struck", "axe", "model3d.InView.fov", HAND_FOV + 2)),
         # What it is good at. The big trunks and the wreck's timbers are not for it.
         *[entity(None, tag("edge"), {"strike3d.Edge": {"material": kind, "power": power}}, held("axe"))
-          for kind, power in (("wood", 2), ("frame", 1), ("trunk", 0), ("works", 0))],
+          for kind, power in (("wood", 2), ("built_wood", 1), ("frame", 1), ("trunk", 0), ("works", 0))],
     ]
 
 
@@ -205,15 +211,16 @@ def building():
                 "open": True, "keep_open": True, "place": "act", "turn_left": "turn_plan", "turn_right": "turn_back",
                 "range": 9, "turn_speed": 100, "placed_action": "placed", "refused_action": "refused"},
             "phase.ActiveIn": {"phases": ["plan"]}}),
+        # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at.
+        entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),
         entity("carrier", tag("carrier"), at_the_eye, {
-            "build3d.Bringer": {"action": "act", "range": 3.4, "rest": 0.22, "brought_action": "brought",
-                                "empty_action": "nothing_left"},
-            "phase.ActiveIn": {"phases": ["mallet"]}}),
+            "build3d.Bringer": {"action": "use", "range": 3.4, "rest": 0.22, "load": 2, "ahead": True, "brought_action": "brought",
+                                "empty_action": "nothing_left"}}, while_on("aims", True, "held_still", True)),
         entity("notebook", held("plan"), {"model3d.Model": {"model": "notebook", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK)}),
         *[entity(f"notebook_{name}", {
             "model3d.Model": {"model": f"notebook_{drawn}", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK),
             "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
-          for name, drawn in DRAWN.items()],
+          for name, drawn in PAGES.items()],
         entity("plan_opens", goes("to_place", TOOLS, "plan")),
         *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("plan_done", "home")],
         entity(None, press("placed", "plan_done", 14)),       # (the click that places does not strike as well)
@@ -236,8 +243,8 @@ def choosing():
         entity("next_is_rod", goes("next_tool", ["axe", "mallet"], "rod"), while_on("has_rod")),
         entity("next_is_axe", goes("next_tool", ["empty", "rod"], "axe"), while_on("has_axe")),
     ]
-    return takes + [entity(name, tag(name), toggle(made)) for name, made in (("has_axe", "axe_made"),
-                                                                            ("has_mallet", "mallet_made"), ("has_rod", "rod_made"))]
+    # Broken, a tool leaves the hand empty.
+    return takes + [entity(None, goes(f"{tool}_gone", [tool], "empty")) for tool in ("axe", "pick", "mallet", "rod")]
 
 
 def feel():

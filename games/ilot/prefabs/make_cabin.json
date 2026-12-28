@@ -7,26 +7,32 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "buildings",
-      "order": 4,
+      "order": 6,
       "picture": 4,
       "refused_action": "book_refused",
       "title": "plan.cabin",
       "text": "plan.cabin.words",
-      "after": "make_shelter",
+      "unlock": "bench_built",
       "action": "plans_cabin",
-      "left": 1,
-      "closes": true,
-      "done_by": "cabin_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 10, "order": 0, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 40, "order": 0, "picture": 3, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 4, "order": 1, "picture": 2, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 6, "order": 1, "picture": 0, "later": true}}
+    },
+    {
+      "name": "needs_2",
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 20, "order": 2, "picture": 2, "later": true}}
+    },
+    {
+      "name": "needs_3",
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 4, "order": 3, "picture": 4, "later": true}}
     }
   ]
 }

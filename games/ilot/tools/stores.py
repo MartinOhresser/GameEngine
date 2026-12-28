@@ -146,7 +146,7 @@ def dryer():
         return [entity(f"{model}_{i + 1}", part, {
             "transform3d.Attach": {**xyz(0.36 * (i - (RACK - 1) / 2), 1.58, 0), "around": False, "roll": 90},
             "model3d.Model": {"model": f"dorade_broche_{model}", "scale": 0.95},
-            "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry", "also_min": 0, "also_max": i}
+            "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry_here", "also_min": 0, "also_max": i}
                                                           if more else {})}, "transform2d.Hidden": {}}) for i in range(RACK)]
 
     return site("dryer", (3.0, 1.8), 2, 4, [{"stick": 8}, {"rope": 2}], [
@@ -155,7 +155,7 @@ def dryer():
             "transform3d.Attach": {}, "model3d.Model": {"model": "sechoir_poisson"}, "model3d.Switch": {"part": "poissons"},
             "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}),
         # As many as were hung, golden once they are dry.
-        *seen("crue", {"source": VALUE, "from": "on_rack"}, "not dry"), *seen("doree", {"source": AMOUNT, "from": "dry"}),
+        *seen("crue", {"source": VALUE, "from": "on_rack"}, "not dry"), *seen("doree", {"source": AMOUNT, "from": "dry_here"}),
         piece("trestles", 2, None, (0, 0.8, 0), **{
             "collision3d.Box": {"width": 2.4, "height": 1.6, "depth": 0.5}, "collision3d.Solid": {}}),
         # In a site that is not built yet, nothing can be hung: the flags wait for it.
@@ -163,7 +163,7 @@ def dryer():
         use("full", "hang", "rack_is_full", "rack_full", False, "some_dried", True),
         use("unhook", "unhook", "unhooks", "some_dried"),
         # Hung, then dry: stocks of this rack alone, as is the wind that dries them.
-        *[entity(kind, tag(kind), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": RACK, "fill": 0}}) for kind in ("hung", "dry")],
+        *[entity(kind, tag(f"{kind}_here"), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": RACK, "fill": 0}}) for kind in ("hung", "dry")],
         entity("wind_and_sun", {"production.Producer": {"recipe": "drying", "base": 1}}),
         entity("unhooks_all", {"reserve.Transfer": {"from": "dry", "to": "dried"}}, while_on("unhooking"), {"transform2d.Disabled": {}}),
     ], "dryer_built")
@@ -172,16 +172,16 @@ def dryer():
 def drying():
     """What goes with each of them."""
     return [
-        number("on_rack"), entity(None, spend("hangs", "fish", 1, "hung_one")), entity(None, add("hung_one", "hung", AMOUNT, 1)),
+        number("on_rack"), entity(None, spend("hangs", "fish", 1, "hung_one")), entity(None, add("hung_one", "hung_here", AMOUNT, 1)),
         entity(None, add("hung_one", "on_rack", VALUE, 1)),
         # Free until it is full; what is dry comes down first.
         flag("rack_free", "rack_opens", "rack_fills"), flag("rack_full", "rack_fills", "rack_opens"),
         entity(None, press("dryer_built", "rack_opens", 30)), entity(None, press("unhooked", "rack_opens", 1)),
         entity(None, watch("on_rack", VALUE, "rack_fills", RACK, once=False)),
-        flag("some_dried", "fish_dries", "unhooked"), entity(None, watch("dry", AMOUNT, "fish_dries", 1, once=False)),
+        flag("some_dried", "fish_dries", "unhooked"), entity(None, watch("dry_here", AMOUNT, "fish_dries", 1, once=False)),
         # Taken down, all at once.
         flag("unhooking", "unhooks", "unhooked"), entity(None, press("unhooks", "unhooked", 3)),
-        entity(None, on("unhooked", "on_rack", VALUE, 0, **{"from": "hung", "from_field": AMOUNT})),
+        entity(None, on("unhooked", "on_rack", VALUE, 0, **{"from": "hung_here", "from_field": AMOUNT})),
         entity(None, press("unhooked", "first_dried", 30)),
     ]
 

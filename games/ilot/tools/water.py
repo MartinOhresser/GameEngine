@@ -122,7 +122,7 @@ def sea(start_z):
 def rainwater():
     """A canvas on four poles, over a barrel."""
     part = {"transform3d.Position": {}}
-    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"canvas": 1, "rope": 1}], [
+    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"leaf": 8, "rope": 2}], [
         *stakes(1.4, 1.4), modelled("boards", "tas_planches_b", 1, 1),
         entity("catcher", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
@@ -137,9 +137,14 @@ def rainwater():
     ], "rainwater_built")
 
 
-def everything(wreck, camp_z):
+def collecting():
+    """What goes with every rain collector: whether it stands, and whether there is water in it."""
     return [
-        *pot(wreck), *trail(), *spring(), *sea(camp_z),
-        flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_fills", "draws"),
-        entity(None, add("draws", "water", AMOUNT, A_RAIN)),
+        flag("rainwater_up", "rainwater_built", "rainwater_down"), flag("barrel_full", "barrel_is_full", "barrel_is_dry"),
+        entity(None, press("barrel_fills", "barrel_is_full"), while_on("rainwater_up")),
+        *[entity(None, press(start, "barrel_is_dry")) for start in ("draws", "rainwater_down")],
     ]
+
+
+def everything(wreck, camp_z):
+    return [*pot(wreck), *trail(), *spring(), *sea(camp_z), entity(None, add("draws", "water", AMOUNT, A_RAIN))]

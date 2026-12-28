@@ -18,8 +18,8 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
-import bag  # noqa: E402
 import days  # noqa: E402
+import bag  # noqa: E402 (only what the hands do as one eats, drinks and picks up)
 import beginning  # noqa: E402
 import book  # noqa: E402
 import ending  # noqa: E402
@@ -60,7 +60,6 @@ BINDINGS = {
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
-    **bag.BINDINGS, "bag": {"key:i": 1, "pad:right_stick": 1},      # (the small button beside Start opens the notebook)
 }
 
 def written(path, data):
@@ -205,7 +204,7 @@ def written_scene(name, entities):
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
 TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
-                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
+                "her_basket": (0.7, 0.7)}
 
 
 def taking_ground(entities):
@@ -235,17 +234,21 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    made = [*bag.furnish(taking_ground([
+    told, several = story.everything(start)
+    made = taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
-        *hands.everything(start, YAW), *story.everything(start),
+        *hands.everything(start, YAW), *told,
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
-        *hud.everything(),
-    ])), *bag.everything(hud.hud)]
+        *hud.everything(), *bag.gestures(),
+    ])
+    # What the rest of the game hears of what may stand several times (copies.py).
+    for one in several:
+        made += one.relays([*made, *[prefab for prefab in story.prefabs() if not prefab["name"].startswith(tuple(f"{family.name}_" for family in several))]])
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -303,7 +306,8 @@ def models(data):
 
 ACTION_FIELDS = {
     "rules.Press": ("start", "action"), "rules.OnAction": ("action",), "rules.Watch": ("action",),
-    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action",),
+    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action", "refused_action"), "build3d.Salvage": ("action",),
+    "reserve.Load": ("refused_action",), "reserve.Wear": ("action", "broken_action"),
     "reserve.Purchase": ("action", "done_action", "refused_action"), "tween2d.Track": ("start", "end_action"),
     "phase.Transition": ("action",), "particles3d.Emitter": ("action",), "sound.Sound": ("action",),
     "transform2d.Hitstop": ("action",), "camera3d.Shake": ("action",), "interact3d.Aim": ("use",),
@@ -345,16 +349,25 @@ def sounds_of(data):
     return list(dict.fromkeys(names))
 
 
+RECORDED = False
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick"]
+
+
+def stats(data):
+    return list(dict.fromkeys(every(data, "stats.Modifier", "stat") + every(data, "stats.Value", "stat")))
+
+
 def manifest(entities, prefabs):
     data = [entities, prefabs]
     actions = list(dict.fromkeys(a for component, fields in ACTION_FIELDS.items()
                                  for a in every(data, component, *fields)))
-    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json"))
+    # The plays recorded before the common stores and the sites are of another game: they are made again once Martin likes this one.
+    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json")) if RECORDED else []
     resources = list(dict.fromkeys(every(data, "reserve.Reserve", "kind") + every(data, "build3d.Supply", "kind")))
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 9,
+        "save_edition": 10,
         "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
@@ -369,9 +382,9 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": bag.PHASES,
-            "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
+            "lottery": ["sea"], "phase": PHASES,
+            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": stats(data), "resource": resources,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
@@ -389,8 +402,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

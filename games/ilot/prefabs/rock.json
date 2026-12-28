@@ -6,8 +6,7 @@
     "transform3d.Position": {},
     "transform3d.Rotation": {},
     "terrain3d.OnGround": {"offset": -0.04},
-    "strike3d.Sturdy": {"material": "stone", "strength": 5, "hit_action": "splits", "broken_action": "rock_split"},
-    "strike3d.Yield": {"source": "stone", "field": "reserve.Reserve.amount", "amount": 5}
+    "strike3d.Sturdy": {"material": "stone", "strength": 5, "hit_action": "splits", "broken_action": "rock_split"}
   },
   "parts": [
     {
@@ -31,11 +30,52 @@
       }
     },
     {
-      "name": "rubble",
+      "name": "rubble_1",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "model3d.Model": {"model": "roc_eclats", "scale": 1.1},
+        "transform3d.Attach": {"x": -0.4, "y": 0, "z": 0.1},
+        "model3d.Model": {"model": "tas_pierres_a", "scale": 0.75},
+        "collision3d.Sphere": {"radius": 0.5},
+        "terrain3d.OnGround": {"offset": 0, "lean": 1},
+        "interact3d.Usable": {
+          "prompt": "do.stones",
+          "action": "got_stone",
+          "vanish": true,
+          "range": 3,
+          "source": "stone",
+          "field": "reserve.Reserve.amount",
+          "value": 3,
+          "needs": 9,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "strike3d.Stage": {"over": -1, "upto": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "rubble_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.42, "y": 0, "z": -0.15},
+        "model3d.Model": {"model": "tas_pierres_a", "scale": 0.75},
+        "collision3d.Sphere": {"radius": 0.5},
+        "terrain3d.OnGround": {"offset": 0, "lean": 1},
+        "interact3d.Usable": {
+          "prompt": "do.stones",
+          "action": "got_stone",
+          "vanish": true,
+          "range": 3,
+          "source": "stone",
+          "field": "reserve.Reserve.amount",
+          "value": 3,
+          "needs": 9,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
         "strike3d.Stage": {"over": -1, "upto": 0},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {}
@@ -48,7 +88,6 @@
         "transform3d.Attach": {"x": 0, "y": 0.45, "z": 0},
         "collision3d.Sphere": {"radius": 0.6},
         "collision3d.Solid": {},
-        "interact3d.Usable": {"prompt": "do.lift", "action": "cracked", "range": 2.6},
         "strike3d.Stage": {"over": 0, "upto": 1}
       }
     },

@@ -1,0 +1,26 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "stick_1",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": 0, "lean": 1},
+    "model3d.Model": {"model": "bois_flotte_b", "scale": 0.7},
+    "collision3d.Sphere": {"radius": 0.55},
+    "interact3d.Usable": {
+      "prompt": "do.stick",
+      "action": "got_stick",
+      "vanish": true,
+      "source": "stick",
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 1,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
+    },
+    "bind.Bind": {"source": "interact3d.Usable.aimed", "target": "model3d.Model.scale", "out_low": 0.7, "out_high": 0.805}
+  },
+  "parts": []
+}

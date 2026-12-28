@@ -67,7 +67,7 @@ def rain():
         entity(None, on("rain_comes", "weather", TOWARD, 1)), entity(None, on("rain_stops", "weather", TOWARD, 0)),
         flag("rain_due", "may_rain", "stays_dry"),
         *[entity(None, press(start, end)) for start, end in (
-            ("rainwater_built", "may_rain"), ("cabin_two_built", "may_rain"), ("beacon_built", "stays_dry"), ("raft_lands", "may_rain"),
+            ("rainwater_built", "may_rain"), ("her_cabin_built", "may_rain"), ("beacon_built", "stays_dry"), ("raft_lands", "may_rain"),
             ("house_built", "stays_dry"))],
         entity(None, press("night_comes", "rain_nears", 200), while_on("rain_due")),
         entity(None, press("rain_nears", "rain_comes"), while_on("is_night")),       # (whoever is asleep by then has none)
@@ -80,7 +80,7 @@ def rain():
     ]
 
 
-SINKS = 90                          # seconds the fire takes to go out under the storm: time to run for two pieces of wood
+SINKS = 90                          # seconds the fire takes to go out under the storm: time to run for two sticks
 A_LOG = 25                          # and those that the first of them gives it
 
 
@@ -101,29 +101,36 @@ def sinking(fire):
             for field, least, most in (("radius", 3.5, 13), ("intensity", 0.4, 3))]]
 
 
-def storm(fire):
-    """The night after Maelle has her cabin: it thunders and the fire sinks. Two pieces of wood save it; without them it goes
-    out, and has to be rubbed for again. Either way the storm goes by, and one may sleep. (Who builds the great fire before
-    that night does without.)"""
-    life = "reserve.Reserve.amount"
+def storm():
+    """The night after Maelle has her cabin: it thunders and the fires sink. Two sticks save one; without them it goes out, and
+    has to be rubbed for again. Either way the storm goes by, and one may sleep. (Who builds the great fire before that night
+    does without.)"""
     return [
-        flag("storm_due", "cabin_two_built", "storm_is_off"),
+        flag("storm_due", "her_cabin_built", "storm_is_off"),
         *[entity(None, press(start, "storm_is_off")) for start in ("storm_comes", "beacon_built")],
         entity(None, press("rain_comes", "storm_comes", 2), while_on("storm_due")), flag("storm_rages", "storm_comes", "storm_over"),
         *[entity(None, press("storm_comes", f"bolt_{i}", wait)) for i, wait in enumerate((420, 1500, 2900), 1)],   # (atmosphere.lightning)
-        entity(None, press("storm_comes", "storm_pours", 1000)), entity(None, press("storm_pours", "fire_sinks"), while_on("fire_lit")),
+        entity(None, press("storm_comes", "storm_pours", 1000)),
         # (no fire is lit: there is none to save)
         entity(None, press("storm_pours", "storm_spares"), while_on("fire_lit", True)),
-        flag("fire_low", "fire_sinks", "fire_kept"), flag("step_storm", "fire_sinks", "storm_over"),
-        number("storm_logs"), entity(None, add("fed", "storm_logs", VALUE, 1), while_on("fire_low")),
-        entity(None, watch("storm_logs", VALUE, "fire_saved", 2)), usable("feed", "feed", fire, while_on("fire_low")),
+        flag("step_storm", "fire_sinks", "storm_over"),
         *[entity(None, press(start, "storm_over", 100)) for start in ("fire_saved", "fire_dies", "storm_spares")],
-        *[entity(None, press(start, "fire_kept")) for start in ("fire_saved", "fire_dies")], entity(None, press("fire_dies", "fire_out")),
+    ]
+
+
+def sinks(fire):
+    """What the storm does to one fire (story.hearth)."""
+    life = "reserve.Reserve.amount"
+    return [
+        entity(None, press("storm_pours", "fire_sinks"), while_on("fire_lit")), flag("fire_low", "fire_sinks", "fire_kept"),
+        number("storm_logs"), entity(None, add("fed", "storm_logs", VALUE, 1), while_on("fire_low")), entity(None, on("fire_kept", "storm_logs", VALUE, 0)),
+        entity(None, watch("storm_logs", VALUE, "fire_saved", 2, once=False)), usable("feed", "feed", fire, while_on("fire_low")),
+        *[entity(None, press(start, "fire_kept")) for start in ("fire_saved", "fire_dies", "storm_over", "fire_down")], entity(None, press("fire_dies", "fire_out")),
         # What it has left, in seconds, while it sinks.
         entity("fire_life", tag("fire_life"), {"reserve.Reserve": {
             "kind": "heat", "amount": SINKS, "max": SINKS, "drain": 1, "empty_action": "fire_dies"}}, while_on("fire_low")),
         entity(None, add("fed", "fire_life", life, A_LOG), while_on("fire_low")),
-        *[entity(None, on(start, "fire_life", life, SINKS)) for start in ("fire_saved", "lights")],
+        *[entity(None, on(start, "fire_life", life, SINKS)) for start in ("fire_kept", "lights")],
         *sinking(fire),
         # Gone, it smokes for a while.
         entity("ashes_smoke", tag("ashes_smoke"), on_ground(fire, 0.25), {"particles3d.Emitter": {
@@ -135,4 +142,4 @@ def storm(fire):
 
 
 def everything():
-    return [*hours(), *rain()]
+    return [*hours(), *rain(), *storm()]

@@ -7,26 +7,24 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 9,
-      "picture": 12,
+      "order": 11,
+      "picture": 11,
       "refused_action": "book_refused",
       "title": "plan.boat",
       "text": "plan.boat.words",
       "unlock": "boat_seen",
       "action": "plans_boat",
-      "left": 1,
-      "closes": true,
-      "done_by": "boat_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 12, "order": 0, "picture": 3, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 12, "order": 0, "picture": 3, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4, "later": true}}
     }
   ]
 }

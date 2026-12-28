@@ -26,7 +26,6 @@ EATS_AT = (SPOKEN + 10, SPOKEN + 5)  # hunger and thirst at which the scripted p
 BEACH, FIRE, SHELTER, CABIN = 0, 1, 2, 3
 FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
-OUT = {"shelter": 180, "cabin": 180}  # from the way a home was placed to the way one looks on coming to
 # The scenes of the end, where nothing runs out: from the first action of each pair to the second (none: for good).
 SPARED = (("lights_beacon", "raft_lands"), ("house_built", None))
 NIGHT = {"hunger": 12, "thirst": 18}  # what a night's sleep takes: less than the hours it skips
@@ -204,24 +203,18 @@ def spared():
     return made
 
 
-def looking_out():
-    """Under a roof one comes to looking out, not into the thatch: the way each home was placed is remembered."""
+def looking_out(home):
+    """Under a roof one comes to looking out, not into the thatch: the way it was placed is remembered. (story.home)"""
     # (here, not at the top: play.py imports this file without the paths that pieces.py wants)
     from pieces import number
 
-    made = []
-    for home, turn in OUT.items():
-        faces = f"{home}_faces"
-        here = while_on("has_cabin") if home == "cabin" else while_on(f"has_{home}", also="has_cabin", also_inverse=True)
-        made += [
-            number(faces),
-            entity(None, on(f"{home}_placed", faces, VALUE, 0, **{"from": "planner", "from_field": "build3d.Builder.yaw"})),
-            entity(None, press(f"{home}_placed", f"{home}_turns", 2)),
-            entity(None, add(f"{home}_turns", faces, VALUE, turn)),
-            entity(None, press("woke", f"face_{home}", 10), here),
-            entity(None, on(f"face_{home}", "walker", "fps3d.Look.yaw", 0, **{"from": faces, "from_field": VALUE})),
-        ]
-    return made
+    faces = f"{home}_faces"
+    return [
+        number(faces), entity(None, on(f"{home}_placed", faces, VALUE, 0, **{"from": "planner", "from_field": "build3d.Builder.yaw"})),
+        entity(None, press(f"{home}_placed", f"{home}_turns", 2)), entity(None, add(f"{home}_turns", faces, VALUE, 180)),
+        entity(None, press("woke", f"face_{home}", 10), while_on(f"in_{home}")),
+        entity(None, on(f"face_{home}", "walker", "fps3d.Look.yaw", 0, **{"from": faces, "from_field": VALUE})),
+    ]
 
 
 def sack():
@@ -252,7 +245,7 @@ def sack_prefab(model="sac_affaires"):
 
 def everything(at):
     """at: the places of the story (story.places), with where one woke on the first morning under "start"."""
-    return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *looking_out(), *sack(),
+    return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *sack(),
             spot("wake_on_the_beach", at["start"], BEACH)]
 
 

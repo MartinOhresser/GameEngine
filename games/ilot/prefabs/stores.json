@@ -1,0 +1,78 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "stores",
+  "components": {"tag.Tag": {"tag": "stores"}, "reserve.Stash": {"put": "stores_put", "put_action": "stored", "carrier": "carried"}},
+  "parts": [
+    {
+      "name": "stores_wood",
+      "components": {
+        "tag.Tag": {"tag": "stores_wood"},
+        "reserve.Reserve": {"kind": "wood", "amount": 0, "max": 9999, "fill": 0},
+        "transform2d.Position": {"x": 18, "y": 12},
+        "jobs.Demand": {}
+      }
+    },
+    {
+      "name": "stores_stick",
+      "components": {"tag.Tag": {"tag": "stores_stick"}, "reserve.Reserve": {"kind": "stick", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_plank",
+      "components": {"tag.Tag": {"tag": "stores_plank"}, "reserve.Reserve": {"kind": "plank", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_stone",
+      "components": {"tag.Tag": {"tag": "stores_stone"}, "reserve.Reserve": {"kind": "stone", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_leaf",
+      "components": {"tag.Tag": {"tag": "stores_leaf"}, "reserve.Reserve": {"kind": "leaf", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_rope",
+      "components": {"tag.Tag": {"tag": "stores_rope"}, "reserve.Reserve": {"kind": "rope", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_coconut",
+      "components": {
+        "tag.Tag": {"tag": "stores_coconut"},
+        "reserve.Reserve": {"kind": "coconut", "amount": 0, "max": 9999, "fill": 0},
+        "transform2d.Position": {"x": 18, "y": 12},
+        "jobs.Demand": {},
+        "stats.Modifier": {"stat": "food_stored"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "stores_dried",
+      "components": {
+        "tag.Tag": {"tag": "stores_dried"},
+        "reserve.Reserve": {"kind": "dried", "amount": 0, "max": 9999, "fill": 0},
+        "transform2d.Position": {"x": 18, "y": 12},
+        "jobs.Demand": {},
+        "stats.Modifier": {"stat": "food_stored"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
+      "name": "stores_axe",
+      "components": {"tag.Tag": {"tag": "stores_axe"}, "reserve.Reserve": {"kind": "axe", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_pick",
+      "components": {"tag.Tag": {"tag": "stores_pick"}, "reserve.Reserve": {"kind": "pick", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_mallet",
+      "components": {
+        "tag.Tag": {"tag": "stores_mallet"},
+        "reserve.Reserve": {"kind": "mallet", "amount": 0, "max": 9999, "fill": 0}
+      }
+    },
+    {
+      "name": "stores_rod",
+      "components": {"tag.Tag": {"tag": "stores_rod"}, "reserve.Reserve": {"kind": "rod", "amount": 0, "max": 9999, "fill": 0}}
+    }
+  ]
+}
