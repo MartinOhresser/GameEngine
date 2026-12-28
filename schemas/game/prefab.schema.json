@@ -1603,6 +1603,11 @@
             "worked": {
               "type": "number"
             },
+            "carrier": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "to": {
               "type": "integer",
               "minimum": 0,
@@ -9662,7 +9667,10 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "amount": {
+            "put_amount": {
+              "type": "number"
+            },
+            "take_amount": {
               "type": "number"
             },
             "held": {
@@ -16557,6 +16565,11 @@
                   },
                   "worked": {
                     "type": "number"
+                  },
+                  "carrier": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   },
                   "to": {
                     "type": "integer",
@@ -24617,7 +24630,10 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "amount": {
+                  "put_amount": {
+                    "type": "number"
+                  },
+                  "take_amount": {
                     "type": "number"
                   },
                   "held": {

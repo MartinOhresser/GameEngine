@@ -466,7 +466,7 @@ TEST_CASE("reserve: several Stashes give onto one store, a kind and a number at 
         made.take = take;
         made.store = store;
         made.carrier = hands;
-        made.amount = amount;
+        made.take_amount = amount; // what is left is never limited here
         const ge::ecs::Entity entity = app.world().spawn();
         CHECK(app.world().insert(entity, made));
         return entity;

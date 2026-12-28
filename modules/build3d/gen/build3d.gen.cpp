@@ -1032,6 +1032,8 @@ void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.effort = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "worked") {
             component.worked = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "carrier") {
+            component.carrier = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "to") {
             component.to = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "action") {
@@ -1064,6 +1066,9 @@ std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world,
     }
     if (field == "worked") {
         return ::ge::app::Scalar{static_cast<double>(component->worked)};
+    }
+    if (field == "carrier") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->carrier)};
     }
     if (field == "to") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->to)};
@@ -1105,6 +1110,10 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->worked = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "carrier") {
+        component->carrier = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "to") {
         component->to = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -1116,7 +1125,7 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_7_fields{{{"low", "f32", "", false}, {"high", "f32", "", false}, {"step", "f32", "", false}, {"work", "f32", "", false}, {"effort", "f32", "", false}, {"worked", "f32", "", false}, {"to", "u32", "tag", false}, {"action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_7_fields{{{"low", "f32", "", false}, {"high", "f32", "", false}, {"step", "f32", "", false}, {"work", "f32", "", false}, {"effort", "f32", "", false}, {"worked", "f32", "", false}, {"carrier", "u32", "tag", false}, {"to", "u32", "tag", false}, {"action", "u32", "action", false}}};
 
 void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
