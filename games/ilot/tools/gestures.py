@@ -34,7 +34,7 @@ icons.ICONS["pot"] = [
 
 # What the open hand holds of each thing: (model, scale).
 HELD = {
-    "wood": ("buches_b", 0.45), "stone": ("caillou_a", 1.0), "leaf": ("fibres_a", 0.4), "plank": ("barque_epave_planche", 0.25),
+    "wood": ("rondin", 0.45), "stone": ("caillou_a", 1.0), "leaf": ("fibres_a", 0.4), "plank": ("barque_epave_planche", 0.25),
     "rope": ("debris_d", 0.4), "canvas": ("toile", 0.18), "fish": ("dorade_broche_crue", 0.62), "cooked_fish": ("dorade_broche_doree", 0.62),
     "dried": ("dorade_broche_doree", 0.5), "shell": ("coquillage_b", 0.9), "coconut": ("noix_de_coco_a", 0.5), "water": ("gourde", 0.5),
 }
