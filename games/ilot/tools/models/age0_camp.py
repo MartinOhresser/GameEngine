@@ -928,22 +928,42 @@ def mouette(v):
     return m
 
 
+FLIGHT, FLAPS_AT, BEAT, BEATS = 6.0, 3.6, 0.6, 3          # seconds: a long glide, then a few strokes
+
+
+def beat(t: float, lag: float) -> float:
+    """The stroke of a wing at time t of the flight, -1 (down) to 1 (up), 0 while it glides."""
+    u = t - FLAPS_AT - lag
+    return math.sin(u / BEAT * TAU) if 0.0 <= u <= BEAT * BEATS else 0.0
+
+
 @kit.model("mouette_vol", ground=None, tags=TAGS + ("animal",))
 def mouette_vol(v):
-    """A gull in flight: the wings are the nodes 'aile_g' and 'aile_d' (flap them around their z
-    axis, at the shoulder). Its origin is the middle of its body."""
+    """A gull in flight, its wings jointed: 'aile_g' and 'aile_d' at the shoulders, each carrying
+    'bout_g' or 'bout_d' at the elbow. Its animation 'voler' (6 s, a loop) glides for a long while,
+    then beats its wings three times. Its origin is the middle of its body."""
     g = v.gen
     m = Model("mouette_vol")
     m.add(gull_body(g, 0.0), PLUMES)
-    for name, s in (("aile_g", 1), ("aile_d", -1)):
+    for name, tip_name, s in (("aile_g", "bout_g", 1), ("aile_d", "bout_d", -1)):
         wing = m.child(name, T.translate(s * 0.06, 0.035, 0.02))
         inner = pieces.hull([(0, 0.008, 0.08), (0, -0.012, -0.07), (0, -0.006, 0.08), (s * 0.27, 0.075, 0.09),
                              (s * 0.27, 0.062, -0.055), (s * 0.27, 0.085, 0.06), (0, 0.006, -0.06)])
-        outer = pieces.hull([(s * 0.27, 0.078, 0.09), (s * 0.27, 0.062, -0.055), (s * 0.43, 0.082, 0.045),
-                             (s * 0.43, 0.072, -0.05), (s * 0.3, 0.085, 0.02)])
-        tip = pieces.hull([(s * 0.43, 0.082, 0.045), (s * 0.43, 0.07, -0.05), (s * 0.62, 0.045, -0.085),
-                           (s * 0.45, 0.085, 0.0)])
-        wing.add(merge(inner.painted(GREY), outer.painted(GREY), tip.painted(BLACK)).shaded(g, 0.05), PLUMES)
+        wing.add(inner.painted(GREY).shaded(g, 0.05), PLUMES)
+        hand_wing = wing.child(tip_name, T.translate(s * 0.27, 0.074, 0.01))
+        outer = pieces.hull([(0, 0.004, 0.08), (0, -0.012, -0.065), (s * 0.16, 0.008, 0.035),
+                             (s * 0.16, -0.002, -0.06), (s * 0.03, 0.011, 0.01)])
+        tip = pieces.hull([(s * 0.16, 0.008, 0.035), (s * 0.16, -0.004, -0.06), (s * 0.35, -0.029, -0.095),
+                           (s * 0.18, 0.011, -0.01)])
+        hand_wing.add(merge(outer.painted(GREY), tip.painted(BLACK)).shaded(g, 0.05), PLUMES)
+    m.socket("centre", T.identity())
+
+    clip = m.clip("voler")
+    times = [round(k * 0.06, 3) for k in range(int(round(FLIGHT / 0.06)) + 1)]
+    for name, tip_name, s in (("aile_g", "bout_g", 1), ("aile_d", "bout_d", -1)):
+        sway = [0.04 * math.sin(t / FLIGHT * TAU) for t in times]
+        clip.rotate(name, times, [T.rotate_z(s * (w + 0.55 * beat(t, 0.0))) for t, w in zip(times, sway)])
+        clip.rotate(tip_name, times, [T.rotate_z(s * (0.6 * w + 0.45 * beat(t, 0.1))) for t, w in zip(times, sway)])
     return m
 
 
