@@ -314,14 +314,14 @@ Vec3 walked(Vec3 velocity, Vec3 normal) {
     return flat * std::max(length(velocity - (normal * dot(velocity, normal))) / level, 1.0F);
 }
 
-/// How much the ground rises over a unit of the map where it is no steeper than `ground` (the up part
-/// of its direction).
+/// How much the ground rises over a unit of the map where it is no steeper than `ground` (the up
+/// part of its direction).
 float rise_of(float ground) {
     return std::sqrt(std::max(1.0F - (ground * ground), 0.0F)) / std::max(ground, 0.1F);
 }
 
-/// The direction of the ground (a surface no steeper than `ground`) just under `body`, among `solids`;
-/// nothing when there is none.
+/// The direction of the ground (a surface no steeper than `ground`) just under `body`, among
+/// `solids`; nothing when there is none.
 std::optional<Vec3> footing_under(const std::vector<collision3d::Shape>& solids,
                                   collision3d::Shape body, float ground) {
     body.center.y -= skin;
@@ -343,12 +343,12 @@ bool clear_of(const std::vector<collision3d::Shape>& solids, const collision3d::
     });
 }
 
-/// How much higher (or lower) `body` rests once it has gone `way` over the map, on ground it can walk:
-/// no more than that ground could rise or fall on the way. Nothing when it cannot rest so: a wall, a
-/// step, a drop, ground too steep. It rests touching the ground without going into it at all, so that
-/// the collisions have nothing to push it out of, and so nowhere to push it to.
-std::optional<float> rise_along(const ecs::World& world, ecs::Entity entity, collision3d::Shape body,
-                                Vec3 way, float ground) {
+/// How much higher (or lower) `body` rests once it has gone `way` over the map, on ground it can
+/// walk: no more than that ground could rise or fall on the way. Nothing when it cannot rest so: a
+/// wall, a step, a drop, ground too steep. It rests touching the ground without going into it at
+/// all, so that the collisions have nothing to push it out of, and so nowhere to push it to.
+std::optional<float> rise_along(const ecs::World& world, ecs::Entity entity,
+                                collision3d::Shape body, Vec3 way, float ground) {
     constexpr float gap = 0.002F;
     const float most = (length(way) * rise_of(ground)) + gap;
     body.center += way;
@@ -380,8 +380,8 @@ std::optional<float> rise_along(const ecs::World& world, ecs::Entity entity, col
     return high - start;
 }
 
-/// `flat` without what takes `body`, gone `way` over the map, into what is no ground: a wall, a slope
-/// too steep, the edge of a step.
+/// `flat` without what takes `body`, gone `way` over the map, into what is no ground: a wall, a
+/// slope too steep, the edge of a step.
 Vec3 along_what_bars(const ecs::World& world, ecs::Entity entity, collision3d::Shape body, Vec3 way,
                      Vec3 flat, float ground) {
     body.center += way;
@@ -417,8 +417,8 @@ Vec3 footed(const ecs::World& world, ecs::Entity entity, Vec3 flat, float step, 
     return flat;
 }
 
-/// `flat`, a velocity along the ground it stands on, at the same speed, pressed onto it by a tick of
-/// gravity so that it keeps touching it (the collisions take that part away).
+/// `flat`, a velocity along the ground it stands on, at the same speed, pressed onto it by a tick
+/// of gravity so that it keeps touching it (the collisions take that part away).
 Vec3 pressed_along(Vec3 flat, Vec3 normal, float gravity, float step) {
     Vec3 along = flat - (normal * dot(flat, normal));
     const float wanted = length(flat);
@@ -438,8 +438,9 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     Vec3 flat{velocity.x, 0.0F, velocity.z};
     if (walk.grounded) {
         // A sure-footed walker's speed is the one over the map: no slope to undo.
-        flat = approach(walk.sure_footed ? flat : walked(velocity, slope_under(world, entity, normal)), target,
-                        (asked ? walk.acceleration : walk.braking) * step);
+        flat =
+            approach(walk.sure_footed ? flat : walked(velocity, slope_under(world, entity, normal)),
+                     target, (asked ? walk.acceleration : walk.braking) * step);
     } else if (asked) {
         flat = approach(flat, target, walk.acceleration * std::max(walk.air, 0.0F) * step);
     }
@@ -530,8 +531,8 @@ bool climb_step(const ecs::World& world, ecs::Entity entity, Walk& walk, Vec3& c
     return true;
 }
 
-/// Whether a sure-footed body still stands: it rests on the ground without going into it, so that the
-/// collisions do not see it there. Says so in its Contacts, as they would.
+/// Whether a sure-footed body still stands: it rests on the ground without going into it, so that
+/// the collisions do not see it there. Says so in its Contacts, as they would.
 bool still_stands(ecs::World& world, ecs::Entity entity, const Walk& walk, float ground) {
     const std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);
     if (!walk.sure_footed || !walk.grounded || !body.has_value()) {

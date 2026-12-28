@@ -60,8 +60,8 @@ struct Overlap {
     return found;
 }
 
-/// The Solids' shapes (of those that take part, but `ignore`'s) that the rounded shape `space` goes into:
-/// gathered once, to try many places within `space` against them alone (with `touch`).
+/// The Solids' shapes (of those that take part, but `ignore`'s) that the rounded shape `space` goes
+/// into: gathered once, to try many places within `space` against them alone (with `touch`).
 [[nodiscard]] inline std::vector<Shape> shapes_in(const ecs::World& world, const Shape& space,
                                                   ecs::Entity ignore = {}) {
     std::vector<Shape> found;
