@@ -12,7 +12,7 @@
 
 namespace ge::mod::recipes {
 
-/// Whoever makes things from a book of recipes (the character, or the screen that serves it): what it pays with is the reserve.Reserve that serves this entity (its own, its owner's, else the game's). open_action opens the book and closes it, close_action only closes it; opened_action and closed_action follow (for a toggle.Toggle that pauses the game, a sound). While it is open: a Tab or next and previous change the category, a Slot (or the focus on its button) selects a recipe, craft makes the selected one, follow follows it instead. unfollow works open or closed. One recipe is followed at a time (followed; 0: none); it stops being followed once made (with done_by, once that action comes). ready is true while the followed one can be made, and ready_action is raised when that becomes so. crafted_action is raised as soon as something is made, learnt_action when a recipe becomes known. selected and followed are links to Recipes. There is one Book of each book (the oldest). A transform2d.Disabled Book ignores its actions.
+/// Whoever makes things from a book of recipes (the character, or the screen that serves it): what it pays with is the reserve.Reserve that serves this entity (its own, its owner's, else the game's). open_action opens the book and closes it, close_action only closes it; opened_action and closed_action follow (for a toggle.Toggle that pauses the game, a sound). While it is open: a Tab or next and previous change the category (with places above 0, a leaf holds that many recipes: next and previous turn the leaves of a category, leaf the one shown from 0 and leaves how many there are, then go on to the next category), a Slot (or the focus on its button) selects a recipe, craft makes the selected one, follow follows it instead. unfollow works open or closed. One recipe is followed at a time (followed; 0: none); it stops being followed once made (with done_by, once that action comes). ready is true while the followed one can be made, and ready_action is raised when that becomes so. crafted_action is raised as soon as something is made, learnt_action when a recipe becomes known. selected and followed are links to Recipes. There is one Book of each book (the oldest). A transform2d.Disabled Book ignores its actions.
 struct Book {
     std::uint32_t book = 0U;
     std::uint32_t category = 0U;
@@ -32,6 +32,9 @@ struct Book {
     std::uint64_t selected = 0ULL;
     std::uint64_t followed = 0ULL;
     bool ready = false;
+    std::uint32_t places = 0U;
+    std::uint32_t leaf = 0U;
+    std::uint32_t leaves = 1U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(book);
@@ -52,6 +55,9 @@ struct Book {
         hasher.add(selected);
         hasher.add(followed);
         hasher.add(ready);
+        hasher.add(places);
+        hasher.add(leaf);
+        hasher.add(leaves);
     }
 
     [[nodiscard]] friend bool operator==(const Book&, const Book&) = default;
@@ -131,39 +137,43 @@ struct Ingredient {
     [[nodiscard]] friend bool operator==(const Ingredient&, const Ingredient&) = default;
 };
 
-/// The place number index (0 the first) of the recipes of the category the Book of the same book shows, in their order: it selects that recipe when its ui.Button is pressed, when action is pressed or, with on_focus, when its button has the focus (places side by side, so that the focus does not cross them on its way to a button below). The entity is transform2d.Hidden while the book is closed or the place holds no recipe. An entity carries one of Slot, Tab and Show.
+/// The place number index (0 the first) of the recipes of the category the Book of the same book shows, in their order: it selects that recipe when its ui.Button is pressed, when action is pressed or, with on_focus, when its button has the focus (places side by side, so that the focus does not cross them on its way to a button below). On a leaf (Book.places) index counts from its first recipe. The entity is transform2d.Hidden while the book is closed, the place holds no recipe or the category shown is except (none by default: one that is laid out otherwise). An entity carries one of Slot, Tab and Show.
 struct Slot {
     std::uint32_t book = 0U;
     std::uint32_t index = 0U;
     std::uint32_t action = 4294967295U;
     bool on_focus = true;
+    std::uint32_t except = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(book);
         hasher.add(index);
         hasher.add(action);
         hasher.add(on_focus);
+        hasher.add(except);
     }
 
     [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-/// Shows the category of the Book of the same book: when its ui.Button is pressed, or action. The entity is transform2d.Hidden while the book is closed or no recipe is in that category.
+/// Shows the category of the Book of the same book: when its ui.Button is pressed, or action. The entity is transform2d.Hidden while the book is closed or no recipe is in that category; with known, also while none of its recipes is known (a page that comes later), and next and previous pass over it.
 struct Tab {
     std::uint32_t book = 0U;
     std::uint32_t category = 0U;
     std::uint32_t action = 4294967295U;
+    bool known = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(book);
         hasher.add(category);
         hasher.add(action);
+        hasher.add(known);
     }
 
     [[nodiscard]] friend bool operator==(const Tab&, const Tab&) = default;
 };
 
-/// Shows something of the Book of the same book on this entity, and hides it (transform2d.Hidden) the rest of the time. of says of what: 0 the recipe at place index of the category shown, 1 the selected recipe, 2 the followed one, 3 the category named by category, 4 the book itself; with line (4294967295: none), the ingredient number line (0 the first) of that recipe (none once it may not be made any more: it asks for nothing). what says what is written: 0 nothing (a panel, a mark, a button), 1 its title and 2 its text (the string of the entity's text2d.Text), 3 its picture (the frame of its sprite2d.Sprite), 4 the amount asked for and 5 the amount had (the {value} of its Text, of an ingredient), 6 how many times it was made. when adds a condition: 0 none, 1 known, 2 unknown, 3 made, 4 can be made now, 5 can be followed (known, not makeable now, not followed), 6 followed, 7 enough (the ingredient, or all of them), 8 lacking, 9 selected (a recipe, or the category shown), 10 no more to make. What shows the followed recipe (of 2) is seen while the book is closed, everything else while it is open. The craft, follow and unfollow buttons are Shows of the selected recipe with a ui.Button.
+/// Shows something of the Book of the same book on this entity, and hides it (transform2d.Hidden) the rest of the time. of says of what: 0 the recipe at place index of the category shown, 1 the selected recipe, 2 the followed one, 3 the category named by category, 4 the book itself; with line (4294967295: none), the ingredient number line (0 the first) of that recipe (none once it may not be made any more: it asks for nothing). what says what is written: 0 nothing (a panel, a mark, a button), 1 its title and 2 its text (the string of the entity's text2d.Text), 3 its picture (the frame of its sprite2d.Sprite), 4 the amount asked for and 5 the amount had (the {value} of its Text, of an ingredient), 6 how many times it was made, 7 the number of the leaf shown, from 1 (of the book). when adds a condition: 0 none, 1 known (of a category: a recipe of it is), 2 unknown, 3 made, 4 can be made now, 5 can be followed (known, not makeable now, not followed), 6 followed, 7 enough (the ingredient, or all of them), 8 lacking, 9 selected (a recipe, or the category shown), 10 no more to make, 11 there is a leaf before this one, 12 there is one after, 13 there are several (all three of the book). only and except (none by default) are categories: it is seen only while that one is shown, or while it is not (a category laid out in its own way). What shows the followed recipe (of 2) is seen while the book is closed, everything else while it is open. The craft, follow and unfollow buttons are Shows of the selected recipe with a ui.Button.
 struct Show {
     std::uint32_t book = 0U;
     std::uint32_t of = 0U;
@@ -172,6 +182,8 @@ struct Show {
     std::uint32_t line = 4294967295U;
     std::uint32_t what = 0U;
     std::uint32_t when = 0U;
+    std::uint32_t only = 4294967295U;
+    std::uint32_t except = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(book);
@@ -181,6 +193,8 @@ struct Show {
         hasher.add(line);
         hasher.add(what);
         hasher.add(when);
+        hasher.add(only);
+        hasher.add(except);
     }
 
     [[nodiscard]] friend bool operator==(const Show&, const Show&) = default;

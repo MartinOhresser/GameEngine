@@ -165,6 +165,7 @@ struct Scene {
     recipes::Book& book() { return *app.world().get<recipes::Book>(maker); }
     recipes::Recipe& of(Entity entity) { return *app.world().get<recipes::Recipe>(entity); }
 
+    bool hidden(Entity entity) { return app.world().has<transform2d::Hidden>(entity); }
     bool pressed(const char* action) {
         return app.world().resource<ge::app::Actions>()->pressed(action);
     }
@@ -389,6 +390,92 @@ TEST_CASE("recipes: a show of a category follows the category shown") {
     CHECK(scene.app.world().has<transform2d::Hidden>(mark));
     scene.press("next");
     CHECK(!scene.app.world().has<transform2d::Hidden>(mark));
+}
+
+TEST_CASE("recipes: a category of many recipes is turned leaf by leaf") {
+    Scene scene;
+    recipes::Recipe third;
+    third.order = 2;
+    third.state = 1;
+    const Entity rod = scene.spawn(third);
+    scene.book().places = 2;
+    recipes::Slot first;
+    const Entity place = scene.spawn(first);
+    recipes::Slot second;
+    second.index = 1;
+    const Entity place_two = scene.spawn(second);
+    recipes::Show number;
+    number.of = 4;
+    number.what = 7;
+    number.when = 13;
+    const Entity leaf = scene.spawn(number, text2d::Text{});
+    recipes::Show before = number;
+    before.when = 11;
+    const Entity back = scene.spawn(before);
+    recipes::Show after = number;
+    after.when = 12;
+    const Entity on = scene.spawn(after);
+    scene.press("open");
+    CHECK(scene.book().leaves == 2U);
+    CHECK(scene.book().selected == scene.axe.to_link());
+    CHECK(!scene.hidden(place_two));
+    CHECK(scene.hidden(back));
+    CHECK(!scene.hidden(on));
+    scene.press("next");
+    CHECK(scene.book().leaf == 1U);
+    CHECK(scene.book().selected == rod.to_link());
+    CHECK(!scene.hidden(place));
+    CHECK(scene.hidden(place_two));
+    CHECK(!scene.hidden(back));
+    CHECK(scene.hidden(on));
+    CHECK(scene.app.world().get<text2d::Text>(leaf)->value == 2.0);
+    scene.press("next"); // the last leaf: the next category, at its first
+    CHECK(scene.book().category == buildings);
+    CHECK(scene.book().leaf == 0U);
+    CHECK(scene.hidden(leaf));
+    scene.press("previous"); // and back, to the last leaf of the one before
+    CHECK(scene.book().category == tools);
+    CHECK(scene.book().leaf == 1U);
+}
+
+TEST_CASE("recipes: a category may be laid out in its own way, and come once it is known") {
+    Scene scene;
+    recipes::Tab tab;
+    tab.category = buildings;
+    tab.known = true;
+    const Entity mark = scene.spawn(tab);
+    recipes::Slot slot;
+    slot.except = buildings;
+    const Entity place = scene.spawn(slot);
+    recipes::Show own;
+    own.of = 1;
+    own.only = buildings;
+    const Entity page = scene.spawn(own);
+    recipes::Show others;
+    others.of = 1;
+    others.except = buildings;
+    const Entity list = scene.spawn(others);
+    recipes::Show words;
+    words.of = 3;
+    words.category = buildings;
+    words.when = 1;
+    const Entity label = scene.spawn(words);
+    scene.press("open");
+    CHECK(scene.hidden(mark));
+    CHECK(scene.hidden(label));
+    CHECK(!scene.hidden(place));
+    CHECK(!scene.hidden(list));
+    CHECK(scene.hidden(page));
+    scene.press("next"); // nothing else to turn to yet
+    CHECK(scene.book().category == tools);
+    scene.press("unlock");
+    CHECK(!scene.hidden(mark));
+    CHECK(!scene.hidden(label));
+    scene.press("next");
+    CHECK(scene.book().category == buildings);
+    CHECK(scene.hidden(place));
+    CHECK(scene.hidden(list));
+    CHECK(!scene.hidden(page));
 }
 
 TEST_CASE("recipes: what it gives goes into its stock, while there is room") {
