@@ -12,7 +12,7 @@
       "refused_action": "book_refused",
       "title": "plan.boat",
       "text": "plan.boat.words",
-      "unlock": "sees_sign",
+      "unlock": "boat_seen",
       "action": "plans_boat",
       "left": 1,
       "closes": true,

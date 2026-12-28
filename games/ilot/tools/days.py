@@ -1,5 +1,5 @@
 """The days of games/ilot: they go by on their own from the moment one wakes up on the beach, whatever is done of them. One
-sleeps when it is night and there is a roof; the rain comes to who has something to catch it with. Once Maelle has her
+sleeps from the evening on, where there is a roof; the rain comes to who has something to catch it with. Once Maelle has her
 cabin a storm comes one night, and the fire has to be saved from it, or lit again.
 
 The hour the sky follows, blend.Blend.now of "day", only grows; the number "turn" is the same hour, brought back by a day
@@ -42,9 +42,10 @@ def hours():
         *pace("beacon_built", SOON, while_on("is_night", True)), *pace("beacon_waited", 0),
         entity(None, press("beacon_built", "beacon_waited", 60), while_on("is_night")),
         entity(None, press("night_comes", "beacon_waited", 2), while_on("has_beacon", False, "beacon_lit", True)),
-        # To sleep until the morning.
+        # To sleep until the morning, from the evening on.
+        entity(None, watch("turn", VALUE, "evening_comes", EVENING, NIGHT, once=False)),
         flag("may_rest", "rest_allowed", "rest_over"),
-        entity(None, press("night_comes", "rest_allowed", 30), while_on("storm_due", True, "has_beacon", True)),
+        *[entity(None, press(start, "rest_allowed", 30), while_on("storm_due", True, "has_beacon", True)) for start in ("evening_comes", "night_comes")],
         entity(None, press("night_comes", "rest_allowed", 30), while_on("beacon_lit", False, "time_flies", True)),
         *[entity(None, press(start, "rest_allowed", 60), while_on("is_night")) for start in ("fire_saved", "fire_dies", "storm_spares")],
         entity(None, press("morning_comes", "rest_over")), entity(None, press("beacon_built", "rest_over")),
