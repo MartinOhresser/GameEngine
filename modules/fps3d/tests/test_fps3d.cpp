@@ -633,6 +633,12 @@ TEST_CASE("fps3d: the pointer is captured while a Look is there and not Disabled
     const auto* request = app.world().resource<ge::app::PointerCapture>();
     REQUIRE(request != nullptr);
     CHECK(request->wanted);
+    app.world().resource<ge::app::Time>()->paused = true; // a menu over the game
+    app.run_frames(1);
+    CHECK(!app.world().resource<ge::app::PointerCapture>()->wanted);
+    app.world().resource<ge::app::Time>()->paused = false;
+    app.run_frames(1);
+    CHECK(app.world().resource<ge::app::PointerCapture>()->wanted);
     CHECK(app.world().insert(body, transform2d::Disabled{}));
     app.run_frames(1);
     CHECK(!app.world().resource<ge::app::PointerCapture>()->wanted);

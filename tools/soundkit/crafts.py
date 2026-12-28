@@ -373,3 +373,117 @@ def written(rng, strokes=11):
         made += _strike(rng, count, ((420, 0.006, 1.0), (900, 0.004, 0.6)), 0.0008, at) * 0.10
         at += lasts + rng.uniform(0.02, 0.07) + (0.12 if n % 4 == 3 else 0)
     return made
+
+
+# --- what is made by hand, and what comes apart
+
+def saw(rng, time=0.62):
+    """One stroke of a saw through a log: it bites, its teeth run along the wood, and dust falls."""
+    count = length(time + 0.3)
+    push = bump(count, time * 0.55, time * 0.45, time * 0.14)
+    teeth = curve(((0, 40), (time * 0.55, rng.uniform(92, 118)), (time, 50), (time + 0.3, 40)), count)
+    made = slip(rng, count, teeth, ((330, 0.012, 0.8), (720, 0.010, 1.0), (1380, 0.006, 0.7), (2300, 0.004, 0.35)), 0.25) * push * 0.6
+    made += noise(rng, count, band(600, 3600, 1)) * push * drift(rng, count, 45, 0.45, 1) * 0.22
+    dust = bump(count, time * 0.8, 0.12, 0.10)
+    return _outside(rng, made + shower(rng, count, grains(rng, 1500, 5000), 260 * dust, 0.8) * 0.05, 0.12)
+
+
+def braid(rng, twists=3):
+    """Fibres rolled and pulled tight in the hands, a few times; the knot creaks at the end."""
+    count = length(0.34 * twists + 0.6)
+    made = np.zeros(count)
+    for n in range(twists):
+        at = 0.10 + 0.34 * n + rng.uniform(-0.03, 0.03)
+        rolls = bump(count, at + 0.06, 0.09, 0.07)
+        made += noise(rng, count, band(700, 3200, 1)) * rolls * drift(rng, count, 50, 0.35, 1) * 0.20
+        made += shower(rng, count, grains(rng, 1000, 4200, 0.001, 0.004), 420 * rolls, 0.7) * 0.10
+    pulled = bump(count, 0.34 * twists + 0.14, 0.12, 0.07)
+    made += slip(rng, count, np.full(count, rng.uniform(48, 62)), ((520, 0.010, 1.0), (1150, 0.007, 0.7), (2100, 0.004, 0.3)), 0.35) * pulled * 0.45
+    return made + noise(rng, count, band(500, 2200, 1)) * pulled * 0.12
+
+
+def gourd_fill(rng, time=1.6):
+    """A small gourd held under water: it swallows, bubble after bubble, on a note that rises, and it is full."""
+    count = length(time + 0.4)
+    made = shower(rng, count, bubbles(rng, 500, 1700), 26 * bump(count, time * 0.5, time * 0.45, time * 0.25), 0.4) * 0.12
+    at = 0.12
+    while at < time:
+        full = at / time
+        size = 250 + 330 * full ** 1.4
+        glug = bump(count, at, 0.018, 0.045)
+        bends = curve(((0, size * 0.8), (at, size * 0.85), (at + 0.07, size * 1.25), (time + 0.4, size)), count)
+        made += voice(bends, (1, 0.25, 0.08)) * glug * rng.uniform(0.35, 0.5) * (1 - 0.4 * full)
+        made += noise(rng, count, band(400, 1800, 1)) * glug * 0.05
+        at += rng.uniform(0.13, 0.19) * (1 - 0.35 * full)
+    return _outside(rng, made, 0.10)
+
+
+def tool_breaks(rng):
+    """The handle of a tool gives way under the blow: a dry crack, splinters, and its head that falls."""
+    count = length(1.3)
+    crack = bump(count, 0.012, 0.004, 0.018)
+    made = _strike(rng, count, STICK, 0.0003, 0.01, 0.1) * 0.9 + noise(rng, count, band(900, 6000, 1)) * crack * 0.8
+    made += _strike(rng, count, PLANK, 0.0006, 0.045, 0.15) * 0.5
+    made += shower(rng, count, grains(rng, 1200, 5200, 0.001, 0.005), 420 * bump(count, 0.07, 0.03, 0.07), 0.9) * 0.16
+    falls = rng.uniform(0.42, 0.50)
+    made += _strike(rng, count, STONE, 0.0012, falls, 0.2) * 0.30 + thump(count, rng.uniform(95, 120), 0.05, falls) * 0.35
+    made += _strike(rng, count, STICK, 0.0012, falls + rng.uniform(0.10, 0.16), 0.2) * 0.16
+    return _eased(_outside(rng, made, 0.18), 9)
+
+
+def torn_wood(rng, time=1.5):
+    """Something small made of wood, taken down: a joint tears, and three or four pieces drop."""
+    count = length(time)
+    pulls = curve(((0, 14), (0.20, 70), (0.24, 0), (time, 0)), count)
+    made = slip(rng, count, pulls, POST, 0.5) * curve(((0, 0.1), (0.2, 0.6), (0.25, 0), (time, 0)), count)
+    made += shower(rng, count, grains(rng, 1200, 5600, 0.001, 0.005), 380 * bump(count, 0.22, 0.02, 0.06), 0.9) * 0.2
+    at = 0.34
+    for n in range(int(rng.integers(3, 5))):
+        loud = rng.uniform(0.55, 1.0) * 0.82 ** n
+        made += _strike(rng, count, PLANK, 0.001, at, 0.25) * loud + thump(count, rng.uniform(80, 115), 0.05, at) * 0.4 * loud
+        at += rng.uniform(0.09, 0.22)
+    return _eased(_outside(rng, made, 0.22, 0.5), 9)
+
+
+def torn_stone(rng, time=1.6):
+    """A low wall that comes down: it slips, then its stones roll on each other."""
+    count = length(time)
+    slides = bump(count, 0.18, 0.15, 0.10)
+    made = noise(rng, count, band(180, 1500, 1)) * slides * drift(rng, count, 40, 0.4, 1) * 0.30
+    at = 0.22
+    for n in range(int(rng.integers(5, 8))):
+        loud = rng.uniform(0.5, 1.0) * 0.85 ** n
+        made += _strike(rng, count, STONE, 0.0007, at, 0.25) * loud * 0.8 + thump(count, rng.uniform(80, 120), 0.05, at) * 0.45 * loud
+        at += rng.uniform(0.06, 0.18)
+    grit = bump(count, 0.5, 0.2, 0.25)
+    return _eased(_outside(rng, made + shower(rng, count, grains(rng, 1500, 5000), 300 * grit, 1.0) * 0.08, 0.22, 0.5), 9)
+
+
+def book_opens(rng):
+    """A thick notebook: its leather gives, the cover falls back, and a few leaves follow."""
+    count = length(0.95)
+    gives = bump(count, 0.09, 0.07, 0.05)
+    made = slip(rng, count, np.full(count, rng.uniform(34, 46)), ((260, 0.012, 1.0), (560, 0.009, 0.7), (1100, 0.005, 0.3)), 0.4) * gives * 0.28
+    made += _strike(rng, count, ((165, 0.03, 1.0), (330, 0.02, 0.7), (640, 0.010, 0.3)), 0.003, 0.24, 0.1) * 0.35
+    leaves = 0.6 * bump(count, 0.33, 0.07, 0.05) + bump(count, 0.52, 0.10, 0.07)
+    made += noise(rng, count, band(900, 5500, 1)) * leaves * drift(rng, count, 60, 0.15, 1) * 0.26
+    return made + shower(rng, count, grains(rng, 1500, 6000), 380 * leaves, 0.9) * 0.07
+
+
+def book_closes(rng):
+    """Its leaves come together, and the cover with a soft clap."""
+    count = length(0.6)
+    leaves = bump(count, 0.13, 0.10, 0.03)
+    made = noise(rng, count, band(800, 5000, 1)) * leaves * drift(rng, count, 60, 0.2, 1) * 0.22
+    claps = ((150, 0.035, 1.0), (290, 0.022, 0.8), (600, 0.012, 0.4))
+    made += _strike(rng, count, claps, 0.002, 0.17, 0.1) * 0.6
+    return made + noise(rng, count, band(200, 1600, 1)) * bump(count, 0.175, 0.01, 0.03) * 0.25
+
+
+def belly(rng, time=1.5):
+    """A stomach that complains: a low gurgle that wanders and gives up."""
+    count = length(time + 0.2)
+    level = bump(count, time * 0.45, time * 0.35, time * 0.22) * drift(rng, count, 7, 0.2, 1)
+    note = 92 + 75 * drift(rng, count, 3.5, 0, 1)
+    made = voice(note, (1, 0.7, 0.4, 0.25)) * level * 0.45
+    return made + shower(rng, count, bubbles(rng, 150, 520), 48 * level, 0.6) * 0.30

@@ -92,11 +92,12 @@ def boat(bank):
     bank.takes("oar_in", b.oar_in, 4, -28)
     bank.takes("oar_pull", b.oar_pull, 4, -28)
     bank.takes("boat_creak", b.creak, 4, -32)
+    bank.takes("hull_knock", b.hull_knock, 3, -27)
     bank.loop("hull_laps", b.hull_laps, -34)
     bank.takes("nail", b.nail, 4, -24)
     bank.takes("boat_sand", b.beached, 3, -24)
     bank.takes("sail_flap", b.flap, 4, -26)
-    bank.loop("sail", b.cloth, -31, flat=True)
+    bank.loop("sail", b.cloth, -34, flat=True)
 
 
 def works(bank):
@@ -111,6 +112,15 @@ def works(bank):
     bank.one("horn", b.horn, -27)
     bank.one("days_pass", n.days_pass, -29)
     bank.one("written", c.written, -31)
+    bank.takes("saw", c.saw, 4, -26)
+    bank.takes("braid", c.braid, 2, -29)
+    bank.takes("gourd_fill", c.gourd_fill, 2, -28)
+    bank.one("tool_breaks", c.tool_breaks, -23)
+    bank.takes("torn_wood", c.torn_wood, 3, -24)
+    bank.takes("torn_stone", c.torn_stone, 2, -23)
+    bank.takes("book_opens", c.book_opens, 2, -29)
+    bank.one("book_closes", c.book_closes, -30)
+    bank.takes("belly", c.belly, 2, -31)
 
 
 def hamlet(bank):
@@ -169,7 +179,12 @@ GROUPS = {
         ("stones_set", "Un rang de pierres"), ("planks_fall", "Un bordé de l'épave tombe"),
         ("pot_fill", "Remplir la marmite"), ("fire_takes", "Le grand feu prend"),
         ("log_cracks", "Une bûche éclate dans le grand feu"), ("horn", "Du large, une conque répond"),
-        ("days_pass", "Les jours filent"), ("written", "Noté dans le carnet")],
+        ("days_pass", "Les jours filent"), ("written", "Noté dans le carnet"),
+        ("torn_wood", "Démonter un ouvrage en bois"), ("torn_stone", "Démonter un ouvrage en pierre")],
+    "Les gestes de l'âge 0": [
+        ("saw", "Scier une planche à l'établi"), ("braid", "Tresser une corde"), ("gourd_fill", "Remplir la gourde"),
+        ("tool_breaks", "L'outil casse"), ("book_opens", "Ouvrir le carnet"), ("book_closes", "Le refermer"),
+        ("belly", "Le ventre gargouille")],
     "Le hameau (âge 1)": [
         ("flint", "Tailler la pierre"), ("dig", "Bêcher"), ("plant", "Planter"), ("pour", "Arroser"),
         ("clay", "Pétrir l'argile"), ("pot", "Poser une poterie"), ("kiln", "Le four d'argile"),
@@ -181,7 +196,7 @@ GROUPS = {
         ("stone_stands", "La pierre se dresse"), ("hamlet", "Le hameau au loin")],
     "La barque et le radeau": [
         ("oar_in", "La rame entre dans l'eau"), ("oar_pull", "La rame tire"),
-        ("boat_creak", "Le bois grince"), ("hull_laps", "Clapot contre la coque"),
+        ("boat_creak", "Le bois grince"), ("hull_knock", "La coque cogne"), ("hull_laps", "Clapot contre la coque"),
         ("nail", "Clouer une planche"), ("boat_sand", "La coque racle le sable"),
         ("sail_flap", "La toile claque"), ("sail", "La toile au vent")],
 }

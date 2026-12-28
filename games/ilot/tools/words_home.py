@@ -223,8 +223,8 @@ _WORDS = {
     # --- both feet on the sand
     "home.cabin": ("Il me faut absolument une cabane. J'ai encore la mer dans les os.",
                    "I absolutely need a cabin. I still have the sea in my bones."),
-    "home.ship": ("Servez-vous de mon bateau, l'épave, là-bas. Démontez-le, planche par planche.",
-                  "Use my ship, the wreck over there. Take it apart, plank by plank."),
+    "home.ship": ("Servez-vous de mon bateau, l'épave, là-bas. Démontez-le sans remords.",
+                  "Use my ship, the wreck over there. Take it apart without regrets."),
     "me.sad": ("Ça ne vous fait pas de peine ?", "Does it not make you sad?"),
     "home.second": ("Un peu. Mais une deuxième vie, tous les bateaux n'y ont pas droit.",
                     "A little. But not every ship is given a second life."),

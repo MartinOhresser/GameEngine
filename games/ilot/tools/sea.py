@@ -107,7 +107,7 @@ def sign():
 
 # --------------------------------------------------------------------------------------- the raft
 def raft():
-    """It drifts there, its yellow pennant up and its canvas clapping, heard from half way."""
+    """It drifts there, its yellow pennant up. Its canvas is heard from half way, then the water on its logs, close by."""
     x, z = RAFT
     there = there_while("raft_there")
     foam = {"water3d.Foam": {"width": 2.3, "depth": 2.6, "reach": 0.4}}
@@ -119,8 +119,13 @@ def raft():
             "collision3d.Box": {"width": 2.2, "height": 0.6, "depth": 2.6}, "collision3d.Solid": {}},
             maelle.raft_place(yaw=180), there),
         entity("raft_heard", {
-            "transform3d.Position": xyz(x, 2, z), "sound.Loop": {"sound": "sail", "fade": 2},
-            "sound3d.Source": {"full": 4, "reach": 70}}, there),
+            "transform3d.Position": xyz(x, 2, z), "sound.Loop": {"sound": "sail", "volume": 0.9, "fade": 2},
+            "sound3d.Source": {"full": 5, "reach": 70, "falloff": 1.4}}, there),
+        entity("raft_laps", {
+            "transform3d.Position": xyz(x, 0.2, z), "sound.Loop": {"sound": "hull_laps", "volume": 0.9, "fade": 2},
+            "sound.Repeat": {"sound": "boat_creak_1", "variants": 4, "field": "sound.Repeat.volume", "low": 0.02, "every": 8.5, "first": 3,
+                             "volume": 0.35, "pitch": 0.85, "pitch_spread": 0.08},
+            "sound3d.Source": {"full": 3, "reach": 22, "falloff": 1.3}}, there),
         # How far the player is, seated or not: a seated body is no moving one, and no Sensor notices it.
         entity("raft_near", tag("raft_near"), {
             "transform3d.Position": xyz(x, 0, z), "transform3d.Rotation": {},
@@ -197,7 +202,9 @@ def heard():
         *[entity(None, {"sound.Sound": {"sound": "boat_sand_1", "variants": 3, "action": action}})
           for action in ("boat_slid", "aground")],
         *[entity(None, {"sound.Sound": {"sound": "boat_creak_1", "variants": 4, "action": action}})
-          for action in ("boarded", "maelle_boards", "in_time")],
+          for action in ("boarded", "maelle_boards")],
+        # In rhythm the oars are felt to pull together; a whisper, or it is a machine all the way.
+        entity(None, {"sound.Sound": {"sound": "boat_creak_1", "variants": 4, "action": "in_time", "volume": 0.3, "pitch_spread": 0.12}}),
     ]
 
 
