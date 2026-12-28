@@ -18,7 +18,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, while_on
+from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
 
 
 class words:
@@ -198,15 +198,15 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
+        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
-        *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
+        *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
@@ -253,8 +253,12 @@ def one_at_a_time(entities):
 
 def away():
     """What puts it all away: a pause, the notebook open, and the moments the player is held still."""
-    return [entity("hud_away", tag("hud_away"), toggle("hud_off", "resume", action="pause", on=True, while_paused=True)),
-            entity(None, press("hold_still", "hud_off")), entity(None, press("let_go", "resume"))]
+    return [entity("hud_away", tag("hud_away"), toggle("hud_off", "resume", action="pause", on=True, while_paused=True),
+                   while_on("options", True)),      # (Escape closes the options, not the pause)
+            entity(None, press("hold_still", "hud_off")), entity(None, press("let_go", "resume")),
+            # Whatever happened, hunger and thirst are never away while one plays. (The wait does not run in a pause.)
+            entity(None, watch("hud_away", ON, "hud_lost", 1, once=False), while_on("held_still", True)),
+            entity(None, press("hud_lost", "resume", 12), while_on("held_still", True))]
 
 
 def paused():

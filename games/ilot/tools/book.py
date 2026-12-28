@@ -22,11 +22,11 @@ CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful
 COSTS = {
     "axe": {"wood": 1, "stone": 2}, "mallet": {"wood": 2, "stone": 1}, "rod": {"wood": 1, "rope": 1},
     "shelter": {"wood": 4, "leaf": 6}, "cabin": {"wood": 10, "leaf": 4}, **settle.TAKES, "house": ending.HOUSE,
-    "beacon": {"wood": ending.BEACON_WOOD}, "fire": {"wood": 2}, "spit": {"wood": 2}, "boat": beginning.BOAT,
+    "beacon": {"wood": ending.BEACON_WOOD}, "fire": {"wood": 2}, "spit": {"wood": 2}, "gourd": {"coconut": 1, "rope": 1}, "boat": beginning.BOAT,
 }
 # name: its category, the recipe that opens it, the action that does (either is enough)
 RECIPES = {
-    "axe": ("tools", None, None), "mallet": ("tools", "axe", "axe_made"), "rod": ("tools", "mallet", "mallet_made"),
+    "axe": ("tools", None, None), "mallet": ("tools", "axe", "axe_made"), "rod": ("tools", "mallet", "mallet_made"), "gourd": ("tools", None, "lights"),
     "shelter": ("buildings", "mallet", "mallet_made"), "cabin": ("buildings", "shelter", None),
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),

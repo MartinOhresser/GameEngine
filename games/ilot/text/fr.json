@@ -486,7 +486,6 @@
     "lacks.canvas": "{value}",
     "pile.dried": "{value} / 10",
     "pile.coconut": "{value} / 8",
-    "pile.water": "{value} / 14",
     "pile.wood": "{value} / 14",
     "options.controls.forward": "Avancer",
     "options.controls.back": "Reculer",
