@@ -512,6 +512,7 @@ _WORDS = {
     "think.broken.1": ("Rien ne dure, ici. À part le sable dans mes poches.", "Nothing lasts here. Except the sand in my pockets."),
     # --- the sites, and what is taken down
     "do.bring": ("Déposer sur le chantier", "Put it down on the site"),
+    "do.undo": ("Tout reprendre", "Take it all back"),
     "hud.site": ("Le chantier attend", "The site is waiting for"),
     "say.site_ready": ("Tout est là. Il n'y a plus qu'à taper.", "It is all here. Now for the hammering."),
     "say.site_hungry": ("Le maillet tape dans le vide. Il manque des matériaux.", "The mallet hits thin air. Materials are missing."),

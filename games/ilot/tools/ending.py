@@ -222,7 +222,7 @@ def rocks(start):
     x, z = start
     spots = [(x + 5, z + 7), (x + 1.5, z + 13), (x + 7.5, z + 14), (x + 3, z + 22), (x + 10, z + 23), (x - 4.5, z + 26), (x + 6, z + 29),
              (x, z + 32), (x + 3, z + 3.5), (x + 4, z - 57), (x + 2, z - 64), (x + 4, z - 70),
-             (x - 15, z - 24.5), (x - 13.5, z - 17), (x - 12, z - 37), (x - 9, z - 37.5), (x - 7.5, z - 46), (x - 11, z - 45)]     # (behind the camp)
+             (x - 15, z - 24.5), (x - 13.5, z - 17), (x - 12, z - 37), (x - 9, z - 37.5), (x - 14, z - 41.5), (x - 11, z - 45)]     # (behind the camp; the way past the wreck is left clear)
     return [entity(f"rock_{i + 1}", on_ground(at), tag(f"rock_{i + 1}"), {
         "transform3d.Rotation": {"yaw": 70 * i % 360},
         "renew.Spot": {"prefab": "rock", "after": SPLITS, "source": "walker", "away": 25, "spent": "strike3d.Sturdy.broken",

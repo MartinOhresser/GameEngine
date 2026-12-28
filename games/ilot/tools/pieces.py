@@ -154,7 +154,7 @@ HARD = {"wood": 10, "stone": 8}     # the blows, by their power, that take down 
 def site(name, ground, height, work, stages, parts, built, knock="knock", of="wood", tears=None):
     """Something built in stages, with what is brought to it. Around it, a zone that hands and mallet reach but that stops no
     one; each blow of the mallet puts its power into the work. Built, it is what it is made of (`of`): the hatchet, or the
-    pick, takes it down (`<name>_down`), and a part of what it took is given back."""
+    pick, takes it down (`<name>_down`), and a part of what it took is given back; what is only laid there comes back whole."""
     zone = {"transform3d.Position": {}, "transform3d.Attach": {}, "collision3d.Sensor": {},
             "collision3d.Box": {"width": ground[0], "height": 2 * height, "depth": ground[1]}}
     return {"schema_version": 1, "name": name, "components": {
@@ -162,7 +162,7 @@ def site(name, ground, height, work, stages, parts, built, knock="knock", of="wo
         "scatter3d.Clearing": {"radius": max(ground) / 2 + 0.6},
         "build3d.Site": {"stages": len(stages), "work": work, "width": ground[0], "depth": ground[1],
                          "supplied_action": "supplied", "lacking_action": "site_hungry", "stage_action": "stage_done", "built_action": built},
-        "build3d.Salvage": {"work": HARD[of], "carrier": "carried", "to": "stores", "action": f"{name}_down"},
+        "build3d.Salvage": {"work": HARD[of], "carrier": "carried", "to": "stores", "action": f"{name}_down", "whole": True},
         "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": knock},
         "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
         "parts": needs(*stages) + [

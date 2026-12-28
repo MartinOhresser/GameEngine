@@ -763,18 +763,25 @@ float bring_load(ecs::World& world, ecs::Entity self, const Bringer& bringer, ec
     return std::max(bringer.load, 0.0F) - room;
 }
 
-/// What a Site is made of, by resource: what was brought, and all that the stages done asked for.
-std::vector<std::pair<std::uint32_t, float>> made_of(ecs::World& world, ecs::Entity entity,
-                                                     const Site& site) {
-    std::vector<std::pair<std::uint32_t, float>> kinds;
+/// What a Site is made of, of one resource.
+struct MadeOf {
+    std::uint32_t kind = none;
+    float used = 0.0F; ///< all that the stages done asked for
+    float laid = 0.0F; ///< brought to the others
+};
+
+std::vector<MadeOf> made_of(ecs::World& world, ecs::Entity entity, const Site& site) {
+    std::vector<MadeOf> kinds;
     each_supply(world, entity, [&](const Supply& supply) {
-        const float units = supply.stage < site.stage ? std::max(supply.amount, supply.brought)
-                                                      : supply.brought;
-        auto of_kind = std::ranges::find(kinds, supply.kind, &std::pair<std::uint32_t, float>::first);
+        auto of_kind = std::ranges::find(kinds, supply.kind, &MadeOf::kind);
         if (of_kind == kinds.end()) {
-            of_kind = kinds.insert(kinds.end(), {supply.kind, 0.0F});
+            of_kind = kinds.insert(kinds.end(), {.kind = supply.kind});
         }
-        of_kind->second += units;
+        if (supply.stage < site.stage) {
+            of_kind->used += std::max(supply.amount, supply.brought);
+        } else {
+            of_kind->laid += supply.brought;
+        }
     });
     return kinds;
 }
@@ -800,20 +807,23 @@ void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salv
     const float low = std::clamp(rule.low, 0.0F, 1.0F);
     const float high = std::clamp(rule.high, low, 1.0F);
     auto* random = world.resource<Random>();
-    for (const auto& [kind, units] : made_of(world, entity, site)) {
+    for (const MadeOf& made : made_of(world, entity, site)) {
+        const float units = made.used + (rule.whole ? 0.0F : made.laid);
         const float draw = random == nullptr ? 0.0F : random->unit_float();
         float back = units * (low + ((high - low) * draw));
         if (rule.step > 0.0F) {
             back = std::floor((back / rule.step) + 0.5F) * rule.step;
         }
-        give_back(world, kind, std::min(back, units), first, rest);
+        back = std::min(back, units) + (rule.whole ? made.laid : 0.0F);
+        give_back(world, made.kind, back, first, rest);
     }
 }
 
 /// Takes a Site down and gives back a share of what it is made of.
 void demolish(ecs::World& world, ecs::Commands& commands, ecs::Entity self, const Bringer& bringer,
-              ecs::Entity site) {
+              ecs::Entity site, const Tools& tools) {
     if (const auto* rule = world.get<Salvage>(site); rule != nullptr) {
+        tools.raise(rule->action);
         salvage(world, site, *world.get<Site>(site), *rule, self);
         take_down(world, commands, site);
         return;
@@ -843,7 +853,7 @@ void bring_one(ecs::World& world, ecs::Commands& commands, ecs::Entity self, Bri
     Site& site = *world.get<Site>(entity);
     bringer.share = site.share;
     if (tools.pressed(bringer.demolish)) {
-        demolish(world, commands, self, bringer, entity);
+        demolish(world, commands, self, bringer, entity, tools);
         tools.raise(bringer.demolished_action);
         bringer.site = 0;
         return;

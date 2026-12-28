@@ -251,7 +251,7 @@ struct Bringer {
     [[nodiscard]] friend bool operator==(const Bringer&, const Bringer&) = default;
 };
 
-/// What taking a Site down (on this entity) gives back: of each resource it is made of (what its Supplies brought, and all they asked for at the stages done), a share drawn at random between low and high, rounded to a whole multiple of step (0: not rounded), given back to the stocks of the entity that answers to the tag.Tag carrier (none: the Bringer that demolishes), as far as its reserve.Load lets it, and what finds no room there to those of the entity that answers to to (none: it is lost). With neither (taken apart by work and no carrier) it all goes to to, else to the game's shared stocks. It is taken down by a Bringer's demolish (which then uses this share and not its refund), or by work: whatever takes it apart adds to effort (a blow of the right tool: a strike3d.Sturdy on a part of the Site, with a strike3d.Yield into this field), and once work of it has been put in (0: never that way) action is raised and the Site goes, with all its parts.
+/// What taking a Site down (on this entity) gives back: of each resource it is made of (what its Supplies brought, and all they asked for at the stages done), a share drawn at random between low and high, rounded to a whole multiple of step (0: not rounded), given back to the stocks of the entity that answers to the tag.Tag carrier (none: the Bringer that demolishes), as far as its reserve.Load lets it, and what finds no room there to those of the entity that answers to to (none: it is lost). With neither (taken apart by work and no carrier) it all goes to to, else to the game's shared stocks. It is taken down by a Bringer's demolish (which then uses this share and not its refund), or by work: whatever takes it apart adds to effort (a blow of the right tool: a strike3d.Sturdy on a part of the Site, with a strike3d.Yield into this field), and once work of it has been put in (0: never that way) the Site goes, with all its parts. action is raised either way. With whole, what was brought to the stages that are not done is given back as it is, with no share drawn: nothing was built with it yet.
 struct Salvage {
     float low = 0.2F;
     float high = 0.5F;
@@ -262,6 +262,7 @@ struct Salvage {
     std::uint32_t carrier = 4294967295U;
     std::uint32_t to = 4294967295U;
     std::uint32_t action = 4294967295U;
+    bool whole = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(low);
@@ -273,6 +274,7 @@ struct Salvage {
         hasher.add(carrier);
         hasher.add(to);
         hasher.add(action);
+        hasher.add(whole);
     }
 
     [[nodiscard]] friend bool operator==(const Salvage&, const Salvage&) = default;

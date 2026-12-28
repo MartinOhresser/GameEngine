@@ -859,6 +859,25 @@ TEST_CASE("build3d: taken down, a Salvage gives back a share of all the stages d
     CHECK(reserve::stock_of(world, stone)->amount == 1.0F); // half of 1, rounded up
 }
 
+TEST_CASE("build3d: a whole Salvage gives back all that was not built with yet, and says so") {
+    Yard yard;
+    auto& world = yard.scene.app.world();
+    build3d::Salvage rule;
+    rule.low = 0.0F;
+    rule.high = 0.0F;
+    rule.whole = true;
+    rule.action = 16;
+    CHECK(world.insert(yard.site, rule));
+    yard.item().stage = 1; // its first stage is done, of which nothing comes back
+    CHECK(world.insert(yard.scene.part(yard.site), build3d::Supply{1, wood, 10.0F, 3.0F}));
+    const float before = reserve::stock_of(world, wood)->amount;
+    yard.scene.run(2);
+    yard.scene.tap("demolish");
+    CHECK(!world.is_alive(yard.site));
+    CHECK(reserve::stock_of(world, wood)->amount == before + 3.0F);
+    CHECK(yard.scene.heard["supplied"] == 1); // (the 16th: any action does)
+}
+
 TEST_CASE("build3d: a Salvage gives its carrier what it can bear, and the rest to the store") {
     Yard yard;
     auto& world = yard.scene.app.world();

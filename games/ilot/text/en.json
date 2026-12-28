@@ -471,6 +471,7 @@
     "say.rod_broke": "The rod broke. The fish have heard.",
     "think.broken.1": "Nothing lasts here. Except the sand in my pockets.",
     "do.bring": "Put it down on the site",
+    "do.undo": "Take it all back",
     "hud.site": "The site is waiting for",
     "say.site_ready": "It is all here. Now for the hammering.",
     "say.site_hungry": "The mallet hits thin air. Materials are missing.",
@@ -553,6 +554,8 @@
     "gain.ate_nut": "A coconut, well earned",
     "gain.ate_raw": "Raw fish. It was still looking at me.",
     "gain.ate": "Less hungry",
-    "gain.drank": "Less thirsty"
+    "gain.drank": "Less thirsty",
+    "hud.key.home": "{key:home}",
+    "hud.pad.home": "B"
   }
 }

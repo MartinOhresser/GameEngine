@@ -83,7 +83,7 @@ def said(number, language):
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}", "hud.key.home": "{key:home}", "hud.pad.home": "B"}
 
 
 def works():
@@ -111,7 +111,9 @@ def works():
         "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     # What one has of it can be put down, as long as the key does nothing else.
     brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
-              *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held")]
+              *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held"),
+              # Nothing is built yet: it can still be given up (hands.building). Under what the site asks for.
+              *hud.prompt("do.undo", ("hud.key.home", "hud.pad.home"), "undoes", "build3d.Bringer.site", at=(0.5, 0.5), dy=206)]
     # The last thing it asks for, put down, is said.
     ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
              entity(None, press("site_fed", "site_ready", 3), while_on("all_there"))]

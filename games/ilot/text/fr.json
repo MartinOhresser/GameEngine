@@ -471,6 +471,7 @@
     "say.rod_broke": "La canne a cassé. Les poissons sont au courant.",
     "think.broken.1": "Rien ne dure, ici. À part le sable dans mes poches.",
     "do.bring": "Déposer sur le chantier",
+    "do.undo": "Tout reprendre",
     "hud.site": "Le chantier attend",
     "say.site_ready": "Tout est là. Il n'y a plus qu'à taper.",
     "say.site_hungry": "Le maillet tape dans le vide. Il manque des matériaux.",
@@ -553,6 +554,8 @@
     "gain.ate_nut": "Une noix de coco, bien méritée",
     "gain.ate_raw": "Du poisson cru. Il me regardait encore.",
     "gain.ate": "La faim s'éloigne",
-    "gain.drank": "La soif s'éloigne"
+    "gain.drank": "La soif s'éloigne",
+    "hud.key.home": "{key:home}",
+    "hud.pad.home": "B"
   }
 }

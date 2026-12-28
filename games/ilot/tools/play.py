@@ -210,7 +210,7 @@ class Player:
         here = self.body()[2]
         if (here - WRECK) * (z - WRECK) < 0 and min(here, z) < WRECK - 1:
             for one in ((WRECK + 6, WRECK - 6) if here > WRECK else (WRECK - 6, WRECK + 6)):
-                self.walks(14.5, one, 2)
+                self.walks(11.5, one, 1.5)
             self.around(x, z, near)
         return self.walks(x, z, near, tries)
 
@@ -429,7 +429,11 @@ def of_a_palm(p, kind, many):
         _, x, z, away = one
         had = amount(p, kind)
         for side in (1.3, -1.3):
-            p.go(x + math.cos(away) * side, z - math.sin(away) * side, 0.5).look(x, ground(x, z) + 0.15, z).wait(4).press("use", 2, 8)
+            try:
+                p.go(x + math.cos(away) * side, z - math.sin(away) * side, 0.5, 14)
+            except Unreachable:
+                pass            # (from where one is, then)
+            p.look(x, ground(x, z) + 0.15, z).wait(4).press("use", 2, 8)
             if amount(p, kind) > had:
                 break
         else:
@@ -561,7 +565,11 @@ def places_it(p, name, x, z, away, known=None):
 
 def brings(p, x, z, near):
     """Puts down on the site all that it takes of what is carried."""
-    p.go(x, z, near).look(x, ground(x, z) + 0.2, z).wait(6)
+    for closer in (0, 0.5, 1, 0):
+        p.go(x, z, near - closer).look(x, ground(x, z) + 0.2, z).wait(6)
+        if p.see("bears.build3d.Shortage.held"):
+            break
+        p.hold("move_x", 40, 1).wait(4)      # (from another side)
     for _ in range(40):
         if not p.see("bears.build3d.Shortage.held"):    # (from then on the key is for what lies there)
             break

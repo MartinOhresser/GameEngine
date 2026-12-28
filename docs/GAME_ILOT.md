@@ -88,13 +88,16 @@ Le retour au titre a son action à lui, `leave` : la pause demande la sauvegarde
 `play.py` lance `gerun --play` ([TESTING.md](TESTING.md#écrire-un-scénario-en-jouant--gerun---play)) et joue pour de vrai : il lit la position des choses, marche, vise, pêche, bâtit, répond à Maëlle, puis écrit les entrées qu'il a données. Après un changement de placement ou de réglage, on le relance au lieu de corriger des ticks à la main :
 
 ```
-python games/ilot/tools/play.py build/dev/runner/gerun            # tous
-python games/ilot/tools/play.py build/dev/runner/gerun first_palm # un seul
+python games/ilot/tools/play.py build/release/runner/gerun the_first_noon                    # jusqu'au premier repas
+python games/ilot/tools/play.py build/release/runner/gerun the_whole_age --trips             # tout l'âge, voyage par voyage
+python games/ilot/tools/play.py build/release/runner/gerun the_whole_age --from piles_up     # le même, depuis le grand feu
 ```
 
-Quatre scénarios courts jouent chacun un geste ou une matinée ; `the_rescue` joue le deuxième matin, du point jaune au retour de Maëlle ; `the_play_goes_on` et `the_play_goes_on_at_sea` quittent par la pause et reprennent, le second au milieu du lagon, Maëlle à bord ; `the_task_of_…` lui confient chacun une tâche (la cueillette est quittée et reprise en plein travail, la pêche passe une nuit) et `the_night_of_maelle` la fait dormir dans sa cabane ; `the_whole_age` va du titre à la fin (marqué `long`, laissé de côté par `--quick`).
+Il dit, étape par étape, la durée, les voyages, les palmiers abattus, l'attente, les outils cassés et la jauge la plus basse. Il n'enregistre un scénario qu'avec `--keep`. Chaque étape laisse sa partie sauvée dans `plays/`, à côté de `gerun` : `--from ÉTAPE` repart de là, tant que le jeu n'a pas changé depuis.
+
+`the_first_morning`, `the_first_noon` et `the_first_days` s'arrêtent au feu, au repas et à la première nuit ; `the_whole_age` va du titre à la fin. Les parties courtes d'avant les nouvelles règles (tâches de Maëlle, orage, évanouissements de `play_needs.py`) sont à réécrire quand les scénarios seront réenregistrés.
 
 ## Limites connues
 
 - Pas de commandes tactiles.
-- La durée pour un joueur n'est pas mesurée ; le robot, qui ne regarde rien, met moins de cinq minutes.
+- La durée pour un joueur n'est pas mesurée ; le robot, qui sait tout et n'hésite jamais, met environ 40 minutes.

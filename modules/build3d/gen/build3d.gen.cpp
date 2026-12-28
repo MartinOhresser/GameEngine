@@ -1038,6 +1038,8 @@ void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.to = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "action") {
             component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "whole") {
+            component.whole = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -1075,6 +1077,9 @@ std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world,
     }
     if (field == "action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "whole") {
+        return ::ge::app::Scalar{static_cast<bool>(component->whole)};
     }
     return std::nullopt;
 }
@@ -1122,10 +1127,14 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "whole") {
+        component->whole = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_7_fields{{{"low", "f32", "", false}, {"high", "f32", "", false}, {"step", "f32", "", false}, {"work", "f32", "", false}, {"effort", "f32", "", false}, {"worked", "f32", "", false}, {"carrier", "u32", "tag", false}, {"to", "u32", "tag", false}, {"action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_7_fields{{{"low", "f32", "", false}, {"high", "f32", "", false}, {"step", "f32", "", false}, {"work", "f32", "", false}, {"effort", "f32", "", false}, {"worked", "f32", "", false}, {"carrier", "u32", "tag", false}, {"to", "u32", "tag", false}, {"action", "u32", "action", false}, {"whole", "bool", "", false}}};
 
 void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

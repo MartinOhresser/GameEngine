@@ -497,7 +497,10 @@ def thread():
         entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("has_cabin", False, "was_lit")),
         flag("first_day_over", "asks_for_boat"),
         # What stands (the families say it of what may stand several times).
-        *[entity(None, press(f"{name}_down", "torn_down")) for name in book.PLANS],
+        *[entity(None, press(f"{name}_down", "comes_down", 3)) for name in book.PLANS],
+        # (a site given up before it was built is no loss)
+        entity(None, press("comes_down", "torn_down"), while_on("given_up", True)),
+        flag("given_up", "site_undone", "given_up_told"), entity(None, press("site_undone", "given_up_told", 20)),
         flag("has_beacon", "beacon_built", "beacon_down"), flag("night_falls", "beacon_waited"),
     ]
 

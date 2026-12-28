@@ -206,7 +206,7 @@ def changing():
         entity("scout", tag("scout"), {"transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
                                        "build3d.Bringer": {"range": 3.8}}, at(*TOOLS)),
         *[entity(name, tag(name), {"toggle.Toggle": {}}, bind(f"build3d.Bringer.{field}", "toggle.Toggle.on", "scout", low=low))
-          for name, field, low in (("site_there", "site", 0), ("site_done", "share", 0.9999))],
+          for name, field, low in (("site_there", "site", 0), ("site_done", "share", 0.9999), ("site_begun", "share", 1e-4))],
         entity(None, watch("scout", "build3d.Bringer.site", "sees_site", 1, 1e30, once=False)),
         entity(None, watch("scout", "build3d.Bringer.share", "sees_site", -1, 0.9999, once=False)),
         entity(None, watch("scout", "build3d.Bringer.site", "leaves_site", -1, 0.5, once=False)),
@@ -246,6 +246,9 @@ def building():
         # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at. What lies on the
         # ground of a site is not looked at while one has something for it: one puts that down first.
         entity("bearer", tag("bearer"), at_the_eye, {"build3d.Bringer": {"range": 3.4}}),
+        # Before the first blow of the mallet, a site is given up as its plan is: all that lies there comes back.
+        entity("undoes", tag("undoes"), at_the_eye, {"build3d.Bringer": {"range": 3.4, "demolish": "home", "demolished_action": "site_undone"}},
+               while_on("site_there", False, "site_begun", True)),
         entity("bears", tag("bears"), {"build3d.Shortage": {"from": "bearer"}}),
         entity(None, bind("build3d.Shortage.held", "interact3d.Aim.range", "bears", "eye", low=0, high=0.5, out_low=3.2, out_high=0)),
         entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),

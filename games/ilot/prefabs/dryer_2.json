@@ -17,7 +17,7 @@
       "stage_action": "stage_done",
       "built_action": "dryer_built_2"
     },
-    "build3d.Salvage": {"work": 10, "carrier": "carried", "to": "stores", "action": "dryer_down_2"},
+    "build3d.Salvage": {"work": 10, "carrier": "carried", "to": "stores", "action": "dryer_down_2", "whole": true},
     "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
   },
