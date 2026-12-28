@@ -36,6 +36,7 @@ FAR = 10000                     # hours: what days.py makes the sun go towards
 EVENING = 17.4                  # the hour of the house: the sun is low
 DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
+    "beacon.why_food": ("De quoi tenir à deux, en attendant une réponse.", "Enough for two, until someone answers."),
     "say.no_week": ("Pas encore. Il faut d'abord de quoi manger une semaine dans la réserve.", "Not yet. A week of food has to be in the stores first."),
 }
 
@@ -84,6 +85,30 @@ def beacon():
             burning, y=3.2),
         *atmosphere.great_fire(),
     ], "beacon_built")
+
+
+def told():
+    """Whether there is enough of each thing it takes, put by or brought to its site already (beacon_has_<kind>), and of all
+    of them (beacon_ready): Maelle says it (words_home.BEACON)."""
+    made = []
+    for kind, many in BEACON.items():
+        name, lacks = f"beacon_{kind}", f"beacon_lacks_{kind}"
+        made += [
+            entity(name, tag(name), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": name}}),
+            entity(None, {"stats.Modifier": {"stat": name}}, bind(AMOUNT, "stats.Modifier.add", f"stores_{kind}", copy=True)),
+            entity(lacks, tag(lacks), {"build3d.Shortage": {"from": "beacon", "kind": kind}}),
+            entity(None, {"stats.Modifier": {"stat": name}, "transform2d.Disabled": {}}, while_on("beacon_sited"),
+                   bind("build3d.Shortage.needed", "stats.Modifier.add", lacks, high=many, out_low=many, out_high=0)),
+        ]
+    for kind, number, many in (*((kind, f"beacon_{kind}", many) for kind, many in BEACON.items()), ("food", "food_stored", stores.WEEK)):
+        has = f"beacon_has_{kind}"
+        made += [flag(has, f"{has}_on", f"{has}_off"), entity(None, watch(number, VALUE, f"{has}_on", many, once=False)),
+                 entity(None, watch(number, VALUE, f"{has}_off", -1, many - 0.01, once=False)),
+                 entity(None, {"stats.Modifier": {"stat": "beacon_kinds", "add": 1}, "transform2d.Disabled": {}}, while_on(has))]
+    return made + [
+        entity("beacon_kinds", tag("beacon_kinds"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "beacon_kinds"}}),
+        flag("beacon_ready", "beacon_all", "beacon_not_all"), entity(None, watch("beacon_kinds", VALUE, "beacon_all", len(BEACON) + 1, once=False)),
+        entity(None, watch("beacon_kinds", VALUE, "beacon_not_all", -1, len(BEACON), once=False))]
 
 
 def answer(start):
@@ -323,4 +348,4 @@ def prefabs():
 
 
 def everything(start):
-    return [*answer(start), *welcome(start), *rocks(start), *building(), *gathering(), *lapse(start)]
+    return [*told(), *answer(start), *welcome(start), *rocks(start), *building(), *gathering(), *lapse(start)]

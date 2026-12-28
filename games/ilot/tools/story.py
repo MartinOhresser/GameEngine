@@ -497,6 +497,7 @@ def thread():
         entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("has_cabin", False, "was_lit")),
         flag("first_day_over", "asks_for_boat"),
         # What stands (the families say it of what may stand several times).
+        *[entity(None, press(f"{name}_down", "torn_down")) for name in book.PLANS],
         flag("has_beacon", "beacon_built", "beacon_down"), flag("night_falls", "beacon_waited"),
     ]
 

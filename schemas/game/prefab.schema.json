@@ -9006,6 +9006,27 @@
             },
             "ready": {
               "type": "boolean"
+            },
+            "places": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "leaf": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "leaves": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "opening": {
+              "type": "number"
+            },
+            "opened": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -9191,6 +9212,11 @@
             },
             "on_focus": {
               "type": "boolean"
+            },
+            "except": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -9212,6 +9238,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "known": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -9250,6 +9279,16 @@
               "maximum": 4294967295
             },
             "when": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "only": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "except": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -23982,6 +24021,27 @@
                   },
                   "ready": {
                     "type": "boolean"
+                  },
+                  "places": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaf": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaves": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "opening": {
+                    "type": "number"
+                  },
+                  "opened": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -24167,6 +24227,11 @@
                   },
                   "on_focus": {
                     "type": "boolean"
+                  },
+                  "except": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -24188,6 +24253,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "known": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -24226,6 +24294,16 @@
                     "maximum": 4294967295
                   },
                   "when": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "only": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "except": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

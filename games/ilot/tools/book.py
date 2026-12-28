@@ -43,6 +43,8 @@ MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "spit": "spit"}
 IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
+# The page of the great work of the age (gamekit.recipes): what it takes, what must be in the stores, its site.
+AGE = {"category": "age", "takes": COSTS["beacon"], "holds": ["food"], "why": "beacon.why_food", "stock": "stores_{}", "site": "beacon", "begun": "beacon_sited"}
 MOST = max(len(cost) + (name in FOOD) for name, cost in COSTS.items())       # lines of the longest recipe
 
 WORDS = {
@@ -92,7 +94,7 @@ def prefabs(things):
 def screen(kit, hud):
     """The notebook, open on two pages, and the box of what is followed. Before kit.pause, and before hud.save_art."""
     made = recipes.screen(kit, CATEGORIES, BOOK, places=6, lines=MOST, atlas="hud_thing",
-                          blocked=("pause",), corner=False, found="book_at_hand", paper=hud, sketches="hud_sketch", ticks=False)
+                          blocked=("pause",), corner=False, found="book_at_hand", paper=hud, sketches="hud_sketch", ticks=False, work=AGE)
     for one in made:
         name, parts = one.get("name"), one["components"]
         # The rest of the screen is put away under it, and comes back as it does after a pause.
