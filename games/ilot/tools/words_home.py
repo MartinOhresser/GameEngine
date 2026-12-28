@@ -144,8 +144,8 @@ THOUGHTS = {
     "got_book": "think_notebook", "plans_shelter": "think_palace", "shelter_built": "think_shelter", "cabin_placed": "think_cabin", "cabin_built": "think_walls",
     "evening_nears": "think_dusk", "night_comes": "think_night",        # there is no clock on the screen
     "sees_sign": "think_sign", "boat_built": "think_sail", "boarded": "think_raft",
-    "home_told": "think_settle", **{f"begin_{work}": f"think_{work}" for work in ("cabin_two", "rainwater", "dryer", "week", "tasks")},
-    "all_settled": "think_beacon", "welcomed": "think_house", "age_ends": "think_end",
+    "home_told": "think_settle", **{f"begin_{work}": f"think_{work}" for work in ("cabin_two", "rainwater", "dryer", "tasks")},
+    "she_thanked": "think_beacon", "beacon_placed": "think_week", "welcomed": "think_house", "age_ends": "think_end",
     "first_shell": "think_shell", 
     "spring_seen": "think_spring", "pot_filled": "think_pot", "first_drink": "think_drunk",
     "found_bowl": "think_bowl_two", "found_letter": "think_letter",     # what the wreck gives, beside its planks
@@ -155,7 +155,7 @@ THOUGHTS = {
     "summit_reached": "think_summit",
     "first_dried": "think_dried",
     "task_begun": "think_helped", "task_done": "think_pile",
-    "week_ready": "think_stored",
+    "beacon_has_food_on": "think_stored",   # a week of meals put by
     "raft_answers": "think_answer", "raft_lands": "think_basile",         # the great fire burns, a light answers
     "first_wall": "think_wall",
     "tool_broke": "think_broken",           # the first tool that wears out
@@ -166,7 +166,7 @@ CHATTER = {
     **sea.CHATTER, "load_1": "wreck_first", "cabin_two_placed": "cabin_two_here", "cabin_two_half": "cabin_two_nail",
     "rainwater_built": "rainwater_done", "dryer_built": "dryer_done", "week_half": "week_half",
     "beacon_built": "beacon_high", "lights_beacon": "beacon_back",
-    "half_the_stones": "snores", "house_placed": "house_sixty", "house_half": "house_half",
+    "three_wake": "snores", "house_placed": "house_sixty", "house_half": "house_half",
 }
 # action: what she says as she puts down what she brings, each time
 RETURNS = {"brings_wood": "back_wood", "brings_pick": "back_pick", "brings_fish": "back_fish", "brings_nothing": "back_empty"}
