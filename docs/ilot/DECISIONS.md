@@ -154,7 +154,7 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **Une tâche continue** : elle refait le trajet jusqu'à ce qu'on lui demande autre chose, ou de se reposer. On peut lui parler n'importe où, elle s'arrête pour répondre ; ce qu'elle porte est toujours déposé d'abord.
 - **Où et combien** : le bois au tronc couché, au nord du camp (2 par voyage) ; une noix de coco et 2 palmes au petit palmier du sud ; un poisson au bord de l'eau. Un voyage dure de 55 à 80 secondes : elle aide, sans remplacer le joueur.
 - **Le dépôt** est à la caisse du camp, avec un panier. Le compteur du joueur monte au moment où elle y arrive.
-- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
+- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle s'arrête au pied des marches, se met dans l'axe, monte tout droit et passe la porte ; elle ne disparaît qu'à l'intérieur. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
 - **Son coup de main n'est pas obligatoire** : la ligne de l'objectif se coche au premier retour, mais l'étape finit sans elle.
 - **Ses phrases de retour** ne se disent que si le joueur est à moins de 14 mètres, et au plus toutes les 90 secondes.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 4).
