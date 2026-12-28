@@ -1489,6 +1489,10 @@
       "oar_left",
       "maelle",
       "maelle_model",
+      "gull_1_bird",
+      "gull_2_bird",
+      "gull_3_bird",
+      "gull_4_bird",
       "plan_shelter",
       "plan_cabin",
       "plan_beacon",
@@ -1767,7 +1771,8 @@
       "fishes",
       "carries",
       "basile_waves",
-      "basile_stands"
+      "basile_stands",
+      "gull_flight"
     ],
     "grid": [
       "heights",
@@ -1936,7 +1941,10 @@
     "prefabs/wreck.json",
     "prefabs/boat.json",
     "prefabs/maelle.json",
-    "prefabs/gulls.json",
+    "prefabs/gull_1.json",
+    "prefabs/gull_2.json",
+    "prefabs/gull_3.json",
+    "prefabs/gull_4.json",
     "prefabs/plan_shelter.json",
     "prefabs/plan_cabin.json",
     "prefabs/plan_beacon.json",

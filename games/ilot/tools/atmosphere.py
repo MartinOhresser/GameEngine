@@ -93,6 +93,39 @@ def steps_of(who, pitch=1.12):
 
 
 # --------------------------------------------------------------------------------------- the birds
+# Each gull on a circle of its own: where its middle is from that of the bay (x, z), how wide, how high, the ticks it takes (below 0: the
+# other way round), where it starts (degrees), how far it rises and sinks. The first one is the one that is heard.
+GULLS = [((-4, 8), 22, 11, 1300, 200, 2.5), ((26, 34), 32, 20, -1900, 130, 4), ((-16, 22), 19, 24, 1250, 250, 3), ((4, -30), 17, 13, -1100, 60, 2)]
+FLIGHT = "gull_flight"          # their set of animations: a few beats, then they glide
+
+
+def gull(number):
+    """A gull that turns on its circle, leaning into it, a little higher then a little lower."""
+    _, far, up, ticks, start, rises = GULLS[number]
+    left = ticks > 0
+    return {"schema_version": 1, "name": f"gull_{number + 1}", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {"yaw": start},
+        "tween2d.Track": {"field": "transform3d.Rotation.yaw", "smooth": False, "keys": 2, "t0": 0, "v0": start,
+                          "t1": abs(ticks), "v1": start + (360 if left else -360), "loop": True}},
+        "parts": [entity(f"gull_{number + 1}_bird", tag(f"gull_{number + 1}_bird"), {
+            "transform3d.Position": {},
+            "transform3d.Attach": {**xyz(0, up, far), "around": False, "yaw": 90 if left else -90, "roll": -16 if left else 16},
+            "tween2d.Track": {"field": "transform3d.Attach.y", "keys": 3, "t0": 0, "v0": up, "t1": 700 + 90 * number, "v1": up + rises,
+                              "t2": 1500 + 130 * number, "v2": up, "loop": True},
+            "model3d.Model": {"model": "mouette_vol", "scale": 2.3}, "animation3d.Animator": {"set": FLIGHT, "speed": 0.92 + 0.07 * number}})]}
+
+
+def flock(bay):
+    """The gulls over the bay; the cries come from the first of them, wherever it is."""
+    return [
+        *[{"name": f"gull_{n + 1}", "prefab": f"gull_{n + 1}", "components": {"transform3d.Position": xyz(bay[0] + one[0][0], 0, bay[1] + one[0][1])}}
+          for n, one in enumerate(GULLS)],
+        entity(None, {"animation3d.Clip": {"set": FLIGHT, "animation": "voler", "scatter": True}}),
+        *[entity(f"gulls_heard_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "gull_1_bird", "heard_gulls", copy=True))
+          for axis in "xyz"],
+    ]
+
+
 def birds(gulls, jungle):
     """Gulls over the bay by day; doves in the trees; at night, one bird that calls from far off."""
     made = []
@@ -101,7 +134,7 @@ def birds(gulls, jungle):
             ("doves", jungle, 9, "bird_dove_1", 3, 37, 11, 0.8, 120, True), ("night_bird", jungle, 9, "bird_night_1", 3, 19, 8, 0.9, 120, False)):
         follows, keys = ambiance.by_the_hour(f"heard_{name}", lambda night: {
             "sound__Repeat": again(sound, every, many, loud * (night if not by_day else 1 - night), first)["sound.Repeat"]})
-        made += [entity(f"heard_{name}", on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
+        made += [entity(f"heard_{name}", *([tag("heard_gulls")] if name == "gulls" and "tag.Tag" not in follows else []), on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
                         {part.replace("__", "."): fields for part, fields in follows.items()}, while_on("raining", True)), *keys]
     return made + [once("bird_warbler_1", "dawn", 3, 0.9), once("bird_dove_1", "dusk", 3, 0.8)]
 
@@ -438,5 +471,5 @@ def weathered(around):
 
 
 def everything(start, wreck_at, spring_at, jungle, night, raft_from):
-    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(),
+    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *flock((start[0] + 26, start[1] - 30)), *front(night), *rain(), *lightning(),
             *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]

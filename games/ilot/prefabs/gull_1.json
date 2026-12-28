@@ -1,0 +1,42 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "gull_1",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {"yaw": 200},
+    "tween2d.Track": {
+      "field": "transform3d.Rotation.yaw",
+      "smooth": false,
+      "keys": 2,
+      "t0": 0,
+      "v0": 200,
+      "t1": 1300,
+      "v1": 560,
+      "loop": true
+    }
+  },
+  "parts": [
+    {
+      "name": "gull_1_bird",
+      "components": {
+        "tag.Tag": {"tag": "gull_1_bird"},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 11, "z": 22, "around": false, "yaw": 90, "roll": -16},
+        "tween2d.Track": {
+          "field": "transform3d.Attach.y",
+          "keys": 3,
+          "t0": 0,
+          "v0": 11,
+          "t1": 700,
+          "v1": 13.5,
+          "t2": 1500,
+          "v2": 11,
+          "loop": true
+        },
+        "model3d.Model": {"model": "mouette_vol", "scale": 2.3},
+        "animation3d.Animator": {"set": "gull_flight", "speed": 0.92}
+      }
+    }
+  ]
+}
