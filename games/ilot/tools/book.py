@@ -31,7 +31,7 @@ RECIPES = {
     "shelter": ("buildings", "mallet", "mallet_made"), "cabin": ("buildings", "shelter", None),
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),
-    "boat": ("useful", None, "sees_sign"),      # someone is out there
+    "boat": ("useful", None, "boat_seen"),      # it lies by the wreck
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"), "beacon": ("useful", None, "all_settled"),
 }
 TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once

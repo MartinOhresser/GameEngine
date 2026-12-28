@@ -3976,6 +3976,107 @@
    ]
   },
   {
+   "name": "abri_batons_a",
+   "about": "The shelter's first stage: four forked posts and the two poles they carry.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_a.glb",
+       "triangles": 592
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.184
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.083
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons_b",
+   "about": "The shelter's second stage: the frame with its rafters and its standing sticks, no roof yet.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_b.glb",
+       "triangles": 2192
+      },
+      {
+       "file": "abri_batons_b.lod1.glb",
+       "triangles": 2192
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.252
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.121
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons",
+   "about": "The first shelter, finished: standing sticks and a roof of broad leaves, open to the front\n    (+z), 2.8 m between its front posts and 1.9 m high there. Stages: abri_batons_a, abri_batons_b.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons.glb",
+       "triangles": 3348
+      },
+      {
+       "file": "abri_batons.lod1.glb",
+       "triangles": 2756
+      }
+     ],
+     "min": [
+      -1.913,
+      -0.171,
+      -1.677
+     ],
+     "max": [
+      1.949,
+      2.137,
+      1.283
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "fumoir",
    "about": "The smokehouse: a small plank house on stones under thatch, its door ajar on the fish hanging\n    over the embers (node 'lumiere'), a louvre for the smoke on the ridge, a rack of smoked fish\n    and firewood outside. Sockets 'porte' and 'fumee'.",
    "tags": [

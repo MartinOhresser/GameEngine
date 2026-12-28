@@ -32,6 +32,8 @@ LOADED = 1.1                                    # metres a second, with a basket
 BEFORE = 90 * 60                                # ticks between two things she says as she comes back
 STEPS, INSIDE = 4.6, 0.6                        # metres from the middle of her cabin to the foot of its steps, and to where she sleeps
 
+LINES_UP, CLIMBS = 170, 150                     # ticks: the most she takes to stand before them, and to be inside from there
+
 TRADES = ["rest", "wood", "pick", "fish"]
 # trade: (the store it fills, how many a round, seconds for each, where she stands, what she looks at, mood)
 WORK = {
@@ -323,14 +325,18 @@ def nights():
         flag("she_enters", "she_is_at_door", "morning_comes"),
         entity(None, watch("her_door", "jobs.Workplace.working", "she_is_at_door", 1, once=False), while_on("she_turns_in")),
         # First right before the steps, for the way in between the rails is narrow; then straight in.
-        entity(None, press("she_is_at_door", "she_faces_it", 3)), entity(None, press("she_is_at_door", "she_climbs", 170)),
+        # There, she climbs at once; should something keep her from it, she climbs from where she is.
+        entity(None, press("she_is_at_door", "she_faces_it", 3)), flag("she_lines_up", "she_takes_aim", "she_climbs"),
+        entity(None, press("she_faces_it", "she_takes_aim", 4)),
+        entity(None, watch("maelle", "fps3d.WalkTo.arrived", "she_climbs", 1, once=False), while_on("she_lines_up")),
+        entity(None, press("she_is_at_door", "she_waited", LINES_UP)), entity(None, press("she_waited", "she_climbs"), while_on("she_lines_up")),
         entity(None, press("she_climbs", "she_steps_in"), while_on("she_enters")),
         *[entity(None, on(action, "maelle_spot", axis, 0, **{"from": place, "from_field": axis}))
           for action, place in (("she_faces_it", "her_door"), ("she_steps_in", "her_room")) for axis in (X, Z)],
         *[entity(None, on(action, "maelle", f"fps3d.WalkTo.{field}", value)) for field, near, usual in (("stop", 0.1, 0.3), ("slack", 0, 0.5))
           for action, value in (("she_faces_it", near), ("she_steps_in", usual), ("morning_comes", usual))],
         # Who sleeps may bring the morning before she is in: she then stays out, and is seen.
-        entity(None, press("she_is_at_door", "she_may_fade", 380)), entity(None, press("she_may_fade", "she_fades"), while_on("she_enters")),
+        entity(None, press("she_steps_in", "she_may_fade", CLIMBS)), entity(None, press("she_may_fade", "she_fades"), while_on("she_enters")),
         entity(None, press("she_fades", "she_may_be_in", 40)), entity(None, press("she_may_be_in", "she_is_inside"), while_on("she_enters")),
         entity(None, press("morning_comes", "she_is_seen", 50)), entity(None, on("she_is_seen", "maelle_model", alpha, 1)),
         flag("she_is_in", "she_is_inside", "morning_comes"),
