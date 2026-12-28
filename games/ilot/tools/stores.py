@@ -28,6 +28,7 @@ WORDS = {                           # said here until words_home.py says it
         ("dried", "du poisson séché", "dried fish"))},
     "do.stick": ("Ramasser le bâton", "Pick up the stick"),
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
+    "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
     "say.too_loaded": ("Trop chargé pour en prendre plus", "Too loaded to take any more"),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }

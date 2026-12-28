@@ -3,10 +3,12 @@ with the hatchet, build with the mallet, fish, choose where to build. Assembled 
 two buttons do it all: E uses what is looked at, the left button works with what is held."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 from kit import bind, entity, goes, held, on, on_screen, press, rect, rgb, tag, text, toggle, watch, while_on
 
+MODELS = Path(__file__).resolve().parent.parent / "models"
 GESTURES = Path(__file__).resolve().parent.parent.parent / "gestes3d"
 _found = importlib.util.spec_from_file_location("gestures", GESTURES / "tools" / "make_assets.py")
 gestures = importlib.util.module_from_spec(_found)
@@ -17,6 +19,7 @@ import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod", "mallet", "pick"]
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick"]  # what the hands are at
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
@@ -87,6 +90,37 @@ def hatchet():
         *[entity(None, tag("edge"), {"strike3d.Edge": {"material": kind, "power": power}}, held("axe"))
           for kind, power in (("wood", 2), ("built_wood", 1), ("frame", 1), ("trunk", 0), ("works", 0))],
     ]
+
+
+USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12}     # what each does before it breaks
+WEARS = {"axe": "struck", "pick": "picked", "mallet": "hammered", "rod": "caught"}
+
+
+def wear():
+    """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
+    return [entity(None, tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
+        "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broken"}}) for tool, action in WEARS.items()]
+
+
+def pick():
+    """The pick: the stroke of the hatchet, straighter; it splits stone, and does nothing to wood."""
+    model, renamed = "pioche_vue" if (MODELS / "pioche_vue.glb").exists() else "hachette_pierre_vue", {"arm": "pick_arm", "edge": "point", "struck": "picked", "axe_glances": "glanced"}
+    made = json.loads(json.dumps(hatchet()))
+    made = [one for one in made if "strike3d.Edge" not in one["components"]]
+
+    def named(node):
+        if isinstance(node, dict):
+            return {key: named(value) for key, value in node.items()}
+        if isinstance(node, list):
+            return [named(value) for value in node]
+        return ("pick" + node[3:] if node[:3] == "axe" and node not in renamed else renamed.get(node, node)) if isinstance(node, str) else node
+
+    made = named(made)
+    for one in made:
+        if one["name"] == "pick":
+            one["components"]["model3d.Model"]["model"] = model
+    return made + [entity(None, tag("point"), {"strike3d.Edge": {"material": kind, "power": power}}, held("pick"))
+                   for kind, power in (("stone", 1), ("built_stone", 1), ("wood", 0), ("built_wood", 0), ("frame", 0), ("trunk", 0), ("works", 0), ("stone", 0), ("built_stone", 0))]
 
 
 def fishing():
@@ -227,6 +261,18 @@ def building():
     ]
 
 
+WHEEL = ["axe", "pick", "mallet", "rod"]
+
+
+def after(tool, others):
+    """next_tool with this one in hand: the first of the others that one has (a chain of askings, one a tool)."""
+    asked, made = f"after_{tool}", [entity(None, press("next_tool", f"after_{tool}"), {"phase.ActiveIn": {"phases": [tool, *(["empty"] if tool == "rod" else [])]}})]
+    for other in others:
+        made += [entity(None, goes(asked, TOOLS, other), while_on(f"has_{other}")), entity(None, press(asked, f"{asked}_not_{other}"), while_on(f"has_{other}", True))]
+        asked = f"{asked}_not_{other}"
+    return made
+
+
 def choosing():
     """One key for each tool, and one that goes from one to the next, among those already made."""
     takes = [
@@ -235,13 +281,15 @@ def choosing():
         entity("talk_puts_down", goes("talk", TOOLS, "empty")),
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
         entity("axe_made_taken", goes("axe_made", TOOLS, "axe")),
+        entity("pick_made_taken", goes("pick_made", TOOLS, "pick")), entity("take_pick", goes("take_pick", TOOLS, "pick"), while_on("has_pick")),
+        entity("take_mallet", goes("take_mallet", TOOLS, "mallet"), while_on("has_mallet")),
         entity("rod_made_taken", goes("rod_made", TOOLS, "rod")),
         # Seen for a moment: from then on it comes when it is needed.
         entity("mallet_made_taken", goes("mallet_made", TOOLS, "mallet")), entity(None, press("mallet_made", "axe_due", 150)),
         entity("take_axe", goes("take_axe", TOOLS, "axe"), while_on("has_axe")),
         entity("take_rod", goes("take_rod", TOOLS, "rod"), while_on("has_rod")),
-        entity("next_is_rod", goes("next_tool", ["axe", "mallet"], "rod"), while_on("has_rod")),
-        entity("next_is_axe", goes("next_tool", ["empty", "rod"], "axe"), while_on("has_axe")),
+        # Around the tools one has: from each, the first there is after it.
+        *[one for at, order in enumerate(WHEEL) for one in after(order, WHEEL[at + 1:] + WHEEL[:at])],
     ]
     # Broken, a tool leaves the hand empty.
     return takes + [entity(None, goes(f"{tool}_gone", [tool], "empty")) for tool in ("axe", "pick", "mallet", "rod")]
@@ -289,6 +337,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *mallet(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pick(), *wear(), *mallet(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
 
 

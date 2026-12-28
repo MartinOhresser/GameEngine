@@ -387,9 +387,25 @@ PIECES = (("wood", "put_wood_1", 3, 0.8), ("stick", "put_wood_1", 3, 0.5), ("pla
           ("dried", "basket_1", 3, 0.9))
 
 
+# (an action, what is heard of it, how many variants, how loud, its pitch): what the hands of the first age do.
+GESTURES = (("saws", "saw_1", 4, 0.9, 1), ("planks_made", "put_wood_1", 3, 0.8, 1), ("braids", "braid_1", 2, 1, 1),
+            ("site_fed", "put_wood_1", 3, 0.7, 0.92), ("stocked", "basket_1", 3, 0.7, 1), ("unstocked", "take_wood_1", 3, 0.5, 1),
+            ("tool_broke", "tool_breaks", 1, 1, 1), ("torn_wood", "torn_wood_1", 3, 1, 1), ("torn_stone", "torn_stone_1", 2, 1, 1),
+            ("torn_fire", "torn_wood_1", 3, 0.7, 1.15), ("gourd_filled", "gourd_fill_1", 2, 1, 1), ("gourd_drunk", "drink_1", 2, 0.9, 1.08),
+            ("gourd_empty", "gourd_fill_1", 2, 0.3, 1.5), ("drinks_spring", "drink_1", 2, 1, 1), ("belly_aches", "belly_1", 2, 1, 1))
+
+
+def notebook():
+    """The notebook is heard as it opens, and as it closes, whatever closed it: it stops the game, so that the times it was
+    opened are only seen to grow once the game goes on."""
+    return [once("book_opens_1", "open_book", 2, 1, 1, 0.04, while_on("craft_book"), name="book_opens"),
+            entity("book_closes", {"sound.OnChange": {"sound": "book_closes", "source": "craft_book", "field": "toggle.Toggle.times", "volume": 1}})]
+
+
 def hands():
     """What is put down sounds as what it is, and what is refused says so."""
     return [
+        *[once(sound, action, many, volume, pitch, name=f"heard_{action}") for action, sound, many, volume, pitch in GESTURES], *notebook(),
         *[entity(f"puts_{kind}", {"sound.OnChange": {"sound": sound, "variants": many, "source": kind, "field": "reserve.Reserve.amount",
                                                      "falls": True, "volume": volume, "pitch_spread": 0.06}}, while_on("rests_hands", True))
           for kind, sound, many, volume in PIECES],
@@ -398,7 +414,10 @@ def hands():
         *[once("step_done", action, 1, 0.25, spread=0) for action in (
             "her_cabin_built", "rainwater_built", "dryer_built", "bench_built", "beacon_built")],
         *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep")],
-        once("boat_creak_1", "bump", 4, 1.2, 0.8), once("leaves_laid_1", "lies_down", 3, 0.6, 0.85),
+        # A hull that leans on something says so at every tick: it knocks once, then again a while later.
+        flag("hull_leans", "hull_knocks", "hull_rests"), entity(None, press("bump", "hull_knocks"), while_on("hull_leans", True)),
+        entity(None, press("hull_knocks", "hull_rests", 70)), once("hull_knock_1", "hull_knocks", 3, 0.9, 1.0, 0.08),
+        once("leaves_laid_1", "lies_down", 3, 0.6, 0.85),
         *[entity(None, press(action, "lies_down")) for action in ("rests",)],
         once("basket_1", "fish_dries", 3, 0.5),
         once("fire_takes", "lights_beacon", 1, 1.0, spread=0),

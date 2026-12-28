@@ -7,6 +7,7 @@ import os
 import beginning
 import book
 import ending
+import gestures
 import hands
 import needs as hunger
 import settle
@@ -60,7 +61,8 @@ CONTROLS = {
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
     "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
     "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"), "bag": ("Le sac", "The bag", "bag"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
+    "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
     "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
 }
 
@@ -83,7 +85,7 @@ def said(number, language):
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
+    return {**made, **{key: pair[number] for key, pair in gestures.WORDS.items()}, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def works():
@@ -117,6 +119,10 @@ def works():
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
 GOLD_INK = (255, 216, 138)
+CARRIED = {kind: picture for kind, picture in STORES.items() if kind != "water"}
+# From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
+TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), (f"wear_{tool}", "reserve.Wear.left")) for tool, picture in (
+    ("axe", "hatchet"), ("pick", "pick"), ("mallet", "mallet"), ("rod", "rod"))]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -221,15 +227,15 @@ def curtain():
 
 
 def one_at_a_time(entities):
-    """What is said large takes the place of what was said there before, and waits outside the bag, for words are drawn over
-    every panel. Changes the entities, and gives those to add: a number for each place, which of the words is shown there."""
+    """What is said large takes the place of what was said there before. Changes the entities, and gives those to add: a
+    number for each place, which of the words is shown there."""
     said, rules = {}, []
     for one in entities:
         if one.get("name", "").startswith("hud_news"):
             said.setdefault(one["components"]["transform2d.Anchor"]["anchor_y"], []).append(one["components"])
     for row, there in enumerate(said[at] for at in sorted(said)):
         place = f"said_{row}"
-        rules += [entity(place, tag(place), {"rules.Number": {}}), ]
+        rules.append(entity(place, tag(place), {"rules.Number": {}}))
         for number, parts in enumerate(there, 1):
             parts.update(hud.when(place, NUMBER, number, number, ("hud_away", ON, 0, 0)))
             rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number)))
@@ -271,7 +277,8 @@ def paused():
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
-        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, }, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=stores.STRONG), *hud.tools(TOOLS, "hands"),
+        *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

@@ -19,11 +19,11 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
 import days  # noqa: E402
-import bag  # noqa: E402 (only what the hands do as one eats, drinks and picks up)
 import beginning  # noqa: E402
 import book  # noqa: E402
 import ending  # noqa: E402
 import flush  # noqa: E402
+import gestures  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import land  # noqa: E402
@@ -55,7 +55,7 @@ BINDINGS = {
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
-    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
+    "take_axe": {"key:1": 1}, "take_pick": {"key:2": 1}, "take_mallet": {"key:3": 1}, "take_rod": {"key:4": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
@@ -244,11 +244,12 @@ def scene():
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
-        *hud.everything(), *bag.gestures(),
+        *hud.everything(), *gestures.gestures(),
     ])
     # What the rest of the game hears of what may stand several times (copies.py).
+    rest = [one for one in story.prefabs() if not one["name"].startswith(tuple(f"{family.name}_" for family in several))]
     for one in several:
-        made += one.relays([*made, *[prefab for prefab in story.prefabs() if not prefab["name"].startswith(tuple(f"{family.name}_" for family in several))]])
+        made += one.relays([*made, *rest])
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -350,7 +351,6 @@ def sounds_of(data):
 
 
 RECORDED = False
-PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick"]
 
 
 def stats(data):
@@ -382,7 +382,7 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": PHASES,
+            "lottery": ["sea"], "phase": hands.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": stats(data), "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],

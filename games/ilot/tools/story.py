@@ -348,7 +348,7 @@ def shelter():
         *stakes(2.0, 1.5), modelled("frame", "abri_batons_a", 1, 1), modelled("roof", "abri_batons", 2),
         inside("shelter", (3.4, 2.2, 2.6), 2),
         entity("nap", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.7, 0), "collision3d.Sphere": {"radius": 1.1},
-            "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("shelter_sleeps", False, "may_rest")),
+            "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("shelter_up", False, "may_rest")),
         *stores.depot("shelter_up", 2.6),
     ], "shelter_built")
 

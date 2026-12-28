@@ -16,6 +16,7 @@ from .menus import active
 from .pictures import Picture, box, clamp, mix, save_atlas
 
 AMOUNT, NUMBER = "reserve.Reserve.amount", "rules.Number.value"
+HEAVY = (255, 128, 104)         # near the most one can carry, and the last of a tool
 KEYS, PAD, TOUCH = 0, 1, 2      # the number of the tag hud_device: what the player holds now
 CELL = 48                       # points of a cell of the boxes
 
@@ -62,9 +63,9 @@ class Hud:
     # The words it needs itself, to add to those of the game.
     WORDS = {
         "fr": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Jour {day} · {hour} h {minute}",
-               "hud.key.use": "E", "hud.pad.use": "X"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{value} kg", "hud.load.limit": "/ {value} kg"},
         "en": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Day {day} · {hour}:{minute}",
-               "hud.key.use": "E", "hud.pad.use": "X"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{value} kg", "hud.load.limit": "/ {value} kg"},
     }
 
     # --- small parts ---------------------------------------------------------------------------------
@@ -225,10 +226,12 @@ class Hud:
 
     # --- what is carried ----------------------------------------------------------------------------------
 
-    def stores(self, kinds, field=AMOUNT):
-        """What is carried, in the corner, and only what there is: {tag of the stock: picture}."""
+    def stores(self, kinds, field=AMOUNT, at=(0, 0), dy=None):
+        """What there is, in pictures and numbers, and only what there is: {tag of the stock: picture}. In a corner
+        (what is carried), or at the top, at=(0.5, 0): what a camp has put by."""
         look = self.look
-        tag, pill = self.stack("stores", (0, 0), look.edge_gap, look.edge_gap, (0, 0), self.frame(
+        dx = look.edge_gap * (1 - 2 * at[0])
+        tag, pill = self.stack("stores", at, dx, look.edge_gap * (1 - 2 * at[1]) if dy is None else dy, at, self.frame(
             "pill", (16, 8), height=44), gap=18)
         made = [pill]
         for order, (kind, picture) in enumerate(kinds.items()):
@@ -237,6 +240,62 @@ class Hud:
             made += [entity, self.item(row, 0, self.sprite(picture, look.icon), self.when(kind, field)),
                      self.item(row, 1, self.text("hud.number", look.count), self.when(kind, field), {"bind.Bind": {
                          "source": field, "from": kind, "target": "text2d.Text.value", "copy": True}}, tag=count)]
+        return made
+
+    def load(self, kinds, weight=None, limit=None, words="hud.load", field=AMOUNT, dy=None, size=22):
+        """What one carries, small, in the bottom right corner, and only what there is: {tag of the stock: picture}. When
+        it is heavy: weight is the (tag, field) of what it all weighs and limit the most one can carry, said under it
+        ("{value} kg", and words + ".limit": "/ {value} kg"), red near the limit."""
+        look = self.look
+        foot = -look.edge_gap if dy is None else dy
+        tag, column = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), self.frame("pill", (12, 7)),
+                                 vertical=True, align=1, gap=6)
+        row, entity = self.inner(tag, 0, gap=12)
+        made = [column, entity]
+        for order, (kind, picture) in enumerate(kinds.items()):
+            inner, one = self.inner(row, order, gap=4)
+            made += [one, self.item(inner, 0, self.sprite(picture, size), self.when(kind, field)),
+                     self.item(inner, 1, self.text("hud.number", look.small), self.when(kind, field), {"bind.Bind": {
+                         "source": field, "from": kind, "target": "text2d.Text.value", "copy": True, "step": 1}})]
+        if weight:
+            some, count = lambda: self.when(*weight, 0.01), self._name("weight")
+            line, entity = self.inner(tag, 1, gap=5)
+            made += [entity, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
+                "source": weight[1], "from": weight[0], "target": "text2d.Text.value", "copy": True, "step": 0.5}}, tag=count),
+                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale, value=limit), some())]
+            for channel, low, high in zip(("red", "green", "blue"), look.pale, HEAVY):
+                made.append(self.follow(*weight, f"text2d.Text.{channel}", count, low=0.85 * limit, high=0.95 * limit,
+                                        out_low=low, out_high=high))
+        return made
+
+    def tools(self, tools, hands, field="phase.Phase.current", dy=None, size=30, gap=6):
+        """The tools one has, in a row over what is carried, from the right, each at its own place; the one in the hand is
+        bright, the others faint: [(picture, (tag, field) of what is over 0 while one has it, the value of field on hands
+        while it is held, worn)]. worn: the (tag, field) of what is left of it, from 0 to 1, a line under its picture that
+        shortens and reddens; None for a tool that does not wear."""
+        look, made = self.look, []
+        dy = -look.edge_gap - 74 if dy is None else dy
+        for order, (picture, has, held, worn) in enumerate(tools):
+            if picture not in self.things:
+                self.things.append(picture)
+            dx = -look.edge_gap - 6 - size / 2 - order * (size + 12 + gap)
+            seen = lambda: self.when(*has, 0.01)
+            box = lambda kind, layer: self.frame(kind, (0, 0), width=size + 12, height=size + 12, layer=look.layer + layer)
+            made += [self.kit.place(self._name("tool"), (1, 1), dx, dy, {
+                **self.sprite(picture, size, alpha=150), **box("panel", 0), **seen()}),
+                self.kit.place(self._name("tool_held"), (1, 1), dx, dy, {
+                    **self.sprite(picture, size, layer=3), **box("row_on", 1), **self.when(hands, field, held, held)})]
+            if worn:
+                bar, wide = self._name("wear"), size - 4
+                line = {"atlas": "kit_plain", "height": 4, "pivot_x": 0, "screen": True, "unlit": True}
+                under = ((1, 1), dx - wide / 2, dy + size / 2 + 1)
+                made += [self.kit.place(self._name("wears"), *under, {
+                    "sprite2d.Sprite": {**line, "width": wide, "layer": look.layer + 1, **_rgb(look.glass), "alpha": 170}, **seen()}),
+                    self.kit.place(bar, *under, {"tag.Tag": {"tag": bar}, "sprite2d.Sprite": {
+                        **line, "width": wide, "layer": look.layer + 2, **_rgb(look.ink)}, **seen(), "bind.Bind": {
+                            "source": worn[1], "from": worn[0], "target": "sprite2d.Sprite.width", "out_high": wide}})]
+                for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.ink):
+                    made.append(self.follow(*worn, f"sprite2d.Sprite.{channel}", bar, low=0.1, high=0.35, out_low=low, out_high=high))
         return made
 
     def gains(self, kinds, field=AMOUNT, at=(0, 0), dx=None, dy=None):
