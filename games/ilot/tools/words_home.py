@@ -60,7 +60,7 @@ TALKS = {
     **{name: age1.TALKS[name] for name in _BASILE},
     **{f"think_{name}": _thought(name, lines) for name, lines in (
         ("shell", 1), ("water", 1), ("spring", 1), ("pot", 1), ("drunk", 1), ("settle", 2), ("bowl_two", 1), ("letter", 1), ("keel", 1),
-        ("cabin_two", 2), ("rainwater", 2), ("drops", 1), ("storm", 1), ("held", 1), ("dryer", 2), ("dried", 1), ("tasks", 2), ("helped", 1),
+        ("cabin_two", 2), ("rainwater", 2), ("drops", 1), ("storm", 1), ("held", 1), ("out", 1), ("dryer", 2), ("dried", 1), ("tasks", 2), ("helped", 1),
         ("pile", 1), ("week", 2), ("stored", 1), ("beacon", 1), ("answer", 2), ("house", 2), ("wall", 1), ("dusk", 1))},
     **{name: ([(None, line) for line in lines], []) for name, lines in {
         "think_wake": ("think.wake.1", "think.wake.3"), "think_axe": ("think.axe.2",), "think_fire": ("think.fire.1",),
@@ -131,7 +131,7 @@ THOUGHTS = {
     "found_bowl": "think_bowl_two", "found_letter": "think_letter",     # what the wreck gives, beside its planks
     "keel_reached": "think_keel",           # all that could be taken off the wreck is off
     "first_drops": "think_drops",           # the storm: it rains on the canvas for the first time,
-    "fire_sinks": "think_storm", "fire_saved": "think_held",    # and on the fire
+    "fire_sinks": "think_storm", "fire_saved": "think_held", "fire_dies": "think_out",    # and on the fire
     "summit_reached": "think_summit",
     "first_dried": "think_dried",
     "task_begun": "think_helped", "task_done": "think_pile",
@@ -263,6 +263,7 @@ _WORDS = {
     "think.drops.1": ("Il pleut. C'est la première fois que j'applaudis.", "It is raining. I have never clapped for that before."),
     "think.storm.1": ("Le feu baisse. La nuit devient très grande, autour.",
                       "The fire is sinking. The night grows very large around it."),
+    "think.out.1": ("Plus de feu. La pluie, elle, est restée.", "No more fire. The rain, on the other hand, has stayed."),
     "think.held.1": ("Il a tenu. Moi aussi, à peu près.", "It held. So did I, more or less."),
     "maelle.sail": ("Ma grand-voile attrape la pluie ! Quelle bonne idée vous avez eue.",
                     "My mainsail is catching rain! What a good idea you had."),

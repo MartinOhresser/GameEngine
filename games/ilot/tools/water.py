@@ -8,7 +8,7 @@ import math
 import atmosphere
 import make_island as isle
 import settle
-from kit import add, bind, entity, press, tag, there_while, while_on, xyz
+from kit import add, bind, entity, on, press, tag, there_while, while_on, xyz
 from pieces import AMOUNT, flag, modelled, on_ground, piece, site, spend, stakes, usable
 
 SPRING = (-12.8, 33.0)              # on the side of the hill, 12 metres over the sea
@@ -85,18 +85,21 @@ def boiling(fire):
     return [
         # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
         entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
-        *[entity(None, press(start, end)) for start, end in (
-            ("lights", "fire_free"), ("spit_taken", "fire_wanted"), ("spit_emptied", "fire_free"),
-            ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
+        *[entity(None, press(start, "fire_wanted")) for start in ("spit_taken", "fire_sinks", "fire_out")],
+        flag("spit_bears", "spit_taken", "spit_emptied"),
+        *[entity(None, press(start, "fire_free"), while_on("spit_bears", True)) for start in ("lights", "fire_saved")],
+        entity(None, press("spit_emptied", "fire_free"), while_on("fire_lit", False, "fire_low", True)),
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
         entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
         # Too soon: it does not boil yet.
-        flag("pot_raw", "pot_on", "boiled"), {"name": "raw_pot", **usable("drink", "raw", fire, while_on("pot_raw"), height=0.9)},
-        entity("pot_on_fire", on_ground(fire, lean=1), {
-            "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", "part2": "bouillons"}},
-            there_while("pot_there")),
-        entity(None, press("pot_on", "boiled", 240)), entity(None, add("boiled", "water", AMOUNT, A_POT)),
+        flag("pot_raw", "pot_on", "boiled"), {"name": "raw_pot", **usable("drink", "raw", fire, while_on("pot_raw", False, "fire_lit"), height=0.9)},
+        *[entity(name, on_ground(fire, lean=1), {
+            "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", bubbles: "bouillons"}},
+            there_while("pot_there", False, "fire_lit", out)) for name, bubbles, out in (("pot_on_fire", "part2", False), ("pot_on_ashes", "off", True))],
+        # What is left before it boils, in seconds: they only go by over flames.
+        entity("pot_heats", tag("pot_heats"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "fill": 0, "max": 4, "drain": 1, "empty_action": "boiled"}},
+               while_on("pot_raw", False, "fire_lit")), entity(None, on("pot_on", "pot_heats", AMOUNT, 4)), entity(None, add("boiled", "water", AMOUNT, A_POT)),
         entity(None, press("boiled", "pot_taken", 60), while_on("step_water", True)),
         entity(None, press("boiled", "may_drink"), while_on("step_water")),
         flag("to_drink", "may_drink", "drinks"), usable("drink", "drinks", fire, while_on("to_drink"), height=0.9),

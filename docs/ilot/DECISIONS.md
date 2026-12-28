@@ -93,7 +93,7 @@ Les textes du plan revu par Martin sont dans `games/ilot/tools/words_home.py`, q
 - **L'ordre des étapes** : le feu, les coquillages, l'eau, la canne, puis une première nuit sous un abri de palmes ; la cabane le deuxième jour ; le sauvetage ; « S'installer » ; le grand feu, Basile et la maison en pierre.
 - **« S'installer » se fait dans l'ordre qu'on veut** : l'épave, la cabane de Maëlle, la pluie, le séchoir, les réserves, l'aide de Maëlle. Aucune phrase ne suppose qu'une autre ligne est finie.
 - **Le sommet de la colline est facultatif.** Si le joueur y a vu la fumée du nord, la dernière pensée de l'âge en tient compte.
-- **L'orage est petit** : il pleut, le feu baisse, on le sauve avec deux bois.
+- **L'orage est petit** : il pleut, le feu baisse, on le sauve avec deux bois. Si on tarde, il s'éteint, et on frotte de nouveau les bâtons.
 - **L'eau se fait bouillir dans une marmite de bord.** Son modèle n'existe pas encore.
 - **La quille reste** : Maëlle laisse démonter tout son bateau, sauf elle. C'est ce qui demeure sur la plage aux âges suivants.
 - **Le grand feu n'est plus promis pour le soir même** : à son arrivée, Maëlle demande d'abord un toit, de l'eau et des vivres. Rien ne presse.
@@ -134,7 +134,10 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **L'eau vient après le feu** : la marmite rejetée près de l'épave, la source sur la colline, puis le feu pour la faire bouillir. Le premier bol se boit sur place, les suivants se gardent (3 mesures par marmite). Le chemin de la source est dégagé et jalonné de points dorés, qu'on ne voit plus une fois la source trouvée.
 - **Un seul feu, un usage à la fois** : la marmite, la broche et le bois de la nuit ne se proposent jamais ensemble.
 - **Une fois Maëlle rentrée, les jours passent tout seuls** : 3 minutes de nuit pour 9 minutes de jour. On peut dormir dès la nuit tombée ; le grand feu la fait venir plus vite.
-- **La première pluie est un orage, la nuit qui suit la toile.** Il éteint presque le feu, et deux morceaux de bois le sauvent. On ne dort pas avant. Rater n'est pas possible : le feu attend.
+- **La première pluie est un orage, la nuit qui suit la toile.** Le feu baisse à vue d'œil pendant une minute et demie (flammes, lumière, bruit) : le temps de courir chercher deux morceaux de bois, qui le sauvent. Le premier lui rend vingt-cinq secondes.
+  - **Si on tarde, il s'éteint pour de vrai** (Martin, 28 décembre 2026). Les pierres et le bois restent, avec un peu de fumée ; il se rallume en frottant les bâtons, sans rien repayer.
+  - Rien n'est perdu ni bloqué : le poisson et la marmite attendent sur le feu éteint et reprennent où ils en étaient quand il se rallume. L'orage passe dans les deux cas, et on peut alors dormir ; on ne dort pas avant.
+  - La pluie de cette nuit-là tombe tant que le sort du feu n'est pas joué.
 - **Il pleut chaque nuit ensuite, et le récupérateur se remplit** : il donne 7 mesures d'un coup, contre 3 pour un aller à la source : bâtir épargne de la marche.
 - **Le séchoir** prend cinq poissons à la fois, vingt secondes chacun.
 - **La semaine de réserves se dépose au pied de l'abri** (10 poissons séchés, 8 noix de coco, 14 mesures d'eau, 14 bois) : on la voit monter, panier par panier.
@@ -224,7 +227,7 @@ Le jeu ne dit plus quoi faire. Choix pris par défaut :
 - **Le feu est une recette du carnet** (Utilitaires, deux bois), connue une fois la hachette faite. On le pose où l'on veut, sur un sol assez plat et libre, puis on frotte les bâtons. Tout ce qui va avec le suit : flammes, marmite, broche, coquillages, orage, bruit, endroit où l'on se réveille.
 - **On ne bâtit pas sur le feu**, et Maëlle le contourne où qu'il soit.
 - **Il n'y a qu'un feu, et on le démonte pour le poser ailleurs** (28 décembre 2026) : en visant ses pierres, « Démonter le feu » rend les deux morceaux de bois, et le carnet propose de nouveau la recette. La broche, une fois faite, se retrouve au-dessus du feu suivant ; il faut le rallumer.
-  - On ne démonte pas un feu où cuit un poisson, où chauffe la marmite, ni celui que la pluie est en train d'éteindre. Rien ne se perd donc.
+  - On ne démonte pas un feu où cuit un poisson, où chauffe la marmite, ni celui que la pluie est en train d'éteindre. Rien ne se perd donc. Éteint par l'orage, il se démonte, sauf s'il porte encore un poisson ou la marmite.
   - Juste après avoir servi (un poisson pris, l'eau bue, un coquillage ouvert), il attend une seconde : appuyer une fois de trop ne le défait pas.
   - Si l'orage arrive quand aucun feu ne brûle, il n'y a rien à sauver : l'orage passe, et on peut dormir.
 - **La broche est la recette d'après** (deux bois), connue quand le feu brûle. Elle se place toute seule au-dessus du feu, et s'efface tant que la marmite y est.

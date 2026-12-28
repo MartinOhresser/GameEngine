@@ -254,7 +254,7 @@ def hearth(at):
     steam = {"shape": 4, "lifetime": 1.8, "speed": 1.0, "speed_spread": 0.3, "spread": 16, "area_x": 0.4, "area_z": 0.4, "size": 0.14,
              "end_size": 0.75, "size_spread": 0.35, "appear": 0.2, "vanish": 0.3, "wind": 0.5, "wander": 0.2, "opacity": 0.3,
              "opacity_end": 0.0, **rgb(0xE4E6EA), **rgb(0xC4C8D0, "end_")}
-    boils = there_while("pot_there")
+    boils = there_while("pot_there", False, "fire_lit")
     return [
         entity("fire_steams", tag("fire_steams"), on_ground(at, 0.5), {"particles3d.Emitter": {"rate": 0, **steam, "end_size": 1.1}}, while_on("fire_lit")),
         follows("steam", "fire_steams", "particles3d.Emitter.rate", 0, 16, "weather", low=0.4),
@@ -415,7 +415,7 @@ def weathered(around):
             made.append({"name": "heard_breakers", "components": {**parts, **tag("heard_breakers"), "sound.Loop": {
                 "sound": "surf_storm", "volume": 0, "fade": 1.5}}})
         made.append(one)
-    return [*made, entity("fire_sinks_heard", bind("toggle.Toggle.on", VOLUME, "fire_low", "heard_fire", out_low=1, out_high=0.3))]
+    return [*made, entity("fire_sinks_heard", bind("reserve.Reserve.fill", VOLUME, "fire_life", "heard_fire", out_low=0.12))]
 
 
 def everything(start, wreck_at, spring_at, jungle, night, raft_from):

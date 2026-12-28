@@ -104,9 +104,9 @@ def hearth():
     flames = ambiance.fire(HERE)
     for one in flames:
         if "blend.Key" not in one["components"]:
-            one["components"].update(burning)
+            one["components"].update(there_while("fire_lit") if one.get("name") == "smoke" else burning)
     return carried([
-        *flames, flag("fire_lit", "lights", "fire_down"),
+        *flames, flag("fire_lit", "lights", "fire_out"), entity(None, press("fire_down", "fire_out")),
         # Laid with the wood it asked for, then lit.
         entity(None, spend("fire_placed", "wood", book.COSTS["fire"]["wood"], "fire_laid", "no_wood")),
         entity("ember", tag("ember"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "max": 1, "drain": 0.12}}),
@@ -146,9 +146,12 @@ def undone(at):
         entity(None, press("hearth_waits", "undo_opens"), while_on("fire_busy", True, "pot_there", True)),
         *[entity(None, press(start, "undo_closes")) for start in ("fire_wanted", "pot_on", "opens_shell")],
         # Not lit yet, it may be laid better, but not while one rubs.
-        spot(while_on("fire_lit", True, "ember_warm", True)), flag("ember_warm", "ember_warms", "ember_cools"),
+        spot({**while_on("fire_lit", True, "ember_warm", True), **bind(VALUE, "interact3d.Usable.range", "on_hearth", out_high=0.01)}), flag("ember_warm", "ember_warms", "ember_cools"),
         entity(None, watch("ember", AMOUNT, "ember_warms", 0.01, once=False)), entity(None, watch("ember", AMOUNT, "ember_cools", 0, 0.009, once=False)),
-        *[entity(None, press("fire_down", then)) for then in ("fire_wanted", "fire_undone")],
+        # (a pot or a fish may be on a fire that went out: they are for the next flames)
+        number("on_hearth"), *[entity(None, add(does, "on_hearth", VALUE, by)) for does, by in (
+            ("pot_on", 1), ("pot_taken", -1), *[(f"puts_{one}", 1) for one in ON_SPIT], *[(f"eats_{one}", -1) for one in ON_SPIT])],
+        entity(None, press("fire_down", "fire_undone")),
         entity(None, on("fire_down", "ember", AMOUNT, 0)), entity(None, add("fire_down", "wood", AMOUNT, book.COSTS["fire"]["wood"])),
         entity(None, on("fire_down", "fire", "lifetime.Lifetime.ticks", 1)),
         # Maelle no longer walks around it (tasks.stands_there).
@@ -179,13 +182,15 @@ def cooking():
         flag("holds_fish", "fish_held", "no_fish_held"), entity(None, watch("fish", AMOUNT, "fish_held", 1, once=False)),
         entity(None, watch("fish", AMOUNT, "no_fish_held", -1, 0, once=False)),
         flag("can_grill", "spit_opens", "spit_closes"), usable("grill", "grill", HERE, while_on("can_grill", False, "holds_fish"), radius=0.6),
-        *[entity(None, press(start, "spit_opens")) for start in [f"eats_{one}" for one in ON_SPIT]],
-        flag("has_spit", "spit_made"), entity(None, press("pot_taken", "spit_opens"), while_on("has_spit")),
-        entity(None, press("spit_made", "spit_opens"), while_on("pot_there", True)),
-        *[entity(None, press(start, "spit_closes")) for start in ("pot_on", "spit_full")],
+        # It opens over flames, when the pot is not there and a side is free.
+        flag("has_spit", "spit_made"), flag("spit_loaded", "spit_full", "spit_has_room"),
+        *[entity(None, press(start, "spit_asks", 5)) for start in ("lights", "spit_made", "pot_taken", *[f"eats_{one}" for one in ON_SPIT])],
+        entity(None, press("spit_asks", "spit_may"), while_on("has_spit", False, "fire_lit")),
+        entity(None, press("spit_may", "spit_opens"), while_on("pot_there", True, "spit_loaded", True)),
+        *[entity(None, press(start, "spit_closes")) for start in ("pot_on", "spit_full", "fire_out")],
         number("spitted"), *[entity(None, add(f"{does}_{one}", "spitted", VALUE, by)) for does, by in (("puts", 1), ("eats", -1)) for one in ON_SPIT],
         *[entity(None, watch("spitted", VALUE, told, low, high, once=False)) for told, low, high in (
-            ("spit_full", 2, 2), ("spit_taken", 1, 2))],
+            ("spit_full", 2, 2), ("spit_taken", 1, 2), ("spit_has_room", 0, 1))],
         entity(None, watch("spitted", VALUE, "spit_emptied", 0, 0, once=False), while_on("has_spit")),
         entity(None, spend("grill", "fish", 1, "grills")),
         # The first goes on the free side.
@@ -197,10 +202,12 @@ def cooking():
     for one in ON_SPIT:
         made += [
             flag(f"on_spit_{one}", f"puts_{one}", f"eats_{one}"), flag(f"done_{one}", f"cooked_{one}", f"eats_{one}"),
-            entity(f"cooks_{one}", tag(f"cooks_{one}"), {"rules.Number": {}},
-                   track(None, VALUE, f"puts_{one}", [(0, 0), (COOKS, 1)], smooth=False, end_action=f"cooked_{one}")),
+            # What is left of it, in seconds: they only go by over flames.
+            entity(f"cooks_{one}", tag(f"cooks_{one}"), {"reserve.Reserve": {
+                "kind": "heat", "amount": 0, "fill": 0, "max": COOKS / 60, "drain": 1, "empty_action": f"cooked_{one}"}}, while_on("fire_lit", False, f"on_spit_{one}")),
+            entity(None, on(f"puts_{one}", f"cooks_{one}", AMOUNT, COOKS / 60)),
             entity(None, press(f"cooked_{one}", "fish_ready")), entity(None, press(f"eats_{one}", "eats")),
-            *[entity(None, bind(VALUE, f"model3d.Model.{channel}", f"cooks_{one}", f"spit_fish_{one}", low=0.15, out_low=255,
+            *[entity(None, bind(AMOUNT, f"model3d.Model.{channel}", f"cooks_{one}", f"spit_fish_{one}", low=0.85 * COOKS / 60, high=0, out_low=255,
                                 out_high=brown)) for channel, brown in (("red", 226), ("green", 178), ("blue", 132))],
         ]
     return [*made, entity(None, add("fish_ready", "cooked", VALUE, 1)), entity(None, add("eats", "eaten", VALUE, 1))]
@@ -222,7 +229,7 @@ def spit():
                     "rate": 0, "lifetime": 1.8, "speed": 0.6, "spread": 14, "size": 0.12, "end_size": 0.42, "size_spread": 0.35,
                     "wind": 0.4, "wander": 0.2, "shape": 4, "appear": 0.2, "vanish": 0.2, "opacity": 0.2, "opacity_end": 0.0,
                     **rgb(0xE8E2DA), **rgb(0xC8C4C2, "end_")}},
-                bind(VALUE, "particles3d.Emitter.rate", f"cooks_{one}", low=0.35, out_high=18), there_while(f"on_spit_{one}")),
+                bind(AMOUNT, "particles3d.Emitter.rate", f"cooks_{one}", low=0.65 * COOKS / 60, high=0, out_high=18), there_while(f"on_spit_{one}", False, "fire_lit")),
             entity(None, part, {
                 "transform3d.Attach": {**xyz(along, SPIT, 0), "yaw": ACROSS}, "collision3d.Sphere": {"radius": 0.3},
                 "interact3d.Usable": {"prompt": "do.eat", "action": f"eats_{one}"}}, while_on(f"done_{one}"))]
@@ -489,7 +496,7 @@ def thread():
                            while_on("first_day_over", True) if name in FIRST_DAY else {}))
     return made + [
         flag("has_eaten", "done_water"), entity(None, watch("has_rod", "toggle.Toggle.on", "asks_for_fish", 1), while_on("has_eaten")),
-        entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("has_cabin", False, "fire_lit")),
+        entity(None, watch("raft_there", "toggle.Toggle.on", "asks_for_boat", 1), while_on("has_cabin", False, "was_lit")),
         flag("first_day_over", "asks_for_boat"),
         *[entity(kind, store(kind)["components"], tasks.wanted(kind))
           for kind in ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water", "canvas", "dried", "shell")],
