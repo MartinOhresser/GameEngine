@@ -4,10 +4,10 @@ actions come from story.py. While the player is held still (a talk, the night, t
 
 import os
 
-import bag
 import beginning
 import book
 import ending
+import gestures
 import hands
 import needs as hunger
 import settle
@@ -31,9 +31,7 @@ class words:
     CHATTER = words_home.CHATTER
     # (the talk of the house waits until all three are before it)
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
-        "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
-        "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
-        "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
+        "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {key: said for key, said in (water.WORDS | ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
 
@@ -62,7 +60,7 @@ CONTROLS = {
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
     "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
     "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"), "bag": ("Le sac", "The bag", "bag"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
     "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
 }
 
@@ -86,7 +84,7 @@ def said(number, language):
     made |= {f"pile.{kind}": f"{{value}} / {many}" for kind, many in stores.WEEK.items()}
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **bag.words(language), **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
+    return {**made, **{key: pair[number] for key, pair in gestures.WORDS.items()}, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def pile():
@@ -133,6 +131,9 @@ def works():
 
 BUILT_OF = ("stone", "wood", "leaf", "plank", "rope", "canvas")
 GOLD_INK = (255, 216, 138)
+# From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
+TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), None) for tool, picture in (
+    ("axe", "hatchet"), ("mallet", "mallet"), ("rod", "rod"))]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -199,7 +200,7 @@ def news():
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
-        *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
+        *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
@@ -214,13 +215,6 @@ def news():
         entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),
-        # The bag too, with the first tool that goes in it, unless it was already found.
-        entity("bag_known", tag("bag_known"), toggle("bag")), entity(None, press("axe_made", "has_tool", 200)),
-        entity(None, press("has_tool", "calls_bag"), while_on("bag_known", True)),
-        entity("bag_calls", tag("bag_calls"), toggle("calls_bag", "bag")),
-        entity("help_bag", on_screen(0, 1, 40, -148), hud.text("help.bag", 17, hud.look.gold, (0, 0.5)),
-               hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
-               hud.when("bag_calls", ON)),
     ]
 
 
@@ -243,18 +237,18 @@ def curtain():
 
 
 def one_at_a_time(entities):
-    """What is said large takes the place of what was said there before, and waits outside the bag, for words are drawn over
-    every panel. Changes the entities, and gives those to add: a number for each place, which of the words is shown there."""
+    """What is said large takes the place of what was said there before. Changes the entities, and gives those to add: a
+    number for each place, which of the words is shown there."""
     said, rules = {}, []
     for one in entities:
         if one.get("name", "").startswith("hud_news"):
             said.setdefault(one["components"]["transform2d.Anchor"]["anchor_y"], []).append(one["components"])
     for row, there in enumerate(said[at] for at in sorted(said)):
         place = f"said_{row}"
-        rules += [entity(place, tag(place), {"rules.Number": {}}), entity(None, on("bag_opens", place, NUMBER, 0))]
+        rules.append(entity(place, tag(place), {"rules.Number": {}}))
         for number, parts in enumerate(there, 1):
             parts.update(hud.when(place, NUMBER, number, number, ("hud_away", ON, 0, 0)))
-            rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number), while_on("bag", True)))
+            rules.append(entity(None, on(parts["tween2d.Track"]["start"], place, NUMBER, number)))
     return rules
 
 
@@ -293,7 +287,8 @@ def paused():
 def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
-        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **bag.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *hud.load({**STORES, "cooked_fish": "grilled_fish"}), *hud.tools(TOOLS, "hands"),
+        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **gestures.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *pile(), *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(),
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

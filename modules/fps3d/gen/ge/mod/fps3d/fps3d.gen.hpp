@@ -12,7 +12,7 @@
 
 namespace ge::mod::fps3d {
 
-/// Where the body looks: yaw (degrees around the vertical, as transform3d.Rotation: 0 looks towards -Z, positive turns left) and pitch (degrees above the horizontal, kept between min_pitch and max_pitch). Two kinds of actions turn it. A motion (look_x, look_y: look_x and look_y when they are none), how far the mouse moved or a finger dragged since the last tick (input sources mouse:dx and mouse:dy, a touch_controls.TouchDrag), turns it by sensitivity degrees per unit. A held value (turn_x, turn_y: turn_x and turn_y when they are none), a stick or keys, turns it by turn_speed degrees a second at full tilt, the tilt raised to the power curve first (1: as it is; 2: fine aim near the middle, fast at the edge). Right turns right, up (a negative value, as up on a stick or the mouse going up) looks up; invert looks down instead. The body's transform3d.Rotation is given the yaw (it is added if missing): what it carries and how it walks turn with it. With capture, the host is asked to capture the pointer (hidden, kept in the window: app::PointerCapture) while an entity with this Look is there and not transform2d.Disabled; it is let go when there is none (a menu, a scene without it). A Disabled body does not turn.
+/// Where the body looks: yaw (degrees around the vertical, as transform3d.Rotation: 0 looks towards -Z, positive turns left) and pitch (degrees above the horizontal, kept between min_pitch and max_pitch). Two kinds of actions turn it. A motion (look_x, look_y: look_x and look_y when they are none), how far the mouse moved or a finger dragged since the last tick (input sources mouse:dx and mouse:dy, a touch_controls.TouchDrag), turns it by sensitivity degrees per unit. A held value (turn_x, turn_y: turn_x and turn_y when they are none), a stick or keys, turns it by turn_speed degrees a second at full tilt, the tilt raised to the power curve first (1: as it is; 2: fine aim near the middle, fast at the edge). Right turns right, up (a negative value, as up on a stick or the mouse going up) looks up; invert looks down instead. The body's transform3d.Rotation is given the yaw (it is added if missing): what it carries and how it walks turn with it. With capture, the host is asked to capture the pointer (hidden, kept in the window: app::PointerCapture) while an entity with this Look is there and not transform2d.Disabled; it is let go when there is none (a menu, a scene without it) and while the game is paused. A Disabled body does not turn.
 struct Look {
     float yaw = 0.0F;
     float pitch = 0.0F;
@@ -47,7 +47,7 @@ struct Look {
     [[nodiscard]] friend bool operator==(const Look&, const Look&) = default;
 };
 
-/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second (along the ground, whatever its slope) by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. It does not walk where the ground under it would be lower than min_ground (a water no deeper than the waist, the edge of a pit) and slides along that limit; no limit by default. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed. A body with no transform3d.Velocity (someone seated in a vehicle, on a mount) is carried by something else: it does not walk, nothing of its steps goes on, no jump is kept for when it stands up, and its Look still turns.
+/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second (along the ground, whatever its slope) by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. It does not walk where the ground under it would be lower than min_ground (a water no deeper than the waist, the edge of a pit) and slides along that limit; no limit by default. With sure_footed, it walks slopes as it walks level ground: on ground no steeper than ground_slope, going up, across or down, it covers the same way over the map as on a flat floor and answers the actions the same, its height following the ground, and it neither slows nor slides nor drifts; what is steeper stops it like a wall (without it, its speed is kept along the ground and gravity presses it on; with it, what moves under its feet does not carry it). The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed. A body with no transform3d.Velocity (someone seated in a vehicle, on a mount) is carried by something else: it does not walk, nothing of its steps goes on, no jump is kept for when it stands up, and its Look still turns.
 struct Walk {
     std::uint32_t move_x = 4294967295U;
     std::uint32_t move_y = 4294967295U;
@@ -64,6 +64,7 @@ struct Walk {
     float buffer = 0.12F;
     float step_height = 0.4F;
     float min_ground = -1000000.0F;
+    bool sure_footed = false;
     bool grounded = false;
     float air_time = 0.0F;
     std::uint32_t jumps = 0U;
@@ -89,6 +90,7 @@ struct Walk {
         hasher.add(buffer);
         hasher.add(step_height);
         hasher.add(min_ground);
+        hasher.add(sure_footed);
         hasher.add(grounded);
         hasher.add(air_time);
         hasher.add(jumps);
@@ -211,7 +213,7 @@ void climb(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
 
-/// Asks the host to capture the pointer while a Look with capture is there and not Disabled, and to let it go otherwise.
+/// Asks the host to capture the pointer while a Look with capture is there and not Disabled and the game is not paused, and to let it go otherwise.
 /// Runs in Update.
 void capture(::ge::ecs::World& world);
 

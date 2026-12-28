@@ -2,7 +2,7 @@
 likes (words_home.WORKS). Here the wreck, that is taken apart, and the cabin of Maelle; the rain is in water.py, the
 fish and the stores of a week in stores.py, what she is asked to do in tasks.py.
 
-Flags (toggles) that the screen reads too: wreck_told (she let the player touch her ship), wreck_down, has_cabin_two."""
+Flags (toggles) that the screen reads too: wreck_told (she gave her ship), wreck_down, has_cabin_two."""
 
 import math
 
@@ -38,7 +38,7 @@ def by_the_wreck(wreck, along, out):
 # -------------------------------------------------------------------------------------- the wreck
 def wreck_prefab():
     """It comes apart in four pictures, under the hatchet: whole, less its planking, less its deck, then its keel, that
-    stays. Nothing of it can be struck before Maelle agrees."""
+    stays. Nothing of it can be struck before Maelle gives it."""
     def part(name, *more, at=(0, 0, 0)):
         return entity(name, {"transform3d.Position": {}, "transform3d.Attach": {**xyz(*at)}}, *more)
 
@@ -58,12 +58,9 @@ def wreck_prefab():
         part("hull", box(11.4, 4, 5.2), {"strike3d.Stage": {"over": 0, "upto": 1}}, at=(-4.4, 1.6, -0.6)),
         part("ribs", box(8, 2.4, 2.6), {"strike3d.Stage": {"over": 0, "upto": 1}}, at=(5.4, 1, -0.9)),
         part("keel", box(17, 0.9, 0.9), at=(0.8, 0.1, -1.4)),
-        # Around these, until she agrees: a blow does nothing but say whose ship it is. Before she is home nobody knows:
-        # it only says that the hatchet is not enough.
-        *[part(f"{whose}_{name}", box(*(side + 0.2 for side in size)), when,
-               {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": answer}}, at=at)
-          for whose, answer, when in (("hers", "not_yet", there_while("she_is_home", False, "wreck_told", True)),
-                                      ("nobodys", "wreck_solid", there_while("wreck_nobodys")))
+        # Around these, until she is home: a blow only says that the hatchet is not enough.
+        *[part(f"nobodys_{name}", box(*(side + 0.2 for side in size)), there_while("wreck_nobodys"),
+               {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "wreck_solid"}}, at=at)
           for name, size, at in (("hull", (11.4, 4, 5.2), (-4.4, 1.6, -0.6)), ("ribs", (8, 2.4, 2.6), (5.4, 1, -0.9)))],
         *[part(f"dust_{i}", {"strike3d.Stage": {"over": round(over, 4), "upto": round(upto, 4)}, "particles3d.Emitter": {
             "burst": 50, "rate": 0, "lifetime": 2.4, "speed": 1.2, "speed_spread": 0.8, "spread": 80, "gravity": 0.3,
@@ -85,7 +82,7 @@ def wreck(at):
     return [
         {"name": "wreck", "prefab": "wreck", "components": {
             "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": WRECK_YAW}}},
-        *given, entity(None, press("not_yet", "knock")), entity(None, press("wreck_solid", "knock")),
+        *given, entity(None, press("wreck_solid", "knock")),
         entity("wreck_nobodys", tag("wreck_nobodys"), {"toggle.Toggle": {"on": True, "off": "home_told"}}),
         flag("wreck_told", "wreck_is_told"), flag("wreck_down", "keel_reached"),
     ]
@@ -102,15 +99,11 @@ def ear():
 
 
 def talks():
-    """What is said when one comes to her: first of her ship, then what goes with what is being done
-    (words_home.AGAIN)."""
+    """What is said when one comes to her: her cabin once it stands, else all that she can be asked (words_home.py, "hub").
+    She gave her ship as she landed: from then on it may be taken apart."""
     return [
         # From her first morning until all three stand before the house.
-        flag("she_listens", "home_told", "house_gathers"),
-        # Her ship: nothing of it is touched before.
-        entity(None, press("talk_maelle", "talk_wreck"), while_on("wreck_told", True)),
-        flag("of_her_ship", "talk_wreck", "wreck_is_told"),
-        entity(None, press("talked", "wreck_is_told"), while_on("of_her_ship")),
+        flag("she_listens", "home_told", "house_gathers"), entity(None, press("home_told", "wreck_is_told", 2)),
         # Her cabin, once it stands.
         flag("cabin_two_waits", "cabin_two_built", "she_thanked"),
         entity(None, press("talk_maelle", "talk_cabin_two"), while_on("cabin_two_waits")),
@@ -119,19 +112,8 @@ def talks():
         # In between.
         flag("chats", "chat_on", "cabin_two_built"),
         entity(None, press("wreck_is_told", "chat_on", 2)), entity(None, press("she_thanked", "chat_on", 2)),
-        entity(None, press("talk_maelle", "small_talk"), while_on("chats")),    # (tasks.py has what she is asked to do)
-        entity(None, press("small_talk", "talk_salvage"), while_on("may_task", True, "wreck_down", True)),
-        *asked(("planks", "has_cabin_two"), ("rainwater", "has_rainwater"), ("dryer", "has_dryer")),
+        entity(None, press("talk_maelle", "small_talk"), while_on("chats")),
     ]
-
-
-def asked(*works):
-    """The ship down, she says a word of the first of these works that is not done, or of anything."""
-    made, asks = [entity(None, press("small_talk", "asks_1"), while_on("may_task", True, "wreck_down"))], "asks_1"
-    for i, (talk, done) in enumerate(works, 2):
-        made += [entity(None, press(asks, f"talk_{talk}"), while_on(done, True)), entity(None, press(asks, f"asks_{i}"), while_on(done))]
-        asks = f"asks_{i}"
-    return made + [entity(None, press(asks, "talk_any"))]
 
 
 # ------------------------------------------------------------------------------------ the thread

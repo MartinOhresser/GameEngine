@@ -3187,7 +3187,7 @@
   },
   {
    "name": "mouette_vol",
-   "about": "A gull in flight: the wings are the nodes 'aile_g' and 'aile_d' (flap them around their z\n    axis, at the shoulder). Its origin is the middle of its body.",
+   "about": "A gull in flight, its wings jointed: 'aile_g' and 'aile_d' at the shoulders, each carrying\n    'bout_g' or 'bout_d' at the elbow. Its animation 'voler' (6 s, a loop) glides for a long while,\n    then beats its wings three times. Its origin is the middle of its body.",
    "tags": [
     "age0",
     "animal"
@@ -3210,7 +3210,16 @@
       0.158,
       0.287
      ],
-     "sockets": []
+     "sockets": [
+      "centre"
+     ],
+     "animations": [
+      {
+       "name": "voler",
+       "duration": 6.0,
+       "loop": true
+      }
+     ]
     }
    ]
   },
@@ -3406,6 +3415,501 @@
       0.312,
       0.575,
       0.471
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons_a",
+   "about": "The shelter's first stage: four forked posts and the two poles they carry.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_a.glb",
+       "triangles": 592
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.184
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.083
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons_b",
+   "about": "The shelter's second stage: the frame with its rafters and its standing sticks, no roof yet.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_b.glb",
+       "triangles": 2192
+      },
+      {
+       "file": "abri_batons_b.lod1.glb",
+       "triangles": 2192
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.252
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.121
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons",
+   "about": "The first shelter, finished: standing sticks and a roof of broad leaves, open to the front\n    (+z), 2.8 m between its front posts and 1.9 m high there. Stages: abri_batons_a, abri_batons_b.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons.glb",
+       "triangles": 3348
+      },
+      {
+       "file": "abri_batons.lod1.glb",
+       "triangles": 2756
+      }
+     ],
+     "min": [
+      -1.913,
+      -0.171,
+      -1.677
+     ],
+     "max": [
+      1.949,
+      2.137,
+      1.283
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "etabli",
+   "about": "The workbench where logs are sawn into planks: two crossed trestles carrying a log, a frame saw\n    standing in its cut, sawdust under it, the first boards leaning against it. 1.9 m long, the log's top\n    at 0.86 m.",
+   "tags": [
+    "age0",
+    "camp",
+    "meuble",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etabli.glb",
+       "triangles": 1408
+      },
+      {
+       "file": "etabli.lod1.glb",
+       "triangles": 1330
+      }
+     ],
+     "min": [
+      -0.975,
+      0.0,
+      -0.376
+     ],
+     "max": [
+      0.895,
+      1.237,
+      0.535
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche",
+   "about": "A stone pick, to break stone: a long head pointed at both ends. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche.glb",
+       "triangles": 1920
+      }
+     ],
+     "min": [
+      -0.22,
+      -0.002,
+      -0.047
+     ],
+     "max": [
+      0.24,
+      0.561,
+      0.047
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche_vue",
+   "about": "The pick in the player's right hand, seen in first person: nodes 'outil' and 'main'. Placed and\n    struck as hachette_pierre_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche_vue.glb",
+       "triangles": 2448
+      }
+     ],
+     "min": [
+      -0.048,
+      -0.313,
+      -0.236
+     ],
+     "max": [
+      0.252,
+      0.561,
+      0.314
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "baton",
+   "about": "A stick the sea left: bleached, a little crooked, 0.72 m along x. In the hand, hold it at its\n    middle (socket_grip).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "baton.glb",
+       "triangles": 146
+      }
+     ],
+     "min": [
+      -0.372,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.362,
+      0.075,
+      0.093
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "corde",
+   "about": "A coil of rope twisted from leaves, lying flat, 0.3 m across. socket_grip is where the hand takes\n    it, on its near side.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "corde.glb",
+       "triangles": 1456
+      }
+     ],
+     "min": [
+      -0.179,
+      0.0,
+      -0.159
+     ],
+     "max": [
+      0.215,
+      0.099,
+      0.208
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rondin",
+   "about": "One log to hold in the hand, 0.68 m along x, its bark lighter than a felled trunk's so that no side\n    of it goes black close to the eye. The measures of buches_b, turned across: the same scale holds it.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin.glb",
+       "triangles": 164
+      }
+     ],
+     "min": [
+      -0.355,
+      0.0,
+      -0.09
+     ],
+     "max": [
+      0.355,
+      0.19,
+      0.09
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_batons",
+   "about": "Sticks brought together, in three sizes: a (small), b, c (large), about 1.1 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_batons_a.glb",
+       "triangles": 230
+      }
+     ],
+     "min": [
+      -0.534,
+      0.0,
+      -0.105
+     ],
+     "max": [
+      0.601,
+      0.12,
+      0.098
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_batons_b.glb",
+       "triangles": 506
+      }
+     ],
+     "min": [
+      -0.605,
+      0.0,
+      -0.166
+     ],
+     "max": [
+      0.624,
+      0.175,
+      0.182
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_batons_c.glb",
+       "triangles": 1058
+      }
+     ],
+     "min": [
+      -0.636,
+      0.0,
+      -0.288
+     ],
+     "max": [
+      0.613,
+      0.235,
+      0.252
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_rondins",
+   "about": "Logs brought together, in three sizes: a (two), b (five), c (nine), about 1 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_rondins_a.glb",
+       "triangles": 300
+      }
+     ],
+     "min": [
+      -0.531,
+      0.0,
+      -0.214
+     ],
+     "max": [
+      0.493,
+      0.213,
+      0.21
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rondins_b.glb",
+       "triangles": 750
+      }
+     ],
+     "min": [
+      -0.536,
+      0.0,
+      -0.319
+     ],
+     "max": [
+      0.517,
+      0.387,
+      0.322
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rondins_c.glb",
+       "triangles": 1350
+      }
+     ],
+     "min": [
+      -0.575,
+      0.0,
+      -0.417
+     ],
+     "max": [
+      0.545,
+      0.578,
+      0.428
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_feuilles",
+   "about": "Broad leaves heaped up, in three sizes: a (small), b, c (large, 1.6 m across).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_a.glb",
+       "triangles": 320
+      }
+     ],
+     "min": [
+      -0.458,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      0.465,
+      0.243,
+      0.466
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_b.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.684,
+      0.0,
+      -0.603
+     ],
+     "max": [
+      0.683,
+      0.437,
+      0.611
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_c.glb",
+       "triangles": 1120
+      }
+     ],
+     "min": [
+      -0.788,
+      0.0,
+      -0.793
+     ],
+     "max": [
+      0.772,
+      0.8,
+      0.8
      ],
      "sockets": []
     }
@@ -3686,7 +4190,7 @@
   },
   {
    "name": "gourde",
-   "about": "A water gourd standing.",
+   "about": "The water gourd standing: a coconut shell in a net of rope.",
    "tags": [
     "age0",
     "ressource"
@@ -3696,18 +4200,18 @@
      "files": [
       {
        "file": "gourde.glb",
-       "triangles": 556
+       "triangles": 822
       }
      ],
      "min": [
-      -0.078,
+      -0.091,
       0.0,
-      -0.078
+      -0.089
      ],
      "max": [
-      0.117,
-      0.278,
-      0.078
+      0.091,
+      0.296,
+      0.089
      ],
      "sockets": []
     }
@@ -3715,7 +4219,7 @@
   },
   {
    "name": "gourde_vue",
-   "about": "The gourd held, seen in first person (nodes 'outil' and 'main').",
+   "about": "The gourd in the player's left hand, seen in first person (nodes 'outil' and 'main'), its origin\n    in the middle of the shell (socket_grip).",
    "tags": [
     "age0",
     "outil",
@@ -3726,18 +4230,18 @@
      "files": [
       {
        "file": "gourde_vue.glb",
-       "triangles": 1120
+       "triangles": 1374
       }
      ],
      "min": [
-      -0.078,
-      -0.433,
-      -0.076
+      -0.301,
+      -0.445,
+      -0.104
      ],
      "max": [
-      0.258,
-      0.113,
-      0.326
+      0.1,
+      0.206,
+      0.35
      ],
      "sockets": [
       "grip"
@@ -3970,107 +4474,6 @@
       0.94,
       0.01,
       0.916
-     ],
-     "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "abri_batons_a",
-   "about": "The shelter's first stage: four forked posts and the two poles they carry.",
-   "tags": [
-    "age0",
-    "camp",
-    "batiment",
-    "chantier"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "abri_batons_a.glb",
-       "triangles": 592
-      }
-     ],
-     "min": [
-      -1.682,
-      -0.171,
-      -1.184
-     ],
-     "max": [
-      1.682,
-      2.039,
-      1.083
-     ],
-     "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "abri_batons_b",
-   "about": "The shelter's second stage: the frame with its rafters and its standing sticks, no roof yet.",
-   "tags": [
-    "age0",
-    "camp",
-    "batiment",
-    "chantier"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "abri_batons_b.glb",
-       "triangles": 2192
-      },
-      {
-       "file": "abri_batons_b.lod1.glb",
-       "triangles": 2192
-      }
-     ],
-     "min": [
-      -1.682,
-      -0.171,
-      -1.252
-     ],
-     "max": [
-      1.682,
-      2.039,
-      1.121
-     ],
-     "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "abri_batons",
-   "about": "The first shelter, finished: standing sticks and a roof of broad leaves, open to the front\n    (+z), 2.8 m between its front posts and 1.9 m high there. Stages: abri_batons_a, abri_batons_b.",
-   "tags": [
-    "age0",
-    "camp",
-    "batiment",
-    "chantier"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "abri_batons.glb",
-       "triangles": 3348
-      },
-      {
-       "file": "abri_batons.lod1.glb",
-       "triangles": 2756
-      }
-     ],
-     "min": [
-      -1.913,
-      -0.171,
-      -1.677
-     ],
-     "max": [
-      1.949,
-      2.137,
-      1.283
      ],
      "sockets": []
     }

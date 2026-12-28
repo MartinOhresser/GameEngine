@@ -16,6 +16,7 @@ import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod", "mallet"]
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet"]  # what the hands are at
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
@@ -36,7 +37,8 @@ def player(start, yaw):
             "collision3d.Capsule": {"radius": 0.35, "height": 1.8},
             "collision3d.Contacts": {},
             "fps3d.Look": {"yaw": yaw},
-            "fps3d.Walk": {"min_ground": -1.0, "speed": 4.2, "run_speed": 7},  # waist deep at most
+            "fps3d.Walk": {"min_ground": -1.0, "speed": 4.2, "run_speed": 7,
+                          "sure_footed": True},  # waist deep at most; slopes as level ground
         }, sea.rider(), while_on("held_still", inverse=True)),
         entity("camera", tag("eye"), {
             "transform3d.Position": {},

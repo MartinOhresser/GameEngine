@@ -18,12 +18,12 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
-import bag  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
 import book  # noqa: E402
 import ending  # noqa: E402
 import flush  # noqa: E402
+import gestures  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import land  # noqa: E402
@@ -60,7 +60,6 @@ BINDINGS = {
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
-    **bag.BINDINGS, "bag": {"key:i": 1, "pad:right_stick": 1},      # (the small button beside Start opens the notebook)
 }
 
 def written(path, data):
@@ -235,7 +234,7 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    made = [*bag.furnish(taking_ground([
+    made = [*gestures.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
@@ -245,7 +244,7 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ])), *bag.everything(hud.hud)]
+    ])), *gestures.everything(hud.hud)]
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -369,9 +368,9 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": bag.PHASES,
+            "lottery": ["sea"], "phase": hands.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
@@ -390,7 +389,7 @@ def main():
     entities = [*title(), *scene()]
     flush.check(entities)
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*gestures.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

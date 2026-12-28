@@ -93,6 +93,39 @@ def steps_of(who, pitch=1.12):
 
 
 # --------------------------------------------------------------------------------------- the birds
+# Each gull on a circle of its own: where its middle is from that of the bay (x, z), how wide, how high, the ticks it takes (below 0: the
+# other way round), where it starts (degrees), how far it rises and sinks. The first one is the one that is heard.
+GULLS = [((-4, 8), 22, 11, 1300, 200, 2.5), ((26, 34), 32, 20, -1900, 130, 4), ((-16, 22), 19, 24, 1250, 250, 3), ((4, -30), 17, 13, -1100, 60, 2)]
+FLIGHT = "gull_flight"          # their set of animations: a few beats, then they glide
+
+
+def gull(number):
+    """A gull that turns on its circle, leaning into it, a little higher then a little lower."""
+    _, far, up, ticks, start, rises = GULLS[number]
+    left = ticks > 0
+    return {"schema_version": 1, "name": f"gull_{number + 1}", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {"yaw": start},
+        "tween2d.Track": {"field": "transform3d.Rotation.yaw", "smooth": False, "keys": 2, "t0": 0, "v0": start,
+                          "t1": abs(ticks), "v1": start + (360 if left else -360), "loop": True}},
+        "parts": [entity(f"gull_{number + 1}_bird", tag(f"gull_{number + 1}_bird"), {
+            "transform3d.Position": {},
+            "transform3d.Attach": {**xyz(0, up, far), "around": False, "yaw": 90 if left else -90, "roll": -16 if left else 16},
+            "tween2d.Track": {"field": "transform3d.Attach.y", "keys": 3, "t0": 0, "v0": up, "t1": 700 + 90 * number, "v1": up + rises,
+                              "t2": 1500 + 130 * number, "v2": up, "loop": True},
+            "model3d.Model": {"model": "mouette_vol", "scale": 2.3}, "animation3d.Animator": {"set": FLIGHT, "speed": 0.92 + 0.07 * number}})]}
+
+
+def flock(bay):
+    """The gulls over the bay; the cries come from the first of them, wherever it is."""
+    return [
+        *[{"name": f"gull_{n + 1}", "prefab": f"gull_{n + 1}", "components": {"transform3d.Position": xyz(bay[0] + one[0][0], 0, bay[1] + one[0][1])}}
+          for n, one in enumerate(GULLS)],
+        entity(None, {"animation3d.Clip": {"set": FLIGHT, "animation": "voler", "scatter": True}}),
+        *[entity(f"gulls_heard_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "gull_1_bird", "heard_gulls", copy=True))
+          for axis in "xyz"],
+    ]
+
+
 def birds(gulls, jungle):
     """Gulls over the bay by day; doves in the trees; at night, one bird that calls from far off."""
     made = []
@@ -101,7 +134,7 @@ def birds(gulls, jungle):
             ("doves", jungle, 9, "bird_dove_1", 3, 37, 11, 0.8, 120, True), ("night_bird", jungle, 9, "bird_night_1", 3, 19, 8, 0.9, 120, False)):
         follows, keys = ambiance.by_the_hour(f"heard_{name}", lambda night: {
             "sound__Repeat": again(sound, every, many, loud * (night if not by_day else 1 - night), first)["sound.Repeat"]})
-        made += [entity(f"heard_{name}", on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
+        made += [entity(f"heard_{name}", *([tag("heard_gulls")] if name == "gulls" and "tag.Tag" not in follows else []), on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
                         {part.replace("__", "."): fields for part, fields in follows.items()}, while_on("raining", True)), *keys]
     return made + [once("bird_warbler_1", "dawn", 3, 0.9), once("bird_dove_1", "dusk", 3, 0.8)]
 
@@ -382,9 +415,25 @@ PIECES = (("wood", "put_wood_1", 3, 0.8), ("plank", "put_wood_1", 3, 0.9), ("sto
           ("dried", "basket_1", 3, 0.9))
 
 
+# (an action, what is heard of it, how many variants, how loud, its pitch): what the hands of the first age do.
+GESTURES = (("saws", "saw_1", 4, 0.9, 1), ("planks_made", "put_wood_1", 3, 0.8, 1), ("braids", "braid_1", 2, 1, 1),
+            ("site_fed", "put_wood_1", 3, 0.7, 0.92), ("stocked", "basket_1", 3, 0.7, 1), ("unstocked", "take_wood_1", 3, 0.5, 1),
+            ("tool_broke", "tool_breaks", 1, 1, 1), ("torn_wood", "torn_wood_1", 3, 1, 1), ("torn_stone", "torn_stone_1", 2, 1, 1),
+            ("torn_fire", "torn_wood_1", 3, 0.7, 1.15), ("gourd_filled", "gourd_fill_1", 2, 1, 1), ("gourd_drunk", "drink_1", 2, 0.9, 1.08),
+            ("gourd_empty", "gourd_fill_1", 2, 0.3, 1.5), ("drinks_spring", "drink_1", 2, 1, 1), ("belly_aches", "belly_1", 2, 1, 1))
+
+
+def notebook():
+    """The notebook is heard as it opens, and as it closes, whatever closed it: it stops the game, so that the times it was
+    opened are only seen to grow once the game goes on."""
+    return [once("book_opens_1", "open_book", 2, 1, 1, 0.04, while_on("craft_book"), name="book_opens"),
+            entity("book_closes", {"sound.OnChange": {"sound": "book_closes", "source": "craft_book", "field": "toggle.Toggle.times", "volume": 1}})]
+
+
 def hands():
     """What is put down sounds as what it is, and what is refused says so."""
     return [
+        *[once(sound, action, many, volume, pitch, name=f"heard_{action}") for action, sound, many, volume, pitch in GESTURES], *notebook(),
         *[entity(f"puts_{kind}", {"sound.OnChange": {"sound": sound, "variants": many, "source": kind, "field": "reserve.Reserve.amount",
                                                      "falls": True, "volume": volume, "pitch_spread": 0.06}}, while_on("rests_hands", True))
           for kind, sound, many, volume in PIECES],
@@ -393,7 +442,10 @@ def hands():
         *[once("step_done", action, 1, 0.25, spread=0) for action in (
             "cabin_two_built", "rainwater_built", "dryer_built", "week_ready", "beacon_built")],
         *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep")],
-        once("boat_creak_1", "bump", 4, 1.2, 0.8), once("leaves_laid_1", "lies_down", 3, 0.6, 0.85),
+        # A hull that leans on something says so at every tick: it knocks once, then again a while later.
+        flag("hull_leans", "hull_knocks", "hull_rests"), entity(None, press("bump", "hull_knocks"), while_on("hull_leans", True)),
+        entity(None, press("hull_knocks", "hull_rests", 70)), once("hull_knock_1", "hull_knocks", 3, 0.9, 1.0, 0.08),
+        once("leaves_laid_1", "lies_down", 3, 0.6, 0.85),
         *[entity(None, press(action, "lies_down")) for action in ("rests",)],
         once("basket_1", "fish_dries", 3, 0.5),
         once("fire_takes", "lights_beacon", 1, 1.0, spread=0),
@@ -419,5 +471,5 @@ def weathered(around):
 
 
 def everything(start, wreck_at, spring_at, jungle, night, raft_from):
-    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *front(night), *rain(), *lightning(),
+    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *flock((start[0] + 26, start[1] - 30)), *front(night), *rain(), *lightning(),
             *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]
