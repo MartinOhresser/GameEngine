@@ -83,7 +83,7 @@ def said(number, language):
     made |= {f"pile.{kind}": f"{{value}} / {many}" for kind, many in stores.WEEK.items()}
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **{key: pair[number] for key, pair in gestures.WORDS.items()}, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}"}
 
 
 def pile():
@@ -291,8 +291,8 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.stores({f"stores_{kind}": picture for kind, picture in STORES.items()}, at=(0.5, 0)),     # the common stores
-        *hud.load({**STORES, "cooked_fish": "grilled_fish"}), *hud.tools(TOOLS, "hands"),
-        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, **gestures.GAINS}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *hud.load(STORES), *hud.tools(TOOLS, "hands"),
+        *hud.gains({**{kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, }, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *pile(), *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(dy=92),      # (under the stores)
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

@@ -417,17 +417,10 @@ def eats(p):
     makes_spit(p)
     p.to("fire", 1.7, 0.4).press("use", 2, 30).press("use", 2, 30)
     x, y, z = fire_over(p)
-    for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is taken, for later
+    for one, aside in ((1, -0.27), (2, 0.27)):      # each browns for a while, then is eaten
         p.on(f"done_{one}", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside)
         p.press("use", 2, 30)
-    return p.until("cooked_fish.reserve.Reserve.amount", lambda cooked: cooked == 2)
-
-
-def eats_cooked(p):
-    """One of the cooked fish carried."""
-    held = amount(p, "cooked_fish")
-    p.until("wants_food.toggle.Toggle.on", lambda wants: wants, 60_000).press("consume", 2, 20)
-    return p.wait(60) if amount(p, "cooked_fish") < held else p.fail("the cooked fish is not eaten")
+    return p.until("eaten.rules.Number.value", lambda eaten: eaten >= 2)
 
 
 def fire_over(p):
@@ -1285,11 +1278,11 @@ def the_first_noon(gerun):
     for part in WHOLE[:WHOLE.index(eats) + 1]:
         part(p)
     p.then("fire_busy.toggle.Toggle.on == false")
-    return eats_cooked(p).then("eaten.rules.Number.value == 1").written()
+    return p.then("eaten.rules.Number.value == 2").written()
 
 
 def the_whole_age(gerun):
-    p = needs.kept_fed(Player(gerun, "the_whole_age",
+    p = needs.kept_full(Player(gerun, "the_whole_age",
                               "The first age, from the wreck to the end, by one who eats and drinks on the way."))
     for part in WHOLE:
         if part is ends:  # no one has dropped on the way

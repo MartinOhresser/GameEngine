@@ -49,6 +49,10 @@ def hours():
         entity(None, press("night_comes", "rest_allowed", 30), while_on("beacon_lit", False, "time_flies", True)),
         *[entity(None, press(start, "rest_allowed", 60), while_on("is_night")) for start in ("fire_saved", "fire_dies", "storm_spares")],
         entity(None, press("morning_comes", "rest_over")), entity(None, press("beacon_built", "rest_over")),
+        # The storm is for tonight: whoever lies down before it is over is told why not (needs.furnish).
+        flag("storm_near", "storm_nears", "storm_gone"),
+        *[entity(None, press(start, "storm_nears", 30), while_on("storm_due", False, "has_beacon", True)) for start in ("evening_comes", "night_comes")],
+        *[entity(None, press(start, "storm_gone")) for start in ("rest_allowed", "morning_comes", "beacon_built")],
         entity("to_morning", tag("to_morning"), {"rules.Number": {}},
                bind(VALUE, VALUE, "turn", high=100, out_low=MORNING + 0.2, out_high=MORNING + 0.2 - 100)),
         *[entity(None, press("rests", then, wait)) for then, wait in (

@@ -6,7 +6,8 @@ and they wake at the best shelter built, half fed. Nobody faints while someone s
 waits. Through the scenes of the end the gauges stop.
 
 One wakes on the beach with little left of either. C drinks from the gourd (water.py), wherever one is; raw water turns the
-stomach: for a while the hunger goes faster."""
+stomach: for a while the hunger goes faster. One only eats at the camp: at the foot of a fire that burns, or by the stump of the
+shelter and of the cabin. A fish off the spit is eaten at once."""
 
 from kit import add, bind, entity, on, on_screen, press, tag, there_while, toggle, watch, while_on, xyz
 
@@ -21,14 +22,18 @@ CARRIED = ("wood", "stone", "leaf", "fish", "rope", "plank", "coconut", "water",
 FISH = {"hunger": 45}  # off the spit, or dried
 SIP = {"thirst": 35}  # a measure of water, wherever it is drunk
 ACHES, SICK = 60, 3  # seconds the stomach hurts after raw water, and how many times faster hunger then goes
+RAW = {"hunger": 12}  # a fish that nobody cooked
 COCONUT = {"thirst": 35, "hunger": 12}
 SHELL = {"hunger": 15}  # a small meal, eaten by the fire or from what is carried
-WANTS = {"food": ("hunger", 60), "drink": ("thirst", 70)}  # under this, C takes some to eat
-EATS_AT = (SPOKEN + 10, SPOKEN + 5)  # hunger and thirst at which the scripted player takes some (kept_fed)
+WANTS = 80  # hunger under which one eats: nobody spoils a meal
+# What is carried to eat, the one that keeps the least first, and raw fish when there is nothing else: what it does.
+MEALS = {"shell": "eats_shell", "dried": "ate_dried", "coconut": "drank_nut", "fish": "ate_raw"}
 # The ranks of the places one wakes at; what is built later goes above.
 BEACH, FIRE, SHELTER, CABIN = 0, 1, 2, 3
 FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
+STUMPS = {"shelter": (-1.35, 0, 1.75), "cabin": (1.35, 0.68, -1.05)}  # where one sits down to eat
+BEDS = {"shelter": ((0, 0.7, 0), 1.1), "cabin": ((0, 1.5, 1.7), 1.0)}  # where one lies down, and how large it is to the eye (story.py)
 OUT = {"shelter": 180, "cabin": 180}  # from the way a home was placed to the way one looks on coming to
 # The scenes of the end, where nothing runs out: from the first action of each pair to the second (none: for good).
 SPARED = (("lights_beacon", "raft_lands"), ("house_built", None))
@@ -72,36 +77,6 @@ def kept_full(player):
     return player
 
 
-def kept_fed(player):
-    """For play.py: a player who eats and drinks. With a gauge low and no key held, C takes what is carried; when that
-    gives nothing, it is tried again a minute later."""
-    plain_set, plain_wait = player.set, player.wait
-    held, again = set(), [0]
-    gauges_of = (f"hunger.{AMOUNT}", f"thirst.{AMOUNT}")
-
-    def keys(action, value=1):
-        (held.add if value else held.discard)(action)
-        plain_set(action, value)
-
-    def fed(ticks):
-        plain_wait(ticks)
-        if held or player.now < again[0]:
-            return player
-        left = player.see(*gauges_of)
-        if None in left or all(now > low for now, low in zip(left, EATS_AT)):
-            return player
-        plain_set("consume")
-        plain_wait(2)
-        plain_set("consume", 0)
-        plain_wait(4)
-        gained = any(now > before + 5 for now, before in zip(player.see(*gauges_of), left))
-        again[0] = player.now + (120 if gained else 3600)
-        return player
-
-    player.set, player.wait = keys, fed
-    return player
-
-
 def nights():
     """A night takes a little, never the last of it."""
     return [entity(None, {"reserve.Purchase": {"action": "rested", "kind": need, "price": price}})
@@ -123,33 +98,36 @@ def belly():
 
 
 def meals():
-    """A fish off the spit (eats) feeds by itself, as does each drink. C (consume) drinks from the gourd, and takes what one
-    carries to eat, only what is wanted: a shellfish, else a dried fish; a coconut too when there is neither."""
+    """C (consume) drinks from the gourd. At the camp (table, by_the_fire) one eats what one carries, only when it is wanted."""
     def take(action, kind, done, refused, *when):
         return entity(None, {"reserve.Purchase": {"action": action, "kind": kind, "price": 1, "done_action": done,
                                                   "refused_action": refused}}, *when)
 
-    made = []
-    for wants, (need, under) in WANTS.items():
-        made += [flag(f"wants_{wants}", f"wants_{wants}", f"enough_{wants}"),
-                 entity(None, watch(need, AMOUNT, f"wants_{wants}", -1, under, once=False)),
-                 entity(None, watch(need, AMOUNT, f"enough_{wants}", under + 0.5, FULL + 1, once=False))]
+    kinds, watched = list(MEALS), {"once": False}
     return [
-        *made,
-        *[entity(None, add("eats", need, AMOUNT, value)) for need, value in FISH.items()],
-        *[entity(None, add("eats_shell", need, AMOUNT, value)) for need, value in SHELL.items()],
         take("consume", "gourd_water", "drank_water", "gourd_empty", while_on("has_gourd")),
-        # A stock the game does not keep costs nothing: shellfish are only offered while some are known to be held.
+        entity(None, press("consume", "no_gourd"), while_on("has_gourd", True)),
+        # How much there is to eat, of every kind; and whether one may: something to eat, and the wish for it.
+        *[entity(None, {"stats.Modifier": {"stat": "meals"}}, bind(AMOUNT, "stats.Modifier.add", kind, copy=True)) for kind in kinds],
+        entity("meals", tag("meals"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "meals"}}),
+        flag("has_meal", "meal_held", "no_meal"), flag("wants_food", "wants_food", "enough_food"), flag("may_eat", "eat_opens", "eat_closes"),
+        entity(None, watch("meals", VALUE, "meal_held", 0.5, **watched)), entity(None, watch("meals", VALUE, "no_meal", -1, 0.5, **watched)),
+        entity(None, watch("hunger", AMOUNT, "wants_food", -1, WANTS, **watched)), entity(None, watch("hunger", AMOUNT, "enough_food", WANTS + 0.5, FULL + 1, **watched)),
+        entity(None, press("meal_held", "eat_opens", 1), while_on("wants_food")), entity(None, press("wants_food", "eat_opens", 1), while_on("has_meal")),
+        *[entity(None, press(start, "eat_closes", 1)) for start in ("no_meal", "enough_food")],
+        *[take("eats_camp" if i == 0 else f"no_{kinds[i - 1]}_to_eat", kind, MEALS[kind], f"no_{kind}_to_eat") for i, kind in enumerate(kinds)],
+        # (still said by the first meal of the beach: beginning.meal)
         flag("holds_shell", "shell_held", "no_shell_held"),
-        entity(None, watch("shell", AMOUNT, "shell_held", 0.5, 10_000, once=False)),
-        entity(None, watch("shell", AMOUNT, "no_shell_held", -1, 0.5, once=False)),
-        take("consume", "shell", "eats_shell", "nothing_to_eat", while_on("wants_food", also="holds_shell")),
-        take("consume", "dried", "ate_dried", "no_dried",
-             while_on("wants_food", also="holds_shell", also_inverse=True)),
-        take("no_dried", "coconut", "drank_nut", "nothing_to_eat", while_on("wants_drink", True)),
+        entity(None, watch("shell", AMOUNT, "shell_held", 0.5, 10_000, **watched)), entity(None, watch("shell", AMOUNT, "no_shell_held", -1, 0.5, **watched)),
         *[entity(None, add(action, need, AMOUNT, value)) for action, gives in (
-            *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], ("drank_nut", COCONUT), ("ate_dried", FISH)) for need, value in gives.items()],
+            *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], ("drank_nut", COCONUT), ("ate_dried", FISH), ("eats", FISH),
+            ("eats_shell", SHELL), ("ate_raw", RAW)) for need, value in gives.items()],
     ]
+
+
+def eats(at, *when, radius=0.5):
+    """A place where one eats what one carries."""
+    return entity(None, at, {"collision3d.Sphere": {"radius": radius}, "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"}}, *when)
 
 
 def blur():
@@ -273,13 +251,17 @@ def everything(at):
 
 
 def by_the_fire(at):
-    return spot("wake_by_the_fire", (at[0] + 1.6, at[1] + 1.0), FIRE, while_on("fire_lit"))
+    """Where one wakes, and where one eats: the ring of stones, all around, under what the fire is for."""
+    ring = eats({"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": -0.35}}, while_on("fire_lit", False, "may_eat"), radius=1.05)
+    return [
+        spot("wake_by_the_fire", (at[0] + 1.6, at[1] + 1.0), FIRE, while_on("fire_lit")), ring]
 
 
 def furnish(prefabs):
     """A place to wake at in what is built to sleep in, open once it stands. Where: above the floor, and towards the
     front under a roof that slopes down to the ground."""
     homes = {"shelter": (SHELTER, (0, FEET, 1.0)), "cabin": (CABIN, (0.2, 0.68 + FEET, -0.3))}
+    part = {"transform3d.Position": {}}
     for one in prefabs:
         if one["name"] in homes:
             rank, at = homes[one["name"]]
@@ -287,6 +269,16 @@ def furnish(prefabs):
                 "transform3d.Position": {}, "transform3d.Attach": xyz(*at), "checkpoint.Spot": {"rank": rank},
                 "build3d.InStage": {"first": one["components"]["build3d.Site"]["stages"]},
                 "transform2d.Hidden": {}, "transform2d.Disabled": {}}))
+            stands = {"build3d.InStage": {"first": one["components"]["build3d.Site"]["stages"]}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}
+            x, y, z = STUMPS[one["name"]]
+            lies = (lambda up: {}) if y else (lambda up: {"terrain3d.OnGround": {"offset": up}})      # on the sand, where there is no floor
+            one["parts"] += [
+                entity("stump", part, stands, lies(0), {"transform3d.Attach": {**xyz(x, y, z), "around": False}, "model3d.Model": {"model": "palmier_souche", "scale": 0.8}}),
+                eats({**part, **lies(0.35), "transform3d.Attach": xyz(x, y + 0.35, z)}, while_on(f"has_{one['name']}", False, "may_eat")),
+                # The night of the storm nobody sleeps before it is over, and the bed says so (days.py).
+                entity("sleepless", part, {"transform3d.Attach": xyz(*BEDS[one["name"]][0]), "collision3d.Sphere": {"radius": BEDS[one["name"]][1]},
+                                           "interact3d.Usable": {"prompt": "do.sleep", "action": "storm_awake", "range": 4.5}},
+                       while_on("storm_near", False, *(("has_cabin", True) if one["name"] == "shelter" else ())))]
     return prefabs
 
 
@@ -307,7 +299,7 @@ def screen(hud):
     made += hud.gauge(None, "gourd_water", AMOUNT, high=3, at=(0, 1), dy=-29, length=54, colour=(127, 184, 216), dx=262,
                       picture="gourd", size=32, thick=8, when=hud.when("has_gourd", "toggle.Toggle.on"))
     # What the water is like, and where it is.
-    for words, action in (("raw_water", "drinks_spring"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
+    for words, action in (("raw_water", "drinks_spring"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"), ("no_gourd", "no_gourd"),
                           ("pot_waits", "boiled"), ("gourd_made", "gourd_made")):
         made += hud.news(f"say.{words}", action, size=27, seconds=3, at=(0.5, 0.42), colour=(236, 232, 222))
     # How to drink from the gourd, said once there is something in it, until it has been done.
@@ -316,7 +308,7 @@ def screen(hud):
                     hud.frame("pill", (16, 6), layer=hud.look.layer - 1), hud.when("gourd_water", AMOUNT, 1, 9)),
              *[entity(None, on(done, "help_consume", "bind.ShownWhen.max", -1))
                for done in ("drank_water",)]]
-    for gain, actions in (("drank", ("drank_water", "drinks", "drank_nut")), ("ate", ("ate_dried", "eats_shell"))):
+    for gain, actions in (("drank", ("drank_water", "drinks")), ("ate", ("eats", "eats_shell")), ("ate_dried", ("ate_dried",)), ("ate_nut", ("drank_nut",)), ("ate_raw", ("ate_raw",))):
         for action in actions:
             made += hud.news(f"gain.{gain}", action, size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222))
     return made

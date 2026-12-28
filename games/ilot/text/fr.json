@@ -502,8 +502,6 @@
     "options.controls.book": "Le carnet",
     "options.controls.turn": "Tourner le plan",
     "options.controls.eat": "Manger, boire",
-    "do.take_fish": "Prendre le poisson",
-    "gain.cooked_fish": "+{value}  Poisson cuit",
     "think.hungry.1": "J'ai faim. Mon ventre en parle à toute la plage.",
     "think.hungry.2": "Mon ventre se plaint. Il a des arguments.",
     "think.thirsty.1": "J'ai soif. La mer, ça ne compte pas.",

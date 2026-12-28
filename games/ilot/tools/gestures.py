@@ -1,15 +1,12 @@
-"""What the hands do with what is eaten, drunk and picked up in games/ilot, and the fish taken off the spit to be eaten when
-one likes. The moves are those of tools/gamekit/moves.py; what eating and drinking give back is said in needs.py.
+"""What the hands do with what is eaten, drunk and picked up in games/ilot. The moves are those of tools/gamekit/moves.py;
+what eating and drinking give back is said in needs.py.
 
-What to plug, in make_game.py: gestures.furnish(...) around the entities of the scene, + gestures.everything();
-gestures.furnish_prefabs(...) around the prefabs."""
+What to plug, in make_game.py: gestures.furnish(...) around the entities of the scene, + gestures.gestures()."""
 
-import copy
 import os
 import sys
 
-from kit import add, entity, on, press, tag
-from pieces import AMOUNT, store
+from kit import entity, tag
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
 from gamekit import icons  # noqa: E402
@@ -37,18 +34,13 @@ HELD = {
     "rope": ("debris_d", 0.4), "canvas": ("toile", 0.18), "fish": ("dorade_broche_crue", 0.62), "cooked_fish": ("dorade_broche_doree", 0.62),
     "dried": ("dorade_broche_doree", 0.5), "shell": ("coquillage_b", 0.9), "coconut": ("noix_de_coco_a", 0.5), "water": ("gourde", 0.5),
 }
-SPIT = (1, 2)  # the places of the spit
 
-WORDS = {
-    "do.take_fish": ("Prendre le poisson", "Take the fish"), "gain.cooked_fish": ("+{value}  Poisson cuit", "+{value}  Cooked fish"),
-}
-GAINS = {"cooked_fish": ("grilled_fish", "gain.cooked_fish")}
 
 
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=0.3, y=-0.85, z=-0.5)
-EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell"}
-PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "shell", "rope", "coconut")} | {f"takes_{one}": "cooked_fish" for one in SPIT}
+EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_raw": "fish"}
+PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "shell", "rope", "coconut")}
 
 
 def _hand(actions):
@@ -87,44 +79,7 @@ def gestures():
         for action, sound, many in SOUNDS]
 
 
-def everything(hud):
-    return [
-        *gestures(), store("cooked_fish"),
-        # Said as for the rest of what is eaten in needs.py.
-        *hud.news("gain.ate", "eats", size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222)),
-        entity(None, on("eats", "help_consume", "bind.ShownWhen.max", -1)),
-        *[entity(None, add(f"takes_{one}", "cooked_fish", AMOUNT, 1)) for one in SPIT],
-        # Taken, it leaves the spit free, as when it was eaten there.
-        *[entity(None, press(f"takes_{one}", f"eats_{one}")) for one in SPIT],
-    ]
-
-
 def furnish(entities):
-    """The story's own entities: the fish off the spit is kept, and C takes it first."""
-    made = []
-    for one in entities:
-        parts = one.get("components", {})  # (none: a prefab as it is)
-        told = parts.get("rules.Press", {})
-        if told.get("action") == "eats" and told.get("start") in [f"eats_{place}" for place in SPIT]:
-            continue  # taken off the spit, the fish is not eaten yet
-        bought = parts.get("reserve.Purchase", {})
-        if (bought.get("action"), bought.get("kind")) == ("consume", "dried"):  # C: what is fresh first, then what keeps
-            made.append({**one, "components": {**parts, "reserve.Purchase": {
-                **bought, "kind": "cooked_fish", "done_action": "eats", "refused_action": "no_cooked"}}})
-            parts = {**parts, "reserve.Purchase": {**bought, "action": "no_cooked"}}
-        name = one.get("name")
-        if name in {tool for tool, _ in TOOLS}:
-            parts = {**parts, **tag(name)}
-        made.append({**one, "components": parts} if parts else one)
-    return made
-
-
-def furnish_prefabs(prefabs):
-    """The spit: what is cooked is taken, to be eaten when one likes."""
-    made = copy.deepcopy(prefabs)
-    for one in made:
-        for part in one.get("parts", ()) if one["name"] == "fire" else ():
-            used = part.get("components", {}).get("interact3d.Usable", {})
-            if used.get("action", "").startswith("eats_"):
-                used.update(prompt="do.take_fish", action=used["action"].replace("eats_", "takes_"))
-    return made
+    """The story's own entities, whose tools in the hand can be lowered."""
+    lowered_tools = {tool for tool, _ in TOOLS}
+    return [{**one, "components": {**one["components"], **tag(one["name"])}} if one.get("name") in lowered_tools else one for one in entities]

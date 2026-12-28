@@ -124,7 +124,7 @@ def hearth():
         entity(None, spend("feed", "wood", 1, "fed", "no_wood")),
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
-        *beginning.meal(HERE), *water.boiling(HERE), *days.storm(HERE), *atmosphere.hearth(HERE), hunger.by_the_fire(HERE), *undone(HERE),
+        *beginning.meal(HERE), *water.boiling(HERE), *days.storm(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE), *undone(HERE),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
     ])
@@ -141,10 +141,10 @@ def undone(at):
         "interact3d.Usable": {"prompt": "do.undo_fire", "action": "fire_down"}}, when)
     return [
         # Burning, it waits a moment after it was of use: whoever takes the last fish and presses once more keeps their fire.
-        spot(while_on("may_undo")), flag("may_undo", "undo_opens", "undo_closes"),
-        *[entity(None, press(start, "hearth_waits", 50)) for start in ("fire_free", "pot_taken", "opens_shell")],
+        spot(while_on("may_undo", False, "may_eat", True)), flag("may_undo", "undo_opens", "undo_closes"),
+        *[entity(None, press(start, "hearth_waits", 50)) for start in ("fire_free", "pot_taken", "opens_shell", "eats_camp")],
         entity(None, press("hearth_waits", "undo_opens"), while_on("fire_busy", True, "pot_there", True)),
-        *[entity(None, press(start, "undo_closes")) for start in ("fire_wanted", "pot_on", "opens_shell")],
+        *[entity(None, press(start, "undo_closes")) for start in ("fire_wanted", "pot_on", "opens_shell", "eats_camp")],
         # Not lit yet, it may be laid better, but not while one rubs.
         spot({**while_on("fire_lit", True, "ember_warm", True), **bind(VALUE, "interact3d.Usable.range", "on_hearth", out_high=0.01)}), flag("ember_warm", "ember_warms", "ember_cools"),
         entity(None, watch("ember", AMOUNT, "ember_warms", 0.01, once=False)), entity(None, watch("ember", AMOUNT, "ember_cools", 0, 0.009, once=False)),

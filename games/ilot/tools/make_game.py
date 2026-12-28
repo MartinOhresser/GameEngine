@@ -244,7 +244,7 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ])), *gestures.everything(hud.hud)]
+    ])), *gestures.gestures()]
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -389,7 +389,7 @@ def main():
     entities = [*title(), *scene()]
     flush.check(entities)
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*gestures.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

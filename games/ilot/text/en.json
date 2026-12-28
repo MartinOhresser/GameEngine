@@ -502,8 +502,6 @@
     "options.controls.book": "The notebook",
     "options.controls.turn": "Turn the plan",
     "options.controls.eat": "Eat, drink",
-    "do.take_fish": "Take the fish",
-    "gain.cooked_fish": "+{value}  Cooked fish",
     "think.hungry.1": "I am hungry. My stomach is telling the whole beach.",
     "think.hungry.2": "My stomach is complaining. It makes a good case.",
     "think.thirsty.1": "I am thirsty. The sea does not count.",
