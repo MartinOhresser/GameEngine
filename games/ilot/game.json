@@ -599,6 +599,9 @@
       "she_thanked",
       "chat_on",
       "small_talk",
+      "cabin_two_placed",
+      "morning_comes",
+      "three_wake",
       "begin_cabin_two",
       "begin_rainwater",
       "begin_dryer",
@@ -640,7 +643,6 @@
       "done_water",
       "night_comes",
       "dusk",
-      "morning_comes",
       "dawn",
       "beacon_built",
       "beacon_waited",
@@ -1228,6 +1230,7 @@
       "has_shelter_on",
       "has_shelter_off",
       "cabin_entered_1",
+      "cabin_two_half",
       "cabin_entered_2",
       "cabin_entered_3",
       "cabin_entered_4",
@@ -1426,13 +1429,7 @@
       "pause",
       "turn_back",
       "previous_tool",
-      "begin_week",
-      "all_settled",
-      "storm_awake",
-      "woke_found_basile",
-      "cabin_two_placed",
-      "cabin_two_half",
-      "half_the_stones"
+      "storm_awake"
     ],
     "tag": [
       "day",
@@ -2207,7 +2204,6 @@
       "think_belly_aches_2_said",
       "think_belly_aches_1_said",
       "found_said",
-      "carried_said",
       "talk",
       "hud_talk_228",
       "dark",
@@ -2834,8 +2830,7 @@
       "sack_left",
       "sack_taken",
       "nothing_to_eat",
-      "woke_found",
-      "woke_found_basile"
+      "woke_found"
     ],
     "speaker": ["maelle", "me", "basile"],
     "recipe_book": ["craft"],
