@@ -99,7 +99,7 @@ def works():
         **hud.when("scout", "build3d.Bringer.missing", 0, 0.5, on)})      # (all of this stage is there)
     lacks = lambda kind: hud.when(f"lack_{kind}", NEEDED, 0.5, also=on)
     row, back = hud.stack("site_lacks", (0.5, 0.5), 0, 150, (0.5, 0.5), {**hud.frame("pill", (16, 8), height=44), **lacks("all")}, gap=16)
-    made = [back, hud.item(row, 0, hud.text("hud.lacks", hud.look.line), lacks("all"))]
+    made = [back, hud.item(row, 0, hud.text("hud.site", hud.look.line), lacks("all"))]
     for order, (kind, picture) in enumerate(STORES.items(), 1):
         if kind not in BUILT_OF:
             continue
@@ -109,7 +109,10 @@ def works():
                           bind(NEEDED, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
         "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
-    return [*counts, trough, bar, *made, strike, *[
+    # What one has of it can be put down, as long as the key does nothing else.
+    brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
+              *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held")]
+    return [*counts, trough, bar, *made, strike, *brings, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
@@ -166,10 +169,7 @@ def helps():
 
 def ashore():
     """The way out of the boat, said only near the shore and where there is ground to step on."""
-    seen = lambda: hud.when("may_step", ON)
-    stack, pill = hud.stack("ashore", (0.5, 1), 0, -66, (0.5, 0.5), {**hud.frame("pill", (12, 8), height=46), **seen()}, gap=12)
-    return [pill, *hud.key(stack, 0, "key.leave", "key.leave_pad", also=("may_step", ON, 1, 1)),
-            hud.item(stack, 1, hud.text("do.ashore", hud.look.prompt), seen())]
+    return hud.prompt("do.ashore", ("key.leave", "key.leave_pad"), "may_step", ON)
 
 
 def news():
@@ -192,11 +192,11 @@ def news():
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("keel", "keel_reached"),
         *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
-        *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_loaded", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
+        *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
-        *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.28)),
+        *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.36)),
         entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),

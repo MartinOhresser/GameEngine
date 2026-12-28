@@ -224,6 +224,22 @@ class Hud:
             self.item(tag, 2, self.text("hud.space", look.prompt, alpha=0, shadow=0), {"interact3d.Prompt": {
                 "own_text": True}}, width=1)]
 
+    def prompt(self, words, keys, source, field, at=(0.5, 1), dy=-66):
+        """What a key does here and now, as aim says it of what is looked at, while a number is over 0 (from 1 up: at
+        once): a site to bring things to, a shore to step on. keys: the words of its caps, on a keyboard and on a pad."""
+        look = self.look
+        shows = lambda target: {"bind.Bind": {"source": field, "from": source, "target": target, "out_high": 255}}
+        tag, pill = self.stack("prompt", at, 0, dy, (0.5, 0.5), {
+            **self.frame("pill", (12, 8), height=46, alpha=0), **shows("ui.Frame.alpha")}, gap=12)
+        made = [pill, self.item(tag, 1, self.text(words, look.prompt, alpha=0), shows("text2d.Text.alpha")),
+                self.item(tag, 0, self.sprite("touch", 30, alpha=0), shows("sprite2d.Sprite.alpha"), self._device(TOUCH))]
+        for key, device in zip(keys, (KEYS, PAD)):
+            cap = self._name("cap")
+            made += [self.item(tag, 0, self.text(key, look.prompt - 2, look.key_ink, (0.5, 0.5), shadow=0, alpha=0), self.frame(
+                "key", (9, 3), width=30, layer=look.layer + 1, alpha=0), shows("ui.Frame.alpha"), self._device(device), tag=cap),
+                self.follow(source, field, "text2d.Text.alpha", cap, out_high=255)]
+        return made
+
     # --- what is carried ----------------------------------------------------------------------------------
 
     def stores(self, kinds, field=AMOUNT, at=(0, 0), dy=None):

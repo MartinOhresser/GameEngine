@@ -1198,6 +1198,8 @@ void insert_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.lacking = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lacking_now") {
             component.lacking_now = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "held") {
+            component.held = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -1223,6 +1225,9 @@ std::optional<::ge::app::Scalar> read_component_9(const ::ge::ecs::World& world,
     }
     if (field == "lacking_now") {
         return ::ge::app::Scalar{static_cast<double>(component->lacking_now)};
+    }
+    if (field == "held") {
+        return ::ge::app::Scalar{static_cast<double>(component->held)};
     }
     return std::nullopt;
 }
@@ -1254,10 +1259,14 @@ bool write_component_9(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->lacking_now = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "held") {
+        component->held = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_9_fields{{{"from", "u32", "tag", false}, {"kind", "u32", "resource", false}, {"needed", "f32", "", false}, {"lacking", "f32", "", false}, {"lacking_now", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_9_fields{{{"from", "u32", "tag", false}, {"kind", "u32", "resource", false}, {"needed", "f32", "", false}, {"lacking", "f32", "", false}, {"lacking_now", "f32", "", false}, {"held", "f32", "", false}}};
 
 void insert_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

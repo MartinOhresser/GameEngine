@@ -29,7 +29,6 @@ WORDS = {                           # said here until words_home.py says it
     "do.stick": ("Ramasser le bâton", "Pick up the stick"),
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
     "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
-    "say.too_loaded": ("Trop chargé pour en prendre plus", "Too loaded to take any more"),
     "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
     "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
