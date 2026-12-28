@@ -7,7 +7,7 @@
     "transform2d.Hidden": {},
     "sprite2d.Sprite": {
       "atlas": "hud_thing",
-      "frame": 16,
+      "frame": 13,
       "width": 53,
       "height": 53,
       "screen": true,

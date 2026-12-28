@@ -7,8 +7,8 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 9,
-      "picture": 12,
+      "order": 10,
+      "picture": 13,
       "refused_action": "book_refused",
       "title": "plan.boat",
       "text": "plan.boat.words",

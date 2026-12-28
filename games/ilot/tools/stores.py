@@ -7,7 +7,7 @@ from kit import add, bind, entity, on, press, tag, there_while, watch, while_on,
 from pieces import AMOUNT, VALUE, flag, modelled, number, on_ground, piece, site, spend, stakes
 
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
-WEEK = {"dried": 10, "coconut": 8, "water": 14, "wood": 14}
+WEEK = {"dried": 10, "coconut": 8, "wood": 14}
 BROUGHT = AMOUNT
 WORDS = {                           # said here until words_home.py says it
     "do.store": ("Déposer les provisions", "Put the stores down"),
@@ -97,8 +97,6 @@ def week_pile():
         *stakes(1.2, 0.8, there_while("she_is_home", False, "has_week", True)),
         seen("dried", 1, "panier_c", (-0.95, 0, 0.35), 20), seen("dried", 6, "panier_c", (-0.95, 0, -0.35), 80),
         seen("coconut", 1, "panier_b", (-0.35, 0, 0.4), 50), seen("coconut", 5, "panier_b", (-0.35, 0, -0.3), 10),
-        seen("water", 1, "poterie_a", (0.15, 0, 0.4)), seen("water", 6, "poterie_a", (0.2, 0, -0.1), 60),
-        seen("water", 11, "poterie_a", (0.15, 0, -0.6), 130),
         seen("wood", 1, "buches_a", (0.9, 0, 0.1), 90), seen("wood", 8, "buches_b", (0.9, 0, -0.5), 90),
     ]}
 
