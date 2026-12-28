@@ -30,9 +30,7 @@ class words:
     CHATTER = words_home.CHATTER
     # (the talk of the house waits until all three are before it)
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
-        "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves",
-        "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
-        "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
+        "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
     MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
 
@@ -201,7 +199,7 @@ def news():
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
+        *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),

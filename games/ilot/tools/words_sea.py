@@ -73,8 +73,8 @@ GOALS = {
 
 _WORDS = {
     # --- the castaway
-    "think.sign.1": ("Un point jaune, au large. Hier, il n'y était pas.",
-                     "A yellow dot, out at sea. It was not there yesterday."),
+    "think.sign.1": ("Un point jaune, au large. Trop jaune pour une vague.",
+                     "A yellow dot, out at sea. Too yellow for a wave."),
     "think.sign.2": ("Les mouettes ne hissent pas de drapeau.", "Seagulls do not fly flags."),
     "think.boat.1": ("Quelqu'un attend, là-bas. Et je ne sais pas marcher sur l'eau.",
                      "Someone is waiting out there. And I cannot walk on water."),

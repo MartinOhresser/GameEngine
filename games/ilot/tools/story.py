@@ -469,21 +469,6 @@ def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
 
 
 # ------------------------------------------------------------------------------------- the others
-def gulls():
-    """Three gulls that turn over the bay."""
-    return {"schema_version": 1, "name": "gulls", "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {},
-        "tween2d.Track": {"field": "transform3d.Rotation.yaw", "smooth": False, "keys": 2, "t0": 0, "v0": 0,
-                          "t1": 2600, "v1": 360, "loop": True}},
-        "parts": [entity(None, {
-            "transform3d.Position": {},
-            "transform3d.Attach": {**xyz(far * math.sin(turn), up, far * math.cos(turn)), "around": False,
-                                   "yaw": round(math.degrees(turn) + 90, 1)},
-            "model3d.Model": {"model": "mouette_vol", "scale": 1.3}})
-            for far, up, turn in ((26, 17, 0.0), (31, 21, 0.5), (22, 24, 2.4))]}
-
-
-
 # ------------------------------------------------------------------------------------- the thread
 def thread():
     """What is asked, one line after the other, and what each kind of thing is kept in."""
@@ -507,7 +492,7 @@ def thread():
 
 
 def prefabs():
-    return hunger.furnish([young_palm(), *beginning.prefabs(), fire(), shelter(), cabin(), cabin_two(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
+    return hunger.furnish([young_palm(), *beginning.prefabs(), fire(), shelter(), cabin(), cabin_two(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), *map(atmosphere.gull, range(len(atmosphere.GULLS))),
             plan("shelter", 5, (4.6, 3.4), 2, "abri_palmes", uneven=1, scale=SHELTER),
             plan("cabin", 0, (5.2, 5.4), 3, "cabane_c", uneven=1, stand=CABIN_STANDS), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
             plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", uneven=1, stand=CABIN_STANDS),
@@ -528,7 +513,5 @@ def everything(start):
         *tasks.everything(start, at, at["maelle"]),
         *stores.everything(at["pile"], *come_back(start)), *summit.everything(),
         *ending.everything(start),
-        {"name": "gulls", "prefab": "gulls",
-         "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
         *[{"name": f"plan_{name}", "prefab": f"plan_{name}"} for name in book.PLANS],
     ]
