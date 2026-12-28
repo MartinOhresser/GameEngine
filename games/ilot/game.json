@@ -1001,6 +1001,7 @@
       "wakes",
       "hud_off",
       "resume",
+      "hud_lost",
       "begin_storm",
       "rod_made",
       "shelter_built",
