@@ -2962,6 +2962,11 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "yields_to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "open": {
               "type": "boolean"
             },
@@ -17960,6 +17965,11 @@
                     "maximum": 4294967295
                   },
                   "closed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "yields_to": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

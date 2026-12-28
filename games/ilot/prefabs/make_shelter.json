@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "buildings",
-      "order": 3,
+      "order": 4,
       "picture": 3,
       "refused_action": "book_refused",
       "title": "plan.shelter",

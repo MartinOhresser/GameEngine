@@ -12,7 +12,7 @@
 
 namespace ge::mod::dialogue {
 
-/// Where talks are held: one at a time, so a game that wants two at once (a talk in a box, thoughts at the bottom of the view) has two of them, each with a tag.Tag. A Start opens it, its lines follow each other, and it closes after the last. A line is written speed letters a second (0: at once), with a rest of breath seconds after the end of a sentence and half of it after a comma. advance (an action; none: no key, lines go on by themselves with their hold) writes the rest of a line at once, then goes to the next one; skip (none: no key) goes to the next choice or to the end at once, the effects of the lines gone by still made. opened and closed are actions raised as it opens and closes (freeze the player: a toggle.Toggle turned on by one and off by the other). It stops while the game is paused, unless in_pause (a talk that itself pauses the game). The rest is its state, to read: open, state (0 closed, 1 writing a line, 2 the line is written and it waits, 3 waiting for a choice), talk (none when closed), speaker (none when the line has none: who should move their lips), line and rest (its own), letters (how many are written), waited (seconds since the line was written), choices (how many can be chosen now), times (how many talks were held). A transform2d.Disabled Conversation stands still.
+/// Where talks are held: one at a time, so a game that wants two at once (a talk in a box, thoughts at the bottom of the view) has two of them, each with a tag.Tag. A Start opens it, its lines follow each other, and it closes after the last. A line is written speed letters a second (0: at once), with a rest of breath seconds after the end of a sentence and half of it after a comma. advance (an action; none: no key, lines go on by themselves with their hold) writes the rest of a line at once, then goes to the next one; skip (none: no key) goes to the next choice or to the end at once, the effects of the lines gone by still made. opened and closed are actions raised as it opens and closes (freeze the player: a toggle.Toggle turned on by one and off by the other). It stops while the game is paused, unless in_pause (a talk that itself pauses the game). While the Conversation tagged yields_to (none: no one) is open, this one is closed: what was being said is cut short, and what is called then waits its turn (a Start with a busy above 0), so that nobody thinks, or calls over the radio, on top of a talk. The rest is its state, to read: open, state (0 closed, 1 writing a line, 2 the line is written and it waits, 3 waiting for a choice), talk (none when closed), speaker (none when the line has none: who should move their lips), line and rest (its own), letters (how many are written), waited (seconds since the line was written), choices (how many can be chosen now), times (how many talks were held). A transform2d.Disabled Conversation stands still.
 struct Conversation {
     std::uint32_t advance = 4294967295U;
     std::uint32_t skip = 4294967295U;
@@ -21,6 +21,7 @@ struct Conversation {
     bool in_pause = false;
     std::uint32_t opened = 4294967295U;
     std::uint32_t closed = 4294967295U;
+    std::uint32_t yields_to = 4294967295U;
     bool open = false;
     std::uint32_t state = 0U;
     std::uint32_t talk = 4294967295U;
@@ -40,6 +41,7 @@ struct Conversation {
         hasher.add(in_pause);
         hasher.add(opened);
         hasher.add(closed);
+        hasher.add(yields_to);
         hasher.add(open);
         hasher.add(state);
         hasher.add(talk);
@@ -55,7 +57,7 @@ struct Conversation {
     [[nodiscard]] friend bool operator==(const Conversation&, const Conversation&) = default;
 };
 
-/// Opens the talk talk in the Conversation of the entity tagged on (the oldest when none) when action is pressed: a character spoken to (the action of an interact3d.Usable or of a button), a place reached, a stock that runs out (a rules.Watch). When several Starts of a Conversation answer the same action, the one of highest priority whose Condition holds is taken (the oldest of the same priority): what someone says the first time, what they say once the bridge is built, and what they always say. With once it is taken a single time. busy says what happens when the Conversation is already open: 0 nothing, 1 it waits its turn (waiting) and opens as soon as it can, 2 it cuts in. times counts the times it was taken (keep it with a records.Record). A transform2d.Disabled Start does not answer.
+/// Opens the talk talk in the Conversation of the entity tagged on (the oldest when none) when action is pressed: a character spoken to (the action of an interact3d.Usable or of a button), a place reached, a stock that runs out (a rules.Watch). When several Starts of a Conversation answer the same action, the one of highest priority whose Condition holds is taken (the oldest of the same priority): what someone says the first time, what they say once the bridge is built, and what they always say. With once it is taken a single time. busy says what happens when the Conversation is already open: 0 nothing, 1 it waits its turn (waiting) and opens as soon as it can, 2 it cuts in (at once: a call that had to wait takes its turn). times counts the times it was taken (keep it with a records.Record). A transform2d.Disabled Start does not answer.
 struct Start {
     std::uint32_t action = 4294967295U;
     std::uint32_t talk = 0U;

@@ -220,7 +220,8 @@ class _Screen:
         self.made += [self.kit._curtain(f"{self.menu}_shade", theme.shade, 0, book),
                       self.kit._curtain(f"{self.menu}_dims", theme.shade, 0, self.show(BOOK, when=UNFOLDING))]
         # It opens: a closed notebook, its cover that turns, the two pages.
-        self.kit._drawn["paper_unfolds"] = pencil.unfolding(width, height, look.paper, FOLDS)
+        self.kit._drawn["paper_unfolds"] = ((width, height, look.paper, FOLDS), lambda: pencil.unfolding(
+            width, height, look.paper, FOLDS))
         self.picture(f"{self.menu}_unfolds", "paper_unfolds", middle, 0, DROP, pencil.around(width, height), 30,
                      self.show(BOOK, UNFOLDED, UNFOLDING, FOLDS), over_texts=True)
         # The bookmarks, under the pages (made first: their order in the game's list is the order of the tabs).
