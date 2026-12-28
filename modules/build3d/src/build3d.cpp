@@ -1029,11 +1029,12 @@ std::vector<Asked> asked_by(ecs::World& world, ecs::Entity entity, const Site& s
     return kinds;
 }
 
-/// The Bringer a Shortage looks through; the null entity when there is none.
-ecs::Entity bringer_of(ecs::World& world, const Shortage& shortage) {
+/// Whose view a Shortage takes: the Bringer it looks through, or the Site it names; the null entity
+/// when there is none.
+ecs::Entity viewer_of(ecs::World& world, const Shortage& shortage) {
     if (shortage.from != none) {
         const ecs::Entity named = tag::find(world, shortage.from);
-        return world.has<Bringer>(named) ? named : ecs::Entity{};
+        return world.has<Bringer>(named) || world.has<Site>(named) ? named : ecs::Entity{};
     }
     ecs::Entity oldest;
     world.each<const Bringer>([&](ecs::Entity entity, const Bringer& /*bringer*/) {
@@ -1051,12 +1052,10 @@ void count(ecs::World& world) {
         shortage.needed = 0.0F;
         shortage.lacking = 0.0F;
         shortage.lacking_now = 0.0F;
-        const ecs::Entity self = bringer_of(world, shortage);
+        const ecs::Entity self = viewer_of(world, shortage);
         const auto* bringer = world.get<Bringer>(self);
-        if (bringer == nullptr || bringer->site == 0U) {
-            return;
-        }
-        const ecs::Entity entity = ecs::Entity::from_link(bringer->site);
+        const ecs::Entity entity =
+            bringer == nullptr ? self : ecs::Entity::from_link(bringer->site);
         const auto* site = world.get<Site>(entity);
         if (site == nullptr || site->built) {
             return;
