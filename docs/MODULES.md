@@ -135,7 +135,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 - Conversions explicites : `-Wdouble-promotion` refuse un `float` passé là où un `double` est attendu sans `static_cast<double>` ; MSVC refuse les conversions qui perdent de la précision.
 - clang-tidy : complexité cognitive ≤ 25 par fonction, et **les `CHECK` d'un test comptent**. Un long test se coupe en plusieurs, ou en petites fonctions d'aide. Pas de `++` dans une expression. `auto` pour une variable initialisée par un `static_cast`.
 - Couverture ≥ 90 % sur `main` : chaque branche d'un système a son test.
-- `TIDY=changed ./scripts/check.sh` lance clang-tidy sur les seuls fichiers que la branche change : quelques minutes au lieu d'une demi-heure.
+- `./scripts/check.sh` ne contrôle que ce que la branche change, clang-tidy compris : quelques minutes au lieu d'une demi-heure.
 
 ## Règles vérifiées en CI
 

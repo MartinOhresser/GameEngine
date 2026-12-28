@@ -18,7 +18,16 @@ cmake --build --preset dev
 ctest --preset dev
 ```
 
-clang-tidy est l'étape la plus longue de `check.sh`, et la seule qu'aucun cache n'accélère. Pour une pull request, `TIDY=changed ./scripts/check.sh` ne le passe que sur ce que la branche change depuis `origin/dev` (`TIDY_BASE` pour une autre base) : les `.cpp` modifiés et ceux qui incluent directement un en-tête modifié (`scripts/tidy_changed.sh`). Sans `TIDY=changed`, il passe sur tout le projet.
+**`check.sh` ne contrôle que ce que la branche change** depuis `origin/dev` (`CHECK_BASE` pour une autre base), committé ou non. `scripts/what_changed.py` en décide :
+
+| Ce qui change | Ce qui est contrôlé |
+| --- | --- |
+| Des textes, des docs, un outil de dessin | Format, modules, skills ; les tests de l'outil s'il en a. Aucun build |
+| Un jeu | Un seul build (Release), ce jeu validé et ses scénarios courts joués ; les essais de ses modèles 3D si leurs scripts changent |
+| Un module | Builds Debug, Release et sanitizers avec les tests unitaires ; en Release, les scénarios courts des jeux qui utilisent ce module ; clang-tidy sur les `.cpp` modifiés et ceux qui incluent directement un en-tête modifié |
+| Le moteur, la plateforme, l'export, CMake | Pareil, avec tous les jeux |
+
+**`CHECK=all ./scripts/check.sh` contrôle tout**, parties longues comprises : une fois quand toutes les fonctionnalités d'un lot sont là, avant un jalon ou une promotion, pas à chaque modification. `SCENARIOS=all` joue les parties longues des seuls jeux touchés.
 
 Les presets disponibles sont `dev`, `release`, `asan`, `tidy` et `coverage` (voir `CMakePresets.json`).
 
@@ -26,15 +35,17 @@ Les presets disponibles sont `dev`, `release`, `asan`, `tidy` et `coverage` (voi
 
 Une pull request ne peut être fusionnée que si le contrôle **CI success** est vert. La CI a **deux niveaux**, pour que l'attente reste courte :
 
-- **Une pull request vers `dev`** lance les contrôles qui demandent une autre machine ; les exports réels et l'émulateur ne tournent que si elle touche le moteur ou l'export (`include/`, `src/`, `platform/`, `tools/gectl/`, `runner/`, CMake, `scripts/export*`, les workflows). Un jeu ou un module ajouté est prouvé par ses scénarios (en local) et par les builds.
-- **Une pull request vers `main`, un push sur `main` et le workflow « Promote dev to main »** lancent tout, couverture et exports des jeux d'essai compris. Rien ne tourne au push sur `dev` : la pull request qui vient d'être fusionnée a déjà tourné.
+- **Une pull request vers `dev`** ne contrôle que ce qu'elle change, d'après `scripts/what_changed.py` (le même script que `check.sh`). Les jeux concernés se jouent sur une seule machine, Linux en Release ; les autres lancent les tests unitaires. Une divergence de calcul entre deux systèmes dans un jeu se voit donc à la promotion, pas avant.
+- **Une pull request vers `main`, un push sur `main` et le workflow « Promote dev to main »** lancent tout, partout : chaque jeu sur chaque système, couverture et exports des jeux d'essai compris. Un push sur `dev` relance ce qu'il change, pour réchauffer les caches ; personne ne l'attend.
 
 | Contrôle | Niveau | Ce qu'il garantit |
 | --- | --- | --- |
 | Lint des workflows | toujours | Les fichiers `.github/workflows` sont valides (actionlint) |
 | Format, modules, skills | toujours | `.clang-format` (clang-format 18) ; `module.json`, inclusions, skills cohérents avec `gectl` |
-| Build et tests | toujours | Linux (GCC 13 Release, Clang 18 Debug), macOS (AppleClang), Windows (MSVC), avertissements traités comme des erreurs ; le lecteur SDL sur les trois systèmes |
-| WebAssembly, Android (NDK), iOS | toujours | Le cœur et les modules compilent pour ces plateformes (c'est là que `std::to_chars` flottant, absent d'iOS et de WebAssembly, se découvre) |
+| Linux GCC 13 Release | un jeu, un module ou le moteur touché | Le projet compile, les tests unitaires et les scénarios courts des jeux concernés passent |
+| Clang 18 Debug, macOS (AppleClang), Windows (MSVC) | C++ touché | Compilation, avertissements traités comme des erreurs, tests unitaires |
+| Lecteur SDL sur les trois systèmes | moteur touché | Le lecteur compile, ses tests passent, il joue un jeu sans fenêtre |
+| WebAssembly, Android (NDK), iOS | C++ touché | Le cœur et les modules compilent pour ces plateformes (c'est là que `std::to_chars` flottant, absent d'iOS et de WebAssembly, se découvre) |
 | Export Windows et Linux | moteur touché | `gectl export` fait un zip d'un jeu qui se joue seul ; sur `main`, les trois jeux d'essai et les scripts du lanceur aussi |
 | APK Android | moteur touché | Trois jeux (`doodle_jump`, `game_2048`, `tower_defense`) exportés en APK et joués sur un émulateur : un toucher, un doigt tenu, des glissés, un écran plus étroit que le jeu |
 | Couverture | `main` | Au moins 90 % des lignes de `include/`, `src/`, `tools/` et `modules/` sont exécutées par les tests |
