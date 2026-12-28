@@ -196,7 +196,7 @@ def news():
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
-        *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.62)),
+        *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.28)),
         entity("help_book", on_screen(0, 1, 40, -112), hud.text("help.book", 17, hud.look.gold, (0, 0.5)),
                hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
                hud.when("book_calls", ON)),
@@ -280,7 +280,7 @@ def everything():
         *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=stores.STRONG), *hud.tools(TOOLS, "hands"),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
-        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *kit.save_sign(dy=92),      # (under the stores)
+        *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *hud.put_away(kit.save_sign(dy=92)),      # (under the stores)
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
         *kit.chapter_end("title_end", "title.end", "title.end.words", delay=20)]
 

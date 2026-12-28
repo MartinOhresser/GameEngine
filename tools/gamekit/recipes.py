@@ -369,7 +369,7 @@ class _Screen:
         # What must be there, and is not taken.
         if work.get("holds"):
             top = -142 + len(work["takes"]) * step + 16
-            self.label(f"{name}_holds", "kit.work.holds", middle, right - 190, at(top), 24, self.show(SELECTED), (0, 0.5))
+            self.label(f"{name}_holds", work.get("kept", "kit.work.holds"), middle, right - 190, at(top), 24, self.show(SELECTED), (0, 0.5))
             for i, kind in enumerate(work["holds"]):
                 y, line, order = at(top + 44 + i * 42), f"{name}_{kind}", len(work["takes"]) + i
                 self.picture(f"{line}_picture", self.things, middle, right - 160, y, (34, 34), 25,
@@ -381,9 +381,11 @@ class _Screen:
                 if work.get("why"):
                     self.label(f"{line}_why", work["why"], middle, right + 10, y, 19, self.show(SELECTED), (0, 0.5), colour=pale,
                                wrap=190)
+        # (Its place is chosen once: then the button fades.)
         self.button(f"{name}_begin", MAKE, "book_craft", ON_PAGE, "paper_button", middle, right, at(186),
-                    self.show(SELECTED, when=CRAFTABLE), pencil.pencil_box(*ON_PAGE, ink))
-        self.label(f"{name}_begin_label", "kit.work.begin", middle, right, at(186), 23, self.show(SELECTED, when=CRAFTABLE))
+                    {**self.show(SELECTED, when=CRAFTABLE), **begun("sprite2d.Sprite.alpha", 255, 0)}, pencil.pencil_box(*ON_PAGE, ink))
+        self.label(f"{name}_begin_label", "kit.work.begin", middle, right, at(186), 23, {
+            **self.show(SELECTED, when=CRAFTABLE), **begun("text2d.Text.alpha", 255, 0)})
         self.on = {}
 
     def box(self, lines):
