@@ -3,6 +3,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/mod/pickup/pickup.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -31,6 +32,7 @@ Entity spawn_stock(ge::app::App& app, std::uint32_t kind) {
 ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
+    ge::mod::tag::install(app);
     reserve::install(app);
     pickup::install(app);
     CHECK(app.module_problems().empty());

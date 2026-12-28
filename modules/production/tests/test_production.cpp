@@ -2,6 +2,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/mod/production/production.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -26,6 +27,7 @@ constexpr std::uint32_t catch_recipe = 1U;
 ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
+    ge::mod::tag::install(app);
     reserve::install(app);
     production::install(app);
     CHECK(app.module_problems().empty());

@@ -23,18 +23,20 @@ struct Phase {
     [[nodiscard]] friend bool operator==(const Phase&, const Phase&) = default;
 };
 
-/// When the action is pressed, the current phase becomes to, if the current phase is one of from (a set of phases) or from_any is on. Any number of entities can carry one: a button of a menu, a Watch's action, a key. A transform2d.Disabled one does nothing (a tool not found yet, a door still locked).
+/// When the action is pressed, the current phase becomes to, if the current phase is one of from (a set of phases) or from_any is on. Any number of entities can carry one: a button of a menu, a Watch's action, a key. A transform2d.Disabled one does nothing (a tool not found yet, a door still locked). Among several that the same tick could apply, the one with the lowest order wins: an action that goes to the first of several places that is open.
 struct Transition {
     std::uint32_t action = 0U;
     std::uint32_t from = 0U;
     bool from_any = true;
     std::uint32_t to = 0U;
+    std::int32_t order = 0;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
         hasher.add(from);
         hasher.add(from_any);
         hasher.add(to);
+        hasher.add(order);
     }
 
     [[nodiscard]] friend bool operator==(const Transition&, const Transition&) = default;

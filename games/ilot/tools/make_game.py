@@ -55,7 +55,8 @@ BINDINGS = {
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
-    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
+    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1, "mouse:wheel_down": 1},
+    "previous_tool": {"mouse:wheel_up": 1}, "take_pick": {"key:3": 1}, "take_mallet": {"key:4": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
@@ -369,7 +370,7 @@ def manifest(entities, prefabs):
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": hands.PHASES,
-            "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
+            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},

@@ -132,7 +132,7 @@ BUILT_OF = ("stone", "wood", "leaf", "plank", "rope", "canvas")
 GOLD_INK = (255, 216, 138)
 # From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
 TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), None) for tool, picture in (
-    ("axe", "hatchet"), ("mallet", "mallet"), ("rod", "rod"))]
+    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"))]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -149,9 +149,6 @@ def thoughts():
         # What is said while one rows home: each waits for the one before.
         *[entity(f"starts_{said}", {"dialogue.Start": {"action": action, "talk": said, "on": "thoughts", "once": True,
                                                        "busy": 1}}) for action, said in words.CHATTER.items()],
-        entity("hush", {"dialogue.Line": {"talk": "hush", "text": "hud.space", "hold": 0.02}}),
-        *[entity(f"hush_{said}", {"dialogue.Start": {"action": action, "talk": "hush", "on": "thoughts", "busy": 2}})
-          for action, said in words.MEETINGS.items()],
     ]
 
 
@@ -164,7 +161,7 @@ def talk():
 
 
 # What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done"}
+LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done", "pick": "chipped"}
 
 
 def helps():

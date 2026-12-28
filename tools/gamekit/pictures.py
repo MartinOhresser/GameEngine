@@ -1,9 +1,14 @@
 """Pictures drawn point by point with the standard library only: the skins of the menus, and what
 a small game needs (discs, rounded boxes, stars, glows)."""
+import functools
+import glob
+import hashlib
 import json
 import math
 import os
+import shutil
 import struct
+import tempfile
 import zlib
 
 
@@ -194,6 +199,38 @@ def sheet(cells, columns=None):
     for index, cell in enumerate(cells):
         whole.put(cell, index % columns * width, index // columns * height)
     return whole
+
+
+KEPT = os.path.join(os.path.expanduser("~"), ".cache", "gamekit-art")
+
+
+@functools.lru_cache(maxsize=1)
+def _how():
+    """The scripts that paint: what they made is of no use once one of them changes."""
+    found = hashlib.sha256()
+    for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "*.py"))):
+        with open(path, "rb") as source:
+            found.update(source.read())
+    return found.hexdigest()
+
+
+def kept_atlas(directory, name, of, cells, columns=None):
+    """As save_atlas, with cells a function without arguments, called only when this atlas was never painted from the
+    same of (whatever the cells depend on, as plain values: their repr tells them apart) by the same scripts. The
+    pictures are kept in the user's own cache, which can be deleted at any time."""
+    key = hashlib.sha256(repr((_how(), name, columns, of)).encode()).hexdigest()[:32]
+    there = os.path.join(KEPT, key)
+    if not os.path.isdir(there):
+        os.makedirs(KEPT, exist_ok=True)
+        made = tempfile.mkdtemp(dir=KEPT)
+        save_atlas(made, name, cells(), columns)
+        try:
+            os.rename(made, there)
+        except OSError:     # (another run has just put it there)
+            shutil.rmtree(made, ignore_errors=True)
+    os.makedirs(directory, exist_ok=True)
+    for file in (name + ".png", name + ".json"):
+        shutil.copyfile(os.path.join(there, file), os.path.join(directory, file))
 
 
 def save_atlas(directory, name, cells, columns=None, extra=None, smooth=True):

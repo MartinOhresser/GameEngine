@@ -53,8 +53,8 @@ struct World {
         text2d::install(app);
         camera2d::install(app);
         grid2d::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
-        tag::install(app);
         inventory::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());

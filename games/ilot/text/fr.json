@@ -80,6 +80,7 @@
     "say.hull_holed": "La coque est crevée",
     "say.boat_begun": "La barque de l'épave a retrouvé un charpentier",
     "help.mallet": "Clic gauche : apporter, puis frapper",
+    "help.pick": "{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
     "do.store": "Déposer les provisions",
     "say.nothing_to_store": "Je n'ai rien à y mettre.",
     "book.tools": "Outils",

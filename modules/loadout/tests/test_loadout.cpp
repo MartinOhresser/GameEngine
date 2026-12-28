@@ -41,10 +41,10 @@ struct Table {
 
     explicit Table(std::uint32_t unlocked = 0b0111U, std::uint32_t offered = 0U) {
         transform2d::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
         ge::mod::sprite2d::install(app);
         ge::mod::text2d::install(app);
-        ge::mod::tag::install(app);
         ge::mod::ui::install(app);
         loadout::install(app);
         CHECK(app.module_problems().empty());
