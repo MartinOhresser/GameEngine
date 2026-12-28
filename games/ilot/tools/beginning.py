@@ -1,12 +1,13 @@
 """The long beginning of games/ilot: the shellfish of the beach, gathered by hand and eaten by the fire before there is
-a rod; and, on the third day, the boat of the wreck, mended in three times, with a hull that shows how far it is.
+a rod; and the boat of the wreck, a recipe of the notebook (book.py) that is mended where it lies, in three times, with a
+hull that shows how far it is.
 
 What the rest of the game reads: the stock `shell`, the action `eats_shell` for each one eaten (by the fire, here), and the
 flag has_planks."""
 
 import make_island as isle
 import settle
-from kit import add, bind, entity, press, rgb, tag, watch, while_on, xyz
+from kit import add, bind, entity, press, rgb, tag, there_while, watch, while_on, xyz
 from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, piece, site, spend, usable)
 
 MEAL = 3                            # shellfish, for the first one
@@ -16,6 +17,7 @@ ON_SAND = ((11.6, 0.8), (8.4, 3.4), (1.4, 0.7), (-3.2, 3.4),
            (-12.4, 1.1), (-15.2, 2.2), (34.5, 1.4), (39.0, 2.1), (44.0, 1.0), (-22, 1.5), (-30, 1.0))     # z, metres inland
 BACK, UNSEEN = 420, 14              # seconds before another one is there, and how far the player has to be, in metres
 PLANKS, STAGE = 12, 4               # what the boat takes, and each time
+BOAT = {"plank": PLANKS, "rope": 1}
 
 
 # ---------------------------------------------------------------------------------- the first meal
@@ -73,17 +75,20 @@ def meal(fire):
 
 # ------------------------------------------------------------------------------------------ the boat
 def boat():
-    """The boat of the wreck, stove in, that lies there from the first day; planked again in three times once someone waits out at sea:
-    its bottom, its sides, its benches. Once it is mended its site is empty, and the one that floats (sea.boat) is there
-    instead."""
+    """The boat of the wreck, stove in, that lies there from the first day; planked again in three times once the notebook
+    has it begun (boat_sited): its bottom, its sides, its benches. Until then a blow only says how it is. Mended, its site
+    is empty, and the one that floats (sea.boat) is there instead."""
     made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": STAGE}, {"plank": STAGE}, {"plank": STAGE, "rope": 1}], [
         modelled("stove_in", "barque_a", 0, 0, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
         modelled("bottom", "barque_tiers_2", 1, 1, (0, -0.08, 0), {"roll": 14, "pitch": -2}),
         modelled("planked", "barque_b", 2, 2, (0, -0.05, 0), {"roll": 6}),
         piece("hull", 0, 2, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
                                             "collision3d.Solid": {}}),
+        entity("holed", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.4, 0),
+                         "collision3d.Box": {"width": 1.6, "height": 1.1, "depth": 4.0}, "collision3d.Sensor": {},
+                         "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "hull_is_holed"}}, there_while("boat_sited", True)),
     ], "boat_built")
-    made["components"] |= tag("wreck_boat") | while_on("raft_there")
+    made["components"] |= tag("wreck_boat") | while_on("boat_sited")
     return made
 
 
@@ -116,6 +121,7 @@ def wreck_boat(at):
         number("boat_planks"), entity(None, add("board_off", "boat_planks", VALUE, 2)),
         flag("has_planks", "planks_ready"), entity(None, watch("boat_planks", VALUE, "planks_ready", PLANKS)),
         *[entity(None, watch("wreck_boat", stage, f"hull_{done}", done)) for done in (1, 2)],
+        entity(None, press("hull_is_holed", "knock")),
     ]
 
 
@@ -123,13 +129,15 @@ def wreck_boat(at):
 WORDS = {
     "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),
     "say.shells": ("De quoi tenir jusqu'à midi", "Enough to last until noon"),
-    "say.hull_1": ("Le fond est refait. Au tour des flancs.", "The bottom is whole. Now for the sides."),
-    "say.hull_2": ("Plus un trou. Restent les bancs et l'amarre.", "Not a hole left. Now the benches and the rope."),
+    "say.hull_holed": ("La coque est crevée", "The hull is stove in"),
+    "say.boat_begun": ("La barque de l'épave a retrouvé un charpentier", "The wreck's boat has a carpenter again"),
 }
 
 def screen(hud):
     """What just happened, said for a moment."""
-    return [*hud.news("say.shells", "shells_eaten"), *[one for done in (1, 2) for one in hud.news(
+    small = {"size": 27, "seconds": 2.4, "at": (0.5, 0.36), "colour": (236, 232, 222)}
+    return [*hud.news("say.shells", "shells_eaten"), *hud.news("say.hull_holed", "hull_is_holed", **small),
+            *hud.news("say.boat_begun", "boat_begun", **small), *[one for done in (1, 2) for one in hud.news(
         f"say.hull_{done}", f"hull_{done}", size=30, seconds=2.8, colour=(236, 232, 222))]]
 
 

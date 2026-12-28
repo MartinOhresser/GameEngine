@@ -214,7 +214,7 @@ def laid(scenario):
 # ------------------------------------------------------------------------------ the notebook
 MIDDLE = (640, 360)     # of the screen, in pixels
 PAGE = {name: (tab, place) for tab, names in enumerate((        # where each recipe is: its category, its place there
-    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "dryer", "rainwater", "beacon")))
+    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "boat", "dryer", "rainwater", "beacon")))
         for place, name in enumerate(names)}
 
 
@@ -548,24 +548,12 @@ def talks(p, until, answers=()):
 
 
 def mends(p):
-    """In three times: two boards of the wreck, then a third of the hull, which is seen to change each time."""
+    """The boards of the wreck and a rope, its page of the notebook, then the hull in three times, which is seen to change each time."""
     at = p.places["wreck_boat"]
+    frees_boards(p)
+    crafts(p.on("has_planks").take("rope_wreck").press("take_axe"), "boat").on("boat_sited")
     stage = lambda: p.see("wreck_boat.build3d.Site.stage")
     for third in (1, 2, 3):
-        p.press("take_axe")
-        for _ in range(12):
-            if p.see("boat_planks.rules.Number.value") >= 4 * third:
-                break
-            x, _, z, *_ = p.body()
-            left = [name for name in p.places if name.startswith("board_") and p.see(f"{name}.transform3d.Position.x") is not None]
-            name = min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))
-            for _ in range(6):
-                if p.see(f"{name}.transform3d.Position.x") is None:
-                    break
-                p.to(name, 1.6, 0.1)
-                strikes(p, 1)
-        if third == 3:
-            p.on("has_planks").take("rope_wreck").press("take_axe")
         for _ in range(30):
             p.go(at["x"], at["z"], 2.6)
             p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
@@ -576,9 +564,24 @@ def mends(p):
             p.fail(f"the hull stays at {stage()}")
         if third < 3:
             p.wait(10).then(f"wreck_boat.build3d.Site.stage == {third}")
-            found = p.see("boat_planks.rules.Number.value")     # 4 at least, more when a blow took two boards
-            p.then(f"boat_planks.rules.Number.value == {found:g}")
     return p.on("step_sail")
+
+
+def frees_boards(p):
+    """The six boards beside the wreck, the nearest first."""
+    p.press("take_axe")
+    for _ in range(12):
+        if p.see("boat_planks.rules.Number.value") >= 12:
+            break
+        x, _, z, *_ = p.body()
+        left = [name for name in p.places if name.startswith("board_") and p.see(f"{name}.transform3d.Position.x") is not None]
+        name = min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"])))
+        for _ in range(6):
+            if p.see(f"{name}.transform3d.Position.x") is None:
+                break
+            p.to(name, 1.6, 0.1)
+            strikes(p, 1)
+    return p
 
 
 # ---------------------------------------------------------------------------------------- at sea

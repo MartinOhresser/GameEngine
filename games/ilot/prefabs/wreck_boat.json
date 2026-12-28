@@ -20,7 +20,7 @@
     },
     "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
     "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true},
-    "toggle.ActiveBy": {"toggle": "raft_there"}
+    "toggle.ActiveBy": {"toggle": "boat_sited"}
   },
   "parts": [
     {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 4}}},
@@ -66,6 +66,18 @@
         "build3d.InStage": {"first": 0, "last": 2},
         "collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
         "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "holed",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.4, "z": 0},
+        "collision3d.Box": {"width": 1.6, "height": 1.1, "depth": 4.0},
+        "collision3d.Sensor": {},
+        "strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": "hull_is_holed"},
+        "toggle.ActiveBy": {"toggle": "boat_sited", "inverse": true},
+        "toggle.ShownBy": {"toggle": "boat_sited", "inverse": true}
       }
     },
     {
