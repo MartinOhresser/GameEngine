@@ -66,7 +66,7 @@ WORDS = {
     "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
     "plan.boat": ("Barque de l'épave", "The wreck's boat"),
     "plan.boat.words": ("Des planches, une corde, et l'espoir que ça flotte.", "Planks, a rope, and the hope that it floats."),
-    "say.spit_made": ("Une broche, au-dessus du feu", "A spit, over the fire"),
+    "say.spit_made": ("Une broche", "A spit"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),

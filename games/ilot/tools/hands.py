@@ -116,7 +116,7 @@ WEARS = {"axe": "struck", "pick": "chipped", "mallet": "hammered", "rod": "caugh
 
 def wear():
     """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
-    return [entity(None, tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
+    return [entity(f"wear_{tool}", tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
         "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broke"}}) for tool, action in WEARS.items()]
 
 
