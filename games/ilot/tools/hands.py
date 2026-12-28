@@ -16,6 +16,7 @@ import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["empty", "axe", "rod", "mallet"]
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet"]  # what the hands are at
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it

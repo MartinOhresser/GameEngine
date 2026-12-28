@@ -420,19 +420,11 @@ def eats(p):
     return p.until("cooked_fish.reserve.Reserve.amount", lambda cooked: cooked == 2)
 
 
-def eats_from_the_bag(p):
-    """One of the cooked fish. What a slot holds is only known by using it: a tool on the way there is taken in hand."""
+def eats_cooked(p):
+    """One of the cooked fish carried."""
     held = amount(p, "cooked_fish")
-    for slot in range(24):
-        if not p.is_on("bag"):
-            p.press("bag", 2, 20).on("bag")
-        p.set("pointer_x", MIDDLE[0] + (slot % 6 - 2.5) * 86)
-        p.set("pointer_y", MIDDLE[1] - 27 + (slot // 6 - 1.5) * 86)
-        if p.wait(4).see("bag_hand.inventory.Hand.can_use"):
-            p.press("bag_use", 2, 20)
-        if amount(p, "cooked_fish") < held:
-            return off_the_page(p).wait(60)
-    return p.fail("no cooked fish in the bag")
+    p.until("wants_food.toggle.Toggle.on", lambda wants: wants, 60_000).press("consume", 2, 20)
+    return p.wait(60) if amount(p, "cooked_fish") < held else p.fail("the cooked fish is not eaten")
 
 
 def fire_over(p):
@@ -930,8 +922,6 @@ def the_notebook(gerun):
     p = knaps(gathers(Player(gerun, "the_notebook", "The notebook: a recipe followed, made, and a place given up then chosen.")))
     clicks(turns_to(p, "mallet"), 236, 206)
     closes(p).then("make_mallet.recipes.Recipe.followed == true").then("craft_book_rules.recipes.Book.ready == false").wait(40)
-    p.press("bag", 2, 30).on("bag").press("open_book", 2, 30).on("craft_book").then("bag.toggle.Toggle.on == false")
-    closes(p).wait(20).then("hands.phase.Phase.current == 1")       # from the bag to the notebook: the hatchet is back in hand
     makes_mallet(p).then("make_mallet.recipes.Recipe.times == 1").then("craft_book_rules.recipes.Book.followed == 0").wait(30)
     p.then("hands.phase.Phase.current == 6").wait(180).then("hands.phase.Phase.current == 1")   # seen, then put away
     gathers_wood(p, 4, 6)
@@ -1291,11 +1281,11 @@ def the_line_on_the_sand(gerun):
 
 
 def the_first_noon(gerun):
-    p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit, one eaten from the bag.")
+    p = Player(gerun, "the_first_noon", "A rod, and two fish browned on the spit, one eaten later.")
     for part in WHOLE[:WHOLE.index(eats) + 1]:
         part(p)
     p.then("fire_busy.toggle.Toggle.on == false")
-    return eats_from_the_bag(p).then("eaten.rules.Number.value == 1").then("bag.toggle.Toggle.on == false").written()
+    return eats_cooked(p).then("eaten.rules.Number.value == 1").written()
 
 
 def the_whole_age(gerun):

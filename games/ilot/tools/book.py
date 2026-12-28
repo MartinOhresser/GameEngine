@@ -9,7 +9,6 @@ place to choose, its hull is a site from then on (IN_PLACE).
 Flags that the screen reads too: has_book, book_at_hand (the hands are free to open it), book_calls (something in it has
 not been seen yet)."""
 
-import bag
 import beginning
 import ending
 import settle
@@ -31,7 +30,7 @@ RECIPES = {
     "shelter": ("buildings", "mallet", "mallet_made"), "cabin": ("buildings", "shelter", None),
     "cabin_two": ("buildings", None, "home_told"), "house": ("buildings", None, "welcomed"),
     "fire": ("useful", "axe", "axe_made"), "spit": ("useful", None, "lights"),
-    "boat": ("useful", None, "sees_sign"),      # someone is out there
+    "boat": ("useful", None, "boat_seen"),      # it lies by the wreck
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"), "beacon": ("useful", None, "all_settled"),
 }
 TOOLS = [name for name, (category, *_) in RECIPES.items() if category == "tools" or name == "spit"]      # made at once
@@ -118,10 +117,6 @@ def at_hand():
         entity(None, press("got_book", "book_here")),
         entity(None, press("let_go", "book_here"), while_on("has_book", False, "hands_busy", True)),
         entity(None, press("hands_free", "book_here"), while_on("has_book", False, "held_still", True)),
-        # Opened from the bag, it stops the game before the hands hear that the bag is closed: they take their tool back all the same.
-        flag("hands_in_bag", "bag_is_open", "hands_out_of_bag"),
-        entity(None, watch(*phase, "hands_out_of_bag", 0, bag.PHASES.index(bag.BAG) - 1, once=False)),
-        entity(None, bind("rules.Number.value", phase[1], "bag_hands", phase[0], copy=True, rests=True), while_on("hands_in_bag", False, bag.BAG, True)),
         # What is new in it is told until it is opened.
         entity("book_calls", tag("book_calls"), toggle("calls_book", "open_book")),
         entity(None, press("got_book", "calls_book", 60)), entity(None, press("book_learnt", "calls_book", 90)),
