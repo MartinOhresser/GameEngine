@@ -27,6 +27,37 @@ BUDGETS = {"merveille": 45000, "poisson": 600, "monument": 28000, "outil": 3500,
            "ressource": 1500, "place": 5000, "decor": 2500}
 
 
+# Hollows that are meant to be looked into, the only one-sided pieces that may face inwards: the basin of
+# the spring and the notches cut in the palms.
+HOLLOWS = {"source": ("gravier", "terre_mouillee", "pierre_sombre", "trou"), "palmier_entaille_a": ("bois_coupe",),
+           "palmier_entaille_b": ("bois_coupe",), "jeune_cocotier_entaille_b": ("bois_coupe",)}
+
+
+def volumes(positions: np.ndarray, indices: np.ndarray):
+    """The signed volume of each connected piece of a mesh, seen from its own middle: below zero, its
+    faces point inwards (a flat sheet has about none)."""
+    _, welded = np.unique(np.round(positions, 4), axis=0, return_inverse=True)
+    faces = welded.ravel()[indices]
+    up = list(range(int(faces.max()) + 1))
+
+    def root(a):
+        while up[a] != a:
+            up[a] = up[up[a]]
+            a = up[a]
+        return a
+
+    for a, b, c in faces:
+        up[root(a)] = root(b)
+        up[root(b)] = root(c)
+    pieces_of = {}
+    for k, face in enumerate(faces):
+        pieces_of.setdefault(root(face[0]), []).append(k)
+    for ks in pieces_of.values():
+        corners = positions[indices[ks]]
+        corners = corners - corners.reshape(-1, 3).mean(axis=0)
+        yield float(np.einsum("ij,ij->i", corners[:, 0], np.cross(corners[:, 1], corners[:, 2])).sum() / 6)
+
+
 class ModelsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -82,6 +113,23 @@ class ModelsTest(unittest.TestCase):
             written = np.asarray(Image.open(OUT / "portraits" / f"maelle_{mood}.png"), dtype=int)
             drawn = np.asarray(make_portraits.draw(*make_portraits.bust(mood)), dtype=int)
             self.assertLessEqual(int(np.abs(written - drawn).max()), 2, f"{mood}: run make_portraits.py")
+
+    def test_no_one_sided_piece_is_seen_from_inside(self):
+        wrong = []
+        for model in self.manifest["models"]:
+            for variant in model["variants"]:
+                for file in variant["files"]:
+                    glb = Glb.load(OUT / file["file"])
+                    for _, _, primitive in glb.primitives():
+                        material = glb.json["materials"][primitive["material"]]
+                        if material.get("doubleSided") or material["name"] in HOLLOWS.get(model["name"], ()):
+                            continue
+                        positions = np.asarray(glb.accessor(primitive["attributes"]["POSITION"]), dtype=float)
+                        indices = np.asarray(glb.accessor(primitive["indices"]), dtype=np.int64).reshape(-1, 3)
+                        inward = sum(volume < -2e-4 for volume in volumes(positions, indices))
+                        if inward:
+                            wrong.append(f"{file['file']} {material['name']}: {inward} pieces")
+        self.assertEqual(wrong, [], "inside out on a one-sided material")
 
     def test_every_model_is_described(self):
         for model in self.manifest["models"]:

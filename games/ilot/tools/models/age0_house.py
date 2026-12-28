@@ -532,7 +532,7 @@ def gourde_vue(v):
     m = Model("gourde_vue")
     put(m.child("outil"), gourd(g, v.sides(14)), T.translate(0, -0.09, 0))
     left = T.scale(-1, 1, 1)
-    put(m.child("main"), [(mesh.transformed(left), material) for mesh, material in hand(g, 0.083, -0.012)])
+    put(m.child("main"), [(mesh.transformed(left), material) for mesh, material in hand(g, 0.083, -0.012, thumb_to=68)])
     m.socket("grip", T.identity())
     return m
 
