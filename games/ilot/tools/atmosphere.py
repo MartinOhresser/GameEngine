@@ -319,7 +319,7 @@ def spring(at, foot):
             "rate": 0.7, "lifetime": 9, "lifetime_spread": 2, "speed": 0.35, "speed_spread": 0.2, "spread": 360, "wander": 1.6, "area_x": 6, "area_y": 1,
             "area_z": 6, "size": 0.1, "end_size": 0.1, "shape": 3, "spin": 900, "max": 10, "reach": 45, **rgb(0xFFD65A), **rgb(0xFF9E4A, "end_")}},
             {part.replace("__", "."): fields for part, fields in follows_day.items()}), *keys,
-        once("pot_fill_1", "fills_pot", 2, 1), once("deny", "no_pot", 1, 0.5, spread=0),
+        once("pot_fill_1", "fills_pot", 2, 1),
     ]
 
 
@@ -421,11 +421,24 @@ PIECES = (("wood", "put_wood_1", 3, 0.8), ("stick", "put_wood_1", 3, 0.5), ("pla
 
 
 # (an action, what is heard of it, how many variants, how loud, its pitch): what the hands of the first age do.
-GESTURES = (("saws", "saw_1", 4, 0.9, 1), ("planks_made", "put_wood_1", 3, 0.8, 1), ("braids", "braid_1", 2, 1, 1),
-            ("site_fed", "put_wood_1", 3, 0.7, 0.92), ("stocked", "basket_1", 3, 0.7, 1), ("unstocked", "take_wood_1", 3, 0.5, 1),
-            ("tool_broke", "tool_breaks", 1, 1, 1), ("torn_wood", "torn_wood_1", 3, 1, 1), ("torn_stone", "torn_stone_1", 2, 1, 1),
-            ("torn_fire", "torn_wood_1", 3, 0.7, 1.15), ("gourd_filled", "gourd_fill_1", 2, 1, 1), ("gourd_drunk", "drink_1", 2, 0.9, 1.08),
+GESTURES = (("saw_goes", "saw_1", 4, 0.9, 1), ("planks_drop", "put_wood_1", 3, 0.8, 1), ("braids", "braid_1", 2, 1, 1),
+            ("unstocked", "take_wood_1", 3, 0.5, 1),
+            ("tool_broke", "tool_breaks", 1, 1, 1), ("gourd_filled", "gourd_fill_1", 2, 1, 1),
             ("gourd_empty", "gourd_fill_1", 2, 0.3, 1.5), ("drinks_spring", "drink_1", 2, 1, 1), ("belly_aches", "belly_1", 2, 1, 1))
+
+
+# What gives way when it is taken down, by what it was made of: each blow (torn_<what>) is one of the tool.
+FALLS = {"house": ("torn_stone_1", 2, 1, 1), "fire": ("torn_wood_1", 3, 0.6, 1.15), "cabin": ("planks_fall_1", 2, 0.7, 1.1), "beacon": ("planks_fall_1", 2, 0.9, 0.95)}
+
+
+def fallen(names):
+    """A blow on what is built is that of the tool in the hand: only the hatchet and the pick take it down."""
+    blows = [(what, tool, *heard) for what in ("wood", "stone", "fire") for tool, heard in (
+        ("axe", ("put_stone_1", 3, 0.7) if what == "stone" else ("axe_1", 4, 0.9)), ("pick", ("pickaxe_1", 4, 0.9) if what == "stone" else ("put_wood_1", 3, 0.8)),
+        ("mallet", ("hammer_1", 4, 0.7)))]
+    return [*[once(sound, f"torn_{what}", many, volume, 1, 0.05, {"phase.ActiveIn": {"phases": [tool]}}, name=f"heard_torn_{what}_{tool}")
+              for what, tool, sound, many, volume in blows], *[once(sound, f"{name}_down", many, volume, pitch, name=f"heard_{name}_down")
+            for name in names for sound, many, volume, pitch in (FALLS.get(name, ("torn_wood_1", 3, 0.9, 1)),)]]
 
 
 def notebook():
@@ -439,6 +452,8 @@ def hands():
     """What is put down sounds as what it is, and what is refused says so."""
     return [
         *[once(sound, action, many, volume, pitch, name=f"heard_{action}") for action, sound, many, volume, pitch in GESTURES], *notebook(),
+        # A log is sawn in three strokes, only when there is one (`saws` is said without a log too), then its planks drop.
+        *[entity(None, press("planks_made", "saw_goes", wait)) for wait in (1, 38, 75)], entity(None, press("planks_made", "planks_drop", 112)),
         *[entity(f"puts_{kind}", {"sound.OnChange": {"sound": sound, "variants": many, "source": kind, "field": "reserve.Reserve.amount",
                                                      "falls": True, "volume": volume, "pitch_spread": 0.06}}, while_on("rests_hands", True))
           for kind, sound, many, volume in PIECES],
@@ -446,7 +461,7 @@ def hands():
         once("post_1", "placed", 4, 0.7),
         *[once("step_done", action, 1, 0.25, spread=0) for action in (
             "her_cabin_built", "rainwater_built", "dryer_built", "bench_built", "beacon_built")],
-        *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep")],
+        *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep", "no_log", "too_loaded", "nothing_to_store")],
         # A hull that leans on something says so at every tick: it knocks once, then again a while later.
         flag("hull_leans", "hull_knocks", "hull_rests"), entity(None, press("bump", "hull_knocks"), while_on("hull_leans", True)),
         entity(None, press("hull_knocks", "hull_rests", 70)), once("hull_knock_1", "hull_knocks", 3, 0.9, 1.0, 0.08),
@@ -475,6 +490,6 @@ def weathered(around):
     return made
 
 
-def everything(start, wreck_at, spring_at, jungle, night, raft_from):
+def everything(start, wreck_at, spring_at, jungle, night, raft_from, built):
     return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *flock((start[0] + 26, start[1] - 30)), *front(night), *rain(), *lightning(),
-            *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands()]
+            *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands(), *fallen(built)]
