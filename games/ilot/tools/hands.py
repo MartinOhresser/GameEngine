@@ -99,7 +99,7 @@ WEARS = {"axe": "struck", "pick": "picked", "mallet": "hammered", "rod": "caught
 def wear():
     """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
     return [entity(None, tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
-        "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broken"}}) for tool, action in WEARS.items()]
+        "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broke"}}) for tool, action in WEARS.items()]
 
 
 def pick():
@@ -248,7 +248,7 @@ def building():
         # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at.
         entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),
         entity("carrier", tag("carrier"), at_the_eye, {
-            "build3d.Bringer": {"action": "use", "range": 3.4, "rest": 0.22, "load": 2, "ahead": True, "brought_action": "brought",
+            "build3d.Bringer": {"action": "use", "range": 3.4, "rest": 0.22, "load": 2, "ahead": True, "brought_action": "site_fed",
                                 "empty_action": "nothing_left"}}, while_on("aims", True, "held_still", True)),
         entity("notebook", held("plan"), {"model3d.Model": {"model": "notebook", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK)}),
         *[entity(f"notebook_{name}", {
@@ -283,7 +283,7 @@ def choosing():
         entity("axe_made_taken", goes("axe_made", TOOLS, "axe")),
         entity("pick_made_taken", goes("pick_made", TOOLS, "pick")), entity("take_pick", goes("take_pick", TOOLS, "pick"), while_on("has_pick")),
         entity("take_mallet", goes("take_mallet", TOOLS, "mallet"), while_on("has_mallet")),
-        entity("rod_made_taken", goes("rod_made", TOOLS, "rod")),
+        entity(None, press("rope_made", "braids")), entity("rod_made_taken", goes("rod_made", TOOLS, "rod")),
         # Seen for a moment: from then on it comes when it is needed.
         entity("mallet_made_taken", goes("mallet_made", TOOLS, "mallet")), entity(None, press("mallet_made", "axe_due", 150)),
         entity("take_axe", goes("take_axe", TOOLS, "axe"), while_on("has_axe")),

@@ -246,6 +246,10 @@ def scene():
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(), *gestures.gestures(),
     ])
+    # (what the hands do lowers the tool that is held: gestures.lowered)
+    for one in made:
+        if one.get("name") in {tool for tool, _ in gestures.TOOLS}:
+            one["components"].update(tag(one["name"]))
     # What the rest of the game hears of what may stand several times (copies.py).
     rest = [one for one in story.prefabs() if not one["name"].startswith(tuple(f"{family.name}_" for family in several))]
     for one in several:

@@ -135,7 +135,7 @@ FIRE = (2.2, 2.2)
 def fire():
     """The camp fire: laid as soon as its sticks are there, without a blow; the hatchet scatters it."""
     made = site("fire", FIRE, 0.7, 0, [book.COSTS["fire"]], [
-        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *spit()], "fire_laid")
+        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *spit()], "fire_laid", tears="fire")
     hearth_model = next(one for one in made["parts"] if one.get("name") == "hearth")["components"]
     hearth_model |= {"model3d.Switch": {"part": "allume", "off": "eteint"}, **bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")}
     return made
@@ -434,7 +434,7 @@ def bench():
             "transform3d.Attach": {**xyz(0.1, low + 0.16 * i, 0), "around": False, "yaw": 90 + 4 * i}, "model3d.Model": {"model": pile, "scale": small},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
         entity("sawdust", part, {"transform3d.Attach": xyz(-0.4, 0.95, 0), "particles3d.Emitter": {
-            "action": "sawn", "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.4, "speed_spread": 0.8, "spread": 120, "gravity": 6, "size": 0.035,
+            "action": "planks_made", "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.4, "speed_spread": 0.8, "spread": 120, "gravity": 6, "size": 0.035,
             "end_size": 0.02, **rgb(0xE2C48E), **rgb(0xC9A06E, "end_")}}),
     ], "bench_built")
 
@@ -445,8 +445,8 @@ BENCH, IN_A_LOG = (2.4, 1.6), 3     # its ground, and the planks of a log
 def sawing():
     """What goes with every workbench."""
     return [
-        flag("bench_up", "bench_built", "bench_down"), entity(None, spend("saws", "wood", 1, "sawn", "no_log")),
-        entity(None, add("sawn", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
+        flag("bench_up", "bench_built", "bench_down"), entity(None, spend("saws", "wood", 1, "planks_made", "no_log")),
+        entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
         entity(None, watch("bench_stock", AMOUNT, "bench_fills", 1, once=False)), entity(None, watch("bench_stock", AMOUNT, "bench_empties", -1, 0, once=False)),
         entity(None, press("bench_down", "bench_empties")),
     ]

@@ -151,7 +151,7 @@ def heaps(ground, stages):
 HARD = {"wood": 10, "stone": 8}     # the blows, by their power, that take down what is built of it
 
 
-def site(name, ground, height, work, stages, parts, built, knock="knock", of="wood"):
+def site(name, ground, height, work, stages, parts, built, knock="knock", of="wood", tears=None):
     """Something built in stages, with what is brought to it. Around it, a zone that hands and mallet reach but that stops no
     one; each blow of the mallet puts its power into the work. Built, it is what it is made of (`of`): the hatchet, or the
     pick, takes it down (`<name>_down`), and a part of what it took is given back."""
@@ -168,6 +168,6 @@ def site(name, ground, height, work, stages, parts, built, knock="knock", of="wo
         "parts": needs(*stages) + [
             entity("yard", zone, in_stage(0, len(stages) - 1)),
             entity("whole", zone, in_stage(len(stages)), {
-                "strike3d.Sturdy": {"material": f"built_{of}", "strength": 0, "hit_action": "tears_down"},
+                "strike3d.Sturdy": {"material": f"built_{of}", "strength": 0, "hit_action": f"torn_{tears or of}"},
                 "strike3d.Yield": {"source": name, "field": "build3d.Salvage.effort", "amount": 1, "each_hit": True, "by_power": True}}),
             *heaps(ground, stages)] + parts + works(name, ground, stages)}

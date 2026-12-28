@@ -30,6 +30,8 @@ WORDS = {                           # said here until words_home.py says it
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
     "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
     "say.too_loaded": ("Trop chargé pour en prendre plus", "Too loaded to take any more"),
+    "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
+    "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
 FALLS, DROPS = (240, 420), 14       # seconds before another coconut falls, and how far one has to be, in metres
@@ -77,7 +79,7 @@ def total(name):
 def kept():
     return [
         {"name": "carried", "prefab": "carried"}, {"name": "stores", "prefab": "stores"},
-        *doors(), total("carried_many"), flag("has_stores", "stored"),
+        *doors(), *[entity(None, press(f"took_{kind}", "unstocked")) for kind in (*KEPT, *TOOLS)], total("carried_many"), flag("has_stores", "stored"),
         # What is put by to eat, as a number, and as the stock that a recipe asks for.
         entity("food_stored", tag("food_stored"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "food_stored"}}),
         stock("food", "food", {"stats.Value": {"field": AMOUNT, "stat": "food_stored"}}),
@@ -85,7 +87,7 @@ def kept():
         *[one for tool in TOOLS for one in (
             flag(f"has_{tool}", f"{tool}_held", f"{tool}_gone"), entity(None, watch(f"tool_{tool}", AMOUNT, f"{tool}_held", 0.5, once=False)),
             entity(None, watch(f"tool_{tool}", AMOUNT, f"{tool}_gone", -1, 0.49, once=False)))],
-        *[one for kind in KEPT for one in (
+        *[one for kind in (*KEPT, *TOOLS) for one in (
             flag(f"some_{kind}", f"{kind}_in", f"{kind}_out"), entity(None, watch(f"stores_{kind}", AMOUNT, f"{kind}_in", 0.5, once=False)),
             entity(None, watch(f"stores_{kind}", AMOUNT, f"{kind}_out", -1, 0.49, once=False)))],
         # With nothing that keeps, it says so.
@@ -129,7 +131,17 @@ def depot(up, half):
                 "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": f"stores_{kind}", "min": least - 0.5, "max": most,
                                                              "also": "toggle.Toggle.on", "also_from": up}}))
         made.append(use(f"heap_{kind}", f"takes_{kind}", f"takes_{kind}", (side * half, along), 0.5 if kind in ("plank", "stone") else 0.3, up, False, f"some_{kind}"))
+    # The spare tools, in a row behind the basket.
+    for i, (tool, model) in enumerate(SPARES.items()):
+        at = (half + 0.45, BASKET + 0.75 - 0.5 * i)
+        made += [entity(f"spare_{tool}", part, {
+            "transform3d.Attach": {**xyz(at[0], 0, at[1]), "around": False, "yaw": 80}, "terrain3d.OnGround": {"offset": 0.06, "lean": 1}, "model3d.Model": {"model": model},
+            "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": f"stores_{tool}", "min": 0.5, "max": 1e6, "also": "toggle.Toggle.on", "also_from": up}}),
+            use(f"spare_{tool}_taken", f"takes_{tool}", f"takes_{tool}", at, 0.25, up, False, f"some_{tool}")]
     return made
+
+
+SPARES = {"axe": "hachette_pierre", "pick": drawn("pioche", ("hachette_pierre", 1))[0], "mallet": "maillet", "rod": "canne_peche"}
 
 
 # ------------------------------------------------------------------------------------- the dryer
