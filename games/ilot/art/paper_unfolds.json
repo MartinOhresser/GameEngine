@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_unfolds",
+  "image": "paper_unfolds.png",
+  "cell_width": 572,
+  "cell_height": 361,
+  "filter": "linear"
+}

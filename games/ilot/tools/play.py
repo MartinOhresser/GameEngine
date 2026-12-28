@@ -214,7 +214,7 @@ def laid(scenario):
 # ------------------------------------------------------------------------------ the notebook
 MIDDLE = (640, 360)     # of the screen, in pixels
 PAGE = {name: (tab, place) for tab, names in enumerate((        # where each recipe is: its category, its place there
-    ("axe", "mallet", "rod", "gourd"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "boat", "dryer", "rainwater", "beacon")))
+    ("axe", "mallet", "rod", "gourd"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "boat", "dryer", "rainwater")))
         for place, name in enumerate(names)}
 
 
@@ -227,10 +227,13 @@ def clicks(p, right, down):
 
 def turns_to(p, recipe):
     """Opens the notebook, and chooses a recipe that is known."""
-    tab, place = PAGE[recipe]
-    p.on("book_at_hand").press("open_book").on("craft_book")
-    clicks(p, tab * 144 - 384, -257)
-    clicks(p, -236, place * 60 - 142)
+    p.on("book_at_hand").press("open_book").on("craft_book").wait(24)      # (it takes a moment to open)
+    if recipe == "beacon":      # it has a page of its own
+        clicks(p, 384, -257)
+    else:
+        tab, place = PAGE[recipe]
+        clicks(p, tab * 144 - 384, -257)
+        clicks(p, -236, place * 60 - 142)
     return p if p.see(f"make_{recipe}.recipes.Recipe.state") else p.fail(f"{recipe} is not known yet")
 
 
