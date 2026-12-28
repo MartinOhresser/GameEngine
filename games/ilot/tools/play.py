@@ -1091,7 +1091,10 @@ def she_is_near(p, x, z, far):
 
 def works_at(p, trade):
     """She walks to her place, and works there."""
-    p.until(f"her_{trade}.jobs.Workplace.working", lambda working: working == 1, 3000).wait(240)
+    working = f"her_{trade}.jobs.Workplace.working"
+    p.until(working, lambda there: there == 1, 3000).wait(240)
+    if p.see(working) != 1:     # that was the end of a round: the next one
+        p.until(working, lambda there: there == 1, 3000).wait(240)
     return she_is_near(p, *p.see(f"her_{trade}.transform2d.Position.x", f"her_{trade}.transform2d.Position.y"), 1.2)
 
 
@@ -1140,13 +1143,13 @@ def the_night_of_maelle(gerun):
     houses_her(salvages(rows_home(rescues(skips_to(p, "sail"))))).on("may_task")
     asks(meets(p, "tasks_told"), "pick")
     works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
-    she_is_near(p, *p.stands["has_cabin_two"], 3.2)  # on the steps
     for _ in range(2):      # the second night as the first
+        she_is_near(p, *p.stands["has_cabin_two"], 1.5)  # inside, not on the steps nor beside them
         p.wait(120).then("maelle_model.model3d.Model.opacity <= 0.05").press("morning_comes").wait(60)
         p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
         works_at(p, "pick").press("night_comes").on("she_is_in", 4000)
     p.press("morning_comes")
-    for early in (100, 215):    # the morning comes as she is at her door, then as she fades: she is not left inside for the day
+    for early in (100, 215, 395):   # the morning comes as she is at her steps, as she climbs, then as she fades: she is not left inside for the day
         works_at(p, "pick").press("night_comes").on("she_enters", 4000).wait(early).press("morning_comes").wait(300)
         p.then("she_is_in.toggle.Toggle.on == false").then("maelle_model.model3d.Model.opacity == 1")
     return works_at(p, "pick").written()
@@ -1168,8 +1171,9 @@ def the_task_at_dusk(gerun):
     meets_again(p).press("night_comes", 2, 20)                              # while they talk
     asks(p, "wood")
     by_morning()
-    p.press("night_comes").wait(20)                                         # before she is at her door
-    asks(meets_again(p), "wood")
+    x, y, z = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
+    p.go(x, z, 2.2).press("night_comes", 2, 10)                             # before she is at her door, a step away
+    asks(talks(p.look(x, y + 0.25, z).press("use", 2, 60), "held_still"), "wood")
     by_morning()
     return p.written()
 

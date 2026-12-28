@@ -398,7 +398,7 @@ def cabin_two():
     third = settle.CABIN_PLANKS // 3
     made = site("cabin_two", (5.2, 5.4), 3.4, 6, [
         {"plank": third, "wood": 4}, {"plank": third, "wood": 4, "rope": 1}, {"plank": third, "leaf": 6, "rope": 1}],
-        [*cabin_parts("cabin_two"), tasks.door()], "cabin_two_built")
+        [*cabin_parts("cabin_two"), *tasks.door()], "cabin_two_built")
     made["components"] |= tag("cabin_two")
     return made
 
