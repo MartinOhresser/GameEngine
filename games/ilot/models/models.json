@@ -2728,42 +2728,6 @@
    ]
   },
   {
-   "name": "recuperateur_pluie",
-   "about": "A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water\n    (node 'eau': hide it when the barrel is empty).",
-   "tags": [
-    "age0",
-    "camp",
-    "batiment"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "recuperateur_pluie.glb",
-       "triangles": 1896
-      },
-      {
-       "file": "recuperateur_pluie.lod1.glb",
-       "triangles": 1624
-      }
-     ],
-     "min": [
-      -1.495,
-      -0.004,
-      -1.495
-     ],
-     "max": [
-      1.495,
-      1.921,
-      1.495
-     ],
-     "sockets": [
-      "eau"
-     ]
-    }
-   ]
-  },
-  {
    "name": "rame",
    "about": "An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the\n    blade towards +x. socket_grip is the handle.",
    "tags": [
@@ -3518,6 +3482,42 @@
       1.283
      ],
      "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "recuperateur_pluie",
+   "about": "A rain catcher: broad leaves laid in a funnel on a frame of sticks, over half a coconut shell\n    that holds the fresh water (node 'eau': hide it when the shell is empty).",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "recuperateur_pluie.glb",
+       "triangles": 2358
+      },
+      {
+       "file": "recuperateur_pluie.lod1.glb",
+       "triangles": 2130
+      }
+     ],
+     "min": [
+      -1.509,
+      -0.075,
+      -1.503
+     ],
+     "max": [
+      1.509,
+      1.932,
+      1.51
+     ],
+     "sockets": [
+      "eau"
+     ]
     }
    ]
   },
