@@ -70,6 +70,9 @@ def rondin(v):
         face = T.compose(T.translate(end, R, 0), T.rotate_z(way))
         for mesh, material in sawn_face(R * 0.97, sides):
             m.add(mesh, material, face)
+    # Its right end comes a little forward: seen from across, it would only show a dark flank.
+    turn = T.compose(T.translate(0, R, 0), T.rotate_y(-0.6), T.translate(0, -R, 0))
+    m.root.parts = [(mesh.transformed(turn), material) for mesh, material in m.root.parts]
     m.socket("grip", T.translate(0, R, 0))
     return m.rest()
 
