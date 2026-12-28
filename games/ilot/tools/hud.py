@@ -14,6 +14,7 @@ import settle
 import sketches
 import stores
 import story
+import water
 import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
@@ -34,7 +35,7 @@ class words:
         "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two", "talk_rainwater": "maelle_rainwater",
         "talk_dryer": "maelle_dryer", "talk_any": "maelle_settle", "asks_task": "tasks_ask"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (water.WORDS | ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
@@ -197,15 +198,15 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("quenched", "drinks"), *small("dryer_full", "rack_is_full"),
-        *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("raw", "raw"), *small("salty", "salty"),
+        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("her_ship", "not_yet"), *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
-        *great("boiled", "boiled"), *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
+        *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *small("cracked", "cracked"), *great("storm", "storm_comes"), *great("week", "week_ready"),
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.

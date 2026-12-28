@@ -214,7 +214,7 @@ def laid(scenario):
 # ------------------------------------------------------------------------------ the notebook
 MIDDLE = (640, 360)     # of the screen, in pixels
 PAGE = {name: (tab, place) for tab, names in enumerate((        # where each recipe is: its category, its place there
-    ("axe", "mallet", "rod"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "boat", "dryer", "rainwater", "beacon")))
+    ("axe", "mallet", "rod", "gourd"), ("shelter", "cabin", "cabin_two", "house"), ("fire", "spit", "boat", "dryer", "rainwater", "beacon")))
         for place, name in enumerate(names)}
 
 
@@ -252,7 +252,7 @@ def crafts(p, recipe):
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made: " + ", ".join(f"{kind} {amount(p, kind)}" for kind in ("wood", "stone", "leaf", "rope", "plank", "canvas")))
     clicks(p, 236, 206)
-    return closes(p) if recipe in ("axe", "mallet", "rod", "spit") else off_the_page(p).wait(12)
+    return closes(p) if recipe in ("axe", "mallet", "rod", "spit", "gourd") else off_the_page(p).wait(12)
 
 
 # ------------------------------------------------------------------------------- the first age
@@ -319,7 +319,7 @@ def drinks(p):
     p.on("step_water").take("pot").on("has_pot")
     fills(p).on("spring_found")
     boils(p)
-    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk")
+    return p.on("pot_ready", 400).look(*fire_over(p)).press("use").on("has_drunk")
 
 
 def fills(p):
@@ -330,7 +330,7 @@ def fills(p):
     for x, z in WAY:
         p.climb(x, z, 1.5)
     at = p.places["spring"]
-    p.climb(at["x"], at["z"], 2.8).look(at["x"], p.height("spring") + 0.5, at["z"])
+    p.climb(at["x"], at["z"], 2.8).look(at["x"] - 0.34, p.height("spring") + 0.9, at["z"])
     return p.press("use").on("pot_full")
 
 
@@ -758,9 +758,9 @@ def saves_fire(p):
 
 def draws(p):
     x, z = p.stands["has_rainwater"]
-    before = amount(p, "water")
+    before = p.see("barrel_water.reserve.Reserve.amount")
     p.go(x, z, 2.6).look(x, ground(x, z) + 0.9, z).press("use", 2, 20)
-    return p if amount(p, "water") == before + 7 else p.fail("no rainwater")
+    return p if p.see("barrel_water.reserve.Reserve.amount") < before else p.fail("no rainwater")
 
 
 def brings(p):
@@ -772,7 +772,7 @@ def brings(p):
 
 
 def lacks(p, kind):
-    most = {"dried": 10, "coconut": 8, "water": 14, "wood": 14}[kind]
+    most = {"dried": 10, "coconut": 8, "wood": 14}[kind]
     return most - (p.see(f"week_{kind}.reserve.Reserve.amount") or 0) - amount(p, kind)
 
 
@@ -791,11 +791,9 @@ def finds_coconuts(p):
 
 
 def fills_the_pile(p):
-    """A week of stores: fish, coconuts, water and wood, brought in as many times as it takes."""
+    """A week of stores: fish, coconuts and wood, brought in as many times as it takes."""
     for _ in range(3):  # (what was eaten or drunk on the way is fetched again; the longest comes last, with something to drink)
         finds_coconuts(p)
-        while lacks(p, "water") > 0:
-            draws(p) if p.is_on("barrel_full") else boils(fills(p)).wait(320)
         while (more := lacks(p, "dried") - amount(p, "fish")) > 0:
             fishes(p, amount(p, "fish") + min(5, more))
             dries(p, amount(p, "dried") + amount(p, "fish"))
@@ -1025,10 +1023,8 @@ def the_wrong_sips(gerun):
     at = p.places[edge]
     p.go(at["x"] - 2.6, at["z"], 0.5).look(at["x"] - 1.2, at["y"], at["z"])
     p.until(f"{edge}.interact3d.Usable.aimed", bool, 10).press("use").then(f"{edge}.interact3d.Usable.uses == 1")
-    fills(p).wait(20).press("use").then("raw_spring.interact3d.Usable.uses == 1")
-    boils(p).wait(30).look(*fire_over(p)).press("use")
-    p.then("camera.interact3d.Aim.has_target == true").then("water.reserve.Reserve.amount == 0")
-    return p.on("to_drink", 400).look(*fire_over(p)).press("use").on("has_drunk").written()
+    boils(fills(p))
+    return p.on("pot_ready", 400).look(*fire_over(p)).press("use").on("has_drunk").written()
 
 
 def the_storm(gerun):
@@ -1041,7 +1037,7 @@ def the_storm(gerun):
     strikes_wreck(p, lambda: amount(p, "canvas") > 0)
     catches_rain(p).wait(60).press("cabin_two_built").press("night_comes")      # as if she had her cabin, and the day had gone by
     p.on("step_storm", 3000)
-    return draws(saves_fire(p).on("barrel_full", 3000)).then("fire_low.toggle.Toggle.on == false").then("water.reserve.Reserve.amount == 7").written()
+    return draws(saves_fire(p).on("barrel_full", 3000)).then("fire_low.toggle.Toggle.on == false").written()
 
 
 def the_fish_rack(gerun):

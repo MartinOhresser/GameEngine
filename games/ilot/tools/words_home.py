@@ -172,8 +172,7 @@ GOALS = {
     "boat": [("plank", "boat_planks", NUMBER, 12), ("rope", "rope", AMOUNT, 1), ("mend", "wreck_boat", "build3d.Site.stage", 3)],
     "settle": [("salvage", "wreck_down", ON, 1), ("cabin_two", "has_cabin_two", ON, 1), ("rainwater", "has_rainwater", ON, 1),
                ("dryer", "has_dryer", ON, 1), ("week", "has_week", ON, 1), ("tasks", "task_back", ON, 1)],
-    "week": [("dried", "dried", AMOUNT, 10), ("coconut", "coconut", AMOUNT, 8), ("water", "water", AMOUNT, 14),
-             ("wood", "wood", AMOUNT, 14)],
+    "week": [("dried", "dried", AMOUNT, 10), ("coconut", "coconut", AMOUNT, 8), ("wood", "wood", AMOUNT, 14)],
     "storm": [("logs", "storm_logs", NUMBER, 2)],
     "beacon": [("beacon_place", "has_beacon", ON, 1), ("beacon_light",)],
     "basile": [("talk",)],
@@ -389,7 +388,6 @@ _WORDS = {
     "goal.week": ("Une semaine de réserves", "A week of stores"),
     "goal.week.dried": ("Poissons séchés : {value} / 10", "Dried fish: {value} / 10"),
     "goal.week.coconut": ("Noix de coco : {value} / 8", "Coconuts: {value} / 8"),
-    "goal.week.water": ("Eau : {value} / 14", "Water: {value} / 14"),
     "goal.week.wood": ("Bois : {value} / 14", "Wood: {value} / 14"),
     # --- what the hands can do
     "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),

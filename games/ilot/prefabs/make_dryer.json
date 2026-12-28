@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 10,
+      "order": 11,
       "picture": 7,
       "refused_action": "book_refused",
       "title": "plan.dryer",
