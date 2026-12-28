@@ -243,7 +243,11 @@ def building():
                 "open": True, "keep_open": True, "place": "act", "turn_left": "turn_plan", "turn_right": "turn_back",
                 "range": 9, "turn_speed": 100, "placed_action": "placed", "refused_action": "refused"},
             "phase.ActiveIn": {"phases": ["plan"]}}),
-        # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at.
+        # What a site needs is brought with the hand, whatever it holds, as long as nothing else is looked at. What lies on the
+        # ground of a site is not looked at while one has something for it: one puts that down first.
+        entity("bearer", tag("bearer"), at_the_eye, {"build3d.Bringer": {"range": 3.4}}),
+        entity("bears", tag("bears"), {"build3d.Shortage": {"from": "bearer"}}),
+        entity(None, bind("build3d.Shortage.held", "interact3d.Aim.range", "bears", "eye", low=0, high=0.5, out_low=3.2, out_high=0)),
         entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),
         entity("carrier", tag("carrier"), at_the_eye, {
             "build3d.Bringer": {"action": "use", "range": 3.4, "rest": 0.22, "load": 2, "ahead": True, "brought_action": "site_fed",

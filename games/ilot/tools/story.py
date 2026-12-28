@@ -48,15 +48,15 @@ def during(name):
 
 # --------------------------------------------------------------------------- what lies on the sand
 def washed_up(start):
-    """Stones along the beach, the first ones right before the eyes, with the sticks (come_back)."""
+    """Where the stones of the beach are, the first ones right before the eyes, with the sticks (come_back)."""
     x, z = start
     stones = [(x + 1.0, z - 4.2), (x - 2.6, z - 9.2), (x + 3.0, z - 13)]
     stones += [(isle.coast(z + along + 3, 2 + 3 * (i % 2)), z + along + 3) for i, along in enumerate((-22, -29, -35, -41, -58, -66, 8, 14, 21, 28))]
-    return [found(f"stone_{i + 1}", f"caillou_{'abc'[i % 3]}", "stone", at, scale=1.7, yaw=80 * i) for i, at in enumerate([*stones, *strewn(start)])]
+    return [*stones, *strewn(start)]
 
 
 def come_back(start):
-    """Where coconuts fall, and where the tide leaves small wood each night: at arm's length of whoever wakes there first."""
+    """Where coconuts fall, and where the sea leaves small wood: at arm's length of whoever wakes there first."""
     x, z = start
     nuts = [(-0.9, -7.6), (-7.4, -12.5), (-9, -25), (-6, 8), (-12, 4), (-11, -18), (-6.5, 15), (-7, -36)]
     sticks = [(x + 3.4, z - 7.0), (x - 1.6, z - 5.4), (x + 1.4, z - 11.5), (x + 4.4, z - 3.2), (x + 2.2, z + 3.6)] + [
@@ -530,9 +530,9 @@ def prefabs():
 def everything(start):
     at, several = places(start), families()
     made = [
-        *stores.everything(*come_back(start)),      # (first: the stocks that serve are the oldest)
+        *stores.everything(*come_back(start), washed_up(start)),      # (first: the stocks that serve are the oldest)
         *hunger.everything({**at, "start": start}),
-        *thread(), *cooked(), *book.everything(at["notebook"], at["crate"]), *washed_up(start), *ropes(at["rope"], at["wreck"]),
+        *thread(), *cooked(), *book.everything(at["notebook"], at["crate"]), *ropes(at["rope"], at["wreck"]),
         *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),
         *settle.everything(at["wreck"]), *settle.her_cabin(book.MANY["cabin"]), *water.everything(at["wreck"], at["camp"][1]), *days.everything(),
         *tasks.everything(start, at, at["maelle"]), *summit.everything(), *ending.everything(start), *book.placed("beacon"), *book.placed("house"),

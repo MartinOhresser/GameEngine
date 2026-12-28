@@ -11,7 +11,7 @@ down), has_stores (something was, once), some_<kind>."""
 
 import tasks
 from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
-from pieces import AMOUNT, KILOS, VALUE, drawn, flag, modelled, number, on_ground, piece, site, spend, stakes, taken
+from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG = 40                         # kilos one can carry
 CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit")
@@ -33,7 +33,8 @@ WORDS = {                           # said here until words_home.py says it
     "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
-FALLS, DROPS = (240, 420), 14       # seconds before another coconut falls, and how far one has to be, in metres
+LEFT, ROLLS = (240, 480), (420, 720)     # seconds before the sea leaves another stick, and another stone
+FALLS, DROPS = (240, 420), 14       # the same for a coconut that falls, and how far one has to be, in metres
 
 
 # ----------------------------------------------------------------------------- carried, and stored
@@ -227,9 +228,20 @@ def sticks():
         for i, (model, scale) in enumerate(STICKS)]
 
 
-def comes_back(nuts, shore):
-    """Coconuts under the palms, and sticks along the shore, more of them each morning; none where something was built."""
+def stones():
+    """Those that fit in the hand: without them nothing is made again, so the sea rolls others up."""
+    return [{"schema_version": 1, "name": f"pebble_{letter}", "components": {
+        name: fields for name, fields in found(None, f"caillou_{letter}", "stone", (0, 0), scale=1.7)["components"].items()}, "parts": []} for letter in "abc"]
+
+
+def comes_back(nuts, shore, stones):
+    """Coconuts under the palms, sticks and stones along the shore, some time after they were taken; none where something was built."""
     return [
+        *[entity(f"stone_{i + 1}", on_ground(at), {
+            "transform3d.Rotation": {"yaw": 80 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
+                "barred": "build3d.Covered.over",
+                "prefab": f"pebble_{'abc'[i % 3]}", "after": ROLLS[0], "after_high": ROLLS[1], "source": "walker", "away": DROPS}})
+          for i, at in enumerate(stones)],
         *[entity(f"coconut_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
@@ -238,14 +250,14 @@ def comes_back(nuts, shore):
         *[entity(f"driftwood_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 47 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
-                "prefab": f"stick_{i % len(STICKS) + 1}", "after": 1, "source": "walker", "away": DROPS, "on_action": "morning_comes"}})
+                "prefab": f"stick_{i % len(STICKS) + 1}", "after": LEFT[0], "after_high": LEFT[1], "source": "walker", "away": DROPS}})
           for i, at in enumerate(shore)],
     ]
 
 
 def prefabs():
-    return [carried(), stores(), coconut(), *sticks()]
+    return [carried(), stores(), coconut(), *sticks(), *stones()]
 
 
-def everything(nuts, shore):
-    return [*kept(), *dries(), *comes_back(nuts, shore)]
+def everything(nuts, shore, stones):
+    return [*kept(), *dries(), *comes_back(nuts, shore, stones)]
