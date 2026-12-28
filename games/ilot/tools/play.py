@@ -79,7 +79,10 @@ class Player:
         return said
 
     def fail(self, why):
-        sys.exit(f"{self.name}, tick {self.now}: {why}")
+        seen = ("hands.phase.Phase.current", "camera.interact3d.Aim.has_target", "aims.toggle.Toggle.on", "held_still.toggle.Toggle.on",
+                "carrier.build3d.Bringer.site", "carrier.build3d.Bringer.missing", "scout.build3d.Bringer.site", "scout.build3d.Bringer.share")
+        said = ", ".join(f"{one.split('.')[0]} {one.split('.')[-1]} {value}" for one, value in zip(seen, self.see(*seen)))
+        sys.exit(f"{self.name}, tick {self.now}: {why}\n  at {self.body()}, {said}")
 
     # ------------------------------------------------------------------ what the hands do
     def set(self, action, value=1):
@@ -424,6 +427,8 @@ def saws(p, many):
     while amount(p, "plank") < many and room(p, "plank") > 0:
         if not p.sawn:
             of_a_palm(p, "wood", max(1, min(room(p, "wood") + amount(p, "wood"), math.ceil((many - amount(p, "plank")) / 3))))
+            if not amount(p, "wood"):       # no room for a log more
+                break
         p.go(x - 0.5, z + 1.7, 0.4)
         while amount(p, "wood") and p.sawn < many:
             had = amount(p, "wood")
@@ -500,10 +505,9 @@ def brings(p, x, z, near):
     """Puts down on the site all that it takes of what is carried."""
     p.go(x, z, near).look(x, ground(x, z) + 0.2, z).wait(6)
     for _ in range(40):
-        before = p.see("carried.reserve.Load.weight")
-        p.press("use", 2, 14)
-        if p.see("carried.reserve.Load.weight") >= before - 0.01:
+        if not p.see("bears.build3d.Shortage.held"):    # (from then on the key is for what lies there)
             break
+        p.press("use", 2, 14)
     p.trips += 1
     return p
 
@@ -526,12 +530,11 @@ def supplies(p, x, z, takes, near):
                 continue
             fetches(p, kind, left[kind])
             heavy = heavy or KILOS[kind] > 1
-        carried = {kind: amount(p, kind) for kind in left}
         brings(p, x, z, near)
-        given = {kind: carried[kind] - amount(p, kind) for kind in left}
-        if not any(given.values()):
+        # (what the site says: something may have been put down there on the way)
+        asked, left = left, {kind: p.see(f"lack_{kind}.build3d.Shortage.needed") for kind in left}
+        if left == asked:
             p.fail(f"nothing is put down there, {left} is asked for, {carries(p)} is carried")
-        left = {kind: left[kind] - given[kind] for kind in left}
     return p
 
 
