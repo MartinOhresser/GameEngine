@@ -442,7 +442,7 @@ _WORDS = {
     "do.take_coconut": ("Ramasser la noix de coco", "Pick up the coconut"),
     "do.fill": ("Remplir la marmite", "Fill the pot"), "do.boil": ("Mettre la marmite sur le feu", "Put the pot on the fire"),
     "do.drink": ("Boire", "Drink"), "do.draw": ("Puiser l'eau de pluie", "Draw some rainwater"),
-    "do.salvage": ("Démonter l'épave", "Take the wreck apart"), "do.hang": ("Suspendre un poisson", "Hang up a fish"),
+    "do.hang": ("Suspendre un poisson", "Hang up a fish"),
     "do.unhook": ("Décrocher le poisson séché", "Take down the dried fish"),
     "do.enter": ("Entrer dans la maison", "Go into the house"),
     "gain.shell": ("+{value}  Coquillage", "+{value}  Shellfish"),
