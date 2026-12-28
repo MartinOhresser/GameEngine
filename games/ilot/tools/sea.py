@@ -2,9 +2,10 @@
 who comes aboard, and the beach. The boat is the one of games/gestes3d (ride3d, boat3d, water3d: docs/GESTES.md),
 Maelle's gestures are in maelle.py, what is said in words_sea.py, the steps in story.py.
 
-The page of the notebook that has the boat mended opens as the sign is seen (book.RECIPES).
+Her raft is there from the first morning. The page of the notebook that has the boat mended opens as one comes near the boat of
+the wreck: boat_seen (book.RECIPES).
 
-Flags (toggles) of the story, that the screen reads too: sign_seen, boat_ready, aboard, raft_reached, maelle_aboard,
+Flags (toggles) of the story, that the screen reads too: sign_seen, boat_known, boat_ready, aboard, raft_reached, maelle_aboard,
 landed. rowing is on while the player sits in the boat, rows while their hands are free to row."""
 
 import make_island as isle
@@ -18,10 +19,10 @@ from kit import (bind, entity, goes, on, press, rgb, tag, there_while, toggle, t
 RAFT = (104.0, 37.0)
 ON, X = "toggle.Toggle.on", "transform3d.Position.x"
 GAZE = (-120, -84)      # the way to the raft from anywhere on the beach, degrees
-CLOSER = 28             # the angle of view the eyes narrow to, on the yellow dot
 SLIDES = 4.2            # metres, from where the boat is mended to where it floats
 HEARD = 50               # the x from which the canvas of the raft is heard
 HALF_WAY, HOME = 78, 58  # the x of the middle of the lagoon, and the one under which the shore is near
+KNOWN = 10              # metres from the boat of the wreck: near enough to see what it is
 REACHED = 7.5           # metres from the raft: near enough to talk, and to step across
 TO_BEACH = 90           # the yaw of who looks from the sea to the beach
 
@@ -64,6 +65,10 @@ def launched(at):
     return [
         {"name": "boat", "prefab": "boat", "components": {
             "transform3d.Position": xyz(x, 0.1, z), "transform3d.Rotation": {"yaw": -90}}},
+        # What lies by the wreck is a boat: seen from near, it is a thing to mend.
+        entity("boat_near", {"transform3d.Position": xyz(x, 0.5, z), "collision3d.Sphere": {"radius": KNOWN},
+                             "collision3d.Sensor": {"action": "nears_boat"}}, while_on("has_book")),
+        flag("boat_known", "nears_boat"), entity(None, watch("boat_known", ON, "boat_seen", 1)),
         flag("boat_ready", "boat_built"),
         entity("boat_slides", track("boat", X, "boat_built", [(0, x), (30, x), (140, x + SLIDES)])),
         entity(None, press("boat_built", "boat_slid", 30)),
@@ -87,22 +92,16 @@ def rider():
 
 # --------------------------------------------------------------------------------------- the sign
 def sign():
-    """A yellow dot in the offing, there from the morning after the first night under a roof, for as long as it takes. Looked
-    at for a second from the beach, it comes closer: someone is on it."""
+    """A yellow dot in the offing, for as long as it takes. Whoever looks that way from the beach sees it."""
     looks = while_on("sign_waits", False, "on_beach")
     return [
         flag("on_beach", "comes_to_beach", "leaves_beach"),
         entity(None, watch("walker", X, "leaves_beach", -1e6, 17.5, once=False)),
         entity(None, watch("walker", X, "comes_to_beach", 18.5, once=False)),
-        flag("gazing", "gaze_on", "gaze_off"), flag("sign_seen", "sees_sign"),
-        flag("sign_waits", "first_morning", "sign_over"), *[entity(None, press(start, "sign_over")) for start in ("sees_sign", "reaches_raft")],
-        entity(None, watch("walker", "fps3d.Look.yaw", "gaze_on", *GAZE, once=False), looks),
-        entity(None, watch("walker", "fps3d.Look.yaw", "gaze_off", GAZE[1] + 1, once=False)),
-        entity(None, watch("walker", "fps3d.Look.yaw", "gaze_off", -1e6, GAZE[0] - 1, once=False)),
-        entity(None, press("gaze_on", "gazed", 50)),
-        entity(None, press("gazed", "sees_sign"), while_on("gazing", False, "sign_waits")),
-        entity("eyes_narrow", track("eye", "camera3d.Camera.fov", "sees_sign", [
-            (0, hands.FOV), (50, CLOSER), (190, CLOSER), (240, hands.FOV)])),
+        flag("sign_seen", "sees_sign"),
+        # (not while one is still coming to: there is a notebook to find first)
+        flag("sign_waits", "got_book", "sign_over"), *[entity(None, press(start, "sign_over")) for start in ("sees_sign", "reaches_raft")],
+        entity(None, watch("walker", "fps3d.Look.yaw", "sees_sign", *GAZE, once=False), looks),
     ]
 
 
@@ -113,7 +112,7 @@ def raft():
     there = there_while("raft_there")
     foam = {"water3d.Foam": {"width": 2.3, "depth": 2.6, "reach": 0.4}}
     return [
-        flag("raft_there", "rested"), entity(None, watch("raft_there", ON, "first_morning", 1)),
+        entity("raft_there", tag("raft_there"), {"toggle.Toggle": {"on": True}}),
         entity("her_raft", {
             "transform3d.Position": xyz(x, 0, z), "transform3d.Rotation": {"yaw": 20},
             "water3d.Floats": {"offset": -0.12}, **foam, "model3d.Model": {"model": "radeau"},
@@ -132,7 +131,7 @@ def raft():
             "transform3d.Position": xyz(x + 0.2, 1.15, z + 0.1), "collision3d.Sphere": {"radius": 1.1},
             "interact3d.Usable": {"prompt": "do.talk", "action": "talk", "range": REACHED}},
             while_on("stranger_waits", False, "held_still", True)),
-        flag("stranger_waits", "first_morning", "met"), flag("has_met", "met"),
+        entity("stranger_waits", tag("stranger_waits"), {"toggle.Toggle": {"on": True, "off": "met"}}), flag("has_met", "met"),
         flag("with_her", "talk", "met"), entity(None, press("talked", "met"), while_on("with_her")),
     ]
 
