@@ -678,9 +678,11 @@ void follow(ecs::World& world) {
 }
 
 void capture(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    const bool paused = time != nullptr && time->paused; // what is on the screen then is a menu
     bool wanted = false;
     world.each<const Look>([&](ecs::Entity entity, const Look& look) {
-        if (look.capture && !world.has<transform2d::Disabled>(entity)) {
+        if (look.capture && !paused && !world.has<transform2d::Disabled>(entity)) {
             wanted = true;
         }
     });

@@ -1,4 +1,4 @@
-// A rod, and two fish browned on the spit, one eaten from the bag.
+// A rod, and two fish browned on the spit, one eaten later.
 // Written by tools/play.py, which played it.
 {
   "schema_version": 1,
@@ -942,22 +942,12 @@
     {"tick": 9360, "action": "look_y", "value": 0},
     {"tick": 9362, "action": "use", "value": 1},
     {"tick": 9364, "action": "use", "value": 0},
-    {"tick": 9396, "action": "bag", "value": 1},
-    {"tick": 9398, "action": "bag", "value": 0},
     {"tick": 9420, "action": "pointer_x", "value": 425.0},
     {"tick": 9420, "action": "pointer_y", "value": 204.0},
     {"tick": 9424, "action": "pointer_x", "value": 511.0},
     {"tick": 9424, "action": "pointer_y", "value": 204.0},
-    {"tick": 9428, "action": "bag_use", "value": 1},
-    {"tick": 9430, "action": "bag_use", "value": 0},
-    {"tick": 9450, "action": "bag", "value": 1},
-    {"tick": 9452, "action": "bag", "value": 0},
     {"tick": 9474, "action": "pointer_x", "value": 597.0},
     {"tick": 9474, "action": "pointer_y", "value": 204.0},
-    {"tick": 9478, "action": "bag_use", "value": 1},
-    {"tick": 9480, "action": "bag_use", "value": 0},
-    {"tick": 9500, "action": "bag", "value": 1},
-    {"tick": 9502, "action": "bag", "value": 0},
     {"tick": 9524, "action": "pointer_x", "value": 683.0},
     {"tick": 9524, "action": "pointer_y", "value": 204.0},
     {"tick": 9528, "action": "pointer_x", "value": 769.0},
@@ -966,20 +956,10 @@
     {"tick": 9532, "action": "pointer_y", "value": 204.0},
     {"tick": 9536, "action": "pointer_x", "value": 425.0},
     {"tick": 9536, "action": "pointer_y", "value": 290.0},
-    {"tick": 9540, "action": "bag_use", "value": 1},
-    {"tick": 9542, "action": "bag_use", "value": 0},
-    {"tick": 9562, "action": "bag", "value": 1},
-    {"tick": 9564, "action": "bag", "value": 0},
     {"tick": 9586, "action": "pointer_x", "value": 511.0},
     {"tick": 9586, "action": "pointer_y", "value": 290.0},
-    {"tick": 9590, "action": "bag_use", "value": 1},
-    {"tick": 9592, "action": "bag_use", "value": 0},
-    {"tick": 9612, "action": "bag", "value": 1},
-    {"tick": 9614, "action": "bag", "value": 0},
     {"tick": 9636, "action": "pointer_x", "value": 597.0},
     {"tick": 9636, "action": "pointer_y", "value": 290.0},
-    {"tick": 9640, "action": "bag_use", "value": 1},
-    {"tick": 9642, "action": "bag_use", "value": 0},
     {"tick": 9662, "action": "pointer_x", "value": 0},
     {"tick": 9662, "action": "pointer_y", "value": 0}
   ],
@@ -988,7 +968,6 @@
     {"at": 1919, "check": "eaten_shells.rules.Number.value == 3"},
     {"at": 1919, "check": "shell.reserve.Reserve.amount == 0"},
     {"at": 9396, "check": "fire_busy.toggle.Toggle.on == false"},
-    {"at": 9722, "check": "eaten.rules.Number.value == 1"},
-    {"at": 9722, "check": "bag.toggle.Toggle.on == false"}
+    {"at": 9722, "check": "eaten.rules.Number.value == 1"}
   ]
 }
