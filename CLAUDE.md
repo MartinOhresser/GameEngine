@@ -115,6 +115,17 @@ Ancien environnement (sandbox cloud du projet Claude, avant le 20 novembre 2026)
 
 11. **19 décembre 2026** : le jalon Complete Universe est dans `dev` et `main` (PR #216 et #217). Martin met le jeu **en pause** : « on progresse à présent sur game engine global ». Le travail du moteur passe par des PR vers `dev` (§4). La branche `complete-universe` n'existe plus sur GitHub ; ne pas la recréer ni proposer d'étape du jeu avant qu'il le demande. Première étape, validée : finir l'ADR 0014 (**fait**). Deuxième, demandée par Martin : la manette (**fait** : sources `pad:…`, `docs/PLATFORM.md`). Proposée ensuite, à confirmer : `spawner2d.Generator` ; la 2D isométrique, la 3D et le multijoueur demandent chacun un ADR et ses choix.
 
+### Travailler sur `ilot`
+
+Règle de Martin, 28 décembre 2026 : **d'abord un jeu qui marche, qui a du sens et qui lui plaît ; la robustesse ensuite.** Pour Îlot, ces règles remplacent celles du §4 :
+
+- Tout le travail sur Îlot se pousse directement sur la branche `ilot` : ni PR, ni CI, ni export, ni `check.sh`.
+- Avant de pousser : le jeu se régénère, il est valide (`gectl validate`), il se lance, et ce qu'on vient de faire marche (une partie courte, regardée à l'image). Rien d'autre.
+- Les parties enregistrées ne sont pas tenues à jour ici. Elles se réenregistrent une fois, après l'accord de Martin.
+- Le lanceur de Martin est compilé depuis cette branche : elle doit toujours se jouer.
+- **Rien d'Îlot ne va dans `dev` avant que Martin dise que le jeu est bon.** Viennent alors, en une fois : les parties complètes, `CHECK=all ./scripts/check.sh`, les autres systèmes, les exports, puis une PR `ilot` → `dev`.
+- Un module ou un changement du moteur dont Îlot a besoin se fait aussi sur `ilot`, avec ses tests unitaires.
+
 ### Travailler sur `complete-universe` (en pause)
 
 Ces règles remplacent celles du §4 pour cette branche :

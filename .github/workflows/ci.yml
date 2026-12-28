@@ -17,12 +17,13 @@ name: CI
 # scenarios of every game, including on a phone's screen) is not repeated here.
 # A pull request into `complete-universe` (the long-running branch of that game) runs nothing: the
 # branch is checked as a whole at the milestones of its roadmap, by a pull request into `dev`
-# (docs/complete_universe/ROADMAP.md).
+# (docs/complete_universe/ROADMAP.md). The same goes for `ilot`, where that game is made until Martin
+# finds it good (CLAUDE.md, « Travailler sur `ilot` »).
 on:
   push:
     branches: [main, dev]
   pull_request:
-    branches-ignore: [complete-universe]
+    branches-ignore: [complete-universe, ilot]
   merge_group:
   # Called by "Promote dev to main": the tip of dev gets the whole tier before it becomes main.
   workflow_call:
