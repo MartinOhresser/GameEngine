@@ -70,7 +70,7 @@ TALKS = {
     **{name: age1.TALKS[name] for name in _BASILE},
     **{f"think_{name}": _thought(name, lines) for name, lines in (
         ("shell", 1), ("water", 1), ("spring", 1), ("pot", 1), ("drunk", 1), ("settle", 2), ("bowl_two", 1), ("letter", 1), ("keel", 1),
-        ("cabin_two", 2), ("rainwater", 2), ("drops", 1), ("storm", 1), ("held", 1), ("out", 1), ("dryer", 2), ("dried", 1), ("tasks", 2), ("helped", 1),
+        ("cabin_two", 2), ("rainwater", 2), ("drops", 1), ("rain_sip", 1), ("storm", 1), ("held", 1), ("out", 1), ("dryer", 2), ("dried", 1), ("tasks", 2), ("helped", 1),
         ("pile", 1), ("week", 2), ("stored", 1), ("beacon", 1), ("answer", 2), ("house", 2), ("wall", 1), ("dusk", 1), ("broken", 1), ("torn", 1))},
     **{name: ([(None, line) for line in lines], []) for name, lines in {
         "think_wake": ("think.wake.1", "think.wake.3"), "think_axe": ("think.axe.2",), "think_fire": ("think.fire.1",),
@@ -111,7 +111,7 @@ TALKS = {
     "cabin_two_nail": ([("maelle", "maelle.nail", SAYS), ("me", "me.nail", SAYS), ("maelle", "maelle.holds", SAYS)], []),
     "cabin_two": ([("maelle", "maelle.straight", GLAD), ("me", "me.fault"), ("maelle", "maelle.beside"),
                    ("maelle", "maelle.stays", GLAD)], []),
-    "rainwater_done": ([("maelle", "maelle.sail", SAYS)], []),
+    "rainwater_done": ([("maelle", "maelle.rain", SAYS)], []),
     "dryer_done": ([("maelle", "maelle.gulls", SAYS)], []),
     "wreck_first": ([("maelle", "maelle.gold", SAYS)], []),
     # --- what she is asked to do. Asked again, she goes straight to the question.
@@ -147,10 +147,10 @@ THOUGHTS = {
     "home_told": "think_settle", **{f"begin_{work}": f"think_{work}" for work in ("cabin_two", "rainwater", "dryer", "tasks")},
     "she_thanked": "think_beacon", "beacon_placed": "think_week", "welcomed": "think_house", "age_ends": "think_end",
     "first_shell": "think_shell", 
-    "spring_seen": "think_spring", "pot_filled": "think_pot", "first_drink": "think_drunk",
+    "spring_seen": "think_spring", "pot_filled": "think_pot", "sips_pot": "think_drunk", "sips_barrel": "think_rain_sip",
     "found_bowl": "think_bowl_two", "found_letter": "think_letter",     # what the wreck gives, beside its planks
     "keel_reached": "think_keel",           # all that could be taken off the wreck is off
-    "first_drops": "think_drops",           # the storm: it rains on the canvas for the first time,
+    "first_drops": "think_drops",           # the storm: it rains for the first time,
     "fire_sinks": "think_storm", "fire_saved": "think_held", "fire_dies": "think_out",    # and on the fire
     "summit_reached": "think_summit",
     "first_dried": "think_dried",
@@ -308,13 +308,14 @@ _WORDS = {
                           "The hill, the pot, the hill. My legs have an idea."),
     "think.rainwater.2": ("Cette eau tombe aussi du ciel. Sans la colline.",
                           "Water also falls from the sky. Without the hill."),
+    "think.rain_sip.1": ("Fraîche, avec un goût de feuille. Cueillie du matin.", "Cool, with a hint of leaf. Freshly picked."),
     "think.drops.1": ("Il pleut. C'est la première fois que j'applaudis.", "It is raining. I have never clapped for that before."),
     "think.storm.1": ("Le feu baisse. La nuit devient très grande, autour.",
                       "The fire is sinking. The night grows very large around it."),
     "think.out.1": ("Plus de feu. La pluie, elle, est restée.", "No more fire. The rain, on the other hand, has stayed."),
     "think.held.1": ("Il a tenu. Moi aussi, à peu près.", "It held. So did I, more or less."),
-    "maelle.sail": ("Ma grand-voile attrape la pluie ! Quelle bonne idée vous avez eue.",
-                    "My mainsail is catching rain! What a good idea you had."),
+    "maelle.rain": ("De l'eau qui vient toute seule ! Quelle bonne idée vous avez eue.",
+                    "Water that comes by itself! What a good idea you had."),
     # --- the dried fish
     "think.dryer.1": ("Un poisson se mange le jour même, ou se regrette le lendemain.",
                       "Fish is eaten the same day, or regretted the next."),
@@ -545,7 +546,7 @@ _WORDS = {
     "plan.cabin_two": ("Cabane de Maëlle", "Maëlle's cabin"),
     "plan.cabin_two.words": ("Comme la première, mais droite.", "Like the first one, but straight."),
     "plan.rainwater": ("Récupérateur de pluie", "Rain collector"),
-    "plan.rainwater.words": ("Une toile, un baril, un peu de patience.", "A canvas, a barrel, a little patience."),
+    "plan.rainwater.words": ("Un toit à l'envers, un baril, un peu de patience.", "A roof upside down, a barrel, a little patience."),
     "plan.dryer": ("Séchoir à poisson", "Drying rack"),
     "plan.dryer.words": ("Du vent, du soleil, et loin des lits.", "Wind, sun, and far from the beds."),
     "plan.house": ("Maison en pierre", "House of stone"),
