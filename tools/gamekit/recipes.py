@@ -47,7 +47,7 @@ def recipe(name, category, needs=(), words=None, line=None, picture=0, order=0, 
            gives=None, amount=None, done_by=None):
     """The prefab of one recipe: itself (it answers to its name, for the ones it opens) and a part for
     each thing it asks for, as (resource, amount, picture) or (resource, amount, picture, True) for what
-    is needed and kept. words and line are its name and what is said of it; state 1: known from the
+    is needed and kept, or "later" in its place for what is only told (a site asks for it). words and line are its name and what is said of it; state 1: known from the
     start; after names the recipe that opens it; action is what making it does; gives is the resource it
     puts in stock (amount of it, 1; refused while there is no room); done_by, the action that says a thing
     only started by making it (a building) is there."""
@@ -62,13 +62,14 @@ def recipe(name, category, needs=(), words=None, line=None, picture=0, order=0, 
     for order_of, (kind, amount, icon, *kept) in enumerate(needs):
         ingredient = {"kind": kind, "amount": amount, "order": order_of, "picture": icon}
         if kept and kept[0]:
-            ingredient["keep"] = True
+            ingredient["later" if kept[0] == "later" else "keep"] = True
         parts.append({"name": f"needs_{order_of}", "components": {"recipes.Ingredient": ingredient}})
     return {"components": {"tag.Tag": {"tag": name}, "recipes.Recipe": made}, "parts": parts}
 
 
 class _Screen:
-    def __init__(self, kit, book, atlas, things, paper=None, sketches=None):
+    def __init__(self, kit, book, atlas, things, paper=None, sketches=None, ticks=True):
+        self.ticks = ticks
         self.kit, self.book, self.atlas, self.things = kit, book, atlas, things
         self.paper, self.sketches = paper, sketches
         self.theme = kit.theme
@@ -249,8 +250,9 @@ class _Screen:
                        self.show(SLOT, TITLE, KNOWN, i), (0, 0.5))
             self.label(f"{self.menu}_place_{i}_unnamed", "kit.question", middle, left - 92, y, 32,
                        self.show(SLOT, 0, UNKNOWN, i), (0, 0.5))
-            self.picture(f"{self.menu}_place_{i}_done", "paper_tick", middle, left + 178, y, (30, 30), 30,
-                         self.show(SLOT, 0, MADE, i))
+            if self.ticks:
+                self.picture(f"{self.menu}_place_{i}_done", "paper_tick", middle, left + 178, y, (30, 30), 30,
+                             self.show(SLOT, 0, MADE, i))
         # The one chosen: its drawing large, its name, what is said of it, what it asks for.
         drawing, size = self.sketches or self.atlas, (220, 138) if self.sketches else (112, 112)
         for sign, when, tint in (("sketch", KNOWN, {}), ("outline", UNKNOWN, faint)):
@@ -330,7 +332,7 @@ class _Screen:
 
 
 def screen(kit, categories, book="book", places=5, lines=3, atlas="things", things=None, title="kit.book",
-           blocked=("pause", "ended"), corner=True, found=None, paper=None, sketches=None):
+           blocked=("pause", "ended"), corner=True, found=None, paper=None, sketches=None, ticks=True):
     """The entities of the book: its rules, its page, the box of the followed recipe and a button in the
     corner. categories is (name, words) in the order of the tabs; places how many recipes a category
     shows at most, lines how many things one asks for at most; atlas holds the pictures of the recipes,
@@ -339,8 +341,8 @@ def screen(kit, categories, book="book", places=5, lines=3, atlas="things", thin
     counts). paper is a hud.Hud: the book is an open notebook, two pages of its paper (spread; its save_art
     draws them), at most six recipes and four things each; sketches an atlas of drawings, its frames numbered
     as the recipes' pictures (a Hud's own: "hud_sketch", drawn small for the list too), in place of the
-    pictures of atlas."""
-    made = _Screen(kit, book, atlas, things or atlas, paper, sketches)
+    pictures of atlas. ticks: what was made is marked in the list (False: a book of things made again and again)."""
+    made = _Screen(kit, book, atlas, things or atlas, paper, sketches, ticks)
     theme = kit.theme
     style = theme.style if theme.style not in ("line", "mark") else "round"
     if not paper:

@@ -112,14 +112,17 @@ float had(ecs::World& world, std::uint32_t kind, ecs::Entity maker) {
     return stock == nullptr ? 0.0F : std::max(stock->amount - stock->floor, 0.0F);
 }
 
-/// Whether everything the lines ask for is there (two lines of a kind add up).
+/// Whether everything the lines ask for now is there (two lines of a kind add up).
 bool all_there(ecs::World& world, const std::vector<ecs::Entity>& lines, ecs::Entity maker) {
     return std::ranges::all_of(lines, [&](ecs::Entity line) {
+        if (world.get<Ingredient>(line)->later) {
+            return true;
+        }
         const std::uint32_t kind = world.get<Ingredient>(line)->kind;
         float need = 0.0F;
         for (const ecs::Entity other : lines) {
             const Ingredient& ingredient = *world.get<Ingredient>(other);
-            need += ingredient.kind == kind ? ingredient.amount : 0.0F;
+            need += ingredient.kind == kind && !ingredient.later ? ingredient.amount : 0.0F;
         }
         return had(world, kind, maker) + slack >= need;
     });
@@ -270,7 +273,7 @@ void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, 
     }
     for (const ecs::Entity line : lines) {
         const Ingredient& ingredient = *world.get<Ingredient>(line);
-        if (!ingredient.keep) {
+        if (!ingredient.keep && !ingredient.later) {
             reserve::drain(world, ingredient.kind, ingredient.amount, maker);
         }
     }

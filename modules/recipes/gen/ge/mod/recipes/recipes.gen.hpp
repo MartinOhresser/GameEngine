@@ -108,11 +108,12 @@ struct Recipe {
     [[nodiscard]] friend bool operator==(const Recipe&, const Recipe&) = default;
 };
 
-/// What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, or materials a building site will ask for itself. order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.
+/// What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, stores that must be full. With later it is only told, neither needed nor taken: it will be asked for elsewhere once the thing is started (a building site one brings things to, load after load). order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.
 struct Ingredient {
     std::uint32_t kind = 0U;
     float amount = 1.0F;
     bool keep = false;
+    bool later = false;
     std::uint32_t order = 0U;
     std::uint32_t picture = 0U;
     float have = 0.0F;
@@ -122,6 +123,7 @@ struct Ingredient {
         hasher.add(kind);
         hasher.add(amount);
         hasher.add(keep);
+        hasher.add(later);
         hasher.add(order);
         hasher.add(picture);
         hasher.add(have);

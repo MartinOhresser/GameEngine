@@ -435,6 +435,8 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.amount = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "keep") {
             component.keep = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "later") {
+            component.later = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "order") {
             component.order = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "picture") {
@@ -462,6 +464,9 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "keep") {
         return ::ge::app::Scalar{static_cast<bool>(component->keep)};
+    }
+    if (field == "later") {
+        return ::ge::app::Scalar{static_cast<bool>(component->later)};
     }
     if (field == "order") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->order)};
@@ -497,6 +502,10 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->keep = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "later") {
+        component->later = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "order") {
         component->order = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -516,7 +525,7 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_2_fields{{{"kind", "u32", "resource", false}, {"amount", "f32", "", false}, {"keep", "bool", "", false}, {"order", "u32", "", false}, {"picture", "u32", "", false}, {"have", "f32", "", false}, {"enough", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"kind", "u32", "resource", false}, {"amount", "f32", "", false}, {"keep", "bool", "", false}, {"later", "bool", "", false}, {"order", "u32", "", false}, {"picture", "u32", "", false}, {"have", "f32", "", false}, {"enough", "bool", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

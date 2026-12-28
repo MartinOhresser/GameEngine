@@ -38,6 +38,14 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.aimed = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "looked") {
             component.looked = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "needs") {
+            component.needs = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "needs_field") {
+            component.needs_field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "needs_from") {
+            component.needs_from = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "refused_action") {
+            component.refused_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -78,6 +86,18 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "looked") {
         return ::ge::app::Scalar{static_cast<double>(component->looked)};
+    }
+    if (field == "needs") {
+        return ::ge::app::Scalar{static_cast<double>(component->needs)};
+    }
+    if (field == "needs_field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->needs_field)};
+    }
+    if (field == "needs_from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->needs_from)};
+    }
+    if (field == "refused_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->refused_action)};
     }
     return std::nullopt;
 }
@@ -129,10 +149,26 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->looked = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "needs") {
+        component->needs = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "needs_field") {
+        component->needs_field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "needs_from") {
+        component->needs_from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "refused_action") {
+        component->refused_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"prompt", "u32", "string", false}, {"action", "u32", "action", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"source", "u32", "tag", false}, {"vanish", "bool", "", false}, {"range", "f32", "", false}, {"uses", "u32", "", false}, {"aimed", "bool", "", false}, {"looked", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"prompt", "u32", "string", false}, {"action", "u32", "action", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"source", "u32", "tag", false}, {"vanish", "bool", "", false}, {"range", "f32", "", false}, {"uses", "u32", "", false}, {"aimed", "bool", "", false}, {"looked", "f32", "", false}, {"needs", "f32", "", false}, {"needs_field", "u32", "field", false}, {"needs_from", "u32", "tag", false}, {"refused_action", "u32", "action", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

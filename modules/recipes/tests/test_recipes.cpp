@@ -427,6 +427,23 @@ TEST_CASE("recipes: what making only starts counts when its action comes") {
     CHECK(scene.of(scene.mallet).state == 1U);
 }
 
+TEST_CASE("recipes: what is asked for later is only told") {
+    Scene scene;
+    scene.app.world().each<recipes::Ingredient>(
+        [](Entity, recipes::Ingredient& asked) { asked.later = asked.kind == wood; });
+    scene.have(wood, 0.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.of(scene.axe).craftable); // its wood is for the site
+    CHECK(scene.press("craft", "got"));
+    CHECK(scene.amount(stone) == 0.0F); // the rest is still asked for now
+    CHECK(!scene.of(scene.axe).craftable);
+    scene.have(stone, 1.0F);
+    scene.have(wood, 9.0F);
+    scene.press("craft");
+    CHECK(scene.amount(wood) == 9.0F);
+}
+
 TEST_CASE("recipes: what was started and given up stays known, to be made again") {
     Scene scene;
     scene.of(scene.axe).done_by = built;

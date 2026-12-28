@@ -101,17 +101,39 @@ std::string_view action_name(const app::ActionNames* names, std::uint32_t action
     return fallback;
 }
 
-/// Adds `value` to the field number `field` of `target`.
-void add_to(ecs::World& world, ecs::Entity target, std::uint32_t field, float value) {
+/// The field number `field` of the game's table, when `target` may have it.
+const app::FieldEntry* entry_of(const ecs::World& world, ecs::Entity target, std::uint32_t field) {
     const auto* table = world.resource<app::FieldTable>();
     if (table == nullptr || field >= table->entries.size() || !world.is_alive(target)) {
-        return;
+        return nullptr;
     }
     const app::FieldEntry& entry = table->entries[field];
-    if (entry.component == nullptr || entry.component->read == nullptr ||
-        entry.component->write == nullptr) {
+    return entry.component == nullptr || entry.component->read == nullptr ? nullptr : &entry;
+}
+
+/// Whether what `usable` needs is there (a number that is missing counts as 0).
+bool may_use(ecs::World& world, ecs::Entity target, const Usable& usable) {
+    constexpr std::uint32_t none = 0xFFFFFFFFU;
+    if (usable.needs_field == none) {
+        return true;
+    }
+    const ecs::Entity from =
+        usable.needs_from == none ? target : tag::find(world, usable.needs_from);
+    const app::FieldEntry* entry = entry_of(world, from, usable.needs_field);
+    const auto now =
+        entry == nullptr ? std::nullopt : entry->component->read(world, from, entry->field);
+    constexpr double slack = 1e-4;
+    return (now.has_value() ? app::scalar_as<double>(*now) : 0.0) + slack >=
+           static_cast<double>(usable.needs);
+}
+
+/// Adds `value` to the field number `field` of `target`.
+void add_to(ecs::World& world, ecs::Entity target, std::uint32_t field, float value) {
+    const app::FieldEntry* found = entry_of(world, target, field);
+    if (found == nullptr || found->component->write == nullptr) {
         return;
     }
+    const app::FieldEntry& entry = *found;
     const auto now = entry.component->read(world, target, entry.field);
     if (!now.has_value()) {
         return;
@@ -120,19 +142,27 @@ void add_to(ecs::World& world, ecs::Entity target, std::uint32_t field, float va
     static_cast<void>(entry.component->write(world, target, entry.field, app::Scalar{next}));
 }
 
-/// Uses `target`: its action, its value, its count, and its vanishing.
+void raise(ecs::World& world, std::uint32_t action) {
+    const auto* names = world.resource<app::ActionNames>();
+    auto* actions = world.resource<app::Actions>();
+    if (actions != nullptr && names != nullptr && action < names->names.size()) {
+        actions->raise(names->names[action]);
+    }
+}
+
+/// Uses `target`: its action, its value, its count, and its vanishing; or refuses to.
 void use(ecs::World& world, ecs::Entity target) {
     auto* usable = world.get<Usable>(target);
     if (usable == nullptr) {
         return;
     }
+    if (!may_use(world, target, *usable)) {
+        raise(world, usable->refused_action);
+        return;
+    }
     usable->uses += 1U;
     const Usable copy = *usable; // the field may be its own: read before it changes
-    const auto* names = world.resource<app::ActionNames>();
-    auto* actions = world.resource<app::Actions>();
-    if (actions != nullptr && names != nullptr && copy.action < names->names.size()) {
-        actions->raise(names->names[copy.action]);
-    }
+    raise(world, copy.action);
     const ecs::Entity source = tag::find(world, copy.source);
     add_to(world, source.is_null() ? target : source, copy.field, copy.value);
     if (copy.vanish) {

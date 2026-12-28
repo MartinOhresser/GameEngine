@@ -5016,6 +5016,24 @@
             },
             "looked": {
               "type": "number"
+            },
+            "needs": {
+              "type": "number"
+            },
+            "needs_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "needs_from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -9045,6 +9063,9 @@
               "type": "number"
             },
             "keep": {
+              "type": "boolean"
+            },
+            "later": {
               "type": "boolean"
             },
             "order": {
@@ -19801,6 +19822,24 @@
                   },
                   "looked": {
                     "type": "number"
+                  },
+                  "needs": {
+                    "type": "number"
+                  },
+                  "needs_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "needs_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -23830,6 +23869,9 @@
                     "type": "number"
                   },
                   "keep": {
+                    "type": "boolean"
+                  },
+                  "later": {
                     "type": "boolean"
                   },
                   "order": {
