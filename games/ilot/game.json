@@ -307,7 +307,8 @@
     "art/hud_sheet_craft_book_followed_2.json",
     "art/hud_sheet_craft_book_followed_3.json",
     "art/hud_sheet_craft_book_followed_4.json",
-    "art/kit_panel_pause.json"
+    "art/kit_panel_pause.json",
+    "art/hud_sheet_bag_page.json"
   ],
   "lists": {
     "action": [

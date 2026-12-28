@@ -28,7 +28,8 @@ class Bag:
     tag is the name of the bag (its toggle, its container, its grid), so that a game may have several: a chest.
     limited: a full bag is a full reserve (its max), so what a rule adds to it is lost, as past any max: ask for the
     room first. Not limited, what finds no slot waits in the reserve, still counted, and takes the next empty one.
-    paper: ink on a page, as the notebook of a Hud, in place of light words on dark glass."""
+    paper: ink on a page, the sheet of the notebook of a Hud (Hud.sheet: call screen before its save_art), in place
+    of light words on dark glass."""
 
     WORDS = {
         "fr": {"bag.title": "Sac", "bag.move": "Déplacer", "bag.put": "Poser", "bag.drop": "Jeter", "bag.key.use": "{key:bag_use}",
@@ -48,7 +49,7 @@ class Bag:
         self.columns, self.rows, self.cell, self.gap, self.tag = columns, rows, cell, gap, tag
         self.limited = limited
         look = hud.look
-        self.page, self.slot, self.under_hand = ("paper", "cell", "cell_on") if paper else ("panel", "row", "row_on")
+        self.paper, (self.slot, self.under_hand) = paper, ("cell", "cell_on") if paper else ("row", "row_on")
         self.head = {"colour": look.paper_ink, "shadow": 0} if paper else {"colour": look.gold}
         self.ink = {"colour": look.paper_ink, "shadow": 0} if paper else {"colour": look.ink}
         self.pale = {"colour": look.paper_pale, "shadow": 0} if paper else {"colour": look.pale}
@@ -104,7 +105,9 @@ class Bag:
         tall = rows * self.cell + (rows - 1) * self.gap
         head, foot = 58, 92  # the title; the name of the thing, then the keys
         middle = dy + (head - foot) / 2
-        page = {**self.hud.frame(self.page, (0, 0), width=wide + 44, height=tall + head + foot, layer=look.layer + 10)}
+        size, layer = (wide + 44, tall + head + foot), look.layer + 10
+        page = (self.hud.sheet(f"{tag}_page", *size, layer=layer) if self.paper
+                else self.hud.frame("panel", (0, 0), width=size[0], height=size[1], layer=layer))
         under = {"layer": look.layer + 11}
         made = [
             self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "toggle.Toggle": {

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_sheet_bag_page",
+  "image": "hud_sheet_bag_page.png",
+  "cell_width": 858,
+  "cell_height": 759,
+  "filter": "linear"
+}
