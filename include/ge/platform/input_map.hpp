@@ -94,7 +94,8 @@ private:
 [[nodiscard]] InputMap rebound(const InputMap& base, const app::Settings& settings);
 
 /// Tells `settings` (`Settings::set_bound`) what drives each control of `map` that has a key or a
-/// mouse button: its choosable sources, in the order of the map, separated by commas.
+/// mouse button: its choosable sources and the wheel of the mouse (which a choice does not replace),
+/// in the order of the map, separated by commas.
 void publish_controls(const InputMap& map, app::Settings& settings);
 
 /// A problem in an input file: where (`path` inside the document) and why.

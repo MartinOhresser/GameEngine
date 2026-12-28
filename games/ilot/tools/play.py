@@ -79,7 +79,10 @@ class Player:
         return said
 
     def fail(self, why):
-        sys.exit(f"{self.name}, tick {self.now}: {why}")
+        seen = ("hands.phase.Phase.current", "camera.interact3d.Aim.has_target", "aims.toggle.Toggle.on", "held_still.toggle.Toggle.on",
+                "carrier.build3d.Bringer.site", "carrier.build3d.Bringer.missing", "scout.build3d.Bringer.site", "scout.build3d.Bringer.share")
+        said = ", ".join(f"{one.split('.')[0]} {one.split('.')[-1]} {value}" for one, value in zip(seen, self.see(*seen)))
+        sys.exit(f"{self.name}, tick {self.now}: {why}\n  at {self.body()}, {said}")
 
     # ------------------------------------------------------------------ what the hands do
     def set(self, action, value=1):
@@ -424,6 +427,8 @@ def saws(p, many):
     while amount(p, "plank") < many and room(p, "plank") > 0:
         if not p.sawn:
             of_a_palm(p, "wood", max(1, min(room(p, "wood") + amount(p, "wood"), math.ceil((many - amount(p, "plank")) / 3))))
+            if not amount(p, "wood"):       # no room for a log more
+                break
         p.go(x - 0.5, z + 1.7, 0.4)
         while amount(p, "wood") and p.sawn < many:
             had = amount(p, "wood")
@@ -500,10 +505,9 @@ def brings(p, x, z, near):
     """Puts down on the site all that it takes of what is carried."""
     p.go(x, z, near).look(x, ground(x, z) + 0.2, z).wait(6)
     for _ in range(40):
-        before = p.see("carried.reserve.Load.weight")
-        p.press("use", 2, 14)
-        if p.see("carried.reserve.Load.weight") >= before - 0.01:
+        if not p.see("bears.build3d.Shortage.held"):    # (from then on the key is for what lies there)
             break
+        p.press("use", 2, 14)
     p.trips += 1
     return p
 
@@ -516,7 +520,7 @@ def empties(p, keeps):
 
 def supplies(p, x, z, takes, near):
     """As many trips as it takes; what weighs most fills the arms, the rest comes with it."""
-    left = dict(takes)
+    left = {kind: many for kind, many in takes.items() if kind in KILOS}       # (food waits in the stores)
     while any(many > 0 for many in left.values()):
         cares(p)
         empties(p, left)
@@ -526,12 +530,11 @@ def supplies(p, x, z, takes, near):
                 continue
             fetches(p, kind, left[kind])
             heavy = heavy or KILOS[kind] > 1
-        carried = {kind: amount(p, kind) for kind in left}
         brings(p, x, z, near)
-        given = {kind: carried[kind] - amount(p, kind) for kind in left}
-        if not any(given.values()):
+        # (what the site says: something may have been put down there on the way)
+        asked, left = left, {kind: p.see(f"lack_{kind}.build3d.Shortage.needed") for kind in left}
+        if left == asked:
             p.fail(f"nothing is put down there, {left} is asked for, {carries(p)} is carried")
-        left = {kind: left[kind] - given[kind] for kind in left}
     return p
 
 
@@ -565,7 +568,7 @@ def builds(p, name, x, z, away=5, near=3.0, flag=None):
 def cares(p):
     """Drinks and eats before it is urgent."""
     hunger, thirst = p.see("hunger.reserve.Reserve.amount", "thirst.reserve.Reserve.amount")
-    if not p.is_on("fire_lit"):
+    if not p.is_on("fire_lit") or p.see("walker.ride3d.Rider.stage"):       # (nor at the oars)
         return p
     p.lowest = min(p.lowest, hunger, thirst)
     if thirst < 45:
@@ -757,13 +760,232 @@ def strikes(p, blows, rest=42):
     return p
 
 
+def sees(p):
+    """Goes to the shore in the morning, and looks at the yellow dot."""
+    p.on("raft_there").go(24.5, 26, 1).go(*LOOKOUT, 1)
+    return p.look(*RAFT_AT).on("sign_seen")
+
+
+def mends(p):
+    """The boards of the wreck and a rope, its page of the notebook, then the hull, which is seen to change each time."""
+    empties(p, BOOK["boat"][2])
+    if amount(p, "rope") < 1:
+        p.take("rope_wreck")
+    while amount(p, "plank") < 12:
+        x, _, z, *_ = p.body()
+        left = [name for name in p.places if name.startswith("board_") and p.see(f"{name}.transform3d.Position.x") is not None]
+        if not left:
+            saws(p, 12)
+            break
+        had = amount(p, "plank")
+        p.to(min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"]))), 1.6, 0.1).press("use", 2, 10)
+        if amount(p, "plank") == had:
+            p.fail("this board is not to be taken")
+    at = p.places["wreck_boat"]
+    crafts(p, "boat").on("boat_sited")
+    supplies(p, at["x"], at["z"], BOOK["boat"][2], 2.6)
+    tool(p, "mallet")
+    for turn in range(12):
+        side = turn * math.pi / 4 - 1.6     # (from the sand, not from the sea)
+        p.go(at["x"] + 3 * math.sin(side), at["z"] + 3 * math.cos(side), 1)
+        for _ in range(6):
+            p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
+            strikes(p, 1)
+            if p.is_on("boat_ready"):
+                return p.on("step_sail")
+    return p.fail("the hull is never whole")
+
+
+def talks(p, until, answers=()):
+    """Listens, and gives these answers when asked, until this toggle is on."""
+    answers = iter(answers)
+    for _ in range(40):
+        if p.is_on(until):
+            break
+        if p.see("talk.dialogue.Conversation.state") == 3:
+            for _ in range(next(answers)):
+                p.press("menu_down", 2, 20)
+            p.press("accept", 2, 60)
+        else:  # the rest of the line, then the next one
+            p.press("talk_on", 2, 90)
+    return p.on(until)
+
+
+# ---------------------------------------------------------------------------------------- at sea
+HULL = ("boat.transform3d.Position.x", "boat.transform3d.Position.z", "boat.transform3d.Rotation.yaw")
+
+
+def boards(p):
+    x, z, _ = p.see(*HULL)
+    p.go(x, z, 3).look(x, p.height("boat") + 0.6, z).press("use")
+    return p.until("walker.ride3d.Rider.stage", lambda stage: stage == 2).on("rows").wait(20)
+
+
+def rows(p, x, z, near, done=None, step=48):
+    """Rows to a point, a look at the heading every now and then, in rhythm where the way is straight."""
+    p.set("move_y", -1)
+    turned, ahead = 0, -1
+    for _ in range(400):
+        px, pz, yaw = p.see(*HULL)
+        if math.hypot(x - px, z - pz) < near or (done and p.see(done)):
+            break
+        aside = (math.degrees(math.atan2(px - x, pz - z)) - yaw + 180) % 360 - 180
+        turn = round(max(-1.0, min(1.0, -aside / 25)), 2) if abs(aside) > 4 else 0
+        go = 0 if abs(aside) > 60 else -1  # a sharp turn is made on the spot
+        if turn != turned:
+            p.set("move_x", turn)
+        if go != ahead:
+            p.set("move_y", go)
+        turned, ahead = turn, go
+        left = 96 - p.see("boat.boat3d.Oars.time") * 60
+        if 0 < left < step and abs(aside) < 20:  # the next stroke starts: a press in time
+            p.wait(max(1, int(left)))
+            p.press("act", 2, max(1, step - int(left)))
+        else:
+            p.wait(step)
+    else:
+        p.fail(f"never within {near} of {x}, {z} (at {p.see(*HULL)})")
+    p.set("move_x", 0)
+    p.set("move_y", 0)
+    return p
+
+
+def rescues(p):
+    """Out to the raft, a talk, and she comes aboard."""
+    boards(p).on("step_raft")
+    rows(p, RAFT_AT[0], RAFT_AT[2], 5.4).on("raft_reached").wait(60)
+    p.look(RAFT_AT[0] + 0.2, 1.15, RAFT_AT[2] + 0.1).press("use").wait(60)
+    return talks(p, "step_home", (0, 1)).on("maelle_aboard").then("her_raft.ride3d.Seat.taken == false")
+
+
+def rows_home(p):
+    """Back to the beach by the camp: the player gets off, she follows, and they say what comes next."""
+    p.wait(200)
+    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("home")
+    p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
+    for _ in range(4):  # the eyes follow her up the beach
+        p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
+    talks(p.on("held_still"), "she_is_home", (3,)).on("step_settle")     # how her cabin is made is asked later
+    return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
+
+
+# --------------------------------------------------------------------------------- with Maelle
+def meets(p, told, answers=()):
+    """Goes to Maelle, wherever she is, and talks with her until told is on."""
+    for _ in range(8):
+        x, _, z = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
+        p.go(x, z, 2.2)
+        at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))  # where she is now: she may have walked on
+        p.look(at[0], at[1] + 0.25, at[2])
+        if p.see("maelle.fps3d.WalkTo.arrived"):  # she does not go anywhere any more
+            break
+        p.wait(60)
+    p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+    return talks(p, told, answers)
+
+
+def houses_her(p):
+    """Her cabin, and what she says of it."""
+    builds(p, "cabin", *HERS, 6, 3.4, "has_cabin_two")
+    return meets(p.wait(120), "cabin_two_told")
+
+
+def catches_rain(p):
+    """Leaves on four poles, for the rain to come: no more climbing to the spring."""
+    return builds(p, "rainwater", *RAIN_AT, 4, 2.4, "has_rainwater")
+
+
+def hangs_up(p):
+    """The rack, and what is fished dries on it."""
+    builds(p, "dryer", *DRYER_AT, 4, 2.2, "has_dryer")
+    x, z = p.stands["dryer"]
+    for _ in range(2):
+        fishes(p, 3)
+        p.go(x, z, 1.9)
+        aim = lambda: p.look(x, ground(x, z) + 1.1, z).wait(4)
+        while p.see("on_rack_1.rules.Number.value") and not p.is_on("some_dried_1"):
+            p.waited += 60
+            p.wait(60)
+        for _ in range(6):      # takes down what is dry, hangs up what is not
+            aim().press("use", 2, 16)
+    return p
+
+
+def puts_by(p):
+    """Meals for those who will come: coconuts, and what fish has dried."""
+    while p.see("food_stored.rules.Number.value") < 14:
+        cares(p)
+        x, z = p.stands["dryer"]
+        if p.is_on("some_dried_1"):
+            p.go(x, z, 1.9).look(x, ground(x, z) + 1.1, z).wait(4)
+            for _ in range(5):
+                p.press("use", 2, 16)
+        more = 14 - p.see("food_stored.rules.Number.value") - amount(p, "dried")
+        while amount(p, "coconut") < more and there(p, "coconut_"):
+            picks(p, "coconut_", "coconut", amount(p, "coconut") + 1)
+        if amount(p, "coconut") + amount(p, "dried") == 0:
+            p.waited += 600
+            p.wait(600)
+            continue
+        puts_down(p)
+    return p
+
+
+def burns(p):
+    """The great fire: what it takes, the evening, the light, and a raft that answers."""
+    if not p.is_on("has_pick"):
+        makes(p, "pick")
+    builds(p, "beacon", *BEACON, 5, 2.8, "beacon_stands")
+    puts_by(p)
+    x, z = p.stands["beacon"]
+    p.go(x, z, 2.8)
+    while not p.is_on("night_falls"):
+        p.waited += 60
+        p.wait(60)
+    p.go(x, z, 2.8).look(x, ground(x, z) + 1.2, z).wait(6).press("use")
+    return p.on("beacon_lit").on("raft_comes", 900).on("step_basile", 2400)
+
+
+def welcomes(p):
+    """Basile lands and walks up the beach: he is talked to, and all is asked before he is told to come."""
+    p.on("basile_waits")
+    for _ in range(12):
+        x, _, z = at = p.see(*(f"basile.transform3d.Position.{axis}" for axis in "xyz"))
+        p.go(x, z, 2.4).look(at[0], at[1] + 0.25, at[2])
+        if p.see("basile.fps3d.WalkTo.arrived"):
+            break
+        p.wait(60)
+    for _ in range(4):      # (the way there may be longer than was thought)
+        p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+        if p.is_on("held_still"):
+            break
+        x, _, z = at = p.see(*(f"basile.transform3d.Position.{axis}" for axis in "xyz"))
+        p.wait(120).go(x, z, 1.8)
+    return talks(p, "basile_home", (0, 0, 0, 0)).then("basile.ride3d.Rider.stage == 0")
+
+
+def builds_in_stone(p):
+    """The house in its four stages."""
+    p.on("basile_home").wait(90)
+    return builds(p, "house", *STONE_HOUSE, 7, 3.6, "has_house")
+
+
+def ends(p):
+    """All three before the house, the days that fly, the title that is given, and the first screen again."""
+    p.on("held_still").wait(420)
+    talks(p, "time_flies")
+    p.on("ended", 1600).wait(400).press("accept", 2, 120)
+    return p.then("scene is title")
+
+
 HEARTH, SHELTER, BENCH = (17.2, 16.0), (18.7, 22.0), (23.0, 14.0)
 CABIN, HERS, BEACON = (18.2, 29.0), (15.2, 40.0), (18.2, 5.0)
-STONE_HOUSE = (15.0, 50.0)
+STONE_HOUSE, RAIN_AT, DRYER_AT = (15.0, 50.0), (11.5, 24.0), (23.0, 19.0)
 FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the spring, and where it turns
 SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one sees the raft from
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps]
+WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, sees, mends, rescues, rows_home,
+         houses_her, catches_rain, hangs_up, burns, welcomes, builds_in_stone, ends]
 
 
 def plays(p, upto=None):
@@ -793,6 +1015,10 @@ def the_first_noon(gerun):
 def the_first_days(gerun):
     p = plays(Player(gerun, "the_first_days", "A shelter, a workbench, planks, and a cabin."), sleeps)
     return p.then("cabin_up_1.toggle.Toggle.on == true").written()
+
+
+def the_whole_age(gerun):
+    return plays(Player(gerun, "the_whole_age", "The first age, from the wreck to the end.")).written()
 
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}

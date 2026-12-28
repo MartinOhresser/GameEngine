@@ -9,8 +9,8 @@ import math
 
 import numpy as np
 
-from common import (BOIS_FLOTTE, CORDE, ECORCE, PALME, PALME_SECHE, POTEAU, TAU, M, Mesh, Model, T, kit, merge,
-                    pieces)
+from common import (BOIS_FLOTTE, CORDE, EAU_DOUCE, ECORCE, NOIX, PALME, PALME_SECHE, POTEAU, TAU, M, Mesh, Model, T,
+                    kit, merge, pieces)
 
 TAGS = ("age0",)
 
@@ -169,4 +169,89 @@ def abri_batons(v):
     shelter_posts(m, v.gen)
     shelter_walls(m, v.gen)
     shelter_roof(m, v.gen, v.detail(10, 6), v.detail(11, 7))
+    return m
+
+
+# ---------------------------------------------------------------------- the rain collector
+# The pale flesh of a coconut, painted darker where the husk side shows.
+CHAIR_COCO = M("chair_coco", 0xE9DEC6, 0.75)
+ROOF_R, ROOF_H, MOUTH_Y = 0.95, 1.75, 1.04
+
+
+def coconut_bowl(g, m: Model) -> None:
+    """Half a great coconut shell, its rim at 0.9 m: brown outside, pale inside."""
+    husk = np.array(NOIX.base()[:3]) / np.array(CHAIR_COCO.base()[:3])
+    shell = pieces.lathe([(0.0, 0.52), (0.2, 0.55), (0.32, 0.65), (0.38, 0.78), (0.38, 0.9),
+                          (0.33, 0.9), (0.31, 0.79), (0.24, 0.68), (0.13, 0.62), (0.0, 0.6)], 12)
+    fibres = [g.uniform(0.8, 1.2) for _ in range(12)]
+    def paint(c, n):
+        out = float(n[0] * c[0] + n[2] * c[2]) > 0.02 or (n[1] < -0.3 and c[1] < 0.66)
+        if not out:
+            return (1.0, 1.0, 1.0)
+        k = fibres[int((math.atan2(c[2], c[0]) + math.pi) / TAU * 12) % 12]
+        return tuple(husk * k)
+    m.add(shell.painted(paint), CHAIR_COCO)
+
+
+@kit.model("recuperateur_pluie", lods=2, ground=0.1, tags=TAGS + ("camp", "batiment"))
+def recuperateur_pluie(v):
+    """A rain catcher: broad leaves laid in a funnel on a frame of sticks, over half a coconut shell
+    that holds the fresh water (node 'eau': hide it when the shell is empty)."""
+    g = v.gen
+    m = Model("recuperateur_pluie")
+    corners = [np.array((x * ROOF_R, ROOF_H + g.uniform(-0.04, 0.06), z * ROOF_R))
+               for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    wood, cords, lines = [], [], []
+    for c, d in zip(corners, corners[1:] + corners[:1]):
+        foot = np.array((c[0] * 1.08, -0.06, c[2] * 1.08))
+        wood.append(stick(g, foot, c + (0, 0.14, 0), 0.052, sides=v.sides(6)))
+        over = (d - c) * 0.09
+        wood.append(stick(g, c - over, d + over, 0.036, 0.018, sides=v.sides(5)))
+        cords += [pieces.torus(0.055, 0.011, 8, 4).moved(c[0], c[1] + dy, c[2]) for dy in (-0.022, 0.022)]
+        away = np.array((c[0] * 1.55, 0.05, c[2] * 1.55))
+        lines.append(pieces.rope(c + (0, 0.04, 0), away, 0.012, sag=0.04, segments=4, sides=3))
+        wood.append(stick(g, away + (0, -0.07, 0), away + (-c[0] * 0.03, 0.14, -c[2] * 0.03), 0.034, 0.0, joints=2))
+    # The coconut shell sits in three crossed sticks, bound under it.
+    for k in range(3):
+        a = k * TAU / 3 + 0.5
+        out = np.array((math.cos(a), 0.0, math.sin(a)))
+        wood.append(stick(g, out * 0.5 + (0, -0.05, 0), out * 0.14 + (0, 0.54, 0), 0.042, 0.012, sides=v.sides(6)))
+        wood.append(stick(g, out * 0.42 + (0, 0.1, 0), out * 0.42 + (0, 0.82, 0), 0.028, 0.012))
+    cords.append(pieces.torus(0.19, 0.016, 12, 4).moved(0, 0.54, 0))
+    cords.append(pieces.torus(0.415, 0.012, 16, 4).moved(0, 0.76, 0))
+    m.add(merge(*wood).shaded(g, 0.14), BOIS_FLOTTE)
+    m.add(merge(*cords, *lines).shaded(g, 0.12), CORDE)
+    coconut_bowl(g, m)
+
+    mouth = np.array((0.0, MOUTH_Y, 0.0))
+
+    def funnel(s, u):
+        """The funnel at s around (0 to 4, one side each) and u down it (0 the sticks, 1 the mouth)."""
+        k = int(s) % 4
+        rim = corners[k] + (corners[(k + 1) % 4] - corners[k]) * (s % 1.0)
+        a = math.atan2(rim[2], rim[0])
+        low = mouth + (0.1 * math.cos(a), 0.0, 0.1 * math.sin(a))
+        return rim + (low - rim) * u - (0, 0.17 * math.sin(math.pi * u), 0)
+
+    leaves = []
+    # Three rows, each laid over the one below: the rain runs from leaf to leaf down to the mouth.
+    for row, (u0, u1, count, width) in enumerate(((0.55, 1.0, 9, 0.36), (0.27, 0.78, v.detail(14, 12), 0.45),
+                                                  (-0.04, 0.5, v.detail(20, 16), 0.46))):
+        for i in range(count):
+            s = (i + 0.5 * (row % 2) + g.uniform(-0.12, 0.12)) * 4 / count % 4
+            a, b = funnel(s, u0), funnel(s, u1)
+            a = a + (0, 0.014 * row + g.uniform(0, 0.012), 0)
+            b = b + (0, 0.014 * row, 0)
+            leaves.append(broad_leaf(a, b - a, (0, 1, 0), float(np.linalg.norm(b - a)) * g.uniform(1.0, 1.12),
+                                     width * g.uniform(0.9, 1.12), droop=0.0))
+    # A curled leaf at the mouth, that pours into the shell.
+    for k in range(4):
+        a = k * TAU / 4 + 0.4
+        out = np.array((math.cos(a), 0.0, math.sin(a)))
+        leaves.append(broad_leaf(mouth + out * 0.1 + (0, 0.04, 0), -out * 0.05 + np.array((0, -0.18, 0)), out,
+                                 0.19, 0.13, droop=0.0))
+    leaf_mix(m, g, leaves)
+    m.add(pieces.torus(0.11, 0.016, 10, 4).moved(0, MOUTH_Y + 0.01, 0).shaded(g, 0.12), CORDE)
+    m.child("eau").add(pieces.cylinder(0.315, 0.012, 14).moved(0, 0.855, 0), EAU_DOUCE)   # hidden when empty
+    m.socket("eau", T.translate(0, 0.9, 0))
     return m

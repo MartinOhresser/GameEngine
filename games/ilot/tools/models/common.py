@@ -48,6 +48,7 @@ CHAUME = M("chaume", 0xB8965A, 0.95)
 CHAUME_PALME = M("chaume_palme", 0x9A8A50, 0.9, double_sided=True)
 CHAUME_TOIT = M("chaume_toit", 0xC29C5C, 0.95, double_sided=True, tint=True)
 NOIX = M("noix", 0x5A4028, 0.75)
+EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
 NOIX_VERTE = M("noix_verte", 0x7E8C3A, 0.6)
 # Stone and the shore.
 PIERRE = M("pierre", 0x8A8277, 0.9)

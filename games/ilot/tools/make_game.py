@@ -330,7 +330,7 @@ ACTION_FIELDS = {
     "ride3d.Rider": ("board", "leave", "seated_action", "left_action", "refused_action"),
     "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
     "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
-    "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "stage_action", "built_action"),
+    "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "lacking_action", "stage_action", "built_action"),
     "checkpoint.Return": ("action", "done_action"), "reserve.Stash": ("put", "take", "put_action", "take_action"),
 }
 

@@ -13,6 +13,7 @@
       "width": 6.2,
       "depth": 5.2,
       "supplied_action": "supplied",
+      "lacking_action": "site_hungry",
       "stage_action": "stage_done",
       "built_action": "house_built"
     },
