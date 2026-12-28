@@ -80,6 +80,7 @@
     "say.hull_holed": "The hull is stove in",
     "say.boat_begun": "The wreck's boat has a carpenter again",
     "help.mallet": "Left click: bring, then strike",
+    "help.pick": "{key:act}: break stone     {key:next_tool}: change tool",
     "do.store": "Put the stores down",
     "say.nothing_to_store": "I have nothing to put there.",
     "book.tools": "Tools",

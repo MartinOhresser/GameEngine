@@ -20,6 +20,8 @@ WOODEN, DARK, PALE, IRON = 0x9A6236, 0x6B4024, 0xC98F58, 0x5C666E
 icons.ICONS["mallet"] = icons.line([(30, 92), (56, 40)], 10, WOODEN) + [
     ([(28, 24), (76, 6), (90, 42), (42, 60)], 0x8A5630), ([(28, 24), (76, 6), (80, 17), (32, 35)], PALE),
     ([(76, 6), (90, 42), (79, 46), (65, 10)], DARK)]
+icons.ICONS["pickaxe"] = icons.line([(30, 92), (58, 34)], 10, WOODEN) + icons.line(
+    [(10, 46), (30, 24), (58, 16), (80, 26), (92, 48)], 9, IRON) + icons.line([(48, 40), (66, 22)], 12, DARK)
 icons.ICONS["rod"] = icons.line([(12, 90), (44, 48), (84, 8)], 6, WOODEN) + icons.line([(12, 90), (28, 69)], 10, DARK) + \
     icons.line([(84, 8), (86, 62)], 2.4, 0x4A5560) + icons.line([(86, 62), (86, 74), (78, 80), (72, 73)], 4, IRON)
 icons.ICONS["gourd"] = [
@@ -80,7 +82,7 @@ MOVES = [EATEN, DRUNK, NUT, PICKED]
 NOTEBOOK = ("notebook", *(f"notebook_{place}" for place in DRAWN))
 # How high each tool is held, to lower it while the other hand is seen.
 TOOLS = [(one, "model3d.InView.y") for one in NOTEBOOK] + [
-    (f"{tool}_y", f"bind.Bind.{end}") for tool in ("axe", "mallet") for end in ("out_low", "out_high")] + [
+    (f"{tool}_y", f"bind.Bind.{end}") for tool in ("axe", "pickaxe", "mallet") for end in ("out_low", "out_high")] + [
     ("rod_hand_lifts", f"bind.Bind.{end}") for end in ("out_low", "out_high")]
 # (what the shell and the cooked fish are heard with is already said where they are eaten)
 SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
