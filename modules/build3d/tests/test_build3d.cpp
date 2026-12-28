@@ -853,19 +853,24 @@ TEST_CASE("build3d: taken down, a Salvage gives back a share of all the stages d
 TEST_CASE("build3d: a Salvage gives its carrier what it can bear, and the rest to the store") {
     Yard yard;
     auto& world = yard.scene.app.world();
+    const auto made = [&world](auto... components) {
+        const ge::ecs::Entity entity = world.spawn();
+        CHECK((world.insert(entity, components) && ...));
+        return entity;
+    };
     constexpr std::uint32_t arms = 7;
     constexpr std::uint32_t pile = 8;
-    const Entity carried = yard.scene.spawn(tag::Tag{arms});
+    const ge::ecs::Entity carried = made(tag::Tag{arms});
     CHECK(world.insert(carried, reserve::Load{3.0F}));
     reserve::Reserve held;
     held.kind = wood;
     held.amount = 0.0F;
     held.max = 100.0F;
     held.unit_weight = 1.0F;
-    const Entity in_arms = yard.scene.spawn(held, transform2d::Owner{carried.to_link()});
-    const Entity store = yard.scene.spawn(tag::Tag{pile});
+    const ge::ecs::Entity in_arms = made(held, transform2d::Owner{carried.to_link()});
+    const ge::ecs::Entity store = made(tag::Tag{pile});
     held.unit_weight = 0.0F;
-    const Entity in_store = yard.scene.spawn(held, transform2d::Owner{store.to_link()});
+    const ge::ecs::Entity in_store = made(held, transform2d::Owner{store.to_link()});
     build3d::Salvage rule;
     rule.low = 0.5F;
     rule.high = 0.5F;
@@ -873,6 +878,8 @@ TEST_CASE("build3d: a Salvage gives its carrier what it can bear, and the rest t
     rule.carrier = arms;
     rule.to = pile;
     CHECK(world.insert(yard.site, rule));
+    // 10 more wood in its first stage: it is made of 12 wood and 1 stone.
+    CHECK(world.insert(yard.scene.part(yard.site), build3d::Supply{0, wood, 10.0F, 0.0F}));
     yard.item().stage = 2;
     world.get<build3d::Salvage>(yard.site)->effort = 1.0F;
     yard.scene.run(2);

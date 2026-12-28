@@ -779,7 +779,6 @@ std::vector<std::pair<std::uint32_t, float>> made_of(ecs::World& world, ecs::Ent
     return kinds;
 }
 
-/// Gives back what a Salvage says of each resource a Site is made of; by: whoever takes it down.
 /// Gives to first what it has room for and the rest to rest; with only one of them, all to it;
 /// with neither, to the shared stocks.
 void give_back(ecs::World& world, std::uint32_t kind, float amount, ecs::Entity first,
@@ -793,6 +792,7 @@ void give_back(ecs::World& world, std::uint32_t kind, float amount, ecs::Entity 
     static_cast<void>(reserve::give(world, kind, amount - fits, rest));
 }
 
+/// Gives back what a Salvage says of each resource a Site is made of; by: whoever takes it down.
 void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salvage& rule,
              ecs::Entity by) {
     const ecs::Entity first = rule.carrier == none ? by : tag::find(world, rule.carrier);
