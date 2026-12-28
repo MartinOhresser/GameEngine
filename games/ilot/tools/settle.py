@@ -8,6 +8,7 @@ cabin of her own)."""
 
 import math
 
+import stores
 from pieces import AMOUNT, VALUE, drawn, on_ground, taken
 from kit import (add, entity, on, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
 
@@ -119,6 +120,10 @@ def talks():
         flag("chats", "chat_on", "her_cabin_built"),
         entity(None, press("wreck_is_told", "chat_on", 2)), entity(None, press("she_thanked", "chat_on", 2)),
         entity(None, press("talk_maelle", "small_talk"), while_on("chats")),
+        # What she says as the work goes on (words_home.CHATTER): the place of her cabin, half a week of meals put by, a morning of three.
+        entity(None, press("cabin_placed", "cabin_two_placed", 60), while_on("seeks_cabin", also="has_cabin")),
+        entity(None, watch("food_stored", VALUE, "week_half", stores.WEEK // 2, stores.WEEK - 1), while_on("she_listens")),
+        entity(None, press("morning_comes", "three_wake", 400), while_on("basile_home", also="she_listens")),
     ]
 
 
@@ -126,11 +131,13 @@ def talks():
 def for_her():
     """What goes with every cabin (story.families): one that is built while another stands is to spare, and may be Maelle's."""
     return [
-        entity(None, press("cabin_built", "cabin_to_spare"), while_on("has_cabin")), flag("cabin_spare", "cabin_to_spare", "cabin_down"),
-        flag("cabin_hers", "cabin_is_hers", "cabin_down"), entity(None, press("cabin_down", "her_cabin_down"), while_on("cabin_hers")),
+        entity(None, press("cabin_built", "cabin_to_spare"), while_on("has_cabin")), flag("cabin_spare", "cabin_to_spare", "cabin_left"),
+        entity(None, press("cabin_down", "cabin_left", 2)),
+        flag("cabin_hers", "cabin_is_hers", "cabin_left"), entity(None, press("cabin_down", "her_cabin_down"), while_on("cabin_hers")),
         *[entity(None, on("cabin_is_hers", "her_cabin", f"transform3d.{field}", 0, **{"from": "cabin", "from_field": f"transform3d.{field}"}))
           for field in ("Position.x", "Position.z", "Rotation.yaw")],
         entity(None, press("cabin_is_hers", "her_cabin_built", 2)),
+        entity(None, watch("cabin", "build3d.Site.stage", "cabin_two_half", 2, 2), while_on("seeks_cabin", also="has_cabin")),
     ]
 
 

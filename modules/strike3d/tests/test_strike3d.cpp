@@ -215,8 +215,10 @@ TEST_CASE("strike3d: it comes down away from who struck, then grows back") {
     CHECK(std::abs(scene.sturdy().away - 90.0F) < 1e-3F);
     CHECK(scene.heard["falls"] == 1);
     CHECK(scene.heard["down"] == 0);
-    // What is falling takes no more blows.
+    // What is falling takes no more blows, and is not too tough for them either.
     scene.tap(25);
+    CHECK(scene.heard["glanced"] == 0);
+    CHECK(scene.heard["missed"] == 1);
     CHECK(scene.heard["struck"] == 1);
     CHECK(scene.sturdy().broken);
     CHECK(scene.sturdy().falling == 1.0F);

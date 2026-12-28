@@ -39,7 +39,6 @@ TALKS = {
         ("hunger_blurs", 1), ("thirst_blurs", 1), ("woke_alone", 2), ("sack_left", 2), ("sack_taken", 1),
         ("nothing_to_eat", 1))},
     "woke_found": _brought("maelle", "found", (WORRIED,)),
-    "woke_found_basile": _brought("basile", "carried"),
 }
 THOUGHTS = {name: name for name in TALKS if not name.startswith("woke_found")}
 CHATTER = {name: name for name in TALKS if name.startswith("woke_found")}
@@ -79,13 +78,6 @@ _WORDS = {
     "found.left": ("Elles sont restées là-bas, en tas. Elles vous attendront.",
                    "They are still out there, in a heap. They will wait for you."),
     "found.rest": ("Buvez, mangez un peu. Et la prochaine fois, appelez-moi.", "Drink, eat a little. And next time, call me."),
-    # --- by Basile
-    "carried.first": ("Vous respirez. Bien. J'ai compté chaque souffle.", "You are breathing. Good. I counted every breath."),
-    "carried.again": ("Vous respirez. J'ai recompté, pour être sûr.", "You are breathing. I counted again, to be sure."),
-    "carried.heavy": ("Vos affaires pesaient trop lourd. J'ai préféré vous porter, vous.",
-                      "Your things weighed too much. I chose to carry you."),
-    "carried.left": ("Elles sont restées là-bas. Il ne manque rien, j'ai fait la liste.", "They are still out there. Nothing is missing, I made a list."),
-    "carried.rest": ("Mangez, maintenant. J'ai mis un poisson de côté.", "Now eat. I have put a fish aside."),
     # --- the sack
     "think.sack_left.1": ("J'ai encore mes outils.", "I still have my tools."),
     "think.sack_left.2": ("Le reste est là-bas, où mes jambes ont lâché.",

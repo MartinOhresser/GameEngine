@@ -1052,8 +1052,12 @@ void count(ecs::World& world) {
         shortage.needed = 0.0F;
         shortage.lacking = 0.0F;
         shortage.lacking_now = 0.0F;
+        shortage.held = 0.0F;
         const ecs::Entity self = viewer_of(world, shortage);
         const auto* bringer = world.get<Bringer>(self);
+        if (bringer != nullptr && world.has<transform2d::Disabled>(self)) {
+            return; // it stands still: its site is that of another time
+        }
         const ecs::Entity entity =
             bringer == nullptr ? self : ecs::Entity::from_link(bringer->site);
         const auto* site = world.get<Site>(entity);
@@ -1069,6 +1073,7 @@ void count(ecs::World& world) {
             shortage.needed += asked.needed;
             shortage.lacking += std::max(asked.needed - held, 0.0F);
             shortage.lacking_now += std::max(asked.now - held, 0.0F);
+            shortage.held += stock == nullptr ? 0.0F : std::min(asked.needed, held);
         }
     });
 }

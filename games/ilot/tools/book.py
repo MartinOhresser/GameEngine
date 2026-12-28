@@ -45,7 +45,7 @@ IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
 # The page of the great work of the age (gamekit.recipes): what it takes, what must be in the stores, its site.
-AGE = {"category": "age", "takes": COSTS["beacon"], "holds": ["food"], "why": "beacon.why_food", "stock": "stores_{}", "site": "beacon", "begun": "beacon_sited"}
+AGE = {"category": "age", "takes": COSTS["beacon"], "holds": ["food"], "why": "aim.0.food", "kept": "aim.kept", "stock": "stores_{}", "site": "beacon", "begun": "beacon_sited"}
 MOST = max(len(cost) + (name in FOOD) for name, cost in COSTS.items())       # lines of the longest recipe
 
 WORDS = {
@@ -66,7 +66,7 @@ WORDS = {
     "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
     "plan.boat": ("Barque de l'épave", "The wreck's boat"),
     "plan.boat.words": ("Des planches, une corde, et l'espoir que ça flotte.", "Planks, a rope, and the hope that it floats."),
-    "say.spit_made": ("Une broche, au-dessus du feu", "A spit, over the fire"),
+    "say.spit_made": ("Une broche", "A spit"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),
@@ -84,7 +84,7 @@ def prefabs(things):
         [("food", FOOD[name], things.index("dried"), "later")] if name in FOOD else [])
     for order, (name, (category, after, unlock)) in enumerate(RECIPES.items()):
         tool = name in MADE
-        words = f"make.{name}" if tool else f"plan.{name}"
+        words = "aim.0" if category == "age" else f"make.{name}" if tool else f"plan.{name}"      # (the great work of the first age)
         made.append({"schema_version": 1, "name": f"make_{name}", **recipes.recipe(
             f"make_{name}", category, kinds(name), words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,

@@ -10,8 +10,8 @@
       "order": 15,
       "picture": 8,
       "refused_action": "book_refused",
-      "title": "plan.beacon",
-      "text": "plan.beacon.words",
+      "title": "aim.0",
+      "text": "aim.0.words",
       "unlock": "home_told",
       "action": "plans_beacon",
       "closes": true

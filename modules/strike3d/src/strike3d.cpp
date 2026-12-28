@@ -211,6 +211,11 @@ void land(ecs::World& world, ecs::Entity self, Swing& swing, const Tools& tools)
         tools.raise(swing.glance_action);
         return;
     }
+    if (sturdy->broken || sturdy->falling > 0.0F) {
+        // It has given way already: there is nothing too tough about it.
+        tools.raise(swing.miss_action);
+        return;
+    }
     const float extra = 1.0F + (swing.bonus * static_cast<float>(swing.combo));
     swing.last_power = power_against(world, self, swing, sturdy->material) * extra;
     if (!wear_down(*sturdy, swing.last_power, tools, way)) {
