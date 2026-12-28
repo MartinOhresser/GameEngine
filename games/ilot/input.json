@@ -16,13 +16,14 @@
     {"action": "take_axe", "sources": {"key:1": 1}},
     {"action": "take_rod", "sources": {"key:2": 1}},
     {"action": "next_tool", "sources": {"key:tab": 1, "pad:north": 1}},
-    {"action": "plan", "sources": {"key:b": 1, "pad:dpad_up": 1}},
     {"action": "turn_plan", "sources": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1}},
     {"action": "turn_back", "sources": {"mouse:wheel": -6, "pad:right_shoulder": 1}},
-    {"action": "next_page", "sources": {"key:right": 1, "pad:dpad_right": 1}},
-    {"action": "last_page", "sources": {"key:left": 1, "pad:dpad_left": 1}},
     {"action": "consume", "sources": {"key:c": 1, "pad:dpad_down": 1}},
     {"action": "pause", "sources": {"key:escape": 1, "key:p": 1, "key:ac_back": 1, "pad:start": 1}},
+    {"action": "bag", "sources": {"key:i": 1, "pad:right_stick": 1}},
+    {"action": "bag_use", "sources": {"key:e": 1, "mouse:right": 1, "pad:west": 1}},
+    {"action": "bag_drop", "sources": {"key:g": 1, "pad:left_shoulder": 1}},
+    {"action": "bag_drop_all", "sources": {"key:x": 1, "pad:right_shoulder": 1}},
     {
       "action": "hud_by_keys",
       "sources": {
@@ -88,6 +89,10 @@
     {"action": "back", "sources": {"key:escape": 1, "key:ac_back": 1, "pad:east": 1}},
     {"action": "pointer_x", "sources": {"mouse:x": 1}},
     {"action": "pointer_y", "sources": {"mouse:y": 1}},
-    {"action": "menu_click", "sources": {"mouse:left": 1}}
+    {"action": "menu_click", "sources": {"mouse:left": 1}},
+    {"action": "open_book", "sources": {"key:b": 1, "pad:back": 1}},
+    {"action": "book_next", "sources": {"key:pagedown": 1, "pad:right_shoulder": 1}},
+    {"action": "book_previous", "sources": {"key:pageup": 1, "pad:left_shoulder": 1}},
+    {"action": "book_close", "sources": {"key:escape": 1, "key:ac_back": 1, "pad:east": 1}}
   ]
 }

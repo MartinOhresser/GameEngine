@@ -1,0 +1,28 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_beacon",
+  "components": {
+    "tag.Tag": {"tag": "make_beacon"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 11,
+      "picture": 9,
+      "refused_action": "book_refused",
+      "title": "plan.beacon",
+      "text": "plan.beacon.words",
+      "unlock": "all_settled",
+      "action": "plans_beacon",
+      "left": 1,
+      "closes": true,
+      "done_by": "beacon_built"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 20, "order": 0, "picture": 0, "keep": true}}
+    }
+  ]
+}

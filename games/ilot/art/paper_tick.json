@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_tick",
+  "image": "paper_tick.png",
+  "cell_width": 45,
+  "cell_height": 45,
+  "filter": "linear"
+}

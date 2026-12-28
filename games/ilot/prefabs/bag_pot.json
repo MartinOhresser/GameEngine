@@ -1,0 +1,22 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "bag_pot",
+  "components": {
+    "transform2d.Position": {},
+    "transform2d.Hidden": {},
+    "sprite2d.Sprite": {
+      "atlas": "hud_thing",
+      "frame": 17,
+      "width": 53,
+      "height": 53,
+      "screen": true,
+      "unlit": true,
+      "layer": 714,
+      "red": 255,
+      "green": 255,
+      "blue": 255
+    },
+    "inventory.Item": {"kind": "pot", "categories": [], "max_stack": 1, "name": "thing.pot"}
+  }
+}

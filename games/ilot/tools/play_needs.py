@@ -9,7 +9,7 @@ import math
 import sys
 
 import needs
-from play import (CABIN, SHELTER, Player, boards, builds, burns, catches, comes_back, cuts, drinks, eats_shells, gathers,
+from play import (CABIN, SHELTER, SHORE, Player, boards, builds, burns, catches, comes_back, cuts, drinks, eats_shells, gathers,
                   gathers_wood,
                   houses, knaps, leaves, lights, makes_rod, mends, skips_to)
 
@@ -36,6 +36,8 @@ def faints(p, said="woke_alone"):
 
 def near(p, at, name, within=2.5):
     spot = p.see(f"{name}.transform3d.Position.x", f"{name}.transform3d.Position.z")
+    if None in spot:
+        spot = p.places[name]["x"], p.places[name]["z"]
     if math.dist((at[0], at[2]), spot) > within:
         p.fail(f"woke at {at}, {name} is at {spot}")
 
@@ -68,7 +70,7 @@ def the_sack_by_the_fire(gerun):
     p = eats_shells(lights(knaps(gathers(Player(gerun, "the_sack_by_the_fire", "Fainting once the fire burns.")))))
     p.on("step_water").wait(60).go(p.places["fire"]["x"] - 9, p.places["fire"]["z"] - 9, 2)
     fell, woke = faints(p)
-    near(p, woke, "wake_by_the_fire")
+    near(p, woke, "fire")
     return p.then("thirst.reserve.Reserve.amount >= 45").written()
 
 
@@ -76,7 +78,7 @@ def the_sack_and_the_shelter(gerun):
     """The palm shelter built: one wakes under its roof."""
     p = skips_to(Player(gerun, "the_sack_and_the_shelter", "Fainting once the shelter stands."), "shelter")
     gathers_wood(p, 4, 6)
-    builds(p, *SHELTER, (1, 5), "has_shelter").on("step_camp").wait(120)
+    builds(p, *SHELTER, (1, 5), "has_shelter", "shelter").wait(120)
     fell, woke = faints(p)
     if math.dist((woke[0], woke[2]), SHELTER) > 2:
         p.fail(f"woke at {woke}, the shelter is at {SHELTER}")
@@ -103,7 +105,7 @@ def the_water_kept(gerun):
 
 def the_sack_and_the_cabin(gerun):
     """The cabin built: one wakes inside it."""
-    p = cuts(skips_to(Player(gerun, "the_sack_and_the_cabin", "Fainting once the cabin stands."), "wood"))
+    p = cuts(skips_to(Player(gerun, "the_sack_and_the_cabin", "Fainting once the cabin stands."), "cabin"))
     houses(p).wait(120)
     wood = p.see("wood.reserve.Reserve.amount")
     if wood == 0:
@@ -153,10 +155,9 @@ def the_line_left_out(gerun):
     p = makes_rod(drinks(eats_shells(lights(knaps(gathers(
         Player(gerun, "the_line_left_out", "Fainting while fishing, then a catch.")))))))
     p.on("step_fish")
-    shore = p.places["mark_shore"]
-    p.go(shore["x"] - 1, shore["z"], 0.8).look(shore["x"] + 12, 0, shore["z"]).hold("act", 50).wait(90)
+    p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1]).hold("act", 50).wait(90)
     faints(p)
-    p.go(shore["x"] - 1, shore["z"], 0.8).look(shore["x"] + 12, 0, shore["z"])
+    p.go(SHORE[0] - 1, SHORE[1], 0.8).look(SHORE[0] + 12, 0, SHORE[1])
     return catches(p, 1).then("fish.reserve.Reserve.amount >= 1").written()
 
 

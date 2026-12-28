@@ -1,0 +1,16 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "ground_cooked_fish",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {"pitch": 90},
+    "transform2d.Position": {},
+    "interact3d.PutDown": {"from": "eye", "distance": 2, "spread": 32, "fall": 6, "above": 0.06},
+    "model3d.Model": {"model": "dorade_broche_doree", "scale": 1.0},
+    "collision3d.Sphere": {"radius": 0.45},
+    "interact3d.Usable": {"prompt": "do.take_back", "action": "takes_back_cooked_fish", "field": "inventory.Item.wanted", "value": 1},
+    "inventory.Item": {"kind": "cooked_fish", "max_stack": 5},
+    "bind.Bind": {"source": "interact3d.Usable.aimed", "target": "model3d.Model.scale", "out_low": 1.0, "out_high": 1.12}
+  }
+}

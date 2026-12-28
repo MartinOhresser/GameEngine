@@ -74,7 +74,7 @@ KEPT = {
                   ground=("gourde", 1.0, 0, {}), hand=("gourde", 0.5)),
     # What one makes or finds once stays with the player: losing it would stop the story.
     "hatchet": Kept("hatchet", ("Hachette", "Hatchet"), 1, ("bag.hold", "bag_takes_axe"), made="axe_made"),
-    "mallet": Kept("mallet", ("Maillet", "Mallet"), 1, ("bag.hold", "bag_takes_mallet"), made="axe_made"),
+    "mallet": Kept("mallet", ("Maillet", "Mallet"), 1, ("bag.hold", "bag_takes_mallet"), made="mallet_made"),
     "rod": Kept("rod", ("Canne à pêche", "Fishing rod"), 1, ("bag.hold", "bag_takes_rod"), made="rod_made"),
     "gourd": Kept("gourd", ("Gourde", "Gourd"), 1, made="got_gourd"),
     "pot": Kept("pot", ("Marmite", "Cooking pot"), 1, made="got_pot"),
@@ -221,7 +221,7 @@ def furnish_prefabs(prefabs):
     """The spit: what is cooked is taken, to be eaten when one likes."""
     made = copy.deepcopy(prefabs)
     for one in made:
-        for part in one.get("parts", ()) if one["name"] == "spit" else ():
+        for part in one.get("parts", ()) if one["name"] == "fire" else ():
             used = part.get("components", {}).get("interact3d.Usable", {})
             if used.get("action", "").startswith("eats_"):
                 used.update(prompt="do.take_fish", action=used["action"].replace("eats_", "takes_"))

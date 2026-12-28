@@ -352,6 +352,30 @@ TEST_CASE("recipes: the shows write the details and hide the rest") {
     CHECK(hidden(title));
 }
 
+TEST_CASE("recipes: what may not be made any more asks for nothing") {
+    Scene scene;
+    const auto line = [&scene](std::uint32_t what, std::uint32_t when) {
+        recipes::Show made;
+        made.of = 1;
+        made.line = 0;
+        made.what = what;
+        made.when = when;
+        return scene.spawn(made, text2d::Text{});
+    };
+    const Entity need = line(4, 0);
+    const Entity lacking = line(5, 8);
+    const auto hidden = [&scene](Entity entity) {
+        return scene.app.world().has<transform2d::Hidden>(entity);
+    };
+    scene.press("open");
+    CHECK(!hidden(need));
+    CHECK(!hidden(lacking));
+    scene.of(scene.axe).left = 0;
+    scene.app.run_frames(2);
+    CHECK(hidden(need));
+    CHECK(hidden(lacking));
+}
+
 TEST_CASE("recipes: a show of a category follows the category shown") {
     Scene scene;
     recipes::Show heading;

@@ -101,8 +101,8 @@ def kept_fed(player):
 
 def nights():
     """A night takes a little, never the last of it."""
-    return [entity(None, {"reserve.Purchase": {"action": night, "kind": need, "price": price}})
-            for night in ("slept", "camp_slept", "rested") for need, price in NIGHT.items()]
+    return [entity(None, {"reserve.Purchase": {"action": "rested", "kind": need, "price": price}})
+            for need, price in NIGHT.items()]
 
 
 def meals():
@@ -180,7 +180,7 @@ def fainting():
         *[entity(None, on("woke", need, AMOUNT, FULL / 2)) for need in ("hunger", "thirst")],
         entity(None, press("woke", "go_light", 60)), entity(None, press("woke", "let_go", 130)),
         # Who brought us back: Maelle, once she is ashore.
-        flag("she_is_here", "done_home"),
+        flag("she_is_here", "home_told"),
         entity(None, press("woke", "woke_found", 180), while_on("she_is_here")),
         entity(None, press("woke", "woke_alone", 180), while_on("she_is_here", True)),
         entity(None, press("woke", "save_game", 240)),
@@ -224,20 +224,15 @@ def looking_out():
     return made
 
 
-def sack(mark):
+def sack():
     """The sack, where the castaway last fell with something to leave. It is taken back and never goes."""
-    here = there_while("sack_waits")
     walker = {"from": "walker"}
-    golden = mark("sack", (0, 0), 1.3, here)  # the golden point of the story, moved where the sack is
-    golden["components"]["tag.Tag"] = {"tag": "mark_sack"}
     return [
         flag("sack_waits", "sack_dropped", "sack_taken"),
         {"name": "sack", "prefab": "sack"},
-        *[entity(None, on("sack_dropped", one, f"transform3d.Position.{axis}", 0,
-                          from_field=f"transform3d.Position.{axis}", **walker))
-          for one in ("sack", "mark_sack") for axis in ("x", "z")],
+        *[entity(None, on("sack_dropped", "sack", f"transform3d.Position.{axis}", 0,
+                          from_field=f"transform3d.Position.{axis}", **walker)) for axis in ("x", "z")],
         entity(None, press("sack_dropped", "sack_left", 420)),
-        golden,
     ]
 
 
@@ -255,13 +250,14 @@ def sack_prefab(model="sac_affaires"):
                 "interact3d.Usable": {"prompt": "do.sack", "action": "take_sack"}, **there}}]}
 
 
-def everything(at, mark):
-    """at: the places of the story (story.places), with where one woke on the first morning under "start".
-    mark: story.mark, which draws a golden point."""
-    fire = (at["fire"][0] + 1.6, at["fire"][1] + 1.0)
-    return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *looking_out(), *sack(mark),
-            spot("wake_on_the_beach", at["start"], BEACH),
-            spot("wake_by_the_fire", fire, FIRE, while_on("fire_lit"))]
+def everything(at):
+    """at: the places of the story (story.places), with where one woke on the first morning under "start"."""
+    return [*gauges(), *test_hook(), *nights(), *meals(), *blur(), *fainting(), *spared(), *looking_out(), *sack(),
+            spot("wake_on_the_beach", at["start"], BEACH)]
+
+
+def by_the_fire(at):
+    return spot("wake_by_the_fire", (at[0] + 1.6, at[1] + 1.0), FIRE, while_on("fire_lit"))
 
 
 def furnish(prefabs):

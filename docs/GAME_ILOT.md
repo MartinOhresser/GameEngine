@@ -16,13 +16,14 @@ gerun games/ilot/game.json --test
 | Se servir de ce qu'on regarde, ramasser, parler | E | bouton de gauche |
 | Se servir de ce qu'on tient (frapper, lancer, poser) | clic gauche | gâchette droite |
 | Ramer et virer, assis dans la barque | ZQSD ou WASD ; clic gauche au début du coup pour aller plus vite | stick gauche, gâchette droite |
-| Rentrer la ligne, refermer le carnet, débarquer | clic droit ou R | bouton de droite |
+| Rentrer la ligne, renoncer à poser, débarquer | clic droit ou R | bouton de droite |
 | Changer d'outil | 1 (hachette), 2 (canne), Tab (le suivant) | bouton du haut |
-| Le carnet des plans et ses pages | B, puis flèches gauche et droite | croix haut, puis croix gauche et droite |
+| Le carnet des recettes | B, puis la souris ou les flèches et Entrée | Retour (Select), puis la croix et le bouton du bas |
+| Le sac | I ; clic pour déplacer, E ou clic droit pour utiliser, G pour jeter | stick droit enfoncé, puis X et LB |
 | Tourner un plan | molette ou T | boutons d'épaule |
 | Pause | Échap | Start |
 
-L'objectif du moment est toujours écrit en haut à droite, et un point doré marque ce qu'il faut rejoindre. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
+Ce qui se fabrique vient du carnet trouvé sur la plage ; la recette suivie est en haut à droite. Rien d'autre n'est demandé : le feu et la broche sont des recettes aussi, et ce qu'on peut faire d'une chose se lit en la regardant ([AGE0_LIBRE.md](ilot/AGE0_LIBRE.md)). Le temps passe tout seul. L'aide du bas de l'écran dit quoi faire de ce qu'on tient, jusqu'à ce qu'on l'ait fait une fois.
 
 ## Comment il est fait
 
@@ -34,7 +35,9 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `story.py` | les étapes, les lieux, les plans de la cabane et du grand feu, la barque à réparer, la fin |
 | `sea.py`, `maelle.py` | le sauvetage : le signe au large, la barque qui navigue, le radeau, les gestes de Maëlle |
 | `tasks.py` | les tâches de Maëlle : où l'on marche autour du camp, les lieux de travail, ses allers et retours, sa nuit |
-| `hands.py` | la hachette, la canne et le carnet ; la pêche vient de `games/gestes3d` |
+| `book.py` | le carnet des recettes : où on le trouve, ce qu'il fait, quand on peut l'ouvrir |
+| `bag.py` | le sac : ce qu'on porte, ce qu'on mange, prend en main ou jette |
+| `hands.py` | la hachette, le maillet, la canne et le choix d'un emplacement ; la pêche vient de `games/gestes3d` |
 | `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
 | `atmosphere.py` | ce qu'on entend et ce qui bouge autour de l'histoire : l'orage, les pas selon le sol, les oiseaux, la source et la marmite, l'épave, les chantiers |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
@@ -43,9 +46,13 @@ L'île est dans `games/ilot/tools/land.py` : l'anse de `games/ile3d`, au bout d'
 
 L'anse est d'abord fermée par ce qu'on voit : deux falaises qui finissent dans la mer, les récifs, et derrière la colline une forêt trop dense. Cette forêt est en quatre zones, chacune avec son nom (`thicket_north`, `thicket_west`, `thicket_hill`, `thicket_south`). Un `scatter3d.Clearing` qui vise une zone y ouvre un passage ; retirer la zone l'ouvre en entier.
 
-### Les étapes
+### Les faits et la liste
 
-`wake`, `axe`, `fire`, `rod`, `fish`, `wood`, `cabin`, `night`, `sign`, `boat`, `sail`, `raft`, `home`, `beacon`, `end`. Chacune a une bascule `step_<nom>` (`toggle.Toggle`), l'action `begin_<nom>` qui l'ouvre et l'action `done_<nom>` qui la finit et commence la suivante. Ce qui n'existe que pendant une étape y est lié par `toggle.ShownBy` ou `toggle.ActiveBy`. Chaque étape a son heure : le soleil y glisse, personne n'est pressé par la nuit.
+Ce qui arrive sur l'île suit des **faits** (`has_shelter`, `raft_there`, `has_met`, `she_is_home`…) : des bascules `toggle.Toggle`, ouvertes par l'action qui les rend vraies (`shelter_built`, `rested`, `met`, `home_told`…). Les heures passent seules (`days.py`).
+
+La liste à l'écran est à part : `story.STEPS`, une ligne après l'autre. Chacune a sa bascule `step_<nom>`, de `begin_<nom>` à `done_<nom>` ; `story.FACTS` dit quel fait la coche, et une ligne déjà vraie est passée aussitôt. Seuls le premier feu et le premier repas attendent encore la leur.
+
+`book.py` a les recettes du carnet : leur coût, ce qui les débloque, leur image. Un bâtiment y a aussi son plan (`story.plan`), actif quand c'est la recette choisie.
 
 ### Ce qu'on voit, et ce qui le fait
 
@@ -59,7 +66,7 @@ L'anse est d'abord fermée par ce qu'on voit : deux falaises qui finissent dans 
 | La barque, le radeau, Maëlle à bord | `boat3d`, `ride3d`, `water3d` ([GESTES.md](GESTES.md#naviguer)) |
 | Maëlle et ses réponses, les pensées | `dialogue` |
 | Maëlle au travail : le chemin et les tournées, puis elle qui suit à pied | `jobs`, `nav2d`, `production` sur une grille `grid2d` ; `fps3d.WalkTo`, `animation3d` |
-| L'objectif et ses coches, le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
+| Le gain au ramassage, les menus | `tools/gamekit` ([HUD.md](HUD.md), [GAMEKIT.md](GAMEKIT.md)) |
 
 ### L'orage et les sons
 

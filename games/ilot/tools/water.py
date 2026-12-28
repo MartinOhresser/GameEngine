@@ -9,14 +9,14 @@ import atmosphere
 import make_island as isle
 import settle
 from kit import add, bind, entity, press, tag, there_while, while_on, xyz
-from pieces import AMOUNT, flag, mark, modelled, on_ground, piece, site, spend, stakes, usable
+from pieces import AMOUNT, flag, modelled, on_ground, piece, site, spend, stakes, usable
 
 SPRING = (-12.8, 33.0)              # on the side of the hill, 12 metres over the sea
 LEVEL = 11.4                        # how high the ground is made level around it
 POOL = (-12.0, 33.0)                # the middle of its pool: a point of the relief, that alone is dug
 FALL = (SPRING[0] - 0.34, LEVEL - 0.2, SPRING[1])     # where the water falls in it
 SCALE = 1.3                         # that of its models, whose water lies 0.17 under the grass (models/age0_camp.py)
-WAY = [(4.0, 23.0), (-5.0, 29.0)]   # golden points on the way up
+WAY = [(4.0, 23.0), (-5.0, 29.0)]   # where the way up turns
 FOOT = (9.0, 20.5)                  # where the way leaves the beach
 A_POT, A_RAIN = 3, 7                # measures of water
 SHORE = range(-50, 48, 4)           # along the beach, where the sea is tasted
@@ -29,7 +29,7 @@ def pot(wreck):
         entity("pot", on_ground(at, -0.02, lean=1), {
             "transform3d.Rotation": {"yaw": 35}, "model3d.Model": {"model": "marmite_echouee"}, "collision3d.Sphere": {"radius": 0.8},
             "interact3d.Usable": {"prompt": "do.pot", "action": "got_pot", "vanish": True}}),
-        flag("has_pot", "got_pot"), mark("pot", at, 2.0, there_while("step_water", False, "has_pot", True)),
+        flag("has_pot", "got_pot"),
     ]
 
 
@@ -45,7 +45,6 @@ def trail():
 
 def spring():
     """Water that comes out of the rock, into a pool: where the pot is filled, as often as one likes."""
-    unseen = there_while("has_pot", False, "spring_found", True)
     return [
         # A niche in the slope, for water lies flat, then the eight points of the relief around the pool, all at the same
         # height: its grass goes under the ground there (flush.py checks it). Then the pool, dug in the middle of them.
@@ -78,8 +77,6 @@ def spring():
         usable("fill", "no_pot", SPRING, while_on("has_pot", True), radius=1.7, height=1.0, range=4),
         {"name": "raw_spring", **usable("drink", "raw", SPRING, while_on("pot_full"), radius=1.7, height=1.0, range=4)},
         flag("pot_full", "fills_pot", "pot_on"), entity(None, press("fills_pot", "pot_filled")),
-        mark("spring", SPRING, 2.3, unseen, near=6),
-        *[mark(f"way_{i + 1}", at, 1.9, unseen, near=6) for i, at in enumerate(WAY)],
     ]
 
 
@@ -89,8 +86,8 @@ def boiling(fire):
         # The fire is not free while it is lit, while it cooks, nor while it has to be fed.
         entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
         *[entity(None, press(start, end)) for start, end in (
-            ("lights", "fire_free"), ("enough_fish", "fire_wanted"), ("well_fed", "fire_free"), ("begin_camp", "fire_wanted"),
-            ("camp_is_fed", "fire_free"), ("camp_slept", "fire_free"), ("begin_night", "fire_wanted"), ("night_is_fed", "fire_free"), ("slept", "fire_free"), ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
+            ("lights", "fire_free"), ("spit_taken", "fire_wanted"), ("spit_emptied", "fire_free"),
+            ("fire_sinks", "fire_wanted"), ("fire_saved", "fire_free"))],
         usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
         entity(None, spend("boils", "wood", 1, "pot_on", "no_wood")),
         flag("pot_there", "pot_on", "pot_taken"),
@@ -106,7 +103,6 @@ def boiling(fire):
         entity(None, add("drinks", "water", AMOUNT, -1)), flag("has_drunk", "drinks"),
         *[entity(None, press("drinks", then, wait)) for then, wait in (
             ("first_drink", 0), ("pot_taken", 1), ("done_water", 60))],
-        mark("fire_pot", fire, 1.9, there_while("step_water", False, "pot_full")),
     ]
 
 
@@ -138,9 +134,9 @@ def rainwater():
     ], "rainwater_built")
 
 
-def everything(wreck, fire):
+def everything(wreck, camp_z):
     return [
-        *pot(wreck), *trail(), *spring(), *boiling(fire), *sea(fire[1]),
+        *pot(wreck), *trail(), *spring(), *sea(camp_z),
         flag("has_rainwater", "rainwater_built"), flag("barrel_full", "barrel_fills", "draws"),
         entity(None, add("draws", "water", AMOUNT, A_RAIN)),
     ]

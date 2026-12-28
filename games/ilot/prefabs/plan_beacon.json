@@ -5,7 +5,7 @@
   "components": {
     "build3d.Plan": {"order": 1, "prefab": "beacon", "width": 4.2, "depth": 4.2, "height": 2, "left": 1, "uneven": 0.7},
     "tag.Tag": {"tag": "plan_beacon"},
-    "toggle.ActiveBy": {"toggle": "step_beacon"}
+    "toggle.ActiveBy": {"toggle": "chosen_beacon"}
   },
   "parts": [
     {

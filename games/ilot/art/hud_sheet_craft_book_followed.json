@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hud_sheet_craft_book_followed",
+  "image": "hud_sheet_craft_book_followed.png",
+  "cell_width": 420,
+  "cell_height": 228,
+  "filter": "linear"
+}

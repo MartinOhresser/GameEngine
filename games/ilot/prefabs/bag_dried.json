@@ -1,0 +1,44 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "bag_dried",
+  "components": {
+    "transform2d.Position": {},
+    "transform2d.Hidden": {},
+    "sprite2d.Sprite": {
+      "atlas": "hud_thing",
+      "frame": 7,
+      "width": 53,
+      "height": 53,
+      "screen": true,
+      "unlit": true,
+      "layer": 714,
+      "red": 255,
+      "green": 255,
+      "blue": 255
+    },
+    "text2d.Text": {
+      "string": "hud.number",
+      "font": "font",
+      "size": 20,
+      "screen": true,
+      "pivot_x": 0.5,
+      "pivot_y": -0.8260000000000001,
+      "red": 62,
+      "green": 44,
+      "blue": 30,
+      "shadow": 0,
+      "in_pause": false
+    },
+    "inventory.Item": {
+      "kind": "dried",
+      "categories": [],
+      "max_stack": 10,
+      "name": "thing.dried",
+      "use_text": "bag.eat",
+      "use_action": "ate_dried",
+      "use_spends": 1,
+      "drop_prefab": "ground_dried"
+    }
+  }
+}

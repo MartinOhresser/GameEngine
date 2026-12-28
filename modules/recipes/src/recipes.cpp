@@ -445,6 +445,9 @@ bool apply(ecs::World& world, ecs::Entity entity, const Show& show,
     }
     const Ingredient* line = nullptr;
     if (show.line != none) {
+        if (world.get<Recipe>(target)->left == 0U) {
+            return false; // it will not be made again: it asks for nothing any more
+        }
         const std::vector<ecs::Entity> lines = ingredients_of(world, target);
         if (show.line >= lines.size()) {
             return false;

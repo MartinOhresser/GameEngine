@@ -8,7 +8,6 @@ The island is in land.py: the bay of games/ile3d at the end of a much larger one
 read here, so what grows there grows here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
 """
 
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -19,8 +18,10 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
+import bag  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
+import book  # noqa: E402
 import ending  # noqa: E402
 import flush  # noqa: E402
 import hands  # noqa: E402
@@ -55,12 +56,11 @@ BINDINGS = {
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
     "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
-    "plan": {"key:b": 1, "pad:dpad_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
-    "next_page": {"key:right": 1, "pad:dpad_right": 1}, "last_page": {"key:left": 1, "pad:dpad_left": 1},
     "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
+    **bag.BINDINGS, "bag": {"key:i": 1, "pad:right_stick": 1},      # (the small button beside Start opens the notebook)
 }
 
 def written(path, data):
@@ -71,9 +71,9 @@ def written(path, data):
 
 # ------------------------------------------------------------------------------------- the world
 def sky():
-    """The light of the island (ambiance.sky), as it is; the story says which hour it goes to."""
-    return atmosphere.keys_named(ambiance.sky(now=story.WAKES_AT, tween2d__Settle={
-        "field": "blend.Blend.now", "toward": story.STEPS[0][1], "rate": 0.0006}))
+    """The light of the island (ambiance.sky), as it is; the hours go by from the first one (days.hours)."""
+    return atmosphere.keys_named(ambiance.sky(now=days.WAKES_AT, tween2d__Settle={
+        "field": days.NOW, "toward": days.FAR, "rate": days.FIRST_DAY}))
 
 
 def sea():
@@ -146,9 +146,7 @@ def heard(start, storms=False):
                       **follows), *keys,
         entity("sea_far", {"sound.Loop": {"sound": "sea_far", "fade": 3}}),
     ]
-    for one in around:
-        if one["name"] == "heard_fire":
-            one["components"].update(there_while("fire_lit"))
+    around = [one for one in around if one["name"] != "heard_fire"]     # that of the player is heard where they lay it (story.hearth)
     return atmosphere.weathered(around) if storms else around
 
 
@@ -163,14 +161,14 @@ def hands_heard():
         ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8), ("cracked", "put_stone_1", 3, 0.7),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("knocks_stone", "put_stone_1", 3, 1), ("glanced", "knock_1", 2, 0.6), ("taps", "knock_1", 2, 0.6),
         ("mallet_in_hand", "take_wood_1", 3, 0.35), ("stored", "basket_1", 3, 0.8),
-        ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
+        ("axe_made", "knap_1", 2, 1), ("rod_made", "take_leaf_1", 3, 1), ("mallet_made", "hammer_1", 4, 0.8), ("got_book", "page_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
-        ("lights", "ignite", 1, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
+        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_made", "take_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
-        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("plan", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
+        ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("to_place", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
-        *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES if name not in ("end", "night")],
+        *[(f"done_{name}", "step_done", 1, 0.25) for name in story.NAMES],
     ]
     made = [entity(None, {"sound.Sound": {
         "sound": sound, "action": action, "volume": volume, **({"variants": many} if many > 1 else {}),
@@ -206,7 +204,7 @@ def written_scene(name, entities):
 
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
-TAKES_GROUND = {"fire": (2.2, 2.2), "pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
+TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
                 "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
 
 
@@ -227,8 +225,7 @@ def title():
     made = world((x, z))
     made[0]["components"]["blend.Blend"]["now"] = 7.6
     del made[0]["components"]["tween2d.Settle"]
-    heard_there = [one for one in heard((x, z)) if one["name"] != "heard_fire"]
-    return written_scene("title", [*made, *heard_there, entity("eye", {
+    return written_scene("title", [*made, *heard((x, z)), entity("eye", {
         "transform3d.Position": {"x": x - 1, "y": 3.4, "z": z + 2}, "transform3d.Rotation": {"yaw": -2, "pitch": 7},
         "camera3d.Camera": {"fov": 58, "near_clip": 0.05, "far_clip": 3000},
         "tween2d.Track": {"field": "transform3d.Position.x", "keys": 3, "t0": 0, "v0": x - 1, "t1": 1500, "v1": x + 1.2,
@@ -238,9 +235,9 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    return written_scene("age_0", taking_ground([
+    made = [*bag.furnish(taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, isle.hearth(start), story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
+        *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32)),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
@@ -248,7 +245,8 @@ def scene():
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
         *hud.everything(),
-    ]))
+    ])), *bag.everything(hud.hud)]
+    return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
 # ---------------------------------------------------------------------------------- the manifest
@@ -277,7 +275,7 @@ def models(data):
     """The files of the models the game names, those of the island's nature copied next to its own (a game only
     reads its own folder)."""
     names = every(data, "model3d.Model", "model") + every(data, "scatter3d.Choice", "model") + every(
-        data, "particles3d.Emitter", "model") + every(data, "animation3d.Clip", "hold")
+        data, "particles3d.Emitter", "model") + every(data, "animation3d.Clip", "hold") + every(data, "model3d.Held", "model")
     copies = GAME / "models" / "nature"
     shutil.rmtree(copies, ignore_errors=True)
     copies.mkdir()
@@ -356,8 +354,8 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 7,
-        "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
+        "save_edition": 8,
+        "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
                        "build her a cabin, a rain collector and a drying rack, puts by a week of stores, lights a beacon that another raft answers, welcomes who was on it, and builds a house of stone. In first person, made of the "
@@ -371,14 +369,14 @@ def manifest(entities, prefabs):
         "atlases": ["art/font.json"],
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet"],
+            "lottery": ["sea"], "phase": bag.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
-    }, entities))
+    }, [*entities, *[{"components": one["components"]} for one in prefabs]]))
 
 
 def main():
@@ -392,7 +390,7 @@ def main():
     entities = [*title(), *scene()]
     flush.check(entities)
     ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab()]
+    prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

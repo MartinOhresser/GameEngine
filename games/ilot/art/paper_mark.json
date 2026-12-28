@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper_mark",
+  "image": "paper_mark.png",
+  "cell_width": 240,
+  "cell_height": 114,
+  "filter": "linear"
+}

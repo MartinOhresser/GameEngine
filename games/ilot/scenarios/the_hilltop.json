@@ -1692,10 +1692,10 @@
     {"tick": 9189, "action": "move_y", "value": 0}
   ],
   "expect": [
-    {"at": 4727, "check": "step_wake.toggle.Toggle.on == true"},
+    {"at": 4727, "check": "has_book.toggle.Toggle.on == false"},
     {"at": 5334, "check": "summit_seen.toggle.Toggle.on == true"},
     {"at": 9191, "check": "think_summit_1.dialogue.Line.times == 1"},
     {"at": 9191, "check": "think_summit_2.dialogue.Line.times == 1"},
-    {"at": 9191, "check": "step_wake.toggle.Toggle.on == true"}
+    {"at": 9191, "check": "has_book.toggle.Toggle.on == false"}
   ]
 }

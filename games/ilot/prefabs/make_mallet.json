@@ -1,0 +1,28 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_mallet",
+  "components": {
+    "tag.Tag": {"tag": "make_mallet"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 1,
+      "picture": 1,
+      "refused_action": "book_refused",
+      "title": "make.mallet",
+      "text": "make.mallet.line",
+      "after": "make_axe",
+      "unlock": "axe_made",
+      "action": "mallet_made",
+      "left": 1
+    }
+  },
+  "parts": [
+    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 2, "order": 0, "picture": 0}}},
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 1, "order": 1, "picture": 1}}
+    }
+  ]
+}

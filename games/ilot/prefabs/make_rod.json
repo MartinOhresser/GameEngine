@@ -1,0 +1,25 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_rod",
+  "components": {
+    "tag.Tag": {"tag": "make_rod"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 2,
+      "picture": 2,
+      "refused_action": "book_refused",
+      "title": "make.rod",
+      "text": "make.rod.line",
+      "after": "make_mallet",
+      "unlock": "mallet_made",
+      "action": "rod_made",
+      "left": 1
+    }
+  },
+  "parts": [
+    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 0, "picture": 0}}},
+    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4}}}
+  ]
+}

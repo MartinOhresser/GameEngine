@@ -1,0 +1,33 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_shelter",
+  "components": {
+    "tag.Tag": {"tag": "make_shelter"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "buildings",
+      "order": 3,
+      "picture": 3,
+      "refused_action": "book_refused",
+      "title": "plan.shelter",
+      "text": "plan.shelter.words",
+      "after": "make_mallet",
+      "unlock": "mallet_made",
+      "action": "plans_shelter",
+      "left": 1,
+      "closes": true,
+      "done_by": "shelter_built"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 4, "order": 0, "picture": 0, "keep": true}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 6, "order": 1, "picture": 2, "keep": true}}
+    }
+  ]
+}

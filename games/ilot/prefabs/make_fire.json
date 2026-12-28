@@ -1,0 +1,29 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_fire",
+  "components": {
+    "tag.Tag": {"tag": "make_fire"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 7,
+      "picture": 10,
+      "refused_action": "book_refused",
+      "title": "plan.fire",
+      "text": "plan.fire.words",
+      "after": "make_axe",
+      "unlock": "axe_made",
+      "action": "plans_fire",
+      "left": 1,
+      "closes": true,
+      "done_by": "fire_placed"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 2, "order": 0, "picture": 0, "keep": true}}
+    }
+  ]
+}

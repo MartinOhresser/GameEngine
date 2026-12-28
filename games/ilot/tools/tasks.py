@@ -17,7 +17,7 @@ import land
 import make_island as isle
 import maelle
 from kit import add, bind, entity, on, press, tag, there_while, track, watch, while_on, xyz
-from pieces import AMOUNT, VALUE, flag, on_ground
+from pieces import AMOUNT, flag, on_ground
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
 FLAT_X, FLAT_Y = "transform2d.Position.x", "transform2d.Position.y"
@@ -165,7 +165,7 @@ def rounds(home):
         entity(None, on("hold_still", "maelle", TO, 0), while_on("she_is_home")),
         entity(None, on("let_go", "maelle", TO, 1), while_on("she_is_home")),
         entity(None, press("hold_still", "way_waits", 2)), entity(None, on("way_waits", "maelle_way", SPEED, 0), while_on("held_still")),
-        flag("she_is_home", "done_home"),
+        flag("she_is_home", "home_told"),
         # Her cabin has its place: it is there that she rests from then on, on the side of the sea.
         *[entity(None, on("cabin_two_placed", "her_place", f"transform2d.Position.{field}", 0,
                           **{"from": "planner", "from_field": f"build3d.Builder.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
@@ -241,7 +241,7 @@ def props():
 def solids(start, at):
     """What stands on the beach from the first day, (x, z, how wide)."""
     rocks = [one["components"]["transform3d.Position"] for one in isle.camp(start) if one.get("name", "").startswith("boulder_")]
-    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (*at["fire"], 0.9), (*at["bench"], 0.7), (start[0] - 3.9, start[1] - 22, 0.6),
+    return [*[(rock["x"], rock["z"], 0.9) for rock in rocks], (start[0] - 3.9, start[1] - 22, 0.6),
             (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
 
 
@@ -311,7 +311,7 @@ def nights():
     return [
         flag("she_turns_in", "turns_in", "morning_comes"),
         entity(None, press("night_comes", "turns_in", 2), while_on("has_cabin_two", False, "has_beacon", True)),
-        entity(None, press("night_comes", "turns_in", 2), while_on("step_house", False, "house_over", True)),
+        entity(None, press("night_comes", "turns_in", 2), while_on("basile_home", False, "house_over", True)),
         # The house stands: she leaves what she does, or her bed, and is with the others from then on.
         flag("house_over", "house_gathers"), entity(None, press("house_gathers", "she_goes_home")),
         entity(None, on("house_gathers", "maelle_model", alpha, 1)),
@@ -331,10 +331,9 @@ def nights():
 
 
 def everything(start, at, home):
-    built = [("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
+    built = [("fire", 1.8), ("shelter", 4.6), ("cabin", 5.4), ("cabin_two", 5.4), ("rainwater", 3.2), ("dryer", 3.0), ("beacon", 4.2),
              ("house", 6.2)]
     return [
         *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *brought(), *nights(),
-        entity(None, press("placed", "beacon_placed"), while_on("step_beacon")),
         *[one for name, side in built for one in stands_there(name, side, f"{name}_placed")],
     ]

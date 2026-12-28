@@ -3,9 +3,18 @@
   "schema_version": 1,
   "name": "plan_cabin_two",
   "components": {
-    "build3d.Plan": {"order": 2, "prefab": "cabin_two", "width": 5.2, "depth": 5.4, "height": 3, "left": 1, "uneven": 0.9},
+    "build3d.Plan": {
+      "order": 2,
+      "prefab": "cabin_two",
+      "width": 5.2,
+      "depth": 5.4,
+      "height": 3,
+      "left": 1,
+      "uneven": 1,
+      "stand": 0.35
+    },
     "tag.Tag": {"tag": "plan_cabin_two"},
-    "toggle.ActiveBy": {"toggle": "step_settle"}
+    "toggle.ActiveBy": {"toggle": "chosen_cabin_two"}
   },
   "parts": [
     {
