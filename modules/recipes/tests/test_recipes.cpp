@@ -478,6 +478,43 @@ TEST_CASE("recipes: a category may be laid out in its own way, and come once it 
     CHECK(!scene.hidden(page));
 }
 
+TEST_CASE("recipes: a book that takes its time to open shows its page once open") {
+    Scene scene;
+    scene.book().opening = 0.2F; // 12 ticks
+    recipes::Show of_book;
+    of_book.of = 4;
+    const Entity page = scene.spawn(of_book);
+    recipes::Show unfolds;
+    unfolds.of = 4;
+    unfolds.what = 8;
+    unfolds.index = 4;
+    unfolds.when = 14;
+    const Entity cover = scene.spawn(unfolds, sprite2d::Sprite{});
+    const Entity place = scene.spawn(recipes::Slot{});
+    const auto frame = [&] { return scene.app.world().get<sprite2d::Sprite>(cover)->frame; };
+    scene.app.run_frames(2);
+    CHECK(scene.hidden(cover));
+    scene.app.world().resource<ge::app::Time>()->paused =
+        true; // (what opens it may pause the game)
+    scene.press("open");
+    CHECK(scene.book().open);
+    CHECK(scene.hidden(page));
+    CHECK(scene.hidden(place));
+    CHECK(!scene.hidden(cover));
+    CHECK(frame() <= 1U);
+    scene.app.run_frames(5);
+    CHECK(frame() >= 2U);
+    scene.app.run_frames(6);
+    CHECK(!scene.hidden(page));
+    CHECK(!scene.hidden(place));
+    CHECK(scene.hidden(cover));
+    scene.press("close");
+    CHECK(scene.hidden(page));
+    CHECK(!scene.hidden(cover));
+    scene.app.run_frames(6);
+    CHECK(scene.hidden(cover));
+}
+
 TEST_CASE("recipes: what it gives goes into its stock, while there is room") {
     Scene scene;
     scene.of(scene.axe).gives = blade;

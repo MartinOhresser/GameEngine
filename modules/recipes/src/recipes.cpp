@@ -41,6 +41,7 @@ constexpr std::uint32_t shows_need = 4;
 constexpr std::uint32_t shows_have = 5;
 constexpr std::uint32_t shows_times = 6;
 constexpr std::uint32_t shows_leaf = 7;
+constexpr std::uint32_t shows_opening = 8;
 
 // When it shows it.
 constexpr std::uint32_t when_known = 1;
@@ -56,6 +57,7 @@ constexpr std::uint32_t when_spent = 10;
 constexpr std::uint32_t when_leaf_before = 11;
 constexpr std::uint32_t when_leaf_after = 12;
 constexpr std::uint32_t when_leaves = 13;
+constexpr std::uint32_t when_opening = 14;
 
 /// What a float sum of amounts may be short by.
 constexpr float slack = 0.001F;
@@ -260,6 +262,18 @@ void open_or_close(Book& book, const Output& out) {
     }
 }
 
+/// Carries on the opening or the closing of a book, by one tick.
+void unfold(const ecs::World& world, Book& book) {
+    const auto* time = world.resource<app::Time>();
+    const float whole = book.open ? book.opening : book.opening * 0.5F;
+    if (time == nullptr || whole <= 0.0F) {
+        book.opened = book.open ? 1.0F : 0.0F;
+        return;
+    }
+    const float part = time->fixed_delta / whole;
+    book.opened = std::clamp(book.opened + (book.open ? part : -part), 0.0F, 1.0F);
+}
+
 /// Where a book is asked to open: a category, and which of its leaves.
 struct Place {
     std::uint32_t category = 0;
@@ -399,7 +413,9 @@ bool made_one(const ecs::World& world, const tag::Tagged& tagged, std::uint32_t 
 struct Page {
     std::uint32_t book = 0;
     ecs::Entity maker;
-    bool open = false;
+    bool open = false;   // all the way
+    bool closed = false; // or on its way
+    float opened = 0.0F;
     std::uint32_t category = 0;
     ecs::Entity selected;
     ecs::Entity followed;
@@ -413,10 +429,10 @@ std::vector<Page> pages_of(ecs::World& world) {
     std::vector<Page> pages;
     for (const ecs::Entity maker : books(world)) {
         const Book& book = *world.get<Book>(maker);
-        pages.push_back({book.book, maker, book.open, book.category,
-                         recipe_at(world, book.selected), recipe_at(world, book.followed),
-                         on_leaf(world, book), categories_of(world, book.book), book.leaf,
-                         book.leaves});
+        pages.push_back({book.book, maker, book.open && book.opened >= 1.0F, !book.open,
+                         book.opened, book.category, recipe_at(world, book.selected),
+                         recipe_at(world, book.followed), on_leaf(world, book),
+                         categories_of(world, book.book), book.leaf, book.leaves});
     }
     return pages;
 }
@@ -512,17 +528,31 @@ bool apply_to_book(ecs::World& world, ecs::Entity entity, const Show& show, cons
         return there && (show.when != when_selected || page.category == show.category) &&
                (show.when != when_known || knows_some(world, show.book, show.category));
     }
+    if (auto* sprite = world.get<sprite2d::Sprite>(entity);
+        sprite != nullptr && show.what == shows_opening && show.index > 0U) {
+        const auto pictures = static_cast<float>(show.index);
+        sprite->frame =
+            std::min(static_cast<std::uint32_t>(page.opened * pictures), show.index - 1U);
+    }
     if (auto* text = world.get<text2d::Text>(entity); text != nullptr && show.what == shows_leaf) {
         text->value = static_cast<double>(page.leaf) + 1.0;
     }
     return leaves_pass(page, show.when);
 }
 
+/// Whether the book is open, closed or on its way, as a Show needs it.
+bool is_its_time(const Page& page, const Show& show) {
+    if (show.of == of_followed) {
+        return page.closed;
+    }
+    return show.when == when_opening ? !page.open && page.opened > 0.0F : page.open;
+}
+
 /// Whether a Show has something to show, and writes it.
 bool apply(ecs::World& world, ecs::Entity entity, const Show& show,
            const std::vector<Page>& pages) {
     const auto page = std::ranges::find(pages, show.book, &Page::book);
-    if (page == pages.end() || page->open == (show.of == of_followed)) {
+    if (page == pages.end() || !is_its_time(*page, show)) {
         return false;
     }
     if (show.except == page->category || (show.only != none && show.only != page->category)) {
@@ -623,6 +653,7 @@ void choose(ecs::World& world) {
     for (const ecs::Entity maker : books(world)) {
         if (!world.has<transform2d::Disabled>(maker)) {
             step(world, maker, *world.get<Book>(maker), out);
+            unfold(world, *world.get<Book>(maker));
         }
     }
 }

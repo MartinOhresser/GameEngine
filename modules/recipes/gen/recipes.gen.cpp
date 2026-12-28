@@ -60,6 +60,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.leaf = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "leaves") {
             component.leaves = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "opening") {
+            component.opening = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "opened") {
+            component.opened = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -133,6 +137,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "leaves") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->leaves)};
+    }
+    if (field == "opening") {
+        return ::ge::app::Scalar{static_cast<double>(component->opening)};
+    }
+    if (field == "opened") {
+        return ::ge::app::Scalar{static_cast<double>(component->opened)};
     }
     return std::nullopt;
 }
@@ -228,10 +238,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->leaves = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "opening") {
+        component->opening = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "opened") {
+        component->opened = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 21> component_0_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"open", "bool", "", false}, {"open_action", "u32", "action", false}, {"close_action", "u32", "action", false}, {"craft", "u32", "action", false}, {"follow", "u32", "action", false}, {"unfollow", "u32", "action", false}, {"next", "u32", "action", false}, {"previous", "u32", "action", false}, {"opened_action", "u32", "action", false}, {"closed_action", "u32", "action", false}, {"crafted_action", "u32", "action", false}, {"learnt_action", "u32", "action", false}, {"ready_action", "u32", "action", false}, {"selected", "u64", "", false}, {"followed", "u64", "", false}, {"ready", "bool", "", false}, {"places", "u32", "", false}, {"leaf", "u32", "", false}, {"leaves", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 23> component_0_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"open", "bool", "", false}, {"open_action", "u32", "action", false}, {"close_action", "u32", "action", false}, {"craft", "u32", "action", false}, {"follow", "u32", "action", false}, {"unfollow", "u32", "action", false}, {"next", "u32", "action", false}, {"previous", "u32", "action", false}, {"opened_action", "u32", "action", false}, {"closed_action", "u32", "action", false}, {"crafted_action", "u32", "action", false}, {"learnt_action", "u32", "action", false}, {"ready_action", "u32", "action", false}, {"selected", "u64", "", false}, {"followed", "u64", "", false}, {"ready", "bool", "", false}, {"places", "u32", "", false}, {"leaf", "u32", "", false}, {"leaves", "u32", "", false}, {"opening", "f32", "", false}, {"opened", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
