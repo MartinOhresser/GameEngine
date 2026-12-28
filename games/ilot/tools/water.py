@@ -23,15 +23,6 @@ WAY = [(4.0, 23.0), (-5.0, 29.0)]   # where the way up turns
 FOOT = (9.0, 20.5)                  # where the way leaves the beach
 A_GOURD, HOLDS = 3, {"pot": 6, "barrel": 7}     # sips
 DAMP = 2                            # those that a night leaves in the barrel, without rain
-WORDS = {                           # said here until words_home.py says it
-    "help.gourd": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
-    "do.gourd": ("Remplir la gourde", "Fill the gourd"), "say.gourd_made": ("Gourde", "Gourd"),
-    "say.raw_water": ("Bien fraîche. Mon ventre, lui, se méfie.", "Nice and cool. My stomach has its doubts."),
-    "say.gourd_raw": ("La gourde est pleine. D'eau crue, hélas.", "The gourd is full. Of raw water, alas."),
-    "say.gourd_safe": ("La gourde est pleine d'eau saine.", "The gourd is full of safe water."),
-    "say.gourd_empty": ("La gourde est vide. J'ai vérifié en la secouant.", "The gourd is empty. I shook it to make sure."),
-    "say.pot_waits": ("L'eau a bouilli. Elle attend dans la marmite.", "The water has boiled. It is waiting in the pot."),
-}
 SHORE = range(-50, 48, 4)           # along the beach, where the sea is tasted
 
 
@@ -87,8 +78,8 @@ def spring():
             "collision3d.Sphere": {"radius": 7}, "collision3d.Sensor": {"action": "spring_seen"}}),
         flag("spring_found", "spring_seen"),
         # One drinks from the pool, and fills what one has where the water falls: first the pot, then the gourd.
-        at_water("drink", "drinks_raw", (POOL[0], LEVEL + 0.6, POOL[1]), None),
-        at_water("drink", "drinks_raw", POURS, 0.7, while_on("gourd_room", True, "pot_empty", True)),
+        at_water("drink", "drinks_spring", (POOL[0], LEVEL + 0.6, POOL[1]), None),
+        at_water("drink", "drinks_spring", POURS, 0.7, while_on("gourd_room", True, "pot_empty", True)),
         at_water("fill", "fills_pot", POURS, 0.7, while_on("pot_empty")),
         at_water("gourd", "fills_gourd_raw", POURS, 0.7, while_on("gourd_room", False, "pot_empty", True)),
         # (what it is over the fire is another matter: boiling)
@@ -118,10 +109,10 @@ def gourd():
         *[entity(None, press(start, "gourd_to_clean", 2)) for start in ("gourd_takes", "fills_gourd_raw")],
         *[entity(None, press(start, "gourd_filled")) for start in ("fills_gourd_raw", "fills_clean")],
         entity(None, on("fills_gourd_raw", "gourd_water", AMOUNT, A_GOURD)), entity(None, on("fills_clean", "gourd_water", AMOUNT, 0), while_on("gourd_raw")),
-        entity(None, press("drank_water", "raw_drunk"), while_on("gourd_raw")), entity(None, press("drinks_raw", "raw_drunk")),
+        entity(None, press("drank_water", "raw_drunk"), while_on("gourd_raw")), entity(None, press("drinks_spring", "raw_drunk")),
         *[one for source in ("pot", "barrel") for one in pours(source)],
         # The first thirst is over, whatever quenched it.
-        *[entity(None, press(start, "done_water", 60)) for start in ("drinks", "drinks_raw", "drank_water")],
+        *[entity(None, press(start, "done_water", 60)) for start in ("drinks", "drinks_spring", "drank_water")],
     ]
 
 

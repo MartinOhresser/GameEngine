@@ -47,7 +47,6 @@ WORDS = {
     "make.mallet": ("Maillet", "Mallet"),
     "make.mallet.line": ("Pour enfoncer, redresser et convaincre.", "To drive in, straighten out and persuade."),
     "make.rod": ("Canne à pêche", "Fishing rod"), "make.rod.line": ("La patience n'est pas fournie.", "Patience not included."),
-    "make.gourd": ("Gourde", "Gourd"), "make.gourd.line": ("Une noix de coco qui a trouvé sa vocation.", "A coconut that found its calling."),
     "make.spit": ("Broche", "Spit"),
     "make.spit.line": ("Au-dessus du feu. Le poisson n'a plus d'excuse.", "Over the fire. The fish has run out of excuses."),
     "plan.fire": ("Feu de camp", "Campfire"),

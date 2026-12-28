@@ -148,7 +148,7 @@ def meals():
              while_on("wants_food", also="holds_shell", also_inverse=True)),
         take("no_dried", "coconut", "drank_nut", "nothing_to_eat", while_on("wants_drink", True)),
         *[entity(None, add(action, need, AMOUNT, value)) for action, gives in (
-            *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_raw")], ("drank_nut", COCONUT), ("ate_dried", FISH)) for need, value in gives.items()],
+            *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], ("drank_nut", COCONUT), ("ate_dried", FISH)) for need, value in gives.items()],
     ]
 
 
@@ -307,7 +307,7 @@ def screen(hud):
     made += hud.gauge(None, "gourd_water", AMOUNT, high=3, at=(0, 1), dy=-29, length=54, colour=(127, 184, 216), dx=262,
                       picture="gourd", size=32, thick=8, when=hud.when("has_gourd", "toggle.Toggle.on"))
     # What the water is like, and where it is.
-    for words, action in (("raw_water", "drinks_raw"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
+    for words, action in (("raw_water", "drinks_spring"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
                           ("pot_waits", "boiled"), ("gourd_made", "gourd_made")):
         made += hud.news(f"say.{words}", action, size=27, seconds=3, at=(0.5, 0.42), colour=(236, 232, 222))
     # How to drink from the gourd, said once there is something in it, until it has been done.
