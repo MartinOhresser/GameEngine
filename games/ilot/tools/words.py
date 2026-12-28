@@ -218,8 +218,8 @@ _WORDS = {
                  "{key:act}: hold to draw back, let go to cast     {key:next_tool}: change tool"),
     "help.line_out": ("{key:act} : ferrer quand ça mord, puis garder l'aiguille dans le vert     {key:home} : rentrer",
                       "{key:act}: strike when it bites, then keep the needle in the green     {key:home}: reel in"),
-    "help.plan": ("{key:act} : poser     Molette ou {key:turn_plan} : tourner     {key:home} : renoncer",
-                  "{key:act}: place     Wheel or {key:turn_plan}: turn     {key:home}: give up"),
+    "help.plan": ("{key:act} : poser     {key:turn_plan} : tourner     {key:home} : renoncer",
+                  "{key:act}: place     {key:turn_plan}: turn     {key:home}: give up"),
     "help.book": ("{key:open_book} : ouvrir le carnet", "{key:open_book}: open the notebook"),
 }
 

@@ -89,6 +89,7 @@ COMMON = {
     "input.mouse.left": ("Clic gauche", "Left click"),
     "input.mouse.right": ("Clic droit", "Right click"),
     "input.mouse.middle": ("Clic du milieu", "Middle click"),
+    **{f"input.mouse.{way}": ("Molette", "Wheel") for way in ("wheel", "wheel_up", "wheel_down")},
 }
 LANGUAGES = ("fr", "en")
 

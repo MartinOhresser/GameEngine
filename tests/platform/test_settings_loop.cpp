@@ -94,6 +94,21 @@ TEST_CASE("input map: the player's keys replace the keys of their control only")
     CHECK(!ge::platform::is_choosable_source("mouse:y"));
 }
 
+TEST_CASE("input map: the wheel is told with the keys of its control, and stays when they change") {
+    InputMap base;
+    base.bind("next", "key:tab", 1.0F);
+    base.bind("next", "pad:north", 1.0F);
+    base.bind("next", "mouse:wheel_down", 1.0F);
+    base.bind("turn", "mouse:dx", 1.0F);
+    ge::app::Settings settings;
+    ge::platform::publish_controls(base, settings);
+    CHECK(settings.bound("next") == "key:tab,mouse:wheel_down");
+    CHECK(settings.bound("turn").empty());
+    settings.set("input.next", "key:n");
+    ge::platform::publish_controls(ge::platform::rebound(base, settings), settings);
+    CHECK(settings.bound("next") == "mouse:wheel_down,key:n");
+}
+
 TEST_CASE("backend: sizes are written and read as \"1920 x 1080\"") {
     CHECK(ge::platform::size_label(1920, 1080) == "1920 x 1080");
     CHECK((ge::platform::parse_size_label("1280 x 720") == std::pair<int, int>{1280, 720}));

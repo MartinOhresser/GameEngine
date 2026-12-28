@@ -58,10 +58,10 @@ CONTROLS = {
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
     "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
-    "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
+    "tool": ("Changer d'outil", "Change tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
     "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Boire à la gourde", "Drink from the gourd", "consume"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Boire", "Drink", "consume"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
@@ -112,7 +112,10 @@ def works():
     # What one has of it can be put down, as long as the key does nothing else.
     brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
               *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held")]
-    return [*counts, trough, bar, *made, strike, *brings, *[
+    # The last thing it asks for, put down, is said.
+    ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
+             entity(None, press("site_fed", "site_ready", 3), while_on("all_there"))]
+    return [*counts, trough, bar, *made, strike, *brings, *ready, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
@@ -172,6 +175,14 @@ def ashore():
     return hud.prompt("do.ashore", ("key.leave", "key.leave_pad"), "may_step", ON)
 
 
+def wearing():
+    """A tool about to break says so, and which one did."""
+    used = {"axe": ["axe"], "pick": ["pick"], "mallet": ["mallet"], "rod": ["rod", "line_out"]}
+    return [one for tool, phases in used.items() for one in (
+        entity(None, watch(f"wear_{tool}", "reserve.Wear.left", "tool_worn", 0.001, 0.15, once=False)),
+        entity(None, press("tool_broke", f"{tool}_broke"), {"phase.ActiveIn": {"phases": phases}}))]
+
+
 def news():
     great = lambda name, action: hud.news(f"say.{name}", action)
     # Why something is not done, long enough to be read.
@@ -194,6 +205,8 @@ def news():
         *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
+        *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"),
+        *wearing(), *small("tool_worn", "tool_worn"), *[one for tool in ("axe", "pick", "mallet", "rod") for one in small(f"{tool}_broke", f"{tool}_broke")],
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.36)),
