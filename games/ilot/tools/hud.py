@@ -59,9 +59,9 @@ CONTROLS = {
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
     "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Rentrer, débarquer", "Reel in, go ashore", "home"),
     "tool": ("Outil suivant", "Next tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Manger, boire", "Eat, drink", "consume"),
+    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Boire à la gourde", "Drink from the gourd", "consume"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
