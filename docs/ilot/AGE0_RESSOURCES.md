@@ -78,4 +78,4 @@ Il a tout construit, puis il est resté bloqué, sans but : le grand feu attenda
 
 ### Noms communs
 
-Ressources (`reserve.Reserve.kind`) : `log` (rondin), `stick` (bâton), `plank`, `stone`, `leaf`, `rope`, `coconut`, `fish` (cru), `dried`. Ce qu'on porte est sur l'entité `carried`, le stock commun sur l'entité `stores`. Outils : `axe`, `pick`, `mallet`, `rod`. Modèles : `etabli`, `pioche`, `gourde`, `baton`, `corde`, `tas_planches`, `tas_rondins`, `tas_pierres`, `tas_feuilles`, `abri_batons`.
+Ressources (`reserve.Reserve.kind`) : `wood` (rondin, le nom qui existe déjà), `stick` (bâton), `plank`, `stone`, `leaf`, `rope`, `coconut`, `fish` (cru), `dried`. Ce qu'on porte est sur l'entité `carried`, le stock commun sur l'entité `stores`. Outils : `axe`, `pick`, `mallet`, `rod`. Modèles : `etabli`, `pioche`, `gourde`, `baton`, `corde`, `tas_planches`, `tas_rondins`, `tas_pierres`, `tas_feuilles`, `abri_batons`.
