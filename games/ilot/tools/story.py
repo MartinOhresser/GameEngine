@@ -482,21 +482,6 @@ def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
 
 
 # ------------------------------------------------------------------------------------- the others
-def gulls():
-    """Three gulls that turn over the bay."""
-    return {"schema_version": 1, "name": "gulls", "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {},
-        "tween2d.Track": {"field": "transform3d.Rotation.yaw", "smooth": False, "keys": 2, "t0": 0, "v0": 0,
-                          "t1": 2600, "v1": 360, "loop": True}},
-        "parts": [entity(None, {
-            "transform3d.Position": {},
-            "transform3d.Attach": {**xyz(far * math.sin(turn), up, far * math.cos(turn)), "around": False,
-                                   "yaw": round(math.degrees(turn) + 90, 1)},
-            "model3d.Model": {"model": "mouette_vol", "scale": 1.3}})
-            for far, up, turn in ((26, 17, 0.0), (31, 21, 0.5), (22, 24, 2.4))]}
-
-
-
 # ------------------------------------------------------------------------------------- the thread
 def thread():
     """What is asked, one line after the other, and what each kind of thing is kept in."""
@@ -536,7 +521,7 @@ OWN = {name: (f"picks_{name}", f"{name}_sited", *(("cabin_is_hers", "cabin_spare
 
 
 def prefabs():
-    return [*[one for family in families() for one in family.prefabs()], young_palm(), *beginning.prefabs(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
+    return [*[one for family in families() for one in family.prefabs()], young_palm(), *beginning.prefabs(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), *map(atmosphere.gull, range(len(atmosphere.GULLS))),
             plan("beacon", 1, ending.PYRE, 2, "grand_feu"), plan("house", 6, ending.GROUND, 3.2, "maison_pierre_d", uneven=ending.UNEVEN, stand=0.5),
             tasks.her_cabin(), *stores.prefabs()]
 
@@ -550,7 +535,5 @@ def everything(start):
         *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),
         *settle.everything(at["wreck"]), *settle.her_cabin(book.MANY["cabin"]), *water.everything(at["wreck"], at["camp"][1]), *days.everything(),
         *tasks.everything(start, at, at["maelle"]), *summit.everything(), *ending.everything(start), *book.placed("beacon"), *book.placed("house"),
-        {"name": "gulls", "prefab": "gulls",
-         "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
     ]
     return [*made, *[one for family in several for one in family.rules()]], several

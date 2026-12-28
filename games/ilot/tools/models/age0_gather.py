@@ -9,9 +9,10 @@ import math
 
 import numpy as np
 
+from age0 import ECORCE_CLAIRE
 from age0_things import FEUILLE_SOMBRE, broad_leaf, leaf_mix, stick
-from age0_tools import log_along_x
-from common import BOIS_FLOTTE, CORDE, ECORCE, POTEAU, TAU, Model, T, kit, merge, pieces
+from age0_tools import log_along_x, sawn_face
+from common import BOIS_FLOTTE, CORDE, POTEAU, TAU, Model, T, kit, merge, pieces
 
 TAGS = ("age0",)
 
@@ -52,6 +53,24 @@ def corde(v):
     m.add(merge(coil, tail).shaded(g, 0.08), CORDE)
     m.add(merge(*wrap).painted((0.66, 0.6, 0.5)), CORDE)
     m.socket("grip", T.translate(0.0, 0.045, R))
+    return m.rest()
+
+
+@kit.model("rondin", ground=0.01, seed=7306, tags=TAGS + ("ressource",))
+def rondin(v):
+    """One log to hold in the hand, 0.68 m along x, its bark lighter than a felled trunk's so that no side
+    of it goes black close to the eye. The measures of buches_b, turned across: the same scale holds it."""
+    g = v.gen
+    m = Model("rondin")
+    L, R, sides = 0.68, 0.095, v.sides(10)
+    bark = pieces.cylinder(R, L, sides, caps=False)
+    bark = bark.painted(lambda c, n: (1.0, 1.0, 1.0) if math.sin(math.atan2(c[2], c[0]) * 11) > 0.2 else (0.8, 0.78, 0.76))
+    m.add(bark.shaded(g, 0.12), ECORCE_CLAIRE, T.compose(T.translate(L / 2, R, 0), T.rotate_z(math.pi / 2)))
+    for end, way in ((-L / 2, math.pi / 2), (L / 2, -math.pi / 2)):
+        face = T.compose(T.translate(end, R, 0), T.rotate_z(way))
+        for mesh, material in sawn_face(R * 0.97, sides):
+            m.add(mesh, material, face)
+    m.socket("grip", T.translate(0, R, 0))
     return m.rest()
 
 

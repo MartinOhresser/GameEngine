@@ -508,3 +508,52 @@ TEST_CASE("recipes: a disabled book ignores its actions") {
     scene.press("open");
     CHECK(!scene.book().open);
 }
+
+TEST_CASE("recipes: an ingredient may be counted and taken in a common store") {
+    Scene scene;
+    constexpr std::uint32_t store_tag = 5;
+    const Entity store = scene.spawn(tag::Tag{store_tag});
+    reserve::Reserve kept;
+    kept.kind = wood;
+    kept.amount = 6.0F;
+    kept.max = 100.0F;
+    const Entity kept_wood = scene.spawn(kept, transform2d::Owner{store.to_link()});
+    scene.app.world().get<recipes::Ingredient>(scene.axe_wood)->from = store_tag;
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.app.world().get<recipes::Ingredient>(scene.axe_wood)->have == 6.0F);
+    CHECK(scene.of(scene.axe).craftable);
+    scene.press("craft");
+    CHECK(scene.app.world().get<reserve::Reserve>(kept_wood)->amount == 4.0F);
+}
+
+TEST_CASE("recipes: a store without the kind has none, whatever the maker carries") {
+    Scene scene;
+    constexpr std::uint32_t store_tag = 5;
+    scene.spawn(tag::Tag{store_tag});
+    scene.app.world().get<recipes::Ingredient>(scene.axe_wood)->from = store_tag;
+    scene.have(wood, 9.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.app.world().get<recipes::Ingredient>(scene.axe_wood)->have == 0.0F);
+    CHECK(!scene.of(scene.axe).craftable);
+}
+
+TEST_CASE("recipes: an ingredient may ask for a weighted sum, which is not taken") {
+    Scene scene;
+    constexpr std::uint32_t meals = 7;
+    // A stone counts for three meals, a piece of wood for one.
+    scene.spawn(recipes::Counts{stone, meals, 3.0F});
+    scene.spawn(recipes::Counts{wood, meals, 1.0F});
+    const Entity line = scene.ingredient(scene.axe, meals, 8.0F, 2, true);
+    scene.have(wood, 2.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+    CHECK(scene.app.world().get<recipes::Ingredient>(line)->have == 5.0F);
+    CHECK(!scene.of(scene.axe).craftable);
+    scene.have(wood, 5.0F);
+    scene.press("craft");
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.amount(wood) == 3.0F); // the axe's own two, nothing for the sum
+    CHECK(scene.amount(stone) == 0.0F);
+}

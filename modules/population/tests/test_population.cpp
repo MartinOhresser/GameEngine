@@ -5,6 +5,7 @@
 #include "ge/mod/clock/clock.gen.hpp"
 #include "ge/mod/population/population.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -30,6 +31,7 @@ struct Town {
     Town() {
         transform2d::install(app);
         clock::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
         population::install(app);
         CHECK(app.module_problems().empty());

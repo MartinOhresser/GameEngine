@@ -61,7 +61,7 @@
     },
     {
       "name": "Ingredient",
-      "description": "What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, stores that must be full. With later it is only told, neither needed nor taken: it will be asked for elsewhere once the thing is started (a building site one brings things to, load after load). order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.",
+      "description": "What the Recipe on the same entity, or on its transform2d.Owner, asks for: amount of the resource kind (an item of the game's resource list). With keep it is needed but not taken: a tool one must have, stores that must be full. With later it is only told, neither needed nor taken: it will be asked for elsewhere once the thing is started (a building site one brings things to, load after load). With from (a tag.Tag) it is counted and taken in the stocks of the entity that answers to it (on it or belonging to it) and nowhere else, instead of the maker's: a common store. order places it among the others, picture is its frame in an atlas. have (what the Book has of it, above the floor of its Reserve; nothing without a Reserve of the kind) and enough are written.",
       "replicable": true,
       "fields": [
         { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
@@ -71,7 +71,18 @@
         { "name": "order", "type": "u32", "default": 0 },
         { "name": "picture", "type": "u32", "default": 0 },
         { "name": "have", "type": "f32", "default": 0 },
-        { "name": "enough", "type": "bool", "default": false }
+        { "name": "enough", "type": "bool", "default": false },
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" }
+      ]
+    },
+    {
+      "name": "Counts",
+      "description": "What one resource counts for in a sum that Ingredients may ask for: one unit of kind counts as worth units of as (a resource of the game's list that needs no Reserve: meals, fuel value, building stone). An Ingredient whose kind is that as has the sum of all that counts for it (and what a Reserve of that kind itself holds, if there is one): food for a week out of dried meat and nuts. What is summed is only needed, never taken (give such an ingredient keep, to say so). One Counts an entity, anywhere in the scene.",
+      "replicable": true,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "as", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "worth", "type": "f32", "default": 1 }
       ]
     },
     {
@@ -116,6 +127,7 @@
       "description": "Opens and closes the books, changes the category, selects, makes and follows.",
       "stage": "FixedUpdate",
       "reads": [
+        "Counts",
         "Slot",
         "Tab",
         "Ingredient",
@@ -155,6 +167,7 @@
       "description": "Counts what each ingredient has and needs, says what can be made, writes what the Shows show and hides the rest.",
       "stage": "FixedUpdate",
       "reads": [
+        "Counts",
         "Slot",
         "Tab",
         "Show",

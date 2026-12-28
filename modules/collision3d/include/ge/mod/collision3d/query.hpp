@@ -60,6 +60,35 @@ struct Overlap {
     return found;
 }
 
+/// The Solids' shapes (of those that take part, but `ignore`'s) that the rounded shape `space` goes
+/// into: gathered once, to try many places within `space` against them alone (with `touch`).
+[[nodiscard]] inline std::vector<Shape> shapes_in(const ecs::World& world, const Shape& space,
+                                                  ecs::Entity ignore = {}) {
+    std::vector<Shape> found;
+    const auto keep = [&found, &space](const Shape& shape) {
+        if (touch(shape, space).has_value()) {
+            found.push_back(shape);
+        }
+    };
+    world.each<const Solid, const transform3d::Position>(
+        [&](ecs::Entity entity, const Solid& /*solid*/, const transform3d::Position& /*at*/) {
+            if (entity == ignore || !takes_part(world, entity)) {
+                return;
+            }
+            if (const auto* group = obstacles_of(world, entity); group != nullptr) {
+                group->near(space.center.x - space.radius, space.center.z - space.radius,
+                            space.center.x + space.radius, space.center.z + space.radius,
+                            [&keep](std::size_t /*index*/, const transform3d::Obstacle& obstacle) {
+                                keep(shape_of(obstacle));
+                            });
+            }
+            if (const std::optional<Shape> shape = shape_of(world, entity); shape.has_value()) {
+                keep(*shape);
+            }
+        });
+    return found;
+}
+
 /// Whether the rounded shape `body` would go into no Solid but `ignore`'s, sinking less than
 /// `slack` into any (a shape resting on a floor touches it by a hair).
 [[nodiscard]] inline bool is_free(const ecs::World& world, const Shape& body,

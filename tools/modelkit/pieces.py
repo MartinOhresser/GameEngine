@@ -174,10 +174,12 @@ def loft(rings: list[np.ndarray], cap_start: bool = True, cap_end: bool = True) 
 
 def cylinder(radius: float, height: float, sides: int = 8, top: float | None = None, caps: bool = True,
              start: float = 0.0) -> Mesh:
-    """A faceted cylinder (or a cone frustum when top differs) standing on y = 0."""
+    """A faceted cylinder (or a cone frustum when top differs) standing on y = 0. Without caps it
+    is its side only (a bark, its cut ends drawn apart), facing outwards as the solid does."""
     top = radius if top is None else top
     rings = [_ring(radius, 0.0, sides, start), _ring(top, height, sides, start)]
-    return loft(rings, caps, caps)
+    mesh = loft(rings, caps, caps)
+    return mesh if caps else mesh.flipped()          # an open loft is not turned by itself
 
 
 def cone(radius: float, height: float, sides: int = 8, start: float = 0.0) -> Mesh:
