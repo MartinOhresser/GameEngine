@@ -31,6 +31,7 @@ namespace terrain3d = ge::mod::terrain3d;
 namespace transform2d = ge::mod::transform2d;
 namespace transform3d = ge::mod::transform3d;
 
+constexpr std::uint32_t stone_tag = 91;
 constexpr std::uint32_t water_tag = 0;
 constexpr std::uint32_t wood = 0;
 constexpr std::uint32_t stone = 1;
@@ -648,6 +649,11 @@ TEST_CASE("build3d: what a site lacks is told kind by kind, less what is carried
     world.get<transform3d::Rotation>(yard.scene.eye)->pitch = 80.0F;
     yard.scene.run(2);
     CHECK(told(of_all, 0.0F, 0.0F, 0.0F));
+    // A Site named by its tag tells what it lacks wherever one looks.
+    world.get<build3d::Shortage>(of_wood)->from = stone_tag;
+    CHECK(world.insert(yard.site, tag::Tag{stone_tag}));
+    yard.scene.run(2);
+    CHECK(near(world.get<build3d::Shortage>(of_wood)->needed, 6.0F));
 }
 
 TEST_CASE("build3d: what a site stands over knows it, turned as the site is") {

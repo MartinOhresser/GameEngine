@@ -117,6 +117,64 @@ def book(width, height, colour, seed=5):
     return Picture(round(width * SCALE), round(height * SCALE)).paint(at)
 
 
+ROOM, FAR, ROUGH = (40, 60), 4200, 0.55     # around a book that opens, how far the eye is, pixels for a point
+
+
+def around(width, height):
+    """The size of the pictures of unfolding, in points."""
+    return width + 2 * ROOM[0], height + 2 * ROOM[1]
+
+
+def unfolding(width, height, colour, pictures=10):
+    """A notebook that opens, in so many pictures: closed, a leather cover seen from the front, which turns around its back
+    and comes nearer; the last ones are almost the open book (book) in its place."""
+    whole, noise = book(width, height, colour), _noise(71)
+    half, tall = width / 2, height / 2
+    front = box(half / 2, tall, half - 14, height - 16, 10)
+
+    def page(x, y):                      # a point of the open book, from its corner
+        column, row = int(x * SCALE), int(y * SCALE)
+        return _pixel(whole, column, row) if 0 <= column < whole.width and 0 <= row < whole.height else None
+
+    def leather(x, y):                   # a point of the cover, from the back of the book
+        tone = (noise(x / 3.5, y / 3.5) - 0.5) * 16 + (noise(x / 50, y / 50) - 0.5) * 22
+        skin = tuple(clamp(part + tone, 0, 255) for part in LEATHER)
+        if abs(front(x, y) + 5) < 1.1 and (x + y) % 13 < 8:
+            skin = mix(skin, STITCH, 0.7)
+        if abs(x - 26) < 1.4:            # the crease along its back
+            skin = mix(skin, (20, 12, 6), 0.45)
+        if abs(x - half + 62) < 11:      # the strap that keeps it closed
+            skin = mix(skin, (58, 36, 24), 0.75)
+        return (*skin, 1.0)
+
+    def at_step(step):
+        t = step / (pictures - 1)
+        t = t * t * (3 - 2 * t)
+        angle = math.pi * t
+        turned, up = math.cos(angle), math.sin(angle)
+        near = 0.8 + 0.2 * t
+        middle = (ROOM[0] + half - half / 2 * near * (1 + turned) / 2, ROOM[1] + tall + 34 * (1 - t))
+
+        def at(px, py):
+            u, v = (px / ROUGH - middle[0]) / near, (py / ROUGH - middle[1]) / near
+            across = FAR * turned + u * up
+            along = u * FAR / across if abs(across) > 1 else -1
+            if 0 <= along <= half:       # the cover, on its way
+                high = v * (FAR - along * up) / FAR
+                if abs(high) <= tall:
+                    seen = leather(along, high + tall) if turned > 0 else page(half - along, high + tall)
+                    if seen:
+                        return (*mix(seen[:3], (20, 12, 6), 0.42 * up), seen[3])
+            if u < 0:
+                return None
+            seen = page(half + u, v + tall)
+            return seen and (*mix(seen[:3], (20, 12, 6), 0.4 * up * clamp(1 - u / half) if turned > 0 else 0.0), seen[3])
+        wide, high = around(width, height)
+        return Picture(round(wide * ROUGH), round(high * ROUGH)).paint(at)
+
+    return [at_step(step) for step in range(pictures)]
+
+
 def sheet(width, height, colour, shadow=True, seed=11):
     """A loose page of width by height points, SHADOW points around it for its shadow. Pages of one width laid
     from the same top share their sides: a longer one covers a shorter one (without shadows, which would add up)."""
@@ -260,6 +318,22 @@ def cross(size, ink):
         return picture
 
     return [look(ink), look(ink), look(mix(ink, (255, 255, 255), 0.5))]
+
+
+def arrow(width, height, side, ink):
+    """What turns the leaf, towards one side (-1 or 1): at rest, under the hand, switched off."""
+    wide, tall = width + 2 * MARGIN, height + 2 * MARGIN
+    x, y, reach = wide / 2, tall / 2, side * width * 0.3
+    points = [(x - reach, y), (x + reach, y)], [(x + reach * 0.3, y - 8), (x + reach, y), (x + reach * 0.3, y + 8)]
+
+    def look(colour, thick):
+        picture = Picture(round(wide * SCALE), round(tall * SCALE))
+        for line in points:
+            one = stroke(line, thick, colour, wide, tall)
+            picture.paint(lambda px, py, one=one: _pixel(one, int(px), int(py)))
+        return picture
+
+    return [look(ink, 3.6), look(OCHRE, 5.4), look(mix(ink, (255, 255, 255), 0.5), 3.0)]
 
 
 def _pixel(picture, x, y):
