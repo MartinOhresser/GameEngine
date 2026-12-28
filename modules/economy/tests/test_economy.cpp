@@ -7,6 +7,7 @@
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/health/health.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -49,6 +50,7 @@ struct Scene {
         ge::mod::camera2d::install(app);
         grid2d::install(app);
         health::install(app);
+        ge::mod::tag::install(app);
         ge::mod::reserve::install(app);
         economy::install(app);
         CHECK(app.module_problems().empty());

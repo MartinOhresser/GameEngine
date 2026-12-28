@@ -106,22 +106,65 @@ std::vector<ecs::Entity> ingredients_of(ecs::World& world, ecs::Entity recipe) {
     return found;
 }
 
-/// What the maker has of a kind: what is above the floor of the Reserve that serves it.
-float had(ecs::World& world, std::uint32_t kind, ecs::Entity maker) {
-    const reserve::Reserve* stock = reserve::stock_of(world, kind, maker);
+/// Where an Ingredient is counted: the stocks that serve the maker, or (with from) those of one
+/// entity and no other.
+struct Where {
+    ecs::Entity by;
+    bool only = false;
+};
+
+Where where_of(ecs::World& world, const Ingredient& ingredient, ecs::Entity maker) {
+    return ingredient.from == none ? Where{maker, false}
+                                   : Where{tag::find(world, ingredient.from), true};
+}
+
+/// The Reserve of a kind there; null when there is none.
+reserve::Reserve* stock_at(ecs::World& world, std::uint32_t kind, Where where) {
+    if (where.only && where.by.is_null()) {
+        return nullptr;
+    }
+    const reserve::detail::Found found = reserve::detail::find_stock(world, kind, where.by);
+    const bool its = !where.only || (found.stock != nullptr &&
+                                     (found.entity == where.by ||
+                                      reserve::detail::owner_of(world, found.entity) == where.by));
+    return its ? found.stock : nullptr;
+}
+
+/// What there is of a kind there: what is above the floor of its Reserve.
+float above_floor(ecs::World& world, std::uint32_t kind, Where where) {
+    const reserve::Reserve* stock = stock_at(world, kind, where);
     return stock == nullptr ? 0.0F : std::max(stock->amount - stock->floor, 0.0F);
 }
 
-/// Whether everything the lines ask for is there (two lines of a kind add up).
+/// What an Ingredient has: its kind, and all that Counts as it.
+float had(ecs::World& world, const Ingredient& ingredient, ecs::Entity maker) {
+    const Where where = where_of(world, ingredient, maker);
+    float sum = above_floor(world, ingredient.kind, where);
+    std::vector<Counts> counted; // (listed first: a Reserve is looked for through the world)
+    world.each<const Counts>([&](ecs::Entity, const Counts& counts) {
+        if (counts.as == ingredient.kind && counts.kind != ingredient.kind) {
+            counted.push_back(counts);
+        }
+    });
+    for (const Counts& counts : counted) {
+        sum += counts.worth * above_floor(world, counts.kind, where);
+    }
+    return sum;
+}
+
+/// Whether everything the lines ask for is there (two lines of a kind, counted at the same
+/// place, add up).
 bool all_there(ecs::World& world, const std::vector<ecs::Entity>& lines, ecs::Entity maker) {
     return std::ranges::all_of(lines, [&](ecs::Entity line) {
-        const std::uint32_t kind = world.get<Ingredient>(line)->kind;
+        const Ingredient& asked = *world.get<Ingredient>(line);
         float need = 0.0F;
         for (const ecs::Entity other : lines) {
             const Ingredient& ingredient = *world.get<Ingredient>(other);
-            need += ingredient.kind == kind ? ingredient.amount : 0.0F;
+            need += ingredient.kind == asked.kind && ingredient.from == asked.from
+                        ? ingredient.amount
+                        : 0.0F;
         }
-        return had(world, kind, maker) + slack >= need;
+        return had(world, asked, maker) + slack >= need;
     });
 }
 
@@ -130,8 +173,9 @@ bool room_for(ecs::World& world, const Recipe& recipe, ecs::Entity maker) {
     if (recipe.gives == none) {
         return true;
     }
-    const reserve::Reserve* stock = reserve::stock_of(world, recipe.gives, maker);
-    return stock != nullptr && stock->max - stock->amount + slack >= recipe.gives_amount;
+    // Up to the stock's max, and to what a Load still lets in.
+    return reserve::stock_of(world, recipe.gives, maker) != nullptr &&
+           reserve::room_of(world, recipe.gives, maker) + slack >= recipe.gives_amount;
 }
 
 bool can_make(ecs::World& world, const Recipe& recipe, const std::vector<ecs::Entity>& lines,
@@ -270,8 +314,10 @@ void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, 
     }
     for (const ecs::Entity line : lines) {
         const Ingredient& ingredient = *world.get<Ingredient>(line);
-        if (!ingredient.keep) {
-            reserve::drain(world, ingredient.kind, ingredient.amount, maker);
+        reserve::Reserve* stock =
+            stock_at(world, ingredient.kind, where_of(world, ingredient, maker));
+        if (!ingredient.keep && stock != nullptr) {
+            stock->amount -= std::clamp(stock->amount - stock->floor, 0.0F, ingredient.amount);
         }
     }
     if (recipe.gives != none) {
@@ -482,7 +528,7 @@ void count_one(ecs::World& world, ecs::Entity entity, ecs::Entity maker) {
     const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
     for (const ecs::Entity line : lines) {
         Ingredient& ingredient = *world.get<Ingredient>(line);
-        ingredient.have = had(world, ingredient.kind, maker);
+        ingredient.have = had(world, ingredient, maker);
         ingredient.enough = ingredient.have + slack >= ingredient.amount;
     }
     Recipe& recipe = *world.get<Recipe>(entity);
