@@ -31,7 +31,7 @@ struct Scene {
         phase::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::ActionNames{{"win", "pause", "resume", "restart"}});
+        app.world().insert_resource(ge::app::ActionNames{{"win", "pause", "resume", "restart", "next", "previous"}});
         holder = app.world().spawn();
         CHECK(app.world().insert(holder, phase::Phase{play}));
     }
@@ -248,4 +248,117 @@ TEST_CASE("phase: a Keep's skip action goes the way to skip_to, forward only") {
     story.app.run_frames(5);
     CHECK(story.current() == paused);
     CHECK(wins == 1);
+}
+
+namespace {
+
+constexpr std::uint32_t empty = 0;
+constexpr std::uint32_t axe = 1;
+constexpr std::uint32_t rod = 2;
+constexpr std::uint32_t cup = 3;
+constexpr std::uint32_t line_out = 4;
+constexpr std::uint32_t boat = 5;
+
+/// Three things in hand, in the order axe, rod, cup, and the wheel that goes through them.
+struct Hands : Scene {
+    ge::ecs::Entity ring;
+    ge::ecs::Entity has_axe;
+    ge::ecs::Entity has_rod;
+    ge::ecs::Entity has_cup;
+
+    Hands()
+        : ring{app.world().spawn()}, has_axe{choice(axe, 1)}, has_rod{choice(rod, 2)},
+          has_cup{choice(cup, 3)} {
+        phase::Wheel wheel;
+        wheel.next = 4;
+        wheel.previous = 5;
+        wheel.from = 1U << empty;
+        wheel.rest = empty;
+        CHECK(app.world().insert(ring, wheel));
+    }
+
+    ge::ecs::Entity choice(std::uint32_t of, std::int32_t order) {
+        const auto entity = app.world().spawn();
+        phase::Choice made;
+        made.phase = of;
+        made.order = order;
+        made.also = of == rod ? 1U << line_out : 0U;
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    }
+
+    void offer(ge::ecs::Entity entity, bool on) {
+        if (on) {
+            app.world().remove<transform2d::Disabled>(entity);
+        } else {
+            CHECK(app.world().insert(entity, transform2d::Disabled{}));
+        }
+        app.run_frames(3);
+    }
+
+    void put(std::uint32_t of) {
+        app.world().get<phase::Phase>(holder)->current = of;
+        app.run_frames(3);
+    }
+
+    [[nodiscard]] bool chosen(ge::ecs::Entity entity) const {
+        return app.world().get<phase::Choice>(entity)->chosen;
+    }
+};
+
+} // namespace
+
+TEST_CASE("phase: a wheel goes round the choices on offer, in their order") {
+    Hands hands;
+    hands.press("next");
+    CHECK(hands.current() == axe);
+    hands.press("next");
+    CHECK(hands.current() == rod);
+    hands.press("next");
+    CHECK(hands.current() == cup);
+    hands.press("next");
+    CHECK(hands.current() == axe);
+    hands.press("previous");
+    CHECK(hands.current() == cup);
+    hands.offer(hands.has_rod, false);
+    hands.press("previous");
+    CHECK(hands.current() == axe);
+    hands.put(empty);
+    hands.press("previous");
+    CHECK(hands.current() == cup);
+}
+
+TEST_CASE("phase: a wheel stays where it is from a phase that is none of its own") {
+    Hands hands;
+    hands.put(boat);
+    hands.press("next");
+    CHECK(hands.current() == boat);
+    hands.put(line_out); // one is still at the rod, and does not turn away from the line
+    hands.press("next");
+    CHECK(hands.current() == line_out);
+    CHECK(hands.chosen(hands.has_rod));
+    CHECK(!hands.chosen(hands.has_axe));
+}
+
+TEST_CASE("phase: what is no longer on offer gives way to the next, or to rest") {
+    Hands hands;
+    hands.put(rod);
+    CHECK(hands.chosen(hands.has_rod));
+    hands.offer(hands.has_rod, false);
+    CHECK(hands.current() == cup);
+    CHECK(hands.chosen(hands.has_cup));
+    hands.offer(hands.has_axe, false);
+    hands.offer(hands.has_cup, false);
+    CHECK(hands.current() == empty);
+    hands.press("next");
+    CHECK(hands.current() == empty);
+}
+
+TEST_CASE("phase: a choice not on offer yet is left where it was chosen") {
+    Hands hands;
+    hands.offer(hands.has_cup, false);
+    hands.put(cup); // a thing just made, whose stock is told a tick later
+    CHECK(hands.current() == cup);
+    hands.offer(hands.has_cup, true);
+    CHECK(hands.current() == cup);
 }
