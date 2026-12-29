@@ -46,7 +46,7 @@ STEPS = {
     "mallet": [Hold(Held("rondin", 0.45)), joined("maillet_vue", SIZE), Tie(ROPE, turns=4), Raise(REST["mallet"])],
     "rod": [Hold(ROPE), joined("canne_peche_vue", 0.72), Tie(ROPE, turns=4), Raise(REST["rod"])],
 }
-HANDS = Hands(left="hand_flat_b", scale=SIZE, raised=pose(0.15, -0.03, -0.56, pitch=14, roll=28), struck=pose(0.095, -0.155, -0.56, pitch=-12, roll=58))
+HANDS = Hands(left="main_porte_b", scale=SIZE, raised=pose(0.15, -0.03, -0.56, pitch=14, roll=28), struck=pose(0.095, -0.155, -0.56, pitch=-12, roll=58))
 MADE = {tool: Crafting(f"craft_{tool}", f"make_{tool}", steps, HANDS) for tool, steps in STEPS.items()}
 STOPS, STOPPED = "making_stops", "making_stopped"      # what gives it up, and what is raised then
 FOV = 62     # that of the camera, wider than the one the hands are seen through

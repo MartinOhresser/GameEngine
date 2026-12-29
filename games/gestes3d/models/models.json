@@ -116,60 +116,6 @@
    ]
   },
   {
-   "name": "hand_flat",
-   "about": "A flat hand, palm up, its thumb aside: a the right one, b the left one. What it holds lies on it\n    (socket_palm), or across it (socket_across, its length from side to side).",
-   "tags": [
-    "hand",
-    "in_view"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "hand_flat_a.glb",
-       "triangles": 640
-      }
-     ],
-     "min": [
-      -0.046,
-      -0.268,
-      -0.125
-     ],
-     "max": [
-      0.195,
-      0.01,
-      0.471
-     ],
-     "sockets": [
-      "across",
-      "palm"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "hand_flat_b.glb",
-       "triangles": 640
-      }
-     ],
-     "min": [
-      -0.195,
-      -0.268,
-      -0.125
-     ],
-     "max": [
-      0.046,
-      0.01,
-      0.471
-     ],
-     "sockets": [
-      "across",
-      "palm"
-     ]
-    }
-   ]
-  },
-  {
    "name": "hand_grip",
    "about": "The right hand closed on something: a handle standing in it (socket_handle), or something that hangs from\n    it by its end (socket_hang, whose +z goes down).",
    "tags": [
@@ -224,7 +170,7 @@
      ],
      "max": [
       0.159,
-      0.045,
+      0.056,
       0.544
      ],
      "sockets": []

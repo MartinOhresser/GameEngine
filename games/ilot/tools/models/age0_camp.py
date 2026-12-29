@@ -135,7 +135,7 @@ def canne_peche_vue(v):
     parts, tip = rod_parts(v)
     m = Model("canne_peche_vue")
     put(m.child("outil"), parts)
-    put(m.child("main"), hand(v.gen, 0.028, 0.17))
+    put(m.child("main"), hand(v.gen, 0.033, 0.17))
     m.socket("grip", T.translate(0, 0.17, 0), T.rotate_y(math.pi))
     m.socket("bout", T.translate(*tip))
     return m
@@ -160,7 +160,7 @@ def hachette_pierre_vue(v):
     m = Model("hachette_pierre_vue")
     put(m.child("outil"), hatchet_parts(v), STRIKE)
     # the haft is bent: the hand goes where it is at the grip, turned with it
-    put(m.child("main"), hand(v.gen, 0.028, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.0172, 0.0, 0.0),)))[0]))
+    put(m.child("main"), hand(v.gen, 0.033, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.0172, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
 
@@ -196,7 +196,7 @@ def maillet_vue(v):
     """The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("maillet_vue")
     put(m.child("outil"), mallet_parts(v), STRIKE)
-    put(m.child("main"), hand(v.gen, 0.0265, 0.1), T.translate(*T.apply(STRIKE, np.array(((0.0042, 0.0, 0.0),)))[0]))
+    put(m.child("main"), hand(v.gen, 0.0315, 0.1), T.translate(*T.apply(STRIKE, np.array(((0.0042, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
     return m
 
@@ -475,7 +475,7 @@ def rowing_hand(v, left: bool) -> list:
     turn = T.identity()
     turn[:3, :3] = held @ own.T
     place = T.compose(T.scale(1, 1, -1) if left else T.identity(), T.translate(-0.55, 0, 0), turn)
-    return [(mesh.transformed(place), mat) for mesh, mat in hand(v.gen, 0.0262, 0.0, way=(-0.72, -0.35, 0.6))]
+    return [(mesh.transformed(place), mat) for mesh, mat in hand(v.gen, 0.0342, 0.0, way=(-0.72, -0.35, 0.6))]
 
 
 @kit.model("rame", lods=2, ground=None, tags=TAGS + ("outil",))
