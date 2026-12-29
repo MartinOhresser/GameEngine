@@ -360,7 +360,7 @@ void App::begin_tick_input() {
         }
     }
     if (script != nullptr && time != nullptr) {
-        script->apply(time->tick, *actions);
+        script->apply(time->tick, *actions, time->paused);
     }
     actions->apply_raised();
 }
