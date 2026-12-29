@@ -73,13 +73,15 @@ def basin():
         return entity(name, {"transform3d.Position": xyz(x, y, z), "transform3d.Rotation": {"yaw": yaw}, "collision3d.Box": dict(zip(("width", "height", "depth"), size)),
                              "collision3d.Solid": {}})
 
-    def ring(name, inner, deep, top):
-        """Eight slabs around the middle of the pool, their tops so high over the grass: what is inside of them is free."""
-        return [solid(f"{name}_{i + 1}", POOL[0] + (inner + deep / 2) * math.sin(math.radians(45 * i)), LEVEL + top - 0.6,
-                      POOL[1] + (inner + deep / 2) * math.cos(math.radians(45 * i)), (3.0, 1.2, deep), 45 * i) for i in range(8)]
+    def around(name, inner, deep, wide, top, ways):
+        """Slabs around the middle of the pool, on these sides of it, their tops so high over the grass: inside of them it is free."""
+        return [solid(f"{name}_{i + 1}", round(POOL[0] + (inner + deep / 2) * math.sin(math.radians(way)), 3), LEVEL + top - 0.6,
+                      round(POOL[1] + (inner + deep / 2) * math.cos(math.radians(way)), 3), (wide, 1.2, deep), way) for i, way in enumerate(ways)]
 
+    # The grass ends where the relief is level no more (3 metres, in a square): farther it would be a wall, seen from below.
     return [
-        *ring("spring_lawn", 1.42, 1.9, 0), *ring("spring_step", 0.85, 0.6, -0.3), solid("spring_bed", POOL[0], LEVEL - 0.6 - 0.52, POOL[1], (2.2, 1.2, 2.2)),
+        *around("spring_lawn", 1.42, 1.58, 6, 0, range(0, 360, 90)), *around("spring_corner", 1.42, 0.6, 1.2, 0, range(45, 360, 90)),
+        *around("spring_step", 0.85, 0.6, 3, -0.3, range(0, 360, 45)), solid("spring_bed", POOL[0], LEVEL - 0.6 - 0.52, POOL[1], (2.2, 1.2, 2.2)),
         solid("spring_rock", SPRING[0] - 1.65, LEVEL + 0.5, SPRING[1], (1.4, 3.0, 4.5)),
         *[solid(f"spring_stone_{i + 1}", SPRING[0] + 0.07, LEVEL, SPRING[1] + side * 1.86, (0.7, 0.6, 0.7)) for i, side in enumerate((1, -1))],
         entity("in_the_pool", {"transform3d.Position": xyz(POOL[0], LEVEL - 0.35, POOL[1])}, tag("pool_air"), {
