@@ -129,7 +129,7 @@ La `Hand` fait aussi autre chose que déplacer, avec ce qui est sous le curseur 
 - `can_use`, `can_drop` et `on_item` disent ce qui est possible, pour n'afficher que les touches utiles ; `moved_action`, `used_action`, `dropped_action` et `refused_action` servent aux sons ;
 - `inventory.Caption`, sur un texte, écrit le nom de l'objet (`what` 0) ou ce que fait son usage (`what` 1).
 
-En 3D, le `drop_prefab` porte un `interact3d.PutDown` : la chose part devant celui qui la jette, s'arrête au mur, et descend jusqu'au sol. On la reprend avec un `interact3d.Usable` qui met son `inventory.Item.wanted` à 1.
+En 3D, le `drop_prefab` porte un `interact3d.PutDown` : la chose part devant celui qui la jette, s'arrête au mur, et descend jusqu'au sol (avec `leaves`, en volant depuis la main). On la reprend avec un `interact3d.Usable` qui met son `inventory.Item.wanted` à 1.
 
 ### Des cases pour un stock
 
