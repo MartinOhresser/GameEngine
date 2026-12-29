@@ -156,6 +156,8 @@ def fire():
     made = site("fire", FIRE, 0.7, 0, [book.COSTS["fire"]], [
         *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *spit()], "fire_laid", tears="fire")
     hearth_model = next(one for one in made["parts"] if one.get("name") == "hearth")["components"]
+    # The hatchet meets the fire before all that one looks at over it (to feed it, to cook, to eat there), that belongs to it as well.
+    next(one for one in made["parts"] if one.get("name") == "whole")["components"]["collision3d.Box"] = {"width": FIRE[0], "height": 2 * 1.3, "depth": FIRE[1]}
     hearth_model |= {"model3d.Switch": {"part": "allume", "off": "eteint"}, **bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")}
     return made
 
