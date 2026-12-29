@@ -9,10 +9,10 @@ there in the same way."""
 
 import sys
 
-from play import (BENCH, Player, all_of, amount, boards, carries, crafts, drinks, goes_in, ground, makes, meets, picks, puts_down, rows, stored, stores_are,
-                  strikes, takes_leave, tool, turns_to, clicks)
+from play import (HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, makes, meets, off_the_page, picks, rows, rows_home, stored,
+                  stores_are, strikes, there, tool, turns_to)
 
-HOUR, ON = "turn.rules.Number.value", "toggle.Toggle.on"
+HOUR, ON, AMOUNT = "turn.rules.Number.value", "toggle.Toggle.on", "reserve.Reserve.amount"
 CARRY, STATE = "maelle_way.jobs.Worker.carry", "maelle_way.jobs.Worker.state"
 
 
@@ -163,15 +163,12 @@ def comes_back(p):
 def begins(p, what):
     """Its recipe is chosen: the hands are at it."""
     clicks(turns_to(p, what), 236, 206)
-    p.set("pointer_x", 0)
-    p.set("pointer_y", 0)
-    return p.wait(60)
+    return off_the_page(p).wait(60)
 
 
 def the_making_left(gerun):
     p = starts(gerun, "the_making_left", "The play is left while a mallet is being made, and taken up: it is made once, and paid for once.", "shelters")
     for kind, many in (("stick", 2), ("wood", 1), ("rope", 1)):
-        from play import fetches
         fetches(p, kind, many)
     had = amount(p, "stick")
     begins(p, "mallet")
@@ -185,7 +182,6 @@ def the_making_left(gerun):
 
 def the_making_and_the_faint(gerun):
     p = starts(gerun, "the_making_and_the_faint", "One faints while a tool is being made: nothing is spent, all is in the sack.", "shelters")
-    from play import fetches
     for kind, many in (("stick", 2), ("wood", 1), ("rope", 1)):
         fetches(p, kind, many)
     had = {kind: amount(p, kind) for kind in ("stick", "wood", "rope")}
@@ -205,10 +201,13 @@ def the_landing_without_a_hatchet(gerun):
     return no_ghost(p).then("hands.phase.Phase.current != 1").written()
 
 
-def faints(p):
-    """Nothing left to drink: out, then awake. Returns where one fell."""
+def faints(p, clouds=False):
+    """Nothing left to drink: out, then awake. Returns where one fell. clouds: the view is seen to blur first."""
     fell = p.body()
-    p.press("parch", 2, 0).until(f"may_faint.{ON}", lambda on: not on, 600).until(f"may_faint.{ON}", bool, 900).wait(60)
+    p.press("parch", 2, 0)
+    if clouds and p.wait(12).see("world.postfx.Effects.blur") < 0.7:
+        p.fail(f"the view is not blurred: {p.see('world.postfx.Effects.blur')}")
+    p.until(f"may_faint.{ON}", lambda on: not on, 600).until(f"may_faint.{ON}", bool, 900).wait(60)
     return fell
 
 
@@ -246,15 +245,11 @@ def the_hands_full(gerun):
     while p.see("carried.reserve.Load.free") >= 2:
         picks(p, "stone_", "stone", amount(p, "stone") + 1)
     had, here = amount(p, "stone"), p.body()
-    from play import there
     name = there(p, "stone_")
     p.to(name).press("use", 2, 20)
     if amount(p, "stone") != had or p.see(f"{name}.renew.Spot.state") != 2:
         p.fail(f"{had} stones, then {amount(p, 'stone')}")
-    tool(p, "axe")
-    while not p.is_on("holds_stone"):
-        p.press("next_tool", 2, 6)
-    p.look(here[0], here[1] - 1, here[2]).press("drop_item", 2, 60)
+    in_hand(p, "stone").look(here[0], here[1] - 1, here[2]).press("drop_item", 2, 60)
     p.to(name).press("use", 2, 20)
     if amount(p, "stone") != had or p.see(f"{name}.renew.Spot.state") == 2:
         p.fail(f"one thrown, {amount(p, 'stone')} stones of {had}")
@@ -283,6 +278,46 @@ def the_rack_full(gerun):
     slowly(p, "on_rack_1.rules.Number.value", lambda many: many == 0, 60)
     slowly(p, "on_rack_1.rules.Number.value", lambda many: many > 0, 9000)
     return p.then("on_rack_1.rules.Number.value >= 1").then(f"fish_waits.{ON} == false").written()
+
+
+def the_task_left(gerun):
+    p = starts(gerun, "the_task_left", "Maelle picks, the play is left and taken up as she works: a coconut and leaves are brought.", "piles_up")
+    nuts, leaves = stored(p, "coconut"), stored(p, "leaf")
+    asks(p, "pick")
+    slowly(p, "her_pick.jobs.Workplace.working", bool, 4000)
+    comes_back(p)
+    slowly(p, f"stores_stores_coconut.{AMOUNT}", lambda many: many > nuts, 9000)
+    return p.wait(10).then(f"stores_stores_leaf.{AMOUNT} == {leaves + 2:g}").then(f"task_back.{ON} == true").written()
+
+
+def the_task_at_dusk(gerun):
+    p = starts(gerun, "the_task_at_dusk", "Wood is asked for as the night comes: she goes in, and the morning finds her at it without a word more.", "dusk")
+    asks(p, "wood")
+    slowly(p, f"she_is_in.{ON}", bool, 6000)
+    p.wait(60).then("maelle_model.model3d.Model.opacity <= 0.05")
+    slowly(p, "her_wood.jobs.Workplace.working", bool, 20000, 60)
+    return p.then(f"she_is_in.{ON} == false").then("maelle_model.model3d.Model.opacity == 1").written()
+
+
+def the_play_goes_on_at_sea(gerun):
+    p = starts(gerun, "the_play_goes_on_at_sea", "Left half way home with Maelle aboard, taken up at the oars, and brought in.", "rows_home")
+    p.wait(200)
+    rows(p, 66, 32, 4).until("boat.boat3d.Hull.speed", lambda speed: abs(speed) < 0.15)      # (it glides on for a while)
+    before = p.see(*HULL)
+    after = comes_back(p).see(*HULL)
+    if max(abs(one - other) for one, other in zip(before[:2], after[:2])) > 0.5:
+        p.fail(f"left at {before}, back at {after}")
+    p.then("walker.ride3d.Rider.stage == 2").then("maelle.ride3d.Rider.stage == 2").then("boat.boat3d.Oars.manned == true")
+    return rows_home(p).written()
+
+
+def the_line_on_the_sand(gerun):
+    p = starts(gerun, "the_line_on_the_sand", "A line thrown on dry land catches nothing, and comes back.", "shelters")
+    at = p.places["fire"]
+    p.press("take_rod", 2, 24).go(at["x"] + 1, at["z"] - 5, 1).look(at["x"] - 5, ground(at["x"] - 5, at["z"] - 5), at["z"] - 5)
+    had = amount(p, "fish")
+    p.hold("act", 30).wait(200)
+    return p.then(f"carried_fish.{AMOUNT} == {had:g}").then("hands.phase.Phase.current == 2").written()
 
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}
