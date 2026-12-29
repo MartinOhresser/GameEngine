@@ -54,12 +54,12 @@ BINDINGS = {
     "look_x": {"mouse:dx": 1}, "look_y": {"mouse:dy": 1}, "turn_x": {"pad:right_x": 1}, "turn_y": {"pad:right_y": 1},
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
-    "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
+    "cancel": {"mouse:right": 1, "key:f": 1, "pad:east": 1}, "drop_item": {"key:r": 1, "pad:dpad_down": 1},
     "take_axe": {"key:1": 1}, "take_pick": {"key:2": 1}, "take_mallet": {"key:3": 1}, "take_rod": {"key:4": 1},
+    "take_saw": {"key:5": 1},
     "next_tool": {"key:tab": 1, "pad:north": 1, "mouse:wheel_down": 1}, "previous_tool": {"mouse:wheel_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
-    "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
 }
 
@@ -406,7 +406,8 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *hunger.nut(), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), *[one for one in hands.dropped() if one["name"] != "dropped_coconut"],
+               *hunger.nut(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

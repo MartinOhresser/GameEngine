@@ -132,17 +132,16 @@ def nut():
     look = lambda up: bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=1.2, out_high=1.2 * up)
     lies = {"transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0, "lean": 1}}
     shape = {"collision3d.Sphere": {"radius": 0.5}}
-    model, scale = drawn("noix_de_coco_ouverte", ("noix_de_coco_c", 1.2))
-    is_open = lambda *more: {"model3d.Model": {"model": model, "scale": scale}, **shape, "interact3d.Usable": {
-        "prompt": "do.take_open_nut", "action": "got_coconut_open", "vanish": True, **taken("coconut_open")}}
+    model, scale = drawn("coco_ouverte", ("noix_de_coco_c", 1.2))
     whole = {**lies, "model3d.Model": {"model": "noix_de_coco_a", "scale": 1.2}, **shape,
              "interact3d.Usable": {"prompt": "do.take_coconut", "action": "got_coconut", "vanish": True, **taken("coconut")}, **look(1.15),
              "strike3d.Sturdy": {"material": "wood", "strength": 1, "broken_action": "nut_opens"}, "strike3d.Stage": {"over": 0, "upto": 1}}
-    return [
-        {"schema_version": 1, "name": "coconut", "components": whole, "parts": [entity(
-            "opened", {"transform3d.Position": {}, "transform3d.Attach": {}, "terrain3d.OnGround": {"offset": 0, "lean": 1}, "strike3d.Stage": {"over": -1, "upto": 0},
-                       "transform2d.Hidden": {}, "transform2d.Disabled": {}}, is_open())]},
-        {"schema_version": 1, "name": "coconut_open", "components": {**lies, **is_open()}, "parts": []}]
+    opened = entity("opened", {"transform3d.Position": {}, "transform3d.Attach": {}, "terrain3d.OnGround": {"offset": 0, "lean": 1},
+                               "strike3d.Stage": {"over": -1, "upto": 0}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},
+                    {"model3d.Model": {"model": model, "scale": scale}, **shape, "interact3d.Usable": {
+                        "prompt": "do.take_open_nut", "action": "got_coconut_open", "vanish": True, **taken("coconut_open")}})
+    thrown = {**whole, "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3}}
+    return [{"schema_version": 1, "name": name, "components": made, "parts": [opened]} for name, made in (("coconut", whole), ("dropped_coconut", thrown))]
 
 
 def blur():

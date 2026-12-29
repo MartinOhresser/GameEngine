@@ -877,7 +877,7 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.06, "lean": 1},
         "transform3d.Attach": {"x": 3.35, "y": 0, "z": 0.05, "around": false, "yaw": 80},
-        "model3d.Model": {"model": "hachette_pierre"},
+        "model3d.Model": {"model": "scie"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",

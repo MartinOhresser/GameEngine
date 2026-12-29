@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from age0 import CUT_DARK, CUT_WOOD, put
-from age0_camp import SILEX, STRIKE, lashing
+from age0_camp import BOIS_DUR, SILEX, STRIKE, lashing
 from common import (CORDE, CUIR, ECORCE, PLANCHE, PLANCHE_CLAIRE, POTEAU, SABLE, TAU, M, Material, Mesh, Model, T,
                     hand, kit, merge, pieces)
 
@@ -17,6 +17,10 @@ TAGS = ("age0",)
 
 SCIURE = M("sciure", 0xD9BC85, 1.0)
 AUBIER = M("aubier", 0xCBA56E, 0.85)
+SILEX_SCIE = M("silex_scie", 0x8E9296, 0.6)
+SILEX_VIF = M("silex_vif", 0xC4C6C2, 0.5)
+# so that the bare bench and its log are drawn as the bench at work is
+ETABLI_SEED = sum((i + 1) * ord(c) for i, c in enumerate("etabli"))
 
 
 # ---------------------------------------------------------------------- the workbench
@@ -44,13 +48,11 @@ def log_along_x(m: Model, g, at, length: float, radius: float, sides: int = 10) 
             m.add(mesh, material, face)
 
 
-@kit.model("etabli", lods=2, ground=0.04, tags=TAGS + ("camp", "meuble", "chantier"))
-def etabli(v):
-    """The workbench where logs are sawn into planks: two crossed trestles carrying a log, a frame saw
-    standing in its cut, sawdust under it, the first boards leaning against it. 1.9 m long, the log's top
-    at 0.86 m."""
+def bench(v) -> tuple:
+    """The workbench in three parts that share one origin: the trestles with their sawdust, the log
+    they carry, and what a day of work leaves (the cut and the saw in it, the boards against it)."""
     g = v.gen
-    m = Model("etabli")
+    stand, loaded, work = Model("etabli_nu"), Model("rondin_etabli"), Model("etabli")
     R, top = 0.15, 0.86
     axis = top - R
     cross = axis - R * 1.3                                    # where the two legs of a trestle cross
@@ -63,36 +65,136 @@ def etabli(v):
             wood.append(pieces.beam(foot, end, 0.085, sides=6))
         ties.append(lashing((x, cross, 0.0), 0.075, 3, 0.018, 0.011, tilt=math.pi / 2))
     wood.append(pieces.beam((-0.78, 0.2, -0.16), (0.78, 0.21, -0.16), 0.06, sides=5))
-    m.add(merge(*wood).shaded(g, 0.15), POTEAU)
-    m.add(merge(*ties).shaded(g, 0.15), CORDE)
+    stand.add(merge(*wood).shaded(g, 0.15), POTEAU)
+    stand.add(merge(*ties).shaded(g, 0.15), CORDE)
 
-    log_along_x(m, g, (-0.04, axis, 0.0), 1.84, R, v.sides(10))
+    log_along_x(loaded, g, (-0.04, axis, 0.0), 1.84, R, v.sides(10))
     # the cut: a pale slot, and the frame saw standing in it, its blade across the log
     cut = 0.3
-    m.add(pieces.box(0.022, 0.2, 0.25).moved(cut, top - 0.19, 0.0), AUBIER)
+    work.add(pieces.box(0.022, 0.2, 0.25).moved(cut, top - 0.19, 0.0), AUBIER)
     saw = []
     for z in (-0.34, 0.34):
         saw.append(pieces.beam((cut, top - 0.13, z), (cut, top + 0.3, z * 1.06), 0.036, sides=6))
     saw.append(pieces.beam((cut, top + 0.1, -0.35), (cut, top + 0.1, 0.35), 0.026, sides=5))
-    m.add(merge(*saw).shaded(g, 0.1), POTEAU)
+    work.add(merge(*saw).shaded(g, 0.1), POTEAU)
     blade = [pieces.box(0.008, 0.038, 0.68).moved(cut, top - 0.105, 0.0)]
     for z in np.arange(-0.29, 0.3, 0.052 if v.lod == 0 else 0.11):   # its teeth
         blade.append(pieces.hull([(cut - 0.004, top - 0.105, z - 0.02), (cut - 0.004, top - 0.105, z + 0.02),
                                   (cut + 0.004, top - 0.105, z - 0.02), (cut + 0.004, top - 0.105, z + 0.02),
                                   (cut, top - 0.14, z)]))
-    m.add(merge(*blade).shaded(g, 0.2), SILEX)
+    work.add(merge(*blade).shaded(g, 0.2), SILEX)
     cord = pieces.rope((cut, top + 0.29, -0.355), (cut, top + 0.29, 0.355), 0.009, segments=2, sides=4)
-    m.add(merge(cord, lashing((cut, top + 0.29, 0.0), 0.014, 3, 0.012, 0.006, tilt=math.pi / 2)), CORDE)
+    work.add(merge(cord, lashing((cut, top + 0.29, 0.0), 0.014, 3, 0.012, 0.006, tilt=math.pi / 2)), CORDE)
 
     dust = [pieces.blob(1.0, g, subdivisions=1, lumpiness=0.25).at(T.translate(x, -0.012, z), T.scale(r, h, r))
             for x, z, r, h in ((cut, 0.06, 0.2, 0.06), (cut - 0.2, -0.08, 0.11, 0.035), (cut + 0.18, 0.2, 0.08, 0.03))]
-    m.add(merge(*dust).shaded(g, 0.16), SCIURE)
+    stand.add(merge(*dust).shaded(g, 0.16), SCIURE)
     for k, (x, lean) in enumerate(((-0.42, 0.0), (-0.16, 0.05))):     # the boards already sawn
         board = pieces.box(0.22, 0.86, 0.042, bevel=0.01)
-        m.add(board.shaded(g, 0.12), PLANCHE_CLAIRE if k else PLANCHE,
-              T.compose(T.translate(x, 0.0, 0.5 + 0.02 * k), T.rotate_z(lean), T.rotate_x(-0.4)))
-    m.socket("travail", T.translate(cut, top, 0.75), T.rotate_y(math.pi))
-    return m.rest()
+        work.add(board.shaded(g, 0.12), PLANCHE_CLAIRE if k else PLANCHE,
+                 T.compose(T.translate(x, 0.0, 0.5 + 0.02 * k), T.rotate_z(lean), T.rotate_x(-0.4)))
+    for part in (stand, work):
+        part.socket("travail", T.translate(cut, top, 0.75), T.rotate_y(math.pi))
+    # the sawdust lies lowest: the same lift for the three parts keeps them on one another
+    lift = -stand.bounds()[0][1]
+    for part in (stand, loaded, work):
+        part.root.parts = [(mesh.moved(0, lift, 0), material) for mesh, material in part.root.parts]
+        for socket in part.root.children:
+            socket.matrix = T.translate(0, lift, 0) @ socket.matrix
+    return stand, loaded, work
+
+
+@kit.model("etabli", lods=2, ground=0.04, tags=TAGS + ("camp", "meuble", "chantier"))
+def etabli(v):
+    """The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,
+    sawdust under it, the first boards leaning against it. 1.9 m long, the log's top at 0.86 m."""
+    stand, loaded, work = bench(v)
+    work.root.parts = stand.root.parts + loaded.root.parts + work.root.parts
+    return work
+
+
+@kit.model("etabli_nu", lods=2, ground=0.04, seed=ETABLI_SEED, tags=TAGS + ("camp", "meuble", "chantier"))
+def etabli_nu(v):
+    """The same trestles with nothing on them, waiting for a log ('rondin_etabli', at the same place)."""
+    return bench(v)[0]
+
+
+@kit.model("rondin_etabli", ground=None, seed=ETABLI_SEED, tags=TAGS + ("ressource",))
+def rondin_etabli(v):
+    """The log that lies on the trestles, to be shown over 'etabli_nu' at the same place."""
+    return bench(v)[1]
+
+
+# ---------------------------------------------------------------------- the saw
+SAW_LENGTH, SAW_HEIGHT, SAW_GRIP = 0.54, 0.31, 0.11
+
+
+def saw_parts(v) -> list:
+    """The frame saw standing on its teeth, along x from 0: two arms of wood, a bar between them, a
+    toothed blade of knapped stone below and a twisted cord above that a stick winds tight."""
+    g = v.gen
+    L, H = SAW_LENGTH, SAW_HEIGHT
+    arms = []
+    for x, inwards in ((0.0, 1.0), (L, -1.0)):
+        path = [(x - inwards * 0.004, 0.0, 0.0), (x, 0.045, 0.0), (x + inwards * 0.01, 0.17, 0.0), (x + inwards * 0.03, H, 0.0),
+                (x + inwards * 0.034, H + 0.022, 0.0)]
+        arms.append(pieces.sweep(path, (0.022, 0.02, 0.019, 0.017, 0.02), sides=v.sides(7), scale_xy=(1.0, 0.8)))
+    bar = pieces.sweep([(0.012, 0.17, 0.0), (L - 0.012, 0.17, 0.0)], 0.013, sides=v.sides(6))
+    wood = merge(*arms, bar).shaded(g, 0.1)
+    # the blade: a strip chipped on its back, its teeth paler where the stone was struck
+    edges = np.linspace(0.004, L - 0.004, 9)
+    backs = 0.062 + g.uniform(-0.006, 0.008, len(edges))
+    strip = [pieces.hull([(x, y, z) for x, top in ((a, ha), (b, hb)) for y in (0.028, top) for z in (-0.0055, 0.0055)])
+             for a, b, ha, hb in zip(edges, edges[1:], backs, backs[1:])]
+    strip = merge(*strip)
+    strip.colors = np.clip(strip.face_colors() * g.uniform(0.62, 0.9, (len(strip.faces), 1)), 0, 1)
+    teeth = []
+    step = (L - 0.06) / 13
+    for k in range(13):
+        x = 0.03 + step * k
+        teeth.append(pieces.hull([(x, 0.03, -0.005), (x, 0.03, 0.005), (x + step, 0.03, -0.005), (x + step, 0.03, 0.005),
+                                  (x + step * 0.78, 0.001, 0.0)]))
+    teeth = merge(*teeth).painted((1.0, 1.0, 1.0))
+    ties = [lashing((x, 0.045, 0.0), 0.023, 3, 0.012, 0.0062) for x in (0.0, L)]
+    twist = np.linspace(0.0, 1.0, v.detail(40, 20))
+    cords = []
+    for phase in (0.0, math.pi):
+        a = twist * TAU * 5 + phase
+        path = np.stack((0.03 + (L - 0.06) * twist, H - 0.004 + 0.0055 * np.cos(a), 0.0055 * np.sin(a)), axis=1)
+        cords.append(pieces.sweep(path, 0.0046, sides=4))
+    ties += [lashing((x, H - 0.004, 0.0), 0.02, 3, 0.011, 0.0055) for x in (0.029, L - 0.029)]
+    stick = pieces.sweep([(L / 2 - 0.012, H + 0.035, 0.01), (L / 2, H - 0.004, 0.012), (L / 2 + 0.03, 0.155, 0.018)],
+                         (0.0085, 0.01, 0.0085), sides=v.sides(6))
+    wrap = [pieces.torus(0.021, 0.0055, 9, 4).at(T.translate(np.interp(y, (0.045, 0.17), (0.0, 0.01)), y, 0), T.rotate_z(0.18))
+            for y in np.arange(0.075, 0.15, 0.0125)]
+    return [(wood, BOIS_DUR), (stick.shaded(g, 0.1), ECORCE), (strip, SILEX_SCIE), (teeth.shaded(g, 0.12), SILEX_VIF),
+            (merge(*ties, *cords).shaded(g, 0.12), CORDE), (merge(*wrap).shaded(g, 0.2), CUIR)]
+
+
+@kit.model("scie", ground=0.03, seed=7401, tags=TAGS + ("outil",))
+def scie(v):
+    """A frame saw with a stone blade, standing on its teeth along x, 0.6 m long: for the stores, or
+    leaning on a wall. socket_grip is the hand."""
+    m = Model("scie")
+    put(m.root, saw_parts(v), T.translate(-SAW_LENGTH / 2, 0, 0))
+    m.socket("grip", T.translate(-SAW_LENGTH / 2 + 0.006, SAW_GRIP, 0), T.rotate_y(math.pi / 2))
+    return m
+
+
+# The blade goes forward and to the left of the right hand, so that the frame is seen and not its edge.
+ACROSS = T.rotate_y(math.radians(125))
+
+
+@kit.model("scie_vue", ground=None, seed=7401, tags=TAGS + ("outil", "vue_fps"))
+def scie_vue(v):
+    """The saw in the player's right hand, seen in first person: nodes 'outil' and 'main', held by its
+    near arm."""
+    m = Model("scie_vue")
+    put(m.child("outil"), saw_parts(v), ACROSS)
+    at = T.apply(ACROSS, np.array(((0.006, 0.0, 0.0),)))[0]
+    put(m.child("main"), hand(v.gen, 0.0235, SAW_GRIP), T.translate(*at))
+    m.socket("grip", T.translate(*(at + (0, SAW_GRIP, 0))), T.rotate_y(math.pi / 2))
+    return m
 
 
 # ---------------------------------------------------------------------- the pick

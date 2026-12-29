@@ -14,7 +14,8 @@ from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
-CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "cooked", "shell_cooked", "coconut_open", "spit")
+CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit",
+           "coconut_open", "cooked", "shell_cooked")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
 TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores

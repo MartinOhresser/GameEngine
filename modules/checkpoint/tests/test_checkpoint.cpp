@@ -212,3 +212,34 @@ TEST_CASE("checkpoint: of the Spots of a group one is best: the highest, then th
     CHECK(!best(house));
     CHECK(!best(second));
 }
+
+TEST_CASE("checkpoint: a Spot says when it becomes the best of its group, and when it stops") {
+    Run run;
+    run.app.world().resource<ge::app::ActionNames>()->names = {"moved"};
+    const auto spot = [&run](int rank) {
+        const ge::ecs::Entity entity = run.app.world().spawn();
+        checkpoint::Spot made{rank};
+        made.group = level_tag;
+        made.action = 0U;
+        CHECK(run.app.world().insert(entity, made));
+        return entity;
+    };
+    const auto told = [&run] {
+        bool said = false;
+        for (int tick = 0; tick < 3; tick += 1) {
+            run.run(1);
+            said = said || run.app.world().resource<ge::app::Actions>()->pressed("moved");
+        }
+        return said;
+    };
+    const ge::ecs::Entity hut = spot(1);
+    CHECK(told());
+    CHECK(!told()); // nothing changed since
+    const ge::ecs::Entity house = spot(2);
+    CHECK(told());
+    CHECK(run.app.world().insert(house, transform2d::Disabled{}));
+    CHECK(told());
+    CHECK(run.app.world().insert(hut, transform2d::Disabled{})); // none is left
+    CHECK(told());
+    CHECK(!told());
+}

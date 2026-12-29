@@ -1272,7 +1272,7 @@
      "files": [
       {
        "file": "feu_de_camp.glb",
-       "triangles": 2024
+       "triangles": 2066
       }
      ],
      "min": [
@@ -1283,9 +1283,11 @@
      "max": [
       0.833,
       1.426,
-      0.681
+      0.735
      ],
      "sockets": [
+      "cuisson_1",
+      "cuisson_2",
       "feu"
      ]
     }
@@ -3523,7 +3525,7 @@
   },
   {
    "name": "etabli",
-   "about": "The workbench where logs are sawn into planks: two crossed trestles carrying a log, a frame saw\n    standing in its cut, sawdust under it, the first boards leaning against it. 1.9 m long, the log's top\n    at 0.86 m.",
+   "about": "The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,\n    sawdust under it, the first boards leaning against it. 1.9 m long, the log's top at 0.86 m.",
    "tags": [
     "age0",
     "camp",
@@ -3554,6 +3556,135 @@
      ],
      "sockets": [
       "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "etabli_nu",
+   "about": "The same trestles with nothing on them, waiting for a log ('rondin_etabli', at the same place).",
+   "tags": [
+    "age0",
+    "camp",
+    "meuble",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etabli_nu.glb",
+       "triangles": 768
+      },
+      {
+       "file": "etabli_nu.lod1.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.78,
+      0.0,
+      -0.371
+     ],
+     "max": [
+      0.78,
+      0.873,
+      0.372
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rondin_etabli",
+   "about": "The log that lies on the trestles, to be shown over 'etabli_nu' at the same place.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin_etabli.glb",
+       "triangles": 164
+      }
+     ],
+     "min": [
+      -0.975,
+      0.615,
+      -0.143
+     ],
+     "max": [
+      0.895,
+      0.915,
+      0.143
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "scie",
+   "about": "A frame saw with a stone blade, standing on its teeth along x, 0.6 m long: for the stores, or\n    leaning on a wall. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie.glb",
+       "triangles": 2286
+      }
+     ],
+     "min": [
+      -0.297,
+      -0.002,
+      -0.029
+     ],
+     "max": [
+      0.299,
+      0.347,
+      0.029
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scie_vue",
+   "about": "The saw in the player's right hand, seen in first person: nodes 'outil' and 'main', held by its\n    near arm.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie_vue.glb",
+       "triangles": 2814
+      }
+     ],
+     "min": [
+      -0.338,
+      -0.323,
+      -0.471
+     ],
+     "max": [
+      0.246,
+      0.347,
+      0.316
+     ],
+     "sockets": [
+      "grip"
      ]
     }
    ]
@@ -3912,6 +4043,388 @@
       0.8
      ],
      "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "planche",
+   "about": "A short sawn board to hold in the hand or to lie on the ground, 0.38 m along x: pale new wood,\n    the marks of the saw across it, no nail.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "planche.glb",
+       "triangles": 236
+      }
+     ],
+     "min": [
+      -0.196,
+      0.0,
+      -0.115
+     ],
+     "max": [
+      0.196,
+      0.027,
+      0.115
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "feuilles",
+   "about": "A few broad leaves held by their stalks, 0.3 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "feuilles.glb",
+       "triangles": 152
+      }
+     ],
+     "min": [
+      -0.186,
+      0.0,
+      -0.114
+     ],
+     "max": [
+      0.15,
+      0.071,
+      0.115
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coco_ouverte",
+   "about": "A coconut split in two, both halves showing their white flesh, 0.38 m across: on the ground, or\n    in the hand at half its size (as the whole nut is held).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coco_ouverte.glb",
+       "triangles": 480
+      }
+     ],
+     "min": [
+      -0.203,
+      0.0,
+      -0.104
+     ],
+     "max": [
+      0.203,
+      0.156,
+      0.104
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_cru",
+   "about": "A raw dorade on its side, 0.4 m along x: in the hand, or just laid on the fire.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_cru.glb",
+       "triangles": 260
+      }
+     ],
+     "min": [
+      -0.193,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.193,
+      0.091,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_grille",
+   "about": "The same, golden with the marks of the fire: ready to eat.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_grille.glb",
+       "triangles": 260
+      }
+     ],
+     "min": [
+      -0.193,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.193,
+      0.091,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coquillage_cuit",
+   "about": "A scallop opened by the fire, its lid thrown back, the browned meat and its orange coral in the\n    shell: in the hand, or on the fire where the raw shell ('coquillage_b') was laid.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coquillage_cuit.glb",
+       "triangles": 286
+      }
+     ],
+     "min": [
+      -0.086,
+      0.0,
+      -0.063
+     ],
+     "max": [
+      0.086,
+      0.106,
+      0.063
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_seche",
+   "about": "A dried fish, split and flat, 0.32 m along x: in the hand, on the ground or in the stores.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_seche.glb",
+       "triangles": 188
+      }
+     ],
+     "min": [
+      -0.158,
+      0.0,
+      -0.068
+     ],
+     "max": [
+      0.158,
+      0.016,
+      0.068
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_noix",
+   "about": "Coconuts brought together on the ground, in three sizes: a (three), b (seven), c (fourteen).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_noix_a.glb",
+       "triangles": 264
+      }
+     ],
+     "min": [
+      -0.192,
+      0.0,
+      -0.147
+     ],
+     "max": [
+      0.183,
+      0.218,
+      0.194
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_noix_b.glb",
+       "triangles": 616
+      }
+     ],
+     "min": [
+      -0.28,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      0.275,
+      0.352,
+      0.189
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_noix_c.glb",
+       "triangles": 1232
+      }
+     ],
+     "min": [
+      -0.28,
+      0.0,
+      -0.279
+     ],
+     "max": [
+      0.281,
+      0.494,
+      0.275
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_poissons_seches",
+   "about": "Dried fish laid on broad leaves, in three sizes: a (two), b (five), c (nine).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_a.glb",
+       "triangles": 416
+      }
+     ],
+     "min": [
+      -0.257,
+      0.0,
+      -0.226
+     ],
+     "max": [
+      0.243,
+      0.026,
+      0.263
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_b.glb",
+       "triangles": 620
+      }
+     ],
+     "min": [
+      -0.351,
+      0.0,
+      -0.308
+     ],
+     "max": [
+      0.332,
+      0.04,
+      0.359
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_c.glb",
+       "triangles": 1012
+      }
+     ],
+     "min": [
+      -0.421,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.398,
+      0.056,
+      0.43
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "sac_corde",
+   "about": "A back pack woven from rope, 0.46 m high: a basket weave, a flap closed by a stick, two straps\n    at its back (-z).",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "sac_corde.glb",
+       "triangles": 1916
+      }
+     ],
+     "min": [
+      -0.176,
+      0.0,
+      -0.212
+     ],
+     "max": [
+      0.176,
+      0.477,
+      0.151
+     ],
+     "sockets": [
+      "grip"
+     ]
     }
    ]
   },
