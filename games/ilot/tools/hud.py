@@ -60,11 +60,12 @@ CONTROLS = {
     "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
-    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "strike": ("Utiliser l'objet tenu", "Use what is held", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "drop": ("Jeter", "Drop", "drop_item"),
     "tool": ("Changer d'objet", "Change what is held", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "drop": ("Jeter", "Drop", "drop_item"), "saw": ("La scie", "The saw", "take_saw"),
+    "rod": ("La canne", "The rod", "take_rod"), "saw": ("La scie", "The saw", "take_saw"), "book": ("Le carnet", "The notebook", "open_book"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
