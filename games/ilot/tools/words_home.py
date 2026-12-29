@@ -164,7 +164,7 @@ THOUGHTS = {
 # action: what is said while the hands are busy, once
 CHATTER = {
     **sea.CHATTER, "load_1": "wreck_first", "cabin_two_placed": "cabin_two_here", "cabin_two_half": "cabin_two_nail",
-    "rainwater_built": "rainwater_done", "dryer_built": "dryer_done", "week_half": "week_half",
+    "rain_for_two": "rainwater_done", "dryer_built": "dryer_done", "week_half": "week_half",
     "beacon_built": "beacon_high", "lights_beacon": "beacon_back",
     "three_wake": "snores", "house_placed": "house_sixty", "house_half": "house_half",
 }

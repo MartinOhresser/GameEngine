@@ -7,8 +7,8 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 10,
-      "picture": 14,
+      "order": 11,
+      "picture": 16,
       "refused_action": "book_refused",
       "title": "make.rope",
       "text": "make.rope.line",
