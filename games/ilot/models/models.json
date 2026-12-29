@@ -4140,6 +4140,37 @@
    ]
   },
   {
+   "name": "coco_moitie",
+   "about": "Half of an opened coconut, to be held at half its size, cup up, between the thumb and the fingers of an open hand,\n    where the two of coco_ouverte do not fit: on its origin it leaves room for the thumb of a left hand, on its grip for\n    that of a right one.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coco_moitie.glb",
+       "triangles": 240
+      }
+     ],
+     "min": [
+      -0.062,
+      0.0,
+      -0.096
+     ],
+     "max": [
+      0.13,
+      0.094,
+      0.096
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "poisson_cru",
    "about": "A raw dorade on its side, 0.4 m along x: in the hand, or just laid on the fire.",
    "tags": [

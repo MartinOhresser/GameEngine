@@ -47,13 +47,14 @@ icons.ICONS["shell_cooked"] = [([(x, 24 + 0.76 * y) for x, y in points], colour)
     ([(38, 80), (62, 80), (56, 92), (44, 92)], 0xA65F33))] + _STEAM
 
 
-# What the open hand holds of each thing: (model, scale).
+# What the open hand holds of each thing: (model, scale). (Of an opened nut, one half: two do not fit beside the thumb.)
 HELD = {
     "wood": ("rondin", 0.33), "stick": ("baton", 0.36), "stone": ("caillou_a", 1.2), "leaf": ("feuilles", 0.8), "plank": ("planche", 0.75),
     "rope": ("corde", 0.5), "fish": ("poisson_cru", 0.65), "cooked_fish": ("poisson_grille", 0.65), "cooked": ("poisson_grille", 0.65),
     "dried": ("poisson_seche", 0.75), "shell": ("coquillage_b", 0.9), "shell_cooked": ("coquillage_cuit", 0.9),
-    "coconut": ("noix_de_coco_a", 0.5), "coconut_open": ("coco_ouverte", 0.5),
+    "coconut": ("noix_de_coco_a", 0.5), "coconut_open": ("coco_moitie", 0.5),
 }
+TURNED = {"coco_moitie"}  # held by its grip in the right hand: it is not the same on the side of the thumb
 # Where the right hand, the one of the tools, rests with what is chosen: above what is carried, so that it is all seen.
 REST = {"x": 0.26, "y": -0.18, "z": -0.58, "yaw": 0, "pitch": 14, "roll": 0, "fov": 50}
 IN_HAND = ["gourd", *FOODS, *MATERIALS]
@@ -63,7 +64,7 @@ def resting():
     """The thing chosen, seen in the right hand for as long as it is the one held."""
     def shown(name, model, scale):
         return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.InView": dict(REST), "model3d.Model": {"model": "hand_open_a"}},
-                      {"model3d.Held": {"model": model, "socket": "palm", "scale": scale, "shown": True}})
+                      {"model3d.Held": {"model": model, "socket": "palm", "scale": scale, "shown": True, **({"grip": "grip"} if model in TURNED else {})}})
 
     return [shown("gourd", "gourde", 0.6)] + [shown(kind, *HELD[kind]) for kind in (*FOODS, *MATERIALS)]
 
