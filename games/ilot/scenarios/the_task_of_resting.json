@@ -140,7 +140,7 @@
   ],
   "expect": [
     {"at": 4332, "check": "tasked.toggle.Toggle.on == false"},
-    {"at": 7332, "check": "her_wood.jobs.Workplace.working == false"},
+    {"at": 7332, "check": "her_wood.jobs.Workplace.working == 0"},
     {"at": 7332, "check": "tasked.toggle.Toggle.on == false"}
   ]
 }

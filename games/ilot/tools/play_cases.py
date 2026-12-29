@@ -363,7 +363,7 @@ def the_task_of_resting(gerun):
     slowly(p, "her_wood.jobs.Workplace.working", bool, 4000)
     asks(p, "rest")
     p.then(f"tasked.{ON} == false").wait(3000)
-    return p.then("her_wood.jobs.Workplace.working == false").then(f"tasked.{ON} == false").written()
+    return p.then("her_wood.jobs.Workplace.working == 0").then(f"tasked.{ON} == false").written()
 
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}
