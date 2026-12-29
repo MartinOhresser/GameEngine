@@ -174,8 +174,8 @@ def sea(start_z):
 def rainwater():
     """A canvas on four poles, over a barrel."""
     part = {"transform3d.Position": {}}
-    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"leaf": 8, "rope": 2}], [
-        *stakes(1.4, 1.4), modelled("boards", "tas_planches_b", 1, 1),
+    return site("rainwater", (3.2, 3.2), 2, 4, [{"stick": 6}, {"leaf": 8, "rope": 2}], [
+        *stakes(1.4, 1.4), modelled("sticks", "tas_batons_b", 1, 1),
         entity("catcher", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
             "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},

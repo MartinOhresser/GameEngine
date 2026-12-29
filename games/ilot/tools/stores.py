@@ -13,11 +13,11 @@ import tasks
 from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
-STRONG = 50                         # kilos one can carry
+STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
 CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
-TOOLS = ("axe", "pick", "mallet", "rod")      # one of each at hand, the others in the stores
+TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
 WEEK = 14                           # what the great fire asks to have put by: a meal a day for two
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
 WORDS = {                           # said here until words_home.py says it
@@ -30,7 +30,7 @@ WORDS = {                           # said here until words_home.py says it
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
     "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
     "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
-    "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"),
+    "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"), "do.takes_saw": ("Prendre la scie", "Take the saw"),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
 LEFT, ROLLS = (240, 480), (420, 720)     # seconds before the sea leaves another stick, and another stone
@@ -52,7 +52,7 @@ def carried():
     return {"schema_version": 1, "name": "carried", "components": {
         **tag("carried"), "reserve.Load": {"max": STRONG, "step": 1, "refused_action": "too_loaded"}}, "parts": [
         *[stock(kind, kind, counts("carried_many") if kind in KEPT else {}, unit_weight=KILOS.get(kind, 0)) for kind in CARRIED],
-        *[stock(f"tool_{tool}", tool, floor=1) for tool in TOOLS]]}
+        *[stock(f"tool_{tool}", tool, floor=1) for tool in TOOLS], stock("backpack", "backpack", max=1)]}
 
 
 LOADS = {"wood": 1, "stick": 5, "plank": 4, "stone": 4, "leaf": 8, "rope": 2, "coconut": 1, "dried": 1}      # taken at a press
@@ -80,6 +80,7 @@ def kept():
     return [
         {"name": "carried", "prefab": "carried"}, {"name": "stores", "prefab": "stores"},
         *doors(), *[entity(None, press(f"took_{kind}", "unstocked")) for kind in (*KEPT, *TOOLS)], total("carried_many"), flag("has_stores", "stored"),
+        entity(None, on("backpack_made", "carried", "reserve.Load.max", WITH_A_BACKPACK)),
         # What is put by to eat, as a number, and as the stock that a recipe asks for.
         entity("food_stored", tag("food_stored"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "food_stored"}}),
         stock("food", "food", {"stats.Value": {"field": AMOUNT, "stat": "food_stored"}}),
@@ -141,7 +142,8 @@ def depot(up, half):
     return made
 
 
-SPARES = {"axe": "hachette_pierre", "pick": drawn("pioche", ("hachette_pierre", 1))[0], "mallet": "maillet", "rod": "canne_peche"}
+SPARES = {"axe": "hachette_pierre", "pick": drawn("pioche", ("hachette_pierre", 1))[0], "mallet": "maillet", "rod": "canne_peche",
+          "saw": drawn("scie", ("hachette_pierre", 1))[0]}
 
 
 # ------------------------------------------------------------------------------------- the dryer

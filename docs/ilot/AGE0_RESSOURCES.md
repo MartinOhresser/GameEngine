@@ -22,11 +22,14 @@ Martin a rejoué l'âge 0 (« le jeu est vraiment assez bien ») et change ces r
 - **L'eau de la source rend toujours malade. Seule l'eau de pluie est saine**, celle du récupérateur.
 - **La gourde se remplit quand on la tient en main**, à la source comme au récupérateur. Sans elle, on boit sur place.
 - Le **récupérateur** s'ouvre dès qu'on sait faire une corde, sans attendre Maëlle ni l'établi : des bâtons, des feuilles et des cordes *(réglage : 6, 8 et 2)*. C'est la seule eau saine : il ne doit pas venir tard.
+- **On marche dans le bassin de la source** : on y descend et on en ressort à pied, sans sauter, avec de l'eau aux mollets *(réglage)* et des bruits de pas dans l'eau. Seuls le rocher et les pierres du bord arrêtent, là où on les voit.
 - Plus tard dans les âges, un ouvrage à la source pourra purifier son eau sur place.
 
 ### Manger
 - **On mange n'importe où ce qu'on tient en main** : plus besoin d'être au camp. La souche où l'on s'asseyait pour manger disparaît.
 - **Près d'un feu allumé, un poisson ou un coquillage cru tenu en main peut aussi se poser sur le feu.** Cuit, on le reprend en main. Cru, il nourrit peu ; cuit, il nourrit bien.
+- **La broche est une amélioration du feu de camp, pas un objet** (Martin, 29 décembre). Elle se choisit dans le carnet et **ne se place que sur un feu existant** qui n'en a pas encore ; elle se bâtit comme le feu *(réglage : 3 bâtons)*. Elle ne se porte pas, ne se tient pas en main et ne se jette pas. **Elle ne se détruit pas seule : détruire l'un détruit les deux**, et rend une part des deux coûts.
+- **Le poisson cuit sur la broche** ; un coquillage se pose directement au bord du feu, avec ou sans broche *(réglage)*. Sans broche, poisson en main près du feu, le jeu dit ce qui manque.
 - **Noix de coco** : entière, elle ne se mange pas, et le personnage le dit. On la jette par terre, **un coup de hachette l'ouvre**, on la ramasse et on la mange. Celles qui sont déjà par terre s'ouvrent pareil.
 - **Se rangent au stock** : noix de coco entières et poisson séché. **Ne se rangent pas** : poisson cru ou cuit, coquillages crus ou cuits, noix de coco ouvertes. Le jeu répond : « Ce ne sont pas des aliments qui se gardent longtemps. »
 
