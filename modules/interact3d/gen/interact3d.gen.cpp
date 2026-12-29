@@ -334,6 +334,36 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.fall = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "above") {
             component.above = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lean") {
+            component.lean = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "leaves") {
+            component.leaves = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "seconds") {
+            component.seconds = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "arc") {
+            component.arc = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "turns") {
+            component.turns = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "down_action") {
+            component.down_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "flying") {
+            component.flying = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "elapsed") {
+            component.elapsed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_x") {
+            component.start_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_y") {
+            component.start_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_z") {
+            component.start_z = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "end_x") {
+            component.end_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "end_y") {
+            component.end_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "end_z") {
+            component.end_z = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "facing") {
+            component.facing = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -359,6 +389,51 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "above") {
         return ::ge::app::Scalar{static_cast<double>(component->above)};
+    }
+    if (field == "lean") {
+        return ::ge::app::Scalar{static_cast<double>(component->lean)};
+    }
+    if (field == "leaves") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->leaves)};
+    }
+    if (field == "seconds") {
+        return ::ge::app::Scalar{static_cast<double>(component->seconds)};
+    }
+    if (field == "arc") {
+        return ::ge::app::Scalar{static_cast<double>(component->arc)};
+    }
+    if (field == "turns") {
+        return ::ge::app::Scalar{static_cast<double>(component->turns)};
+    }
+    if (field == "down_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->down_action)};
+    }
+    if (field == "flying") {
+        return ::ge::app::Scalar{static_cast<bool>(component->flying)};
+    }
+    if (field == "elapsed") {
+        return ::ge::app::Scalar{static_cast<double>(component->elapsed)};
+    }
+    if (field == "start_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_x)};
+    }
+    if (field == "start_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_y)};
+    }
+    if (field == "start_z") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_z)};
+    }
+    if (field == "end_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->end_x)};
+    }
+    if (field == "end_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->end_y)};
+    }
+    if (field == "end_z") {
+        return ::ge::app::Scalar{static_cast<double>(component->end_z)};
+    }
+    if (field == "facing") {
+        return ::ge::app::Scalar{static_cast<double>(component->facing)};
     }
     return std::nullopt;
 }
@@ -390,10 +465,70 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->above = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "lean") {
+        component->lean = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "leaves") {
+        component->leaves = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "seconds") {
+        component->seconds = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "arc") {
+        component->arc = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "turns") {
+        component->turns = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "down_action") {
+        component->down_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "flying") {
+        component->flying = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "elapsed") {
+        component->elapsed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_x") {
+        component->start_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_y") {
+        component->start_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_z") {
+        component->start_z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "end_x") {
+        component->end_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "end_y") {
+        component->end_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "end_z") {
+        component->end_z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "facing") {
+        component->facing = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_3_fields{{{"from", "u32", "tag", false}, {"distance", "f32", "", false}, {"spread", "f32", "", false}, {"fall", "f32", "", false}, {"above", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 20> component_3_fields{{{"from", "u32", "tag", false}, {"distance", "f32", "", false}, {"spread", "f32", "", false}, {"fall", "f32", "", false}, {"above", "f32", "", false}, {"lean", "f32", "", false}, {"leaves", "u32", "tag", false}, {"seconds", "f32", "", false}, {"arc", "f32", "", false}, {"turns", "f32", "", false}, {"down_action", "u32", "action", false}, {"flying", "bool", "", false}, {"elapsed", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"start_z", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"end_z", "f32", "", false}, {"facing", "f32", "", false}}};
 
 template <typename T>
 std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) {
@@ -403,7 +538,7 @@ std::span<const ::ge::ecs::Entity> entities_with(const ::ge::ecs::World& world) 
 constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Usable", true, component_0_fields, insert_component_0, read_component_0, write_component_0, &entities_with<Usable>}, {"Aim", true, component_1_fields, insert_component_1, read_component_1, write_component_1, &entities_with<Aim>}, {"Prompt", false, component_2_fields, insert_component_2, read_component_2, write_component_2, &entities_with<Prompt>}, {"PutDown", false, component_3_fields, insert_component_3, read_component_3, write_component_3, &entities_with<PutDown>}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "tag.Tag"};
-constexpr std::array<std::string_view, 3> system_0_writes{"interact3d.PutDown", "transform3d.Position", "transform3d.Rotation"};
+constexpr std::array<std::string_view, 5> system_0_writes{"interact3d.PutDown", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 12> system_1_reads{"interact3d.Aim", "interact3d.Usable", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled", "tag.Tag"};
 constexpr std::array<std::string_view, 2> system_1_writes{"interact3d.Aim", "interact3d.Usable"};
 constexpr std::array<std::string_view, 3> system_2_reads{"interact3d.Aim", "interact3d.Usable", "interact3d.Prompt"};

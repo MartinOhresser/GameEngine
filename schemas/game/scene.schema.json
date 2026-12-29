@@ -5244,6 +5244,55 @@
                   },
                   "above": {
                     "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
+                  },
+                  "leaves": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seconds": {
+                    "type": "number"
+                  },
+                  "arc": {
+                    "type": "number"
+                  },
+                  "turns": {
+                    "type": "number"
+                  },
+                  "down_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "flying": {
+                    "type": "boolean"
+                  },
+                  "elapsed": {
+                    "type": "number"
+                  },
+                  "start_x": {
+                    "type": "number"
+                  },
+                  "start_y": {
+                    "type": "number"
+                  },
+                  "start_z": {
+                    "type": "number"
+                  },
+                  "end_x": {
+                    "type": "number"
+                  },
+                  "end_y": {
+                    "type": "number"
+                  },
+                  "end_z": {
+                    "type": "number"
+                  },
+                  "facing": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

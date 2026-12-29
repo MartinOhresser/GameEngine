@@ -2,11 +2,14 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/core/height_field.hpp"
+#include "ge/core/math3d.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/interact3d/interact3d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -14,7 +17,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -322,4 +328,77 @@ TEST_CASE("interact3d: what is put down waits for whoever drops it") {
     scene.app.run_frames(2);
     CHECK(scene.app.world().has<interact3d::PutDown>(thing));
     CHECK(scene.app.world().get<transform3d::Position>(thing)->x == 5.0F);
+}
+
+TEST_CASE("interact3d: what leaves a hand is seen going to its place, and used only there") {
+    Scene scene;
+    auto& world = scene.app.world();
+    CHECK(world.insert(scene.eye, tag::Tag{0U}));
+    const Entity hand = world.spawn();
+    CHECK(world.insert(hand, tag::Tag{1U}));
+    CHECK(world.insert(hand, transform3d::Position{0.3F, 1.4F, -0.5F}));
+    const Entity floor = world.spawn();
+    CHECK(world.insert(floor, transform3d::Position{0.0F, -0.5F, 0.0F}));
+    CHECK(world.insert(floor, collision3d::Box{8.0F, 1.0F, 8.0F}));
+    CHECK(world.insert(floor, collision3d::Solid{}));
+    const Entity thing = world.spawn();
+    CHECK(world.insert(thing, transform3d::Position{}));
+    CHECK(world.insert(thing, transform3d::Rotation{}));
+    interact3d::PutDown how;
+    how.from = 0U;
+    how.leaves = 1U;
+    how.distance = 1.5F;
+    how.seconds = 0.5F;
+    how.arc = 0.5F;
+    how.turns = 1.0F;
+    how.down_action = opened;
+    CHECK(world.insert(thing, how));
+    const auto near = [](float a, float b) { return std::abs(a - b) < 0.02F; };
+    const auto at = [&world, thing] { return *world.get<transform3d::Position>(thing); };
+    scene.app.run_frames(1);
+    CHECK(near(at().x, 0.3F));
+    CHECK(near(at().y, 1.4F));
+    CHECK(near(at().z, -0.5F));
+    CHECK(world.has<transform2d::Disabled>(thing));
+    world.get<transform3d::Position>(hand)->x = 5.0F; // it left already
+    scene.app.run_frames(15);                         // halfway
+    CHECK(near(at().x, 0.15F));
+    CHECK(near(at().y, 1.2F));
+    CHECK(near(at().z, -1.0F));
+    CHECK(near(std::abs(world.get<transform3d::Orientation>(thing)->x), 1.0F)); // upside down
+    scene.app.run_frames(16);
+    CHECK(near(at().x, 0.0F));
+    CHECK(near(at().y, 0.0F));
+    CHECK(near(at().z, -1.5F));
+    CHECK(near(std::abs(world.get<transform3d::Orientation>(thing)->w), 1.0F));
+    CHECK(!world.has<transform2d::Disabled>(thing));
+    CHECK(!world.has<interact3d::PutDown>(thing));
+}
+
+TEST_CASE("interact3d: what is put down lies on the ground of the world, and leans with it") {
+    Scene scene;
+    auto& world = scene.app.world();
+    CHECK(world.insert(scene.eye, tag::Tag{0U}));
+    // A slope that goes up by one for two, away from the eye.
+    transform3d::Ground ground;
+    ground.reliefs.push_back({scene.eye, std::make_shared<const ge::HeightField>(
+                                             -10.0F, -10.0F, 20.0F, 2U, 2U,
+                                             std::vector<float>{5.0F, 5.0F, -5.0F, -5.0F})});
+    world.insert_resource(std::move(ground));
+    const Entity thing = world.spawn();
+    CHECK(world.insert(thing, transform3d::Position{}));
+    CHECK(world.insert(thing, transform3d::Rotation{}));
+    interact3d::PutDown how;
+    how.from = 0U;
+    how.distance = 1.5F;
+    how.above = 0.1F;
+    how.lean = 1.0F;
+    CHECK(world.insert(thing, how));
+    scene.app.run_frames(1);
+    CHECK(std::abs(world.get<transform3d::Position>(thing)->y - 0.85F) < 0.01F);
+    const auto& turned = *world.get<transform3d::Orientation>(thing);
+    const ge::Vec3 up =
+        ge::rotate(ge::Quat{turned.x, turned.y, turned.z, turned.w}, {0.0F, 1.0F, 0.0F});
+    CHECK(std::abs(up.y - 0.894F) < 0.01F);
+    CHECK(std::abs(up.z - 0.447F) < 0.01F);
 }

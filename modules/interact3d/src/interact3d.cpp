@@ -16,10 +16,11 @@
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <numbers>
 #include <optional>
@@ -125,8 +126,8 @@ double number_needed(ecs::World& world, ecs::Entity target, const Usable& usable
     return now.has_value() ? app::scalar_as<double>(*now) : 0.0;
 }
 
-/// How much of the value of `target` a use takes, nothing when it is refused: all of it when what it
-/// needs is there; with needs_each, as many whole units as there is room for.
+/// How much of the value of `target` a use takes, nothing when it is refused: all of it when what
+/// it needs is there; with needs_each, as many whole units as there is room for.
 std::optional<float> taken_by_a_use(ecs::World& world, ecs::Entity target, const Usable& usable) {
     if (usable.needs_field == 0xFFFFFFFFU) {
         return usable.value;
@@ -236,45 +237,126 @@ Vec3 put_from(const ecs::World& world, Vec3 start, Vec3 way, const PutDown& put)
         far = std::clamp(wall->distance - margin, 0.0F, far);
     }
     Vec3 at = start + (way * far);
+    // What it comes down onto: the first Solid under it, or the ground of the world over that.
+    std::optional<float> under;
     if (const auto floor =
             collision3d::raycast(world, at, Vec3{0.0F, -1.0F, 0.0F}, put.fall, solid)) {
-        at.y -= floor->distance;
-        at.y += put.above;
+        under = at.y - floor->distance;
+    }
+    if (const auto ground = transform3d::ground_height(world, at.x, at.z)) {
+        under = std::max(under.value_or(*ground), *ground);
+    }
+    if (under.has_value()) {
+        at.y = *under + put.above;
     }
     return at;
+}
+
+/// Turned to `yaw`, and leaning with the ground at `at` by the share `lean` of its slope.
+Quat lying(const ecs::World& world, Vec3 at, float yaw, float lean) {
+    const Quat own = Quat::euler_degrees(yaw, 0.0F, 0.0F);
+    if (lean <= 0.0F) {
+        return own;
+    }
+    const Vec3 up = transform3d::ground_normal(world, at.x, at.z);
+    const float slope = math::acos(std::clamp(up.y, -1.0F, 1.0F)) * std::min(lean, 1.0F);
+    const Vec3 axis{up.z, 0.0F, -up.x};
+    return length(axis) <= 1e-5F ? own : Quat::axis_angle(axis / length(axis), slope) * own;
+}
+
+/// Turns `entity`: its Orientation when it has one or must lean or turn over, else its Rotation.
+void turn(ecs::World& world, ecs::Entity entity, Quat turned, float yaw, bool tilted) {
+    if (auto* rotation = world.get<transform3d::Rotation>(entity); rotation != nullptr) {
+        rotation->yaw = yaw;
+        if (!tilted && !world.has<transform3d::Orientation>(entity)) {
+            return;
+        }
+    } else if (!tilted) {
+        return;
+    }
+    static_cast<void>(
+        world.insert(entity, transform3d::Orientation{turned.x, turned.y, turned.z, turned.w}));
+}
+
+/// Chooses where `entity` will lie, and where it leaves from when it is to be seen going there.
+/// False while nobody drops it.
+bool choose_place(ecs::World& world, ecs::Entity entity, PutDown& put) {
+    const ecs::Entity from = tag::find(world, put.from);
+    const auto* start = from.is_null() ? nullptr : world.get<transform3d::Position>(from);
+    if (start == nullptr) {
+        return false;
+    }
+    const Vec3 front = rotate(transform3d::orientation_of(world, from), Vec3{0.0F, 0.0F, -1.0F});
+    const float yaw = math::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
+    auto* random = world.resource<Random>();
+    const float aside = random == nullptr || put.spread <= 0.0F
+                            ? 0.0F
+                            : put.spread * ((random->unit_float() * 2.0F) - 1.0F);
+    put.facing = yaw + aside;
+    const Vec3 way = rotate(Quat::euler_degrees(put.facing, 0.0F, 0.0F), Vec3{0.0F, 0.0F, -1.0F});
+    const Vec3 end = put_from(world, transform3d::vec(*start), way, put);
+    put.end_x = end.x;
+    put.end_y = end.y;
+    put.end_z = end.z;
+    const ecs::Entity leaves = tag::find(world, put.leaves);
+    const auto* hand = leaves.is_null() ? nullptr : world.get<transform3d::Position>(leaves);
+    put.flying = hand != nullptr && put.seconds > 0.0F;
+    if (put.flying) {
+        put.start_x = hand->x;
+        put.start_y = hand->y;
+        put.start_z = hand->z;
+        static_cast<void>(world.insert(entity, transform2d::Disabled{}));
+    }
+    return true;
+}
+
+/// Puts `entity` where it is on its way (`share`: 0 as it leaves, 1 where it lies).
+void go_to(ecs::World& world, ecs::Entity entity, const PutDown& put, float share) {
+    const Vec3 start{put.start_x, put.start_y, put.start_z};
+    const Vec3 end{put.end_x, put.end_y, put.end_z};
+    Vec3 at = share >= 1.0F ? end : start + ((end - start) * share);
+    at.y += 4.0F * put.arc * share * (1.0F - share);
+    auto& position = *world.get<transform3d::Position>(entity);
+    position.x = at.x;
+    position.y = at.y;
+    position.z = at.z;
+    Quat turned = lying(world, end, put.facing, put.lean);
+    if (share < 1.0F && put.turns != 0.0F) {
+        // Head over heels, forwards, and flat again as it lands.
+        const Vec3 across =
+            rotate(Quat::euler_degrees(put.facing, 0.0F, 0.0F), Vec3{1.0F, 0.0F, 0.0F});
+        turned = Quat::axis_angle(across,
+                                  2.0F * std::numbers::pi_v<float> * put.turns * (1.0F - share)) *
+                 turned;
+    }
+    turn(world, entity, turned, put.facing, put.lean > 0.0F || (put.flying && put.turns != 0.0F));
 }
 
 } // namespace
 
 void put_down(ecs::World& world) {
+    const float step = world.resource<app::Time>()->fixed_delta;
     std::vector<std::pair<ecs::Entity, PutDown>> waiting;
     world.each<const PutDown, const transform3d::Position>(
         [&waiting](ecs::Entity entity, const PutDown& put, const transform3d::Position& /*at*/) {
             waiting.emplace_back(entity, put);
         });
-    for (const auto& [entity, put] : waiting) {
-        const ecs::Entity from = tag::find(world, put.from);
-        const auto* start = from.is_null() ? nullptr : world.get<transform3d::Position>(from);
-        if (start == nullptr) {
+    for (auto& [entity, put] : waiting) {
+        if (put.flying) {
+            put.elapsed += step;
+        } else if (!choose_place(world, entity, put)) {
             continue;
         }
-        const Vec3 front =
-            rotate(transform3d::orientation_of(world, from), Vec3{0.0F, 0.0F, -1.0F});
-        const float yaw = math::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
-        auto* random = world.resource<Random>();
-        const float aside = random == nullptr || put.spread <= 0.0F
-                                ? 0.0F
-                                : put.spread * ((random->unit_float() * 2.0F) - 1.0F);
-        const Vec3 way =
-            rotate(Quat::euler_degrees(yaw + aside, 0.0F, 0.0F), Vec3{0.0F, 0.0F, -1.0F});
-        const Vec3 at = put_from(world, transform3d::vec(*start), way, put);
-        auto& position = *world.get<transform3d::Position>(entity);
-        position.x = at.x;
-        position.y = at.y;
-        position.z = at.z;
-        if (auto* turned = world.get<transform3d::Rotation>(entity); turned != nullptr) {
-            turned->yaw = yaw + aside;
+        const float share = put.flying ? std::min(put.elapsed / put.seconds, 1.0F) : 1.0F;
+        go_to(world, entity, put, share);
+        if (share < 1.0F) {
+            *world.get<PutDown>(entity) = put;
+            continue;
         }
+        if (put.flying) {
+            static_cast<void>(world.remove<transform2d::Disabled>(entity));
+        }
+        raise(world, put.down_action);
         static_cast<void>(world.remove<PutDown>(entity));
     }
 }
