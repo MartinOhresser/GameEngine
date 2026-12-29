@@ -300,7 +300,7 @@
         "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
         "collision3d.Sphere": {"radius": 1.0},
         "interact3d.Usable": {"prompt": "do.hang", "action": "hangs_3", "range": 4},
-        "toggle.ActiveBy": {"toggle": "rack_free_3", "also": "some_dried_3", "also_inverse": true}
+        "toggle.ActiveBy": {"toggle": "rack_free_3", "also": "rack_dried_3", "also_inverse": true}
       }
     },
     {
@@ -310,7 +310,7 @@
         "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
         "collision3d.Sphere": {"radius": 1.0},
         "interact3d.Usable": {"prompt": "do.hang", "action": "rack_is_full", "range": 4},
-        "toggle.ActiveBy": {"toggle": "rack_full_3", "also": "some_dried_3", "also_inverse": true}
+        "toggle.ActiveBy": {"toggle": "rack_full_3", "also": "rack_dried_3", "also_inverse": true}
       }
     },
     {
@@ -320,7 +320,7 @@
         "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
         "collision3d.Sphere": {"radius": 1.0},
         "interact3d.Usable": {"prompt": "do.unhook", "action": "unhooks_3", "range": 4},
-        "toggle.ActiveBy": {"toggle": "some_dried_3"}
+        "toggle.ActiveBy": {"toggle": "rack_dried_3"}
       }
     },
     {

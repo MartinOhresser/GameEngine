@@ -71,7 +71,9 @@
       "name": "fish",
       "components": {
         "tag.Tag": {"tag": "fish"},
-        "reserve.Reserve": {"kind": "fish", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.5}
+        "reserve.Reserve": {"kind": "fish", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.5},
+        "stats.Modifier": {"stat": "carried_fresh"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
       }
     },
     {
@@ -87,7 +89,9 @@
       "name": "shell",
       "components": {
         "tag.Tag": {"tag": "shell"},
-        "reserve.Reserve": {"kind": "shell", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.1}
+        "reserve.Reserve": {"kind": "shell", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.1},
+        "stats.Modifier": {"stat": "carried_fresh"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
       }
     },
     {

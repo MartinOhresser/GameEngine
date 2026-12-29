@@ -358,7 +358,7 @@ def shelter():
         inside("shelter", (3.4, 2.2, 2.6), 2),
         entity("nap", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.7, 0), "collision3d.Sphere": {"radius": 1.1},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("shelter_up", False, "may_rest")),
-        *stores.depot("shelter_up", 2.6),
+        *stores.depot("shelter"),
     ], "shelter_built")
 
 
@@ -384,7 +384,7 @@ def ramp(first, wide, top, foot, thick=0.3):
 
 
 def cabin():
-    """A home: its floor, its frame, its walls and its roof, the light in it, and where one sleeps. The stores are before it."""
+    """A home: its floor, its frame, its walls and its roof, the light in it, and where one sleeps."""
     # The floor goes on as a porch, whose rail leaves the way of the steps; these go on in the sand, for a door that looks
     # down the slope (tools/models/age0.py: hut_steps).
     floor = [wall(1, (0, 0.3, 0.45), (4.2, 0.8, 4.3)), ramp(1, 1.2, (0.7, 2.6), (-0.42, 3.96))]
@@ -406,7 +406,7 @@ def cabin():
         entity("rest", part, {
             "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("may_rest", False, "cabin_up")),
-        *stores.depot("cabin_up", 2.9),
+        *stores.depot("cabin"),
     ], "cabin_built")
 
 
@@ -416,7 +416,7 @@ CABIN = (5.2, 5.4)
 def home(name):
     """What goes with every place to sleep in: it stands or not, one is in it or not, and looks out of it on waking."""
     return [
-        flag(f"{name}_up", f"{name}_built", f"{name}_down"), flag(f"in_{name}", f"{name}_entered", f"{name}_left"),
+        *stores.keeping(name), flag(f"{name}_up", f"{name}_built", f"{name}_down"), flag(f"in_{name}", f"{name}_entered", f"{name}_left"),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_entered", 1, 1e6, once=False)),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_left", -1, 0, once=False)),
         entity(None, press(f"{name}_down", f"{name}_left")), *hunger.looking_out(name),

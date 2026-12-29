@@ -100,6 +100,7 @@
     "do.takes_mallet": "Prendre le maillet",
     "do.takes_rod": "Prendre la canne",
     "do.takes_saw": "Prendre la scie",
+    "say.not_kept": "Ce ne sont pas des aliments qui se gardent longtemps.",
     "say.nothing_to_store": "Je n'ai rien à y mettre.",
     "book.tools": "Outils",
     "book.buildings": "Bâtiments",

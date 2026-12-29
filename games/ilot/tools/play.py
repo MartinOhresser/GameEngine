@@ -1003,7 +1003,7 @@ def hangs_up(p):
         fishes(p, 3)
         p.go(x, z, 1.9)
         aim = lambda: p.look(x, ground(x, z) + 1.1, z).wait(4)
-        while p.see("on_rack_1.rules.Number.value") and not p.is_on("some_dried_1"):
+        while p.see("on_rack_1.rules.Number.value") and not p.is_on("rack_dried_1"):
             p.waited += 60
             p.wait(60)
         for _ in range(6):      # takes down what is dry, hangs up what is not
@@ -1016,7 +1016,7 @@ def puts_by(p):
     while p.see("food_stored.rules.Number.value") < 14:
         cares(p)
         x, z = p.stands["dryer"]
-        if p.is_on("some_dried_1"):
+        if p.is_on("rack_dried_1"):
             p.go(x, z, 1.9).look(x, ground(x, z) + 1.1, z).wait(4)
             for _ in range(5):
                 p.press("use", 2, 16)
