@@ -122,7 +122,7 @@ Trois icônes nouvelles, à côté du stock, sans un mot : les **habitants**, le
 
 ## Ce que l'âge 1 ne fait pas
 
-Ni monnaie, ni troc, ni jauge de bonheur, ni combat. Le guetteur et la palissade du tableau attendent l'âge 2, avec la tour de guet : à l'âge 1, rien ne menace encore l'île, et une défense inutile serait une corvée. Le « bijou », les vêtements et le four à pain (il n'y a pas de blé) attendent aussi.
+Ni monnaie, ni troc, ni jauge de bonheur, ni combat. Le guetteur et la palissade du tableau attendent l'âge 2, avec la tour de guet : à l'âge 1, rien ne menace encore l'île, et une défense inutile serait une corvée. Les vêtements et le pain (il n'y a pas de blé) attendent aussi.
 
 ## Les questions pour Martin
 
