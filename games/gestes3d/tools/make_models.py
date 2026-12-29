@@ -62,19 +62,22 @@ def rod_handle(v):
     return m
 
 
-def open_hand(gen, side):
+def open_hand(gen, side, flat=False):
     """An open hand, palm up, hollowed to hold something: the right one with side 1, the left one with -1.
-    The middle of the palm is at the origin, the fingers go towards -z, the forearm back and down."""
+    The middle of the palm is at the origin, the fingers go towards -z, the forearm back and down. flat: the fingers
+    straight and the thumb aside, for what is too long or too wide to stand in the hollow: nothing rises above FLAT."""
     flesh = [pieces.icosphere(1.0, 1).at(T.scale(0.042, 0.017, 0.05)).at(T.translate(0, -0.018, 0.004)),
              # the ball of the thumb, and the edge of the hand across from it
              pieces.icosphere(1.0, 1).at(T.scale(0.02, 0.018, 0.034)).at(T.translate(side * 0.03, -0.01, 0.018)),
              pieces.icosphere(1.0, 1).at(T.scale(0.014, 0.015, 0.036)).at(T.translate(-side * 0.032, -0.011, 0.012))]
     for k in range(4):
         x, long = side * (0.0295 - k * 0.0195), (0.92, 1.0, 0.95, 0.8)[k]
-        path = [(x, -0.017, -0.03), (x * 1.03, -0.012, -0.03 - 0.034 * long), (x, 0.006, -0.03 - 0.061 * long),
+        path = [(x * (1 + 0.05 * i), -0.017 + 0.003 * i, -0.03 - 0.0235 * i * long) for i in range(5)] if flat else [(x, -0.017, -0.03), (x * 1.03, -0.012, -0.03 - 0.034 * long), (x, 0.006, -0.03 - 0.061 * long),
                 (x * 0.94, 0.029, -0.03 - 0.07 * long), (x * 0.9, 0.043, -0.03 - 0.066 * long)]
         flesh.append(pieces.sweep(path, [0.0113 * f for f in (1.1, 1.05, 1.0, 0.9, 0.7)], sides=6))
     thumb = [(0.03, -0.012, 0.03), (0.051, -0.003, 0.006), (0.058, 0.016, -0.014), (0.053, 0.033, -0.026)]
+    if flat:
+        thumb = [(0.03, -0.012, 0.03), (0.056, -0.011, 0.014), (0.076, -0.008, -0.004), (0.088, -0.005, -0.022)]
     flesh.append(pieces.sweep([(side * x, y, z) for x, y, z in thumb], (0.019, 0.0155, 0.0125, 0.009), sides=6))
     wrist, way = np.array((0.0, -0.019, 0.042)), np.array((side * 0.3, -0.42, 0.86))
     way /= np.linalg.norm(way)
@@ -90,11 +93,27 @@ def open_hand(gen, side):
 @kit.model("hand_open", variants=2, ground=None, tags=("hand", "in_view"))
 def hand_open(v):
     """A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow
-    (socket_palm), or lies across it (socket_across, its length from side to side)."""
+    (socket_palm; socket_cup for what is round and just fits, between the thumb and the fingers), or lies across it
+    (socket_across, its length from side to side)."""
     m = Model("hand_open")
     put(m.child("hand"), open_hand(v.gen, 1 if v.index == 0 else -1))
     m.socket("palm", T.translate(0, -0.006, -0.012))
+    m.socket("cup", T.translate(0, 0.003, -0.012))
     m.socket("across", T.translate(0, -0.006, -0.02), T.rotate_y(math.pi / 2))
+    return m
+
+
+FLAT = 0.0095     # how high the flat hand rises
+
+
+@kit.model("hand_flat", variants=2, ground=None, tags=("hand", "in_view"))
+def hand_flat(v):
+    """A flat hand, palm up, its thumb aside: a the right one, b the left one. What it holds lies on it
+    (socket_palm), or across it (socket_across, its length from side to side)."""
+    m = Model("hand_flat")
+    put(m.child("hand"), open_hand(v.gen, 1 if v.index == 0 else -1, flat=True))
+    m.socket("palm", T.translate(0, FLAT, -0.02))
+    m.socket("across", T.translate(0, FLAT, -0.02), T.rotate_y(math.pi / 2))
     return m
 
 
