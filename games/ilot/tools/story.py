@@ -13,6 +13,7 @@ import ambiance
 import atmosphere
 import beginning
 import book
+import cook
 import copies
 import days
 import ending
@@ -99,14 +100,21 @@ def places(start):
 
 WORDS = {       # said here until words_home.py says it
     "do.log": ("Ramasser les rondins", "Pick up the logs"), "do.fronds": ("Ramasser les feuilles", "Pick up the leaves"),
-    "do.saw": ("Scier un rondin", "Saw a log"), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
+    "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"),
+    "help.held_nut": ("{key:drop_item} : jeter, puis un coup de hachette l'ouvre     {key:next_tool} : changer",
+                      "{key:drop_item}: drop, then a blow of the hatchet opens it     {key:next_tool}: change"),
+    "say.log_not_held": ("Un rondin en main, et je le pose là.", "With a log in my hands, I can lay it there."),
+    "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
+    "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
+    "say.saw_broke": ("La scie a perdu ses dernières dents.", "The saw has lost its last teeth."),
+    "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
 }
 HERE = (0, 0)       # the middle of the fire, for all that is on it, by it and over it
 
 
 def hearth():
     """All that belongs to one fire, wherever the player lays it: a spark that is rubbed for, then flames that cook and that keep
-    the night away, the pot, the spit, the shellfish opened there, the rain on it, and where one wakes by it."""
+    the night away, what is cooked there (cook.py), the rain on it, and where one wakes by it."""
     burning = there_while("fire_lit", False, "fire_low", True)     # low: days.storm has its flames
     flames = ambiance.fire(HERE)
     for one in flames:
@@ -123,15 +131,11 @@ def hearth():
             bind(AMOUNT, "particles3d.Emitter.rate", "ember", out_high=26), there_while("fire_lit", inverse=True)),
         burst("first_flames", HERE, 0.3, "lights", 60, lifetime=0.9, speed=3, speed_spread=1.5, spread=70, gravity=1,
               size=0.09, end_size=0.02, glow=1.4, glow_end=1, **rgb(0xFFD070), **rgb(0xE0400E, "end_")),
-        # The pot or the spit: a fire has room for one of them. The pot is taken off a fire that is taken apart.
-        flag("hearth_taken", "hearth_takes", "hearth_frees", on=True), *[entity(None, press(start, does)) for start, does in (
-            ("fire_laid", "hearth_frees"), ("pot_taken", "hearth_frees"), ("pot_on", "hearth_takes"), ("spit_set", "hearth_takes"), ("fire_down", "hearth_takes"))],
-        entity(None, press("fire_down", "pot_taken"), while_on("pot_there")),
-        entity(None, watch("spit_place", "build3d.Mount.built", "spit_set", 1, 1, once=False)), *cooking(),
+        entity(None, watch("spit_place", "build3d.Mount.built", "spit_set", 1, 1, once=False)), *cook.rules(HERE),
         entity(None, spend("feed", "stick", 1, "fed", "no_wood")),
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
-        *beginning.meal(HERE), *water.boiling(HERE), *days.sinks(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE),
+        *days.sinks(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
         entity(None, bind("reserve.Reserve.fill", "sound.Loop.volume", "fire_life", "heard_fire", out_low=0.12)),
@@ -144,7 +148,7 @@ FIRE = (2.2, 2.2)
 def fire():
     """The camp fire: laid as soon as its sticks are there, without a blow; the hatchet scatters it."""
     made = site("fire", FIRE, 0.7, 0, [book.COSTS["fire"]], [
-        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *spit(),
+        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *cook.looks(),
         entity("spit_place", tag("spit_place"), {"build3d.Mount": {"kind": book.ADDED["spit"]}})], "fire_laid", tears="fire")
     hearth_model = next(one for one in made["parts"] if one.get("name") == "hearth")["components"]
     # What is done at it is all around it: a blow that meets that first is a blow on the fire.
@@ -163,7 +167,7 @@ def spit_site():
     zone = {"transform3d.Position": {}, "transform3d.Attach": {}, "collision3d.Sensor": {},
             "collision3d.Box": {"width": ground[0], "height": 1.6, "depth": ground[1]}}
     waits = modelled("spit_waits", "broche", 0, 0, opacity=0.35)
-    waits["components"]["transform3d.Attach"]["yaw"] = ACROSS
+    waits["components"]["transform3d.Attach"]["yaw"] = cook.ACROSS
     return {"schema_version": 1, "name": "spit", "components": {
         "transform3d.Position": {}, "transform3d.Rotation": {},
         "build3d.Site": {"stages": 1, "work": 0, "width": ground[0], "depth": ground[1], "supplied_action": "supplied",
@@ -172,81 +176,17 @@ def spit_site():
         "parts": [*needs(price), entity("yard", zone, in_stage(0, 0)), waits, *heaps(ground, [price])]}
 
 
-COOKS = 25 * 60         # ticks a fish takes over the fire
-SPIT = 0.915            # how high it hangs, in metres
-ACROSS = -14            # degrees: how it is turned over the hearth
-ON_SPIT = {1: -0.25, 2: 0.25}   # the fish, along the spit
-
-
-def cooking():
-    """The spit the player builds over this fire, and two places on it: each fish browns there in plain sight,
-    over flames, and is eaten hot."""
-    made = [
-        flag("has_spit", "spit_set", "fire_down"),
-        flag("can_grill", "spit_opens", "spit_closes"), usable("grill", "grill", HERE, while_on("can_grill", False, "carries_fish"), radius=0.6),
-        flag("spit_loaded", "spit_full", "spit_has_room"),
-        *[entity(None, press(start, "spit_asks", 5)) for start in ("lights", "spit_set", *[f"eats_{one}" for one in ON_SPIT])],
-        entity(None, press("spit_asks", "spit_may"), while_on("has_spit", False, "fire_lit")),
-        entity(None, press("spit_may", "spit_opens"), while_on("spit_loaded", True)),
-        *[entity(None, press(start, "spit_closes")) for start in ("spit_full", "fire_out")],
-        number("spitted"), *[entity(None, add(f"{does}_{one}", "spitted", VALUE, by)) for does, by in (("puts", 1), ("eats", -1)) for one in ON_SPIT],
-        *[entity(None, watch("spitted", VALUE, told, low, high, once=False)) for told, low, high in (("spit_full", 2, 2), ("spit_has_room", 0, 1))],
-        entity(None, on("fire_down", "spitted", VALUE, 0)),
-        entity(None, spend("grill", "fish", 1, "grills")),
-        # The first goes on the free side.
-        entity(None, press("grills", "puts_1"), while_on("on_spit_1", True)),
-        entity(None, press("grills", "puts_2"), while_on("on_spit_1", False, "on_spit_2", True)),
-    ]
-    for one in ON_SPIT:
-        made += [
-            flag(f"on_spit_{one}", f"puts_{one}", f"eats_{one}"), flag(f"done_{one}", f"cooked_{one}", f"eats_{one}"),
-            *[entity(None, on("fire_down", what, "toggle.Toggle.on", 0)) for what in (f"on_spit_{one}", f"done_{one}")],
-            # What is left of it, in seconds: they only go by over flames.
-            entity(f"cooks_{one}", tag(f"cooks_{one}"), {"reserve.Reserve": {
-                "kind": "heat", "amount": 0, "fill": 0, "max": COOKS / 60, "drain": 1, "empty_action": f"cooked_{one}"}}, while_on("fire_lit", False, f"on_spit_{one}")),
-            entity(None, on(f"puts_{one}", f"cooks_{one}", AMOUNT, COOKS / 60)),
-            entity(None, press(f"cooked_{one}", "fish_ready")), entity(None, press(f"eats_{one}", "eats")),
-            *[entity(None, bind(AMOUNT, f"model3d.Model.{channel}", f"cooks_{one}", f"spit_fish_{one}", low=0.85 * COOKS / 60, high=0, out_low=255,
-                                out_high=brown)) for channel, brown in (("red", 226), ("green", 178), ("blue", 132))],
-        ]
-    return made
-
-
 def cooked():
-    """What is counted of it, over all the fires, and what the player has to cook."""
+    """What is counted of it, over all the fires."""
+    enough = 2
     return [
-        number("cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", len(ON_SPIT))),
-        entity(None, watch("cooked", VALUE, "done_fish", len(ON_SPIT)), during("fish")),
-        entity(None, add("fish_ready", "cooked", VALUE, 1)), entity(None, add("eats", "eaten", VALUE, 1)),
+        number("fish_cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", enough)),
+        entity(None, watch("fish_cooked", VALUE, "done_fish", enough), during("fish")),
+        entity(None, add("fish_ready", "fish_cooked", VALUE, 1)), entity(None, add("eats", "eaten", VALUE, 1)),
         # (what is only said of the first of the fires)
         flag("was_lit", "first_fire"), entity(None, press("lights", "first_fire"), while_on("was_lit", True)),
         *beginning.first_meal(),
     ]
-
-
-def spit():
-    """The parts of the spit over the hearth, and a place for each fish: it browns there, and is golden once it is done."""
-    part = {"transform3d.Position": {}}
-    parts = [entity(None, part, there_while("has_spit"), {
-        "transform3d.Attach": {"yaw": ACROSS}, "model3d.Model": {"model": "broche"}})]
-    for one, along in ON_SPIT.items():
-        hangs = {"transform3d.Attach": {**xyz(along, SPIT, 0), "yaw": ACROSS}}
-        parts += [
-            entity(f"spit_fish_{one}", part, hangs, tag(f"spit_fish_{one}"), {
-                "model3d.Model": {"model": "dorade_broche_crue"}}, there_while(f"on_spit_{one}", False, f"done_{one}", True)),
-            entity(None, part, hangs, {"model3d.Model": {"model": "dorade_broche_doree"}}, there_while(f"done_{one}")),
-            entity(None, part, {
-                "transform3d.Attach": {**xyz(along, SPIT + 0.1, 0), "yaw": ACROSS}, "particles3d.Emitter": {
-                    "rate": 0, "lifetime": 1.8, "speed": 0.6, "spread": 14, "size": 0.12, "end_size": 0.42, "size_spread": 0.35,
-                    "wind": 0.4, "wander": 0.2, "shape": 4, "appear": 0.2, "vanish": 0.2, "opacity": 0.2, "opacity_end": 0.0,
-                    **rgb(0xE8E2DA), **rgb(0xC8C4C2, "end_")}},
-                bind(AMOUNT, "particles3d.Emitter.rate", f"cooks_{one}", low=0.65 * COOKS / 60, high=0, out_high=18), there_while(f"on_spit_{one}", False, "fire_lit")),
-            entity(None, part, {
-                "transform3d.Attach": {**xyz(along, SPIT, 0), "yaw": ACROSS}, "collision3d.Sphere": {"radius": 0.3},
-                "interact3d.Usable": {"prompt": "do.eat", "action": f"eats_{one}"}}, while_on(f"done_{one}"))]
-    for one in parts:
-        one["components"].update({"transform2d.Hidden": {}} if "toggle.ShownBy" in one["components"] else {})
-    return parts
 
 
 def ropes(at, wreck):
@@ -442,40 +382,65 @@ def home(name):
 
 
 def bench():
-    """Where a log becomes planks, that lie in a pile on the ground at its end until they are taken."""
+    """Where a log laid across it is sawn into planks, that fall in a pile on the ground at its end until they are taken."""
     part, pile_at = {"transform3d.Position": {}}, 1.32
-    model, scale = drawn("etabli", ("table_a", 1.15))
+    model, scale = drawn("etabli_nu", drawn("etabli", ("table_a", 1.15)))      # (the log it is drawn with comes and goes)
+    log, large = drawn("rondin_etabli", ("rondin", 1.15))
     pile, small = drawn("tas_planches_a", ("tas_planches_a", 0.6))
 
     def use(prompt, action, x, *when, up=0.95, wide=0.55):
         return entity(None, part, {"transform3d.Attach": xyz(x, up, 0), "collision3d.Sphere": {"radius": wide}, "interact3d.Usable": {
-            "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when))
+            "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when), {"transform2d.Disabled": {}})
 
     return site("bench", BENCH, 1.2, 4, [book.COSTS["bench"]], [
         *stakes(1.0, 0.6), modelled("top", model, 1, None, scale=scale),
         piece("legs", 1, None, (0, 0.45, 0), **{"collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8}, "collision3d.Solid": {}}),
-        use("saw", "saws", -0.5, "bench_up"), use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
+        entity("air", part, {"transform3d.Attach": {}, "collision3d.Sensor": {}, "collision3d.Box": {"width": 6.4, "height": 1, "depth": 5.4}},
+               tag("bench_air"), in_stage(1)),
+        use("lay_log", "lays", 0, "bench_up", False, "log_on", True), use("saw", "asks_saw", 0, "log_on", False, "holds_saw", True),
+        use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
+        # The log: only the saw does anything to it. It is met before the bench itself, that a hatchet takes apart (pieces.site).
+        entity("log", part, {
+            "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Box": {"width": 2, "height": 0.7, "depth": 1.7},
+            "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten"}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
+        entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
+               {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
             "carrier": "carried", "kind": "plank", "take": "takes_sawn", "take_action": "took_plank"}}),
         *[entity(f"sawn_{i + 1}", part, {
             "transform3d.Attach": {**xyz(pile_at, 0.135 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": 0.72 * small},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
-        entity("sawdust", part, {"transform3d.Attach": xyz(-0.4, 0.95, 0), "particles3d.Emitter": {
-            "action": "planks_made", "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.4, "speed_spread": 0.8, "spread": 120, "gravity": 6, "size": 0.035,
+        entity("sawdust", part, {"transform3d.Attach": xyz(0.1, 0.98, 0), "particles3d.Emitter": {
+            "action": "log_bitten", "burst": 14, "rate": 0, "lifetime": 0.9, "speed": 1.2, "speed_spread": 0.7, "spread": 100, "gravity": 6, "size": 0.03,
             "end_size": 0.02, **rgb(0xE2C48E), **rgb(0xC9A06E, "end_")}}),
     ], "bench_built")
 
 
 BENCH, IN_A_LOG = (3.2, 1.6), 3     # its ground, and the planks of a log
+STROKES = 6                         # of the saw through a log (gestures.STROKE says how long each takes)
 
 
 def sawing():
-    """What goes with every workbench."""
+    """What goes with every workbench: a log is laid there from the hand, or from what one carries while the saw is held;
+    each stroke of the saw (log_bitten) cuts it a little more, and the last one makes it planks. How far it is through the log one
+    stands by is told to the screen (sawing)."""
     return [
-        flag("bench_up", "bench_built", "bench_down"), entity(None, spend("saws", "wood", 1, "planks_made", "no_log")),
+        flag("bench_up", "bench_built", "bench_down"), flag("log_on", "log_laid", "log_gone"), flag("by_the_bench", "bench_neared", "bench_quit"),
+        entity(None, watch("bench_air", "collision3d.Sensor.inside", "bench_neared", 1, 1e6, once=False)),
+        entity(None, watch("bench_air", "collision3d.Sensor.inside", "bench_quit", -1, 0, once=False)),
+        *[entity(None, press("lays", "lays_log"), while_on(f"holds_{held}")) for held in ("wood", "saw")],
+        entity(None, press("lays", "log_not_held"), while_on("holds_wood", True, "holds_saw", True)),
+        entity(None, spend("lays_log", "wood", 1, "log_laid", "no_log")),
+        # Without the saw in hand, it says which is missing: the saw itself, or only to hold it.
+        *[entity(None, press("asks_saw", said), while_on("has_saw", there_is_none)) for said, there_is_none in (("saw_not_held", False), ("no_saw", True))],
+        entity(None, press("axe_glances", "asks_saw", 16), while_on("log_on", False, "by_the_bench")),
+        number("log_cut"), entity(None, add("log_bitten", "log_cut", VALUE, 1)),
+        entity(None, bind(VALUE, VALUE, "log_cut", "sawing", copy=True, rests=True), while_on("by_the_bench")), entity(None, on("bench_quit", "sawing", VALUE, 0)),
+        entity(None, watch("log_cut", VALUE, "planks_made", STROKES, once=False)),
+        *[entity(None, press(over, "log_gone")) for over in ("planks_made", "bench_down")], entity(None, on("log_gone", "log_cut", VALUE, 0)),
         entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
         entity(None, watch("bench_stock", AMOUNT, "bench_fills", 1, once=False)), entity(None, watch("bench_stock", AMOUNT, "bench_empties", -1, 0, once=False)),
-        entity(None, press("bench_down", "bench_empties")),
+        entity(None, press("bench_down", "bench_empties")), entity(None, press("bench_down", "bench_quit")),
     ]
 
 
@@ -548,7 +513,7 @@ def families(start=None):
 
 
 # What the rest of the game asks of one of them, by its number: that its place be chosen, that it be Maelle's.
-OWN = {name: (f"picks_{name}", f"{name}_sited", *(("cabin_is_hers", "cabin_spare") if name == "cabin" else ())) for name in book.MANY}
+OWN = {name: (f"picks_{name}", f"{name}_sited", *{"cabin": ("cabin_is_hers", "cabin_spare"), "fire": ("spit_set",)}.get(name, ())) for name in book.MANY}
 
 
 def prefabs():
@@ -564,7 +529,7 @@ def everything(start):
         *hunger.everything({**at, "start": start}),
         *thread(), *cooked(), *book.everything(at["notebook"], at["crate"]), *ropes(at["rope"], at["wreck"]),
         *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),
-        *settle.everything(at["wreck"]), *settle.her_cabin(book.MANY["cabin"]), *water.everything(at["wreck"], at["camp"][1]), *days.everything(),
+        *settle.everything(at["wreck"]), *settle.her_cabin(book.MANY["cabin"]), *water.everything(at["camp"][1]), *days.everything(),
         *tasks.everything(start, at, at["maelle"]), *summit.everything(), *ending.everything(start), *book.placed("beacon"), *book.placed("house"),
     ]
     return [*made, *[one for family in several for one in family.rules()]], several

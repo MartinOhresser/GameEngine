@@ -109,9 +109,6 @@ _WORDS = {
                         "{key:drop_item}: drop, held: drop them all     {key:next_tool}: change"),
     "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer d'outil",
                  "{key:act}: saw, at the workbench     {key:next_tool}: change tool"),
-    # (of the key to drink and of the meals at the camp, that are leaving: to go with their last use in needs.py)
-    "help.gourd": ("La gourde en main, {key:act} : boire", "Gourd in hand, {key:act}: drink"),
-    "do.eat_camp": ("Manger un morceau", "Have a bite"),
     "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
     "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),
     "gain.ate_raw": ("Du poisson cru. Il me regardait encore.", "Raw fish. It was still looking at me."),

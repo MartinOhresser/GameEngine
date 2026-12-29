@@ -1,5 +1,5 @@
 """What is heard and what moves in games/ilot, over what the story does: the ground under the feet, the birds, the
-storm that gathers, breaks and clears, the spring and the pot, the wreck that comes apart, the works that go up.
+storm that gathers, breaks and clears, the spring, the wreck that comes apart, the works that go up.
 
 The light of every hour is games/ile3d/tools/ambiance.py's; when it rains is days.py's (rain_comes, rain_falls,
 rain_stops); how loud a sound is at volume 1 is make_sounds.py's.
@@ -14,7 +14,7 @@ import math
 import random
 
 import ambiance
-from kit import bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz
+from kit import bind, both, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz
 
 VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
@@ -56,8 +56,8 @@ WADES, GRASS = 0.8, 4.3     # how high the middle of the walker is as they step 
 
 def steps():
     """Sand, grass, water or boards: each foot sounds as what it lands on."""
-    def foot(sound, volume, *when):
-        return entity(f"footsteps_{sound}", {"sound.OnChange": {
+    def foot(sound, volume, *when, name=None):
+        return entity(f"footsteps_{name or sound}", {"sound.OnChange": {
             "sound": f"step_{sound}_1", "variants": 5, "source": "walker", "volume": volume, "field": "fps3d.Walk.stride",
             "every": 2.1, "at": 1.05, "pitch_spread": 0.06}}, while_on(*when))
 
@@ -72,15 +72,15 @@ def steps():
         *[entity(None, press(start, end)) for start, end in (
             ("steps_in", "off_sand"), ("steps_out", "to_sand"), ("to_grass", "off_sand"), ("off_grass", "to_sand"))],
         *[one for name in ROOMS for one in room(name)],
-        foot("sand", 0.8, "on_sand", False, "indoors", True), foot("grass", 0.9, "on_grass", False, "indoors", True),
-        foot("water", 0.8, "wades"), foot("wood", 0.8, "indoors"),
+        foot("sand", 0.8, "on_sand", False, "indoors", True), *both("treads_grass", "on_grass", "in_pool", True), foot("grass", 0.9, "treads_grass", False, "indoors", True),
+        foot("water", 0.8, "wades"), foot("water", 0.8, "in_pool", name="pool"), foot("wood", 0.8, "indoors"),
         # Whoever wades leaves rings on the water.
         entity("wading", tag("wading"), {"transform3d.Position": {}, "water3d.Wake": {
             "width": 0.9, "step": 0.5, "life": 1.8, "grow": 0.5, "strength": 0.6, "full_speed": 1.5, "offset_y": -0.9, "touch": 0.4}},
             while_on("wades", False, "rowing", True)),
         *[entity(f"wading_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "walker", "wading", copy=True))
           for axis in "xyz"],
-        *[once("step_water_1", action, 5, 1.0) for action in ("ashore", "steps_in")],
+        *[once("step_water_1", action, 5, 1.0) for action in ("ashore", "steps_in", "pool_entered")],
     ]
 
 
@@ -286,25 +286,21 @@ def lightning():
     return made
 
 
-# ------------------------------------------------------------------------------ the fire and the pot
+# ------------------------------------------------------------------------------ the fire
 def hearth(at):
-    """The fire under the rain steams and hisses; the pot over it boils."""
+    """The fire under the rain steams and hisses."""
     steam = {"shape": 4, "lifetime": 1.8, "speed": 1.0, "speed_spread": 0.3, "spread": 16, "area_x": 0.4, "area_z": 0.4, "size": 0.14,
              "end_size": 0.75, "size_spread": 0.35, "appear": 0.2, "vanish": 0.3, "wind": 0.5, "wander": 0.2, "opacity": 0.3,
              "opacity_end": 0.0, **rgb(0xE4E6EA), **rgb(0xC4C8D0, "end_")}
-    boils = there_while("pot_there", False, "fire_lit")
     return [
         entity("fire_steams", tag("fire_steams"), on_ground(at, 0.5), {"particles3d.Emitter": {"rate": 0, **steam, "end_size": 1.1}}, while_on("fire_lit")),
         follows("steam", "fire_steams", "particles3d.Emitter.rate", 0, 16, "weather", low=0.4),
         entity("fire_hisses", on_ground(at, 0.5), again("quench", 4.3, 1, 0.35, 1.0, 1.25, 0.2), from_there(1.5, 14), while_on("raining", False, "fire_lit")),
-        entity("pot_steams", on_ground(at, 0.95), {"particles3d.Emitter": {"rate": 15, **steam, "area_x": 0.22, "area_z": 0.22}}, boils),
-        entity("pot_boils", on_ground(at, 0.8), {"sound.Loop": {"sound": "boil", "fade": 1.2}}, from_there(2, 15), boils),
-        once("pot_1", "pot_on", 3, 0.8), once("pot_1", "pot_taken", 3, 0.6),
     ]
 
 
 def spring(at, foot):
-    """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the pot that fills."""
+    """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the gourd that fills."""
     foot = {"transform3d.Position": xyz(*foot)}
     drops = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
     follows_day, keys = ambiance.by_the_hour("butterflies", lambda night: {"particles3d__Emitter": {"rate": 0.7 * (1 - night)}})
@@ -313,18 +309,17 @@ def spring(at, foot):
             "rate": 34, "lifetime": 0.45, "speed": 1.0, "speed_spread": 0.5, "spread": 110, "area_x": 0.1, "area_z": 0.1, "size": 0.03,
             "end_size": 0.015, "opacity": 0.8, "opacity_end": 0.5, "reach": 40, "max": 30, **drops}}),
         entity("spring_splash", foot, {"particles3d.Emitter": {
-            "action": "fills_pot", "burst": 45, "rate": 0, "lifetime": 0.6, "speed": 1.9, "speed_spread": 0.9, "spread": 100, "area_x": 0.15, "area_z": 0.15, "size": 0.032,
+            "action": "fills_gourd_raw", "burst": 45, "rate": 0, "lifetime": 0.6, "speed": 1.9, "speed_spread": 0.9, "spread": 100, "area_x": 0.15, "area_z": 0.15, "size": 0.032,
             "end_size": 0.02, **drops}}),
         entity("butterflies", on_ground(at, 1.0), {"particles3d.Emitter": {
             "rate": 0.7, "lifetime": 9, "lifetime_spread": 2, "speed": 0.35, "speed_spread": 0.2, "spread": 360, "wander": 1.6, "area_x": 6, "area_y": 1,
             "area_z": 6, "size": 0.1, "end_size": 0.1, "shape": 3, "spin": 900, "max": 10, "reach": 45, **rgb(0xFFD65A), **rgb(0xFF9E4A, "end_")}},
             {part.replace("__", "."): fields for part, fields in follows_day.items()}), *keys,
-        once("pot_fill_1", "fills_pot", 2, 1),
     ]
 
 
 def barrel():
-    """While it rains, the drops that leap on the canvas, and those that fall into the barrel. Parts of the rain collector."""
+    """While it rains, the drops that leap on the leaves, and those that fall into the bowl. Parts of the rain collector."""
     part, runs = {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, while_on("raining", False, "rainwater_up")
     return [
         entity("leaps_on_canvas", part, {"particles3d.Emitter": {
@@ -421,7 +416,7 @@ PIECES = (("wood", "put_wood_1", 3, 0.8), ("stick", "put_wood_1", 3, 0.5), ("pla
 
 
 # (an action, what is heard of it, how many variants, how loud, its pitch): what the hands of the first age do.
-GESTURES = (("saw_goes", "saw_1", 4, 0.9, 1), ("planks_drop", "put_wood_1", 3, 0.8, 1), ("braids", "braid_1", 2, 1, 1),
+GESTURES = (("sawn", "saw_1", 4, 0.9, 1), ("planks_made", "put_wood_1", 3, 0.8, 1), ("log_laid", "put_wood_1", 3, 0.6, 0.85), ("braids", "braid_1", 2, 1, 1),
             ("unstocked", "take_wood_1", 3, 0.5, 1),
             ("tool_broke", "tool_breaks", 1, 1, 1), ("gourd_filled", "gourd_fill_1", 2, 1, 1),
             ("gourd_empty", "gourd_fill_1", 2, 0.3, 1.5), ("drinks_spring", "drink_1", 2, 1, 1), ("belly_aches", "belly_1", 2, 1, 1))
@@ -452,8 +447,6 @@ def hands():
     """What is put down sounds as what it is, and what is refused says so."""
     return [
         *[once(sound, action, many, volume, pitch, name=f"heard_{action}") for action, sound, many, volume, pitch in GESTURES], *notebook(),
-        # A log is sawn in three strokes, only when there is one (`saws` is said without a log too), then its planks drop.
-        *[entity(None, press("planks_made", "saw_goes", wait)) for wait in (1, 38, 75)], entity(None, press("planks_made", "planks_drop", 112)),
         *[entity(f"puts_{kind}", {"sound.OnChange": {"sound": sound, "variants": many, "source": kind, "field": "reserve.Reserve.amount",
                                                      "falls": True, "volume": volume, "pitch_spread": 0.06}}, while_on("rests_hands", True))
           for kind, sound, many, volume in PIECES],
@@ -461,7 +454,7 @@ def hands():
         once("post_1", "placed", 4, 0.7),
         *[once("step_done", action, 1, 0.25, spread=0) for action in (
             "her_cabin_built", "rainwater_built", "dryer_built", "bench_built", "beacon_built")],
-        *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep", "no_log", "too_loaded", "nothing_to_store")],
+        *[once("deny", action, 1, 0.5, spread=0) for action in ("rack_is_full", "too_deep", "no_log", "log_not_held", "saw_not_held", "no_saw", "too_loaded", "nothing_to_store")],
         # A hull that leans on something says so at every tick: it knocks once, then again a while later.
         flag("hull_leans", "hull_knocks", "hull_rests"), entity(None, press("bump", "hull_knocks"), while_on("hull_leans", True)),
         entity(None, press("hull_knocks", "hull_rests", 70)), once("hull_knock_1", "hull_knocks", 3, 0.9, 1.0, 0.08),

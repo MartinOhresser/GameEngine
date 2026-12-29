@@ -1311,26 +1311,6 @@
       }
     },
     {
-      "name": "stump",
-      "components": {
-        "transform3d.Position": {},
-        "build3d.InStage": {"first": 3},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {},
-        "transform3d.Attach": {"x": 1.35, "y": 0.68, "z": -1.05, "around": false},
-        "model3d.Model": {"model": "palmier_souche", "scale": 0.8}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.35, "y": 1.03, "z": -1.05},
-        "collision3d.Sphere": {"radius": 0.5},
-        "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"},
-        "toggle.ActiveBy": {"toggle": "cabin_up_4", "also": "may_eat"}
-      }
-    },
-    {
       "name": "sleepless",
       "components": {
         "transform3d.Position": {},

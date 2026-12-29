@@ -86,6 +86,35 @@ struct Item {
     float pad_y = 0.0F;
 };
 
+/// The things of a Stack that follow each other in one line of it.
+struct Line {
+    std::size_t first = 0;
+    std::size_t count = 0;
+    float along = 0.0F;  ///< How long it is.
+    float across = 0.0F; ///< As much as the thickest of its things.
+};
+
+/// The lines these things take, in their order: one, unless the Stack wraps.
+std::vector<Line> lines_of(const Stack& stack, std::span<const Item> items) {
+    std::vector<Line> lines;
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        const Size box = items[i].box;
+        const float along = stack.vertical ? box.height : box.width;
+        const float across = stack.vertical ? box.width : box.height;
+        const bool full = !lines.empty() && stack.wrap > 0.0F &&
+                          lines.back().along + stack.gap + along > stack.wrap;
+        if (lines.empty() || full) {
+            lines.push_back({i, 1, along, across});
+            continue;
+        }
+        Line& line = lines.back();
+        line.count += 1U;
+        line.along += stack.gap + along;
+        line.across = std::max(line.across, across);
+    }
+    return lines;
+}
+
 /// One StackItem: the stack that holds it, and itself.
 struct Held {
     ecs::Entity stack;
@@ -196,12 +225,9 @@ private:
         auto& stack = *world_->get<Stack>(entity);
         float along = 0.0F;
         float across = 0.0F;
-        for (const Item& item : items) {
-            along += stack.vertical ? item.box.height : item.box.width;
-            across = std::max(across, stack.vertical ? item.box.width : item.box.height);
-        }
-        if (!items.empty()) {
-            along += stack.gap * static_cast<float>(items.size() - 1U);
+        for (const Line& line : lines_of(stack, items)) {
+            along = std::max(along, line.along);
+            across += line.across + (line.first > 0U ? stack.gap : 0.0F);
         }
         stack.width = stack.vertical ? across : along;
         stack.height = stack.vertical ? along : across;
@@ -218,19 +244,24 @@ private:
         if (depth >= deepest || at == nullptr || things.empty()) {
             return;
         }
-        float x = at->x - (stack.pivot_x * stack.width);
-        float y = at->y - (stack.pivot_y * stack.height);
-        for (const Item& item : items_of(things)) {
-            const float left =
-                stack.vertical ? x + (stack.align * (stack.width - item.box.width)) : x;
-            const float top =
-                stack.vertical ? y : y + (stack.align * (stack.height - item.box.height));
-            put(item, left, top);
-            (stack.vertical ? y : x) +=
-                (stack.vertical ? item.box.height : item.box.width) + stack.gap;
-            if (world_->has<Stack>(item.entity)) {
-                place(item.entity, depth + 1);
+        const std::span<const Item> items = items_of(things);
+        const float left = at->x - (stack.pivot_x * stack.width);
+        const float top = at->y - (stack.pivot_y * stack.height);
+        float beside = stack.vertical ? left : top; // where the line is, across
+        for (const Line& line : lines_of(stack, items)) {
+            const float room = (stack.vertical ? stack.height : stack.width) - line.along;
+            float next = stack.vertical ? top + (stack.pivot_y * room)
+                                        : left + (stack.pivot_x * room); // where its next thing is
+            for (const Item& item : items.subspan(line.first, line.count)) {
+                const float thick = stack.vertical ? item.box.width : item.box.height;
+                const float inset = beside + (stack.align * (line.across - thick));
+                put(item, stack.vertical ? inset : next, stack.vertical ? next : inset);
+                next += (stack.vertical ? item.box.height : item.box.width) + stack.gap;
+                if (world_->has<Stack>(item.entity)) {
+                    place(item.entity, depth + 1);
+                }
             }
+            beside += line.across + stack.gap;
         }
     }
 

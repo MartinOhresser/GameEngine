@@ -109,7 +109,7 @@ def edges(tool, phase, powers):
 def hatchet():
     """For wood. The big trunks, the wreck's timbers and stone are not for it."""
     return swung("arm", "axe", "axe", "hachette_pierre_vue", "edge", "struck", "axe_glances") + edges(
-        "edge", "axe", {"wood": 2, "frame": 1, "built_wood": 1, "trunk": 0, "works": 0, "stone": 0, "built_stone": 0})
+        "edge", "axe", {"wood": 2, "frame": 1, "built_wood": 1, "trunk": 0, "works": 0, "sawn_log": 0, "stone": 0, "built_stone": 0})
 
 
 def pickaxe():
@@ -119,20 +119,7 @@ def pickaxe():
         entity(None, press("pick_glances", "glanced"))]
 
 
-def saw():
-    """For the logs on the workbench. The action uses_saw draws it to and fro; sawn is raised by who does the sawing."""
-    model, scale = drawn("scie_vue", ("hachette_pierre_vue", 1.0))
-    return [
-        entity("saw", tag("saw"), held("saw"), {
-            "model3d.Model": {"model": model, "scale": round(0.67 * scale, 3)},
-            "model3d.InView": {"x": 0.38, "y": -0.27, "z": -0.72, "yaw": 34, "pitch": -24, "roll": 8, "fov": HAND_FOV}}),
-        *[entity(f"saw_{way}", {"tween2d.Punch": {"action": "uses_saw", "onto": "saw", "field": f"model3d.InView.{way}",
-                                                  "amount": by, "ticks": 36, "swings": 2.5}})
-          for way, by in (("z", -0.16), ("y", -0.04))],
-    ]
-
-
-USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12, "saw": 40}     # what each does before it breaks
+USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12, "saw": 60}     # what each does before it breaks
 WEARS = {"axe": "struck", "pick": "chipped", "mallet": "hammered", "rod": "caught", "saw": "sawn"}
 
 
@@ -270,11 +257,11 @@ def changing():
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
         entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True, "mallet_came")),
         entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done", False, "mallet_came")),
-        # With the rod or with nothing in hand it waits for a click: one may only be passing by, or fishing.
+        # With the rod, a material or nothing in hand it waits for a click: one may only be passing by, or fishing.
         entity(None, press("act", "wants_mallet"), building),
-        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_mallet")),
+        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod", *MATERIALS], "mallet"), while_on("held_still", True, "has_mallet")),
         entity(None, press("wants_mallet", "no_mallet"), while_on("has_mallet", True)),
-        entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod")),
+        entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod", *MATERIALS)),
         entity(None, watch("hands", "phase.Phase.current", "mallet_in_hand", PHASE, PHASE, once=False)),
         # Each comes in from the corner of the view.
         entity(None, on("mallet_due", "mallet", "model3d.InView.fov", AWAY), at("axe")),
@@ -359,9 +346,9 @@ def choosing():
         *[entity(None, press(chosen, "tool_chosen"))
           for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS))],
         entity("line_breaks_too", goes("rod_gone", ["line_out"], "empty")),
-        # Until needs.py listens to uses_gourd, it drinks as C did.
-        entity(None, press("uses_gourd", "consume")),
         entity(None, press("rope_made", "braids")),     # (stores.kept says which one has)
+        # What is taken off a fire, or an opened nut picked up, comes into the hand.
+        *[entity(f"got_{kind}_taken", goes(f"got_{kind}", HANDS, kind)) for kind in ("cooked", "shell_cooked", "coconut_open")],
     ]
 
 
@@ -409,6 +396,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *saw(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
 
 

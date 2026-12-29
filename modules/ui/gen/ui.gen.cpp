@@ -402,6 +402,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.gap = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "align") {
             component.align = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "wrap") {
+            component.wrap = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "pivot_x") {
             component.pivot_x = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "pivot_y") {
@@ -429,6 +431,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "align") {
         return ::ge::app::Scalar{static_cast<double>(component->align)};
+    }
+    if (field == "wrap") {
+        return ::ge::app::Scalar{static_cast<double>(component->wrap)};
     }
     if (field == "pivot_x") {
         return ::ge::app::Scalar{static_cast<double>(component->pivot_x)};
@@ -464,6 +469,10 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->align = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "wrap") {
+        component->wrap = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "pivot_x") {
         component->pivot_x = ::ge::app::scalar_as<float>(value);
         return true;
@@ -483,7 +492,7 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_3_fields{{{"vertical", "bool", "", false}, {"gap", "f32", "", false}, {"align", "f32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"vertical", "bool", "", false}, {"gap", "f32", "", false}, {"align", "f32", "", false}, {"wrap", "f32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

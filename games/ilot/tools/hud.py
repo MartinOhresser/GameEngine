@@ -6,6 +6,7 @@ import os
 
 import beginning
 import book
+import cook
 import ending
 import gestures
 import hands
@@ -32,7 +33,9 @@ class words:
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {"say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | cook.WORDS | hunger.WORDS | {
+        "say.no_log": ("Il me faut un rondin", "I need a log"), "gain.coconut_open": ("+{value}  Noix ouverte", "+{value}  Open coconut"),
+        "gain.cooked": ("+{value}  Poisson grillé", "+{value}  Grilled fish"), "gain.shell_cooked": ("+{value}  Coquillage grillé", "+{value}  Grilled shellfish")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
@@ -49,7 +52,8 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")} | {
+    "coconut_open": "coconut_open", "cooked": "grilled_fish", "shell_cooked": "shell_cooked"}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
 # language, the control it gives a key to, and True for the negative side of its axis.
@@ -57,11 +61,12 @@ CONTROLS = {
     "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
-    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "strike": ("Utiliser l'objet tenu", "Use what is held", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "drop": ("Jeter", "Drop", "drop_item"),
     "tool": ("Changer d'objet", "Change what is held", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
-    "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "drop": ("Jeter", "Drop", "drop_item"), "saw": ("La scie", "The saw", "take_saw"),
+    "rod": ("La canne", "The rod", "take_rod"), "saw": ("La scie", "The saw", "take_saw"), "book": ("Le carnet", "The notebook", "open_book"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
@@ -109,6 +114,9 @@ def works():
                           bind(NEEDED, "text2d.Text.value", f"lack_{kind}", copy=True, step=1))]
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
         "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
+    # A log on the workbench: how far the saw is through it.
+    sawn = [entity("sawing", tag("sawing"), {"rules.Number": {}}), *hud.gauge(
+        None, "sawing", NUMBER, high=story.STROKES, at=(0.5, 0.5), dy=68, when=hud.when("sawing", NUMBER, 0.5), picture="saw", size=26)]
     # What one has of it can be put down, as long as the key does nothing else.
     brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
               *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held"),
@@ -117,7 +125,7 @@ def works():
     # The last thing it asks for, put down, is said.
     ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
              entity(None, press("site_fed", "site_counted", 5)), entity(None, press("site_counted", "site_ready", 1), while_on("all_there", False, "site_done", True))]     # (some need no blow: they are done by then)
-    return [*counts, trough, bar, *made, strike, *brings, *ready, *[
+    return [*counts, *sawn, trough, bar, *made, strike, *brings, *ready, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
         for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left", "fire", "taken"))]]
@@ -125,10 +133,16 @@ def works():
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
 GOLD_INK = (255, 216, 138)
-CARRIED = {kind: picture for kind, picture in STORES.items()}
-# From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
-TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), (f"wear_{tool}", "reserve.Wear.left")) for tool, picture in (
-    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"), ("saw", "saw"))]
+TOOLS = {"axe": "hatchet", "pick": "pickaxe", "mallet": "mallet", "saw": "saw", "rod": "rod"}
+WATER = (127, 184, 216)
+
+
+def on_oneself():
+    """What one has on oneself, in the order of the wheel (hands.HOLDS): the picture of each, how many or what is left of it,
+    and whether it is in the hand."""
+    return [(TOOLS[name], (f"has_{name}", ON), f"holds_{name}", (f"wear_{name}", "reserve.Wear.left", 1, None)) if name in TOOLS else
+            ("gourd", ("has_gourd", ON), "holds_gourd", ("gourd_water", AMOUNT, 3, WATER)) if name == "gourd" else
+            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HOLDS]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -156,19 +170,27 @@ def talk():
               for action, said in words.MEETINGS.items()]]
 
 
-# What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done", "pick": "chipped"}
+# What is said of the hands, by what they are at, until it has been done once: the phases it goes with, the first and the last,
+# and what shows that it is known.
+LEARNT = {
+    "empty": ("empty", "empty", ["got_book"]), "axe": ("axe", "axe", ["felled"]), "rod": ("rod", "rod", ["caught"]),
+    "line_out": ("line_out", "line_out", ["caught"]), "plan": ("plan", "plan", ["placed"]), "boat": ("boat", "boat", ["in_rhythm"]),
+    "mallet": ("mallet", "mallet", ["stage_done"]), "pick": ("pick", "pick", ["chipped"]), "saw": ("saw", "saw", ["planks_made"]),
+    "held_gourd": ("gourd", "gourd", ["drank_water"]),
+    "held_nut": ("coconut", "coconut", ["nut_opens"]),      # (whole, it is not eaten)
+    "held_food": (hands.FOODS[1], hands.FOODS[-1], ["drank_nut", "ate_dried", "ate_raw", "eats", "eats_shell"]),
+    "held_thing": (hands.MATERIALS[0], hands.MATERIALS[-1], ["dropped"])}
 
 
 def helps():
     """How to use what is in the hands, until it has been done."""
     made = []
-    for number, (phase, learnt) in enumerate(LEARNT.items()):
-        made += [entity(f"help_{phase}", tag(f"help_{phase}"), on_screen(0.5, 1, 0, -24),
-                        hud.text(f"help.{phase}", 17, (236, 240, 242), (0.5, 0.5)),
+    for name, (first, last, learnt) in LEARNT.items():
+        made += [entity(f"help_{name}", tag(f"help_{name}"), on_screen(0.5, 1, 0, -24),
+                        hud.text(f"help.{name}", 17, (236, 240, 242), (0.5, 0.5)),
                         hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
-                        hud.when("hands", "phase.Phase.current", number, number)),
-                 entity(None, on(learnt, f"help_{phase}", "bind.ShownWhen.max", -1))]
+                        hud.when("hands", "phase.Phase.current", hands.PHASES.index(first), hands.PHASES.index(last))),
+                 *[entity(None, on(done, f"help_{name}", "bind.ShownWhen.max", -1)) for done in learnt]]
     return made
 
 
@@ -179,7 +201,7 @@ def ashore():
 
 def wearing():
     """A tool about to break says so, and which one did."""
-    used = {"axe": ["axe"], "pick": ["pick"], "mallet": ["mallet"], "rod": ["rod", "line_out"]}
+    used = {"axe": ["axe"], "pick": ["pick"], "mallet": ["mallet"], "saw": ["saw"], "rod": ["rod", "line_out"]}
     return [one for tool, phases in used.items() for one in (
         entity(None, watch(f"wear_{tool}", "reserve.Wear.left", "tool_worn", 0.001, 0.15, once=False)),
         entity(None, press("tool_broke", f"{tool}_broke"), {"phase.ActiveIn": {"phases": phases}}))]
@@ -196,7 +218,7 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"), *small("not_kept", "not_kept"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("no_spit", "no_spit"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_built", "spit_built"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
@@ -205,10 +227,11 @@ def news():
         *small("deep", "too_deep"), *great("rescued", "home_told"), *ashore(),
         *great("keel", "keel_reached"),
         *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
-        *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("no_more", "no_more"),
+        *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("log_not_held", "log_not_held"), *small("saw_not_held", "saw_not_held"), *small("no_saw", "no_saw"),
+        *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"),
-        *wearing(), *small("tool_worn", "tool_worn"), *[one for tool in ("axe", "pick", "mallet", "rod") for one in small(f"{tool}_broke", f"{tool}_broke")],
+        *wearing(), *small("tool_worn", "tool_worn"), *[one for tool in TOOLS for one in small(f"{tool}_broke", f"{tool}_broke")],
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.
         *hud.news("help.book", "calls_book", size=26, seconds=4, at=(0.5, 0.36)),
@@ -292,8 +315,8 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.stores({f"stores_{kind}": STORES[kind] for kind in stores.KEPT}, at=(0.5, 0)),     # the common stores
-        *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=("carried", "reserve.Load.max")), *hud.tools(TOOLS, "hands"),
-        *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *hud.carried(on_oneself(), "carried"),
+        *hud.gains({kind: (picture, "gain.open_nut" if kind == "coconut_open" else f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *hud.put_away(kit.save_sign(dy=92)),      # (under the stores)
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

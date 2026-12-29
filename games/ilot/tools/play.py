@@ -500,20 +500,31 @@ def quarries(p, many):
 
 
 def saws(p, many):
-    """Logs into planks, at the workbench: three out of each."""
+    """Logs into planks, at the workbench: three out of each, that is laid there and sawn."""
     x, z = p.stands["bench"]
     while amount(p, "plank") < many and room(p, "plank") > 0:
         if not p.sawn:
             of_a_palm(p, "wood", max(1, min(room(p, "wood") + amount(p, "wood"), math.ceil((many - amount(p, "plank")) / 3))))
             if not amount(p, "wood"):       # no room for a log more
                 break
-        p.go(x - 0.5, z + 1.7, 0.4)
+        p.go(x, z + 1.7, 0.4)
         while amount(p, "wood") and p.sawn < many:
-            had = amount(p, "wood")
-            p.look(x - 0.5, ground(x, z) + 0.95, z).wait(4).press("use", 2, 24)
+            tool(p, "saw").look(x, ground(x, z) + 0.95, z).wait(4)
+            had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
+            p.press("use", 2, 24)
             if amount(p, "wood") >= had:
+                p.fail("the log is not laid on the bench")
+            p.set("act", 1)
+            for _ in range(80):         # (stroke after stroke, while the button is held)
+                before = cut()
+                p.wait(8)
+                if cut() < before:
+                    break
+            else:
                 p.fail("the log is not sawn")
-            p.sawn += 3 * (had - amount(p, "wood"))
+            p.set("act", 0)
+            p.wait(20)
+            p.sawn += 3
         had = amount(p, "plank")
         p.go(x + 0.9, z + 1.7, 0.4).look(x + 1.32, ground(x, z) + 0.35, z).wait(12)
         for _ in range(3):
@@ -703,66 +714,87 @@ def cares(p):
     return p
 
 
+def opens_nut(p):
+    """A coconut that fell, opened where it lies with the hatchet, and picked up."""
+    for _ in range(6):
+        name = there(p, "coconut_")
+        if name is None:
+            return False
+        at = p.places[name]
+        tool(p.go(at["x"], at["z"], 1.5), "axe").look(at["x"], p.height(name) + 0.1, at["z"])
+        for _ in range(3):
+            strikes(p, 1)
+            p.look(at["x"], p.height(name) + 0.1, at["z"]).press("use", 2, 20)
+            if amount(p, "coconut_open"):
+                return True
+            if amount(p, "coconut"):        # (it was not struck: one more to carry)
+                break
+    return False
+
+
 def drinks(p):
-    """From the gourd; when it is empty, it is filled where rain was caught, or else from the pot, once the water of the
-    spring has boiled in it."""
-    empty = not (p.is_on("has_gourd") and p.see("gourd_water.reserve.Reserve.amount") >= 1)
-    if empty and "rainwater" in p.stands and p.is_on("barrel_full_1"):
+    """Only what is good to drink: the rain, there or from the gourd that is filled of it, or else coconuts."""
+    thirst = lambda: p.see("thirst.reserve.Reserve.amount")
+    if "rainwater" in p.stands and p.is_on("barrel_full_1"):
         x, z = p.stands["rainwater"]
-        p.go(x, z, 2.2).look(x, ground(x, z) + 0.9, z).wait(4).press("use", 2, 20)
-    elif empty:
-        name = "fire" if not p.is_on("has_spit_1") else "pot_fire"      # (a spit leaves no room for the pot)
-        if name not in p.stands:
-            lights(p, name, (HEARTH[0] - 3.5, HEARTH[1] - 2.5))
-        if not p.is_on(f"pot_ready_{FIRES[name]}"):
-            fills(p)
-            boils(p, name)
-        x, y, z = fire_over(p, name)
-        p.go(x, z, 1.7).look(x, y + 0.4, z).wait(4).press("use", 2, 20)
-        if not p.is_on("has_gourd"):
-            for _ in range(2):
-                p.press("use", 2, 20)
-            return p
-    while p.see("thirst.reserve.Reserve.amount") < 66 and p.see("gourd_water.reserve.Reserve.amount") >= 1:
-        in_hand(p, "gourd").press("act", 2, 90)
+        p.go(x, z, 2.2).look(x, ground(x, z) + 0.9, z).wait(4)
+        tool(p, "axe") if p.is_on("has_axe") else p
+        for _ in range(3):      # (with the gourd in the hand, it is the gourd that drinks)
+            if thirst() < 66:
+                p.press("use", 2, 30)
+        if p.is_on("has_gourd") and p.is_on("barrel_full_1"):
+            in_hand(p, "gourd").press("use", 2, 30)
+    while thirst() < 66:
+        if p.is_on("has_gourd") and p.see("gourd_water.reserve.Reserve.amount") >= 1 and not p.is_on("gourd_raw"):
+            in_hand(p, "gourd").press("act", 2, 40)
+        elif amount(p, "coconut_open") or opens_nut(p):
+            in_hand(p, "coconut_open").press("act", 2, 40)
+        else:
+            p.fail("nothing good to drink")
     return p
 
 
 def eats(p):
-    """Shellfish, by the fire."""
-    picks(p, "shell_", "shell", 5)
-    p.to("fire", 1.7, 0.25).wait(4)
-    for _ in range(5):
-        p.press("use", 2, 40)
-    if p.see("hunger.reserve.Reserve.amount") < 45:
-        p.fail(f"nothing was eaten, {carries(p)} is carried")
+    """What is on oneself and ready, else shellfish, laid by the fire."""
+    hunger = lambda: p.see("hunger.reserve.Reserve.amount")
+    while hunger() < 66:
+        ready = next((kind for kind in ("cooked", "shell_cooked", "coconut_open", "dried") if amount(p, kind)), None)
+        if ready:
+            in_hand(p, ready).press("act", 2, 40)
+        elif picks(p, "shell_", "shell", 3) and amount(p, "shell"):
+            browns(p, "shell", min(3, amount(p, "shell")))
+        elif not opens_nut(p):
+            p.fail(f"nothing to eat, {carries(p)} is carried")
     return p
 
 
-def fills(p):
-    """Up to the spring by the way, a drink there, and the pot is full."""
-    if not p.is_on("has_pot"):
-        p.take("pot").on("has_pot")
-    if p.is_on("pot_full"):
-        return p
-    p.go(FOOT[0], FOOT[1], 1.2)
-    for x, z in WAY:
-        p.climb(x, z, 1.5)
-    at = p.places["spring"]
-    p.climb(at["x"], at["z"], 2.8).look(at["x"] - 0.34, p.height("spring") + 0.9, at["z"])
-    p.press("use").on("pot_full")
-    for x, z in reversed(WAY):
-        p.climb(x, z, 1.5)
-    return p
+# cook.FOODS: what it becomes, the seconds it takes, and its places by the fire: how far, which way (degrees), how high
+BROWNS = {"fish": ("cooked", 25, ((0.25, 76, 0.915), (0.25, 256, 0.915))), "shell": ("shell_cooked", 12, ((0.62, 25, 0.19), (0.62, 150, 0.19), (0.62, 270, 0.19)))}
 
 
-def boils(p, name):
-    """The pot over the fire, for a stick."""
-    fetches(p, "stick", 1)
-    if not p.is_on(f"fire_lit_{FIRES[name]}"):
-        rubs(p, name)
-    x, y, z = fire_over(p, name)
-    return p.go(x, z, 1.7).look(x, y, z).wait(4).press("use").on(f"pot_ready_{FIRES[name]}", 600).wait(10)
+def browns(p, kind, many):
+    """So many of what one has, put on the fire from the hand, and taken back once they are done."""
+    done, seconds, places = BROWNS[kind]
+    if not p.is_on("fire_lit_1"):
+        rubs(p)
+    x, y, z = fire_over(p)
+    p.go(x, z, 1.7)
+    for _ in range(int(many)):
+        in_hand(p, kind).look(x, y - 0.2, z).wait(4).press("use", 2, 24)
+    if p.see(f"{kind}_laid_1.rules.Number.value") < many:
+        p.fail(f"{kind} is not laid on the fire, {carries(p)} is carried")
+    p.wait(seconds * 60)
+    for i in range(1, int(many) + 1):
+        p.on(f"done_{kind}_{i}_1", 900)
+    for turned in (180, 0, 180, 0):     # (which way the fire was laid is not known)
+        for far, way, high in places:
+            if not any(p.is_on(f"done_{kind}_{one}_1") for one in range(1, len(places) + 1)):
+                return p
+            turn = math.radians(way + turned)
+            if kind == "shell":         # (the fire hides what lies behind it)
+                p.go(x + 1.7 * math.sin(turn), z + 1.7 * math.cos(turn), 0.4)
+            p.look(x + far * math.sin(turn), y - 0.5 + high, z + far * math.cos(turn)).wait(4).press("use", 2, 24)
+    return p.fail(f"{kind} is not taken off the fire")
 
 
 # ------------------------------------------------------------------------------- the first age
@@ -778,7 +810,7 @@ def knaps(p):
     return makes(p, "axe").on("has_axe")
 
 
-FIRES = {"fire": 1, "pot_fire": 2}      # what the game numbers them
+FIRES = {"fire": 1}         # what the game numbers it
 
 
 def lights(p, name="fire", at=None):
@@ -804,10 +836,9 @@ def fire_over(p, name="fire"):
 
 
 def quenches(p):
-    """The pot from the wreck, the spring, the fire, and what is drunk is safe; the gourd takes the rest along."""
+    """A coconut, opened and drunk; another makes the gourd, for the day it rains."""
     drinks(p)
-    makes(p, "gourd").on("has_gourd")
-    return drinks(p)
+    return makes(p, "gourd").on("has_gourd")
 
 
 def fishes(p, many):
@@ -818,11 +849,9 @@ def fishes(p, many):
 
 def cooks(p):
     """Two fish over the fire, eaten hot."""
-    x, y, z = fire_over(p)
-    p.go(x, z, 1.7).look(x, y, z).wait(4)
-    p.press("use", 2, 30).press("use", 2, 30)
-    for one, aside in ((1, -0.27), (2, 0.27)):
-        p.on(f"done_{one}_1", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside).press("use", 2, 30)
+    browns(p, "fish", 2)
+    for _ in range(2):
+        in_hand(p, "cooked").press("act", 2, 40)
     return p
 
 
@@ -852,7 +881,8 @@ def shelters(p):
 
 
 def works_wood(p):
-    """The workbench, that makes planks of logs."""
+    """The workbench, that makes planks of logs, and its saw."""
+    makes(p, "saw")
     return builds(p, "bench", *BENCH, 3, 2.2, "has_bench")
 
 
@@ -1171,7 +1201,7 @@ def the_first_morning(gerun):
 
 
 def the_first_noon(gerun):
-    p = plays(Player(gerun, "the_first_noon", "Water boiled, a gourd, a rod, and two fish browned on the spit."), dines)
+    p = plays(Player(gerun, "the_first_noon", "A coconut opened, a gourd, a rod, and two fish browned on the spit."), dines)
     return p.then("eaten.rules.Number.value == 2").then("has_gourd.toggle.Toggle.on == true").written()
 
 

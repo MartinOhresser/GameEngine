@@ -19,6 +19,9 @@
     {"components": {"reserve.Reserve": {"kind": "coconut", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "dried", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "shell", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "cooked", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "shell_cooked", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "coconut_open", "amount": 0, "max": 9999}}},
     {
       "components": {
         "transform3d.Position": {},

@@ -516,6 +516,10 @@ _WORDS = {
     "say.nut_whole": ("Entière, elle ne se mange pas. Mes dents sont formelles.", "Whole, it is not food. My teeth are quite clear on that."),
     "say.nut_open": ("Ouverte d'un coup. Au fond, c'était une tendre.", "Open in one blow. Deep down, it was a softie."),
     "do.take_open_nut": ("Ramasser la noix ouverte", "Pick up the open coconut"),
+    "do.lay_fish_bare": ("Tendre le poisson au feu", "Hold the fish out to the fire"),
+    "gain.cooked": ("+{value}  Poisson grillé", "+{value}  Grilled fish"),
+    "gain.shell_cooked": ("+{value}  Coquillage grillé", "+{value}  Grilled shellfish"),
+    "say.not_hungry": ("Plus une miette. Mon ventre affiche complet.", "Not a crumb more. My stomach is fully booked."),
     "gain.open_nut": ("+{value}  Noix ouverte", "+{value}  Open coconut"),
     # --- the tools
     "say.axe_on_stone": ("La hachette rebondit. La pierre n'a rien senti.", "The hatchet bounces off. The stone felt nothing."),
@@ -577,21 +581,13 @@ _WORDS = {
     "plan.house.words": ("Pour longtemps.", "To last."),
 }
 
-# Of what is leaving the game (the pot): here only while water.py still shows it, to go with its last use there.
-_LEAVING = {
-    "do.pot": ("Prendre la marmite", "Take the pot"), "do.fill": ("Remplir la marmite", "Fill the pot"),
-    "do.boil": ("Mettre la marmite sur le feu", "Put the pot on the fire"),
-    "say.no_pot": ("Je n'ai rien pour la porter.", "I have nothing to carry it in."),
-    "say.pot_waits": ("L'eau a bouilli. Elle attend dans la marmite.", "The water has boiled. It is waiting in the pot."),
-    "say.no_gourd": ("Boire, oui, mais dans quoi ? Il me faudrait une gourde.", "Drink, yes, but from what? I could do with a gourd."),
-}
 _LANDS = ("basile.", "name.basile", "think.basile.", "ask.basile", "me.three", "me.about", "goal.basile", "do.talk_basile")
 _BEFORE = ("home.fire", "me.fires")       # what she said on the sand in words_sea.py
 _LATER = ("basile.works", "basile.season", "basile.thirteen")       # what he says in age 1 only
 _SAID = {key for lines, answers in TALKS.values() for key in [line[1] for line in lines] + [answer[0] for answer in answers]}
 # (what the older tellings thought, and that is thought no more, is left out)
 KEPT = {key: pair for key, pair in {**sea.KEPT, **{key: pair for key, pair in age1._WORDS.items() if key.startswith(_LANDS) and key not in _LATER},
-                                    **_LEAVING, **_WORDS}.items() if key not in _BEFORE and (not key.startswith("think.") or key in _SAID)}
+                                    **_WORDS}.items() if key not in _BEFORE and (not key.startswith("think.") or key in _SAID)}
 WORDS = {language: {key: pair[number] for key, pair in KEPT.items()} for number, language in enumerate(("fr", "en"))}
 
 

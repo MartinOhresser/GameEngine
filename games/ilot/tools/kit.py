@@ -78,6 +78,14 @@ def there_while(name, inverse=False, also=None, also_inverse=False):
     return {**while_on(name, inverse, also, also_inverse), **shown_while(name, inverse, also, also_inverse)}
 
 
+def both(name, one, other, inverse=False):
+    """A toggle, tagged name, that is on while two others are (inverse: while one is, and not the other): for what waits for
+    three things at once."""
+    on, reads = "toggle.Toggle.on", {"low": 1, "high": 0} if inverse else {"copy": True}
+    return [entity(name, tag(name), {"toggle.Toggle": {}}), entity(None, bind(on, on, other, name, rests=True, **reads), while_on(one)),
+            entity(None, bind(on, on, one, name, copy=True, rests=True), while_on(one, True))]
+
+
 def _pair(name, inverse, also, also_inverse):
     made = {"toggle": name}
     if inverse:
