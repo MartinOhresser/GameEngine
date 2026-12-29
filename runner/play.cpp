@@ -150,8 +150,7 @@ std::string obey(Played& played, const std::string& line, std::ostream& out) {
         if (!std::getline(words >> std::ws, path)) {
             return order + " needs a file";
         }
-        std::string problem =
-            order == "keep" ? keep_saved(played, path) : take_saved(played, path);
+        std::string problem = order == "keep" ? keep_saved(played, path) : take_saved(played, path);
         if (problem.empty()) {
             out << played.ticks << '\n';
         }

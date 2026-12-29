@@ -11,8 +11,8 @@
 // used: a game with one stock of each kind shares it with everyone. The Reserves of a Stash are
 // left out of all this: they serve no one until they are taken back.
 //
-// What is carried under a Load (on the Reserve's entity, or on the one it belongs to) has a limit of
-// weight: give never goes past it, and room_of says what still fits.
+// What is carried under a Load (on the Reserve's entity, or on the one it belongs to) has a limit
+// of weight: give never goes past it, and room_of says what still fits.
 
 #include "ge/ecs/world.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"

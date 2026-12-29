@@ -211,7 +211,8 @@ void RawState::set(std::string_view source, float value) {
 
 void RawState::add(std::string_view source, float amount) {
     set(source, value(source) + amount);
-    // Each way the wheel turns is also a motion of its own, so that two actions can tell them apart.
+    // Each way the wheel turns is also a motion of its own, so that two actions can tell them
+    // apart.
     if (source == "mouse:wheel" && amount != 0.0F) {
         add(amount > 0.0F ? "mouse:wheel_up" : "mouse:wheel_down", std::abs(amount));
     }
@@ -362,7 +363,8 @@ InputMap rebound(const InputMap& base, const app::Settings& settings) {
 
 namespace {
 
-/// What a menu says of a control: what a player may choose for it, and the wheel, which stays its own.
+/// What a menu says of a control: what a player may choose for it, and the wheel, which stays its
+/// own.
 bool is_told(std::string_view source) {
     return is_choosable_source(source) || source.starts_with("mouse:wheel");
 }

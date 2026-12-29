@@ -31,7 +31,8 @@ struct Scene {
         phase::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::ActionNames{{"win", "pause", "resume", "restart", "next", "previous"}});
+        app.world().insert_resource(
+            ge::app::ActionNames{{"win", "pause", "resume", "restart", "next", "previous"}});
         holder = app.world().spawn();
         CHECK(app.world().insert(holder, phase::Phase{play}));
     }
@@ -79,8 +80,10 @@ TEST_CASE("phase: a transition only applies from the phases it lists") {
 
 TEST_CASE("phase: of several ways open to one action, the lowest order is taken") {
     Scene scene;
-    // Written in any order: what counts is their order field, among those that are not switched off.
-    CHECK(scene.app.world().insert(scene.app.world().spawn(), phase::Transition{0, 0, true, paused, 3}));
+    // Written in any order: what counts is their order field, among those that are not switched
+    // off.
+    CHECK(scene.app.world().insert(scene.app.world().spawn(),
+                                   phase::Transition{0, 0, true, paused, 3}));
     const auto first = scene.app.world().spawn();
     CHECK(scene.app.world().insert(first, phase::Transition{0, 0, true, won, 1}));
     scene.press("win");

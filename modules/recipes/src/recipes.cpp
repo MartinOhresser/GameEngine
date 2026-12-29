@@ -130,9 +130,10 @@ reserve::Reserve* stock_at(ecs::World& world, std::uint32_t kind, Where where) {
         return nullptr;
     }
     const reserve::detail::Found found = reserve::detail::find_stock(world, kind, where.by);
-    const bool its = !where.only || (found.stock != nullptr &&
-                                     (found.entity == where.by ||
-                                      reserve::detail::owner_of(world, found.entity) == where.by));
+    const bool its =
+        !where.only ||
+        (found.stock != nullptr &&
+         (found.entity == where.by || reserve::detail::owner_of(world, found.entity) == where.by));
     return its ? found.stock : nullptr;
 }
 
@@ -169,9 +170,10 @@ bool all_there(ecs::World& world, const std::vector<ecs::Entity>& lines, ecs::En
         float need = 0.0F;
         for (const ecs::Entity other : lines) {
             const Ingredient& ingredient = *world.get<Ingredient>(other);
-            need += ingredient.kind == asked.kind && ingredient.from == asked.from && !ingredient.later
-                        ? ingredient.amount
-                        : 0.0F;
+            need +=
+                ingredient.kind == asked.kind && ingredient.from == asked.from && !ingredient.later
+                    ? ingredient.amount
+                    : 0.0F;
         }
         return had(world, asked, maker) + slack >= need;
     });

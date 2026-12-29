@@ -206,7 +206,8 @@ void land(ecs::World& world, ecs::Entity self, Swing& swing, const Tools& tools)
     swing.hit_z = met->point.z;
     auto* sturdy = entity.is_null() ? nullptr : world.get<Sturdy>(entity);
     if (sturdy != nullptr && (sturdy->broken || sturdy->falling > 0.0F)) {
-        // It has given way already, even if only what is left of it is there: nothing too tough about it.
+        // It has given way already, even if only what is left of it is there: nothing too tough
+        // about it.
         tools.raise(swing.miss_action);
         return;
     }

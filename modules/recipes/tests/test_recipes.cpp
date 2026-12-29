@@ -75,9 +75,10 @@ struct Scene {
         recipes::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::ActionNames{
-            {"open", "close", "craft", "follow", "unfollow", "next", "previous", "got", "refused",
-             "learnt", "ready", "unlock", "closed", "crafted", "built", "stop", "started", "stopped"}});
+        app.world().insert_resource(
+            ge::app::ActionNames{{"open", "close", "craft", "follow", "unfollow", "next",
+                                  "previous", "got", "refused", "learnt", "ready", "unlock",
+                                  "closed", "crafted", "built", "stop", "started", "stopped"}});
         recipes::Book book;
         book.open_action = open;
         book.close_action = close;

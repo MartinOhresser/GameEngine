@@ -113,8 +113,8 @@ inline std::string with_date(const std::string& source, double hours) {
     return replaced(hour, "{minute}", (minute < 10 ? "0" : "") + std::to_string(minute));
 }
 
-/// The text with its {value}, {tenths}, {tenths,} and {grouped} replaced by the number, its {clock} by the time it
-/// makes, its {day}, {hour} and {minute} by those it makes.
+/// The text with its {value}, {tenths}, {tenths,} and {grouped} replaced by the number, its {clock}
+/// by the time it makes, its {day}, {hour} and {minute} by those it makes.
 inline std::string with_value(const std::string& source, double value) {
     if (source.find('{') == std::string::npos) {
         return source;
