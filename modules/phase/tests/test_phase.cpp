@@ -328,6 +328,13 @@ TEST_CASE("phase: a wheel goes round the choices on offer, in their order") {
     CHECK(hands.current() == cup);
 }
 
+TEST_CASE("phase: a disabled wheel does not turn") {
+    Hands hands;
+    hands.offer(hands.ring, false);
+    hands.press("next");
+    CHECK(hands.current() == empty);
+}
+
 TEST_CASE("phase: a wheel stays where it is from a phase that is none of its own") {
     Hands hands;
     hands.put(boat);

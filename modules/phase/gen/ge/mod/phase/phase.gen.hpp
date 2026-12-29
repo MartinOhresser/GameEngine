@@ -59,7 +59,7 @@ struct Choice {
     [[nodiscard]] friend bool operator==(const Choice&, const Choice&) = default;
 };
 
-/// Goes from one Choice on offer to the next: next and previous (a key, a mouse wheel, a button) move the current phase along them, round and round, from the phase of a choice or from one of from (empty hands). When the choice one is at stops being on offer (the last of it used up, a tool that broke), it moves on to the next one, or to rest when there is none; a phase whose choice was not on offer yet is left alone. seen and had are what it remembers of the tick before. One entity has it; if several do, the oldest one counts.
+/// Goes from one Choice on offer to the next: next and previous (a key, a mouse wheel, a button) move the current phase along them, round and round, from the phase of a choice or from one of from (empty hands). When the choice one is at stops being on offer (the last of it used up, a tool that broke), it moves on to the next one, or to rest when there is none; a phase whose choice was not on offer yet is left alone. seen and had are what it remembers of the tick before. A transform2d.Disabled one does nothing. One entity has it; if several do, the oldest one counts.
 struct Wheel {
     std::uint32_t next = 4294967295U;
     std::uint32_t previous = 4294967295U;

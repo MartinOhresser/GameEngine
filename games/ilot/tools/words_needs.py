@@ -87,8 +87,8 @@ _WORDS = {
                                "I have nothing to eat or drink on me."),
     # --- on the screen
     "do.sack": ("Reprendre mes affaires", "Take my things back"),
-    "help.consume": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
-    "help.gourd": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
+    "help.consume": ("La gourde en main, {key:act} : boire", "Gourd in hand, {key:act}: drink"),
+    "help.gourd": ("La gourde en main, {key:act} : boire", "Gourd in hand, {key:act}: drink"),
     "do.eat_camp": ("Manger un morceau", "Have a bite"),
     "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
     "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),

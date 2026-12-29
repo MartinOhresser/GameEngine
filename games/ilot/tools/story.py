@@ -160,9 +160,9 @@ def cooking():
     """The spit the player puts over this fire, once they have made one, and two places on it: each fish browns there in plain sight,
     over flames, and is eaten hot."""
     made = [
-        usable("put_spit", "puts_spit", HERE, while_on("holds_spit", False, "hearth_taken", True), radius=0.65, height=0.5),
+        usable("put_spit", "puts_spit", HERE, while_on("carries_spit", False, "hearth_taken", True), radius=0.65, height=0.5),
         entity(None, spend("puts_spit", "spit", 1, "spit_set")), flag("has_spit", "spit_set", "fire_down"),
-        flag("can_grill", "spit_opens", "spit_closes"), usable("grill", "grill", HERE, while_on("can_grill", False, "holds_fish"), radius=0.6),
+        flag("can_grill", "spit_opens", "spit_closes"), usable("grill", "grill", HERE, while_on("can_grill", False, "carries_fish"), radius=0.6),
         flag("spit_loaded", "spit_full", "spit_has_room"),
         *[entity(None, press(start, "spit_asks", 5)) for start in ("lights", "spit_set", *[f"eats_{one}" for one in ON_SPIT])],
         entity(None, press("spit_asks", "spit_may"), while_on("has_spit", False, "fire_lit")),
@@ -193,12 +193,8 @@ def cooking():
 
 def cooked():
     """What is counted of it, over all the fires, and what the player has to cook."""
-    held = []
-    for kind in ("fish", "spit"):
-        held += [flag(f"holds_{kind}", f"{kind}_held", f"no_{kind}_held"), entity(None, watch(kind, AMOUNT, f"{kind}_held", 1, once=False)),
-                 entity(None, watch(kind, AMOUNT, f"no_{kind}_held", -1, 0, once=False))]
     return [
-        *held, number("cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", len(ON_SPIT))),
+        number("cooked"), number("eaten"), entity(None, watch("eaten", VALUE, "well_fed", len(ON_SPIT))),
         entity(None, watch("cooked", VALUE, "done_fish", len(ON_SPIT)), during("fish")),
         entity(None, add("fish_ready", "cooked", VALUE, 1)), entity(None, add("eats", "eaten", VALUE, 1)),
         # (what is only said of the first of the fires)

@@ -151,7 +151,7 @@ _WORDS = {
     "do.board": ("Monter dans la barque", "Climb into the boat"),
     "do.welcome": ("Faire monter Maëlle", "Help Maëlle aboard"),
     "do.ashore": ("Débarquer", "Go ashore"),
-    "key.leave": ("{key:home}", "{key:home}"), "key.leave_pad": ("B", "B"),
+    "key.leave": ("{key:cancel}", "{key:cancel}"), "key.leave_pad": ("B", "B"),
     "say.deep": ("Trop profond pour descendre.", "Too deep to get out."),
     "say.rescued": ("Maëlle est sauvée", "Maëlle is safe"),
     "help.boat": ("{key:move_y-} : ramer     {key:move_x-} et {key:move_x} : tourner     {key:act}, au début du coup : en rythme",

@@ -6,8 +6,8 @@ What to plug, in make_game.py: gestures.gestures(), and the tag of each tool of 
 import os
 import sys
 
-from hands import PAGES
-from kit import entity
+from hands import FOODS, MATERIALS, PAGES
+from kit import entity, held, tag
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
 from gamekit import icons  # noqa: E402
@@ -21,6 +21,8 @@ icons.ICONS["pickaxe"] = icons.line([(30, 92), (58, 34)], 10, WOODEN) + icons.li
     [(10, 46), (30, 24), (58, 16), (80, 26), (92, 48)], 9, IRON) + icons.line([(48, 40), (66, 22)], 12, DARK)
 icons.ICONS["rod"] = icons.line([(12, 90), (44, 48), (84, 8)], 6, WOODEN) + icons.line([(12, 90), (28, 69)], 10, DARK) + \
     icons.line([(84, 8), (86, 62)], 2.4, 0x4A5560) + icons.line([(86, 62), (86, 74), (78, 80), (72, 73)], 4, IRON)
+icons.ICONS["saw"] = icons.line([(10, 70), (84, 22)], 6, WOODEN) + icons.line([(10, 70), (14, 40), (78, 6), (84, 22)], 5, DARK) + [
+    ([(x, y), (x + 9, y - 6), (x + 7, y + 6)], IRON) for x, y in ((18, 66), (32, 57), (46, 48), (60, 39), (72, 31))]
 icons.ICONS["gourd"] = [
     (icons.round_shape(46, 66, 28, 26, corners=11), 0xC98A3E), (icons.round_shape(50, 32, 15, 16, corners=9), 0xD79C50),
     ([(20, 60), (30, 44), (46, 42), (40, 88), (26, 82)], 0xE3B06A), ([(66, 46), (74, 66), (64, 86), (52, 91), (58, 60)], 0xA66A2C),
@@ -40,7 +42,22 @@ HELD = {
     "wood": ("rondin", 0.33), "stick": ("baton", 0.6), "stone": ("caillou_a", 1.0), "leaf": ("fibres_a", 0.4), "plank": ("barque_epave_planche", 0.25),
     "rope": ("corde", 0.5), "fish": ("dorade_broche_crue", 0.62), "cooked_fish": ("dorade_broche_doree", 0.62),
     "dried": ("dorade_broche_doree", 0.5), "shell": ("coquillage_b", 0.9), "coconut": ("noix_de_coco_a", 0.5),
+    "cooked": ("dorade_broche_doree", 0.62), "shell_cooked": ("coquillage_c", 0.9), "coconut_open": ("noix_de_coco_b", 0.5),
+    "spit": ("broche", 0.22),
 }
+# Where the left hand rests with what is chosen.
+REST = {"x": -0.27, "y": -0.25, "z": -0.62, "yaw": 0, "pitch": 12, "roll": 0, "fov": 50}
+IN_LEFT = ["gourd", *FOODS, *MATERIALS]
+
+
+def resting():
+    """The thing chosen, seen in the left hand for as long as it is the one held."""
+    def shown(name, model, *more):
+        return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.Model": {"model": model}, "model3d.InView": dict(REST)}, *more)
+
+    return [shown("gourd", "gourde_vue")] + [
+        shown(kind, "hand_open_b", {"model3d.Held": {"model": HELD[kind][0], "socket": "palm", "scale": HELD[kind][1], "shown": True}})
+        for kind in (*FOODS, *MATERIALS)]
 
 
 # ------------------------------------------------------------------------------------ the gestures
@@ -78,12 +95,13 @@ NOTEBOOK = ("notebook", *(f"notebook_{place}" for place in PAGES))
 # How high each tool is held, to lower it while the other hand is seen.
 TOOLS = [(one, "model3d.InView.y") for one in NOTEBOOK] + [
     (f"{tool}_y", f"bind.Bind.{end}") for tool in ("axe", "pickaxe", "mallet") for end in ("out_low", "out_high")] + [
+    (f"held_{name}", "model3d.InView.y") for name in IN_LEFT] + [("saw", "model3d.InView.y")] + [
     ("rod_hand_lifts", f"bind.Bind.{end}") for end in ("out_low", "out_high")]
 # (what the shell and the cooked fish are heard with is already said where they are eaten)
 SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
 
 
 def gestures():
-    return moves(MOVES) + lowered(TOOLS, MOVES) + relays(list(EATS), "hand_brings_food") + relays(list(PICKS), "hand_picks_up") + [
+    return resting() + moves(MOVES) + lowered(TOOLS, MOVES) + relays(list(EATS), "hand_brings_food") + relays(list(PICKS), "hand_picks_up") + [
         entity(f"heard_{action}", {"sound.Sound": {"sound": sound, "action": action, "variants": many, "pitch_spread": 0.05}})
         for action, sound, many in SOUNDS]

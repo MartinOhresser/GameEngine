@@ -57,11 +57,11 @@ CONTROLS = {
     "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
-    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "home"),
-    "tool": ("Changer d'outil", "Change tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
+    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "tool": ("Changer d'objet", "Change what is held", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
     "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Boire", "Drink", "consume"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "drop": ("Jeter", "Drop", "drop_item"), "saw": ("La scie", "The saw", "take_saw"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
@@ -83,7 +83,7 @@ def said(number, language):
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}", "hud.key.home": "{key:home}", "hud.pad.home": "B"}
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}", "hud.key.home": "{key:cancel}", "hud.pad.home": "B"}
 
 
 def works():
@@ -128,7 +128,7 @@ GOLD_INK = (255, 216, 138)
 CARRIED = {kind: picture for kind, picture in STORES.items()}
 # From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
 TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), (f"wear_{tool}", "reserve.Wear.left")) for tool, picture in (
-    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"))]
+    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"), ("saw", "saw"))]
 
 
 # ------------------------------------------------------------------------------------- what is said

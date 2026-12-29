@@ -14,10 +14,11 @@ from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG = 50                         # kilos one can carry
-CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit")
+CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit",
+           "coconut_open", "cooked", "shell_cooked")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
-TOOLS = ("axe", "pick", "mallet", "rod")      # one of each at hand, the others in the stores
+TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
 WEEK = 14                           # what the great fire asks to have put by: a meal a day for two
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
 WORDS = {                           # said here until words_home.py says it

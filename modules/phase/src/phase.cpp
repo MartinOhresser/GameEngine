@@ -170,8 +170,8 @@ void wheel(ecs::World& world) {
     }
     std::optional<std::uint32_t> next;
     bool turned_one = false;
-    world.each<Wheel>([&](ecs::Entity, Wheel& wheel) {
-        if (!turned_one) {
+    world.each<Wheel>([&](ecs::Entity entity, Wheel& wheel) {
+        if (!turned_one && !world.has<transform2d::Disabled>(entity)) {
             next = turn(world, wheel, *current);
             turned_one = true;
         }

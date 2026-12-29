@@ -7978,6 +7978,64 @@
           },
           "additionalProperties": false
         },
+        "phase.Choice": {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "chosen": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "phase.Wheel": {
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "previous": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "rest": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "seen": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "had": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "phase.ShowIn": {
           "type": "object",
           "properties": {
@@ -23013,6 +23071,64 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "phase.Choice": {
+                "type": "object",
+                "properties": {
+                  "phase": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "chosen": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "phase.Wheel": {
+                "type": "object",
+                "properties": {
+                  "next": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "previous": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rest": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seen": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "had": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
