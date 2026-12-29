@@ -1,18 +1,21 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/state.hpp"
 #include "ge/mod/checkpoint/checkpoint.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -135,21 +138,29 @@ std::optional<double> watched(ecs::World& world, const Checkpoint& checkpoint,
     return number(world, source, table.entries[checkpoint.watch]);
 }
 
-/// The open Spot with the highest rank; among equals the first made. Null when none is open.
-ecs::Entity best_spot(ecs::World& world) {
+/// The best Spot of a group, as `choose` left it; null when none of the group is open.
+ecs::Entity best_spot(ecs::World& world, std::uint32_t group) {
     ecs::Entity best;
-    std::int32_t rank = 0;
     world.each<const Spot>([&](ecs::Entity entity, const Spot& spot) {
-        if (world.has<transform2d::Disabled>(entity)) {
-            return;
-        }
-        if (best.is_null() || spot.rank > rank ||
-            (spot.rank == rank && entity.to_link() < best.to_link())) {
+        if (spot.best && spot.group == group) {
             best = entity;
-            rank = spot.rank;
         }
     });
     return best;
+}
+
+/// An open Spot, with what ranks it.
+struct Open {
+    std::uint32_t group = 0;
+    std::int32_t rank = 0;
+    std::uint64_t since = 0;
+    std::uint64_t link = 0;
+    Spot* spot = nullptr;
+};
+
+/// By group, then the best of each first.
+bool before(const Open& a, const Open& b) {
+    return std::tie(a.group, b.rank, a.since, a.link) < std::tie(b.group, a.rank, b.since, b.link);
 }
 
 /// Copies the numbers the Return names from the Spot to the one brought back.
@@ -169,6 +180,29 @@ void bring(ecs::World& world, const app::FieldTable& table, const Return& back, 
 
 } // namespace
 
+void choose(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    const std::uint64_t now = (time == nullptr ? 0U : time->tick) + 1U; // 0 says closed
+    std::vector<Open> open;
+    world.each<Spot>([&](ecs::Entity entity, Spot& spot) {
+        spot.best = false;
+        if (world.has<transform2d::Disabled>(entity)) {
+            spot.since = 0U;
+            return;
+        }
+        if (spot.since == 0U) {
+            spot.since = now;
+        }
+        open.push_back({spot.group, spot.rank, spot.since, entity.to_link(), &spot});
+    });
+    std::ranges::sort(open, before);
+    for (std::size_t i = 0; i < open.size(); i += 1U) {
+        if (i == 0U || open[i].group != open[i - 1U].group) {
+            open[i].spot->best = true;
+        }
+    }
+}
+
 void send(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     auto* actions = world.resource<app::Actions>();
@@ -185,7 +219,7 @@ void send(ecs::World& world) {
     });
     for (const ecs::Entity entity : returns) {
         Return& back = *world.get<Return>(entity);
-        const ecs::Entity spot = best_spot(world);
+        const ecs::Entity spot = best_spot(world, back.group);
         const ecs::Entity who = back.source == none ? entity : tag::find(world, back.source);
         if (spot.is_null() || who.is_null()) {
             continue;

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "checkpoint",
   "version": "0.1.0",
-  "description": "Points to start again from: the numbers of chosen entities (where they are, what they hold, how they are set) are kept at a moment of the game and put back later. The start of a level or of a step of a tutorial, a flag passed, a save point before a fight; what was destroyed or made in between is not undone.",
+  "description": "Points to start again from, and the best place among several: the numbers of chosen entities (where they are, what they hold, how they are set) are kept at a moment of the game and put back later. The start of a level or of a step of a tutorial, a flag passed, a save point before a fight; what was destroyed or made in between is not undone. Spots also tell which of several places counts now (where stocks are put by, where a team gathers).",
   "depends": ["tag", "transform2d"],
   "components": [
     {
@@ -23,13 +23,18 @@
     },
     {
       "name": "Spot",
-      "description": "A place one may be brought back to: the start of a level, a camp fire, a house, a base. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open ones, a Return picks the one with the highest rank.",
+      "description": "A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed). A place left out of a group has no Spot of it, or a Disabled one.",
       "replicable": true,
-      "fields": [{ "name": "rank", "type": "i32", "default": 0 }]
+      "fields": [
+        { "name": "rank", "type": "i32", "default": 0 },
+        { "name": "group", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "since", "type": "u64", "default": 0 },
+        { "name": "best", "type": "bool", "default": false }
+      ]
     },
     {
       "name": "Return",
-      "description": "When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot: the numbers that x, y and z name (\"transform2d.Position.x\", \"transform3d.Position.y\"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.",
+      "description": "When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot of group (see Spot): the numbers that x, y and z name (\"transform2d.Position.x\", \"transform3d.Position.y\"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -38,7 +43,8 @@
         { "name": "y", "type": "u32", "default": 4294967295, "ref": "field" },
         { "name": "z", "type": "u32", "default": 4294967295, "ref": "field" },
         { "name": "done_action", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "rank", "type": "i32", "default": 0 }
+        { "name": "rank", "type": "i32", "default": 0 },
+        { "name": "group", "type": "u32", "default": 4294967295, "ref": "tag" }
       ]
     },
     {
@@ -57,10 +63,18 @@
       "writes": ["Checkpoint"]
     },
     {
+      "name": "choose",
+      "description": "Finds the best open Spot of every group.",
+      "stage": "FixedUpdate",
+      "after": ["keep"],
+      "reads": ["transform2d.Disabled"],
+      "writes": ["Spot"]
+    },
+    {
       "name": "send",
       "description": "Brings whoever a Return names to the best open Spot.",
       "stage": "FixedUpdate",
-      "after": ["keep"],
+      "after": ["choose"],
       "reads": ["Spot", "tag.Tag", "transform2d.Disabled"],
       "writes": ["Return"]
     }
