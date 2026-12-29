@@ -10,7 +10,7 @@ Demandes de Martin après sa partie. **Cette partie l'emporte sur tout le reste 
 - **Une fois les ressources réunies et la recette choisie, tout se déroule tout seul**, devant les yeux, avec les deux mains : la tête se taille, puis la corde et le bâton la rejoignent, et l'outil est en main. Rien à viser ni à marteler.
 - **Hachette** : 2 pierres. L'une taille l'autre, puis se casse. Il reste une tête, qu'on attache à 1 bâton avec 1 corde.
 - **Pioche** : 1 grosse pierre et 2 petites. La première petite taille la grosse et se casse, la deuxième continue et se casse, la tête est faite. Puis 1 bâton *(réglage)* et 1 corde *(réglage)*.
-- **Scie** : même principe, une lame taillée par deux pierres qui se cassent, donc 3 pierres, 2 bâtons, 1 corde *(réglage)*.
+- **Scie** : comme la pioche, **la lame part d'une grosse pierre** (Martin), taillée par 2 petites qui se cassent l'une après l'autre. Puis 2 bâtons et 1 corde *(réglage)*.
 - **Maillet** : 1 bâton, 1 rondin, 1 corde. Pas de taille : il s'assemble seulement.
 - **Canne à pêche** : plus chère en corde : 1 bâton et 3 cordes *(réglage)*. Elle s'assemble aussi sous les yeux.
 - Durées *(réglage)* : hachette environ 5 s, pioche 8 s, scie 7 s, maillet et canne 3 s. Les éclats volent, chaque coup s'entend, la pierre qui casse se voit.
