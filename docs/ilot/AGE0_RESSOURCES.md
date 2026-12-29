@@ -2,6 +2,28 @@
 
 Retours de Martin après son test complet de l'âge 0 (28 décembre 2026), et ses réponses à nos questions. **Quand cette page contredit [AGE0_LIBRE.md](AGE0_LIBRE.md), [AGES.md](AGES.md) ou [DECISIONS.md](DECISIONS.md), c'est elle qui compte.** Les règles marquées *(réglage)* sont des valeurs de départ choisies par nous, à ajuster en jouant.
 
+## Retours du 29 décembre 2026, au soir : les outils se taillent sous nos yeux
+
+Demandes de Martin après sa partie. **Cette partie l'emporte sur tout le reste de la page.** *(réglage)* : valeur choisie par nous, qu'il peut changer.
+
+### Fabriquer un outil
+- **Une fois les ressources réunies et la recette choisie, tout se déroule tout seul**, devant les yeux, avec les deux mains : la tête se taille, puis la corde et le bâton la rejoignent, et l'outil est en main. Rien à viser ni à marteler.
+- **Hachette** : 2 pierres. L'une taille l'autre, puis se casse. Il reste une tête, qu'on attache à 1 bâton avec 1 corde.
+- **Pioche** : 1 grosse pierre et 2 petites. La première petite taille la grosse et se casse, la deuxième continue et se casse, la tête est faite. Puis 1 bâton *(réglage)* et 1 corde *(réglage)*.
+- **Scie** : même principe, une lame taillée par deux pierres qui se cassent, donc 3 pierres, 2 bâtons, 1 corde *(réglage)*.
+- **Maillet** : 1 bâton, 1 rondin, 1 corde. Pas de taille : il s'assemble seulement.
+- **Canne à pêche** : plus chère en corde : 1 bâton et 3 cordes *(réglage)*. Elle s'assemble aussi sous les yeux.
+- Durées *(réglage)* : hachette environ 5 s, pioche 8 s, scie 7 s, maillet et canne 3 s. Les éclats volent, chaque coup s'entend, la pierre qui casse se voit.
+- **Rien n'est pris avant la fin.** F arrête et rend tout *(réglage)*. S'évanouir, ou une conversation qui commence, arrête aussi.
+- Un outil refait après usure se fabrique de la même façon.
+- **La grosse pierre** est une ressource nouvelle (`big_stone`, 6 kg *(réglage)*), qui se ramasse à la main près des rochers. Elle se tient, se jette et se range comme les autres.
+- **La corde vient donc avant la hachette** : sa recette est ouverte dès le carnet trouvé, et la plage a de quoi en faire sans rien couper (feuilles tombées à ramasser à la main).
+
+### Le reste
+- **Moins de coquillages par terre** : environ moitié moins *(réglage)*, sans que le début devienne injouable.
+- **Aucun doigt ne traverse ce qu'on tient**, la planche en premier : tous les objets tenus sont revus un par un, dans les deux mains.
+- **Le rondin posé sur l'établi a la taille de celui qu'on ramasse** ; l'établi est réduit pour lui aller.
+
 ## Retours du 29 décembre 2026 : tout passe par la main, l'eau et la nourriture simplifiées
 
 Martin a rejoué l'âge 0 (« le jeu est vraiment assez bien ») et change ces règles. **Quand cette partie contredit le reste de la page, c'est elle qui compte.** *(réglage)* : valeur choisie par nous.
