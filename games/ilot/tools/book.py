@@ -79,7 +79,7 @@ WORDS = {
     "say.no_more": ("Il y en a bien assez comme ça", "There are quite enough of those"),
     "say.site_waits": ("Son chantier attend déjà", "Its site is waiting already"),
 }
-assert set(SKETCHES) == set(RECIPES) == set(COSTS)
+assert set(SKETCHES) >= set(RECIPES) == set(COSTS)
 
 
 # ----------------------------------------------------------------------------------- the recipes

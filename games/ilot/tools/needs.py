@@ -33,7 +33,6 @@ FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
 BEDS = {"shelter": ((0, 0.35, -0.1), 0.75), "cabin": ((-1.33, 0.9, -0.45), 0.85)}  # where one lies down, and how large it is to the eye (story.py)
 WORDS = {       # said here until words_home.py says it
-    "gain.cooked": ("+{value}  Poisson cuit", "+{value}  Cooked fish"), "gain.shell_cooked": ("+{value}  Coquillage cuit", "+{value}  Cooked shellfish"),
     "say.not_hungry": ("Je n'ai plus faim.", "I am not hungry any more."),
 }
 # The scenes of the end, where nothing runs out: from the first action of each pair to the second (none: for good).
@@ -297,8 +296,6 @@ def screen(hud):
                                                    ("thirst", "drop", (127, 184, 216)))):
         made += hud.gauge(None, need, AMOUNT, high=FULL, at=(0, 1), dy=-29 - 42 * (1 - row), length=126, colour=colour,
                           dx=126, picture=picture, beats=SPOKEN, size=34, thick=8)
-    made += hud.gauge(None, "gourd_water", AMOUNT, high=3, at=(0, 1), dy=-29, length=54, colour=(127, 184, 216), dx=262,
-                      picture="gourd", size=32, thick=8, when=hud.when("has_gourd", "toggle.Toggle.on"))
     # What the water is like, and where it is.
     for words, action in (("raw_water", "spring_tried"), ("raw_again", "spring_again"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
                           ("gourd_made", "gourd_made"), ("nut_whole", "bites_nut"), ("nut_open", "nut_opens"), ("not_hungry", "not_hungry")):

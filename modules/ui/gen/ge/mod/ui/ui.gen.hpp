@@ -103,11 +103,12 @@ struct Button {
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;
 };
 
-/// Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words, a text or a Sprite with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.
+/// Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words, a text or a Sprite with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. With wrap above 0 a line is no longer than that (in pixels; for a vertical one, no taller): what does not fit goes on in another line, gap further, and each line sits along the whole as pivot_x (pivot_y for a vertical one) says: 1 ends them all at the same edge. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.
 struct Stack {
     bool vertical = false;
     float gap = 8.0F;
     float align = 0.5F;
+    float wrap = 0.0F;
     float pivot_x = 0.5F;
     float pivot_y = 0.5F;
     float width = 0.0F;
@@ -117,6 +118,7 @@ struct Stack {
         hasher.add(vertical);
         hasher.add(gap);
         hasher.add(align);
+        hasher.add(wrap);
         hasher.add(pivot_x);
         hasher.add(pivot_y);
         hasher.add(width);

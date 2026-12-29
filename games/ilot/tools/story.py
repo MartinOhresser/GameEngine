@@ -100,7 +100,14 @@ def places(start):
 
 WORDS = {       # said here until words_home.py says it
     "do.log": ("Ramasser les rondins", "Pick up the logs"), "do.fronds": ("Ramasser les feuilles", "Pick up the leaves"),
-    "do.saw": ("Scier un rondin", "Saw a log"), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
+    "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"),
+    "help.held_nut": ("{key:drop_item} : jeter, puis un coup de hachette l'ouvre     {key:next_tool} : changer",
+                      "{key:drop_item}: drop, then a blow of the hatchet opens it     {key:next_tool}: change"),
+    "say.log_not_held": ("Un rondin en main, et je le pose là.", "With a log in my hands, I can lay it there."),
+    "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
+    "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
+    "say.saw_broke": ("La scie a perdu ses dernières dents.", "The saw has lost its last teeth."),
+    "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
 }
 HERE = (0, 0)       # the middle of the fire, for all that is on it, by it and over it
 
@@ -353,40 +360,65 @@ def home(name):
 
 
 def bench():
-    """Where a log becomes planks, that lie in a pile on the ground at its end until they are taken."""
+    """Where a log laid across it is sawn into planks, that fall in a pile on the ground at its end until they are taken."""
     part, pile_at = {"transform3d.Position": {}}, 1.32
-    model, scale = drawn("etabli", ("table_a", 1.15))
+    model, scale = drawn("etabli_nu", drawn("etabli", ("table_a", 1.15)))      # (the log it is drawn with comes and goes)
+    log, large = drawn("rondin_etabli", ("rondin", 1.15))
     pile, small = drawn("tas_planches_a", ("tas_planches_a", 0.6))
 
     def use(prompt, action, x, *when, up=0.95, wide=0.55):
         return entity(None, part, {"transform3d.Attach": xyz(x, up, 0), "collision3d.Sphere": {"radius": wide}, "interact3d.Usable": {
-            "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when))
+            "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when), {"transform2d.Disabled": {}})
 
     return site("bench", BENCH, 1.2, 4, [book.COSTS["bench"]], [
         *stakes(1.0, 0.6), modelled("top", model, 1, None, scale=scale),
         piece("legs", 1, None, (0, 0.45, 0), **{"collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8}, "collision3d.Solid": {}}),
-        use("saw", "saws", -0.5, "bench_up"), use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
+        entity("air", part, {"transform3d.Attach": {}, "collision3d.Sensor": {}, "collision3d.Box": {"width": 6.4, "height": 1, "depth": 5.4}},
+               tag("bench_air"), in_stage(1)),
+        use("lay_log", "lays", 0, "bench_up", False, "log_on", True), use("saw", "asks_saw", 0, "log_on", False, "holds_saw", True),
+        use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
+        # The log: only the saw does anything to it. It is met before the bench itself, that a hatchet takes apart (pieces.site).
+        entity("log", part, {
+            "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Box": {"width": 2, "height": 0.7, "depth": 1.7},
+            "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten"}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
+        entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
+               {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
             "carrier": "carried", "kind": "plank", "take": "takes_sawn", "take_action": "took_plank"}}),
         *[entity(f"sawn_{i + 1}", part, {
             "transform3d.Attach": {**xyz(pile_at, 0.135 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": 0.72 * small},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
-        entity("sawdust", part, {"transform3d.Attach": xyz(-0.4, 0.95, 0), "particles3d.Emitter": {
-            "action": "planks_made", "burst": 26, "rate": 0, "lifetime": 0.9, "speed": 1.4, "speed_spread": 0.8, "spread": 120, "gravity": 6, "size": 0.035,
+        entity("sawdust", part, {"transform3d.Attach": xyz(0.1, 0.98, 0), "particles3d.Emitter": {
+            "action": "log_bitten", "burst": 14, "rate": 0, "lifetime": 0.9, "speed": 1.2, "speed_spread": 0.7, "spread": 100, "gravity": 6, "size": 0.03,
             "end_size": 0.02, **rgb(0xE2C48E), **rgb(0xC9A06E, "end_")}}),
     ], "bench_built")
 
 
 BENCH, IN_A_LOG = (3.2, 1.6), 3     # its ground, and the planks of a log
+STROKES = 6                         # of the saw through a log (gestures.STROKE says how long each takes)
 
 
 def sawing():
-    """What goes with every workbench."""
+    """What goes with every workbench: a log is laid there from the hand, or from what one carries while the saw is held;
+    each stroke of the saw (log_bitten) cuts it a little more, and the last one makes it planks. How far it is through the log one
+    stands by is told to the screen (sawing)."""
     return [
-        flag("bench_up", "bench_built", "bench_down"), entity(None, spend("saws", "wood", 1, "planks_made", "no_log")),
+        flag("bench_up", "bench_built", "bench_down"), flag("log_on", "log_laid", "log_gone"), flag("by_the_bench", "bench_neared", "bench_quit"),
+        entity(None, watch("bench_air", "collision3d.Sensor.inside", "bench_neared", 1, 1e6, once=False)),
+        entity(None, watch("bench_air", "collision3d.Sensor.inside", "bench_quit", -1, 0, once=False)),
+        *[entity(None, press("lays", "lays_log"), while_on(f"holds_{held}")) for held in ("wood", "saw")],
+        entity(None, press("lays", "log_not_held"), while_on("holds_wood", True, "holds_saw", True)),
+        entity(None, spend("lays_log", "wood", 1, "log_laid", "no_log")),
+        # Without the saw in hand, it says which is missing: the saw itself, or only to hold it.
+        *[entity(None, press("asks_saw", said), while_on("has_saw", there_is_none)) for said, there_is_none in (("saw_not_held", False), ("no_saw", True))],
+        entity(None, press("axe_glances", "asks_saw", 16), while_on("log_on", False, "by_the_bench")),
+        number("log_cut"), entity(None, add("log_bitten", "log_cut", VALUE, 1)),
+        entity(None, bind(VALUE, VALUE, "log_cut", "sawing", copy=True, rests=True), while_on("by_the_bench")), entity(None, on("bench_quit", "sawing", VALUE, 0)),
+        entity(None, watch("log_cut", VALUE, "planks_made", STROKES, once=False)),
+        *[entity(None, press(over, "log_gone")) for over in ("planks_made", "bench_down")], entity(None, on("log_gone", "log_cut", VALUE, 0)),
         entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
         entity(None, watch("bench_stock", AMOUNT, "bench_fills", 1, once=False)), entity(None, watch("bench_stock", AMOUNT, "bench_empties", -1, 0, once=False)),
-        entity(None, press("bench_down", "bench_empties")),
+        entity(None, press("bench_down", "bench_empties")), entity(None, press("bench_down", "bench_quit")),
     ]
 
 

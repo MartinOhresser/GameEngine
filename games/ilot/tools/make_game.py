@@ -386,7 +386,7 @@ def manifest(entities, prefabs):
         "lists": {
             "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
             "lottery": ["sea"], "phase": hands.PHASES,
-            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": stats(data), "resource": resources,
+            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone", "sawn_log"], "stat": stats(data), "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
             "model_part": ["allume", "eteint", "rames_rangees", "eau", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},

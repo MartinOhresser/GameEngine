@@ -14468,6 +14468,9 @@
             "align": {
               "type": "number"
             },
+            "wrap": {
+              "type": "number"
+            },
             "pivot_x": {
               "type": "number"
             },
@@ -29673,6 +29676,9 @@
                     "type": "number"
                   },
                   "align": {
+                    "type": "number"
+                  },
+                  "wrap": {
                     "type": "number"
                   },
                   "pivot_x": {
