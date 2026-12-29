@@ -14,7 +14,11 @@
       "text": "make.saw.line",
       "after": "make_mallet",
       "action": "saw_made",
-      "gives": "saw"
+      "closes": true,
+      "gives": "saw",
+      "ticks": 440,
+      "started_action": "craft_saw_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [

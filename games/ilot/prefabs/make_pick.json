@@ -14,7 +14,11 @@
       "text": "make.pick.line",
       "after": "make_axe",
       "action": "pick_made",
-      "gives": "pick"
+      "closes": true,
+      "gives": "pick",
+      "ticks": 462,
+      "started_action": "craft_pick_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [

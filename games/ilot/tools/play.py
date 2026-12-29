@@ -345,6 +345,9 @@ def crafts(p, recipe):
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made with {carries(p)}")
     clicks(p, 236, 206)
+    lasts = int(p.see(f"make_{recipe}.recipes.Recipe.ticks") or 0)
+    if lasts:       # a tool is made before one's eyes, and the notebook closes by itself (crafts.py)
+        return p.wait(lasts + 12)
     return off_the_page(p).wait(12) if BOOK[recipe][3] else closes(p)
 
 

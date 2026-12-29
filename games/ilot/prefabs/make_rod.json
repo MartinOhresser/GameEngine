@@ -14,7 +14,11 @@
       "text": "make.rod.line",
       "after": "make_axe",
       "action": "rod_made",
-      "gives": "rod"
+      "closes": true,
+      "gives": "rod",
+      "ticks": 172,
+      "started_action": "craft_rod_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [

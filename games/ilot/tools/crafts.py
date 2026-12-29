@@ -61,6 +61,7 @@ def recipe(tool):
 def everything():
     """The hands at work for each tool, the chips that fly and what is heard."""
     import math
+
     heard = {"strikes": ("knap_1", 2, 1), "breaks": ("stone_breaks_1", 2, 0.5), "joins": ("put_wood_1", 3, 0.6), "ties": ("braid_1", 2, 0.9)}
     wide = math.tan(math.radians(FOV / 2)) / math.tan(math.radians(HANDS.fov / 2))
     at = HANDS.struck
