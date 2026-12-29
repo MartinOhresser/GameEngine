@@ -32,8 +32,12 @@ def _brought(who, name, worried=()):
 TALKS = {
     "hungry": _in_turn(None, ["think.hungry.1", "think.hungry.2"]),
     "thirsty": _in_turn(None, ["think.thirsty.1", "think.thirsty.2"]),
-    # Raw water: it hurts a while, and hunger comes faster.
-    "belly_aches": _in_turn(None, ["think.belly_aches.1", "think.belly_aches.2"]), "belly_rests": ([(None, "think.belly_rests.1", SAYS)], []),
+    # The same, with something to eat in one's pockets, or a gourd that is not empty.
+    "hungry_food": _in_turn(None, ["think.hungry_food.1", "think.hungry_food.2"]),
+    "thirsty_gourd": ([(None, "think.thirsty_gourd.1", SAYS)], []),
+    # Water from the spring: it hurts a while, and hunger comes faster.
+    "belly_aches": _in_turn(None, ["think.belly_aches.1", "think.belly_aches.2", "think.belly_aches.3"]),
+    "belly_rests": _in_turn(None, ["think.belly_rests.1", "think.belly_rests.2"]),
     "storm_awake": ([(None, "think.storm_awake.1", SAYS)], []),        # one lies down, and the storm is for tonight
     **{name: ([(None, f"think.{name}.{i + 1}", SAYS) for i in range(lines)], []) for name, lines in (
         ("hunger_blurs", 1), ("thirst_blurs", 1), ("woke_alone", 2), ("sack_left", 2), ("sack_taken", 1),
@@ -50,6 +54,12 @@ _WORDS = {
                        "I am hungry. My stomach is telling the whole beach."),
     "think.hungry.2": ("Mon ventre se plaint. Il a des arguments.",
                        "My stomach is complaining. It makes a good case."),
+    "think.hungry_food.1": ("J'ai faim, et de quoi manger sur moi. Mon ventre ne comprend pas.",
+                            "I am hungry, with food on me. My stomach fails to see the point."),
+    "think.hungry_food.2": ("Mon ventre sait très bien ce que je transporte.",
+                            "My stomach knows perfectly well what I am carrying."),
+    "think.thirsty_gourd.1": ("J'ai soif, et la gourde clapote. Elle le fait exprès.",
+                              "I am thirsty, and the gourd is sloshing. On purpose."),
     "think.thirsty.1": ("J'ai soif. La mer, ça ne compte pas.",
                         "I am thirsty. The sea does not count."),
     "think.thirsty.2": ("J'ai la gorge sèche. J'entends couler de l'eau partout.",
@@ -60,9 +70,13 @@ _WORDS = {
                              "Everything is a blur. My tongue is sticking."),
     "think.belly_aches.1": ("Mon ventre gargouille. L'eau de la source avait des habitants.",
                             "My belly is rumbling. That spring water was inhabited."),
-    "think.belly_aches.2": ("Encore ce mal au ventre. Et ça creuse, en plus.",
-                            "That bellyache again. And it makes me hungrier."),
-    "think.belly_rests.1": ("Mon ventre s'est calmé. Nous sommes de nouveau en bons termes.",
+    "think.belly_aches.2": ("Encore la source. Mon ventre tient un registre, maintenant.",
+                            "The spring again. My stomach is keeping a record now."),
+    "think.belly_aches.3": ("Aïe. Une si jolie source. Et ça creuse, en plus.",
+                            "Ouch. Such a pretty spring. And it makes me hungrier."),
+    "think.belly_rests.1": ("Ça passe. L'eau du ciel, au moins, n'a encore croisé personne.",
+                            "It is easing. Rain, at least, has not met anyone yet."),
+    "think.belly_rests.2": ("Mon ventre s'est calmé. Nous sommes de nouveau en bons termes.",
                             "My belly has settled. We are on good terms again."),
     "think.storm_awake.1": ("Impossible de dormir. L'orage arrive, et il n'a pas l'air de chuchoter.",
                             "No way to sleep. The storm is coming, and it does not whisper."),
@@ -87,12 +101,23 @@ _WORDS = {
                                "I have nothing to eat or drink on me."),
     # --- on the screen
     "do.sack": ("Reprendre mes affaires", "Take my things back"),
-    "help.consume": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
+    # What a thing in hand does; {key:drop} throws it on the ground.
+    "help.held_gourd": ("{key:act} : boire     {key:next_tool} : changer", "{key:act}: drink     {key:next_tool}: change"),
+    "help.held_food": ("{key:act} : manger     {key:drop} : jeter     {key:next_tool} : changer",
+                       "{key:act}: eat     {key:drop}: drop     {key:next_tool}: change"),
+    "help.held_thing": ("{key:drop} : jeter, longtemps : tout jeter     {key:next_tool} : changer",
+                        "{key:drop}: drop, held: drop them all     {key:next_tool}: change"),
+    "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer d'outil",
+                 "{key:act}: saw, at the workbench     {key:next_tool}: change tool"),
+    # (of the key to drink and of the meals at the camp, that are leaving: to go with their last use in needs.py)
     "help.gourd": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
     "do.eat_camp": ("Manger un morceau", "Have a bite"),
     "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
     "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),
     "gain.ate_raw": ("Du poisson cru. Il me regardait encore.", "Raw fish. It was still looking at me."),
+    "gain.ate_fish": ("Du poisson grillé, avec vue sur la mer", "Grilled fish, with a view of the sea"),
+    "gain.ate_shell": ("Un coquillage grillé. Il s'est ouvert tout seul.", "A grilled shellfish. It opened up by itself."),
+    "gain.ate_shell_raw": ("Un coquillage cru. Il a filé sans dire un mot.", "A raw shellfish. It went down without a word."),
     "gain.ate": ("La faim s'éloigne", "Less hungry"), "gain.drank": ("La soif s'éloigne", "Less thirsty"),
 }
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}
