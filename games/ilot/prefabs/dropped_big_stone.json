@@ -5,8 +5,19 @@
   "components": {
     "transform3d.Position": {},
     "transform3d.Rotation": {},
-    "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
-    "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+    "interact3d.PutDown": {
+      "from": "walker",
+      "distance": 1.4,
+      "spread": 16,
+      "fall": 3,
+      "above": 0.02,
+      "lean": 1,
+      "leaves": "leaves_dropped_big_stone",
+      "seconds": 0.42,
+      "arc": 0.16,
+      "turns": 1,
+      "down_action": "dropped"
+    },
     "model3d.Model": {"model": "grosse_pierre_a", "scale": 1.0},
     "collision3d.Sphere": {"radius": 0.45},
     "interact3d.Usable": {

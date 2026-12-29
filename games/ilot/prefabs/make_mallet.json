@@ -16,7 +16,7 @@
       "action": "mallet_made",
       "closes": true,
       "gives": "mallet",
-      "ticks": 172,
+      "ticks": 178,
       "started_action": "craft_mallet_starts",
       "stopped_action": "making_stopped"
     }

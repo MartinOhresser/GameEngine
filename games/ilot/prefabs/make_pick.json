@@ -16,7 +16,7 @@
       "action": "pick_made",
       "closes": true,
       "gives": "pick",
-      "ticks": 462,
+      "ticks": 468,
       "started_action": "craft_pick_starts",
       "stopped_action": "making_stopped"
     }

@@ -16,7 +16,7 @@
       "action": "axe_made",
       "closes": true,
       "gives": "axe",
-      "ticks": 288,
+      "ticks": 294,
       "started_action": "craft_axe_starts",
       "stopped_action": "making_stopped"
     }

@@ -16,7 +16,7 @@
       "action": "saw_made",
       "closes": true,
       "gives": "saw",
-      "ticks": 440,
+      "ticks": 416,
       "started_action": "craft_saw_starts",
       "stopped_action": "making_stopped"
     }

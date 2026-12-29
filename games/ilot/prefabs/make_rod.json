@@ -16,7 +16,7 @@
       "action": "rod_made",
       "closes": true,
       "gives": "rod",
-      "ticks": 172,
+      "ticks": 169,
       "started_action": "craft_rod_starts",
       "stopped_action": "making_stopped"
     }
