@@ -41,6 +41,7 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `hud.py`, `words.py`, `words_sea.py` | l'écran, les menus, les pensées et les conversations, en français et en anglais |
 | `atmosphere.py` | ce qu'on entend et ce qui bouge autour de l'histoire : l'orage, les pas selon le sol, les oiseaux, la source et la marmite, l'épave, les chantiers |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
+| `play_cases.py`, `play_needs.py` | les situations où deux règles se croisent, et la faim et la soif : le même robot, à partir d'une partie sauvée |
 
 L'île est dans `games/ilot/tools/land.py` : l'anse de `games/ile3d`, au bout d'une île bien plus grande, avec trois îles voisines à portée de pont. Sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
 
@@ -95,7 +96,16 @@ python games/ilot/tools/play.py build/release/runner/gerun the_whole_age --from 
 
 Il dit, étape par étape, la durée, les voyages, les palmiers abattus, l'attente, les outils cassés et la jauge la plus basse. Il n'enregistre un scénario qu'avec `--keep`. Chaque étape laisse sa partie sauvée dans `plays/`, à côté de `gerun` : `--from ÉTAPE` repart de là, tant que le jeu n'a pas changé depuis.
 
-`the_first_morning`, `the_first_noon` et `the_first_days` s'arrêtent au feu, au repas et à la première nuit ; `the_whole_age` va du titre à la fin. Les parties courtes d'avant les nouvelles règles (tâches de Maëlle, orage, évanouissements de `play_needs.py`) sont à réécrire quand les scénarios seront réenregistrés.
+`the_first_morning`, `the_first_noon` et `the_first_days` s'arrêtent au feu, au repas et à la première nuit ; `the_whole_age` va du titre à la fin.
+
+Les autres scénarios repartent d'une partie sauvée de `games/ilot/saves/`, prise juste avant une étape de `the_whole_age` (clé `saved_game`, [TESTING.md](TESTING.md)) :
+
+```
+python games/ilot/tools/play_cases.py build/release/runner/gerun the_rack      # l'orage sans feu, la hachette cassée, les réserves défaites, Maëlle au travail…
+python games/ilot/tools/play_needs.py build/release/runner/gerun the_sack      # s'évanouir, le sac laissé sur place, l'eau de la source
+```
+
+Une partie sauvée garde la scène telle qu'elle était : après un changement de règle, rejouer d'abord `the_whole_age --keep`, puis ces deux-là avec `--keep`, qui y recopient les parties dont ils ont besoin.
 
 ## Limites connues
 

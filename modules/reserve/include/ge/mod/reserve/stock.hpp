@@ -114,7 +114,7 @@ struct Found {
 
 /// What the Reserve on this entity can still take in: up to its max, and to what its Load allows.
 [[nodiscard]] inline float room_in(ecs::World& world, ecs::Entity entity, const Reserve& stock) {
-    float room = std::max(stock.max - stock.amount, 0.0F);
+    const float room = std::max(stock.max - stock.amount, 0.0F);
     const ecs::Entity carrier = detail::carrier_of(world, entity);
     if (carrier.is_null() || stock.unit_weight <= 0.0F) {
         return room;

@@ -312,25 +312,26 @@ bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const 
     const std::array<Vec3, 4> corners = plot.corners();
     const auto [west, east] = extent(corners, {1.0F, 0.0F, 0.0F});
     const auto [north, south] = extent(corners, {0.0F, 0.0F, 1.0F});
-    world.each<const transform3d::Position>(
-        [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
-            const bool body =
-                world.has<collision3d::Solid>(entity) || world.has<transform3d::Velocity>(entity);
-            if (found || !body || !collision3d::takes_part(world, entity) ||
-                std::ranges::find(footing.grounds, entity) != footing.grounds.end()) {
-                return;
-            }
-            const auto shape = collision3d::shape_of(world, entity);
-            found = shape.has_value() && stands_on(*shape, plot, low, high);
-            // What a Scatter sowed there: its trees, its rocks.
-            if (const auto* sown = collision3d::obstacles_of(world, entity); sown != nullptr) {
-                sown->near(west, north, east, south,
-                           [&](std::size_t /*index*/, const transform3d::Obstacle& thing) {
-                               found = found ||
-                                       stands_on(collision3d::shape_of(thing), plot, low, high);
-                           });
-            }
-        });
+    world.each<const transform3d::Position>([&](ecs::Entity entity,
+                                                const transform3d::Position& /*at*/) {
+        const bool body =
+            world.has<collision3d::Solid>(entity) || world.has<transform3d::Velocity>(entity);
+        if (found || !body || !collision3d::takes_part(world, entity) ||
+            std::ranges::find(footing.grounds, entity) != footing.grounds.end()) {
+            return;
+        }
+        const auto shape = collision3d::shape_of(world, entity);
+        found = shape.has_value() && stands_on(*shape, plot, low, high);
+        // What a Scatter sowed there: its trees, its rocks.
+        const transform3d::Obstacles* const sown = collision3d::obstacles_of(world, entity);
+        if (found || sown == nullptr) {
+            return;
+        }
+        sown->near(west, north, east, south,
+                   [&](std::size_t /*index*/, const transform3d::Obstacle& thing) {
+                       found = found || stands_on(collision3d::shape_of(thing), plot, low, high);
+                   });
+    });
     return found;
 }
 

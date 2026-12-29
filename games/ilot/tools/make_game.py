@@ -355,9 +355,6 @@ def sounds_of(data):
     return list(dict.fromkeys(names))
 
 
-RECORDED = False
-
-
 def stats(data):
     return list(dict.fromkeys(every(data, "stats.Modifier", "stat") + every(data, "stats.Value", "stat")))
 
@@ -366,8 +363,7 @@ def manifest(entities, prefabs):
     data = [entities, prefabs]
     actions = list(dict.fromkeys(a for component, fields in ACTION_FIELDS.items()
                                  for a in every(data, component, *fields)))
-    # The plays recorded before the common stores and the sites are of another game: they are made again once Martin likes this one.
-    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json")) if RECORDED else []
+    scenarios = sorted(f"scenarios/{path.name}" for path in (GAME / "scenarios").glob("*.json"))
     resources = list(dict.fromkeys(every(data, "reserve.Reserve", "kind") + every(data, "build3d.Supply", "kind")))
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",

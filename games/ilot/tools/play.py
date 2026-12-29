@@ -1094,15 +1094,17 @@ def rows_home(p):
 # --------------------------------------------------------------------------------- with Maelle
 def meets(p, told, answers=()):
     """Goes to Maelle, wherever she is, and talks with her until told is on."""
-    for _ in range(8):
-        x, _, z = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
-        p.go(x, z, 2.2)
-        at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))  # where she is now: she may have walked on
-        p.look(at[0], at[1] + 0.25, at[2])
-        if p.see("maelle.fps3d.WalkTo.arrived"):  # she does not go anywhere any more
+    for _ in range(4):      # (at work, she may walk on just as one speaks to her)
+        for _ in range(8):
+            x, _, z = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
+            p.go(x, z, 2.2)
+            at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))  # where she is now: she may have walked on
+            p.look(at[0], at[1] + 0.25, at[2])
+            if p.see("maelle.fps3d.WalkTo.arrived"):  # she does not go anywhere any more
+                break
+            p.wait(60)
+        if p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60).is_on("held_still"):
             break
-        p.wait(60)
-    p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
     return talks(p, told, answers)
 
 

@@ -1,0 +1,47 @@
+// One faints as the place of a shelter is being chosen: awake, the plan is put away or laid as ever.
+// Written by tools/play.py, which played it.
+{
+  "schema_version": 1,
+  "name": "the_plan_and_the_faint",
+  "ticks": 868,
+  "saved_game": "saves/shelters.save",
+  "inputs": [
+    {"tick": 60, "action": "accept", "value": 1},
+    {"tick": 62, "action": "accept", "value": 0},
+    {"tick": 157, "action": "open_book", "value": 1},
+    {"tick": 159, "action": "open_book", "value": 0},
+    {"tick": 197, "action": "pointer_x", "value": 400},
+    {"tick": 197, "action": "pointer_y", "value": 103},
+    {"tick": 200, "action": "menu_click", "value": 1},
+    {"tick": 202, "action": "menu_click", "value": 0},
+    {"tick": 208, "action": "pointer_x", "value": 404},
+    {"tick": 208, "action": "pointer_y", "value": 218},
+    {"tick": 211, "action": "menu_click", "value": 1},
+    {"tick": 213, "action": "menu_click", "value": 0},
+    {"tick": 219, "action": "pointer_x", "value": 876},
+    {"tick": 219, "action": "pointer_y", "value": 566},
+    {"tick": 222, "action": "menu_click", "value": 1},
+    {"tick": 224, "action": "menu_click", "value": 0},
+    {"tick": 230, "action": "pointer_x", "value": 0},
+    {"tick": 230, "action": "pointer_y", "value": 0},
+    {"tick": 272, "action": "parch", "value": 1},
+    {"tick": 274, "action": "parch", "value": 0},
+    {"tick": 662, "action": "cancel", "value": 1},
+    {"tick": 664, "action": "cancel", "value": 0},
+    {"tick": 694, "action": "look_x", "value": 1089.482},
+    {"tick": 694, "action": "look_y", "value": -50.0},
+    {"tick": 695, "action": "look_x", "value": 0},
+    {"tick": 695, "action": "look_y", "value": 0},
+    {"tick": 697, "action": "move_y", "value": -1},
+    {"tick": 850, "action": "move_y", "value": 0},
+    {"tick": 856, "action": "look_x", "value": -0.01},
+    {"tick": 856, "action": "look_y", "value": 396.774},
+    {"tick": 857, "action": "look_x", "value": 0},
+    {"tick": 857, "action": "look_y", "value": 0},
+    {"tick": 859, "action": "use", "value": 1},
+    {"tick": 861, "action": "use", "value": 0}
+  ],
+  "expect": [
+    {"at": 867, "check": "hands.phase.Phase.current != 4"}
+  ]
+}

@@ -9,7 +9,7 @@ there in the same way."""
 
 import sys
 
-from play import (HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, makes, meets, off_the_page, picks, rows, rows_home, stored,
+from play import (FOOT, HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, makes, meets, off_the_page, picks, rows, rows_home, stored,
                   stores_are, strikes, there, tool, turns_to)
 
 HOUR, ON, AMOUNT = "turn.rules.Number.value", "toggle.Toggle.on", "reserve.Reserve.amount"
@@ -110,10 +110,14 @@ def the_broken_hatchet(gerun):
 
 def asks(p, task):
     """Maelle is found where she is, and told what to do."""
-    meets(p, "held_still")
     rows_of = lambda: p.see("talk.dialogue.Conversation.choices")
-    while p.see("talk.dialogue.Conversation.state") != 3:
-        p.press("talk_on", 2, 60)
+    for _ in range(60):
+        if not p.is_on("held_still"):      # (she had something else to say first: she is spoken to again)
+            meets(p, "held_still")
+        elif p.see("talk.dialogue.Conversation.state") == 3:
+            break
+        else:
+            p.press("talk_on", 2, 60)
     for row in (int(rows_of()) - 2, ("wood", "pick", "fish", "rest").index(task)):      # (her help comes before the last answer)
         while p.see("talk.dialogue.Conversation.state") != 3:
             p.press("talk_on", 2, 60)
@@ -318,6 +322,48 @@ def the_line_on_the_sand(gerun):
     had = amount(p, "fish")
     p.hold("act", 30).wait(200)
     return p.then(f"carried_fish.{AMOUNT} == {had:g}").then("hands.phase.Phase.current == 2").written()
+
+
+def the_hilltop(gerun):
+    p = starts(gerun, "the_hilltop", "By the spring and the trail to the top of the hill, the title and back, and there once more: it is thought once.", "shelters")
+    ways = [(p.places[name]["x"], p.places[name]["z"]) for name in p.places if name.startswith("trail_")]
+    p.go(*FOOT, 1.2)
+    for x, z in ((4.0, 23.0), (-5.0, 29.0), *ways):
+        p.climb(x, z, 1.5)
+    at = p.places["smoke_north"]
+    p.on("summit_seen").wait(120).look(at["x"], 40, at["z"]).until("think_summit_2.dialogue.Line.times", lambda times: times == 1).wait(200)
+    comes_back(p).then(f"summit_seen.{ON} == true")
+    for x, z in (ways[-3], ways[-1]):
+        p.climb(x, z, 1.5)
+    p.look(at["x"], 40, at["z"]).wait(200)
+    return p.then("think_summit_1.dialogue.Line.times == 1").then("think_summit_2.dialogue.Line.times == 1").written()
+
+
+def the_things_too_big(gerun):
+    p = starts(gerun, "the_things_too_big", "A tall palm struck, a big rock struck and lifted: they say why not, and give nothing.", "works_wood")
+    had = amount(p, "wood"), amount(p, "stone")
+    tool(p, "axe")
+    for name, near, up in (("boulder_2", 2.2, 0.5), ("palm_near", 1.5, 0.9)):
+        at, before = p.places[name], p.see("arm.strike3d.Swing.hits")
+        p.go(at["x"], at["z"], near).look(at["x"], p.height(name) + up, at["z"])
+        if name == "boulder_2":
+            p.press("use", 2, 30).then("boulder_2.interact3d.Usable.uses == 1")
+        strikes(p, 1)
+        if p.see("arm.strike3d.Swing.hits") != before + 1:
+            p.fail(f"{name} was not struck")
+        p.then(f"arm.strike3d.Swing.hits == {before + 1:g}")
+    if (amount(p, "wood"), amount(p, "stone")) != had:
+        p.fail("something was given")
+    return p.then(f"carried_wood.{AMOUNT} == {had[0]:g}").then(f"carried_stone.{AMOUNT} == {had[1]:g}").written()
+
+
+def the_task_of_resting(gerun):
+    p = starts(gerun, "the_task_of_resting", "Maelle cuts wood, then is told to rest: she goes home and does nothing more.", "piles_up")
+    asks(p, "wood")
+    slowly(p, "her_wood.jobs.Workplace.working", bool, 4000)
+    asks(p, "rest")
+    p.then(f"tasked.{ON} == false").wait(3000)
+    return p.then("her_wood.jobs.Workplace.working == false").then(f"tasked.{ON} == false").written()
 
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}
