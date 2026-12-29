@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_shell_cooked",
       "vanish": true,
+      "needs_each": true,
       "source": "shell_cooked",
       "field": "reserve.Reserve.amount",
       "value": 1,

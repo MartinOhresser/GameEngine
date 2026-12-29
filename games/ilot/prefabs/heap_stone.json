@@ -1,0 +1,27 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "heap_stone",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
+    "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+    "model3d.Model": {"model": "tas_pierres_a", "scale": 0.55},
+    "collision3d.Sphere": {"radius": 0.55},
+    "interact3d.Usable": {
+      "prompt": "do.pick_up",
+      "action": "got_stone",
+      "vanish": true,
+      "needs_each": true,
+      "source": "stone",
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 2,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
+    }
+  },
+  "parts": []
+}

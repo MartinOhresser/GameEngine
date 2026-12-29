@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_dried",
       "vanish": true,
+      "needs_each": true,
       "source": "dried",
       "field": "reserve.Reserve.amount",
       "value": 1,

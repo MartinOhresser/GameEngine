@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_stick",
       "vanish": true,
+      "needs_each": true,
       "source": "stick",
       "field": "reserve.Reserve.amount",
       "value": 1,

@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_wood",
       "vanish": true,
+      "needs_each": true,
       "source": "wood",
       "field": "reserve.Reserve.amount",
       "value": 1,

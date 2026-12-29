@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_rope",
       "vanish": true,
+      "needs_each": true,
       "source": "rope",
       "field": "reserve.Reserve.amount",
       "value": 1,
