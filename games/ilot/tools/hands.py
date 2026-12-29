@@ -144,10 +144,10 @@ def wear():
 
 # What lies on the ground once thrown: (model, scale). A thing is one unit, and is taken up again like any other.
 THROWN = {
-    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("barque_epave_planche", 0.5), "stone": ("caillou_a", 1.6),
-    "leaf": ("fibres_a", 0.8), "rope": ("corde", 1.0), "coconut": ("noix_de_coco_a", 1.2), "coconut_open": ("noix_de_coco_b", 1.2),
-    "fish": ("dorade_broche_crue", 0.9), "cooked": ("dorade_broche_doree", 0.9), "shell": ("coquillage_b", 1.0),
-    "shell_cooked": ("coquillage_c", 1.0), "dried": ("dorade_broche_doree", 0.7),
+    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("planche", 1.3), "stone": ("caillou_a", 1.6),
+    "leaf": ("feuilles", 1.3), "rope": ("corde", 1.0), "coconut": ("noix_de_coco_a", 1.2), "coconut_open": ("coco_ouverte", 1.0),
+    "fish": ("poisson_cru", 1.0), "cooked": ("poisson_grille", 1.0), "shell": ("coquillage_b", 1.0),
+    "shell_cooked": ("coquillage_cuit", 1.0), "dried": ("poisson_seche", 1.0),
 }
 LONG = 0.45     # seconds R is held for all of it to go
 

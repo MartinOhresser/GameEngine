@@ -7,7 +7,7 @@
     "transform3d.Rotation": {},
     "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
     "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
-    "model3d.Model": {"model": "coquillage_c", "scale": 1.0},
+    "model3d.Model": {"model": "coquillage_cuit", "scale": 1.0},
     "collision3d.Sphere": {"radius": 0.45},
     "interact3d.Usable": {
       "prompt": "do.pick_up",
