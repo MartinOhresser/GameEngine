@@ -27,7 +27,8 @@ Martin a rejoué l'âge 0 (« le jeu est vraiment assez bien ») et change ces r
 ### Manger
 - **On mange n'importe où ce qu'on tient en main** : plus besoin d'être au camp. La souche où l'on s'asseyait pour manger disparaît.
 - **Près d'un feu allumé, un poisson ou un coquillage cru tenu en main peut aussi se poser sur le feu.** Cuit, on le reprend en main. Cru, il nourrit peu ; cuit, il nourrit bien.
-- **La broche reste** (Martin, 29 décembre) : une recette, qu'on pose soi-même au-dessus du feu de son choix. **Le poisson cuit sur la broche** ; un coquillage se pose directement au bord du feu, avec ou sans broche *(réglage)*. Sans broche, poisson en main près du feu, le jeu dit ce qui manque.
+- **La broche est une amélioration du feu de camp, pas un objet** (Martin, 29 décembre). Elle se choisit dans le carnet et **ne se place que sur un feu existant** qui n'en a pas encore ; elle se bâtit comme le feu *(réglage : 3 bâtons)*. Elle ne se porte pas, ne se tient pas en main et ne se jette pas. **Elle ne se détruit pas seule : détruire l'un détruit les deux**, et rend une part des deux coûts.
+- **Le poisson cuit sur la broche** ; un coquillage se pose directement au bord du feu, avec ou sans broche *(réglage)*. Sans broche, poisson en main près du feu, le jeu dit ce qui manque.
 - **Noix de coco** : entière, elle ne se mange pas, et le personnage le dit. On la jette par terre, **un coup de hachette l'ouvre**, on la ramasse et on la mange. Celles qui sont déjà par terre s'ouvrent pareil.
 - **Se rangent au stock** : noix de coco entières et poisson séché. **Ne se rangent pas** : poisson cru ou cuit, coquillages crus ou cuits, noix de coco ouvertes. Le jeu répond : « Ce ne sont pas des aliments qui se gardent longtemps. »
 
