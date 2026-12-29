@@ -49,8 +49,9 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | Nœud | Modèles | Usage |
 | --- | --- | --- |
 | `allume` (avec `flammes` dedans) / `eteint` | `feu_de_camp`, `grand_feu` | les deux états du feu : montrer l'un |
-| `lumieres`, `lumiere` | bâtiments des âges 2 à 5, phare, bateaux, réverbère, pont, dirigeable | les vitres éclairées et les lampes : à montrer la nuit |
-| `braises` | `forge`, `acierie`, `conserverie` | foyer allumé |
+| `lumieres`, `lumiere` | `maisonnette`, `mine_fer`, `forge`, bâtiments des âges 2 à 5, phare, bateaux, réverbère, pont, dirigeable | les vitres éclairées et les lampes : à montrer la nuit |
+| `braises` | `forge`, `fonderie`, `acierie`, `conserverie` | foyer allumé |
+| `soufflet` | `forge`, `fonderie` | tourne autour de son axe z, à la tuyère : quelques degrés, aller et retour |
 | `drapeau` | mairie, comptoir, douane, palais, galion, arsenal, chalutier, exposition | à faire flotter |
 | `fleche` | `grue_port` | pivote autour de son axe y (`socket_charge` au bout) |
 | `roues` | `charrette` | tournent autour de leur axe x |
@@ -61,9 +62,12 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | `cloche` | `usine_gaz` | la cloche du gazomètre, monte et descend |
 | `eau` | `marmite`, `recuperateur_pluie` | l'eau : à cacher quand c'est vide |
 | `bouillons` | `marmite` | les bulles et la vapeur : à montrer quand l'eau bout |
-| `porte` | `maison_pierre_d` | le battant, charnière à gauche : tourne autour de son axe y, ou se cache |
+| `porte` | `maison_pierre_d`, `palissade_porte` | le battant, charnière à gauche : tourne autour de son axe y, ou se cache |
 | `outil`, `main` | `gourde_vue` (main gauche), `canne_peche_vue`, `hachette_pierre_vue`, `pioche_vue`, `maillet_vue`, `scie_vue`, `percuteur_vue`, `percuteur_casse_vue`, `poisson_vue`, `rame_vue_g`, `rame_vue_d`, `filet_vue`, `epervier_vue`, `epervier_plein_vue` | l'outil et la main du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre`, `pioche`, `maillet`, `rame`, `filet`, `gourde` |
-| `rames_rangees` | `barque` | les rames posées sur les bancs, à cacher quand on rame |
+| `rames_rangees` | `barque`, `pirogue` (sa pagaie) | les rames posées sur les bancs, à cacher quand on rame |
+| `porte` | `maison_pierre_d`, `palissade_porte` | le battant, charnière à gauche : tourne autour de son axe y, ou se cache |
+| `outil`, `main` | `gourde_vue`, `canne_peche_vue`, `hachette_pierre_vue`, `maillet_vue`, `poisson_vue`, `rame_vue_g`, `rame_vue_d`, `filet_vue`, `epervier_vue`, `epervier_plein_vue` | l'outil et la main du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre`, `maillet`, `rame`, `filet`, `gourde` |
+| `rames_rangees` | `barque`, `pirogue` (sa pagaie) | les rames posées sur les bancs, à cacher quand on rame |
 | `degats` / `reparation` | `epave_nord_1` à `_3` | montrer `degats` tant que l'épave n'est pas réparée, puis `reparation` |
 | `lumiere` | `fumoir`, `four_argile` | les braises et les flammes, quand le feu est pris |
 | `couvercle` | `coffre` | s'ouvre autour de son axe x (charnière à l'arrière) |
@@ -103,9 +107,20 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 - **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
 - **Une flaque** : `flaque_a` à `_c` (le creux de rocher, 2,8 m de large) et `flaque_eau` au même endroit, 0,15 m plus haut, à dessiner avec une opacité d'environ 0,3.
 
+## L'âge 1, de la pierre au fer
+
+- **Les chantiers** : `<nom>_chantier_a`, `_b` (et `_c` quand il y a une troisième étape), puis `<nom>`, même origine, à échanger sur place. `maisonnette` (trois étapes : piquets, murs, charpente), `maison_1`, `fumoir`, `four_argile`, `enclos`, `reserve_commune`, `carriere`, `abri_pecheur` et `pirogue` (deux), `poste_coupe` (une), `mine_fer`, `fonderie` et `forge` (trois).
+- **Les maisons** : `maisonnette` est la maison de pierre d'une famille (3,8 × 3,2 m sous le chaume, trois allures, `socket_porte`, `socket_fumee`), à voir par dizaines avec ses niveaux de détail. La `maison_pierre` de l'âge 0 reste celle de Maëlle.
+- **L'entrepôt** : `reserve_commune`. Les tas qui montent se posent sur `socket_tas_1` à `_3` (sur le plancher) et `socket_tas_4` (dehors) : `tas_bois`, `tas_poisson`, `tas_vivres`, `tas_argile`, chacun en `_a`, `_b`, `_c` (petit, moyen, grand), comme `tas_pierres` et `tas_planches`.
+- **Les postes** : `carriere`, `poste_coupe`, `abri_pecheur`, `mine_fer`, `fonderie` : `socket_travail` (on y regarde vers son +z), `socket_tas` (où s'empile la production), `socket_porte`.
+- **Le fer** : `falaise_filon` (9 m, la veine couleur de rouille se voit de loin, `socket_travail`), puis `mine_fer` posée contre elle ; `tas_minerai` et `tas_lingots` (`_a` à `_c`). La `forge` finit l'âge : `socket_enclume`, `socket_travail`, `socket_fumee`.
+- **Les chemins** : `chemin` (droit), `chemin_coude` (`socket_avant`, `socket_cote` vers +x) et `chemin_croisee` (`avant`, `arriere`, `cote`).
+- **Autour du village** : `palissade_a`, `_b` (3 m le long de x), `palissade_porte` (le battant `porte`, charnière à gauche), `pousse_a`, `_b` (l'arbre replanté).
+- **La pirogue** : `socket_rameur`, `socket_passager`, `socket_flottaison` ; `pagaie` et `pagaie_vue` se tiennent par `socket_grip`.
+
 ## Voir les modèles dans le moteur
 
-`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, la broche, le jeune cocotier, les mains au manche, le hameau de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
+`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, la maison en pierre et l'épave démontée, la broche, le jeune cocotier, les mains au manche, le hameau, le village, les chantiers, le fer et la forge de l'âge 1, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
 
 ```bash
 python3 games/ilot/tools/models/make_showcase.py

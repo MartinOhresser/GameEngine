@@ -7,7 +7,8 @@ them with the preview and to measure the drawing.
 
 Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
 side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
-'oeuvres', the works that end them; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'lagon', 'lancer' and
+'oeuvres', the works that end them; 'village', 'chantiers', 'pierre_bois', 'fer' and 'forge' (also _a, _b, _c),
+what age 1 builds; 'hameau', 'pres', 'epaves', 'hauteurs', 'reserves' and 'filet', age 1; 'lagon', 'lancer' and
 'remonter', the cast net; 'maison', 'macons', 'demontage', 'marmites' and 'gourde', the end of
 age 0; 'roc', the rock to break; 'broche', the spit and
 its fish; 'jeunes', the palm that is felled; 'pierres', gravel, stone and rock; 'poignes', 'poigne_maillet' and 'poigne_canne', the hands on
@@ -38,6 +39,10 @@ LIGHTS = {
              "intensity": 1.05, "ambient": (136, 154, 180), "ground": (116, 98, 72), "fog": (214, 208, 198),
              "exposure": 0.52, "earth": (184, 168, 124)},
 }
+
+
+# The same day with the sun behind whoever looks, to judge a shape.
+LIGHTS["face"] = {**LIGHTS["jour"], "yaw": 140}
 
 
 class Showcase:
@@ -377,6 +382,74 @@ class Showcase:
         self.place("chevre", 1.0, 6.5, 40)
         self.place("habitant", -4.4, 1.0, 20, index=1)
 
+    def village(self) -> None:
+        """The stone houses of families around the common store and its heaps."""
+        self.world("soir", (1.5, 4.6, 13.5), (0.0, 0.9, -2.0), fov=62)
+        for k, (x, z, yaw) in enumerate(((-9.0, -4.5, 30), (-3.4, -8.0, 8), (3.6, -8.4, -10), (9.4, -4.2, -35))):
+            self.place("maisonnette", x, z, yaw, index=k, lit=True)
+        self.place("maison_1", -10.5, 3.0, 60, lit=True)
+        self.place("reserve_commune", 1.0, -0.6, 0)
+        for name, index, x in (("tas_bois", 2, -1.05), ("tas_vivres", 2, 1.0), ("tas_poisson", 2, 3.05)):
+            self.place(name, x, -0.75, 90 if name == "tas_bois" else 0, index=index, y=0.28)
+        self.place("tas_argile", 5.3, -0.4, 0, index=1)
+        self.place("tas_pierres", 6.8, 1.6, 0, index=2)
+        self.place("tas_planches", -4.2, 1.8, 70, index=1)
+        for k in range(4):
+            self.place("chemin", 1.0, 2.6 + 2.0 * k)
+        self.place("chemin_croisee", 1.0, 10.6)
+        self.place("chemin_coude", 3.0, 10.6, 180)
+        for k, x in enumerate((-9.0, -6.0, 9.0, 12.0)):
+            self.place("palissade", x, -13.0, 0, index=k)
+        self.place("palissade_porte", -3.0, -13.0)
+        for k, (x, z) in enumerate(((7.5, 4.5), (8.6, 5.6), (9.8, 4.4))):
+            self.place("pousse", x, z, 0, index=k)
+        self.place("habitant", 0.2, 3.0, 20, index=2)
+        self.place("habitant", 2.6, 1.4, -40, index=4)
+
+    def sites(self) -> None:
+        """Every building site of age 1, a row each, from the stakes to the finished thing."""
+        rows = (("maisonnette", 3), ("maison_1", 2), ("fumoir", 2), ("four_argile", 2), ("reserve_commune", 2))
+        for r, (name, stages) in enumerate(rows):
+            z = -8.0 * r
+            for k in range(stages):
+                self.place(f"{name}_chantier", -13.5 + 8.6 * k, z, 20, index=k)
+            self.place(name, -13.5 + 8.6 * stages, z, 20)
+        self.world("face", (6.0, 17.0, 16.0), (-1.0, 0.0, -13.0), fov=58)
+
+    def works_of_stone(self) -> None:
+        """Quarry, sawing yard, fisher's shelter, pen and canoe."""
+        self.world("face", (0.0, 4.2, 11.0), (0.0, 0.7, -1.0), fov=66)
+        self.place("carriere", -7.5, -3.5, 25)
+        self.place("poste_coupe", -0.8, -2.2, 0)
+        self.place("abri_pecheur", 6.4, -2.6, -20)
+        self.place("pirogue", 7.2, 2.6, 70)
+        self.place("pirogue_chantier", -6.4, 2.8, -60, index=1)
+        self.place("tas_pierres", -4.0, 0.2, 0, index=1)
+        self.place("tas_bois", 2.0, 0.6, 40, index=1)
+        self.place("habitant", -5.6, -0.6, 160, index=1)
+        self.place("habitant", -0.6, -0.8, 190, index=3)
+
+    def iron(self) -> None:
+        """The seam in the cliff, the mine and the furnace."""
+        self.world("face", (-1.0, 4.4, 15.5), (0.0, 1.6, -2.0), fov=66)
+        self.place("falaise_filon", -10.0, -5.0, 22)
+        self.place("mine_fer", 0.0, -4.0, 0, lit=True)
+        self.place("fonderie", 9.0, -1.5, -22)
+        self.place("tas_minerai", -2.6, 0.4, 0, index=2)
+        self.place("tas_lingots", 6.2, 1.8, 30, index=2)
+        self.place("habitant", 0.9, -1.4, 200, index=0)
+
+    def smithy(self, stage: int = -1) -> None:
+        """The forge close up, finished or going up."""
+        self.world("soir" if stage < 0 else "face", (3.2, 2.7, 8.6), (-0.2, 1.7, 0.0), fov=62)
+        if stage < 0:
+            self.place("forge", 0.0, 0.0, 0, lit=True)
+            self.add({"transform3d.Position": {"x": -1.6, "y": 1.6, "z": -1.0},
+                      "light3d.PointLight": {"radius": 6, "red": 255, "green": 140, "blue": 60, "intensity": 1.4}})
+            self.place("habitant", 1.1, 1.3, 215, index=2)
+        else:
+            self.place("forge_chantier", 0.0, 0.0, 0, index=stage)
+
     def stores(self) -> None:
         """The resources and pots of age 1, on the ground."""
         self.world("jour", (0.0, 1.9, 3.4), (0.0, 0.1, 0.0), fov=60)
@@ -478,7 +551,9 @@ def write(out: Path) -> None:
     (out / "scenarios").mkdir(exist_ok=True)
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
-              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "poignes": lambda s: s.grips(), "poigne_maillet": lambda s: s.grips("maillet_vue", 0.1),
+              "ages": lambda s: s.ages(), "village": lambda s: s.village(), "chantiers": lambda s: s.sites(),
+              "pierre_bois": lambda s: s.works_of_stone(), "fer": lambda s: s.iron(), "forge": lambda s: s.smithy(),
+              "forge_a": lambda s: s.smithy(0), "forge_b": lambda s: s.smithy(1), "forge_c": lambda s: s.smithy(2), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "poignes": lambda s: s.grips(), "poigne_maillet": lambda s: s.grips("maillet_vue", 0.1),
           "poigne_canne": lambda s: s.grips("canne_peche_vue", 0.17), "en_main": lambda s: s.held_as_in_game(),
           "en_main_droite": lambda s: s.held_as_in_game(side=1.0), "en_main_gauche": lambda s: s.held_as_in_game(side=-1.0), "abattage": lambda s: s.felling(), "rameur": lambda s: s.seat("barque"), "rameur_bas": lambda s: s.seat("barque", at=(0.0, -0.6, 0.9)), "rameur_epave": lambda s: s.seat("barque_a", at=(0.0, -0.3, 1.1)), "rameur_neuve": lambda s: s.seat("barque_b", at=(0.0, -0.3, 1.1)), "radeau": lambda s: s.raft(), "oeuvres": lambda s: s.works(),
               "hameau": lambda s: s.hamlet(), "pres": lambda s: s.closer(), "epaves": lambda s: s.wrecks(), "hauteurs": lambda s: s.heights(), "reserves": lambda s: s.stores(), "filet": lambda s: s.net(), "lagon": lambda s: s.lagoon(), "lancer": lambda s: s.cast(), "remonter": lambda s: s.cast("epervier_plein_vue"),
