@@ -13,11 +13,19 @@ gestures = importlib.util.module_from_spec(_found)
 _found.loader.exec_module(gestures)
 
 from copies import MANY  # noqa: E402
+from pieces import drawn, taken  # noqa: E402
 import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
-TOOLS = ["empty", "axe", "pick", "mallet", "rod"]  # nothing, then the tools in the order Tab goes through them
-PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick"]  # what the hands are at
+TOOLS = ["axe", "pick", "mallet", "rod", "saw"]  # keys 1 to 5
+FOODS = ["coconut", "coconut_open", "fish", "cooked", "shell", "shell_cooked", "dried"]
+MATERIALS = ["wood", "stick", "plank", "stone", "leaf", "rope"]
+# All that may be in hand, in the order Tab and the wheel go through what one has; each is a phase of the hands, and
+# others read holds_<name> (it is in hand) and uses_<name> (the left button, while it is).
+HOLDS = [*TOOLS, "gourd", *FOODS, *MATERIALS]
+HANDS = ["empty", *HOLDS]  # the phases from which something else may be taken
+# (the first eight keep their numbers: the screen's helps count on them)
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick", "saw", "gourd", *FOODS, *MATERIALS]
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
@@ -26,6 +34,7 @@ WORDS = {   # said here until words_home.py says it
     "say.nothing_left": ("Rien sur moi de ce qu'il faut ici", "I carry nothing of what this needs"),
     "help.pick": ("{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
                   "{key:act}: break stone     {key:next_tool}: change tool"),
+    "do.pick_up": ("Ramasser", "Pick up"),
 }
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
@@ -100,7 +109,7 @@ def edges(tool, phase, powers):
 def hatchet():
     """For wood. The big trunks, the wreck's timbers and stone are not for it."""
     return swung("arm", "axe", "axe", "hachette_pierre_vue", "edge", "struck", "axe_glances") + edges(
-        "edge", "axe", {"wood": 2, "frame": 1, "built_wood": 1, "trunk": 0, "works": 0, "stone": 0, "built_stone": 0})
+        "edge", "axe", {"wood": 2, "frame": 1, "built_wood": 1, "trunk": 0, "works": 0, "sawn_log": 0, "stone": 0, "built_stone": 0})
 
 
 def pickaxe():
@@ -110,14 +119,46 @@ def pickaxe():
         entity(None, press("pick_glances", "glanced"))]
 
 
-USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12}     # what each does before it breaks
-WEARS = {"axe": "struck", "pick": "chipped", "mallet": "hammered", "rod": "caught"}
+USES = {"axe": 60, "pick": 45, "mallet": 90, "rod": 12, "saw": 60}     # what each does before it breaks
+WEARS = {"axe": "struck", "pick": "chipped", "mallet": "hammered", "rod": "caught", "saw": "sawn"}
 
 
 def wear():
     """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
     return [entity(f"wear_{tool}", tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
         "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broke"}}) for tool, action in WEARS.items()]
+
+
+# What lies on the ground once thrown: (model, scale). A thing is one unit, and is taken up again like any other.
+THROWN = {
+    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("planche", 1.3), "stone": ("caillou_a", 1.6),
+    "leaf": ("feuilles", 1.3), "rope": ("corde", 1.0), "coconut": ("noix_de_coco_a", 1.2), "coconut_open": ("coco_ouverte", 1.0),
+    "fish": ("poisson_cru", 1.0), "cooked": ("poisson_grille", 1.0), "shell": ("coquillage_b", 1.0),
+    "shell_cooked": ("coquillage_cuit", 1.0), "dried": ("poisson_seche", 1.0),
+}
+LONG = 0.45     # seconds R is held for all of it to go
+
+
+def dropped():
+    """The prefabs of what is thrown: dropped_<kind>."""
+    return [{"schema_version": 1, "name": f"dropped_{kind}", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
+        "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+        "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": 0.45},
+        "interact3d.Usable": {"prompt": "do.pick_up", "action": f"got_{kind}", "vanish": True, **taken(kind)}}, "parts": []}
+        for kind, (model, scale) in THROWN.items()]
+
+
+def dropping():
+    """drop_item, let go at once or after a while: drop_one or drop_all, of what is in hand."""
+    return [
+        entity("thrower", {"gesture.Charge": {"action": "drop_item", "full": LONG, "min": 1, "short_action": "drop_one",
+                                              "released": "drop_all"}}),
+        *[entity(f"drops_{kind}", {"reserve.Drop": {
+            "kind": kind, "action": "drop_one", "all_action": "drop_all", "prefab": f"dropped_{kind}", "carrier": "carried",
+            "done_action": "dropped"}}, {"phase.ActiveIn": {"phases": [kind]}}) for kind in THROWN],
+        entity(None, {"sound.Sound": {"sound": "knock_1", "action": "dropped", "variants": 2, "pitch_spread": 0.05}}),
+    ]
 
 
 def fishing():
@@ -204,7 +245,7 @@ def changing():
     return [
         # It sees a little further than the hands reach.
         entity("scout", tag("scout"), {"transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
-                                       "build3d.Bringer": {"range": 3.8}}, at(*TOOLS)),
+                                       "build3d.Bringer": {"range": 3.8}}, at(*HANDS)),
         *[entity(name, tag(name), {"toggle.Toggle": {}}, bind(f"build3d.Bringer.{field}", "toggle.Toggle.on", "scout", low=low))
           for name, field, low in (("site_there", "site", 0), ("site_done", "share", 0.9999), ("site_begun", "share", 1e-4))],
         entity(None, watch("scout", "build3d.Bringer.site", "sees_site", 1, 1e30, once=False)),
@@ -247,7 +288,7 @@ def building():
         # ground of a site is not looked at while one has something for it: one puts that down first.
         entity("bearer", tag("bearer"), at_the_eye, {"build3d.Bringer": {"range": 3.4}}),
         # Before the first blow of the mallet, a site is given up as its plan is: all that lies there comes back.
-        entity("undoes", tag("undoes"), at_the_eye, {"build3d.Bringer": {"range": 3.4, "demolish": "home", "demolished_action": "site_undone"}},
+        entity("undoes", tag("undoes"), at_the_eye, {"build3d.Bringer": {"range": 3.4, "demolish": "cancel", "demolished_action": "site_undone"}},
                while_on("site_there", False, "site_begun", True)),
         entity("bears", tag("bears"), {"build3d.Shortage": {"from": "bearer"}}),
         entity(None, bind("build3d.Shortage.held", "interact3d.Aim.range", "bears", "eye", low=0, high=0.5, out_low=3.2, out_high=0)),
@@ -260,38 +301,55 @@ def building():
             "model3d.Model": {"model": f"notebook_{drawn}", "scale": 0.9}, "model3d.InView": dict(NOTEBOOK),
             "bind.ShownWhen": {"source": "build3d.Plan.shown", "from": f"plan_{name}", "min": 1, "max": 1}})
           for name, drawn in PAGES.items()],
-        entity("plan_opens", goes("to_place", TOOLS, "plan")),
-        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe")) for action in ("plan_done", "home")],
+        entity("plan_opens", goes("to_place", HANDS, "plan")),
+        # Back to the hatchet, or to empty hands without one.
+        *[entity(f"plan_ends_{action}", goes(action, ["plan"], "axe"), while_on("has_axe")) for action in ("plan_done", "cancel")],
+        *[entity(None, {"phase.Transition": {**goes(action, ["plan"], "empty")["phase.Transition"], "order": 1}})
+          for action in ("plan_done", "cancel")],
         entity(None, press("placed", "plan_done", 14)),       # (the click that places does not strike as well)
     ]
 
 
 def choosing():
-    """One key for each tool, Tab and the wheel that go from one to the next, among those one has."""
-    # A tool that breaks, or is taken away, leaves the hands (<tool>_gone).
-    gone = [entity(f"{tool}_is_gone", goes(f"{tool}_gone", [tool, *(["line_out"] if tool == "rod" else [])], "empty"))
-            for tool in TOOLS[1:]]
-    takes = [
-        entity("puts_all_down", goes("last_view", TOOLS, "empty")),
+    """Tab and the wheel go through all that one has and nothing else; a key for each tool; the left button uses what is
+    held. What is used up, or breaks, gives way to the next thing, or leaves the hands empty."""
+    import stores  # (at call time: it reads this file's neighbours)
+
+    has = {name: f"has_{name}" for name in (*TOOLS, "gourd")} | {kind: f"carries_{kind}" for kind in (*FOODS, *MATERIALS)}
+    made = [entity("wheel", tag("wheel"), {"phase.Wheel": {"next": "next_tool", "previous": "previous_tool",
+                                                           "from": ["empty"], "rest": "empty"}})]
+    for order, name in enumerate(HOLDS):
+        made += [
+            entity(f"slot_{name}", tag(f"slot_{name}"), {"phase.Choice": {
+                "phase": name, "order": order, **({"also": ["line_out"]} if name == "rod" else {})}}, while_on(has[name])),
+            entity(f"holds_{name}", tag(f"holds_{name}"), {"toggle.Toggle": {}},
+                   bind("phase.Choice.chosen", "toggle.Toggle.on", f"slot_{name}", copy=True)),
+            entity(None, press("act", f"uses_{name}"), {"phase.ActiveIn": {"phases": [name]}}),
+        ]
+    # How many of each is carried: none or some. (stores.kept says it for the tools.)
+    for kind in (*FOODS, *MATERIALS, "spit"):     # (the spit is not held: story.cooking sets it on a fire)
+        made += [entity(f"carries_{kind}", tag(f"carries_{kind}"), toggle(f"carries_{kind}_on", f"carries_{kind}_off")),
+                 entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_on", 0.5, once=False)),
+                 entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_off", -1, 0.49, once=False))]
+    for tool in TOOLS:
+        if tool not in stores.TOOLS:
+            made.append(entity(f"has_{tool}", tag(f"has_{tool}"), toggle(f"{tool}_held", f"{tool}_gone")))
+    return made + [
+        entity("puts_all_down", goes("last_view", HANDS, "empty")),
         # A talk is held with empty hands.
-        entity("talk_puts_down", goes("talk", TOOLS, "empty")),
+        entity("talk_puts_down", goes("talk", HANDS, "empty")),
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
-        *[entity(f"{tool}_made_taken", goes(f"{tool}_made", TOOLS, tool)) for tool in TOOLS[1:]],
+        *[entity(f"{tool}_made_taken", goes(f"{tool}_made", HANDS, tool)) for tool in TOOLS],
         # The mallet just made is seen for a moment: from then on it comes when it is needed.
         entity(None, press("mallet_made", "mallet_due")), entity(None, press("mallet_made", "axe_due", 150)),
-        *[entity(f"take_{tool}", goes(f"take_{tool}", TOOLS, tool), while_on(f"has_{tool}")) for tool in TOOLS[1:]],
+        *[entity(f"take_{tool}", goes(f"take_{tool}", HANDS, tool), while_on(f"has_{tool}")) for tool in TOOLS],
         *[entity(None, press(chosen, "tool_chosen"))
-          for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS[1:]))],
+          for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS))],
+        entity("line_breaks_too", goes("rod_gone", ["line_out"], "empty")),
+        # Until needs.py listens to uses_gourd, it drinks as C did.
+        entity(None, press("uses_gourd", "consume")),
+        entity(None, press("rope_made", "braids")),     # (stores.kept says which one has)
     ]
-    # From each tool to the first of those after it that one has: the lowest order wins.
-    around = TOOLS[1:]
-    for action, way in (("next_tool", around), ("previous_tool", around[::-1])):
-        for held_now in TOOLS:
-            after = way if held_now == "empty" else way[way.index(held_now) + 1:] + way[:way.index(held_now)]
-            for order, tool in enumerate(after):
-                takes.append(entity(None, {"phase.Transition": {
-                    **goes(action, [held_now], tool)["phase.Transition"], "order": order}}, while_on(f"has_{tool}")))
-    return takes + gone + [entity(None, press("rope_made", "braids"))]     # (stores.kept says which one has)
 
 
 def feel():
@@ -338,6 +396,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
 
 

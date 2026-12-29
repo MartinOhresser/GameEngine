@@ -436,3 +436,44 @@ TEST_CASE("rules: a Once gives its value a single time, to two numbers, whatever
     CHECK(world.get<rules::Number>(score)->value == 80000000003.0);
     CHECK(scene.x(purse) == 3.0F);
 }
+
+TEST_CASE("rules: a Press waits out a pause, unless it was started as the pause began") {
+    ge::app::App app;
+    transform2d::install(app);
+    ge::mod::tag::install(app);
+    rules::install(app);
+    app.world().insert_resource(ge::app::ActionNames{{"go", "done"}});
+    rules::Press made;
+    made.start = 0U;
+    made.action = 1U;
+    made.delay = 10U;
+    made.ticks = 1U;
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, made));
+    app.run_frames(2);
+    auto* actions = app.world().resource<ge::app::Actions>();
+    auto* time = app.world().resource<ge::app::Time>();
+    const auto ticks_until_done = [&](int most) {
+        for (int tick = 1; tick <= most; tick += 1) {
+            app.run_frames(1);
+            if (actions->pressed("done")) {
+                return tick;
+            }
+        }
+        return 0;
+    };
+
+    actions->raise("go");
+    app.run_frames(4); // started while the game runs
+    time->paused = true;
+    CHECK(ticks_until_done(100) == 0); // nothing while it is paused
+    time->paused = false;
+    const int left = ticks_until_done(30);
+    CHECK(left > 0);
+    CHECK(left <= 11); // what was left of the delay
+
+    actions->raise("go");
+    app.run_frames(1); // started, and the game pauses on that very tick
+    time->paused = true;
+    CHECK(ticks_until_done(30) > 0);
+}

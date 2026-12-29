@@ -77,7 +77,7 @@ def launched(at):
         entity(None, press("boarded", "takes_oars")), entity(None, press("ashore", "rests_oars")),
         entity(None, press("hold_still", "rests_oars")), entity(None, press("let_go", "takes_oars"), while_on("rowing")),
         # Both hands are on the oars, whatever they held.
-        entity("hands_row", goes("boarded", ["empty", "axe", "rod", "line_out", "plan", "mallet", "pick"], "boat")),
+        entity("hands_row", goes("boarded", [*hands.HANDS, "line_out", "plan"], "boat")),
         entity("hands_free", goes("ashore", ["boat"], "axe")),
     ]
 
@@ -85,7 +85,7 @@ def launched(at):
 def rider():
     """What the player needs to sit in it (hands.player)."""
     return {"ride3d.Rider": {
-        "board": "board", "leave": "home", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
+        "board": "board", "leave": "cancel", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
         "turned": "fps3d.Look.yaw", "step_out": 3, "drop": 1.2, "seated_action": "boarded", "left_action": "ashore",
         "refused_action": "too_deep"}}
 

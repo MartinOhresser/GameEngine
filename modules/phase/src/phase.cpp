@@ -6,9 +6,13 @@
 #include "ge/mod/phase/phase.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
 namespace ge::mod::phase {
 
@@ -27,6 +31,17 @@ std::optional<std::uint32_t> current_phase(ecs::World& world) {
 
 bool in_set(std::uint32_t set, std::uint32_t phase) {
     return phase < 32U && ((set >> phase) & 1U) != 0U;
+}
+
+/// Writes the current phase, on the Phase entity that holds it.
+void set_phase(ecs::World& world, std::uint32_t phase) {
+    bool done = false;
+    world.each<Phase>([&](ecs::Entity, Phase& holder) {
+        if (!done) {
+            holder.current = phase;
+            done = true;
+        }
+    });
 }
 
 } // namespace
@@ -51,15 +66,122 @@ void transition(ecs::World& world) {
             order = change.order;
         }
     });
-    if (!next) {
+    if (next) {
+        set_phase(world, *next);
+    }
+}
+
+namespace {
+
+/// A phase a Wheel may go to, and whether one of its choices is on offer.
+struct Offer {
+    std::int32_t order = 0;
+    std::uint32_t phase = 0;
+    bool open = false;
+};
+
+/// The choices, one for each phase, in the order the wheel goes through them.
+std::vector<Offer> offers_of(ecs::World& world) {
+    std::vector<Offer> offers;
+    world.each<const Choice>([&](ecs::Entity entity, const Choice& choice) {
+        const bool open = !world.has<transform2d::Disabled>(entity);
+        const auto same = std::ranges::find(offers, choice.phase, &Offer::phase);
+        if (same == offers.end()) {
+            offers.push_back({choice.order, choice.phase, open});
+        } else {
+            same->order = std::min(same->order, choice.order);
+            same->open = same->open || open;
+        }
+    });
+    std::ranges::sort(offers, [](const Offer& one, const Offer& other) {
+        return std::tie(one.order, one.phase) < std::tie(other.order, other.phase);
+    });
+    return offers;
+}
+
+/// The first one on offer after `at` (before it when step is -1), round the wheel; from none,
+/// the first one (the last).
+std::optional<std::uint32_t> along(const std::vector<Offer>& offers, std::optional<std::size_t> at,
+                                   int step) {
+    const std::size_t count = offers.size();
+    const std::size_t stride = step > 0 ? 1U : count - 1U;
+    std::size_t index = step > 0 ? count - 1U : 0U; // one step before the first one to look at
+    std::size_t looks = count;
+    if (at) {
+        index = *at;
+        looks = count - 1U;
+    }
+    for (std::size_t i = 0; i < looks; ++i) {
+        index = (index + stride) % count;
+        if (offers[index].open) {
+            return offers[index].phase;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<std::size_t> place_of(const std::vector<Offer>& offers, std::uint32_t phase) {
+    const auto found = std::ranges::find(offers, phase, &Offer::phase);
+    if (found == offers.end()) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(found - offers.begin());
+}
+
+/// +1 when the wheel's next action is pressed, -1 for its previous one, 0 for neither.
+int turned(ecs::World& world, const Wheel& wheel) {
+    const auto* names = world.resource<app::ActionNames>();
+    const auto* actions = world.resource<app::Actions>();
+    if (names == nullptr || actions == nullptr) {
+        return 0;
+    }
+    const auto pressed = [&](std::uint32_t action) {
+        return action < names->names.size() && actions->pressed(names->names[action]);
+    };
+    if (pressed(wheel.next)) {
+        return 1;
+    }
+    return pressed(wheel.previous) ? -1 : 0;
+}
+
+/// One tick of the wheel: the phase it moves the game to, when it does.
+std::optional<std::uint32_t> turn(ecs::World& world, Wheel& wheel, std::uint32_t current) {
+    const std::vector<Offer> offers = offers_of(world);
+    const std::optional<std::size_t> at = place_of(offers, current);
+    std::optional<std::uint32_t> next;
+    const int step = offers.empty() ? 0 : turned(world, wheel);
+    if (step != 0 && (at || in_set(wheel.from, current))) {
+        next = along(offers, at, step);
+    } else if (at && wheel.had && wheel.seen == current && !offers[*at].open) {
+        next = along(offers, at, 1).value_or(wheel.rest);
+    }
+    wheel.seen = next.value_or(current);
+    const std::optional<std::size_t> now = place_of(offers, wheel.seen);
+    wheel.had = now && offers[*now].open;
+    return next;
+}
+
+} // namespace
+
+void wheel(ecs::World& world) {
+    std::optional<std::uint32_t> current = current_phase(world);
+    if (!current) {
         return;
     }
-    bool done = false;
-    world.each<Phase>([&](ecs::Entity, Phase& phase) {
-        if (!done) {
-            phase.current = *next;
-            done = true;
+    std::optional<std::uint32_t> next;
+    bool turned_one = false;
+    world.each<Wheel>([&](ecs::Entity entity, Wheel& wheel) {
+        if (!turned_one && !world.has<transform2d::Disabled>(entity)) {
+            next = turn(world, wheel, *current);
+            turned_one = true;
         }
+    });
+    if (next) {
+        set_phase(world, *next);
+        current = next;
+    }
+    world.each<Choice>([&](ecs::Entity, Choice& choice) {
+        choice.chosen = choice.phase == *current || in_set(choice.also, *current);
     });
 }
 

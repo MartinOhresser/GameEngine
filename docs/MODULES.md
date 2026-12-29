@@ -169,7 +169,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 {"components": {"reserve.Drop": {"kind": "coconut", "action": "jeter_un", "all_action": "jeter_tout", "prefab": "coconut", "carrier": "carried"}}}
 ```
 
-**Le meilleur dépôt** (`checkpoint.Spot` avec `group`) : parmi les lieux ouverts d'un groupe, un seul a `best` : le plus haut `rank`, puis le plus anciennement ouvert. Il change seul quand un lieu ouvre ou ferme ; un lieu exclu n'a pas de `Spot` dans le groupe. On montre ses objets (et ses `Usable`, inutilisables une fois cachés) avec `bind.ShownWhen` sur `checkpoint.Spot.best`.
+**Le meilleur dépôt** (`checkpoint.Spot` avec `group`) : parmi les lieux ouverts d'un groupe, un seul a `best` : le plus haut `rank`, puis le plus anciennement ouvert. Il change seul quand un lieu ouvre ou ferme ; un lieu exclu n'a pas de `Spot` dans le groupe. `action` est levée quand un `Spot` devient ou cesse d'être le meilleur. On montre ses objets (et ses `Usable`, inutilisables une fois cachés) avec `bind.ShownWhen` sur `checkpoint.Spot.best`.
 
 ```json
 {"components": {"tag.Tag": {"tag": "cabane_depot"}, "checkpoint.Spot": {"group": "depot", "rank": 2}, "toggle.ActiveBy": {"toggle": "cabane_batie"}}},
@@ -181,6 +181,13 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 ```json
 {"components": {"reserve.Load": {"max": 50}, "stats.Value": {"field": "reserve.Load.max", "base": 50, "stat": "porte_max"}}},
 {"components": {"stats.Modifier": {"stat": "porte_max", "add": 20}, "toggle.ActiveBy": {"toggle": "sac_fait"}}}
+```
+
+**Ajouter à un ouvrage** (`build3d.Mount` et `Plan.on` : une broche sur un feu, un canon sur une tour) : l'ouvrage porte un `Mount` d'un genre (`kind`), le plan qui vise ce genre (`on`) ne se place que là, une fois l'ouvrage bâti et tant qu'il n'en a pas (`why` 7 rien ici ne le prend, 8 il en a déjà un). L'amélioration est un `Site` à part, à qui le `Mount` appartient : on y apporte et on la bâtit ; inachevée, elle s'abandonne seule ; bâtie, elle ne tombe qu'avec son ouvrage, et chacun rend sa part.
+
+```json
+{"name": "foyer", "components": {"build3d.Mount": {"kind": "feu", "y": 0.0}}},
+{"components": {"build3d.Plan": {"prefab": "broche", "on": "feu", "width": 1, "depth": 1}}}
 ```
 
 ### Simulation et dessin

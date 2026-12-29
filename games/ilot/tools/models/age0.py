@@ -766,6 +766,9 @@ def flame(gen, height: float, width: float, lean, sides: int = 6) -> Mesh:
     return pieces.sweep(path, width * np.array((0.55, 1.0, 0.86, 0.55, 0.26, 0.0)), sides=sides, start=gen.uniform(0, 1))
 
 
+COOKING_STONE = 0.27          # the top of the flat stone of the fire
+
+
 @kit.model("feu_de_camp", ground=0.05, tags=TAGS + ("camp",))
 def feu_de_camp(v):
     """A fire ringed with stones, in two states kept as separate nodes (show one of them): 'allume'
@@ -825,6 +828,18 @@ def feu_de_camp(v):
     heap = [pieces.blob(1.0, g, subdivisions=1, lumpiness=0.25).at(T.translate(x, 0.02, z), T.scale(r, 0.045, r))
             for x, z, r in ((0.0, 0.0, 0.2), (0.17, -0.12, 0.12), (-0.14, 0.13, 0.13))]
     out.add(merge(*heap).shaded(g, 0.2), Material("cendre_claire", 0x8C857D, roughness=1.0))
+    # A flat stone set on the ring, in front: fish and shellfish are laid on it to cook. Its own
+    # generator, so that the rest of the fire stays as it was.
+    own = np.random.default_rng(5)
+    slab = pieces.rock((0.54, 0.075, 0.3), own, points=26, flat=0.3, sink=0.0)
+    low, high = slab.bounds()
+    slab = slab.moved(-(low[0] + high[0]) / 2, -low[1], -(low[2] + high[2]) / 2)
+    top = COOKING_STONE
+    slab = slab.displaced(lambda p: np.where(p[:, 1:2] > (high[1] - low[1]) * 0.62, p * (1, 0, 1) + (0, (high[1] - low[1]) * 0.8, 0), p))
+    lo, hi = slab.bounds()
+    m.add(slab.moved(0, top - hi[1], 0.6).painted((1.12, 1.1, 1.06)).shaded(own, 0.1), PIERRE)
+    for number, x in enumerate((-0.12, 0.13), 1):
+        m.socket(f"cuisson_{number}", T.translate(x, top, 0.6))
     m.socket("feu", T.translate(0, 0.35, 0))
     return m
 

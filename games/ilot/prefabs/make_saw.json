@@ -8,7 +8,7 @@
       "book": "craft",
       "category": "tools",
       "order": 4,
-      "picture": 14,
+      "picture": 16,
       "refused_action": "book_refused",
       "title": "make.saw",
       "text": "make.saw.line",

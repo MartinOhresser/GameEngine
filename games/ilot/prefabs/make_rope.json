@@ -8,7 +8,7 @@
       "book": "craft",
       "category": "useful",
       "order": 11,
-      "picture": 16,
+      "picture": 14,
       "refused_action": "book_refused",
       "title": "make.rope",
       "text": "make.rope.line",

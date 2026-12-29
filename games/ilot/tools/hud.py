@@ -32,7 +32,9 @@ class words:
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {"say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {
+        "say.no_log": ("Il me faut un rondin", "I need a log"), "gain.coconut_open": ("+{value}  Noix ouverte", "+{value}  Open coconut"),
+        "gain.cooked": ("+{value}  Poisson grillé", "+{value}  Grilled fish"), "gain.shell_cooked": ("+{value}  Coquillage grillé", "+{value}  Grilled shellfish")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
@@ -58,11 +60,11 @@ CONTROLS = {
     "forward": ("Avancer", "Walk forward", "move_y", True), "back": ("Reculer", "Walk back", "move_y"),
     "left": ("Aller à gauche", "Step left", "move_x", True), "right": ("Aller à droite", "Step right", "move_x"),
     "run": ("Courir", "Run", "run"), "jump": ("Sauter", "Jump", "jump"), "use": ("Agir", "Use", "use"),
-    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "home"),
-    "tool": ("Changer d'outil", "Change tool", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
+    "strike": ("Frapper, poser", "Strike, place", "act"), "leave": ("Débarquer, annuler", "Go ashore, give up", "cancel"),
+    "tool": ("Changer d'objet", "Change what is held", "next_tool"), "axe": ("La hachette", "The hatchet", "take_axe"),
     "pick": ("La pioche", "The pick", "take_pick"), "mallet": ("Le maillet", "The mallet", "take_mallet"),
     "rod": ("La canne", "The rod", "take_rod"), "book": ("Le carnet", "The notebook", "open_book"),
-    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "eat": ("Boire", "Drink", "consume"),
+    "turn": ("Tourner le plan", "Turn the plan", "turn_plan"), "drop": ("Jeter", "Drop", "drop_item"), "saw": ("La scie", "The saw", "take_saw"),
 }
 
 kit = Kit(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), Theme(
@@ -84,7 +86,7 @@ def said(number, language):
     made |= {f"lacks.{kind}": "{value}" for kind in BUILT_OF}      # beside its picture
     made |= {f"options.controls.{name}": line[number] for name, line in CONTROLS.items()}
     # The prompt says the key the player chose.
-    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}", "hud.key.home": "{key:home}", "hud.pad.home": "B"}
+    return {**made, **words_needs.WORDS[language], "hud.key.use": "{key:use}", "hud.key.home": "{key:cancel}", "hud.pad.home": "B"}
 
 
 def works():
@@ -138,7 +140,7 @@ def on_oneself():
     and whether it is in the hand."""
     return [(TOOLS[name], (f"has_{name}", ON), f"holds_{name}", (f"wear_{name}", "reserve.Wear.left", 1, None)) if name in TOOLS else
             ("gourd", ("has_gourd", ON), "holds_gourd", ("gourd_water", AMOUNT, 3, WATER)) if name == "gourd" else
-            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HOLDS if name != "spit"]
+            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HOLDS]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -173,8 +175,9 @@ LEARNT = {
     "line_out": ("line_out", "line_out", ["caught"]), "plan": ("plan", "plan", ["placed"]), "boat": ("boat", "boat", ["in_rhythm"]),
     "mallet": ("mallet", "mallet", ["stage_done"]), "pick": ("pick", "pick", ["chipped"]), "saw": ("saw", "saw", ["planks_made"]),
     "held_gourd": ("gourd", "gourd", ["drank_water"]),
-    "held_food": (hands.FOODS[0], hands.FOODS[-1], ["drank_nut", "ate_dried", "ate_raw", "eats", "eats_shell"]),
-    "held_thing": (hands.MATERIALS[0], hands.MATERIALS[-1], ["thrown"])}
+    "held_nut": ("coconut", "coconut", ["nut_opens"]),      # (whole, it is not eaten)
+    "held_food": (hands.FOODS[1], hands.FOODS[-1], ["drank_nut", "ate_dried", "ate_raw", "eats", "eats_shell"]),
+    "held_thing": (hands.MATERIALS[0], hands.MATERIALS[-1], ["dropped"])}
 
 
 def helps():

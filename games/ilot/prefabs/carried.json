@@ -98,6 +98,27 @@
       }
     },
     {
+      "name": "coconut_open",
+      "components": {
+        "tag.Tag": {"tag": "coconut_open"},
+        "reserve.Reserve": {"kind": "coconut_open", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 1}
+      }
+    },
+    {
+      "name": "cooked",
+      "components": {
+        "tag.Tag": {"tag": "cooked"},
+        "reserve.Reserve": {"kind": "cooked", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.5}
+      }
+    },
+    {
+      "name": "shell_cooked",
+      "components": {
+        "tag.Tag": {"tag": "shell_cooked"},
+        "reserve.Reserve": {"kind": "shell_cooked", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0.1}
+      }
+    },
+    {
       "name": "tool_axe",
       "components": {
         "tag.Tag": {"tag": "tool_axe"},

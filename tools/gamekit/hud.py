@@ -39,7 +39,8 @@ class Look:
 # The boxes, by their number in the atlas hud_box: name, corner (pixels), margin, radius.
 BOXES = {"pill": (24, 1, 99), "panel": (18, 1, 12), "key": (10, 1, 6), "row": (13, 1, 9), "row_on": (13, 1, 9),
          "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99), "talk": (18, 1, 12),
-         "cell": (13, 1, 7), "cell_on": (13, 1, 7)}  # (on paper)
+         "cell": (13, 1, 7), "cell_on": (13, 1, 7),  # (on paper)
+         "slot": (13, 1, 9), "slot_on": (13, 1, 9)}
 SIGNS = ["dot", "ring", "diamond", "todo", "done", "next", "before", "after", "sun", "moon", "touch", "use", "jump",
          "book", "pause", "run"]
 
@@ -275,8 +276,8 @@ class Hud:
             if picture not in self.things:
                 self.things.append(picture)
             seen = lambda: self.when(*has[:2], 0.01)
-            boxes = [list(BOXES).index(kind) for kind in ("row", "row_on")]
-            cell, entity = self.inner(tag, order, self.frame("row", (7, 4), width=70, height=size + 10), seen(), {"bind.Bind": {
+            boxes = [list(BOXES).index(kind) for kind in ("slot", "slot_on")]
+            cell, entity = self.inner(tag, order, self.frame("slot", (7, 4), width=70, height=size + 10), seen(), {"bind.Bind": {
                 "source": "toggle.Toggle.on", "from": held, "target": "ui.Frame.frame", "out_low": boxes[0], "out_high": boxes[1]}}, gap=6)
             made += [entity, self.item(cell, 0, self.sprite(picture, size), seen())]
             if len(has) > 2:
@@ -298,7 +299,7 @@ class Hud:
             some = lambda: self.when(load, weight, 0.01)
             line, pill = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), {**self.frame("pill", (12, 5)), **some()}, gap=5)
             made += [pill, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
-                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True, "step": 0.5}}, tag=count),
+                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True, "step": 1}}, tag=count),
                 self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale), some(), {"bind.Bind": {
                     "source": "reserve.Load.max", "from": load, "target": "text2d.Text.value", "copy": True}})]
             for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.pale):
@@ -662,6 +663,7 @@ class Hud:
         fill, edge, width = {
             "key": (look.key, (255, 255, 255, 0.5), 1.0), "row": ((255, 255, 255, 0.07), (255, 255, 255, 0.10), 1.0),
             "row_on": ((*look.mark, 0.26), (*look.mark, 0.95), 1.6), "bar": ((10, 14, 20, 0.6), look.edge, 1.0),
+            "slot": ((10, 14, 20, 0.42), (255, 255, 255, 0.10), 1.0), "slot_on": ((*mix((10, 14, 20), look.mark, 0.3), 0.72), (*look.mark, 1.0), 2.0),
             "talk": ((*look.glass[:3], 0.68), look.edge, 1.0),
             "cell": ((*look.paper_ink, 0.08), (*look.paper_ink, 0.3), 1.0), "cell_on": ((236, 170, 72, 0.4), (178, 116, 44, 1.0), 2.0),
             "paper": ((*look.paper, 1.0), (122, 92, 62, 0.35), 1.2)}.get(name, (look.glass, look.edge, 1.0))

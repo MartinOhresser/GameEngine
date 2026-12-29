@@ -126,7 +126,7 @@
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "model3d.Model": {"model": "etabli", "scale": 1.0}
+        "model3d.Model": {"model": "etabli_nu", "scale": 1.0}
       }
     },
     {
@@ -142,12 +142,36 @@
       }
     },
     {
+      "name": "air",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.5, "y": 0.95, "z": 0},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 6.4, "height": 1, "depth": 5.4},
+        "tag.Tag": {"tag": "bench_air_2"},
+        "build3d.InStage": {"first": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.95, "z": 0},
         "collision3d.Sphere": {"radius": 0.55},
-        "interact3d.Usable": {"prompt": "do.saw", "action": "saws_2", "range": 3.4},
-        "toggle.ActiveBy": {"toggle": "bench_up_2"}
+        "interact3d.Usable": {"prompt": "do.lay_log", "action": "lays_2", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "bench_up_2", "also": "log_on_2", "also_inverse": true},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.95, "z": 0},
+        "collision3d.Sphere": {"radius": 0.55},
+        "interact3d.Usable": {"prompt": "do.saw", "action": "asks_saw_2", "range": 3.4},
+        "toggle.ActiveBy": {"toggle": "log_on_2", "also": "holds_saw", "also_inverse": true},
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -156,7 +180,33 @@
         "transform3d.Attach": {"x": 1.32, "y": 0.35, "z": 0},
         "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.take_planks", "action": "takes_sawn_2", "range": 3.4},
-        "toggle.ActiveBy": {"toggle": "bench_up_2", "also": "bench_full_2"}
+        "toggle.ActiveBy": {"toggle": "bench_up_2", "also": "bench_full_2"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "log",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 0},
+        "collision3d.Box": {"width": 2, "height": 0.7, "depth": 1.7},
+        "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten_2"},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "toggle.ActiveBy": {"toggle": "log_on_2"},
+        "toggle.ShownBy": {"toggle": "log_on_2"}
+      }
+    },
+    {
+      "name": "log_seen",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "rondin_etabli", "scale": 1.0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "toggle.ActiveBy": {"toggle": "log_on_2"},
+        "toggle.ShownBy": {"toggle": "log_on_2"}
       }
     },
     {
@@ -201,17 +251,17 @@
       "name": "sawdust",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.4, "y": 0.95, "z": 0},
+        "transform3d.Attach": {"x": 0.1, "y": 0.98, "z": 0},
         "particles3d.Emitter": {
-          "action": "planks_made_2",
-          "burst": 26,
+          "action": "log_bitten_2",
+          "burst": 14,
           "rate": 0,
           "lifetime": 0.9,
-          "speed": 1.4,
-          "speed_spread": 0.8,
-          "spread": 120,
+          "speed": 1.2,
+          "speed_spread": 0.7,
+          "spread": 100,
           "gravity": 6,
-          "size": 0.035,
+          "size": 0.03,
           "end_size": 0.02,
           "red": 226,
           "green": 196,

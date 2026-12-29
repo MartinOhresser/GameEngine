@@ -128,6 +128,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.since = ::ge::app::scalar_as<std::uint64_t>(field.value);
         } else if (field.name == "best") {
             component.best = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -150,6 +152,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "best") {
         return ::ge::app::Scalar{static_cast<bool>(component->best)};
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
     }
     return std::nullopt;
 }
@@ -177,10 +182,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->best = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"rank", "i32", "", false}, {"group", "u32", "tag", false}, {"since", "u64", "", false}, {"best", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"rank", "i32", "", false}, {"group", "u32", "tag", false}, {"since", "u64", "", false}, {"best", "bool", "", false}, {"action", "u32", "action", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

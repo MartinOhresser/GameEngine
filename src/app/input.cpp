@@ -69,16 +69,30 @@ void Actions::hash(Hasher& hasher) const {
     }
 }
 
-void ScriptedInput::add(std::uint64_t tick, std::string action, float value) {
+void ScriptedInput::add(std::uint64_t tick, std::string action, float value, bool waits) {
     // Keep the events sorted by tick, and in insertion order within a tick. An
     // event added for a tick already passed is applied at the next call.
     const auto position =
         std::upper_bound(events_.begin() + static_cast<std::ptrdiff_t>(next_), events_.end(), tick,
                          [](std::uint64_t at, const InputEvent& event) { return at < event.tick; });
-    events_.insert(position, InputEvent{tick, std::move(action), value});
+    events_.insert(position, InputEvent{tick, std::move(action), value, waits, waits});
 }
 
-void ScriptedInput::apply(std::uint64_t tick, Actions& actions) {
+void ScriptedInput::apply(std::uint64_t tick, Actions& actions, bool paused) {
+    bool put_off = false;
+    for (std::size_t i = next_; i < events_.size(); i += 1U) {
+        InputEvent& event = events_[i];
+        event.waits = event.waits && !(event.fresh && paused);
+        event.fresh = false;
+        if (event.waits && paused) {
+            event.tick += 1U;
+            put_off = true;
+        }
+    }
+    if (put_off) {
+        std::stable_sort(events_.begin() + static_cast<std::ptrdiff_t>(next_), events_.end(),
+                         [](const InputEvent& a, const InputEvent& b) { return a.tick < b.tick; });
+    }
     while (next_ < events_.size() && events_[next_].tick <= tick) {
         const InputEvent& event = events_[next_];
         actions.set(event.action, event.value); // a 0 still counts on its tick
@@ -110,6 +124,9 @@ void ScriptedInput::hash(Hasher& hasher) const {
         hasher.add(events_[i].tick);
         hasher.add(std::string_view(events_[i].action));
         hasher.add(events_[i].value);
+        if (events_[i].waits) {
+            hasher.add(events_[i].fresh);
+        }
     }
     for (const auto& [action, value] : held_) {
         hasher.add(std::string_view(action));

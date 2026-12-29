@@ -59,7 +59,7 @@ def meal(fire):
     """A shellfish, opened with a stone by this fire, and eaten there."""
     return [
         # (lower than all else that a fire is for: whoever carries some may still cook and boil)
-        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "holds_shell"), radius=0.5, height=0.25),
+        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "carries_shell"), radius=0.5, height=0.25),
         entity(None, spend("opens_shell", "shell", 1, "shell_opened")), entity(None, press("shell_opened", "eats_shell")),
         burst("shell_chips", fire, 0.7, "shell_opened", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
               size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),

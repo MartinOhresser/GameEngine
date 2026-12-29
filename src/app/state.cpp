@@ -101,10 +101,15 @@ void Actions::load(StateReader& reader) {
 }
 
 /// Only what is still to come, and what is held: the rest was applied.
+/// In the saved tick of an event, what else it says (no game lasts that long).
+constexpr std::uint64_t waits_bit = std::uint64_t{1} << 63U;
+constexpr std::uint64_t fresh_bit = std::uint64_t{1} << 62U;
+
 void ScriptedInput::save(StateWriter& writer) const {
     writer.number(events_.size() - next_);
     for (std::size_t i = next_; i < events_.size(); i += 1U) {
-        writer.number(events_[i].tick);
+        const InputEvent& event = events_[i];
+        writer.number(event.tick | (event.waits ? waits_bit : 0U) | (event.fresh ? fresh_bit : 0U));
         writer.text(events_[i].action);
         writer.real(events_[i].value);
     }
@@ -114,7 +119,10 @@ void ScriptedInput::save(StateWriter& writer) const {
 void ScriptedInput::load(StateReader& reader) {
     std::vector<InputEvent> events(reader.count(6U));
     for (InputEvent& event : events) {
-        event.tick = reader.number();
+        const std::uint64_t tick = reader.number();
+        event.tick = tick & ~(waits_bit | fresh_bit);
+        event.waits = (tick & waits_bit) != 0U;
+        event.fresh = (tick & fresh_bit) != 0U;
         event.action = std::string(reader.text());
         event.value = reader.real();
     }
