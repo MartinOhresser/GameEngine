@@ -65,7 +65,7 @@ def boulder(g, half=(0.19, 0.12, 0.14)) -> Mesh:
 
 @kit.model("grosse_pierre", variants=2, ground=0.02, tags=TAGS + ("pierre", "ressource"))
 def grosse_pierre(v):
-    """A big pale stone, 0.38 m long: picked up by hand near the rocks, the head of a pick is in it.
+    """A big pale stone, 0.38 m long: picked up by hand near the rocks, the head of a pick, or the blade of a saw, is in it.
     Held at 0.67."""
     m = Model("grosse_pierre")
     m.add(boulder(v.gen), CAILLOU)
@@ -191,16 +191,16 @@ def slab(g, length: float, half_high: float, half_thick: float, ragged: float) -
 
 @kit.model("lame_scie_ebauche", ground=0.01, seed=SAW_SEED, tags=KNAPPED)
 def lame_scie_ebauche(v):
-    """The stone of the saw blade at its first strokes: a long thick flake, no teeth."""
-    mesh = slab(v.gen, 0.44, 0.052, 0.024, 0.22)
-    return laid("lame_scie_ebauche", [(dark(mesh, v.gen, lambda c: c[0] > 0.3 or c[1] < 0.02), CAILLOU)], ALONG_X)
+    """The big stone at the first strokes of the saw blade: longer than high, still thick, no teeth."""
+    mesh = slab(v.gen, 0.4, 0.085, 0.062, 0.2)
+    return laid("lame_scie_ebauche", [(dark(mesh, v.gen, lambda c: c[0] > 0.27), CAILLOU)], ALONG_X)
 
 
 @kit.model("lame_scie_a_moitie", ground=0.01, seed=SAW_SEED, tags=KNAPPED)
 def lame_scie_a_moitie(v):
     """The blade half knapped: thin, and toothed over half of its length."""
     g = v.gen
-    mesh = dark(slab(g, 0.52, 0.032, 0.01, 0.12), g, lambda c: c[0] > 0.12 or c[1] < 0.035)
+    mesh = dark(slab(g, 0.52, 0.036, 0.017, 0.14), g, lambda c: c[0] > 0.12 or c[1] < 0.035)
     teeth = []
     step = 0.48 / 13
     for k in range(7):
