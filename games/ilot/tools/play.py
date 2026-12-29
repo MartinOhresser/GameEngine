@@ -321,6 +321,8 @@ def turns_to(p, recipe):
     p.on("book_at_hand").press("open_book").on("craft_book").wait(30)      # (it takes a moment to open)
     clicks(p, 384 if tab == 3 else tab * 144 - 384, -257)
     if tab < 3:     # (the great work of the age has a page of its own)
+        if sum(its[0] == tab for its in BOOK.values()) > 6:
+            clicks(p, -292, 232)        # (it opens where it was left)
         for _ in range(place // 6):     # (six to a page, then an arrow)
             clicks(p, -180, 232)
         clicks(p, -236, place % 6 * 60 - 142)
@@ -344,7 +346,10 @@ def crafts(p, recipe):
     turns_to(p, recipe)
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made with {carries(p)}")
+    had = amount(p, recipe) if recipe == "rope" else 0
     clicks(p, 236, 206)
+    if recipe == "rope" and p.wait(6) and amount(p, recipe) <= had:
+        p.fail("no rope is made")
     return off_the_page(p).wait(12) if BOOK[recipe][3] else closes(p)
 
 
@@ -1067,7 +1072,8 @@ def rows_home(p):
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
-    talks(p.on("held_still"), "she_is_home", (3,)).on("step_settle")     # how her cabin is made is asked later
+    talks(p.on("held_still"), "she_is_home", (3,)).wait(120)     # how her cabin is made is asked later
+    p.on("step_beacon" if p.is_on("has_cabin_two") else "step_settle")     # (one that waited for her is hers already)
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
