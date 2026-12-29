@@ -192,6 +192,40 @@ TEST_CASE("interact3d: what needs a number is refused under it") {
     CHECK(refused == 1);
 }
 
+TEST_CASE("interact3d: of a heap one takes what there is room for, and the rest stays") {
+    Scene scene;
+    scene.app.world().insert_resource(ge::app::ActionNames{{"use", "opened", "refused"}});
+    const Entity bag = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(bag, tag::Tag{7}));
+    CHECK(scene.app.world().insert(bag, transform3d::Position{2.5F, 0.0F, 0.0F}));
+    interact3d::Usable heap;
+    heap.vanish = true;
+    heap.source = 7;
+    heap.field = scene.field("transform3d.Position.y");
+    heap.value = 10.0F;
+    heap.needs = 0.5F; // each one
+    heap.needs_each = true;
+    heap.needs_from = 7;
+    heap.needs_field = scene.field("transform3d.Position.x"); // the room that is left
+    const Entity target = scene.usable(-2.0F, heap);
+    scene.app.run_frames(1);
+    scene.press_use();
+    scene.app.run_frames(2);
+    CHECK(scene.app.world().is_alive(target)); // room for five of them
+    CHECK(scene.app.world().get<interact3d::Usable>(target)->value == 5.0F);
+    CHECK(scene.app.world().get<transform3d::Position>(bag)->y == 5.0F);
+    scene.app.world().get<transform3d::Position>(bag)->x = 0.25F; // not even one
+    scene.press_use();
+    scene.app.run_frames(2);
+    CHECK(scene.app.world().get<interact3d::Usable>(target)->value == 5.0F);
+    CHECK(scene.app.world().get<transform3d::Position>(bag)->y == 5.0F);
+    scene.app.world().get<transform3d::Position>(bag)->x = 2.5F;
+    scene.press_use();
+    scene.app.run_frames(2);
+    CHECK(!scene.app.world().is_alive(target));
+    CHECK(scene.app.world().get<transform3d::Position>(bag)->y == 10.0F);
+}
+
 TEST_CASE("interact3d: assist aims near the middle, dwell uses by looking") {
     Scene scene;
     // Off to the side by about 11 degrees.

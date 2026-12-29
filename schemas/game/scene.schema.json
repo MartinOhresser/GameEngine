@@ -5175,6 +5175,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "needs_each": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -9701,6 +9704,11 @@
                     "maximum": 4294967295
                   },
                   "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pile": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

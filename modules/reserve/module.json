@@ -53,7 +53,7 @@
     },
     {
       "name": "Drop",
-      "description": "Puts what a stock holds down into the world, as things that can be picked up again: what one holds, thrown to the ground; cargo jettisoned; coins spilt. When action is pressed, lot units of kind leave the Reserve that serves carrier (a tag.Tag; none: this entity) and a thing is made from prefab; when all_action is pressed, as many things as the stock fills (64 at most at a press). Without field, a thing is worth lot units by itself (its prefab says so) and less than lot stays. With field (\"pickup.Pickup.value\", \"reserve.Yield.amount\"), the thing is told there how many units it holds, what is left may make a smaller one, and all_action puts everything in one thing. The thing appears at the transform2d.Position of the entity that answers to from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). done_action is raised when something was put down, refused_action when nothing could be (not enough, no such from): then nothing leaves the stock. What is under the floor of the Reserve stays. A gesture.Charge can raise action on a short press and all_action on a long one. A transform2d.Disabled Drop does nothing: enable it only while the thing is in hand.",
+      "description": "Puts what a stock holds down into the world, as things that can be picked up again: what one holds, thrown to the ground; cargo jettisoned; coins spilt. When action is pressed, lot units of kind leave the Reserve that serves carrier (a tag.Tag; none: this entity) and a thing is made from prefab; when all_action is pressed, as many things as the stock fills (64 at most at a press). Without field, a thing is worth lot units by itself (its prefab says so) and less than lot stays. With field (\"pickup.Pickup.value\", \"reserve.Yield.amount\"), the thing is told there how many units it holds, what is left may make a smaller one, and all_action puts everything in one thing; a thing that holds more than one lot is made from pile instead of prefab, when there is one (a heap). The thing appears at the transform2d.Position of the entity that answers to from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). done_action is raised when something was put down, refused_action when nothing could be (not enough, no such from): then nothing leaves the stock. What is under the floor of the Reserve stays. A gesture.Charge can raise action on a short press and all_action on a long one. A transform2d.Disabled Drop does nothing: enable it only while the thing is in hand.",
       "replicable": true,
       "fields": [
         { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
@@ -65,7 +65,8 @@
         { "name": "carrier", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "done_action", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" }
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "pile", "type": "u32", "default": 4294967295, "ref": "prefab" }
       ]
     },
     {

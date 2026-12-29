@@ -257,7 +257,9 @@ bool put_down_one(ecs::World& world, ecs::Entity entity, const Drop& drop, bool 
         if (drop.field != none) {
             fields.emplace_back(drop.field, static_cast<double>(lots.units));
         }
-        requests->spawn_with(drop.prefab, at == nullptr ? 0.0F : at->x,
+        const bool heap = drop.pile != none && drop.field != none &&
+                          lots.units > (drop.lot > 0.0F ? drop.lot : 1.0F) + 1e-4F;
+        requests->spawn_with(heap ? drop.pile : drop.prefab, at == nullptr ? 0.0F : at->x,
                              at == nullptr ? 0.0F : at->y, std::move(fields));
         stock->amount = std::max(stock->amount - lots.units, 0.0F);
     }

@@ -46,6 +46,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.needs_from = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "refused_action") {
             component.refused_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "needs_each") {
+            component.needs_each = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -98,6 +100,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "refused_action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->refused_action)};
+    }
+    if (field == "needs_each") {
+        return ::ge::app::Scalar{static_cast<bool>(component->needs_each)};
     }
     return std::nullopt;
 }
@@ -165,10 +170,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->refused_action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "needs_each") {
+        component->needs_each = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"prompt", "u32", "string", false}, {"action", "u32", "action", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"source", "u32", "tag", false}, {"vanish", "bool", "", false}, {"range", "f32", "", false}, {"uses", "u32", "", false}, {"aimed", "bool", "", false}, {"looked", "f32", "", false}, {"needs", "f32", "", false}, {"needs_field", "u32", "field", false}, {"needs_from", "u32", "tag", false}, {"refused_action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"prompt", "u32", "string", false}, {"action", "u32", "action", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"source", "u32", "tag", false}, {"vanish", "bool", "", false}, {"range", "f32", "", false}, {"uses", "u32", "", false}, {"aimed", "bool", "", false}, {"looked", "f32", "", false}, {"needs", "f32", "", false}, {"needs_field", "u32", "field", false}, {"needs_from", "u32", "tag", false}, {"refused_action", "u32", "action", false}, {"needs_each", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

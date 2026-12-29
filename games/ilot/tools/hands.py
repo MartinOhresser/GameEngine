@@ -136,17 +136,26 @@ THROWN = {
     "fish": ("poisson_cru", 1.0), "cooked": ("poisson_grille", 1.0), "shell": ("coquillage_b", 1.0),
     "shell_cooked": ("coquillage_cuit", 1.0), "dried": ("poisson_seche", 1.0),
 }
+HEAPED = {   # what lies there when more than one is thrown at once; the others show one, which holds them all
+    "wood": ("tas_rondins_a", 0.85), "stick": ("tas_batons_a", 0.7), "plank": ("tas_planches_a", 0.6), "stone": ("tas_pierres_a", 0.55),
+    "leaf": ("tas_feuilles_a", 0.6), "coconut": ("tas_noix_a", 1.0), "dried": ("tas_poissons_seches_a", 1.0),
+}
 LONG = 0.45     # seconds R is held for all of it to go
 
 
 def dropped():
-    """The prefabs of what is thrown: dropped_<kind>."""
-    return [{"schema_version": 1, "name": f"dropped_{kind}", "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
-        "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
-        "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": 0.45},
-        "interact3d.Usable": {"prompt": "do.pick_up", "action": f"got_{kind}", "vanish": True, **taken(kind)}}, "parts": []}
-        for kind, (model, scale) in THROWN.items()]
+    """The prefabs of what is thrown: dropped_<kind>, and heap_<kind> for many at once. Each holds what was thrown; one
+    takes of it what one can still carry."""
+    def thing(name, kind, model, scale, radius):
+        return {"schema_version": 1, "name": name, "components": {
+            "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
+            "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+            "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": radius},
+            "interact3d.Usable": {"prompt": "do.pick_up", "action": f"got_{kind}", "vanish": True, "needs_each": True,
+                                  **taken(kind)}}, "parts": []}
+
+    return [thing(f"dropped_{kind}", kind, *model, 0.45) for kind, model in THROWN.items()] + [
+        thing(f"heap_{kind}", kind, *model, 0.55) for kind, model in HEAPED.items()]
 
 
 def dropping():
@@ -156,6 +165,7 @@ def dropping():
                                               "released": "drop_all"}}),
         *[entity(f"drops_{kind}", {"reserve.Drop": {
             "kind": kind, "action": "drop_one", "all_action": "drop_all", "prefab": f"dropped_{kind}", "carrier": "carried",
+            "field": "interact3d.Usable.value", **({"pile": f"heap_{kind}"} if kind in HEAPED else {}),
             "done_action": "dropped"}}, {"phase.ActiveIn": {"phases": [kind]}}) for kind in THROWN],
         entity(None, {"sound.Sound": {"sound": "knock_1", "action": "dropped", "variants": 2, "pitch_spread": 0.05}}),
     ]
