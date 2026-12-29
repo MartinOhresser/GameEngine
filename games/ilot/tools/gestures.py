@@ -63,7 +63,8 @@ def resting():
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=-0.3, y=-0.85, z=-0.5)
 EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_raw": "fish"}
-PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut")}
+PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut",
+                                        "coconut_open", "fish", "cooked", "shell_cooked", "dried")}
 
 
 def _hand(actions):

@@ -173,7 +173,7 @@ _WORDS = {
     "goal.beacon.beacon_light": ("L'allumer à la nuit tombée", "Light it at nightfall"),
     # --- what the hands can do
     "do.wood": ("Ramasser du bois flotté", "Pick up driftwood"), "do.stone": ("Ramasser des pierres", "Pick up stones"),
-    "do.coconut": ("Boire l'eau de coco", "Drink the coconut"), "do.rope": ("Prendre la corde", "Take the rope"),
+    "do.rope": ("Prendre la corde", "Take the rope"),
     "do.knap": ("Tailler la hachette", "Carve the hatchet"), "do.tie": ("Nouer la canne à pêche", "Tie the fishing rod"),
     "do.feed": ("Mettre un bâton au feu", "Put a stick on the fire"),
     "do.rub": ("Frotter les bâtons, vite !", "Rub the sticks, fast!"),
@@ -190,7 +190,7 @@ _WORDS = {
     "say.nothing_left": ("Il manque de quoi bâtir.", "Not enough to build with."),
     "say.snapped": ("Le fil a cassé.", "The line snapped."), "say.escaped": ("Il s'est échappé.", "It got away."),
     "say.scared": ("Trop tôt…", "Too soon…"), "say.dry": ("Il faut viser l'eau.", "Aim at the water."),
-    "say.coconut": ("Fraîche et sucrée.", "Cool and sweet."), "say.axe_made": ("Hachette de pierre", "Stone hatchet"),
+    "say.axe_made": ("Hachette de pierre", "Stone hatchet"),
     "say.rod_made": ("Canne à pêche", "Fishing rod"), "say.lit": ("Le feu a pris", "The fire has caught"),
     "say.built": ("La cabane est debout", "The cabin stands"), "say.fed_up": ("Ça va mieux.", "That is better."),
     "say.boat_built": ("La barque est réparée", "The boat is mended"),

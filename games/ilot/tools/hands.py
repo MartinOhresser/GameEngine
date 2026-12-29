@@ -13,13 +13,13 @@ gestures = importlib.util.module_from_spec(_found)
 _found.loader.exec_module(gestures)
 
 from copies import MANY  # noqa: E402
-from pieces import drawn  # noqa: E402
+from pieces import drawn, taken  # noqa: E402
 import sea  # noqa: E402 (it reads the gestures above)
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["axe", "pick", "mallet", "rod", "saw"]  # keys 1 to 5
 FOODS = ["coconut", "coconut_open", "fish", "cooked", "shell", "shell_cooked", "dried"]
-MATERIALS = ["wood", "stick", "plank", "stone", "leaf", "rope", "spit"]
+MATERIALS = ["wood", "stick", "plank", "stone", "leaf", "rope"]
 # All that may be in hand, in the order Tab and the wheel go through what one has; each is a phase of the hands, and
 # others read holds_<name> (it is in hand) and uses_<name> (the left button, while it is).
 HOLDS = [*TOOLS, "gourd", *FOODS, *MATERIALS]
@@ -34,7 +34,7 @@ WORDS = {   # said here until words_home.py says it
     "say.nothing_left": ("Rien sur moi de ce qu'il faut ici", "I carry nothing of what this needs"),
     "help.pick": ("{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
                   "{key:act}: break stone     {key:next_tool}: change tool"),
-    "help.saw": ("{key:act} : scier     {key:next_tool} : changer d'objet", "{key:act}: saw     {key:next_tool}: change"),
+    "do.pick_up": ("Ramasser", "Pick up"),
 }
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
 gestures.ROD["y"] = -0.42
@@ -140,6 +140,38 @@ def wear():
     """Each tool wears as it is used, and breaks: one makes another, or takes a spare in the stores."""
     return [entity(f"wear_{tool}", tag(f"wear_{tool}"), {"phase.ActiveIn": {"phases": [tool, "line_out"] if tool == "rod" else [tool]}, "reserve.Wear": {
         "kind": tool, "action": action, "uses": USES[tool], "broken_action": "tool_broke"}}) for tool, action in WEARS.items()]
+
+
+# What lies on the ground once thrown: (model, scale). A thing is one unit, and is taken up again like any other.
+THROWN = {
+    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("barque_epave_planche", 0.5), "stone": ("caillou_a", 1.6),
+    "leaf": ("fibres_a", 0.8), "rope": ("corde", 1.0), "coconut": ("noix_de_coco_a", 1.2), "coconut_open": ("noix_de_coco_b", 1.2),
+    "fish": ("dorade_broche_crue", 0.9), "cooked": ("dorade_broche_doree", 0.9), "shell": ("coquillage_b", 1.0),
+    "shell_cooked": ("coquillage_c", 1.0), "dried": ("dorade_broche_doree", 0.7),
+}
+LONG = 0.45     # seconds R is held for all of it to go
+
+
+def dropped():
+    """The prefabs of what is thrown: dropped_<kind>."""
+    return [{"schema_version": 1, "name": f"dropped_{kind}", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
+        "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+        "model3d.Model": {"model": model, "scale": scale}, "collision3d.Sphere": {"radius": 0.45},
+        "interact3d.Usable": {"prompt": "do.pick_up", "action": f"got_{kind}", "vanish": True, **taken(kind)}}, "parts": []}
+        for kind, (model, scale) in THROWN.items()]
+
+
+def dropping():
+    """drop_item, let go at once or after a while: drop_one or drop_all, of what is in hand."""
+    return [
+        entity("thrower", {"gesture.Charge": {"action": "drop_item", "full": LONG, "min": 1, "short_action": "drop_one",
+                                              "released": "drop_all"}}),
+        *[entity(f"drops_{kind}", {"reserve.Drop": {
+            "kind": kind, "action": "drop_one", "all_action": "drop_all", "prefab": f"dropped_{kind}", "carrier": "carried",
+            "done_action": "dropped"}}, {"phase.ActiveIn": {"phases": [kind]}}) for kind in THROWN],
+        entity(None, {"sound.Sound": {"sound": "knock_1", "action": "dropped", "variants": 2, "pitch_spread": 0.05}}),
+    ]
 
 
 def fishing():
@@ -308,7 +340,7 @@ def choosing():
             entity(None, press("act", f"uses_{name}"), {"phase.ActiveIn": {"phases": [name]}}),
         ]
     # How many of each is carried: none or some. (stores.kept says it for the tools.)
-    for kind in (*FOODS, *MATERIALS):
+    for kind in (*FOODS, *MATERIALS, "spit"):     # (the spit is not held: story.cooking sets it on a fire)
         made += [entity(f"carries_{kind}", tag(f"carries_{kind}"), toggle(f"carries_{kind}_on", f"carries_{kind}_off")),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_on", 0.5, once=False)),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_off", -1, 0.49, once=False))]
@@ -377,6 +409,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *saw(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *saw(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
 
 

@@ -152,6 +152,10 @@
         "tag.Tag": {"tag": "tool_saw"},
         "reserve.Reserve": {"kind": "saw", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
       }
+    },
+    {
+      "name": "backpack",
+      "components": {"tag.Tag": {"tag": "backpack"}, "reserve.Reserve": {"kind": "backpack", "amount": 0, "max": 1, "fill": 0}}
     }
   ]
 }

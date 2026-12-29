@@ -407,7 +407,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), *hands.dropped(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

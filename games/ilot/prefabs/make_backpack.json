@@ -1,0 +1,22 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_backpack",
+  "components": {
+    "tag.Tag": {"tag": "make_backpack"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 12,
+      "picture": 15,
+      "refused_action": "book_refused",
+      "title": "make.backpack",
+      "text": "make.backpack.line",
+      "after": "make_rope",
+      "action": "backpack_made",
+      "left": 1,
+      "gives": "backpack"
+    }
+  },
+  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 6, "order": 0, "picture": 4}}}]
+}
