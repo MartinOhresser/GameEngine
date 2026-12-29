@@ -516,6 +516,10 @@ _WORDS = {
     "say.nut_whole": ("Entière, elle ne se mange pas. Mes dents sont formelles.", "Whole, it is not food. My teeth are quite clear on that."),
     "say.nut_open": ("Ouverte d'un coup. Au fond, c'était une tendre.", "Open in one blow. Deep down, it was a softie."),
     "do.take_open_nut": ("Ramasser la noix ouverte", "Pick up the open coconut"),
+    "do.lay_fish_bare": ("Tendre le poisson au feu", "Hold the fish out to the fire"),
+    "gain.cooked": ("+{value}  Poisson grillé", "+{value}  Grilled fish"),
+    "gain.shell_cooked": ("+{value}  Coquillage grillé", "+{value}  Grilled shellfish"),
+    "say.not_hungry": ("Plus une miette. Mon ventre affiche complet.", "Not a crumb more. My stomach is fully booked."),
     "gain.open_nut": ("+{value}  Noix ouverte", "+{value}  Open coconut"),
     # --- the tools
     "say.axe_on_stone": ("La hachette rebondit. La pierre n'a rien senti.", "The hatchet bounces off. The stone felt nothing."),
