@@ -117,9 +117,9 @@ SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
 
 
 # The saw: held across the view, and while it cuts laid over the log, its blade away from the eye. (field, at rest, at work)
-SAW = (("x", 0.2, 0.15), ("y", -0.3, -0.06), ("z", -0.72, -0.65), ("yaw", 8, -20), ("pitch", 4, 16), ("roll", -4, 0))
+SAW = (("x", 0.38, 0.15), ("y", -0.27, -0.07), ("z", -0.72, -0.66), ("yaw", 34, -20), ("pitch", -24, 16), ("roll", 8, 0))
 STROKE, BACK = 0.8, 0.5      # the seconds of a stroke, and how far back it starts
-THROUGH = 0.38               # how far the blade goes
+THROUGH = 0.34               # how far the blade goes
 
 
 def saw():
@@ -139,7 +139,7 @@ def saw():
             "strike3d.Swing": {"action": "act", "tool": "saw_edge", "range": 2.8, "swing_action": "saw_moves", "delay": 0.42, "rest": STROKE, "stop": 0,
                                "windup": BACK, "bonus": 0, "hit_action": "sawn", "glance_action": "saw_slips", "miss_action": "saw_slips"}}),
         entity("saw", tag("saw"), held("saw"), {
-            "model3d.Model": {"model": model, "scale": scale},
+            "model3d.Model": {"model": model, "scale": round(0.67 * scale, 3)},
             "model3d.InView": {**{field: rest for field, rest, _ in SAW}, "fov": HAND_FOV},
             "tween2d.Settle": {"field": "model3d.InView.fov", "toward": HAND_FOV, "rate": 0.16}}),
         *leans, *parts.values(),

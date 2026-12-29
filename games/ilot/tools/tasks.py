@@ -16,7 +16,7 @@ import json
 import land
 import make_island as isle
 import maelle
-from kit import add, bind, entity, on, press, tag, there_while, track, watch, while_on, xyz
+from kit import add, bind, entity, on, press, tag, there_while, toggle, track, watch, while_on, xyz
 from pieces import AMOUNT, flag, on_ground
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
@@ -28,7 +28,7 @@ WEST, NORTH, COLUMNS, ROWS = 8, -14, 26, 72     # the first cell, and how many o
 DRY, HIGH, STEEP, WOODED = 0.35, 2.2, 0.5, 0.12  # where one walks: metres over the sea, metres a metre, share of palms
 WET, SHORE, SPLASHES = -0.2, 7, 2               # and, from this z on, ankles in the sea at half the pace: round what is built
 AHEAD, CREEPS, HURRIES = 1.5, 0.35, 1.9         # how far maelle_way goes ahead, and its pace without her and with her
-LOADED = 1.1                                    # metres a second, with a basket
+LOADED = 1.1                                    # metres a second, with what she brings
 CLOSE = 0.5                                     # how far maelle_way goes ahead of her then
 HER_SIDE = 4.6                                  # metres from the middle of her cabin to where she rests, on the side of the sea
 BEFORE = 90 * 60                                # ticks between two things she says as she comes back
@@ -44,9 +44,9 @@ WORK = {
     "fish": ("dried", 1, 40, (24, 31), (34.0, 31.0), "fishes"),
 }
 LEAVES = 2                                      # that come with each coconut
-DEPOT, CRATE = (18, 12), (15.2, 10.9)          # where she puts things down, as long as she has no cabin
-BY_HERS = (4.6, 1.3)                            # and from then on: before the basket of her cabin (stores.depot), from its middle
-MOODS = ["chops", "picks", "fishes", "carries"]
+DEPOT = (18, 12)                                # where she would put things down if there were no roof to put them under (stores.keeping)
+LOADS = {"wood": "tas_rondins_a", "pick": "noix_de_coco_b", "fish": "dorade_broche_doree"}      # what one sees her carry
+MOODS = ["chops", "picks", "fishes", *(f"carries_{trade}" for trade in LOADS)]
 FIRST_HELP = ("her_cabin_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
 
 
@@ -178,11 +178,6 @@ def rounds(home):
                           **{"from": "her_cabin", "from_field": f"transform3d.Position.{own}"})) for field, own in (("x", "x"), ("y", "z"))],
         entity(None, press("her_cabin_built", "she_comes_to_see", 1)), entity(None, add("she_comes_to_see", "her_place", FLAT_X, HER_SIDE)),
         entity(None, press("she_comes_to_see", "she_moves", 1)),
-        # What she brings goes to the stores by her cabin, for as long as it stands.
-        entity(None, press("her_cabin_built", "her_stores_open", 3)),
-        *[one for store, *_ in WORK.values() for field, first in zip((FLAT_X, FLAT_Y), DEPOT) for one in (
-            entity(None, on("her_stores_open", f"stores_{store}", field, 0, **{"from": "her_stores", "from_field": field})),
-            entity(None, on("her_cabin_down", f"stores_{store}", field, first)))],
         *[entity(None, on("she_moves", "maelle_way", f"jobs.Worker.{field}", 0), while_on("she_works", True)) for field in ("state", "place")],
     ]
 
@@ -201,10 +196,10 @@ def gestures():
     looks = ("she_is_at_it", True)
     made = [
         clip("chops", "frapper", hold="hachette_pierre", action="her_blow", **hand), clip("picks", "cueillir"),
-        clip("fishes", "pecher", hold="canne_peche", **hand), clip("carries", "porter", hold="panier_a", socket="charge"),
-        *[clip(name, "marche", priority=1, field=maelle.MOVING, min=0.25) for name in MOODS if name != "carries"],
+        clip("fishes", "pecher", hold="canne_peche", **hand), *[clip(f"carries_{trade}", "porter", hold=model, socket="charge") for trade, model in LOADS.items()],
+        *[clip(name, "marche", priority=1, field=maelle.MOVING, min=0.25) for name in MOODS if not name.startswith("carries")],
         # Never played: a mood that may hold something is one that lets go of what it does not hold.
-        clip("stands", "porter", hold="panier_a", socket="charge", priority=-1),
+        clip("stands", "porter", hold=LOADS["wood"], socket="charge", priority=-1),
         # She turns to whoever comes, and to her work while she is at it.
         entity("maelle_looks", tag("maelle_looks"), {"transform3d.Position": {}}),
         *[entity(None, bind(axis, axis, "walker", "maelle_looks", copy=True, rests=True), while_on(*looks)) for axis in (X, Y, Z)],
@@ -216,6 +211,8 @@ def gestures():
             entity(None, watch(f"her_{trade}", working, f"works_{trade}", 1, once=False), while_on("she_is_home")),
             entity(None, watch(f"her_{trade}", working, f"leaves_{trade}", -1, 0, once=False), while_on("she_is_home")),
             entity(None, press(f"works_{trade}", "she_is_there")), entity(None, press(f"leaves_{trade}", "she_leaves_it")),
+            entity(f"last_{trade}", tag(f"last_{trade}"), toggle(f"works_{trade}", group="her_last")),      # (what she carries is of that)
+            entity(None, on("she_carries", "maelle_model", SET, mood(f"carries_{trade}")), while_on(f"last_{trade}")),
             entity(None, press(f"works_{trade}", f"faces_{trade}", 3)),
             entity(None, on(f"faces_{trade}", "maelle_looks", X, x)), entity(None, on(f"faces_{trade}", "maelle_looks", Z, z)),
             entity(None, on(f"works_{trade}", "maelle_model", SET, mood(does))),
@@ -226,7 +223,6 @@ def gestures():
         entity(None, watch("maelle_way", carry, "she_lifts", 0.01, once=False), while_on("she_is_home")),
         entity(None, watch("maelle_way", carry, "she_puts_down", -1, 0, once=False), while_on("she_is_home")),
         entity(None, press("she_lifts", "she_carries", 3)),
-        entity(None, on("she_carries", "maelle_model", SET, mood("carries"))),
         entity(None, on("she_puts_down", "maelle_model", SET, mood("stands"))),
         entity(None, on("she_carries", "maelle", "fps3d.Walk.speed", LOADED)),
         entity(None, on("she_puts_down", "maelle", "fps3d.Walk.speed", maelle.WALKS)),
@@ -237,8 +233,7 @@ def gestures():
 
 
 def props():
-    """The trunk she cuts up, the low palm she picks from, and the basket by the crate of the camp, until
-    she has a cabin."""
+    """The trunk she cuts up, and the low palm she picks from."""
     says = lambda action: {"strike3d.Sturdy": {"material": "frame", "strength": 0, "hit_action": action}}
     trunk, low = WORK["wood"][4], WORK["pick"][4]
     return [
@@ -251,7 +246,6 @@ def props():
         entity("her_palm", on_ground(low, -0.05), {
             "transform3d.Rotation": {"yaw": 60}, "model3d.Model": {"model": "palmier_jeune_a", "scale": 0.68},
             "collision3d.Capsule": {"radius": 0.2, "height": 2.0}, "collision3d.Solid": {}}, says("too_thin")),
-        entity("her_basket", on_ground(CRATE), {"model3d.Model": {"model": "panier_a"}}, there_while("task_back", False, "has_cabin_two", True)),
     ]
 
 
@@ -325,7 +319,6 @@ def her_cabin():
         "transform3d.Position": {}, "transform3d.Rotation": {}, **tag("her_cabin")}, "parts": [
         entity("her_door", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, STEPS), "transform3d.ToPlane": {}},
                flat((0, 0)), tag("her_door"), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_turns_in")),
-        entity("her_stores", {"transform3d.Position": {}, "transform3d.Attach": xyz(BY_HERS[0], 0.9, BY_HERS[1]), "transform3d.ToPlane": {}}, flat((0, 0)), tag("her_stores")),
         entity("her_room", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.9, INSIDE)}, tag("her_room"))]}
 
 

@@ -204,8 +204,7 @@ def written_scene(name, entities):
 
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
-TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
-                "her_basket": (0.7, 0.7)}
+TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3)}
 
 
 def taking_ground(entities):

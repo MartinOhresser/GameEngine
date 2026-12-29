@@ -196,11 +196,12 @@ class Player:
             within = lambda one, x, z: abs(x - one[0]) < 2.1 and -1.75 < z - one[1] < 2.6
             home = next((one for one in self.houses if within(one, px, pz) and not within(one, x, z)), None)
             if home:
-                hx, hz, wide = home
+                hx, hz, wide, door = home
+                hx += door
                 self.walks(hx, hz + (1.1 if pz - hz < 1.7 else 2.1), 0.4)       # (before the door, then straight out)
                 self.walks(hx, hz + wide + 1, 0.9)
                 continue
-            for hx, hz, wide in self.houses:
+            for hx, hz, wide, _ in self.houses:
                 along, aside = (hx - px) * ux + (hz - pz) * uz, (hx - px) * uz - (hz - pz) * ux
                 if 0 < along < far - 0.5 and abs(aside) < wide and math.dist((x, z), (hx, hz)) > wide - 0.3:
                     side = (1 if aside > 0 else -1) * (wide + 1)       # (on the side it is not)
@@ -342,8 +343,8 @@ def crafts(p, recipe):
 
 
 # ------------------------------------------------------------------------------- what is carried
-KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1}
-STRONG = 50
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+         "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
 
 
 def amount(p, kind):
@@ -361,7 +362,7 @@ def stored(p, kind):
 
 def room(p, kind):
     """How many more of it can be carried."""
-    return int((STRONG - p.see("carried.reserve.Load.weight") + 0.01) / KILOS[kind])
+    return int((p.see("carried.reserve.Load.free") + 0.01) / KILOS[kind])
 
 
 def there(p, start, far=1e9):
@@ -453,6 +454,15 @@ def tool(p, name):
         p.broken += 1
         makes(p, name)
     return p.press(f"take_{name}", 2, 24)
+
+
+def in_hand(p, name):
+    """Anything one has, by the wheel."""
+    for _ in range(24):
+        if p.is_on(f"holds_{name}"):
+            return p
+        p.press("next_tool", 2, 6)
+    return p.fail(f"{name} does not come in the hand")
 
 
 def quarries(p, many):
@@ -556,11 +566,37 @@ def makes(p, name):
 
 
 # ------------------------------------------------------------------------------------ the stores
+DOORS = {"cabin": (0, 0.7), "house": (-0.65, 0.1)}       # how far aside the door is, and how high the floor
+MOST = {"shelter": 2, "cabin": 6}
+BEFORE = {"shelter": (0, 3.4), "cabin": (0, 4.6), "house": (-0.6, 4.4)}      # stores.BEFORE
+
+
+def stores_are(p):
+    """The building that has the stores in it, and where it stands: (its name, x, z), or None. (Maelle brings to its door.)"""
+    for name in ("house", "cabin", "shelter"):
+        for own in [f"_{number + 1}" for number in range(MOST.get(name, 0))] or [""]:
+            if p.is_on(f"{name}_keeps{own}"):
+                x, z = p.see("stores_stores_wood.transform2d.Position.x", "stores_stores_wood.transform2d.Position.y")
+                return name, x - BEFORE[name][0], z - BEFORE[name][1]
+    return None
+
+
+def goes_in(p):
+    """To where the stores are: before the shelter, or through the door."""
+    name, x, z = stores_are(p)
+    if name == "shelter":
+        return p.go(x, z + 2.2, 0.4)
+    door, _ = DOORS[name]
+    if math.dist(p.body()[0:3:2], (x, z)) > 2:
+        p.go(x + door, z + WIDE[name] + 1, 0.5).walks(x + door, z + 2.4, 0.3)
+    return p.walks(x + door * 0.5, z + 0.4, 0.3)
+
+
 def puts_down(p):
-    """All that keeps goes to the stores, by the shelter."""
-    x, z = p.stands["shelter"]
-    p.go(x + 3.8, z + 1.9, 0.5).look(x + 2.6, ground(x + 2.6, z + 1.3) + 0.3, z + 1.3).wait(5).press("use", 2, 20)
-    return p
+    """All that keeps goes to the stores."""
+    name, x, z = stores_are(p)
+    goes_in(p).look(x + DOORS.get(name, (0, 0))[0] * 0.5, ground(x, z) + DOORS.get(name, (0, 0))[1], z + (0.3 if name == "shelter" else -0.6))
+    return p.wait(5).press("use", 2, 20)
 
 
 # ------------------------------------------------------------------------------------- what is built
@@ -598,7 +634,7 @@ def brings(p, x, z, near):
 def empties(p, keeps, least=10):
     """What this work does not ask for is put down in the stores, once it weighs."""
     more = sum(amount(p, kind) * KILOS[kind] for kind in KILOS if kind not in keeps)
-    return puts_down(p) if more > least and "shelter" in p.stands else p
+    return puts_down(p) if more > least and stores_are(p) else p
 
 
 def supplies(p, x, z, takes, near):
@@ -653,7 +689,7 @@ def builds(p, name, x, z, away=5, near=3.0, flag=None):
     stands = (lambda: p.is_on(flag)) if flag else (lambda: (p.see(f"count_{name}.rules.Number.value") or 0) > before)
     assembles(p, name, x, z, near, stands)
     if name in WIDE:
-        p.houses.append((x, z, WIDE[name]))
+        p.houses.append((x, z, WIDE[name], DOORS[name][0]))
     return p
 
 
@@ -699,7 +735,7 @@ def drinks(p):
                 p.press("use", 2, 20)
             return p
     while p.see("thirst.reserve.Reserve.amount") < 66 and p.see("gourd_water.reserve.Reserve.amount") >= 1:
-        p.press("consume", 2, 90)
+        in_hand(p, "gourd").press("act", 2, 90)
     return p
 
 
@@ -861,7 +897,7 @@ def catches(p, fish):
         p.wait(30)
         if amount(p, "fish") >= fish:
             return p
-        p.press("home", 2, 60)
+        p.press("cancel", 2, 60)
     return p.fail("no fish")
 
 
@@ -972,7 +1008,7 @@ def rescues(p):
 def rows_home(p):
     """Back to the beach by the camp: the player gets off, she follows, and they say what comes next."""
     p.wait(200)
-    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("home")
+    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("cancel")
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
@@ -1014,7 +1050,7 @@ def hangs_up(p):
         fishes(p, 3)
         p.go(x, z, 1.9)
         aim = lambda: p.look(x, ground(x, z) + 1.1, z).wait(4)
-        while p.see("on_rack_1.rules.Number.value") and not p.is_on("some_dried_1"):
+        while p.see("on_rack_1.rules.Number.value") and not p.is_on("rack_dried_1"):
             p.waited += 60
             p.wait(60)
         for _ in range(6):      # takes down what is dry, hangs up what is not
@@ -1027,7 +1063,7 @@ def puts_by(p):
     while p.see("food_stored.rules.Number.value") < 14:
         cares(p)
         x, z = p.stands["dryer"]
-        if p.is_on("some_dried_1"):
+        if p.is_on("rack_dried_1"):
             p.go(x, z, 1.9).look(x, ground(x, z) + 1.1, z).wait(4)
             for _ in range(5):
                 p.press("use", 2, 16)

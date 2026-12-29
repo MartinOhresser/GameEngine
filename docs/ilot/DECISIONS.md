@@ -275,3 +275,14 @@ Conséquences, réglées par défaut :
 - **Un chantier où rien n'est encore bâti s'abandonne** avec la touche qui renonce au plan (clic droit ou R) : il disparaît et rend tout ce qu'on y a posé, sans perte. Dès le premier coup de maillet, on le finit, puis il se démonte à l'outil, comme le reste, contre 20 à 50 %.
 - **Les planches sciées s'empilent par terre, au bout de l'établi**, et c'est le tas qu'on vise pour les prendre. Posées sur l'établi, elles flottaient au-dessus de la scie.
 - **Le chantier passe avant le caillou.** Tant qu'on porte de quoi le nourrir, la touche dépose, même si une pierre traîne au milieu.
+
+### Après les retours du 29 décembre 2026
+
+« Retours du 29 décembre 2026 », dans [AGE0_RESSOURCES.md](AGE0_RESSOURCES.md), remplace ce qui précède. Réglé par défaut en le construisant :
+
+- **Le stock commun est à l'intérieur d'un seul logement**, le meilleur debout (`checkpoint.Spot`, groupe `stores`). On entre, on regarde le sol et on dépose tout ; on regarde un tas et on en prend. Dans la maison en pierre, le coffre a laissé sa place aux tas.
+- **Chaque matière a sa place** (`stores.PLACES`) : les tas longent les murs, la corde, les cocos et les poissons se comptent à l'œil, les outils de réserve pendent au mur, ou à la poutre de l'abri.
+- **On se couche en regardant le lit**, plus la porte : elle sert maintenant à entrer se servir.
+- **Maëlle porte ce qu'elle rapporte** dans ses bras (un fagot, une noix, un poisson) et le dépose devant la porte du logement qui tient le stock.
+- **Ce qui ne se garde pas reste sur soi**, et le reste se dépose quand même.
+- **La scie s'ouvre avec le maillet, le sac à dos et le récupérateur avec la première corde.** Un récupérateur bâti avant l'arrivée de Maëlle ne la fait pas parler et ne permet pas de lui donner une tâche : il faut avoir bâti quelque chose depuis qu'elle est là.
