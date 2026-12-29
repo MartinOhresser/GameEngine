@@ -1,8 +1,8 @@
-"""The long beginning of games/ilot: the shellfish of the beach, gathered by hand and eaten by the fire before there is
+"""The long beginning of games/ilot: the shellfish of the beach, gathered by hand and eaten before there is
 a rod; and the boat of the wreck, a recipe of the notebook (book.py) that is mended where it lies, in three times, with a
 hull that shows how far it is.
 
-What the rest of the game reads: the stock `shell`, the action `eats_shell` for each one eaten (by the fire, here), and the
+What the rest of the game reads: the stock `shell`, the actions `ate_shell_raw` and `eats_shell` for each one eaten (needs.py), and the
 flag has_planks."""
 
 import make_island as isle
@@ -55,27 +55,17 @@ def shore(at):
                    for i, (z, inland) in enumerate(ON_SAND)]
 
 
-def meal(fire):
-    """A shellfish, opened with a stone by this fire, and eaten there."""
-    return [
-        # (lower than all else that a fire is for: whoever carries some may still cook and boil)
-        usable("eat_shell", "opens_shell", fire, while_on("fire_lit", False, "carries_shell"), radius=0.5, height=0.25),
-        entity(None, spend("opens_shell", "shell", 1, "shell_opened")), entity(None, press("shell_opened", "eats_shell")),
-        burst("shell_chips", fire, 0.7, "shell_opened", 14, lifetime=0.6, speed=2.2, speed_spread=1, spread=110, gravity=9,
-              size=0.03, end_size=0.015, **rgb(0xF6E3D4), **rgb(0xD9A78E, "end_")),
-    ]
-
-
 def first_meal():
-    """Three of them, whichever fire they are eaten by."""
+    """Three of them, raw or cooked, wherever they are eaten."""
+    eaten = ("ate_shell_raw", "eats_shell")
     return [
-        number("eaten_shells"), entity(None, add("eats_shell", "eaten_shells", VALUE, 1)),
+        number("eaten_shells"), *[entity(None, add(eats, "eaten_shells", VALUE, 1)) for eats in eaten],
         entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)),
         entity(None, watch("eaten_shells", VALUE, "shells_done", MEAL), while_on("step_shells")), entity(None, press("shells_done", "done_shells", 50)),
-        entity(None, press("eats_shell", "first_shell", 20)),
+        *[entity(None, press(eats, "first_shell", 20)) for eats in eaten],
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}})
-          for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "eats_shell"), ("eat_1", 3, "shell_eaten"))],
-        entity(None, press("eats_shell", "shell_eaten", 16)),
+          for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "ate_shell_raw"), ("eat_1", 3, "shell_eaten"))],
+        *[entity(None, press(eats, "shell_eaten", 16)) for eats in eaten],
     ]
 
 
@@ -134,7 +124,6 @@ def wreck_boat(at):
 
 # What words_home.py does not say yet: hud.MEANWHILE.
 WORDS = {
-    "do.eat_shell": ("Ouvrir un coquillage et le manger", "Open a shellfish and eat it"),
     "say.shells": ("De quoi tenir jusqu'à midi", "Enough to last until noon"),
     "say.hull_holed": ("La coque est crevée", "The hull is stove in"),
     "say.boat_begun": ("La barque de l'épave a retrouvé un charpentier", "The wreck's boat has a carpenter again"),

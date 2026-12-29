@@ -28,11 +28,6 @@ icons.ICONS["gourd"] = [
     (icons.round_shape(46, 66, 28, 26, corners=11), 0xC98A3E), (icons.round_shape(50, 32, 15, 16, corners=9), 0xD79C50),
     ([(20, 60), (30, 44), (46, 42), (40, 88), (26, 82)], 0xE3B06A), ([(66, 46), (74, 66), (64, 86), (52, 91), (58, 60)], 0xA66A2C),
     ([(43, 6), (57, 6), (58, 20), (42, 20)], DARK)] + icons.line([(35, 45), (62, 45)], 5, 0x7A4A24)
-icons.ICONS["pot"] = [
-    ([(12, 36), (88, 36), (82, 76), (66, 92), (34, 92), (18, 76)], 0x4A535B), ([(12, 36), (36, 36), (34, 92), (18, 76)], 0x6C7780),
-    ([(70, 36), (88, 36), (82, 76), (66, 92), (62, 92)], 0x343B42), (icons.round_shape(50, 36, 40, 10, corners=16), 0x7D8992),
-    (icons.round_shape(50, 37, 33, 7, corners=16), 0x23292E)] + icons.line([(12, 34), (26, 12), (74, 12), (88, 34)], 4, 0x343B42)
-
 icons.ICONS["stick"] = icons.line([(12, 84), (88, 20)], 9, WOODEN) + icons.line([(48, 54), (52, 28)], 6, WOODEN) + icons.line([(14, 80), (86, 19)], 3, PALE)
 icons.ICONS["spit"] = icons.line([(8, 40), (92, 40)], 5, WOODEN) + icons.line([(22, 92), (22, 40), (12, 22)], 6, DARK) + icons.line([(22, 40), (32, 22)], 6, DARK) + \
     icons.line([(78, 92), (78, 40), (68, 22)], 6, DARK) + icons.line([(78, 40), (88, 22)], 6, DARK)
@@ -75,7 +70,7 @@ def resting():
 
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=-0.3, y=-0.85, z=-0.5)
-EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_raw": "fish"}
+EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell_cooked", "ate_shell_raw": "shell", "ate_raw": "fish"}
 PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut",
                                         "coconut_open", "fish", "cooked", "shell_cooked", "dried")}
 
@@ -98,7 +93,7 @@ DRUNK = Move("hand_drinks", "drank_water", "gourde_vue", [
     (44, dict(y=-0.11, pitch=66)), (56, dict(y=-0.08, pitch=88)), (84, dict(GONE, pitch=0))], cues={30: "gulps"})
 NUT = Move("hand_nut", "drank_nut", "hand_open_b", [
     (0, dict(GONE, yaw=0, pitch=0, roll=0)), (18, dict(x=-0.08, y=-0.14, z=-0.5, pitch=14)), (32, dict(x=-0.02, y=-0.11, z=-0.38, pitch=48)),
-    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="palm", cues={30: "gulps"}, **_hand({"drank_nut": "coconut"}))
+    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="palm", cues={30: "gulps"}, **_hand({"drank_nut": "coconut_open"}))
 PICKED = Move("hand_picks", "hand_picks_up", "hand_open_b", [
     (0, dict(GONE, yaw=0, pitch=-20, roll=0)), (12, dict(x=-0.1, y=-0.31, z=-0.8, pitch=-34)),
     (28, dict(x=-0.1, y=-0.13, z=-0.54, pitch=12)), (36, dict(x=-0.11, y=-0.14, z=-0.52)), (54, dict(GONE, pitch=20))],

@@ -267,14 +267,6 @@ def dries():
 
 
 # ---------------------------------------------------------------------- what comes back by itself
-def coconut():
-    return {"schema_version": 1, "name": "coconut", "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {}, "terrain3d.OnGround": {"offset": 0, "lean": 1},
-        "model3d.Model": {"model": "noix_de_coco_a", "scale": 1.2}, "collision3d.Sphere": {"radius": 0.5},
-        "interact3d.Usable": {"prompt": "do.take_coconut", "action": "got_coconut", "vanish": True, **taken("coconut")},
-        **bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=1.2, out_high=1.38)}, "parts": []}
-
-
 STICKS = [drawn("baton", (f"bois_flotte_{letter}", scale)) for letter, scale in (("b", 0.7), ("d", 0.4), ("a", 0.45))]
 
 
@@ -305,7 +297,7 @@ def comes_back(nuts, shore, stones):
         *[entity(f"coconut_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
-                "prefab": "coconut", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
+                "prefab": "coconut", "spent": "strike3d.Sturdy.broken", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
           for i, at in enumerate(nuts)],
         *[entity(f"driftwood_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 47 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
@@ -316,7 +308,7 @@ def comes_back(nuts, shore, stones):
 
 
 def prefabs():
-    return [carried(), stores(), coconut(), *sticks(), *stones()]
+    return [carried(), stores(), *sticks(), *stones()]
 
 
 def everything(nuts, shore, stones):

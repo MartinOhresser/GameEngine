@@ -327,7 +327,7 @@ def choosing():
             entity(None, press("act", f"uses_{name}"), {"phase.ActiveIn": {"phases": [name]}}),
         ]
     # How many of each is carried: none or some. (stores.kept says it for the tools.)
-    for kind in (*FOODS, *MATERIALS, "spit"):     # (the spit is not held: story.cooking sets it on a fire)
+    for kind in (*FOODS, *MATERIALS, "spit"):     # (the spit is not held)
         made += [entity(f"carries_{kind}", tag(f"carries_{kind}"), toggle(f"carries_{kind}_on", f"carries_{kind}_off")),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_on", 0.5, once=False)),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_off", -1, 0.49, once=False))]
@@ -346,8 +346,6 @@ def choosing():
         *[entity(None, press(chosen, "tool_chosen"))
           for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS))],
         entity("line_breaks_too", goes("rod_gone", ["line_out"], "empty")),
-        # Until needs.py listens to uses_gourd, it drinks as C did.
-        entity(None, press("uses_gourd", "consume")),
         entity(None, press("rope_made", "braids")),     # (stores.kept says which one has)
         # What is taken off a fire, or an opened nut picked up, comes into the hand.
         *[entity(f"got_{kind}_taken", goes(f"got_{kind}", HANDS, kind)) for kind in ("cooked", "shell_cooked", "coconut_open")],
