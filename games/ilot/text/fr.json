@@ -445,7 +445,7 @@
     "do.deposit": "Déposer ce que je porte",
     "do.withdraw": "Prendre dans le stock",
     "say.too_much": "Je porte déjà trop. Mes bras ont voté, et c'est non.",
-    "say.not_kept": "Ce ne sont pas des aliments qui se gardent longtemps.",
+    "say.not_kept": "Ce ne sont pas des aliments qui sont stockables sur le long terme.",
     "say.no_store": "Nulle part où ranger. Il faudrait d'abord un toit.",
     "say.stores_moved": "Les réserves ont déménagé. Elles préfèrent le nouveau toit.",
     "say.stores_back": "Les réserves ont changé de toit. Elles ne m'en veulent pas trop.",

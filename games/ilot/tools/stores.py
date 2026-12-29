@@ -34,7 +34,7 @@ WORDS = {                           # said here until words_home.py says it
     "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
     "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
     "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"), "do.takes_saw": ("Prendre la scie", "Take the saw"),
-    "say.not_kept": ("Ce ne sont pas des aliments qui se gardent longtemps.", "This is not the kind of food that keeps for long."),
+    "say.not_kept": ("Ce ne sont pas des aliments qui sont stockables sur le long terme.", "This is not food that can be stored for the long term."),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
 LEFT, ROLLS = (240, 480), (420, 720)     # seconds before the sea leaves another stick, and another stone

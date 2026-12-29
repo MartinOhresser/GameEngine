@@ -445,7 +445,7 @@
     "do.deposit": "Put down what I carry",
     "do.withdraw": "Take from the store",
     "say.too_much": "I am carrying too much already. My arms voted, and it is no.",
-    "say.not_kept": "This is not the kind of food that keeps for long.",
+    "say.not_kept": "This is not food that can be stored for the long term.",
     "say.no_store": "Nowhere to put things. That would take a roof.",
     "say.stores_moved": "The stores have moved. They like the new roof better.",
     "say.stores_back": "The stores are under another roof. They bear me no great grudge.",
