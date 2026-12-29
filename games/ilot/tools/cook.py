@@ -23,6 +23,7 @@ FOODS = {
 }
 
 WORDS = {       # said here until words_home.py says it
+    "do.put_spit": ("Poser la broche", "Set the spit"),
     "do.lay_fish_bare": ("Poser le poisson sur le feu", "Put the fish on the fire"),
 }
 LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do with it: do.<this>

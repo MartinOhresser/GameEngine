@@ -130,6 +130,7 @@
     "do.take_planks": "Prendre les planches",
     "do.stones": "Ramasser les pierres",
     "do.planks": "Ramasser les planches",
+    "do.put_spit": "Poser la broche",
     "do.lay_fish_bare": "Poser le poisson sur le feu",
     "gain.cooked": "+{value}  Poisson cuit",
     "gain.shell_cooked": "+{value}  Coquillage cuit",

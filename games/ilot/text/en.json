@@ -130,6 +130,7 @@
     "do.take_planks": "Take the planks",
     "do.stones": "Pick up the stones",
     "do.planks": "Pick up the planks",
+    "do.put_spit": "Set the spit",
     "do.lay_fish_bare": "Put the fish on the fire",
     "gain.cooked": "+{value}  Cooked fish",
     "gain.shell_cooked": "+{value}  Cooked shellfish",
