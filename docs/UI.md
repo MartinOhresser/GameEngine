@@ -40,7 +40,7 @@ La position du pointeur arrive comme des actions : liez `mouse:x` et `mouse:y` �
 
 | `Pager` + `Row` | une liste de textes remplie pendant la partie (voir plus bas), montrée une page à la fois : `page_size` rangées (`Row`), des actions `previous` / `next` pour tourner les pages |
 
-Pour montrer un nombre du jeu (score, vie, argent), un `bind.Bind` avec `copy` recopie chaque tick un champ d'une entité (`from`, une étiquette ; sinon l'entité elle-même) dans `text2d.Text.value` ou `ui.Bar.value` (`target`). `ui.Bind` faisait la même chose et a été retiré (audit du 29 novembre 2026).
+Pour montrer un nombre du jeu (score, vie, argent), un `bind.Bind` avec `copy` recopie chaque tick un champ d'une entité (`from`, une étiquette ; sinon l'entité elle-même) dans `text2d.Text.value` ou `ui.Bar.value` (`target`). `ui.Bind` faisait la même chose et a été retiré (audit du 29 novembre 2026). Le texte choisit l'écriture : `{value}` (deux décimales s'il y en a), `{tenths}` ou `{tenths,}` (une seule, après un point ou une virgule), `{grouped}`, `{clock}`…
 
 Un bouton écrit aussi `focused` (il a le focus) et `pressed` (le tick où il est pressé) : un autre composant de la même entité peut y répondre, comme les lignes d'un menu d'options (module `settings`, voir [SETTINGS.md](SETTINGS.md)).
 

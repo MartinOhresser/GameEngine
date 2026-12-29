@@ -102,6 +102,7 @@ WORDS = {       # said here until words_home.py says it
     "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"),
     "help.held_nut": ("{key:drop_item} : jeter, puis un coup de hachette l'ouvre     {key:next_tool} : changer",
                       "{key:drop_item}: drop, then a blow of the hatchet opens it     {key:next_tool}: change"),
+    "say.both_go": ("Si je défais ce feu, sa broche part avec.", "If I take this fire apart, its spit goes with it."),
     "say.log_not_held": ("Un rondin en main, et je le pose là.", "With a log in my hands, I can lay it there."),
     "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
     "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
@@ -139,6 +140,8 @@ def hearth():
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
         *beginning.meal(HERE), *water.boiling(HERE), *days.sinks(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE),
+        # What is built over a fire comes down with it, and each blow says so: there is time to stop.
+        entity(None, press("torn_fire", "both_go", 1), while_on("has_spit")),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
         entity(None, bind("reserve.Reserve.fill", "sound.Loop.volume", "fire_life", "heard_fire", out_low=0.12)),

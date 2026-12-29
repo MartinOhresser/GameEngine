@@ -229,7 +229,7 @@ def news():
         *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("log_not_held", "log_not_held"), *small("saw_not_held", "saw_not_held"), *small("no_saw", "no_saw"),
         *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
-        *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"),
+        *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"), *small("both_go", "both_go"),
         *wearing(), *small("tool_worn", "tool_worn"), *[one for tool in TOOLS for one in small(f"{tool}_broke", f"{tool}_broke")],
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.

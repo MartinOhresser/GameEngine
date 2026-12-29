@@ -107,8 +107,8 @@ _WORDS = {
                        "{key:act}: eat     {key:drop_item}: drop     {key:next_tool}: change"),
     "help.held_thing": ("{key:drop_item} : jeter, longtemps : tout jeter     {key:next_tool} : changer",
                         "{key:drop_item}: drop, held: drop them all     {key:next_tool}: change"),
-    "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer d'outil",
-                 "{key:act}: saw, at the workbench     {key:next_tool}: change tool"),
+    "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer",
+                 "{key:act}: saw, at the workbench     {key:next_tool}: change"),
     # (of the key to drink and of the meals at the camp, that are leaving: to go with their last use in needs.py)
     "help.gourd": ("La gourde en main, {key:act} : boire", "Gourd in hand, {key:act}: drink"),
     "do.eat_camp": ("Manger un morceau", "Have a bite"),

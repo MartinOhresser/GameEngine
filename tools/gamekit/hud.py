@@ -64,9 +64,9 @@ class Hud:
     # The words it needs itself, to add to those of the game.
     WORDS = {
         "fr": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Jour {day} · {hour} h {minute}",
-               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{value} kg", "hud.load.limit": "/ {value} kg"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{tenths,} kg", "hud.load.limit": "/ {value} kg"},
         "en": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Day {day} · {hour}:{minute}",
-               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{value} kg", "hud.load.limit": "/ {value} kg"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{tenths} kg", "hud.load.limit": "/ {value} kg"},
     }
 
     # --- small parts ---------------------------------------------------------------------------------
@@ -265,7 +265,7 @@ class Hud:
         pixels) it goes on in another. things: [(picture, has, held, left)]: has, the (tag, field) of what is over 0 while
         one has it, and True at the end when it is a number to say; held, the tag of the toggle that is on while it is in the
         hand; left, None or (tag, field, most, colour) of what is left of it, a small bar: a blade that wears (colour None:
-        it reddens near the end), a flask. load: the tag of the reserve.Load it all weighs on, said under it ("{value} kg", and
+        it reddens near the end), a flask. load: the tag of the reserve.Load it all weighs on, said under it ("{tenths} kg", and
         words + ".limit": "/ {value} kg"), red once there is hardly room left."""
         look, made = self.look, []
         foot = -look.edge_gap if foot is None else foot
@@ -299,7 +299,7 @@ class Hud:
             some = lambda: self.when(load, weight, 0.01)
             line, pill = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), {**self.frame("pill", (12, 5)), **some()}, gap=5)
             made += [pill, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
-                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True, "step": 1}}, tag=count),
+                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True}}, tag=count),
                 self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale), some(), {"bind.Bind": {
                     "source": "reserve.Load.max", "from": load, "target": "text2d.Text.value", "copy": True}})]
             for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.pale):
