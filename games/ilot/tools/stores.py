@@ -148,7 +148,7 @@ def dryer():
             "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry_here", "also_min": 0, "also_max": i}
                                                           if more else {})}, "transform2d.Hidden": {}}) for i in range(RACK)]
 
-    return site("dryer", (3.0, 1.8), 2, 4, [{"stick": 8}, {"rope": 2}], [
+    made = site("dryer", (3.0, 1.8), 2, 4, [{"stick": 8}, {"rope": 2}], [
         *stakes(1.3, 0.7), modelled("poles", "bois_flotte_a", 1, 1),
         entity("rack", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "sechoir_poisson"}, "model3d.Switch": {"part": "poissons"},
@@ -171,6 +171,9 @@ def dryer():
         entity("wind_and_sun", {"production.Producer": {"recipe": "drying", "base": 1}}),
         entity("unhooks_all", {"reserve.Transfer": {"from": "dry", "to": "dried"}}, while_on("unhooking"), {"transform2d.Disabled": {}}),
     ], "dryer_built")
+    # The hatchet meets the rack before what one looks at to hang a fish, that sticks out in front of it.
+    next(one for one in made["parts"] if one.get("name") == "whole")["components"]["collision3d.Box"] = {"width": 3.0, "height": 4, "depth": 2.3}
+    return made
 
 
 def drying():

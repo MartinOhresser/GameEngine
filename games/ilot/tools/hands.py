@@ -221,7 +221,7 @@ def changing():
         entity(None, watch("scout", "build3d.Bringer.share", "sees_site", -1, 0.9999, once=False)),
         entity(None, watch("scout", "build3d.Bringer.site", "leaves_site", -1, 0.5, once=False)),
         entity(None, watch("scout", "build3d.Bringer.share", "leaves_site", 0.9999, 2, once=False)),
-        entity(None, press("sees_site", "mallet_due", 6), while_on("has_mallet"), at("axe")), entity(None, press("leaves_site", "axe_due", 40)),
+        entity(None, press("sees_site", "mallet_due", 6), while_on("has_mallet"), at("axe")), entity(None, press("leaves_site", "axe_due", 40), while_on("has_axe")),
         entity("mallet_came", tag("mallet_came"), toggle("mallet_due", "tool_chosen")),
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
         entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True, "mallet_came")),
@@ -301,7 +301,7 @@ def choosing():
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
         *[entity(f"{tool}_made_taken", goes(f"{tool}_made", [*HANDS, "making"], tool)) for tool in TOOLS],
         # The mallet just made is seen for a moment: from then on it comes when it is needed.
-        entity(None, press("mallet_made", "mallet_due")), entity(None, press("mallet_made", "axe_due", 150)),
+        entity(None, press("mallet_made", "mallet_due")), entity(None, press("mallet_made", "axe_due", 150), while_on("has_axe")),      # (a broken one does not come back)
         *HOLDING.takes(TOOLS, HANDS),
         *[entity(None, press(chosen, "tool_chosen"))
           for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS))],

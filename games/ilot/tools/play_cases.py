@@ -9,9 +9,11 @@ there in the same way."""
 
 import sys
 
-from play import Player, all_of, ground, strikes, tool
+from play import (BENCH, Player, all_of, amount, boards, carries, crafts, drinks, goes_in, ground, makes, meets, picks, puts_down, rows, stored, stores_are,
+                  strikes, takes_leave, tool, turns_to, clicks)
 
-HOUR = "turn.rules.Number.value"
+HOUR, ON = "turn.rules.Number.value", "toggle.Toggle.on"
+CARRY, STATE = "maelle_way.jobs.Worker.carry", "maelle_way.jobs.Worker.state"
 
 
 def beginning(name, since):
@@ -28,7 +30,7 @@ BEGINNINGS = {}
 @beginning("dusk", "thanks")
 def dusk(p):
     """Maelle has her cabin; the first night is about to come, that of the storm."""
-    return p.wait(60).until(HOUR, lambda now: 19 < now < 19.2, 40000)
+    return slowly(p.wait(60), HOUR, lambda now: 19 < now < 19.2, 40000)
 
 
 def starts(gerun, name, comment, since):
@@ -42,7 +44,7 @@ def takes_apart(p, name, done, near=1.7, up=0.5):
     """Blows of the hatchet on something that stands, until it is no more."""
     at = p.places[name]
     tool(p, "axe").go(at["x"], at["z"], near)
-    for _ in range(12):
+    for _ in range(24):
         p.look(at["x"], ground(at["x"], at["z"]) + up, at["z"])
         strikes(p, 1)
         if done():
@@ -52,10 +54,235 @@ def takes_apart(p, name, done, near=1.7, up=0.5):
 
 def the_storm_without_a_fire(gerun):
     p = starts(gerun, "the_storm_without_a_fire", "The fire is taken apart while the storm puts it out: the storm goes by all the same.", "dusk")
-    p.on("fire_low_1", 6000)
+    slowly(p, f"fire_low_1.{ON}", bool, 6000)
     takes_apart(p, "fire", lambda: not p.is_on("fire_there_1"))
     p.until("storm_rages.toggle.Toggle.on", lambda on: not on, 1200)
     return p.on("may_rest", 600).then("storm_rages.toggle.Toggle.on == false").then("may_rest.toggle.Toggle.on == true").written()
+
+
+def slowly(p, field, good, horizon, step=20):
+    """Waits for something far off: looked at from time to time."""
+    for _ in range(0, horizon, step):
+        value = p.see(field)
+        if value is not None and good(value):
+            return p
+        p.wait(step)
+    return p.fail(f"{field} is never good (it is {p.see(field)})")
+
+
+def the_night_without_a_great_fire(gerun):
+    p = starts(gerun, "the_night_without_a_great_fire", "The great fire is taken apart in the night that waits for it: the night goes on, and one may sleep.", "puts_by")
+    slowly(p, f"night_falls.{ON}", bool, 6000)
+    p.wait(120)
+    takes_apart(p, "beacon", lambda: not p.is_on("has_beacon"), 3.2, 1.2)
+    p.wait(60)
+    was = p.see(HOUR)
+    p.wait(600)
+    if p.see(HOUR) < was + 0.3:
+        p.fail(f"the night stands still at {was}")
+    p.on("may_rest")
+    return p.then(f"{HOUR} >= {was + 0.3:.2f}").then(f"may_rest.{ON} == true").written()
+
+
+def breaks_the_axe(p):
+    """Blows on the trunk by the camp, that nothing fells, until the hatchet is worn out."""
+    at = p.places["her_trunk"]
+    tool(p, "axe").go(at["x"], at["z"], 1.5)
+    for _ in range(90):
+        if not p.is_on("has_axe"):
+            return p.wait(60)
+        p.look(at["x"], ground(at["x"], at["z"]) + 0.2, at["z"])
+        strikes(p, 1)
+    return p.fail("the hatchet never breaks")
+
+
+def no_ghost(p):
+    if p.is_on("holds_axe") or p.see("hands.phase.Phase.current") == 1:
+        p.fail("a hatchet that is broken is in the hand")
+    return p
+
+
+def the_broken_hatchet(gerun):
+    p = starts(gerun, "the_broken_hatchet", "The hatchet broken, a mallet is made: no hatchet comes back after it.", "sees")
+    makes(no_ghost(breaks_the_axe(p)), "mallet").wait(400)
+    return no_ghost(p).then("hands.phase.Phase.current != 1").written()
+
+
+def asks(p, task):
+    """Maelle is found where she is, and told what to do."""
+    meets(p, "held_still")
+    rows_of = lambda: p.see("talk.dialogue.Conversation.choices")
+    while p.see("talk.dialogue.Conversation.state") != 3:
+        p.press("talk_on", 2, 60)
+    for row in (int(rows_of()) - 2, ("wood", "pick", "fish", "rest").index(task)):      # (her help comes before the last answer)
+        while p.see("talk.dialogue.Conversation.state") != 3:
+            p.press("talk_on", 2, 60)
+        for _ in range(row):
+            p.press("menu_down", 2, 20)
+        p.press("accept", 2, 60)
+    for _ in range(12):
+        if not p.is_on("held_still"):
+            return p if task == "rest" or p.is_on("tasked") else p.fail("she was not told")
+        p.press("talk_on", 2, 60)
+    return p.fail("she still talks")
+
+
+def the_rack_undone(gerun):
+    p = starts(gerun, "the_rack_undone", "The drying rack is taken apart as Maelle brings it a fish: she goes home, then does something else.", "piles_up")
+    asks(p, "fish")
+    slowly(p, CARRY, lambda some: some > 0, 9000)
+    takes_apart(p, "dryer", lambda: not p.is_on("has_dryer"), 2, 1)
+    slowly(p, "her_place.jobs.Workplace.working", bool, 4000)
+    p.then(f"{CARRY} == 0")
+    had = stored(p, "wood")
+    asks(p, "wood")
+    slowly(p, "stores_stores_wood.reserve.Reserve.amount", lambda wood: wood > had, 9000)
+    return p.then(f"stores_stores_wood.reserve.Reserve.amount >= {had + 1}").written()
+
+
+def the_stores_undone(gerun):
+    p = starts(gerun, "the_stores_undone", "The cabin with the stores in it is taken apart as Maelle brings wood: nothing is lost.", "piles_up")
+    had = stored(p, "wood")
+    asks(p, "wood")
+    slowly(p, CARRY, lambda some: some > 0, 9000)
+    name, x, z = stores_are(p)
+    p.places["home"] = {"x": x, "z": z}
+    takes_apart(p, "home", lambda: stores_are(p) is None or stores_are(p)[1:] != (x, z), 3.6, 1)
+    had += stored(p, "wood") - had
+    slowly(p, "stores_stores_wood.reserve.Reserve.amount", lambda wood: wood > had, 6000)
+    return p.then(f"stores_stores_wood.reserve.Reserve.amount >= {had + 1:g}").written()
+
+
+def comes_back(p):
+    """To the title by the pause, which saves, then Continue."""
+    p.press("pause", 2, 20).press("menu_down").press("menu_down").press("accept").on("has_save")
+    p.press("accept", 2, 60).until("walker.transform3d.Position.y", lambda y: True)
+    return p.wait(60) if not p.is_on("pause") else p.fail("the pause is still there")
+
+
+def begins(p, what):
+    """Its recipe is chosen: the hands are at it."""
+    clicks(turns_to(p, what), 236, 206)
+    p.set("pointer_x", 0)
+    p.set("pointer_y", 0)
+    return p.wait(60)
+
+
+def the_making_left(gerun):
+    p = starts(gerun, "the_making_left", "The play is left while a mallet is being made, and taken up: it is made once, and paid for once.", "shelters")
+    for kind, many in (("stick", 2), ("wood", 1), ("rope", 1)):
+        from play import fetches
+        fetches(p, kind, many)
+    had = amount(p, "stick")
+    begins(p, "mallet")
+    if p.is_on("has_mallet") or p.see("hands.phase.Phase.current") < 20:
+        p.fail("it is not being made")
+    comes_back(p).on("has_mallet", 1200).wait(30)
+    if amount(p, "stick") != had - 1:
+        p.fail(f"{had} sticks, then {amount(p, 'stick')}")
+    return p.then(f"has_mallet.{ON} == true").then(f"carried_stick.reserve.Reserve.amount == {had - 1:g}").written()
+
+
+def the_making_and_the_faint(gerun):
+    p = starts(gerun, "the_making_and_the_faint", "One faints while a tool is being made: nothing is spent, all is in the sack.", "shelters")
+    from play import fetches
+    for kind, many in (("stick", 2), ("wood", 1), ("rope", 1)):
+        fetches(p, kind, many)
+    had = {kind: amount(p, kind) for kind in ("stick", "wood", "rope")}
+    begins(p, "mallet").press("parch", 2, 0)
+    p.until(f"may_faint.{ON}", lambda on: not on, 600).until(f"may_faint.{ON}", bool, 900).wait(60)
+    kept = p.see("sack.reserve.Stash.held")
+    if p.is_on("has_mallet") or kept < sum(had.values()) or p.see("hands.phase.Phase.current") not in (0, 1):
+        p.fail(f"the sack holds {kept} of {had}, the hands are at {p.see('hands.phase.Phase.current')}")
+    p.on("book_at_hand", 900)
+    return p.then(f"sack.reserve.Stash.held >= {sum(had.values()):g}").then(f"has_mallet.{ON} == false").written()
+
+
+def the_landing_without_a_hatchet(gerun):
+    p = starts(gerun, "the_landing_without_a_hatchet", "The hatchet broken, one goes aboard and gets off: the hands are empty.", "rescues")
+    boards(no_ghost(breaks_the_axe(p))).press("cancel", 2, 0)
+    p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0, 900).wait(60)
+    return no_ghost(p).then("hands.phase.Phase.current != 1").written()
+
+
+def faints(p):
+    """Nothing left to drink: out, then awake. Returns where one fell."""
+    fell = p.body()
+    p.press("parch", 2, 0).until(f"may_faint.{ON}", lambda on: not on, 600).until(f"may_faint.{ON}", bool, 900).wait(60)
+    return fell
+
+
+def the_second_faint(gerun):
+    p = starts(gerun, "the_second_faint", "One faints again before the sack was taken back: it holds both, and gives all of it.", "shelters")
+    held = lambda: p.see("sack.reserve.Stash.held")
+    had = sum(amount(p, kind) for kind in ("stick", "stone", "leaf", "wood"))
+    if not had:
+        picks(p, "driftwood_", "stick", 3)
+    faints(p)
+    first = held()
+    picks(p, "driftwood_", "stick", 3)
+    fell = faints(p)
+    if held() < first + 3:
+        p.fail(f"the sack holds {held()}, not {first + 3}")
+    p.go(fell[0], fell[2], 1.6).look(fell[0], fell[1] - 0.9, fell[2]).press("use", 2, 30)
+    if held():
+        p.fail(f"the sack still holds {held()}")
+    return p.then("sack.reserve.Stash.held == 0").then("carried_stick.reserve.Reserve.amount >= 3").written()
+
+
+def the_plan_and_the_faint(gerun):
+    p = starts(gerun, "the_plan_and_the_faint", "One faints as the place of a shelter is being chosen: awake, the plan is put away or laid as ever.", "shelters")
+    crafts(p, "shelter").wait(30)
+    faints(p)
+    p.press("cancel", 2, 30)
+    if p.see("hands.phase.Phase.current") == 4:
+        p.fail("the plan does not go")
+    picks(p, "driftwood_", "stick", amount(p, "stick") + 1)
+    return p.then("hands.phase.Phase.current != 4").written()
+
+
+def the_hands_full(gerun):
+    p = starts(gerun, "the_hands_full", "Too much is carried: what is too heavy stays where it is, and is taken once there is room.", "works_wood")
+    while p.see("carried.reserve.Load.free") >= 2:
+        picks(p, "stone_", "stone", amount(p, "stone") + 1)
+    had, here = amount(p, "stone"), p.body()
+    from play import there
+    name = there(p, "stone_")
+    p.to(name).press("use", 2, 20)
+    if amount(p, "stone") != had or p.see(f"{name}.renew.Spot.state") != 2:
+        p.fail(f"{had} stones, then {amount(p, 'stone')}")
+    tool(p, "axe")
+    while not p.is_on("holds_stone"):
+        p.press("next_tool", 2, 6)
+    p.look(here[0], here[1] - 1, here[2]).press("drop_item", 2, 60)
+    p.to(name).press("use", 2, 20)
+    if amount(p, "stone") != had or p.see(f"{name}.renew.Spot.state") == 2:
+        p.fail(f"one thrown, {amount(p, 'stone')} stones of {had}")
+    return p.then(f"carried_stone.reserve.Reserve.amount == {had:g}").written()
+
+
+def the_home_of_maelle_undone(gerun):
+    p = starts(gerun, "the_home_of_maelle_undone", "Maelle's cabin is taken apart while she sleeps in it: in the morning she is there, and seen.", "hangs_up")
+    slowly(p, f"she_is_in.{ON}", bool, 45000)
+    x, z = p.see("her_cabin.transform3d.Position.x", "her_cabin.transform3d.Position.z")
+    p.places["hers"] = {"x": x, "z": z}
+    takes_apart(p, "hers", lambda: not p.is_on("has_cabin_two"), 3.6, 1)
+    slowly(p, f"is_night.{ON}", lambda night: not night, 14000)
+    p.wait(200)
+    return p.then("maelle_model.model3d.Model.opacity == 1").then(f"she_is_in.{ON} == false").written()
+
+
+def the_rack_full(gerun):
+    p = starts(gerun, "the_rack_full", "Maelle stops fishing once the rack is full, and goes on when there is room again.", "piles_up")
+    asks(p, "fish")
+    slowly(p, f"fish_waits.{ON}", bool, 30000, 60)
+    p.wait(600).then(f"{CARRY} == 0").then("on_rack_1.rules.Number.value == 5")
+    slowly(p, f"rack_dried_1.{ON}", bool, 3000)
+    x, z = p.stands["dryer"]
+    p.wait(1300).go(x, z, 1.9).look(x, ground(x, z) + 1.1, z).wait(4).press("use", 2, 30)
+    slowly(p, "on_rack_1.rules.Number.value", lambda many: many == 0, 60)
+    slowly(p, "on_rack_1.rules.Number.value", lambda many: many > 0, 9000)
+    return p.then("on_rack_1.rules.Number.value >= 1").then(f"fish_waits.{ON} == false").written()
 
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}

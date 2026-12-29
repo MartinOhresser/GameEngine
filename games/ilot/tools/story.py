@@ -487,7 +487,7 @@ def thread():
         # (a site given up before it was built is no loss)
         entity(None, press("comes_down", "torn_down"), while_on("given_up", True)),
         flag("given_up", "site_undone", "given_up_told"), entity(None, press("site_undone", "given_up_told", 20)),
-        flag("has_beacon", "beacon_built", "beacon_down"), flag("night_falls", "beacon_waited"),
+        flag("has_beacon", "beacon_built", "beacon_down"), flag("night_falls", "beacon_waited", "beacon_down"),
     ]
 
 

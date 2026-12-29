@@ -42,6 +42,9 @@ def hours():
         *pace("beacon_built", SOON, while_on("is_night", True)), *pace("beacon_waited", 0),
         entity(None, press("beacon_built", "beacon_waited", 60), while_on("is_night")),
         entity(None, press("night_comes", "beacon_waited", 2), while_on("has_beacon", False, "beacon_lit", True)),
+        # Taken apart before it is lit, the hours go on as they did, and one may sleep again.
+        *pace("beacon_down", BY_DAY, while_on("is_night", True)), *pace("beacon_down", BY_NIGHT, while_on("is_night")),
+        entity(None, press("beacon_down", "rest_allowed", 30), while_on("is_night")),
         # To sleep until the morning, from the evening on.
         entity(None, watch("turn", VALUE, "evening_comes", EVENING, NIGHT, once=False)),
         flag("may_rest", "rest_allowed", "rest_over"),
@@ -73,6 +76,7 @@ def rain():
         *[entity(None, press(start, end)) for start, end in (
             ("rainwater_built", "may_rain"), ("her_cabin_built", "may_rain"), ("beacon_built", "stays_dry"), ("raft_lands", "may_rain"),
             ("house_built", "stays_dry"))],
+        entity(None, press("beacon_down", "may_rain"), while_on("has_rainwater")),
         entity(None, press("night_comes", "rain_nears", 200), while_on("rain_due")),
         entity(None, press("rain_nears", "rain_comes"), while_on("is_night")),       # (whoever is asleep by then has none)
         entity(None, press("rain_comes", "rain_falls", 200)), entity(None, press("rain_falls", "rain_spent", RAIN)),
@@ -130,6 +134,7 @@ def sinks(fire):
         number("storm_logs"), entity(None, add("fed", "storm_logs", VALUE, 1), while_on("fire_low")), entity(None, on("fire_kept", "storm_logs", VALUE, 0)),
         entity(None, watch("storm_logs", VALUE, "fire_saved", 2, once=False)), usable("feed", "feed", fire, while_on("fire_low")),
         *[entity(None, press(start, "fire_kept")) for start in ("fire_saved", "fire_dies", "storm_over", "fire_down")], entity(None, press("fire_dies", "fire_out")),
+        entity(None, press("fire_down", "fire_dies"), while_on("fire_low")),        # (taken apart as it sinks, it is lost to the storm as well)
         # What it has left, in seconds, while it sinks.
         entity("fire_life", tag("fire_life"), {"reserve.Reserve": {
             "kind": "heat", "amount": SINKS, "max": SINKS, "drain": 1, "empty_action": "fire_dies"}}, while_on("fire_low")),

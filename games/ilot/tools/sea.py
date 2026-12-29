@@ -74,7 +74,8 @@ def launched(at):
         entity(None, press("hold_still", "rests_oars")), entity(None, press("let_go", "takes_oars"), while_on("rowing")),
         # Both hands are on the oars, whatever they held.
         entity("hands_row", goes("boarded", [*hands.HANDS, "line_out", "plan"], "boat")),
-        entity("hands_free", goes("ashore", ["boat"], "axe")),
+        entity("hands_free", goes("ashore", ["boat"], "axe"), while_on("has_axe")),
+        entity(None, {"phase.Transition": {**goes("ashore", ["boat"], "empty")["phase.Transition"], "order": 1}}),
     ]
 
 

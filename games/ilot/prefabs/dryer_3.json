@@ -50,7 +50,7 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 3.0, "height": 4, "depth": 1.8},
+        "collision3d.Box": {"width": 3.0, "height": 4, "depth": 2.3},
         "build3d.InStage": {"first": 2},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
