@@ -260,7 +260,8 @@ class Hud:
 
     def load(self, kinds, weight=None, limit=None, words="hud.load", field=AMOUNT, dy=None, size=22):
         """What one carries, small, in the bottom right corner, and only what there is: {tag of the stock: picture}. When
-        it is heavy: weight is the (tag, field) of what it all weighs and limit the most one can carry, said under it
+        it is heavy: weight is the (tag, field) of what it all weighs and limit the most one can carry (a number, or where it
+        is read when it changes), said under it
         ("{value} kg", and words + ".limit": "/ {value} kg"), red near the limit."""
         look = self.look
         foot = -look.edge_gap if dy is None else dy
@@ -274,13 +275,17 @@ class Hud:
                      self.item(inner, 1, self.text("hud.number", look.small), self.when(kind, field), {"bind.Bind": {
                          "source": field, "from": kind, "target": "text2d.Text.value", "copy": True, "step": 1}})]
         if weight:
+            moves = isinstance(limit, tuple)
             some, count = lambda: self.when(*weight, 0.01), self._name("weight")
             line, entity = self.inner(tag, 1, gap=5)
             made += [entity, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
                 "source": weight[1], "from": weight[0], "target": "text2d.Text.value", "copy": True, "step": 0.5}}, tag=count),
-                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale, value=limit), some())]
+                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale, value=0 if moves else limit), some(), {"bind.Bind": {
+                    "source": limit[1], "from": limit[0], "target": "text2d.Text.value", "copy": True}} if moves else {})]
+            # Near the limit: a share of it, or the last kilos when it changes.
+            source, near, over = ((limit[0], "reserve.Load.free"), 7.5, 2.5) if moves else (weight, 0.85 * limit, 0.95 * limit)
             for channel, low, high in zip(("red", "green", "blue"), look.pale, HEAVY):
-                made.append(self.follow(*weight, f"text2d.Text.{channel}", count, low=0.85 * limit, high=0.95 * limit,
+                made.append(self.follow(*source, f"text2d.Text.{channel}", count, low=near, high=over,
                                         out_low=low, out_high=high))
         return made
 

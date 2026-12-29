@@ -7,12 +7,12 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 14,
+      "order": 16,
       "picture": 7,
       "refused_action": "book_refused",
       "title": "plan.rainwater",
       "text": "plan.rainwater.words",
-      "unlock": "home_told",
+      "after": "make_rope",
       "action": "plans_rainwater",
       "closes": true
     }
@@ -20,7 +20,7 @@
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 4, "order": 0, "picture": 3, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 6, "order": 0, "picture": 9, "later": true}}
     },
     {
       "name": "needs_1",

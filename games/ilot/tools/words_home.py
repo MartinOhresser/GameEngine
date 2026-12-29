@@ -87,8 +87,8 @@ TALKS = {
     "landing": ([("maelle", "home.land", GLAD), ("maelle", "home.cabin", WORRIED), ("maelle", "home.ship"), ("me", "me.sad"),
                  ("maelle", "home.second", _asks("cabin_ask"))], []),
     # --- whenever one comes to her: what she can be asked, again and again
-    # The rain collector may stand long before she lands: she speaks of it the first time she sees it.
-    "hub": ([("maelle", "maelle.rain", {"line": {"once": True}}, GLAD, _while("has_rainwater")), *_asked("maelle", "hub")], [
+    # The rain collector may stand long before she lands.
+    "hub": ([("maelle", "maelle.rain_sip", {"line": {"once": True}}, GLAD, _while("has_rainwater")), *_asked("maelle", "hub")], [
         ("ask.cabin", "cabin_ask", _while("has_cabin_two", False)), ("ask.beacon", "beacon", _while("beacon_lit", False)),
         ("ask.help", "tasks", _while("may_task"), {"choice": {"action": "talk_tasks"}}), ("ask.nothing", "hub_bye")]),
     "hub_bye": ([("maelle", "hub.bye", GLAD)], []),
@@ -112,6 +112,7 @@ TALKS = {
     "cabin_two_nail": ([("maelle", "maelle.nail", SAYS), ("me", "me.nail", SAYS), ("maelle", "maelle.holds", SAYS)], []),
     "cabin_two": ([("maelle", "maelle.straight", GLAD), ("me", "me.fault"), ("maelle", "maelle.beside"),
                    ("maelle", "maelle.stays", GLAD)], []),
+    "rainwater_done": ([("maelle", "maelle.rain", SAYS)], []),
     "dryer_done": ([("maelle", "maelle.gulls", SAYS)], []),
     "wreck_first": ([("maelle", "maelle.gold", SAYS)], []),
     # --- what she is asked to do. Asked again, she goes straight to the question.
@@ -167,7 +168,7 @@ THOUGHTS = {
 # action: what is said while the hands are busy, once
 CHATTER = {
     **sea.CHATTER, "load_1": "wreck_first", "cabin_two_placed": "cabin_two_here", "cabin_two_half": "cabin_two_nail",
-    "dryer_built": "dryer_done", "week_half": "week_half",
+    "rain_for_two": "rainwater_done", "dryer_built": "dryer_done", "week_half": "week_half",
     "beacon_built": "beacon_high", "lights_beacon": "beacon_back",
     "three_wake": "snores", "house_placed": "house_sixty", "house_half": "house_half",
 }
@@ -322,6 +323,8 @@ _WORDS = {
     "think.held.1": ("Il a tenu. Moi aussi, à peu près.", "It held. So did I, more or less."),
     "maelle.rain": ("De l'eau qui vient toute seule ! Quelle bonne idée vous avez eue.",
                     "Water that comes by itself! What a good idea you had."),
+    "maelle.rain_sip": ("J'ai goûté votre eau de pluie. Après la mer, c'est un festin.",
+                        "I tried your rainwater. After the sea, it is a feast."),
     # --- the dried fish
     "think.dryer.1": ("Un poisson se mange le jour même, ou se regrette le lendemain.",
                       "Fish is eaten the same day, or regretted the next."),
