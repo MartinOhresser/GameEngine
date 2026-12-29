@@ -490,20 +490,31 @@ def quarries(p, many):
 
 
 def saws(p, many):
-    """Logs into planks, at the workbench: three out of each."""
+    """Logs into planks, at the workbench: three out of each, that is laid there and sawn."""
     x, z = p.stands["bench"]
     while amount(p, "plank") < many and room(p, "plank") > 0:
         if not p.sawn:
             of_a_palm(p, "wood", max(1, min(room(p, "wood") + amount(p, "wood"), math.ceil((many - amount(p, "plank")) / 3))))
             if not amount(p, "wood"):       # no room for a log more
                 break
-        p.go(x - 0.5, z + 1.7, 0.4)
+        p.go(x, z + 1.7, 0.4)
         while amount(p, "wood") and p.sawn < many:
-            had = amount(p, "wood")
-            p.look(x - 0.5, ground(x, z) + 0.95, z).wait(4).press("use", 2, 24)
+            tool(p, "saw").look(x, ground(x, z) + 0.95, z).wait(4)
+            had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
+            p.press("use", 2, 24)
             if amount(p, "wood") >= had:
+                p.fail("the log is not laid on the bench")
+            p.set("act", 1)
+            for _ in range(80):         # (stroke after stroke, while the button is held)
+                before = cut()
+                p.wait(8)
+                if cut() < before:
+                    break
+            else:
                 p.fail("the log is not sawn")
-            p.sawn += 3 * (had - amount(p, "wood"))
+            p.set("act", 0)
+            p.wait(20)
+            p.sawn += 3
         had = amount(p, "plank")
         p.go(x + 0.9, z + 1.7, 0.4).look(x + 1.32, ground(x, z) + 0.35, z).wait(12)
         for _ in range(3):

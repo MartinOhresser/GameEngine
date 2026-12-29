@@ -98,20 +98,23 @@ TOOLS = [(one, "model3d.InView.y") for one in NOTEBOOK] + [
 SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
 
 
-# The saw: its blade lies along the view, over what is cut. (field, at rest, drawn back, pushed through)
-SAW = (("x", 0.2, 0.17, 0.11), ("y", -0.3, -0.25, -0.31), ("z", -0.72, -0.6, -0.86), ("yaw", 8, 6, 2), ("pitch", 4, 2, -9), ("roll", -4, -2, 3))
+# The saw: held across the view, and while it cuts laid over the log, its blade away from the eye. (field, at rest, at work)
+SAW = (("x", 0.2, 0.15), ("y", -0.3, -0.06), ("z", -0.72, -0.65), ("yaw", 8, -20), ("pitch", 4, 16), ("roll", -4, 0))
 STROKE, BACK = 0.8, 0.5      # the seconds of a stroke, and how far back it starts
+THROUGH = 0.38               # how far the blade goes
 
 
 def saw():
     """The saw in the right hand, drawn back and pushed through while the button is held: each stroke that bites is `sawn`.
     It cuts a log laid on the workbench (story.sawing), and nothing else."""
     model, scale = drawn("scie_vue", drawn("scie", ("barque_epave_planche", 0.4)))
-    parts = {}
-    for field, rest, back, through in SAW:
-        # A straight line cannot pass by the three of them: what is said of the rest is where the blade settles.
-        parts[field] = entity(f"saw_{field}", bind("strike3d.Swing.swing", f"model3d.InView.{field}", "saw_arm", "saw", low=-BACK, high=1,
-                                                   out_low=back, out_high=through))
+    # How far it is from its rest to its work, then the hand that follows it, and the stroke on top.
+    leans = [entity("saw_leans", tag("saw_leans"), {"rules.Number": {}, "tween2d.Settle": {"field": "rules.Number.value", "rate": 0.2}},
+                    bind("strike3d.Swing.busy", "tween2d.Settle.toward", "saw_arm"))]
+    parts = {field: entity(f"saw_{field}", bind("rules.Number.value", f"model3d.InView.{field}", "saw_leans", "saw", out_low=rest, out_high=work))
+             for field, rest, work in SAW}
+    parts["stroke"] = entity("saw_stroke", held("saw"), bind("strike3d.Swing.swing", "model3d.InView.z", "saw_arm", "saw", low=-BACK, high=1,
+                                                             out_low=SAW[2][2] + THROUGH / 3, out_high=SAW[2][2] - 2 * THROUGH / 3, rests=True))
     return [
         entity("saw_arm", tag("saw_arm"), held("saw"), {
             "transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
@@ -119,9 +122,9 @@ def saw():
                                "windup": BACK, "bonus": 0, "hit_action": "sawn", "glance_action": "saw_slips", "miss_action": "saw_slips"}}),
         entity("saw", tag("saw"), held("saw"), {
             "model3d.Model": {"model": model, "scale": scale},
-            "model3d.InView": {**{field: rest for field, rest, _, _ in SAW}, "fov": HAND_FOV},
+            "model3d.InView": {**{field: rest for field, rest, _ in SAW}, "fov": HAND_FOV},
             "tween2d.Settle": {"field": "model3d.InView.fov", "toward": HAND_FOV, "rate": 0.16}}),
-        *parts.values(),
+        *leans, *parts.values(),
         *[entity(None, tag("saw_edge"), {"strike3d.Edge": edge}, held("saw")) for edge in ({"material": "sawn_log", "power": 1}, {"power": 0})],
     ]
 

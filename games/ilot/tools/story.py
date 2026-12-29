@@ -442,13 +442,13 @@ def bench():
     return site("bench", BENCH, 1.2, 4, [book.COSTS["bench"]], [
         *stakes(1.0, 0.6), modelled("top", model, 1, None, scale=scale),
         piece("legs", 1, None, (0, 0.45, 0), **{"collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8}, "collision3d.Solid": {}}),
-        entity("air", part, {"transform3d.Attach": xyz(0, 1, 0), "collision3d.Sensor": {}, "collision3d.Box": {"width": 6.4, "height": 3, "depth": 5.4}},
+        entity("air", part, {"transform3d.Attach": {}, "collision3d.Sensor": {}, "collision3d.Box": {"width": 6.4, "height": 1, "depth": 5.4}},
                tag("bench_air"), in_stage(1)),
         use("lay_log", "lays", 0, "bench_up", False, "log_on", True), use("saw", "asks_saw", 0, "log_on", False, "holds_saw", True),
         use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
-        # The log: only the saw does anything to it.
+        # The log: only the saw does anything to it. It is met before the bench itself, that a hatchet takes apart (pieces.site).
         entity("log", part, {
-            "transform3d.Attach": xyz(0, 0.85, 0), "collision3d.Box": {"width": 1.8, "height": 0.7, "depth": 0.9},
+            "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Box": {"width": 2, "height": 0.7, "depth": 1.7},
             "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten"}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
                {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
@@ -482,7 +482,7 @@ def sawing():
         *[entity(None, press("asks_saw", said), while_on("has_saw", there_is_none)) for said, there_is_none in (("saw_not_held", False), ("no_saw", True))],
         entity(None, press("axe_glances", "asks_saw", 16), while_on("log_on", False, "by_the_bench")),
         number("log_cut"), entity(None, add("log_bitten", "log_cut", VALUE, 1)),
-        entity(None, bind(VALUE, VALUE, "log_cut", "sawing", copy=True), while_on("by_the_bench")), entity(None, on("bench_quit", "sawing", VALUE, 0)),
+        entity(None, bind(VALUE, VALUE, "log_cut", "sawing", copy=True, rests=True), while_on("by_the_bench")), entity(None, on("bench_quit", "sawing", VALUE, 0)),
         entity(None, watch("log_cut", VALUE, "planks_made", STROKES, once=False)),
         *[entity(None, press(over, "log_gone")) for over in ("planks_made", "bench_down")], entity(None, on("log_gone", "log_cut", VALUE, 0)),
         entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
