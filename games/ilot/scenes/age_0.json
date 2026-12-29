@@ -719,7 +719,7 @@
     {"name": "mallet_kicks", "components": {"rules.OnAction": {"action": "hammered", "source": "mallet", "field": "model3d.InView.fov", "value": 52}}},
     {"components": {"tag.Tag": {"tag": "mallet_head"}, "strike3d.Edge": {"material": "works", "power": 1}, "phase.ShowIn": {"phases": ["mallet"]}, "phase.ActiveIn": {"phases": ["mallet"]}}},
     {"components": {"tag.Tag": {"tag": "mallet_head"}, "strike3d.Edge": {"power": 0}, "phase.ShowIn": {"phases": ["mallet"]}, "phase.ActiveIn": {"phases": ["mallet"]}}},
-    {"name": "saw", "components": {"tag.Tag": {"tag": "saw"}, "phase.ShowIn": {"phases": ["saw"]}, "phase.ActiveIn": {"phases": ["saw"]}, "model3d.Model": {"model": "scie_vue", "scale": 0.67}, "model3d.InView": {"x": 0.27, "y": -0.3, "z": -0.66, "yaw": 16, "pitch": -24, "roll": 8, "fov": 50}}},
+    {"name": "saw", "components": {"tag.Tag": {"tag": "saw"}, "phase.ShowIn": {"phases": ["saw"]}, "phase.ActiveIn": {"phases": ["saw"]}, "model3d.Model": {"model": "scie_vue", "scale": 0.67}, "model3d.InView": {"x": 0.38, "y": -0.27, "z": -0.72, "yaw": 34, "pitch": -24, "roll": 8, "fov": 50}}},
     {"name": "saw_z", "components": {"tween2d.Punch": {"action": "uses_saw", "onto": "saw", "field": "model3d.InView.z", "amount": -0.16, "ticks": 36, "swings": 2.5}}},
     {"name": "saw_y", "components": {"tween2d.Punch": {"action": "uses_saw", "onto": "saw", "field": "model3d.InView.y", "amount": -0.04, "ticks": 36, "swings": 2.5}}},
     {"name": "thrower", "components": {"gesture.Charge": {"action": "drop_item", "full": 0.45, "min": 1, "short_action": "drop_one", "released": "drop_all"}}},
