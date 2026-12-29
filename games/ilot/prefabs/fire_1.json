@@ -371,7 +371,7 @@
         "terrain3d.OnGround": {"offset": 0.5},
         "collision3d.Sphere": {"radius": 0.65},
         "interact3d.Usable": {"prompt": "do.put_spit", "action": "puts_spit_1"},
-        "toggle.ActiveBy": {"toggle": "holds_spit", "also": "hearth_taken_1", "also_inverse": true},
+        "toggle.ActiveBy": {"toggle": "carries_spit", "also": "hearth_taken_1", "also_inverse": true},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -382,7 +382,7 @@
         "terrain3d.OnGround": {"offset": 0.4},
         "collision3d.Sphere": {"radius": 0.6},
         "interact3d.Usable": {"prompt": "do.grill", "action": "grill_1"},
-        "toggle.ActiveBy": {"toggle": "can_grill_1", "also": "holds_fish"},
+        "toggle.ActiveBy": {"toggle": "can_grill_1", "also": "carries_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -421,7 +421,7 @@
         "terrain3d.OnGround": {"offset": 0.25},
         "collision3d.Sphere": {"radius": 0.5},
         "interact3d.Usable": {"prompt": "do.eat_shell", "action": "opens_shell_1"},
-        "toggle.ActiveBy": {"toggle": "fire_lit_1", "also": "holds_shell"},
+        "toggle.ActiveBy": {"toggle": "fire_lit_1", "also": "carries_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }

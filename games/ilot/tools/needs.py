@@ -115,9 +115,6 @@ def meals():
         entity(None, press("meal_held", "eat_opens", 1), while_on("wants_food")), entity(None, press("wants_food", "eat_opens", 1), while_on("has_meal")),
         *[entity(None, press(start, "eat_closes", 1)) for start in ("no_meal", "enough_food")],
         *[take("eats_camp" if i == 0 else f"no_{kinds[i - 1]}_to_eat", kind, MEALS[kind], f"no_{kind}_to_eat") for i, kind in enumerate(kinds)],
-        # (still said by the first meal of the beach: beginning.meal)
-        flag("holds_shell", "shell_held", "no_shell_held"),
-        entity(None, watch("shell", AMOUNT, "shell_held", 0.5, 10_000, **watched)), entity(None, watch("shell", AMOUNT, "no_shell_held", -1, 0.5, **watched)),
         *[entity(None, add(action, need, AMOUNT, value)) for action, gives in (
             *[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], ("drank_nut", COCONUT), ("ate_dried", FISH), ("eats", FISH),
             ("eats_shell", SHELL), ("ate_raw", RAW)) for need, value in gives.items()],

@@ -23,13 +23,14 @@
     },
     {
       "name": "Spot",
-      "description": "A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed). A place left out of a group has no Spot of it, or a Disabled one.",
+      "description": "A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed), both kept with the game. action (none: nothing) is raised when this Spot becomes the best or stops being it: give the Spots of a group the same one to hear of every change. A place left out of a group has no Spot of it, or a Disabled one.",
       "replicable": true,
       "fields": [
         { "name": "rank", "type": "i32", "default": 0 },
         { "name": "group", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "since", "type": "u64", "default": 0 },
-        { "name": "best", "type": "bool", "default": false }
+        { "name": "best", "type": "bool", "default": false },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" }
       ]
     },
     {

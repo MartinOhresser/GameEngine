@@ -1312,7 +1312,7 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": -0.68, "y": 1.23, "z": -1.6, "around": false, "yaw": 0},
-        "model3d.Model": {"model": "hachette_pierre"},
+        "model3d.Model": {"model": "scie"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",

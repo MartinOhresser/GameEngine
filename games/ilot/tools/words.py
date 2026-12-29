@@ -216,10 +216,10 @@ _WORDS = {
                  "{key:act}: strike, in rhythm     {key:next_tool}: change tool"),
     "help.rod": ("{key:act} : tenir pour armer, lâcher pour lancer     {key:next_tool} : changer d'outil",
                  "{key:act}: hold to draw back, let go to cast     {key:next_tool}: change tool"),
-    "help.line_out": ("{key:act} : ferrer quand ça mord, puis garder l'aiguille dans le vert     {key:home} : rentrer",
-                      "{key:act}: strike when it bites, then keep the needle in the green     {key:home}: reel in"),
-    "help.plan": ("{key:act} : poser     {key:turn_plan} : tourner     {key:home} : renoncer",
-                  "{key:act}: place     {key:turn_plan}: turn     {key:home}: give up"),
+    "help.line_out": ("{key:act} : ferrer quand ça mord, puis garder l'aiguille dans le vert     {key:cancel} : rentrer",
+                      "{key:act}: strike when it bites, then keep the needle in the green     {key:cancel}: reel in"),
+    "help.plan": ("{key:act} : poser     {key:turn_plan} : tourner     {key:cancel} : renoncer",
+                  "{key:act}: place     {key:turn_plan}: turn     {key:cancel}: give up"),
     "help.book": ("{key:open_book} : ouvrir le carnet", "{key:open_book}: open the notebook"),
 }
 

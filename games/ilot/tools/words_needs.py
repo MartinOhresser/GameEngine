@@ -101,16 +101,16 @@ _WORDS = {
                                "I have nothing to eat or drink on me."),
     # --- on the screen
     "do.sack": ("Reprendre mes affaires", "Take my things back"),
-    # What a thing in hand does; {key:drop} throws it on the ground.
+    # What a thing in hand does; {key:drop_item} throws it on the ground.
     "help.held_gourd": ("{key:act} : boire     {key:next_tool} : changer", "{key:act}: drink     {key:next_tool}: change"),
-    "help.held_food": ("{key:act} : manger     {key:drop} : jeter     {key:next_tool} : changer",
-                       "{key:act}: eat     {key:drop}: drop     {key:next_tool}: change"),
-    "help.held_thing": ("{key:drop} : jeter, longtemps : tout jeter     {key:next_tool} : changer",
-                        "{key:drop}: drop, held: drop them all     {key:next_tool}: change"),
+    "help.held_food": ("{key:act} : manger     {key:drop_item} : jeter     {key:next_tool} : changer",
+                       "{key:act}: eat     {key:drop_item}: drop     {key:next_tool}: change"),
+    "help.held_thing": ("{key:drop_item} : jeter, longtemps : tout jeter     {key:next_tool} : changer",
+                        "{key:drop_item}: drop, held: drop them all     {key:next_tool}: change"),
     "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer d'outil",
                  "{key:act}: saw, at the workbench     {key:next_tool}: change tool"),
     # (of the key to drink and of the meals at the camp, that are leaving: to go with their last use in needs.py)
-    "help.gourd": ("{key:consume} : boire à la gourde", "{key:consume}: drink from the gourd"),
+    "help.gourd": ("La gourde en main, {key:act} : boire", "Gourd in hand, {key:act}: drink"),
     "do.eat_camp": ("Manger un morceau", "Have a bite"),
     "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
     "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),

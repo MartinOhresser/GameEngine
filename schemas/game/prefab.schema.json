@@ -1353,6 +1353,11 @@
             "near_range": {
               "type": "number"
             },
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "left": {
               "type": "integer",
               "minimum": 0,
@@ -1365,6 +1370,35 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "build3d.Mount": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "taken": {
+              "type": "boolean"
+            },
+            "built": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -2157,6 +2191,11 @@
             },
             "best": {
               "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -7991,6 +8030,64 @@
               "type": "integer",
               "minimum": -2147483648,
               "maximum": 2147483647
+            }
+          },
+          "additionalProperties": false
+        },
+        "phase.Choice": {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "chosen": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "phase.Wheel": {
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "previous": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "rest": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "seen": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "had": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -16463,6 +16560,11 @@
                   "near_range": {
                     "type": "number"
                   },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "left": {
                     "type": "integer",
                     "minimum": 0,
@@ -16475,6 +16577,35 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "build3d.Mount": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "taken": {
+                    "type": "boolean"
+                  },
+                  "built": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -17267,6 +17398,11 @@
                   },
                   "best": {
                     "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -23101,6 +23237,64 @@
                     "type": "integer",
                     "minimum": -2147483648,
                     "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "phase.Choice": {
+                "type": "object",
+                "properties": {
+                  "phase": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "chosen": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "phase.Wheel": {
+                "type": "object",
+                "properties": {
+                  "next": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "previous": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rest": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "seen": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "had": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
