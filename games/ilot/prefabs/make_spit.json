@@ -20,7 +20,7 @@
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 3, "order": 0, "picture": 9, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 3, "order": 0, "picture": 10, "later": true}}
     }
   ]
 }

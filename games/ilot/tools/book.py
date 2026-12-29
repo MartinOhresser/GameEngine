@@ -24,8 +24,8 @@ from sketches import SKETCHES
 BOOK = "craft"
 CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful"), ("age", "book.age")]
 COSTS = {
-    "axe": {"stick": 1, "stone": 2}, "pick": {"stick": 2, "stone": 3}, "mallet": {"stick": 1, "wood": 1}, "rod": {"stick": 1, "rope": 1},
-    "saw": {"stick": 2, "stone": 2, "rope": 1}, "backpack": {"rope": 6},
+    "axe": {"stone": 2, "stick": 1, "rope": 1}, "pick": {"big_stone": 1, "stone": 2, "stick": 1, "rope": 1}, "mallet": {"stick": 1, "wood": 1, "rope": 1},
+    "rod": {"stick": 1, "rope": 3}, "saw": {"stone": 3, "stick": 2, "rope": 1}, "backpack": {"rope": 6},
     "rope": {"leaf": 4}, "gourd": {"coconut": 1, "rope": 1}, "spit": {"stick": 3},
     "fire": {"stick": 4}, "shelter": {"stick": 10, "leaf": 12}, "bench": {"wood": 4, "stone": 2},
     "cabin": {"plank": 40, "wood": 6, "leaf": 20, "rope": 4}, **settle.TAKES, "house": ending.HOUSE, "beacon": ending.BEACON, "boat": beginning.BOAT,
@@ -36,7 +36,7 @@ RECIPES = {
     "saw": ("tools", "mallet", None), "gourd": ("tools", "rope", None),
     "shelter": ("buildings", "axe", None), "bench": ("buildings", "mallet", None), "cabin": ("buildings", None, "bench_built"),
     "house": ("buildings", None, "welcomed"),
-    "fire": ("useful", "axe", None), "rope": ("useful", "axe", None), "backpack": ("useful", "rope", None),
+    "fire": ("useful", "axe", None), "rope": ("useful", None, None), "backpack": ("useful", "rope", None),
     "spit": ("useful", None, "lights"),
     "boat": ("useful", None, "boat_seen"),      # it lies by the wreck
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", "rope", None),

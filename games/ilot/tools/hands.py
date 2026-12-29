@@ -19,7 +19,7 @@ import sea  # noqa: E402 (it reads the gestures above)
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["axe", "pick", "mallet", "rod", "saw"]  # keys 1 to 5
 FOODS = ["coconut", "coconut_open", "fish", "cooked", "shell", "shell_cooked", "dried"]
-MATERIALS = ["wood", "stick", "plank", "stone", "leaf", "rope"]
+MATERIALS = ["wood", "stick", "plank", "stone", "big_stone", "leaf", "rope"]
 # All that may be in hand, in the order Tab and the wheel go through what one has; each is a phase of the hands, and
 # others read holds_<name> (it is in hand) and uses_<name> (the left button, while it is).
 HOLDS = [*TOOLS, "gourd", *FOODS, *MATERIALS]
@@ -131,7 +131,7 @@ def wear():
 
 # What lies on the ground once thrown: (model, scale). A thing is one unit, and is taken up again like any other.
 THROWN = {
-    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("planche", 1.3), "stone": ("caillou_a", 1.6),
+    "wood": ("rondin", 1.0), "stick": ("baton", 1.0), "plank": ("planche", 1.3), "stone": ("caillou_a", 1.6), "big_stone": ("caillou_c", 3.2),
     "leaf": ("feuilles", 1.3), "rope": ("corde", 1.0), "coconut": ("noix_de_coco_a", 1.2), "coconut_open": ("coco_ouverte", 1.0),
     "fish": ("poisson_cru", 1.0), "cooked": ("poisson_grille", 1.0), "shell": ("coquillage_b", 1.0),
     "shell_cooked": ("coquillage_cuit", 1.0), "dried": ("poisson_seche", 1.0),

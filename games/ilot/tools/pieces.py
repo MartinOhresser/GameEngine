@@ -8,7 +8,7 @@ from kit import add, bind, entity, rgb, tag, there_while, toggle, xyz  # noqa: F
 
 AMOUNT = "reserve.Reserve.amount"
 VALUE = "rules.Number.value"
-KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "big_stone": 6, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
          "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
 
 

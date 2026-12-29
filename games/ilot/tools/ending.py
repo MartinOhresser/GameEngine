@@ -231,6 +231,13 @@ def rocks(start):
         "build3d.Covered": {"margin": 0.8}, "scatter3d.Clearing": {"radius": 2.2}}) for i, at in enumerate(spots)]
 
 
+def by_the_rocks(start):
+    """Where the big stones lie, that a pick is made of: beside the rocks nearest the camp, on both sides of it."""
+    x, z = start
+    return [(x + right, z + along) for right, along in (
+        (4.5, 3.9), (1.7, 4.6), (6.6, 7.4), (3.0, 13.8), (6.0, 14.6), (-12.0, -17.6), (-13.4, -25.2), (4.4, 22.8), (4.4, 29.4), (5.4, -57.6))]
+
+
 # ------------------------------------------------------------------------------ the house of stone
 def house():
     """Its foundations, its walls, its frame, then its roof: the ground is levelled as the work begins."""

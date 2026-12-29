@@ -267,6 +267,9 @@ def asked():
     told = [f"task_{trade}" for trade in WORK]
     return [
         flag("may_task", "may_help"), *[entity(None, press(built, "may_help"), while_on("she_is_home")) for built in FIRST_HELP],
+        # What was already there when she came ashore counts as well.
+        entity(None, watch("she_is_home", "toggle.Toggle.on", "she_settled", 1)),
+        *[entity(None, press("she_settled", "may_help", 4), while_on(stands)) for stands in ("has_rainwater", "has_dryer")],
         entity(None, press("rainwater_built", "rain_for_two", 2), while_on("she_is_home")),      # (what she says of it)
         entity(None, watch("may_task", "toggle.Toggle.on", "first_help", 1)), entity(None, press("first_help", "begin_tasks", 420)),
         *[entity(None, on(f"task_{trade}", "maelle_way", "jobs.Worker.trade", i)) for i, trade in enumerate(TRADES)],

@@ -20,11 +20,11 @@
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 8, "order": 0, "picture": 9, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 8, "order": 0, "picture": 10, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 2, "order": 1, "picture": 4, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 2, "order": 1, "picture": 5, "later": true}}
     }
   ]
 }

@@ -20,8 +20,9 @@
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 0, "picture": 9}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 0, "picture": 10}}
     },
-    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 1, "picture": 0}}}
+    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 1, "picture": 0}}},
+    {"name": "needs_2", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 2, "picture": 5}}}
   ]
 }

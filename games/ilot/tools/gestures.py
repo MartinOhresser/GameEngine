@@ -49,7 +49,7 @@ icons.ICONS["shell_cooked"] = [([(x, 24 + 0.76 * y) for x, y in points], colour)
 
 # What the open hand holds of each thing: (model, scale). (Of an opened nut, one half: two do not fit beside the thumb.)
 HELD = {
-    "wood": ("rondin", 0.33), "stick": ("baton", 0.36), "stone": ("caillou_a", 1.2), "leaf": ("feuilles", 0.8), "plank": ("planche", 0.75),
+    "wood": ("rondin", 0.33), "stick": ("baton", 0.36), "stone": ("caillou_a", 1.2), "big_stone": ("caillou_c", 1.9), "leaf": ("feuilles", 0.8), "plank": ("planche", 0.75),
     "rope": ("corde", 0.5), "fish": ("poisson_cru", 0.65), "cooked_fish": ("poisson_grille", 0.65), "cooked": ("poisson_grille", 0.65),
     "dried": ("poisson_seche", 0.75), "shell": ("coquillage_b", 0.9), "shell_cooked": ("coquillage_cuit", 0.9),
     "coconut": ("noix_de_coco_a", 0.5), "coconut_open": ("coco_moitie", 0.5),
@@ -72,7 +72,7 @@ def resting():
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=-0.3, y=-0.85, z=-0.5)
 EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell_cooked", "ate_shell_raw": "shell", "ate_raw": "fish"}
-PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut",
+PICKS = {f"got_{kind}": kind for kind in ("stone", "big_stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut",
                                         "coconut_open", "fish", "cooked", "shell_cooked", "dried")}
 
 

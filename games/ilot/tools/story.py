@@ -75,6 +75,13 @@ def come_back(start):
     return [(x + right, z + along) for right, along in nuts], sticks
 
 
+def blown_down(start):
+    """Where leaves lie that nobody cut: a rope is the first thing one needs. The first ones in view of the notebook, the others under the palms."""
+    x, z = start
+    return [(x + right, z + along) for right, along in (
+        (-1.4, -10.6), (2.6, -9.0), (-2.2, -7.2), (0.4, -13.4), (-4.6, -9.4), (-5.2, -14.0), (-4.4, -3.6), (-6.4, 5.4), (-4.2, 11.6), (-7.6, -20.6))]
+
+
 def strewn(start, count=34):
     """Stones all along the beach: whatever looks like one that fits in the hand is one to take."""
     dice, made = random.Random(11), []
@@ -525,7 +532,7 @@ def prefabs():
 def everything(start):
     at, several = places(start), families()
     made = [
-        *stores.everything(*come_back(start), washed_up(start)),      # (first: the stocks that serve are the oldest)
+        *stores.everything(*come_back(start), washed_up(start), blown_down(start), ending.by_the_rocks(start)),      # (first: the stocks that serve are the oldest)
         *hunger.everything({**at, "start": start}),
         *thread(), *cooked(), *book.everything(at["notebook"], at["crate"]), *ropes(at["rope"], at["wreck"]),
         *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),

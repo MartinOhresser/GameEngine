@@ -349,7 +349,7 @@ def crafts(p, recipe):
 
 
 # ------------------------------------------------------------------------------- what is carried
-KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "big_stone": 6, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
          "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
 
 
@@ -432,6 +432,8 @@ def fells(p):
 def of_a_palm(p, kind, many):
     """Wood or leaves: what lies there already, then another palm."""
     whole = {"wood": 2, "leaf": 8}[kind]
+    if kind == "leaf" and (not p.is_on("has_axe") or many - amount(p, kind) <= 4):      # (some lie on the sand; without a hatchet there are no others)
+        picks(p, "leaf_", kind, many, 10 if p.is_on("has_axe") else 1e9)
     while amount(p, kind) < many and room(p, kind) >= whole:
         x, _, z, *_ = p.body()
         lies = [one for one in p.lying if one[0] == kind]
@@ -556,6 +558,8 @@ def fetches(p, kind, many):
         return picks(p, "driftwood_", kind, many)
     if kind == "coconut":
         return picks(p, "coconut_", kind, many)
+    if kind == "big_stone":
+        return picks(p, "big_stone_", kind, many)
     if kind == "stone":
         picks(p, "stone_", kind, many, 8 if p.is_on("has_pick") else 1e9)
         return quarries(p, many)
@@ -1082,10 +1086,17 @@ def meets(p, told, answers=()):
     return talks(p, told, answers)
 
 
-def houses_her(p):
-    """Her cabin, and what she says of it."""
-    builds(p, "cabin", *HERS, 6, 3.4, "has_cabin_two")
-    return meets(p.wait(120), "cabin_two_told")
+def spares(p):
+    """A second cabin before anybody needs one: one walks in, and out again."""
+    builds(p, "cabin", *HERS, 6, 3.4, "cabin_spare_2")
+    x, z = p.stands["cabin"]
+    p.go(x, z + WIDE["cabin"] + 1, 0.5).walks(x, z + 2.4, 0.3).walks(x, z + 0.4, 0.3).wait(60)
+    return p.walks(x, z + 2.4, 0.3).walks(x, z + WIDE["cabin"] + 1, 0.5).wait(60)
+
+
+def thanks(p):
+    """Maelle has the cabin that was to spare, and says so; the rain is caught already, so she may be asked to help."""
+    return meets(p.on("has_cabin_two").wait(120), "cabin_two_told").on("may_task")
 
 
 def catches_rain(p):
@@ -1197,8 +1208,8 @@ STONE_HOUSE, RAIN_AT, DRYER_AT = (15.0, 50.0), (11.5, 24.0), (23.0, 19.0)
 FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the spring, and where it turns
 SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one sees the raft from
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, sees, mends, rescues, rows_home,
-         houses_her, catches_rain, hangs_up, piles_up, puts_by, burns, welcomes, builds_in_stone, ends]
+WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, catches_rain, spares, sees, mends, rescues, rows_home,
+         thanks, hangs_up, piles_up, puts_by, burns, welcomes, builds_in_stone, ends]
 
 
 def plays(p, upto=None):

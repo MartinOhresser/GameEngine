@@ -12,9 +12,8 @@ from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, pie
 
 MEAL = 3                            # shellfish, for the first one
 HANDFULS = (3.6, -1.2, -5.2)        # the z of where the sea left several, along the shore between the camp and the wreck
-IN_ONE = ((0.7, 0.35), (-0.55, 0.95), (-0.4, -0.8), (0.5, -1.25))       # where the shells of one lie, from its middle
-ON_SAND = ((11.6, 0.8), (8.4, 3.4), (1.4, 0.7), (-3.2, 3.4),
-           (-12.4, 1.1), (-15.2, 2.2), (34.5, 1.4), (39.0, 2.1), (44.0, 1.0), (-22, 1.5), (-30, 1.0))     # z, metres inland
+IN_ONE = ((0.7, 0.35), (-0.55, 0.95))       # where the shells of one lie, from its middle
+ON_SAND = ((11.6, 0.8), (1.4, 0.7), (-12.4, 1.1), (-22, 1.5), (34.5, 1.4), (44.0, 1.0))     # z, metres inland
 BACK, UNSEEN = 420, 14              # seconds before another one is there, and how far the player has to be, in metres
 PLANKS, STAGE = 12, 4               # what the boat takes, and each time
 BOAT = {"plank": PLANKS, "rope": 1}
@@ -48,7 +47,7 @@ def shore(at):
         (x, z), turn = at[name], (1, -1, 0.8)[i]
         made += [
             entity(name, on_ground((x, z)), {"scatter3d.Clearing": {"radius": 1.9}}),
-            *[lies(f"shell_{4 * i + j + 1}", "shell_in_pool", (x + turn * right, z + turn * along), 97 * (i + 2 * j))
+            *[lies(f"shell_{len(IN_ONE) * i + j + 1}", "shell_in_pool", (x + turn * right, z + turn * along), 97 * (i + 2 * j))
               for j, (right, along) in enumerate(IN_ONE)],
         ]
     return made + [lies(f"shell_ashore_{i + 1}", "shell_ashore", (isle.coast(z, inland), z), 75 * i)

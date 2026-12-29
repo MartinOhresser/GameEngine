@@ -153,7 +153,7 @@ def heard(start, storms=False):
 def hands_heard():
     """What the hands do, and what comes of it: (action, sound, how many variants of it, how loud)."""
     heard_once = [
-        *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
+        *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("big_stone", "stone"), ("rope", "leaf"))],
         ("got_coconut", "take_fruit_1", 3, 1),
         ("drinks", "drink_1", 2, 1), ("gourd_made", "knap_1", 2, 0.7), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
         ("fire_sinks", "quench", 1, 0.5), ("fire_dies", "quench", 1, 1), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
@@ -370,7 +370,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 13,
+        "save_edition": 14,
         "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "

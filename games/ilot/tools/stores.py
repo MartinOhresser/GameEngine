@@ -15,9 +15,9 @@ from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
-CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell",
+CARRIED = ("wood", "stick", "plank", "stone", "big_stone", "leaf", "rope", "coconut", "fish", "dried", "shell",
            "coconut_open", "cooked", "shell_cooked")
-KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
+KEPT = ("wood", "stick", "plank", "stone", "big_stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
 SPOILS = ("fish", "shell", "coconut_open", "cooked", "shell_cooked")        # food that is eaten soon, or lost
 TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
@@ -27,9 +27,12 @@ WORDS = {                           # said here until words_home.py says it
     "do.store": ("Déposer", "Put it all down"),
     **{f"do.takes_{kind}": (f"Prendre {fr}", f"Take {en}") for kind, fr, en in (
         ("wood", "des rondins", "logs"), ("stick", "des bâtons", "sticks"), ("plank", "des planches", "planks"), ("stone", "des pierres", "stones"),
+        ("big_stone", "une grosse pierre", "a big stone"),
         ("leaf", "des feuilles", "leaves"), ("rope", "de la corde", "rope"), ("coconut", "des noix de coco", "coconuts"),
         ("dried", "du poisson séché", "dried fish"))},
     "do.stick": ("Ramasser le bâton", "Pick up the stick"),
+    "do.big_stone": ("Ramasser la grosse pierre", "Pick up the big stone"), "gain.big_stone": ("+{value}  Grosse pierre", "+{value}  Big stone"),
+    "do.fallen_leaf": ("Ramasser les feuilles", "Pick up the leaves"),
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
     "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
     "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"), "do.takes_saw": ("Prendre la scie", "Take the saw"),
@@ -37,6 +40,8 @@ WORDS = {                           # said here until words_home.py says it
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
 LEFT, ROLLS = (240, 480), (420, 720)     # seconds before the sea leaves another stick, and another stone
+BLOWN, IN_A_LEAF = (180, 360), 2         # the same for the leaves the wind brings down, and how many lie together
+HEAVY = (480, 780)                       # the same for a stone it takes both arms to carry
 FALLS, DROPS = (240, 420), 14       # the same for a coconut that falls, and how far one has to be, in metres
 
 
@@ -58,7 +63,7 @@ def carried():
         *[stock(f"tool_{tool}", tool, floor=1) for tool in TOOLS], stock("backpack", "backpack", max=1)]}
 
 
-LOADS = {"wood": 1, "stick": 5, "plank": 4, "stone": 4, "leaf": 8, "rope": 2, "coconut": 1, "dried": 1}      # taken at a press
+LOADS = {"wood": 1, "stick": 5, "plank": 4, "stone": 4, "big_stone": 1, "leaf": 8, "rope": 2, "coconut": 1, "dried": 1}      # taken at a press
 
 
 def stores():
@@ -117,27 +122,28 @@ HEAPS = {       # (from how many, up to how many, model, scale, where in the hea
     "plank": pile((1, "tas_planches_a", 0.6), (9, "tas_planches_b", 0.6), (25, "tas_planches_c", 0.6)),
     "wood": pile((1, "buches_b", 1.2), (3, "tas_rondins_a", 0.85), (8, "tas_rondins_b", 0.85), (20, "tas_rondins_c", 0.85)),
     "stone": pile((1, "tas_pierres_a", 0.55), (10, "tas_pierres_b", 0.5), (28, "tas_pierres_c", 0.42)),
+    "big_stone": one_by_one("caillou_c", 2.9, {1: (0, 0, 0), 2: (0.02, 0, 0.34), 4: (0.01, 0.24, 0.17)}),
     "leaf": pile((1, "tas_feuilles_a", 0.6), (10, "tas_feuilles_b", 0.5), (30, "tas_feuilles_c", 0.48)),
     "stick": pile((1, "tas_batons_a", 0.7), (8, "tas_batons_b", 0.7), (24, "tas_batons_c", 0.7)),
     "rope": one_by_one("corde", 0.9, {1: (0, 0, 0), 3: (0.05, 0.09, 0.02), 7: (-0.02, 0.18, 0), 13: (0.02, 0.27, 0.03)}),
     "coconut": one_by_one("noix_de_coco_a", 0.8, {1: (0, 0, 0), 2: (0.24, 0, 0.04), 3: (0.1, 0, 0.23), 5: (0.11, 0.17, 0.09), 7: (-0.13, 0, 0.21), 10: (0.33, 0, 0.25)}),
     "dried": one_by_one("dorade_broche_doree", 0.5, {least: (0, 0, 0.11 * i) for i, least in enumerate((1, 2, 4, 7, 10, 14))}, yaw=0, roll=90),
 }
-WIDE = {"plank": 0.5, "wood": 0.42, "stone": 0.36, "leaf": 0.36, "stick": 0.34, "rope": 0.24, "coconut": 0.34, "dried": 0.32}      # to the eye
+WIDE = {"plank": 0.5, "wood": 0.42, "stone": 0.36, "big_stone": 0.34, "leaf": 0.36, "stick": 0.34, "rope": 0.24, "coconut": 0.34, "dried": 0.32}      # to the eye
 # Where they are in what one lives in: against its walls, the bed and the way in left free. floor: how high it is (None: on the
 # sand); each heap: across, how high over it, how far to the front, how it is turned; hangs: the spare tools, in a row along a wall
 # from the first place, so far from one to the next; rod: where that one stands; down: the middle and the size of what one looks at to put down.
 PLACES = {
     "shelter": {
-        "floor": None, "plank": (1.2, 0, -0.45, 90), "wood": (-1.25, 0, -0.75, 90), "stone": (-1.2, 0, 0.2, 20), "leaf": (-0.55, 0, -1.05, 5),
+        "floor": None, "plank": (1.2, 0, -0.45, 90), "wood": (-1.25, 0, -0.75, 90), "stone": (-1.2, 0, 0.2, 20), "big_stone": (1.2, 0, 0.28, 0), "leaf": (-0.55, 0, -1.05, 5),
         "stick": (0.2, 0, -1.1, 4), "rope": (0.62, 0, -0.38, 30), "coconut": (0.62, 0, -0.95, 0), "dried": (0.72, 1.54, 1.06, 90),
         "hangs": (-1.45, 0.98, 1.06, 0.24, 0), "rod": (1.62, 0, 0.98, 0), "down": ((0, 0, -0.2), (3.3, 0.12, 2.5))},
     "cabin": {
-        "floor": 0.7, "plank": (1.55, 0, -0.75, 90), "wood": (1.6, 0, 0.5, 90), "stone": (1.58, 0, 1.2, 20), "leaf": (0.7, 0, -1.25, 5),
+        "floor": 0.7, "plank": (1.55, 0, -0.75, 90), "wood": (1.6, 0, 0.5, 90), "stone": (1.58, 0, 1.2, 20), "big_stone": (0.98, 0, 1.2, 0), "leaf": (0.7, 0, -1.25, 5),
         "stick": (-0.2, 0, -1.4, 0), "rope": (-0.95, 0, 1.4, 30), "coconut": (-1.65, 0, 1.15, 0), "dried": (-1.88, 1.2, 0.72, 0),
         "hangs": (-0.4, 1.2, -1.58, 0.34, 0), "rod": (1.8, 0, -1.5, 0), "down": ((0.62, 0, 0), (2.7, 0.12, 3.3))},
     "house": {
-        "floor": 0.08, "plank": (-1.45, 0, -1.3, 0), "wood": (-0.3, 0, -1.3, 0), "stone": (-1.72, 0, 1.2, 20), "leaf": (0.5, 0, -1.25, 5),
+        "floor": 0.08, "plank": (-1.45, 0, -1.3, 0), "wood": (-0.3, 0, -1.3, 0), "stone": (-1.72, 0, 1.2, 20), "big_stone": (-1.76, 0, 0.4, 0), "leaf": (0.5, 0, -1.25, 5),
         "stick": (0.2, 0, 1.45, 0), "rope": (1.05, 0.8, 1.22, 30), "coconut": (1.4, 0.8, 1.12, 0), "dried": (-2.08, 1.25, 0.8, 0),
         "hangs": (-1.7, 1.15, -1.6, 0.34, 0), "rod": (0.92, 0, -1.55, 0), "down": ((-0.4, 0, 0), (3.4, 0.12, 3.2))},
 }
@@ -283,17 +289,30 @@ def sticks():
 def stones():
     """Those that fit in the hand: without them nothing is made again, so the sea rolls others up."""
     return [{"schema_version": 1, "name": f"pebble_{letter}", "components": {
-        name: fields for name, fields in found(None, f"caillou_{letter}", "stone", (0, 0), scale=1.7)["components"].items()}, "parts": []} for letter in "abc"]
+        name: fields for name, fields in found(None, f"caillou_{letter}", "stone", (0, 0), scale=1.7)["components"].items()}, "parts": []} for letter in "abc"] + [
+        {"schema_version": 1, "name": "boulder", "components": dict(found(None, "caillou_c", "big_stone", (0, 0), scale=3.2)["components"]), "parts": []}]
 
 
-def comes_back(nuts, shore, stones):
-    """Coconuts under the palms, sticks and stones along the shore, some time after they were taken; none where something was built."""
+def leaves():
+    """What the wind took from the palms, to be picked up by hand: enough for a first rope before there is anything to cut with."""
+    blown = found(None, "feuilles", "leaf", (0, 0), scale=1.7)["components"]
+    blown["interact3d.Usable"] |= {"prompt": "do.fallen_leaf", **taken("leaf", IN_A_LEAF)}
+    return [{"schema_version": 1, "name": "fallen_leaf", "components": dict(blown), "parts": []}]
+
+
+def comes_back(nuts, shore, stones, fallen, heavy):
+    """Coconuts and leaves under the palms, sticks and stones along the shore, big stones by the rocks, some time after they were taken; none where something was built."""
     return [
         *[entity(f"stone_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 80 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
                 "prefab": f"pebble_{'abc'[i % 3]}", "after": ROLLS[0], "after_high": ROLLS[1], "source": "walker", "away": DROPS}})
           for i, at in enumerate(stones)],
+        *[entity(f"{name}_{i + 1}", on_ground(at), {
+            "transform3d.Rotation": {"yaw": 67 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
+                "barred": "build3d.Covered.over",
+                "prefab": prefab, "after": low, "after_high": high, "source": "walker", "away": DROPS}})
+          for name, prefab, (low, high), spots in (("leaf", "fallen_leaf", BLOWN, fallen), ("big_stone", "boulder", HEAVY, heavy)) for i, at in enumerate(spots)],
         *[entity(f"coconut_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
@@ -308,8 +327,9 @@ def comes_back(nuts, shore, stones):
 
 
 def prefabs():
-    return [carried(), stores(), *sticks(), *stones()]
+    return [carried(), stores(), *sticks(), *stones(), *leaves()]
 
 
-def everything(nuts, shore, stones):
-    return [*kept(), *dries(), *comes_back(nuts, shore, stones)]
+def everything(*lying):
+    """lying: where each kind of thing that comes back does (comes_back)."""
+    return [*kept(), *dries(), *comes_back(*lying)]

@@ -17,7 +17,7 @@ FULL, START = 100, 30  # and what is left on the first morning
 HUNGER, THIRST = 25 * 60, 18 * 60  # seconds from full to nothing
 DRAIN = {"hunger": round(FULL / HUNGER, 5), "thirst": round(FULL / THIRST, 5)}  # what goes each second
 SPOKEN, BLURRED = 25, 10  # what is left when the castaway thinks of it, and when the view starts to cloud
-CARRIED = ("wood", "stick", "stone", "leaf", "fish", "rope", "plank", "coconut", "dried", "shell", "cooked", "shell_cooked", "coconut_open")
+CARRIED = ("wood", "stick", "stone", "big_stone", "leaf", "fish", "rope", "plank", "coconut", "dried", "shell", "cooked", "shell_cooked", "coconut_open")
 # What one meal or one drink gives back.
 SIP = {"thirst": 35}  # a measure of water, wherever it is drunk
 ACHES, SICK = 60, 3  # seconds the stomach hurts after raw water, and how many times faster hunger then goes
