@@ -19,7 +19,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
+from kit import add, bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
 
 
 class words:
@@ -228,6 +228,9 @@ def news():
         *great("keel", "keel_reached"),
         *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("log_not_held", "log_not_held"), *small("saw_not_held", "saw_not_held"), *small("no_saw", "no_saw"),
+        # (the first log only: they are many)
+        entity("logs_sawn", tag("logs_sawn"), {"rules.Number": {}}), entity(None, add("planks_made", "logs_sawn", NUMBER, 1)),
+        entity(None, watch("logs_sawn", NUMBER, "first_sawn", 1)), *small("sawn", "first_sawn"),
         *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
         *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"), *small("both_go", "both_go"),
