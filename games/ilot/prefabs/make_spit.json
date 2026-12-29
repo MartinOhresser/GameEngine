@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 11,
+      "order": 13,
       "picture": 10,
       "refused_action": "book_refused",
       "title": "make.spit",

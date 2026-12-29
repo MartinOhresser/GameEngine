@@ -7,7 +7,7 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "age",
-      "order": 15,
+      "order": 17,
       "picture": 8,
       "refused_action": "book_refused",
       "title": "aim.0",

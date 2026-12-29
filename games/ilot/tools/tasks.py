@@ -272,7 +272,8 @@ def asked():
     """She may be asked once something was built for her; a task is kept until another is given."""
     told = [f"task_{trade}" for trade in WORK]
     return [
-        flag("may_task", "may_help"), *[entity(None, press(built, "may_help")) for built in FIRST_HELP],
+        flag("may_task", "may_help"), *[entity(None, press(built, "may_help"), while_on("she_is_home")) for built in FIRST_HELP],
+        entity(None, press("rainwater_built", "rain_for_two", 2), while_on("she_is_home")),      # (what she says of it)
         entity(None, watch("may_task", "toggle.Toggle.on", "first_help", 1)), entity(None, press("first_help", "begin_tasks", 420)),
         *[entity(None, on(f"task_{trade}", "maelle_way", "jobs.Worker.trade", i)) for i, trade in enumerate(TRADES)],
         *[entity(None, press(action, "task_given")) for action in told],

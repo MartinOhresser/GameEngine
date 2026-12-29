@@ -1,0 +1,31 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_saw",
+  "components": {
+    "tag.Tag": {"tag": "make_saw"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 4,
+      "picture": 14,
+      "refused_action": "book_refused",
+      "title": "make.saw",
+      "text": "make.saw.line",
+      "after": "make_mallet",
+      "action": "saw_made",
+      "gives": "saw"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 2, "order": 0, "picture": 9}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 1, "picture": 1}}
+    },
+    {"name": "needs_2", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 2, "picture": 4}}}
+  ]
+}
