@@ -886,6 +886,12 @@ class Kit:
             put(name)
         return made
 
+    def uses(self, entities, modules=()):
+        """What a game that writes its own manifest has to say of these entities: (its modules, then those they need; the names
+        they give, by the list they belong to). For a few entities added to a game that does without the menus."""
+        wanted, lists = self._needs(entities)
+        return self._with_depends(modules, wanted), lists
+
     def merge(self, manifest, entities=()):
         """Gives a manifest (a dictionary) what the menus need, and what entities use: modules,
         lists, atlases, texts, defaults of the options. What it already says stays."""

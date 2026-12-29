@@ -52,6 +52,15 @@
     "touch.e": "Utiliser",
     "fish.bar": "Bar, {value} g",
     "fish.merou": "Mérou, {value} g",
-    "fish.thon": "Thon, {value} g"
+    "fish.thon": "Thon, {value} g",
+    "help.quarry": "E : ramasser, ranger, reprendre   C : tailler une hache (2 pierres, 1 bois)   Tab : autre objet   F : jeter   Clic : frapper",
+    "do.pick_up": "Ramasser",
+    "do.store": "Tout ranger",
+    "do.takes_stone": "Prendre une pierre",
+    "do.takes_wood": "Prendre du bois",
+    "hud.stored_stone": "Abri, pierre : {value}",
+    "hud.stored_wood": "Abri, bois : {value}",
+    "say.too_heavy": "Trop lourd.",
+    "say.lacks": "Il manque de quoi la faire."
   }
 }

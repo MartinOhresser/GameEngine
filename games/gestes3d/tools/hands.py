@@ -72,7 +72,7 @@ BINDINGS = {f"hand_{i + 1}": {f"key:{i + 1}": 1} for i in range(len(KEYS))}
 SOUNDS = {"flaps": "catch_1", "wet": "splash_1", "fills": "pour_1", "gulps": "drink_1", "bites": "eat_1", "bites_again": "eat_2",
           "taps": "knap_1", "taps_again": "knap_2", "crafted": "knock_1", "takes": "take_shell_1", "lays": "put_stone_1"}
 MODELS = ["hand_open_a", "hand_open_b", "hand_grip", "gourd_in_hand", "fish", "shell", "pebble", "coconut", "driftwood",
-          "stone_axe"]
+          "stone_axe", "hatchet_haft", "hatchet_untied", "hatchet_head"]
 ACTIONS = sorted({*KEYS, *SOUNDS, *[move.action for move in ALL], *[move.done for move in ALL]})
 
 

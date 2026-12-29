@@ -38,6 +38,9 @@
     {"action": "hand_5", "sources": {"key:5": 1}},
     {"action": "hand_6", "sources": {"key:6": 1}},
     {"action": "hand_7", "sources": {"key:7": 1}},
-    {"action": "hand_8", "sources": {"key:8": 1}}
+    {"action": "hand_8", "sources": {"key:8": 1}},
+    {"action": "make", "sources": {"key:c": 1}},
+    {"action": "throws", "sources": {"key:f": 1}},
+    {"action": "previous_tool", "sources": {"mouse:wheel": -1}}
   ]
 }

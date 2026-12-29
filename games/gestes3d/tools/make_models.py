@@ -18,9 +18,9 @@ import numpy as np
 GAME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(GAME.parent / "ilot" / "tools" / "models"))
 
-from age0_camp import BAMBOU, BAMBOU_NOEUD, hatchet_parts  # noqa: E402
+from age0_camp import BAMBOU, BAMBOU_NOEUD, SILEX, hatchet_parts  # noqa: E402
 from age0 import put  # noqa: E402
-from common import (CORDE, PEAU, PLAYER_SKIN, POTEAU, SKINS, VETEMENT, M, Model, T, hand, lin, merge,  # noqa: E402
+from common import (CORDE, ECORCE, PEAU, PLAYER_SKIN, POTEAU, SKINS, VETEMENT, M, Model, T, hand, lin, merge,  # noqa: E402
                     pieces)
 from modelkit.kit import Kit  # noqa: E402
 
@@ -38,6 +38,38 @@ def hatchet(v):
     put(m.child("tool"), hatchet_parts(v), strike)
     # The haft is bent: the hand goes where it is at the grip, turned with it.
     put(m.child("hand"), hand(v.gen, 0.028, 0.12), T.translate(*T.apply(strike, np.array(((0.0172, 0.0, 0.0),)))[0]))
+    return m
+
+
+HATCHET = sum((i + 1) * ord(c) for i, c in enumerate("hatchet"))      # the seed of the hatchet: these are its own parts
+
+
+def hatchet_with(v, *materials):
+    """The same hatchet in the same place, with only these parts of it."""
+    m = hatchet(v)
+    tool = next(node for node in m.root.children if node.name == "tool")
+    tool.parts = [(mesh, material) for mesh, material in tool.parts if material.name in {one.name for one in materials}]
+    return m
+
+
+@kit.model("hatchet_haft", ground=None, seed=HATCHET, tags=("tool", "in_view"))
+def hatchet_haft(v):
+    """The haft of the hatchet in the right hand, before its head comes onto it: in the place of hatchet."""
+    return hatchet_with(v, ECORCE)
+
+
+@kit.model("hatchet_untied", ground=None, seed=HATCHET, tags=("tool", "in_view"))
+def hatchet_untied(v):
+    """The hatchet in the right hand, its head set and not yet bound: in the place of hatchet."""
+    return hatchet_with(v, ECORCE, SILEX)
+
+
+@kit.model("hatchet_head", ground=None, seed=HATCHET, tags=("in_view",))
+def hatchet_head(v):
+    """The head of the hatchet alone, lying flat: what comes of a stone that is knapped."""
+    m = Model("hatchet_head")
+    put(m.child("head"), [part for part in hatchet_parts(v) if part[1].name == SILEX.name],
+        T.translate(0, 0.02, 0), T.rotate_x(math.pi / 2), T.translate(-0.04, -0.44, 0))
     return m
 
 

@@ -52,6 +52,15 @@
     "touch.e": "Use",
     "fish.bar": "Sea bass, {value} g",
     "fish.merou": "Grouper, {value} g",
-    "fish.thon": "Tuna, {value} g"
+    "fish.thon": "Tuna, {value} g",
+    "help.quarry": "E: pick up, put by, take back   C: cut an axe (2 stones, 1 wood)   Tab: next thing   F: throw   Click: strike",
+    "do.pick_up": "Pick up",
+    "do.store": "Put everything by",
+    "do.takes_stone": "Take a stone",
+    "do.takes_wood": "Take wood",
+    "hud.stored_stone": "Shed, stone: {value}",
+    "hud.stored_wood": "Shed, wood: {value}",
+    "say.too_heavy": "Too heavy.",
+    "say.lacks": "Something is missing for it."
   }
 }
