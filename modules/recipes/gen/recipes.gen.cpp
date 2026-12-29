@@ -48,6 +48,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.learnt_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "ready_action") {
             component.ready_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "stop") {
+            component.stop = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "making") {
+            component.making = ::ge::app::scalar_as<std::uint64_t>(field.value);
         } else if (field.name == "selected") {
             component.selected = ::ge::app::scalar_as<std::uint64_t>(field.value);
         } else if (field.name == "followed") {
@@ -119,6 +123,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "ready_action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->ready_action)};
+    }
+    if (field == "stop") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->stop)};
+    }
+    if (field == "making") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->making)};
     }
     if (field == "selected") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->selected)};
@@ -214,6 +224,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->ready_action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "stop") {
+        component->stop = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "making") {
+        component->making = ::ge::app::scalar_as<std::uint64_t>(value);
+        return true;
+    }
     if (field == "selected") {
         component->selected = ::ge::app::scalar_as<std::uint64_t>(value);
         return true;
@@ -249,7 +267,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 23> component_0_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"open", "bool", "", false}, {"open_action", "u32", "action", false}, {"close_action", "u32", "action", false}, {"craft", "u32", "action", false}, {"follow", "u32", "action", false}, {"unfollow", "u32", "action", false}, {"next", "u32", "action", false}, {"previous", "u32", "action", false}, {"opened_action", "u32", "action", false}, {"closed_action", "u32", "action", false}, {"crafted_action", "u32", "action", false}, {"learnt_action", "u32", "action", false}, {"ready_action", "u32", "action", false}, {"selected", "u64", "", false}, {"followed", "u64", "", false}, {"ready", "bool", "", false}, {"places", "u32", "", false}, {"leaf", "u32", "", false}, {"leaves", "u32", "", false}, {"opening", "f32", "", false}, {"opened", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 25> component_0_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"open", "bool", "", false}, {"open_action", "u32", "action", false}, {"close_action", "u32", "action", false}, {"craft", "u32", "action", false}, {"follow", "u32", "action", false}, {"unfollow", "u32", "action", false}, {"next", "u32", "action", false}, {"previous", "u32", "action", false}, {"opened_action", "u32", "action", false}, {"closed_action", "u32", "action", false}, {"crafted_action", "u32", "action", false}, {"learnt_action", "u32", "action", false}, {"ready_action", "u32", "action", false}, {"stop", "u32", "action", false}, {"making", "u64", "", false}, {"selected", "u64", "", false}, {"followed", "u64", "", false}, {"ready", "bool", "", false}, {"places", "u32", "", false}, {"leaf", "u32", "", false}, {"leaves", "u32", "", false}, {"opening", "f32", "", false}, {"opened", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -289,6 +307,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.gives_amount = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "done_by") {
             component.done_by = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ticks") {
+            component.ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "started_action") {
+            component.started_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "stopped_action") {
+            component.stopped_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "elapsed") {
+            component.elapsed = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "pending") {
             component.pending = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "craftable") {
@@ -358,6 +384,18 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "done_by") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->done_by)};
+    }
+    if (field == "ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ticks)};
+    }
+    if (field == "started_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->started_action)};
+    }
+    if (field == "stopped_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->stopped_action)};
+    }
+    if (field == "elapsed") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->elapsed)};
     }
     if (field == "pending") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->pending)};
@@ -449,6 +487,22 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->done_by = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "ticks") {
+        component->ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "started_action") {
+        component->started_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "stopped_action") {
+        component->stopped_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "elapsed") {
+        component->elapsed = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "pending") {
         component->pending = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -468,7 +522,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 21> component_1_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"order", "u32", "", false}, {"title", "u32", "string", false}, {"text", "u32", "string", false}, {"picture", "u32", "", false}, {"state", "u32", "", false}, {"after", "u32", "tag", false}, {"unlock", "u32", "action", false}, {"left", "u32", "", false}, {"times", "u32", "", false}, {"closes", "bool", "", false}, {"action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"gives", "u32", "resource", false}, {"gives_amount", "f32", "", false}, {"done_by", "u32", "action", false}, {"pending", "u32", "", false}, {"craftable", "bool", "", false}, {"known", "bool", "", false}, {"followed", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 25> component_1_fields{{{"book", "u32", "recipe_book", false}, {"category", "u32", "recipe_category", false}, {"order", "u32", "", false}, {"title", "u32", "string", false}, {"text", "u32", "string", false}, {"picture", "u32", "", false}, {"state", "u32", "", false}, {"after", "u32", "tag", false}, {"unlock", "u32", "action", false}, {"left", "u32", "", false}, {"times", "u32", "", false}, {"closes", "bool", "", false}, {"action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"gives", "u32", "resource", false}, {"gives_amount", "f32", "", false}, {"done_by", "u32", "action", false}, {"ticks", "u32", "", false}, {"started_action", "u32", "action", false}, {"stopped_action", "u32", "action", false}, {"elapsed", "u32", "", false}, {"pending", "u32", "", false}, {"craftable", "bool", "", false}, {"known", "bool", "", false}, {"followed", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -903,9 +957,11 @@ constexpr std::array<std::string_view, 2> system_1_reads{"recipes.Book", "tag.Ta
 constexpr std::array<std::string_view, 1> system_1_writes{"recipes.Recipe"};
 constexpr std::array<std::string_view, 6> system_2_reads{"recipes.Counts", "recipes.Slot", "recipes.Tab", "recipes.Show", "reserve.Reserve", "transform2d.Owner"};
 constexpr std::array<std::string_view, 6> system_2_writes{"recipes.Book", "recipes.Recipe", "recipes.Ingredient", "text2d.Text", "sprite2d.Sprite", "transform2d.Hidden"};
-constexpr std::array<std::string_view, 0> system_3_reads{};
-constexpr std::array<std::string_view, 1> system_3_writes{"recipes.Recipe"};
-constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"recipes.choose", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"recipes.learn", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"recipes.show", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"recipes.deliver", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
+constexpr std::array<std::string_view, 4> system_3_reads{"recipes.Counts", "recipes.Ingredient", "tag.Tag", "transform2d.Owner"};
+constexpr std::array<std::string_view, 3> system_3_writes{"recipes.Book", "recipes.Recipe", "reserve.Reserve"};
+constexpr std::array<std::string_view, 0> system_4_reads{};
+constexpr std::array<std::string_view, 1> system_4_writes{"recipes.Recipe"};
+constexpr std::array<::ge::app::SystemInfo, 5> systems{{{"recipes.choose", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"recipes.learn", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"recipes.show", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"recipes.carry_on", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"recipes.deliver", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}}};
 
 constexpr std::array<std::string_view, 6> depends{"transform2d", "sprite2d", "text2d", "tag", "ui", "reserve"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -922,7 +978,8 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &choose, "recipes.choose", ::ge::app::Order::between({"ui.menu", "reserve.trade"}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &learn, "recipes.learn", ::ge::app::Order::between({"recipes.choose"}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &show, "recipes.show", ::ge::app::Order::between({"recipes.learn"}, {}).while_paused());
-    app.add_system(::ge::app::Stage::FixedUpdate, &deliver, "recipes.deliver", ::ge::app::Order::between({"recipes.choose"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &carry_on, "recipes.carry_on", ::ge::app::Order::between({"recipes.choose"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &deliver, "recipes.deliver", ::ge::app::Order::between({"recipes.carry_on"}, {}));
 }
 
 } // namespace ge::mod::recipes
