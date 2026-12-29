@@ -162,6 +162,27 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
    "strike3d.Yield": {"field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}}}]}
 ```
 
+**Jeter ce qu'on tient** (`reserve.Drop`, une entité par ressource, active tant qu'on la tient) : `action` retire `lot` unités et fait apparaître le préfab ramassable, `all_action` tout le stock (un objet par lot, 64 au plus par appui ; avec `field`, un seul objet à qui l'on dit combien il contient). Le préfab se place lui-même (`interact3d.PutDown`). Sans endroit ni préfab, rien ne quitte le stock. Appui court ou long : un `gesture.Charge`.
+
+```json
+{"components": {"gesture.Charge": {"action": "jeter", "min": 0.6, "short_action": "jeter_un", "released": "jeter_tout"}}},
+{"components": {"reserve.Drop": {"kind": "coconut", "action": "jeter_un", "all_action": "jeter_tout", "prefab": "coconut", "carrier": "carried"}}}
+```
+
+**Le meilleur dépôt** (`checkpoint.Spot` avec `group`) : parmi les lieux ouverts d'un groupe, un seul a `best` : le plus haut `rank`, puis le plus anciennement ouvert. Il change seul quand un lieu ouvre ou ferme ; un lieu exclu n'a pas de `Spot` dans le groupe. On montre ses objets (et ses `Usable`, inutilisables une fois cachés) avec `bind.ShownWhen` sur `checkpoint.Spot.best`.
+
+```json
+{"components": {"tag.Tag": {"tag": "cabane_depot"}, "checkpoint.Spot": {"group": "depot", "rank": 2}, "toggle.ActiveBy": {"toggle": "cabane_batie"}}},
+{"components": {"bind.ShownWhen": {"source": "checkpoint.Spot.best", "from": "cabane_depot", "min": 0.5, "max": 2}, "transform2d.Hidden": {}}}
+```
+
+**Une limite qui grandit** (sac à dos) : rien de neuf, `stats.Value` écrit `reserve.Load.max`, et un `stats.Modifier`, activé une fois le sac fait, l'augmente.
+
+```json
+{"components": {"reserve.Load": {"max": 50}, "stats.Value": {"field": "reserve.Load.max", "base": 50, "stat": "porte_max"}}},
+{"components": {"stats.Modifier": {"stat": "porte_max", "add": 20}, "toggle.ActiveBy": {"toggle": "sac_fait"}}}
+```
+
 ### Simulation et dessin
 
 - **La simulation** (`FixedUpdate`) ne lit que `Time`, `Random` et les actions. **Le dessin** (`Update`, `PostUpdate`) peut garder ses propres ressources ; il les exclut de l'empreinte du monde par un `hash` vide (`particles2d`, `transform2d::Trail`). Ainsi la vérification du déterminisme ne dépend pas de ce qui est dessiné.

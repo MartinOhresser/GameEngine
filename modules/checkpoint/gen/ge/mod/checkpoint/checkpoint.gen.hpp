@@ -37,18 +37,24 @@ struct Checkpoint {
     [[nodiscard]] friend bool operator==(const Checkpoint&, const Checkpoint&) = default;
 };
 
-/// A place one may be brought back to: the start of a level, a camp fire, a house, a base. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open ones, a Return picks the one with the highest rank.
+/// A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed). A place left out of a group has no Spot of it, or a Disabled one.
 struct Spot {
     std::int32_t rank = 0;
+    std::uint32_t group = 4294967295U;
+    std::uint64_t since = 0ULL;
+    bool best = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(rank);
+        hasher.add(group);
+        hasher.add(since);
+        hasher.add(best);
     }
 
     [[nodiscard]] friend bool operator==(const Spot&, const Spot&) = default;
 };
 
-/// When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot: the numbers that x, y and z name ("transform2d.Position.x", "transform3d.Position.y"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.
+/// When action is pressed, brings the entity that answers to source (a tag.Tag; this entity when none) to the best open Spot of group (see Spot): the numbers that x, y and z name ("transform2d.Position.x", "transform3d.Position.y"; none: left alone) are copied from the Spot to it, then done_action is pressed. Coming to after fainting, being sent back to the last shelter, respawning. rank is that of the Spot last picked; with no open Spot nothing happens. A transform2d.Disabled Return brings nobody.
 struct Return {
     std::uint32_t action = 4294967295U;
     std::uint32_t source = 4294967295U;
@@ -57,6 +63,7 @@ struct Return {
     std::uint32_t z = 4294967295U;
     std::uint32_t done_action = 4294967295U;
     std::int32_t rank = 0;
+    std::uint32_t group = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -66,6 +73,7 @@ struct Return {
         hasher.add(z);
         hasher.add(done_action);
         hasher.add(rank);
+        hasher.add(group);
     }
 
     [[nodiscard]] friend bool operator==(const Return&, const Return&) = default;
@@ -81,6 +89,10 @@ struct Saved {
 /// Keeps or puts back the numbers of the Saved entities, as the Checkpoint asks.
 /// Runs in FixedUpdate.
 void keep(::ge::ecs::World& world);
+
+/// Finds the best open Spot of every group.
+/// Runs in FixedUpdate.
+void choose(::ge::ecs::World& world);
 
 /// Brings whoever a Return names to the best open Spot.
 /// Runs in FixedUpdate.
