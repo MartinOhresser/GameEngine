@@ -106,7 +106,7 @@ WORDS = {       # said here until words_home.py says it
     "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
     "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
     "say.saw_broke": ("La scie a perdu ses dernières dents.", "The saw has lost its last teeth."),
-    "say.does_not_keep": ("Ce ne sont pas des aliments qui se gardent longtemps.", "This is not food that keeps for long."), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
+    "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
 }
 HERE = (0, 0)       # the middle of the fire, for all that is on it, by it and over it
 

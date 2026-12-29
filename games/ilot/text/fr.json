@@ -131,7 +131,6 @@
     "help.held_nut": "{key:drop_item} : jeter, puis un coup de hachette l'ouvre     {key:next_tool} : changer",
     "say.log_not_held": "Un rondin en main, et je le pose là.",
     "say.saw_not_held": "Pour scier, il me faut la scie en main.",
-    "say.does_not_keep": "Ce ne sont pas des aliments qui se gardent longtemps.",
     "do.take_planks": "Prendre les planches",
     "do.stones": "Ramasser les pierres",
     "do.planks": "Ramasser les planches",

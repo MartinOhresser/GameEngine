@@ -131,7 +131,6 @@
     "help.held_nut": "{key:drop_item}: drop, then a blow of the hatchet opens it     {key:next_tool}: change",
     "say.log_not_held": "With a log in my hands, I can lay it there.",
     "say.saw_not_held": "To saw it, I need the saw in my hand.",
-    "say.does_not_keep": "This is not food that keeps for long.",
     "do.take_planks": "Take the planks",
     "do.stones": "Pick up the stones",
     "do.planks": "Pick up the planks",
