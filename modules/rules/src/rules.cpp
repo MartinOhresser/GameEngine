@@ -239,8 +239,8 @@ void press(ecs::World& world) {
         // still be held.
         const std::uint64_t from = time->tick + 1U + press.delay;
         const std::string& action = names->names[press.action];
-        script->add(from, action, press.value);
-        script->add(from + std::max<std::uint32_t>(press.ticks, 1U), action, 0.0F);
+        script->add(from, action, press.value, true);
+        script->add(from + std::max<std::uint32_t>(press.ticks, 1U), action, 0.0F, true);
         press.times += 1U;
     });
 }

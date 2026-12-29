@@ -122,7 +122,7 @@ struct Once {
     [[nodiscard]] friend bool operator==(const Once&, const Once&) = default;
 };
 
-/// When start is pressed, the game holds action at value for ticks ticks, delay ticks later, as a player would: a demonstration (the character walks or jumps by itself to show how), an attract mode, a cut scene. Several Presses on the same start make a sequence. times counts the presses made. A Disabled entity does not press.
+/// When start is pressed, the game holds action at value for ticks ticks, delay ticks later, as a player would: a demonstration (the character walks or jumps by itself to show how), an attract mode, a cut scene. Several Presses on the same start make a sequence. times counts the presses made. A Disabled entity does not press. The delay and the hold count only while the game runs: during a pause (a menu, a notebook) they wait, so the press is not spent where nothing hears it; one started on the very tick the pause begins goes through it (what will close it).
 struct Press {
     std::uint32_t start = 0U;
     std::uint32_t action = 0U;
