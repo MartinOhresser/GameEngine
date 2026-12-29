@@ -177,6 +177,53 @@ ICONS = {
     "run": line([(18, 24), (44, 50), (18, 76)], 12, 0xFFFFFF) + line([(50, 24), (76, 50), (50, 76)], 12, 0xFFFFFF),
 }
 
+# Tools and what is made with them, whatever the game.
+WOODEN, DARK, PALE, IRON = 0x9A6236, 0x6B4024, 0xC98F58, 0x5C666E
+ICONS["mallet"] = line([(30, 92), (56, 40)], 10, WOODEN) + [
+    ([(28, 24), (76, 6), (90, 42), (42, 60)], 0x8A5630), ([(28, 24), (76, 6), (80, 17), (32, 35)], PALE),
+    ([(76, 6), (90, 42), (79, 46), (65, 10)], DARK)]
+ICONS["pickaxe"] = line([(30, 92), (58, 34)], 10, WOODEN) + line(
+    [(10, 46), (30, 24), (58, 16), (80, 26), (92, 48)], 9, IRON) + line([(48, 40), (66, 22)], 12, DARK)
+ICONS["rod"] = line([(12, 90), (44, 48), (84, 8)], 6, WOODEN) + line([(12, 90), (28, 69)], 10, DARK) + \
+    line([(84, 8), (86, 62)], 2.4, 0x4A5560) + line([(86, 62), (86, 74), (78, 80), (72, 73)], 4, IRON)
+ICONS["gourd"] = [
+    (round_shape(46, 66, 28, 26, corners=11), 0xC98A3E), (round_shape(50, 32, 15, 16, corners=9), 0xD79C50),
+    ([(20, 60), (30, 44), (46, 42), (40, 88), (26, 82)], 0xE3B06A), ([(66, 46), (74, 66), (64, 86), (52, 91), (58, 60)], 0xA66A2C),
+    ([(43, 6), (57, 6), (58, 20), (42, 20)], DARK)] + line([(35, 45), (62, 45)], 5, 0x7A4A24)
+ICONS["stick"] = line([(12, 84), (88, 20)], 9, WOODEN) + line([(48, 54), (52, 28)], 6, WOODEN) + line([(14, 80), (86, 19)], 3, PALE)
+ICONS["spit"] = line([(8, 40), (92, 40)], 5, WOODEN) + line([(22, 92), (22, 40), (12, 22)], 6, DARK) + line([(22, 40), (32, 22)], 6, DARK) + \
+    line([(78, 92), (78, 40), (68, 22)], 6, DARK) + line([(78, 40), (88, 22)], 6, DARK)
+
+# (a frame of wood, a blade of knapped stone, a cord wound tight: nothing of metal)
+ICONS["saw"] = [([(10, 70), (90, 70), (90, 80), (10, 80)], 0x9BA2A8)] + [
+    ([(12 + 11 * i, 79), (23 + 11 * i, 79), (20 + 11 * i, 92)], 0xD3D8DA) for i in range(7)] + line(
+    [(11, 84), (13, 46), (20, 12)], 9, WOODEN) + line([(89, 84), (87, 46), (80, 12)], 9, DARK) + line(
+    [(14, 46), (86, 46)], 7, PALE) + line([(18, 18), (82, 18)], 5, 0xD9C08C) + line([(50, 18), (56, 38)], 4, DARK)
+ICONS["coconut_open"] = [
+    (round_shape(50, 56, 40, 34, corners=11), 0x6B3F24), (round_shape(50, 44, 40, 24, corners=14), 0x8A5630),
+    (round_shape(50, 44, 34, 19, corners=14), 0xF7F2E6), (round_shape(50, 47, 23, 11, corners=12), 0xD9E6E2)]
+_STEAM = [shape for x in (34, 52, 70) for shape in line([(x, 22), (x + 5, 14), (x - 2, 8), (x + 3, 1)], 3.5, 0xF4EFE6)]
+ICONS["shell_cooked"] = [([(x, 24 + 0.76 * y) for x, y in points], colour) for points, colour in (
+    ([(50, 86), (12, 52), (20, 28), (38, 16), (62, 16), (80, 28), (88, 52)], 0xD98F5A), ([(50, 86), (12, 52), (20, 28)], 0xF0B27C),
+    ([(50, 86), (38, 16), (62, 16)], 0xC0733F), ([(50, 86), (62, 16), (80, 28)], 0xE5A06B), ([(50, 86), (80, 28), (88, 52)], 0xA65F33),
+    ([(38, 80), (62, 80), (56, 92), (44, 92)], 0xA65F33))] + _STEAM
+
+ICONS["water"] = [
+    ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
+    ([(50, 8), (26, 44), (20, 66), (32, 86), (50, 60)], 0x86CBEE), ([(50, 93), (68, 86), (80, 66), (50, 60)], 0x2F7DB4)]
+ICONS["canvas"] = [
+    ([(14, 30), (74, 18), (88, 34), (86, 78), (26, 88), (14, 74)], 0xE9DFC4), ([(14, 30), (74, 18), (88, 34), (28, 46)], 0xF8F1DD),
+    ([(28, 46), (26, 88), (14, 74), (14, 30)], 0xC9BC98), ([(50, 42), (58, 40), (56, 83), (48, 84)], 0xB08A58)]
+ICONS["dried"] = [
+    *line([(50, 4), (50, 24)], 5, 0xC39C66), ([(50, 22), (68, 46), (62, 70), (50, 76), (38, 70), (32, 46)], 0xC98A4E),
+    ([(50, 22), (32, 46), (38, 70), (50, 76)], 0xE3AE70), ([(50, 74), (72, 96), (50, 90), (28, 96)], 0xA66A38),
+    *line([(40, 44), (60, 44)], 3, 0x8A5630), *line([(41, 56), (59, 56)], 3, 0x8A5630)]
+
+
+# (the stone, as large as its picture may be, with a small one by it for the size)
+ICONS["big_stone"] = [([(1.18 * x - 12, 1.12 * y - 16) for x, y in points], colour) for points, colour in ICONS["stone"]] + [
+    ([(66, 96), (70, 82), (82, 76), (95, 84), (94, 96)], 0xDDE3E6), ([(82, 76), (95, 84), (94, 96), (80, 96)], 0xB4BCC1)]
+
 
 def draw(shapes, size=72, onto=None, at=(0, 0), across=None, tint=None):
     """A picture of size by size points of shapes (or of the name of one of ICONS); or drawn onto

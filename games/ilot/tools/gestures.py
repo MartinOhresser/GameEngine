@@ -11,41 +11,7 @@ from kit import bind, entity, held, tag
 from pieces import drawn
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
-from gamekit import icons  # noqa: E402
 from gamekit.moves import Move, gives_way, lowered, moves, relays  # noqa: E402
-
-WOODEN, DARK, PALE, IRON = 0x9A6236, 0x6B4024, 0xC98F58, 0x5C666E
-icons.ICONS["mallet"] = icons.line([(30, 92), (56, 40)], 10, WOODEN) + [
-    ([(28, 24), (76, 6), (90, 42), (42, 60)], 0x8A5630), ([(28, 24), (76, 6), (80, 17), (32, 35)], PALE),
-    ([(76, 6), (90, 42), (79, 46), (65, 10)], DARK)]
-icons.ICONS["pickaxe"] = icons.line([(30, 92), (58, 34)], 10, WOODEN) + icons.line(
-    [(10, 46), (30, 24), (58, 16), (80, 26), (92, 48)], 9, IRON) + icons.line([(48, 40), (66, 22)], 12, DARK)
-icons.ICONS["rod"] = icons.line([(12, 90), (44, 48), (84, 8)], 6, WOODEN) + icons.line([(12, 90), (28, 69)], 10, DARK) + \
-    icons.line([(84, 8), (86, 62)], 2.4, 0x4A5560) + icons.line([(86, 62), (86, 74), (78, 80), (72, 73)], 4, IRON)
-icons.ICONS["saw"] = icons.line([(10, 70), (84, 22)], 6, WOODEN) + icons.line([(10, 70), (14, 40), (78, 6), (84, 22)], 5, DARK) + [
-    ([(x, y), (x + 9, y - 6), (x + 7, y + 6)], IRON) for x, y in ((18, 66), (32, 57), (46, 48), (60, 39), (72, 31))]
-icons.ICONS["gourd"] = [
-    (icons.round_shape(46, 66, 28, 26, corners=11), 0xC98A3E), (icons.round_shape(50, 32, 15, 16, corners=9), 0xD79C50),
-    ([(20, 60), (30, 44), (46, 42), (40, 88), (26, 82)], 0xE3B06A), ([(66, 46), (74, 66), (64, 86), (52, 91), (58, 60)], 0xA66A2C),
-    ([(43, 6), (57, 6), (58, 20), (42, 20)], DARK)] + icons.line([(35, 45), (62, 45)], 5, 0x7A4A24)
-icons.ICONS["stick"] = icons.line([(12, 84), (88, 20)], 9, WOODEN) + icons.line([(48, 54), (52, 28)], 6, WOODEN) + icons.line([(14, 80), (86, 19)], 3, PALE)
-icons.ICONS["spit"] = icons.line([(8, 40), (92, 40)], 5, WOODEN) + icons.line([(22, 92), (22, 40), (12, 22)], 6, DARK) + icons.line([(22, 40), (32, 22)], 6, DARK) + \
-    icons.line([(78, 92), (78, 40), (68, 22)], 6, DARK) + icons.line([(78, 40), (88, 22)], 6, DARK)
-
-# (a frame of wood, a blade of knapped stone, a cord wound tight: nothing of metal)
-icons.ICONS["saw"] = [([(10, 70), (90, 70), (90, 80), (10, 80)], 0x9BA2A8)] + [
-    ([(12 + 11 * i, 79), (23 + 11 * i, 79), (20 + 11 * i, 92)], 0xD3D8DA) for i in range(7)] + icons.line(
-    [(11, 84), (13, 46), (20, 12)], 9, WOODEN) + icons.line([(89, 84), (87, 46), (80, 12)], 9, DARK) + icons.line(
-    [(14, 46), (86, 46)], 7, PALE) + icons.line([(18, 18), (82, 18)], 5, 0xD9C08C) + icons.line([(50, 18), (56, 38)], 4, DARK)
-icons.ICONS["coconut_open"] = [
-    (icons.round_shape(50, 56, 40, 34, corners=11), 0x6B3F24), (icons.round_shape(50, 44, 40, 24, corners=14), 0x8A5630),
-    (icons.round_shape(50, 44, 34, 19, corners=14), 0xF7F2E6), (icons.round_shape(50, 47, 23, 11, corners=12), 0xD9E6E2)]
-_STEAM = [shape for x in (34, 52, 70) for shape in icons.line([(x, 22), (x + 5, 14), (x - 2, 8), (x + 3, 1)], 3.5, 0xF4EFE6)]
-icons.ICONS["shell_cooked"] = [([(x, 24 + 0.76 * y) for x, y in points], colour) for points, colour in (
-    ([(50, 86), (12, 52), (20, 28), (38, 16), (62, 16), (80, 28), (88, 52)], 0xD98F5A), ([(50, 86), (12, 52), (20, 28)], 0xF0B27C),
-    ([(50, 86), (38, 16), (62, 16)], 0xC0733F), ([(50, 86), (62, 16), (80, 28)], 0xE5A06B), ([(50, 86), (80, 28), (88, 52)], 0xA65F33),
-    ([(38, 80), (62, 80), (56, 92), (44, 92)], 0xA65F33))] + _STEAM
-
 
 # What the open hand holds of each thing: (model, scale). (Of an opened nut, one half: two do not fit beside the thumb.)
 HELD = {

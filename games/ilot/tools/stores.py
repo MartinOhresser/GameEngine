@@ -11,8 +11,10 @@ Numbers and flags others read: food_stored (what of it is eaten), carried_many (
 down), has_stores (something was, once), some_<kind>."""
 
 import tasks
-from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
-from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, in_stage, modelled, number, on_ground, piece, site, spend, stakes, taken
+from gamekit import stocks
+from gamekit.stocks import one_by_one, pile, stock
+from kit import add, bind, counts, entity, on, press, tag, total, watch, while_on, xyz
+from pieces import AMOUNT, GOODS, VALUE, drawn, flag, found, in_stage, modelled, number, piece, site, spend, stakes, taken
 
 STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
 CARRIED = ("wood", "stick", "plank", "stone", "big_stone", "leaf", "rope", "coconut", "fish", "dried", "shell",
@@ -47,59 +49,29 @@ FALLS, DROPS = (240, 420), 14       # the same for a coconut that falls, and how
 
 
 # ----------------------------------------------------------------------------- carried, and stored
-def counts(stat):
-    """A stock that counts in a sum of several."""
-    return {"stats.Modifier": {"stat": stat}, **bind(AMOUNT, "stats.Modifier.add", copy=True)}
-
-
-def stock(name, kind, *more, **fields):
-    return entity(name, tag(name), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": 9999, "fill": 0, **fields}}, *more)
-
-
 def carried():
     """All that is on the player, no more than so many kilos of it; and their tools, that weigh nothing."""
-    return {"schema_version": 1, "name": "carried", "components": {
-        **tag("carried"), "reserve.Load": {"max": STRONG, "step": 1, "refused_action": "too_loaded"}}, "parts": [
-        *[stock(kind, kind, counts("carried_many") if kind in KEPT else counts("carried_fresh") if kind in SPOILS else {}, unit_weight=KILOS.get(kind, 0)) for kind in CARRIED],
-        *[stock(f"tool_{tool}", tool, floor=1) for tool in TOOLS], stock("backpack", "backpack", max=1)]}
+    return GOODS.carried(STRONG, CARRIED, TOOLS, sums={"carried_many": KEPT, "carried_fresh": SPOILS}, more=[stock("backpack", "backpack", max=1)])
 
 
 LOADS = {"wood": 1, "stick": 5, "plank": 4, "stone": 4, "big_stone": 1, "leaf": 8, "rope": 2, "coconut": 1, "dried": 1}      # taken at a press
 
 
 def stores():
-    """All that is put by; everything that keeps goes in at a press, and each kind comes out through a door of its own (doors)."""
-    return {"schema_version": 1, "name": "stores", "components": {
-        **tag("stores"), "reserve.Stash": {"put": "stores_put", "put_action": "stored", "carrier": "carried"}}, "parts": [
-        *[stock(f"stores_{kind}", kind, tasks.wanted(kind), counts("food_stored") if kind in EATEN else {}) for kind in KEPT],
-        *[stock(f"stores_{tool}", tool) for tool in TOOLS]]}
-
-
-def doors():
-    return [entity(f"door_{kind}", {"reserve.Stash": {
-        "store": "stores", "carrier": "carried", "kind": kind, "take_amount": LOADS.get(kind, 1), "take": f"takes_{kind}", "take_action": f"took_{kind}"}})
-        for kind in (*KEPT, *TOOLS)]
-
-
-def total(name):
-    return entity(name, tag(name), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": name}})
+    """All that is put by; everything that keeps goes in at a press, and each kind comes out through a door of its own (GOODS.doors)."""
+    return GOODS.stores(KEPT, TOOLS, wears=lambda kind: (tasks.wanted(kind), counts("food_stored") if kind in EATEN else {}))
 
 
 def kept():
     return [
         {"name": "carried", "prefab": "carried"}, {"name": "stores", "prefab": "stores"},
-        *doors(), *[entity(None, press(f"took_{kind}", "unstocked")) for kind in (*KEPT, *TOOLS)], total("carried_many"), total("carried_fresh"), flag("has_stores", "stored"),
+        *GOODS.doors({kind: LOADS.get(kind, 1) for kind in (*KEPT, *TOOLS)}), *[entity(None, press(f"took_{kind}", "unstocked")) for kind in (*KEPT, *TOOLS)], total("carried_many"), total("carried_fresh"), flag("has_stores", "stored"),
         entity(None, on("backpack_made", "carried", "reserve.Load.max", WITH_A_BACKPACK)),
         # What is put by to eat, as a number, and as the stock that a recipe asks for.
-        entity("food_stored", tag("food_stored"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": "food_stored"}}),
+        total("food_stored"),
         stock("food", "food", {"stats.Value": {"field": AMOUNT, "stat": "food_stored"}}),
         # A tool is there while there is one at hand: it may break, and be made again.
-        *[one for tool in TOOLS for one in (
-            flag(f"has_{tool}", f"{tool}_held", f"{tool}_gone"), entity(None, watch(f"tool_{tool}", AMOUNT, f"{tool}_held", 0.5, once=False)),
-            entity(None, watch(f"tool_{tool}", AMOUNT, f"{tool}_gone", -1, 0.49, once=False)))],
-        *[one for kind in (*KEPT, *TOOLS) for one in (
-            flag(f"some_{kind}", f"{kind}_in", f"{kind}_out"), entity(None, watch(f"stores_{kind}", AMOUNT, f"{kind}_in", 0.5, once=False)),
-            entity(None, watch(f"stores_{kind}", AMOUNT, f"{kind}_out", -1, 0.49, once=False)))],
+        *GOODS.at_hand(TOOLS), *GOODS.some((*KEPT, *TOOLS)),
         # Food that does not keep stays on whoever carries it, and it is said; with nothing else to put down either.
         flag("has_fresh", "fresh_held", "fresh_gone"), entity(None, watch("carried_fresh", VALUE, "fresh_held", 0.5, once=False)),
         entity(None, watch("carried_fresh", VALUE, "fresh_gone", -1, 0.49, once=False)), entity(None, press("stores_put", "not_kept", 6), while_on("has_fresh")),
@@ -109,16 +81,6 @@ def kept():
 
 
 # ------------------------------------------------------------------------------- where it is put down
-def pile(*looks):
-    """One heap, that grows: (from how many, model, scale), each in the place of the one before."""
-    return [(least, looks[i + 1][0] - 0.5 if i + 1 < len(looks) else 1e6, model, scale, (0, 0, 0), {}) for i, (least, model, scale) in enumerate(looks)]
-
-
-def one_by_one(model, scale, places, **turned):
-    """Things that are told apart, one more at each of these counts: {how many: where it lies}."""
-    return [(least, 1e6, model, scale, at, {**turned, **({"yaw": turned.get("yaw", 0) + 77 * i} if not turned else {})}) for i, (least, at) in enumerate(places.items())]
-
-
 HEAPS = {       # (from how many, up to how many, model, scale, where in the heap, how it is turned)
     "plank": pile((1, "tas_planches_a", 0.6), (9, "tas_planches_b", 0.6), (25, "tas_planches_c", 0.6)),
     "wood": pile((1, "buches_b", 1.2), (3, "tas_rondins_a", 0.85), (8, "tas_rondins_b", 0.85), (20, "tas_rondins_c", 0.85)),
@@ -155,56 +117,13 @@ RANKS = {"shelter": 1, "cabin": 2, "house": 3}
 
 
 def keeping(name, *stands):
-    """What goes with each of them: whether the stores are in it. stands: the components that say when they may be. The best that
-    stands has them, the first built among equals (checkpoint.Spot)."""
-    spot, keeps, comes = f"{name}_spot", f"{name}_keeps", f"{name}_takes_stores"
-    return [
-        entity(spot, tag(spot), {"checkpoint.Spot": {"rank": RANKS[name], "group": "stores"}}, *stands),
-        entity(keeps, tag(keeps), {"toggle.Toggle": {}}, bind("checkpoint.Spot.best", "toggle.Toggle.on", spot, copy=True)),
-        # Who brings something goes there from then on.
-        entity(None, watch(keeps, "toggle.Toggle.on", comes, 1, once=False)),
-        *[entity(None, on(comes, f"stores_{kind}", field, 0, **{"from": f"{name}_door", "from_field": field}))
-          for kind in tasks.STORED.values() for field in (tasks.FLAT_X, tasks.FLAT_Y)],
-    ]
+    """What goes with each of them: whether the stores are in it. stands: the components that say when they may be."""
+    return stocks.keeping(name, RANKS[name], *stands, demands=[f"stores_{kind}" for kind in tasks.STORED.values()])
 
 
 def depot(name):
-    """The parts of a building one lives in that are for the stores: what one looks at to put things down, and the heaps along
-    its walls. All of it is there while the stores are in that one (<name>_keeps), and nowhere else."""
-    places, keeps = PLACES[name], f"{name}_keeps"
-    floor = places["floor"]
-    lies = (lambda up: {"terrain3d.OnGround": {"offset": round(up, 3)}}) if floor is None else (lambda up: {})
-    part, unseen = {"transform3d.Position": {}}, {"transform2d.Hidden": {}}
-
-    def at(x, up, z, **turned):
-        return {"transform3d.Attach": {**xyz(round(x, 3), round((floor or 0) + up, 3), round(z, 3)), **({"around": False} if turned else {}), **turned}, **lies(up)}
-
-    def use(called, prompt, action, where, shape, *when):
-        return entity(called, part, where, shape, {"interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when))
-
-    def shown(kind, least, most):
-        return {**unseen, "bind.ShownWhen": {"source": AMOUNT, "from": f"stores_{kind}", "min": least - 0.5, "max": most, "also": "toggle.Toggle.on", "also_from": keeps}}
-
-    middle, size = places["down"]
-    x, z = BEFORE[name]
-    door = entity(f"{name}_door", tag(f"{name}_door"), part, {"transform3d.Attach": xyz(x, 0.9, z), "transform3d.ToPlane": {}}, tasks.flat((0, 0)))
-    made = [door, use("stores_put", "store", "stores_put", at(*middle), {"collision3d.Box": dict(zip(("width", "height", "depth"), size))}, keeps)]
-    for kind, looks in HEAPS.items():
-        x, up, z, yaw = places[kind]
-        for i, (least, most, model, scale, (dx, dy, dz), turned) in enumerate(looks):
-            dx, dz = (dz, dx) if kind == "dried" and yaw else (dx, dz)      # (in a row along what they hang from)
-            made.append(entity(f"heap_{kind}_{i + 1}", part, at(x + dx, up + dy, z + dz, **{**turned, "yaw": yaw + turned.get("yaw", 0)}),
-                               {"model3d.Model": {"model": model, "scale": scale}}, shown(kind, least, most)))
-        middle = (x, up + 0.15, z) if kind != "dried" else (x + (0.28 if yaw else 0), up, z + (0 if yaw else 0.28))
-        made.append(use(f"heap_{kind}", f"takes_{kind}", f"takes_{kind}", at(*middle), {"collision3d.Sphere": {"radius": WIDE[kind]}}, keeps, False, f"some_{kind}"))
-    x, up, z, apart, yaw = places["hangs"]
-    for i, (tool, model) in enumerate(SPARES.items()):
-        i += 0.6 if tool == "saw" else 0        # (it is wide)
-        where = places["rod"][:3] if tool == "rod" else (x, up, z + i * apart) if yaw else (x + i * apart, up, z)
-        made += [entity(f"spare_{tool}", part, at(*where, yaw=yaw), {"model3d.Model": {"model": model}}, shown(tool, 1, 1e6)),
-                 use(f"spare_{tool}_taken", f"takes_{tool}", f"takes_{tool}", at(where[0], where[1] + (0.9 if tool == "rod" else 0.3), where[2]),
-                     {"collision3d.Sphere": {"radius": 0.25 if tool == "rod" else 0.16}}, keeps, False, f"some_{tool}")]
-    return made
+    """The parts of a building one lives in that are for the stores."""
+    return stocks.depot(name, PLACES[name], HEAPS, WIDE, BEFORE[name], SPARES, hung=("dried",), apart={"saw": 0.6})     # (the saw is wide)
 
 
 SPARES = {"axe": "hachette_pierre", "pick": drawn("pioche", ("hachette_pierre", 1))[0], "mallet": "maillet",
@@ -317,27 +236,12 @@ def leaves():
 
 def comes_back(nuts, shore, stones, fallen, heavy):
     """Coconuts and leaves under the palms, sticks and stones along the shore, big stones by the rocks, some time after they were taken; none where something was built."""
+    again = lambda name, spots, prefabs, after, **more: stocks.comes_back(name, spots, prefabs, after, "walker", DROPS, **more)
     return [
-        *[entity(f"stone_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 80 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
-                "barred": "build3d.Covered.over",
-                "prefab": f"pebble_{'abc'[i % 3]}", "after": ROLLS[0], "after_high": ROLLS[1], "source": "walker", "away": DROPS}})
-          for i, at in enumerate(stones)],
-        *[entity(f"{name}_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 67 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
-                "barred": "build3d.Covered.over",
-                "prefab": prefab[i % len(prefab)], "after": low, "after_high": high, "source": "walker", "away": DROPS}})
-          for name, prefab, (low, high), spots in (("leaf", ["fallen_leaf"], BLOWN, fallen), ("big_stone", ["big_stone_a", "big_stone_b"], HEAVY, heavy)) for i, at in enumerate(spots)],
-        *[entity(f"coconut_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
-                "barred": "build3d.Covered.over",
-                "prefab": "coconut", "spent": "strike3d.Sturdy.broken", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
-          for i, at in enumerate(nuts)],
-        *[entity(f"driftwood_{i + 1}", on_ground(at), {
-            "transform3d.Rotation": {"yaw": 47 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
-                "barred": "build3d.Covered.over",
-                "prefab": f"stick_{i % len(STICKS) + 1}", "after": LEFT[0], "after_high": LEFT[1], "source": "walker", "away": DROPS}})
-          for i, at in enumerate(shore)],
+        *again("stone", stones, [f"pebble_{letter}" for letter in "abc"], ROLLS, turned=80),
+        *again("leaf", fallen, ["fallen_leaf"], BLOWN), *again("big_stone", heavy, ["big_stone_a", "big_stone_b"], HEAVY),
+        *again("coconut", nuts, ["coconut"], FALLS, margin=0.6, turned=60, spent="strike3d.Sturdy.broken"),
+        *again("driftwood", shore, [f"stick_{i + 1}" for i in range(len(STICKS))], LEFT, turned=47),
     ]
 
 

@@ -27,6 +27,7 @@ import summit
 import tasks
 import water
 
+from gamekit import sites
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, carried, drawn, flag, found, heaps, in_stage, modelled, needs, number, on_ground, piece, site, spend,
                     stakes, taken, usable, wall)
@@ -462,22 +463,8 @@ PLANKS = settle.LOADS * settle.PLANKS + 6 * 2      # all there are: those of the
 
 
 def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0, onto=None):
-    """Where a building of the notebook would stand, while it is the one chosen (book.plans): its ghost, green where it may stand, red where it may not."""
-    def shown(when, **more):
-        return {"transform3d.Position": {}, "transform2d.Hidden": {}, "build3d.Ghost": {"when": when, **more}}
-
-    edges = [((0, 0.06, sz * ground[1] / 2), (ground[0], 0.05, 0.08)) for sz in (-1, 1)] + [
-        ((sx * ground[0] / 2, 0.06, 0), (0.08, 0.05, ground[1])) for sx in (-1, 1)]
-    parts = [entity(None, shown(when), {
-        "model3d.Model": {"model": model, "scale": scale, **rgb(tint), "opacity": 0.5, "glow": 0.35}})
-             for when, tint in ((1, 0x9CFFB8), (2, 0xFF6A54))]
-    parts += [entity(None, shown(when, **xyz(*at)), {
-        "mesh3d.Box": {"width": size[0], "height": size[1], "depth": size[2]},
-        "mesh3d.Material": {**rgb(tint), "glow": 0.8}})
-        for when, tint in ((1, 0x7CFFA0), (2, 0xFF5A46)) for at, size in edges if not onto]
-    return {"schema_version": 1, "name": f"plan_{name}", "components": {
-        "build3d.Plan": {"order": order, "prefab": name, "width": ground[0], "depth": ground[1], "height": height,
-                         **({"on": onto} if onto else {"left": 1}), "uneven": uneven, **({"stand": stand} if stand else {})}, **tag(f"plan_{name}"), **while_on(f"chosen_{name}")}, "parts": parts}
+    """Where a building of the notebook would stand, while it is the one chosen (book.plans)."""
+    return sites.plan(name, order, ground, height, model, uneven, scale, stand, onto, while_on(f"chosen_{name}"))
 
 
 # ------------------------------------------------------------------------------------- the others

@@ -7,10 +7,8 @@ A tool of a later age is one more line of STEPS."""
 import os
 import sys
 
-from kit import entity, press, rgb, tag
-
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
-from gamekit.crafting import Crafting, Held, Hands, Hold, InHand, Join, Raise, Shape, Tie, pose  # noqa: E402
+from gamekit.crafting import Crafting, Held, Hands, Hold, InHand, Join, Raise, Shape, Tie, effects, pose  # noqa: E402
 
 
 # Where each tool rests once it is in the hand (hands.py, gestures.py): it takes its place there without a jump.
@@ -64,21 +62,9 @@ def recipe(tool):
     return {"ticks": made.ticks, "started": made.started, "stopped": STOPPED, "closes": True}
 
 
+HEARD = {"strikes": ("knap_1", 2, 1), "breaks": ("stone_breaks_1", 2, 0.5), "joins": ("put_wood_1", 3, 0.6), "ties": ("braid_1", 2, 0.9)}
+
+
 def everything():
     """The hands at work for each tool, the chips that fly and what is heard."""
-    import math
-
-    heard = {"strikes": ("knap_1", 2, 1), "breaks": ("stone_breaks_1", 2, 0.5), "joins": ("put_wood_1", 3, 0.6), "ties": ("braid_1", 2, 0.9)}
-    wide = math.tan(math.radians(FOV / 2)) / math.tan(math.radians(HANDS.fov / 2))
-    at = HANDS.struck
-    chips = lambda name, action, many, size: entity(name, tag(name), {
-        "transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": round(at["x"] * wide, 3), "y": round((at["y"] + 0.06) * wide, 3), "z": -at["z"]},
-        "particles3d.Emitter": {"action": action, "burst": many, "rate": 0, "lifetime": 0.6, "speed": 1.3, "speed_spread": 0.7, "spread": 95, "gravity": 6,
-                                "size": size, "end_size": size * 0.6, "lands": False, "shape": 2, "spin": 500, **rgb(0xC9C4BA), **rgb(0x7D786F, "end_")}})
-    made = [one for crafting in MADE.values() for one in crafting.entities()]
-    for cue, (sound, variants, volume) in heard.items():
-        made += [entity(None, press(f"craft_{tool}_{cue}", f"craft_{cue}")) for tool, crafting in MADE.items() if any(
-            action == f"craft_{tool}_{cue}" for _, action in crafting.cues)]
-        made.append(entity(f"heard_craft_{cue}", {"sound.Sound": {"sound": sound, "action": f"craft_{cue}", "variants": variants, "volume": volume, "pitch_spread": 0.06}}))
-    return made + [chips("craft_chips", "craft_strikes", 9, 0.014), chips("craft_shards", "craft_breaks", 16, 0.02),
-                   entity(None, {"camera3d.Shake": {"action": "craft_strikes", "amount": 0.06}}), entity(None, {"camera3d.Shake": {"action": "craft_breaks", "amount": 0.12}})]
+    return effects(MADE.values(), HANDS, HEARD, FOV)

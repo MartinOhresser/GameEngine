@@ -37,22 +37,6 @@ class words:
         "say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
-icons.ICONS["water"] = [
-    ([(50, 8), (74, 44), (80, 66), (68, 86), (50, 93), (32, 86), (20, 66), (26, 44)], 0x4FA3D8),
-    ([(50, 8), (26, 44), (20, 66), (32, 86), (50, 60)], 0x86CBEE), ([(50, 93), (68, 86), (80, 66), (50, 60)], 0x2F7DB4)]
-icons.ICONS["canvas"] = [
-    ([(14, 30), (74, 18), (88, 34), (86, 78), (26, 88), (14, 74)], 0xE9DFC4), ([(14, 30), (74, 18), (88, 34), (28, 46)], 0xF8F1DD),
-    ([(28, 46), (26, 88), (14, 74), (14, 30)], 0xC9BC98), ([(50, 42), (58, 40), (56, 83), (48, 84)], 0xB08A58)]
-icons.ICONS["dried"] = [
-    *icons.line([(50, 4), (50, 24)], 5, 0xC39C66), ([(50, 22), (68, 46), (62, 70), (50, 76), (38, 70), (32, 46)], 0xC98A4E),
-    ([(50, 22), (32, 46), (38, 70), (50, 76)], 0xE3AE70), ([(50, 74), (72, 96), (50, 90), (28, 96)], 0xA66A38),
-    *icons.line([(40, 44), (60, 44)], 3, 0x8A5630), *icons.line([(41, 56), (59, 56)], 3, 0x8A5630)]
-
-
-# (the stone, as large as its picture may be, with a small one by it for the size)
-icons.ICONS["big_stone"] = [([(1.18 * x - 12, 1.12 * y - 16) for x, y in points], colour) for points, colour in icons.ICONS["stone"]] + [
-    ([(66, 96), (70, 82), (82, 76), (95, 84), (94, 96)], 0xDDE3E6), ([(82, 76), (95, 84), (94, 96), (80, 96)], 0xB4BCC1)]
-
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried

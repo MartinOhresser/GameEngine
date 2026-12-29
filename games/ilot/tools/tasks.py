@@ -16,6 +16,8 @@ import json
 import land
 import make_island as isle
 import maelle
+from gamekit import workers
+from gamekit.workers import flat
 from kit import add, bind, both, entity, on, press, tag, there_while, toggle, track, watch, while_on, xyz
 from pieces import AMOUNT, flag, on_ground
 
@@ -56,10 +58,6 @@ def mood(name):
     return (maelle.MOODS + MOODS).index(name)
 
 
-def flat(at):
-    return {"transform2d.Position": {"x": at[0], "y": at[1]}}
-
-
 # ------------------------------------------------------------------------------- where one walks
 def grid(name):
     text = (isle.GAME / "grids" / f"{name}.json").read_text(encoding="utf-8")
@@ -91,85 +89,31 @@ def open_cells(solids):
     return {1: cells(DRY, HIGH, 0), SPLASHES: cells(WET, DRY, SHORE - NORTH)}
 
 
-def regions(cells, cost):
-    """These cells as few rectangles."""
-    made, going = [], {}
-    for row, line in enumerate([*cells, []]):
-        runs, start = [], None
-        for col, is_open in enumerate([*line, False]):
-            if is_open and start is None:
-                start = col
-            elif not is_open and start is not None:
-                runs.append((start, col - start))
-                start = None
-        for run in [run for run in going if run not in runs]:
-            made.append((*run, going.pop(run), row))
-        for run in runs:
-            going.setdefault(run, row)
-    return [{"nav2d.Region": {"grid": BOARD, "col": col, "row": first, "columns": wide, "rows": last - first, "cost": cost}}
-            for col, wide, first, last in made]
-
-
-def board(solids):
-    return [
-        entity("camp_board", flat((WEST + (COLUMNS - 1) / 2, NORTH + (ROWS - 1) / 2)), {"grid2d.Grid": {
-            "id": BOARD, "columns": COLUMNS, "rows": ROWS, "cell_width": 1, "cell_height": 1}}),
-        entity(None, {"nav2d.Ground": {"grid": BOARD, "cost": 0}}),
-        *[entity(None, one) for cost, cells in open_cells(solids).items() for one in regions(cells, cost)],
-    ]
-
-
 def stands_there(name, side):
-    """What the player placed is walked around until it is taken down: a square `side` metres wide, whichever way it is turned."""
-    reach, under, placed, down = round(side / 2), f"under_{name}", f"{name}_placed", f"{name}_down"
-    moves = [("Position.x", "x"), ("Position.y", "z")]
-    return [
-        entity(under, tag(under), flat((-500, -500)), {
-            "grid2d.GridPos": {"grid": BOARD, "col": -90, "row": -90},
-            "nav2d.Cost": {"cost": 0, "columns": 2 * reach + 1, "rows": 2 * reach + 1}}),
-        *[entity(None, on(placed, under, f"transform2d.{field}", 0, **{"from": "planner", "from_field": f"build3d.Builder.{own}"}))
-          for field, own in moves],
-        entity(None, press(placed, f"{under}_1", 1)), entity(None, press(placed, f"{under}_2", 2)),
-        *[entity(None, add(f"{under}_1", under, f"transform2d.{field}", -reach)) for field, _ in moves],
-        entity(None, on(f"{under}_2", under, "grid2d.GridPos.from_position", 1)),
-        *[entity(None, on(down, under, f"transform2d.{field}", -500)) for field, _ in moves],
-        entity(None, press(down, f"{under}_2", 1)),
-    ]
+    return workers.stands_there(name, side, BOARD)
 
 
 # ------------------------------------------------------------------------------------- the rounds
 def wanted(kind):
     """What a store of the camp wears when others fill it too."""
-    return {**flat(DEPOT), "jobs.Demand": {}} if kind in STORED.values() else {}
+    return workers.wanted(DEPOT) if kind in STORED.values() else {}
 
 
 def places_of_work():
-    made = []
-    for trade, (kind, many, seconds, stands, _, _) in WORK.items():
-        made += [
-            entity(f"her_{trade}", tag(f"her_{trade}"), flat(stands), {
-                "reserve.Reserve": {"kind": kind, "amount": 0, "max": many},
-                "jobs.Workplace": {"trade": trade, "reach": 0.6, "bring": many, "priority": 1},
-                "production.Producer": {"recipe": f"by_her_{trade}", "drive": "jobs.Workplace.effort"}}, while_on("she_works")),
-            entity(None, {"production.Recipe": {"recipe": f"by_her_{trade}", "work": seconds}}),
-            entity(None, {"production.Ingredient": {"recipe": f"by_her_{trade}", "kind": kind, "amount": 1, "makes": True}}),
-        ]
-    return made
+    return [one for trade, (kind, many, seconds, stands, _, _) in WORK.items()
+            for one in workers.post(f"her_{trade}", trade, kind, many, seconds, stands, while_on("she_works"), recipe=f"by_her_{trade}")]
 
 
 def rounds(home):
     """Who does the rounds, and where it rests; she walks behind."""
     follows = ("she_enters", True, "house_over", True)
     return [
-        entity("maelle_way", tag("maelle_way"), flat(home), {
-            "nav2d.Walker": {"grid": BOARD, "speed": HURRIES}, "jobs.Worker": {"trade": "rest", "capacity": 5}}),
+        workers.way("maelle_way", BOARD, home, "rest", HURRIES),
         entity("her_place", tag("her_place"), flat(home), {"jobs.Workplace": {"reach": 0.6}}, while_on("she_works", True, "she_turns_in", True)),
         *places_of_work(),
         # Where it is, she goes; and it waits for her.
-        *[entity(None, bind(flat_axis, axis, "maelle_way", "maelle_spot", copy=True, rests=True), while_on(*follows))
-          for flat_axis, axis in ((FLAT_X, X), (FLAT_Y, Z))],
-        entity(None, bind("collision3d.Sensor.inside", SPEED, "maelle_spot", "maelle_way", out_low=CREEPS, out_high=HURRIES, rests=True),
-               while_on("held_still", True, "she_hangs", True)),
+        *workers.leads("maelle_way", "maelle_spot", while_on(*follows)),
+        workers.waits_for("maelle_way", "maelle_spot", while_on("held_still", True, "she_hangs", True), creeps=CREEPS, hurries=HURRIES),
         # Spoken to, she stops.
         entity(None, on("hold_still", "maelle", TO, 0), while_on("she_is_home")),
         entity(None, on("let_go", "maelle", TO, 1), while_on("she_is_home")),
@@ -186,7 +130,7 @@ def rounds(home):
 
 def spot():
     """What maelle_spot wears: it notices her when she is close enough behind."""
-    return {"terrain3d.OnGround": {"offset": maelle.TALL / 2}, "collision3d.Sphere": {"radius": AHEAD}, "collision3d.Sensor": {}}
+    return workers.spot(maelle.TALL, AHEAD)
 
 
 # --------------------------------------------------------------------------------- what one sees
@@ -391,6 +335,6 @@ def nights():
 def everything(start, at, home):
     built = [("beacon", 4.2), ("house", 6.2)]      # (what may be built several times: story.families)
     return [
-        *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *fish_rests(), *brought(), *nights(),
+        *workers.board(BOARD, WEST, NORTH, COLUMNS, ROWS, open_cells(solids(start, at))), *rounds(home), *gestures(), *props(), *asked(), *fish_rests(), *brought(), *nights(),
         *[one for name, side in built for one in stands_there(name, side)],
     ]

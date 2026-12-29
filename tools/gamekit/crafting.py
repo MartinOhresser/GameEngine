@@ -14,7 +14,10 @@ at once, and it starts over the next time. Cues are raised on the way for the so
 
 The left hand, open, holds what is worked; the right one, closed, strikes and brings. A game gives its own poses with
 hands=Hands(...)."""
+import math
 from dataclasses import dataclass, field, replace
+
+from .entities import entity, press, rgb, tag
 
 AXES = ("x", "y", "z", "yaw", "pitch", "roll")
 KEYS = 6  # that one tween2d.Track holds
@@ -382,3 +385,27 @@ class Raise:
 def scaled(held, by):
     """The same thing, larger or smaller in the hand."""
     return replace(held, scale=round(held.scale * by, 3))
+
+
+def effects(craftings, hands, heard=None, fov=60, eye="eye", chips=(0xC9C4BA, 0x7D786F), size=0.014, shake=0.06):
+    """What is seen and heard of all these Craftings while the hands work: chips fly at each strike, more when the striker breaks, and
+    the view shakes a little. heard: {what is done (strikes, breaks, joins, ties): (sound, variants, volume)}, each raised as craft_<it>.
+    fov is that of the camera, the hands being seen through their own."""
+    craftings = list(craftings)
+    wide = math.tan(math.radians(fov / 2)) / math.tan(math.radians(hands.fov / 2))
+    at = hands.struck
+    flying = lambda name, action, many, size: entity(name, tag(name), {
+        "transform3d.Position": {}, "fps3d.Carried": {"eye": eye, "x": round(at["x"] * wide, 3), "y": round((at["y"] + 0.06) * wide, 3), "z": -at["z"]},
+        "particles3d.Emitter": {"action": action, "burst": many, "rate": 0, "lifetime": 0.6, "speed": 1.3, "speed_spread": 0.7, "spread": 95, "gravity": 6,
+                                "size": size, "end_size": size * 0.6, "lands": False, "shape": 2, "spin": 500, **rgb(chips[0]), **rgb(chips[1], "end_")}})
+    made = [one for crafting in craftings for one in crafting.entities()]
+    for cue in ("strikes", "breaks", "joins", "ties"):
+        made += [entity(None, press(f"{crafting.name}_{cue}", f"craft_{cue}")) for crafting in craftings
+                 if any(action == f"{crafting.name}_{cue}" for _, action in crafting.cues)]
+        if cue in (heard or {}):
+            sound, variants, volume = heard[cue]
+            made.append(entity(f"heard_craft_{cue}", {"sound.Sound": {
+                "sound": sound, "action": f"craft_{cue}", "variants": variants, "volume": volume, "pitch_spread": 0.06}}))
+    return made + [flying("craft_chips", "craft_strikes", 9, size), flying("craft_shards", "craft_breaks", 16, round(size * 10 / 7, 4)),
+                   entity(None, {"camera3d.Shake": {"action": "craft_strikes", "amount": shake}}),
+                   entity(None, {"camera3d.Shake": {"action": "craft_breaks", "amount": 2 * shake}})]
