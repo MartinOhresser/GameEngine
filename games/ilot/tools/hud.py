@@ -6,6 +6,7 @@ import os
 
 import beginning
 import book
+import cook
 import ending
 import gestures
 import hands
@@ -32,7 +33,7 @@ class words:
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {"say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | cook.WORDS | hunger.WORDS | {"say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
@@ -196,7 +197,7 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("no_spit", "no_spit"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),

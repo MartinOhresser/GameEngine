@@ -1,17 +1,16 @@
-"""Fresh water, in games/ilot: the spring on the hill, where one drinks and pays for it (needs.belly), the pot of the wreck and
-the fire that makes it good to drink, the gourd that carries it, and later the canvas that catches the rain (days.py makes it
-fall) and the damp of the night. Nobody carries water but in the gourd.
+"""Fresh water, in games/ilot: the spring on the hill, where one drinks and pays for it (needs.belly), whatever one does; and the
+rain, the only good water, that leaves over a bowl catch (days.py makes it fall), with the damp of the night. One drinks there
+on the spot, or fills the gourd when it is in the hand: nobody carries water but in it.
 
-Flags that the screen reads too: has_pot, spring_found, pot_full, pot_ready, has_drunk, has_rainwater, barrel_full, has_gourd,
-gourd_raw; and the stock `gourd_water`, in sips."""
+Flags that the screen reads too: spring_found, has_rainwater, barrel_full, has_gourd, gourd_raw; and the stock `gourd_water`,
+in sips."""
 
 import math
 
 import atmosphere
 import make_island as isle
-import settle
-from kit import add, bind, entity, on, press, tag, there_while, watch, while_on, xyz
-from pieces import AMOUNT, flag, modelled, on_ground, piece, site, spend, stakes, usable
+from kit import add, bind, both, entity, on, press, tag, watch, while_on, xyz
+from pieces import AMOUNT, drawn, flag, modelled, on_ground, piece, site, spend, stakes
 
 SPRING = (-12.8, 33.0)              # on the side of the hill, 12 metres over the sea
 LEVEL = 11.4                        # how high the ground is made level around it
@@ -21,20 +20,9 @@ POURS = (FALL[0], LEVEL + 0.9, FALL[2])               # the middle of what falls
 SCALE = 1.3                         # that of its models, whose water lies 0.17 under the grass (models/age0_camp.py)
 WAY = [(4.0, 23.0), (-5.0, 29.0)]   # where the way up turns
 FOOT = (9.0, 20.5)                  # where the way leaves the beach
-A_GOURD, HOLDS = 3, {"pot": 6, "barrel": 7}     # sips
-DAMP = 2                            # those that a night leaves in the barrel, without rain
+A_GOURD, HOLDS = 3, 7               # sips, in the gourd and in the bowl of a rain collector
+DAMP = 2                            # those that a night leaves in that bowl, without rain
 SHORE = range(-50, 48, 4)           # along the beach, where the sea is tasted
-
-
-def pot(wreck):
-    """Thrown up by the sea, by the wreck."""
-    at = settle.by_the_wreck(wreck, -12, 7)
-    return [
-        entity("pot", on_ground(at, -0.02, lean=1), {
-            "transform3d.Rotation": {"yaw": 35}, "model3d.Model": {"model": "marmite_echouee"}, "collision3d.Sphere": {"radius": 0.8},
-            "interact3d.Usable": {"prompt": "do.pot", "action": "got_pot", "vanish": True}}),
-        flag("has_pot", "got_pot"),
-    ]
 
 
 def trail():
@@ -48,7 +36,7 @@ def trail():
 
 
 def spring():
-    """Water that comes out of the rock, into a pool: where the pot is filled, as often as one likes."""
+    """Water that comes out of the rock, into a pool: it never runs dry."""
     return [
         # A niche in the slope, for water lies flat, then the eight points of the relief around the pool, all at the same
         # height: its grass goes under the ground there (flush.py checks it). Then the pool, dug in the middle of them.
@@ -77,22 +65,16 @@ def spring():
         entity("spring_near", on_ground(SPRING), {
             "collision3d.Sphere": {"radius": 7}, "collision3d.Sensor": {"action": "spring_seen"}}),
         flag("spring_found", "spring_seen"),
-        # One drinks from the pool, and fills what one has where the water falls: first the pot, then the gourd.
-        at_water("drink", "drinks_spring", (POOL[0], LEVEL + 0.6, POOL[1]), None),
-        at_water("drink", "drinks_spring", POURS, 0.7, while_on("gourd_room", True, "pot_empty", True)),
-        at_water("fill", "fills_pot", POURS, 0.7, while_on("pot_empty")),
-        at_water("gourd", "fills_gourd_raw", POURS, 0.7, while_on("gourd_room", False, "pot_empty", True)),
-        # (what it is over the fire is another matter: boiling)
-        flag("pot_empty", "pot_empties", "fills_pot"),
-        *[entity(None, press(start, "pot_empties", 2)) for start in ("got_pot", "pot_taken")],
-        flag("pot_full", "fills_pot", "pot_on"), entity(None, press("fills_pot", "pot_filled")),
+        # One drinks there, wherever one looks at the water, or fills the gourd one holds (gourd).
+        *[at_water(prompt, action, at, size, while_on("dips_raw", held)) for at, size in (
+            ((SPRING[0] + 0.7, LEVEL + 0.6, SPRING[1]), (3.4, 0.4, 3.2)), (POURS, (1.2, 1.5, 1.2)))
+          for prompt, action, held in (("gourd", "fills_gourd_raw", False), ("drink", "drinks_spring", True))],
     ]
 
 
-def at_water(prompt, action, at, radius, *more):
-    """radius: None for the whole of the pool (above the stone that holds it: spring)."""
-    shape = {"collision3d.Sphere": {"radius": radius}} if radius else {"collision3d.Box": {"width": 2.4, "height": 0.4, "depth": 2.8}}
-    return entity(None, {"transform3d.Position": xyz(*at), **shape,
+def at_water(prompt, action, at, size, *more):
+    """Water to look at: a box of it, above the stone that holds it."""
+    return entity(None, {"transform3d.Position": xyz(*at), "collision3d.Box": dict(zip(("width", "height", "depth"), size)),
                          "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, *more)
 
 
@@ -108,56 +90,12 @@ def gourd():
         flag("gourd_raw", "fills_gourd_raw", "fills_clean"),
         *[entity(None, press(start, "gourd_to_clean", 2)) for start in ("gourd_takes", "fills_gourd_raw")],
         *[entity(None, press(start, "gourd_filled")) for start in ("fills_gourd_raw", "fills_clean")],
+        # In the hand it is dipped in the water one looks at; anywhere else, or full, one drinks there.
+        *both("dips_raw", "holds_gourd", "gourd_room"), *both("dips_clean", "holds_gourd", "gourd_wants"),
         entity(None, on("fills_gourd_raw", "gourd_water", AMOUNT, A_GOURD)), entity(None, on("fills_clean", "gourd_water", AMOUNT, 0), while_on("gourd_raw")),
         entity(None, press("drank_water", "raw_drunk"), while_on("gourd_raw")), entity(None, press("drinks_spring", "raw_drunk")),
-        *pours("pot"), flag("has_drunk", "drinks"), entity(None, press("drinks", "first_drink")),
         # The first thirst is over, whatever quenched it.
-        *[entity(None, press(start, "done_water", 60)) for start in ("drinks", "drinks_spring", "drank_water")],
-    ]
-
-
-def pours(source):
-    """The clean water that stands there: a sip of it, or what the gourd holds."""
-    kind = f"{source}_water"
-    return [
-        entity(kind, tag(kind), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": HOLDS[source]}}),
-        entity(None, spend(f"sips_{source}", kind, 1, "drinks")),
-        entity(None, press(f"fills_from_{source}", "fills_clean")),
-        flag(f"{source}_pours", f"{source}_tips", f"{source}_rights"),
-        entity(None, press(f"fills_from_{source}", f"{source}_tips", 2)), entity(None, press(f"{source}_tips", f"{source}_rights", 3)),
-        entity(None, {"reserve.Transfer": {"from": kind, "to": "gourd_water"}}, while_on(f"{source}_pours")),
-    ]
-
-
-def in_barrel(one):
-    """What of pours belongs to the barrel itself: there may be several, each with its own water."""
-    return any(part in one["components"] for part in ("reserve.Reserve", "reserve.Purchase", "reserve.Transfer"))
-
-
-def boiling(fire):
-    """The pot over the fire, for a stick."""
-    return [
-        # The fire is free while it burns well, and bears no spit: it has room for one of the two.
-        entity("fire_busy", tag("fire_busy"), {"toggle.Toggle": {"on": True, "turn_on": "fire_wanted", "off": "fire_free"}}),
-        *[entity(None, press(start, "fire_wanted")) for start in ("spit_set", "fire_sinks", "fire_out")],
-        *[entity(None, press(start, "fire_free"), while_on("has_spit", True)) for start in ("lights", "fire_saved")],
-        usable("boil", "boils", fire, while_on("pot_full", False, "fire_busy", True), height=0.6),
-        entity(None, spend("boils", "stick", 1, "pot_on", "no_wood")),
-        flag("pot_there", "pot_on", "pot_taken"),
-        flag("pot_raw", "pot_on", "boiled"),
-        *[entity(name, on_ground(fire, lean=1), {
-            "model3d.Model": {"model": "marmite"}, "model3d.Switch": {"on": True, "part": "eau", bubbles: "bouillons"}},
-            there_while("pot_there", False, "fire_lit", out)) for name, bubbles, out in (("pot_on_fire", "part2", False), ("pot_on_ashes", "off", True))],
-        # What is left before it boils, in seconds: they only go by over flames.
-        entity("pot_heats", tag("pot_heats"), {"reserve.Reserve": {"kind": "heat", "amount": 0, "fill": 0, "max": 4, "drain": 1, "empty_action": "boiled"}},
-               while_on("pot_raw", False, "fire_lit")), entity(None, on("pot_on", "pot_heats", AMOUNT, 4)),
-        # Good to drink, it waits there for whoever comes. Empty, one has the pot in hand again.
-        entity(None, on("boiled", "pot_water", AMOUNT, HOLDS["pot"])), flag("pot_ready", "pot_is_ready", "pot_taken"),
-        entity(None, press("boiled", "pot_is_ready", 2)),
-        usable("gourd", "fills_from_pot", fire, while_on("pot_ready", False, "gourd_wants"), height=0.9),
-        usable("drink", "sips_pot", fire, while_on("pot_ready", False, "gourd_wants", True), height=0.9),
-        entity(None, watch("pot_water", AMOUNT, "pot_dry", 0, 0, once=False), while_on("pot_ready")), entity(None, press("pot_dry", "pot_taken", 4)),
-        entity(None, on("pot_taken", "pot_water", AMOUNT, 0)),
+        *[entity(None, press(start, "done_water", 60)) for start in ("drinks", "drinks_spring", "drank_water", "drank_nut")],
     ]
 
 
@@ -172,10 +110,11 @@ def sea(start_z):
 
 # -------------------------------------------------------------------------------------- the rain
 def rainwater():
-    """A canvas on four poles, over a barrel."""
+    """Broad leaves held up by four poles, over a bowl."""
     part = {"transform3d.Position": {}}
-    return site("rainwater", (3.2, 3.2), 2, 4, [{"plank": 4}, {"leaf": 8, "rope": 2}], [
-        *stakes(1.4, 1.4), modelled("boards", "tas_planches_b", 1, 1),
+    frame, scale = drawn("tas_batons_b", ("bois_flotte_a", 1))
+    return site("rainwater", (3.2, 3.2), 2, 4, [{"stick": 6}, {"leaf": 8, "rope": 2}], [
+        *stakes(1.4, 1.4), modelled("poles", frame, 1, 1, scale=scale),
         entity("catcher", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
             "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},
@@ -184,9 +123,11 @@ def rainwater():
             "collision3d.Capsule": {"radius": 0.45, "height": 1.0}, "collision3d.Solid": {}}),
         *[entity(None, part, {
             "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Sphere": {"radius": 0.9},
-            "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, while_on("barrel_full", False, "gourd_wants", inverse))
+            "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, while_on("barrel_full", False, "dips_clean", inverse))
           for prompt, action, inverse in (("gourd", "fills_from_barrel", False), ("drink", "sips_barrel", True))],
-        *[one for one in pours("barrel") if in_barrel(one)], *atmosphere.barrel(),
+        entity("barrel_water", tag("barrel_water"), {"reserve.Reserve": {"kind": "barrel_water", "amount": 0, "max": HOLDS}}),
+        entity(None, spend("sips_barrel", "barrel_water", 1, "drinks")),
+        entity(None, {"reserve.Transfer": {"from": "barrel_water", "to": "gourd_water"}}, while_on("barrel_pours")), *atmosphere.barrel(),
     ], "rainwater_built")
 
 
@@ -195,11 +136,14 @@ def collecting():
     return [
         flag("rainwater_up", "rainwater_built", "rainwater_down"), flag("barrel_full", "barrel_holds", "barrel_dry"),
         entity(None, watch("barrel_water", AMOUNT, "barrel_holds", 1, once=False)), entity(None, watch("barrel_water", AMOUNT, "barrel_dry", 0, 0, once=False)),
-        entity(None, add("barrel_fills", "barrel_water", AMOUNT, HOLDS["barrel"]), while_on("rainwater_up")),
+        entity(None, add("barrel_fills", "barrel_water", AMOUNT, HOLDS), while_on("rainwater_up")),
         entity(None, add("morning_comes", "barrel_water", AMOUNT, DAMP), while_on("rainwater_up")),
-        entity(None, press("rainwater_down", "barrel_dry")), *[one for one in pours("barrel") if not in_barrel(one)],
+        entity(None, press("rainwater_down", "barrel_dry")),
+        # What the gourd holds of it, tipped in for as long as it takes.
+        entity(None, press("fills_from_barrel", "fills_clean")), flag("barrel_pours", "barrel_tips", "barrel_rights"),
+        entity(None, press("fills_from_barrel", "barrel_tips", 2)), entity(None, press("barrel_tips", "barrel_rights", 3)),
     ]
 
 
-def everything(wreck, camp_z):
-    return [*pot(wreck), *trail(), *spring(), *gourd(), *sea(camp_z)]
+def everything(camp_z):
+    return [*trail(), *spring(), *gourd(), *sea(camp_z)]

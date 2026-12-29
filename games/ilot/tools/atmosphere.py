@@ -1,5 +1,5 @@
 """What is heard and what moves in games/ilot, over what the story does: the ground under the feet, the birds, the
-storm that gathers, breaks and clears, the spring and the pot, the wreck that comes apart, the works that go up.
+storm that gathers, breaks and clears, the spring, the wreck that comes apart, the works that go up.
 
 The light of every hour is games/ile3d/tools/ambiance.py's; when it rains is days.py's (rain_comes, rain_falls,
 rain_stops); how loud a sound is at volume 1 is make_sounds.py's.
@@ -286,25 +286,21 @@ def lightning():
     return made
 
 
-# ------------------------------------------------------------------------------ the fire and the pot
+# ------------------------------------------------------------------------------ the fire
 def hearth(at):
-    """The fire under the rain steams and hisses; the pot over it boils."""
+    """The fire under the rain steams and hisses."""
     steam = {"shape": 4, "lifetime": 1.8, "speed": 1.0, "speed_spread": 0.3, "spread": 16, "area_x": 0.4, "area_z": 0.4, "size": 0.14,
              "end_size": 0.75, "size_spread": 0.35, "appear": 0.2, "vanish": 0.3, "wind": 0.5, "wander": 0.2, "opacity": 0.3,
              "opacity_end": 0.0, **rgb(0xE4E6EA), **rgb(0xC4C8D0, "end_")}
-    boils = there_while("pot_there", False, "fire_lit")
     return [
         entity("fire_steams", tag("fire_steams"), on_ground(at, 0.5), {"particles3d.Emitter": {"rate": 0, **steam, "end_size": 1.1}}, while_on("fire_lit")),
         follows("steam", "fire_steams", "particles3d.Emitter.rate", 0, 16, "weather", low=0.4),
         entity("fire_hisses", on_ground(at, 0.5), again("quench", 4.3, 1, 0.35, 1.0, 1.25, 0.2), from_there(1.5, 14), while_on("raining", False, "fire_lit")),
-        entity("pot_steams", on_ground(at, 0.95), {"particles3d.Emitter": {"rate": 15, **steam, "area_x": 0.22, "area_z": 0.22}}, boils),
-        entity("pot_boils", on_ground(at, 0.8), {"sound.Loop": {"sound": "boil", "fade": 1.2}}, from_there(2, 15), boils),
-        once("pot_1", "pot_on", 3, 0.8), once("pot_1", "pot_taken", 3, 0.6),
     ]
 
 
 def spring(at, foot):
-    """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the pot that fills."""
+    """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the gourd that fills."""
     foot = {"transform3d.Position": xyz(*foot)}
     drops = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
     follows_day, keys = ambiance.by_the_hour("butterflies", lambda night: {"particles3d__Emitter": {"rate": 0.7 * (1 - night)}})
@@ -313,18 +309,17 @@ def spring(at, foot):
             "rate": 34, "lifetime": 0.45, "speed": 1.0, "speed_spread": 0.5, "spread": 110, "area_x": 0.1, "area_z": 0.1, "size": 0.03,
             "end_size": 0.015, "opacity": 0.8, "opacity_end": 0.5, "reach": 40, "max": 30, **drops}}),
         entity("spring_splash", foot, {"particles3d.Emitter": {
-            "action": "fills_pot", "burst": 45, "rate": 0, "lifetime": 0.6, "speed": 1.9, "speed_spread": 0.9, "spread": 100, "area_x": 0.15, "area_z": 0.15, "size": 0.032,
+            "action": "fills_gourd_raw", "burst": 45, "rate": 0, "lifetime": 0.6, "speed": 1.9, "speed_spread": 0.9, "spread": 100, "area_x": 0.15, "area_z": 0.15, "size": 0.032,
             "end_size": 0.02, **drops}}),
         entity("butterflies", on_ground(at, 1.0), {"particles3d.Emitter": {
             "rate": 0.7, "lifetime": 9, "lifetime_spread": 2, "speed": 0.35, "speed_spread": 0.2, "spread": 360, "wander": 1.6, "area_x": 6, "area_y": 1,
             "area_z": 6, "size": 0.1, "end_size": 0.1, "shape": 3, "spin": 900, "max": 10, "reach": 45, **rgb(0xFFD65A), **rgb(0xFF9E4A, "end_")}},
             {part.replace("__", "."): fields for part, fields in follows_day.items()}), *keys,
-        once("pot_fill_1", "fills_pot", 2, 1),
     ]
 
 
 def barrel():
-    """While it rains, the drops that leap on the canvas, and those that fall into the barrel. Parts of the rain collector."""
+    """While it rains, the drops that leap on the leaves, and those that fall into the bowl. Parts of the rain collector."""
     part, runs = {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 1.35, 0)}, while_on("raining", False, "rainwater_up")
     return [
         entity("leaps_on_canvas", part, {"particles3d.Emitter": {

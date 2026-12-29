@@ -368,10 +368,10 @@
     {
       "components": {
         "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.5},
-        "collision3d.Sphere": {"radius": 0.65},
-        "interact3d.Usable": {"prompt": "do.put_spit", "action": "puts_spit_4"},
-        "toggle.ActiveBy": {"toggle": "holds_spit", "also": "hearth_taken_4", "also_inverse": true},
+        "terrain3d.OnGround": {"offset": 0.45},
+        "collision3d.Sphere": {"radius": 0.75},
+        "interact3d.Usable": {"prompt": "do.lay_fish", "action": "no_spit"},
+        "toggle.ActiveBy": {"toggle": "spit_misses_4", "also": "holds_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -379,10 +379,21 @@
     {
       "components": {
         "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.4},
-        "collision3d.Sphere": {"radius": 0.6},
-        "interact3d.Usable": {"prompt": "do.grill", "action": "grill_4"},
-        "toggle.ActiveBy": {"toggle": "can_grill_4", "also": "holds_fish"},
+        "terrain3d.OnGround": {"offset": 0.45},
+        "collision3d.Sphere": {"radius": 0.75},
+        "interact3d.Usable": {"prompt": "do.lay_fish", "action": "lays_fish_4"},
+        "toggle.ActiveBy": {"toggle": "fish_wanted_4", "also": "holds_fish"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.45},
+        "collision3d.Sphere": {"radius": 0.75},
+        "interact3d.Usable": {"prompt": "do.lay_shell", "action": "lays_shell_4"},
+        "toggle.ActiveBy": {"toggle": "shell_wanted_4", "also": "holds_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -413,104 +424,6 @@
           "end_blue": 10
         },
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.25},
-        "collision3d.Sphere": {"radius": 0.5},
-        "interact3d.Usable": {"prompt": "do.eat_shell", "action": "opens_shell_4"},
-        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "holds_shell"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "shell_chips",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.7},
-        "particles3d.Emitter": {
-          "action": "shell_opened_4",
-          "burst": 14,
-          "rate": 0,
-          "lifetime": 0.6,
-          "speed": 2.2,
-          "speed_spread": 1,
-          "spread": 110,
-          "gravity": 9,
-          "size": 0.03,
-          "end_size": 0.015,
-          "red": 246,
-          "green": 227,
-          "blue": 212,
-          "end_red": 217,
-          "end_green": 167,
-          "end_blue": 142
-        },
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.6},
-        "collision3d.Sphere": {"radius": 0.8},
-        "interact3d.Usable": {"prompt": "do.boil", "action": "boils_4"},
-        "toggle.ActiveBy": {"toggle": "pot_full", "also": "fire_busy_4", "also_inverse": true},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "pot_on_fire",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.0, "lean": 1},
-        "model3d.Model": {"model": "marmite"},
-        "model3d.Switch": {"on": true, "part": "eau", "part2": "bouillons"},
-        "toggle.ActiveBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "toggle.ShownBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "pot_on_ashes",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.0, "lean": 1},
-        "model3d.Model": {"model": "marmite"},
-        "model3d.Switch": {"on": true, "part": "eau", "off": "bouillons"},
-        "toggle.ActiveBy": {"toggle": "pot_there_4", "also": "fire_lit_4", "also_inverse": true},
-        "toggle.ShownBy": {"toggle": "pot_there_4", "also": "fire_lit_4", "also_inverse": true},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.9},
-        "collision3d.Sphere": {"radius": 0.8},
-        "interact3d.Usable": {"prompt": "do.gourd", "action": "fills_from_pot"},
-        "toggle.ActiveBy": {"toggle": "pot_ready_4", "also": "gourd_wants"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.9},
-        "collision3d.Sphere": {"radius": 0.8},
-        "interact3d.Usable": {"prompt": "do.drink", "action": "sips_pot"},
-        "toggle.ActiveBy": {"toggle": "pot_ready_4", "also": "gourd_wants", "also_inverse": true},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
       }
     },
     {
@@ -762,57 +675,6 @@
       }
     },
     {
-      "name": "pot_steams",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.95},
-        "particles3d.Emitter": {
-          "rate": 15,
-          "shape": 4,
-          "lifetime": 1.8,
-          "speed": 1.0,
-          "speed_spread": 0.3,
-          "spread": 16,
-          "area_x": 0.22,
-          "area_z": 0.22,
-          "size": 0.14,
-          "end_size": 0.75,
-          "size_spread": 0.35,
-          "appear": 0.2,
-          "vanish": 0.3,
-          "wind": 0.5,
-          "wander": 0.2,
-          "opacity": 0.3,
-          "opacity_end": 0.0,
-          "red": 228,
-          "green": 230,
-          "blue": 234,
-          "end_red": 196,
-          "end_green": 200,
-          "end_blue": 208
-        },
-        "toggle.ActiveBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "toggle.ShownBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "pot_boils",
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.8},
-        "sound.Loop": {"sound": "boil", "fade": 1.2},
-        "sound3d.Source": {"full": 2, "reach": 15},
-        "toggle.ActiveBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "toggle.ShownBy": {"toggle": "pot_there_4", "also": "fire_lit_4"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Hidden": {},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
       "name": "wake_by_the_fire",
       "components": {
         "transform3d.Position": {},
@@ -820,17 +682,6 @@
         "checkpoint.Spot": {"rank": 1},
         "toggle.ActiveBy": {"toggle": "fire_lit_4"},
         "transform3d.Attach": {"x": 1.6, "y": 0, "z": 1.0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": -0.35},
-        "collision3d.Sphere": {"radius": 1.05},
-        "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"},
-        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "may_eat"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
     },
@@ -850,6 +701,7 @@
       }
     },
     {
+      "name": "spit",
       "components": {
         "transform3d.Position": {},
         "toggle.ActiveBy": {"toggle": "has_spit_4"},
@@ -860,38 +712,38 @@
       }
     },
     {
-      "name": "spit_fish_1_4",
+      "name": "raw_fish_1_4",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "yaw": -14},
-        "tag.Tag": {"tag": "spit_fish_1_4"},
-        "model3d.Model": {"model": "dorade_broche_crue"},
-        "toggle.ActiveBy": {"toggle": "on_spit_1_4", "also": "done_1_4", "also_inverse": true},
-        "toggle.ShownBy": {"toggle": "on_spit_1_4", "also": "done_1_4", "also_inverse": true},
+        "transform3d.Attach": {"x": 0.243, "y": 0.915, "z": 0.06, "yaw": -14},
+        "tag.Tag": {"tag": "raw_fish_1_4"},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 1},
+        "toggle.ActiveBy": {"toggle": "lies_fish_1_4", "also": "done_fish_1_4", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "lies_fish_1_4", "also": "done_fish_1_4", "also_inverse": true},
         "transform2d.Hidden": {}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "yaw": -14},
-        "model3d.Model": {"model": "dorade_broche_doree"},
-        "toggle.ActiveBy": {"toggle": "done_1_4"},
-        "toggle.ShownBy": {"toggle": "done_1_4"},
+        "transform3d.Attach": {"x": 0.243, "y": 0.915, "z": 0.06, "yaw": -14},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 1},
+        "toggle.ActiveBy": {"toggle": "done_fish_1_4"},
+        "toggle.ShownBy": {"toggle": "done_fish_1_4"},
         "transform2d.Hidden": {}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.25, "y": 1.015, "z": 0, "yaw": -14},
+        "transform3d.Attach": {"x": 0.243, "y": 1.015, "z": 0.06, "yaw": -14},
         "particles3d.Emitter": {
-          "rate": 0,
+          "rate": 7,
           "lifetime": 1.8,
           "speed": 0.6,
           "spread": 14,
-          "size": 0.12,
-          "end_size": 0.42,
+          "size": 0.08,
+          "end_size": 0.32,
           "size_spread": 0.35,
           "wind": 0.4,
           "wander": 0.2,
@@ -907,61 +759,105 @@
           "end_green": 196,
           "end_blue": 194
         },
+        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "lies_fish_1_4"},
+        "toggle.ShownBy": {"toggle": "fire_lit_4", "also": "lies_fish_1_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.243, "y": 0.965, "z": 0.06, "yaw": -14},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {
+          "prompt": "do.take_cooked",
+          "action": "takes_fish_1_4",
+          "source": "cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.5,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "done_fish_1_4"}
+      }
+    },
+    {
+      "components": {
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
-          "target": "particles3d.Emitter.rate",
-          "from": "cooks_1_4",
-          "low": 16.25,
+          "target": "model3d.Model.red",
+          "from": "left_fish_1_4",
+          "onto": "raw_fish_1_4",
+          "low": 21.25,
           "high": 0,
-          "out_high": 18
-        },
-        "toggle.ActiveBy": {"toggle": "on_spit_1_4", "also": "fire_lit_4"},
-        "toggle.ShownBy": {"toggle": "on_spit_1_4", "also": "fire_lit_4"},
+          "out_low": 255,
+          "out_high": 226
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.green",
+          "from": "left_fish_1_4",
+          "onto": "raw_fish_1_4",
+          "low": 21.25,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 178
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.blue",
+          "from": "left_fish_1_4",
+          "onto": "raw_fish_1_4",
+          "low": 21.25,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 132
+        }
+      }
+    },
+    {
+      "name": "raw_fish_2_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.243, "y": 0.915, "z": -0.06, "yaw": -14},
+        "tag.Tag": {"tag": "raw_fish_2_4"},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 1},
+        "toggle.ActiveBy": {"toggle": "lies_fish_2_4", "also": "done_fish_2_4", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "lies_fish_2_4", "also": "done_fish_2_4", "also_inverse": true},
         "transform2d.Hidden": {}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "yaw": -14},
-        "collision3d.Sphere": {"radius": 0.3},
-        "interact3d.Usable": {"prompt": "do.eat", "action": "eats_1_4"},
-        "toggle.ActiveBy": {"toggle": "done_1_4"}
-      }
-    },
-    {
-      "name": "spit_fish_2_4",
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "yaw": -14},
-        "tag.Tag": {"tag": "spit_fish_2_4"},
-        "model3d.Model": {"model": "dorade_broche_crue"},
-        "toggle.ActiveBy": {"toggle": "on_spit_2_4", "also": "done_2_4", "also_inverse": true},
-        "toggle.ShownBy": {"toggle": "on_spit_2_4", "also": "done_2_4", "also_inverse": true},
+        "transform3d.Attach": {"x": -0.243, "y": 0.915, "z": -0.06, "yaw": -14},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 1},
+        "toggle.ActiveBy": {"toggle": "done_fish_2_4"},
+        "toggle.ShownBy": {"toggle": "done_fish_2_4"},
         "transform2d.Hidden": {}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "yaw": -14},
-        "model3d.Model": {"model": "dorade_broche_doree"},
-        "toggle.ActiveBy": {"toggle": "done_2_4"},
-        "toggle.ShownBy": {"toggle": "done_2_4"},
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.25, "y": 1.015, "z": 0, "yaw": -14},
+        "transform3d.Attach": {"x": -0.243, "y": 1.015, "z": -0.06, "yaw": -14},
         "particles3d.Emitter": {
-          "rate": 0,
+          "rate": 7,
           "lifetime": 1.8,
           "speed": 0.6,
           "spread": 14,
-          "size": 0.12,
-          "end_size": 0.42,
+          "size": 0.08,
+          "end_size": 0.32,
           "size_spread": 0.35,
           "wind": 0.4,
           "wander": 0.2,
@@ -977,26 +873,412 @@
           "end_green": 196,
           "end_blue": 194
         },
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "target": "particles3d.Emitter.rate",
-          "from": "cooks_2_4",
-          "low": 16.25,
-          "high": 0,
-          "out_high": 18
-        },
-        "toggle.ActiveBy": {"toggle": "on_spit_2_4", "also": "fire_lit_4"},
-        "toggle.ShownBy": {"toggle": "on_spit_2_4", "also": "fire_lit_4"},
+        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "lies_fish_2_4"},
+        "toggle.ShownBy": {"toggle": "fire_lit_4", "also": "lies_fish_2_4"},
         "transform2d.Hidden": {}
       }
     },
     {
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "yaw": -14},
+        "transform3d.Attach": {"x": -0.243, "y": 0.965, "z": -0.06, "yaw": -14},
         "collision3d.Sphere": {"radius": 0.3},
-        "interact3d.Usable": {"prompt": "do.eat", "action": "eats_2_4"},
-        "toggle.ActiveBy": {"toggle": "done_2_4"}
+        "interact3d.Usable": {
+          "prompt": "do.take_cooked",
+          "action": "takes_fish_2_4",
+          "source": "cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.5,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "done_fish_2_4"}
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.red",
+          "from": "left_fish_2_4",
+          "onto": "raw_fish_2_4",
+          "low": 21.25,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 226
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.green",
+          "from": "left_fish_2_4",
+          "onto": "raw_fish_2_4",
+          "low": 21.25,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 178
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.blue",
+          "from": "left_fish_2_4",
+          "onto": "raw_fish_2_4",
+          "low": 21.25,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 132
+        }
+      }
+    },
+    {
+      "name": "raw_shell_1_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.262, "y": 0.19, "z": 0.562, "yaw": 115},
+        "tag.Tag": {"tag": "raw_shell_1_4"},
+        "model3d.Model": {"model": "coquillage_b", "scale": 1.6},
+        "toggle.ActiveBy": {"toggle": "lies_shell_1_4", "also": "done_shell_1_4", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "lies_shell_1_4", "also": "done_shell_1_4", "also_inverse": true},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.262, "y": 0.19, "z": 0.562, "yaw": 115},
+        "model3d.Model": {"model": "coquillage_a", "scale": 1.3},
+        "toggle.ActiveBy": {"toggle": "done_shell_1_4"},
+        "toggle.ShownBy": {"toggle": "done_shell_1_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.262, "y": 0.29, "z": 0.562, "yaw": 115},
+        "particles3d.Emitter": {
+          "rate": 7,
+          "lifetime": 1.8,
+          "speed": 0.6,
+          "spread": 14,
+          "size": 0.08,
+          "end_size": 0.32,
+          "size_spread": 0.35,
+          "wind": 0.4,
+          "wander": 0.2,
+          "shape": 4,
+          "appear": 0.2,
+          "vanish": 0.2,
+          "opacity": 0.2,
+          "opacity_end": 0.0,
+          "red": 232,
+          "green": 226,
+          "blue": 218,
+          "end_red": 200,
+          "end_green": 196,
+          "end_blue": 194
+        },
+        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "lies_shell_1_4"},
+        "toggle.ShownBy": {"toggle": "fire_lit_4", "also": "lies_shell_1_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.262, "y": 0.24, "z": 0.562, "yaw": 115},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {
+          "prompt": "do.take_shell_cooked",
+          "action": "takes_shell_1_4",
+          "source": "shell_cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.1,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "done_shell_1_4"}
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.red",
+          "from": "left_shell_1_4",
+          "onto": "raw_shell_1_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 214
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.green",
+          "from": "left_shell_1_4",
+          "onto": "raw_shell_1_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 160
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.blue",
+          "from": "left_shell_1_4",
+          "onto": "raw_shell_1_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 120
+        }
+      }
+    },
+    {
+      "name": "raw_shell_2_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.31, "y": 0.19, "z": -0.537, "yaw": 240},
+        "tag.Tag": {"tag": "raw_shell_2_4"},
+        "model3d.Model": {"model": "coquillage_b", "scale": 1.6},
+        "toggle.ActiveBy": {"toggle": "lies_shell_2_4", "also": "done_shell_2_4", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "lies_shell_2_4", "also": "done_shell_2_4", "also_inverse": true},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.31, "y": 0.19, "z": -0.537, "yaw": 240},
+        "model3d.Model": {"model": "coquillage_a", "scale": 1.3},
+        "toggle.ActiveBy": {"toggle": "done_shell_2_4"},
+        "toggle.ShownBy": {"toggle": "done_shell_2_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.31, "y": 0.29, "z": -0.537, "yaw": 240},
+        "particles3d.Emitter": {
+          "rate": 7,
+          "lifetime": 1.8,
+          "speed": 0.6,
+          "spread": 14,
+          "size": 0.08,
+          "end_size": 0.32,
+          "size_spread": 0.35,
+          "wind": 0.4,
+          "wander": 0.2,
+          "shape": 4,
+          "appear": 0.2,
+          "vanish": 0.2,
+          "opacity": 0.2,
+          "opacity_end": 0.0,
+          "red": 232,
+          "green": 226,
+          "blue": 218,
+          "end_red": 200,
+          "end_green": 196,
+          "end_blue": 194
+        },
+        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "lies_shell_2_4"},
+        "toggle.ShownBy": {"toggle": "fire_lit_4", "also": "lies_shell_2_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.31, "y": 0.24, "z": -0.537, "yaw": 240},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {
+          "prompt": "do.take_shell_cooked",
+          "action": "takes_shell_2_4",
+          "source": "shell_cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.1,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "done_shell_2_4"}
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.red",
+          "from": "left_shell_2_4",
+          "onto": "raw_shell_2_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 214
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.green",
+          "from": "left_shell_2_4",
+          "onto": "raw_shell_2_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 160
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.blue",
+          "from": "left_shell_2_4",
+          "onto": "raw_shell_2_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 120
+        }
+      }
+    },
+    {
+      "name": "raw_shell_3_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.62, "y": 0.19, "z": -0.0, "yaw": 360},
+        "tag.Tag": {"tag": "raw_shell_3_4"},
+        "model3d.Model": {"model": "coquillage_b", "scale": 1.6},
+        "toggle.ActiveBy": {"toggle": "lies_shell_3_4", "also": "done_shell_3_4", "also_inverse": true},
+        "toggle.ShownBy": {"toggle": "lies_shell_3_4", "also": "done_shell_3_4", "also_inverse": true},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.62, "y": 0.19, "z": -0.0, "yaw": 360},
+        "model3d.Model": {"model": "coquillage_a", "scale": 1.3},
+        "toggle.ActiveBy": {"toggle": "done_shell_3_4"},
+        "toggle.ShownBy": {"toggle": "done_shell_3_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.62, "y": 0.29, "z": -0.0, "yaw": 360},
+        "particles3d.Emitter": {
+          "rate": 7,
+          "lifetime": 1.8,
+          "speed": 0.6,
+          "spread": 14,
+          "size": 0.08,
+          "end_size": 0.32,
+          "size_spread": 0.35,
+          "wind": 0.4,
+          "wander": 0.2,
+          "shape": 4,
+          "appear": 0.2,
+          "vanish": 0.2,
+          "opacity": 0.2,
+          "opacity_end": 0.0,
+          "red": 232,
+          "green": 226,
+          "blue": 218,
+          "end_red": 200,
+          "end_green": 196,
+          "end_blue": 194
+        },
+        "toggle.ActiveBy": {"toggle": "fire_lit_4", "also": "lies_shell_3_4"},
+        "toggle.ShownBy": {"toggle": "fire_lit_4", "also": "lies_shell_3_4"},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.62, "y": 0.24, "z": -0.0, "yaw": 360},
+        "collision3d.Sphere": {"radius": 0.3},
+        "interact3d.Usable": {
+          "prompt": "do.take_shell_cooked",
+          "action": "takes_shell_3_4",
+          "source": "shell_cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.1,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "done_shell_3_4"}
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.red",
+          "from": "left_shell_3_4",
+          "onto": "raw_shell_3_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 214
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.green",
+          "from": "left_shell_3_4",
+          "onto": "raw_shell_3_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 160
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "model3d.Model.blue",
+          "from": "left_shell_3_4",
+          "onto": "raw_shell_3_4",
+          "low": 10.2,
+          "high": 0,
+          "out_low": 255,
+          "out_high": 120
+        }
       }
     },
     {

@@ -155,7 +155,6 @@ def hands_heard():
     heard_once = [
         *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
         ("got_coconut", "take_fruit_1", 3, 1),
-        ("got_pot", "put_stone_1", 3, 0.8), ("pot_on", "sizzle", 1, 0.25),
         ("drinks", "drink_1", 2, 1), ("gourd_made", "knap_1", 2, 0.7), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
         ("fire_sinks", "quench", 1, 0.5), ("fire_dies", "quench", 1, 1), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
         ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8),
@@ -204,7 +203,7 @@ def written_scene(name, entities):
 
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
-TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
+TAKES_GROUND = {"crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
                 "her_basket": (0.7, 0.7)}
 
 
@@ -390,7 +389,7 @@ def manifest(entities, prefabs):
             "lottery": ["sea"], "phase": hands.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone"], "stat": stats(data), "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
-            "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
+            "model_part": ["allume", "eteint", "rames_rangees", "eau", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
@@ -407,7 +406,7 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), hunger.sack_prefab(), *hunger.nut(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)
