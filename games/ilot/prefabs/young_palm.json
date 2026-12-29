@@ -196,7 +196,7 @@
           "source": "wood",
           "field": "reserve.Reserve.amount",
           "value": 2,
-          "needs": 16,
+          "needs": 8,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"
@@ -222,7 +222,7 @@
           "source": "wood",
           "field": "reserve.Reserve.amount",
           "value": 2,
-          "needs": 16,
+          "needs": 8,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"
@@ -248,7 +248,7 @@
           "source": "wood",
           "field": "reserve.Reserve.amount",
           "value": 2,
-          "needs": 16,
+          "needs": 8,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"
@@ -377,7 +377,7 @@
           "source": "leaf",
           "field": "reserve.Reserve.amount",
           "value": 8,
-          "needs": 4.0,
+          "needs": 2.0,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"

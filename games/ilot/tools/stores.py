@@ -13,7 +13,7 @@ import tasks
 from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
-STRONG = 40                         # kilos one can carry
+STRONG = 50                         # kilos one can carry
 CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")

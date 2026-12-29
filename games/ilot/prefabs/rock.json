@@ -45,7 +45,7 @@
           "source": "stone",
           "field": "reserve.Reserve.amount",
           "value": 4,
-          "needs": 12,
+          "needs": 8,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"
@@ -71,7 +71,7 @@
           "source": "stone",
           "field": "reserve.Reserve.amount",
           "value": 4,
-          "needs": 12,
+          "needs": 8,
           "needs_field": "reserve.Load.free",
           "needs_from": "carried",
           "refused_action": "too_loaded"

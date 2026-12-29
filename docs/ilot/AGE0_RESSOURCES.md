@@ -2,6 +2,45 @@
 
 Retours de Martin après son test complet de l'âge 0 (28 décembre 2026), et ses réponses à nos questions. **Quand cette page contredit [AGE0_LIBRE.md](AGE0_LIBRE.md), [AGES.md](AGES.md) ou [DECISIONS.md](DECISIONS.md), c'est elle qui compte.** Les règles marquées *(réglage)* sont des valeurs de départ choisies par nous, à ajuster en jouant.
 
+## Retours du 29 décembre 2026 : tout passe par la main, l'eau et la nourriture simplifiées
+
+Martin a rejoué l'âge 0 (« le jeu est vraiment assez bien ») et change ces règles. **Quand cette partie contredit le reste de la page, c'est elle qui compte.** *(réglage)* : valeur choisie par nous.
+
+### Poids
+- On porte **50 kg**. Rondin 4, planche 2, pierre 2, noix de coco 1, poisson 0,5, bâton 0,5, corde 0,5, feuille 0,25 *(réglage)*. Les coûts des ouvrages ne changent pas.
+- **Sac à dos** : une recette des utilitaires, faite de cordes (6 *(réglage)*). Il porte la limite à 70 kg *(réglage)*. Un seul, qu'on garde sur soi.
+
+### Tout passe par la main
+- **La molette fait défiler tout ce qu'on porte** : outils, gourde, nourriture, matériaux. Ce qu'on choisit apparaît dans la main. Il n'y a toujours pas d'écran d'inventaire.
+- **R jette par terre** ce qu'on tient : un appui, une unité ; un appui long, tout le tas *(réglage)*. Ce qui est par terre se ramasse à nouveau.
+- **F annule** : le plan, le chantier pas encore commencé, et fait débarquer. R ne sert plus à cela.
+- **Le clic gauche se sert de ce qu'on tient** : frapper avec un outil, boire à la gourde, manger un aliment. **La touche C disparaît.**
+- Pendant qu'on place un plan, la molette tourne le plan, comme aujourd'hui.
+
+### L'eau
+- **La marmite disparaît** du jeu, avec l'eau à faire bouillir et tout ce qui va avec (recettes, textes, touches, sons, robot).
+- **L'eau de la source rend toujours malade. Seule l'eau de pluie est saine**, celle du récupérateur.
+- **La gourde se remplit quand on la tient en main**, à la source comme au récupérateur. Sans elle, on boit sur place.
+- Le **récupérateur** s'ouvre dès qu'on sait faire une corde, sans attendre Maëlle ni l'établi : des bâtons, des feuilles et des cordes *(réglage : 6, 8 et 2)*. C'est la seule eau saine : il ne doit pas venir tard.
+- Plus tard dans les âges, un ouvrage à la source pourra purifier son eau sur place.
+
+### Manger
+- **On mange n'importe où ce qu'on tient en main** : plus besoin d'être au camp. La souche où l'on s'asseyait pour manger disparaît.
+- **Près d'un feu allumé, un poisson ou un coquillage cru tenu en main peut aussi se poser sur le feu.** Cuit, on le reprend en main. Cru, il nourrit peu ; cuit, il nourrit bien.
+- **Noix de coco** : entière, elle ne se mange pas, et le personnage le dit. On la jette par terre, **un coup de hachette l'ouvre**, on la ramasse et on la mange. Celles qui sont déjà par terre s'ouvrent pareil.
+- **Se rangent au stock** : noix de coco entières et poisson séché. **Ne se rangent pas** : poisson cru ou cuit, coquillages crus ou cuits, noix de coco ouvertes. Le jeu répond : « Ce ne sont pas des aliments qui se gardent longtemps. »
+
+### L'établi et la scie
+- On **pose un rondin** sur l'établi, puis on le **scie** : cela prend quelques coups de scie *(réglage : environ 5 secondes)*, et les planches tombent en tas à côté.
+- Il faut une **scie**, un outil comme les autres (elle s'use) : bois, pierre taillée et corde *(réglage : 2 bâtons, 2 pierres, 1 corde)*. Rien de métallique.
+- La scie en main, avec des rondins sur soi, on pose le suivant sans changer d'objet *(réglage)*.
+
+### Le stock commun
+- **Un seul endroit, à l'intérieur du meilleur logement** : maison en pierre, sinon cabane, sinon abri. À niveau égal, le premier construit. **La cabane de Maëlle ne compte pas.**
+- Quand on bâtit mieux, tout y passe tout seul ; quand on détruit ce logement, tout passe au suivant. Rien ne se voit à deux endroits.
+- Les tas sont contre les murs, sans gêner le lit ni la porte.
+- **Plus de paniers** : rien n'apparaît que le joueur n'a pas fabriqué. Cela vaut aussi pour ce que porte Maëlle, et pour toute la suite.
+
 ## Ce qu'on a appris
 
 Il a tout construit, puis il est resté bloqué, sans but : le grand feu attendait cinq choses sans le dire. Les ressources étaient comptées juste pour chaque ouvrage, dans l'ordre prévu : le carnet se lisait comme une liste de quêtes. Rien ne pressait, ni la faim ni la soif.

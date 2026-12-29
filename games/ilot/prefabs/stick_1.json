@@ -15,7 +15,7 @@
       "source": "stick",
       "field": "reserve.Reserve.amount",
       "value": 1,
-      "needs": 1,
+      "needs": 0.5,
       "needs_field": "reserve.Load.free",
       "needs_from": "carried",
       "refused_action": "too_loaded"

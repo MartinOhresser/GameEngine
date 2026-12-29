@@ -16,7 +16,7 @@
       "source": "plank",
       "field": "reserve.Reserve.amount",
       "value": 2,
-      "needs": 6,
+      "needs": 4,
       "needs_field": "reserve.Load.free",
       "needs_from": "carried",
       "refused_action": "too_loaded"

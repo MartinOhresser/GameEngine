@@ -342,8 +342,8 @@ def crafts(p, recipe):
 
 
 # ------------------------------------------------------------------------------- what is carried
-KILOS = {"wood": 8, "plank": 3, "stone": 3, "coconut": 1.5, "fish": 1, "dried": 1, "stick": 1, "rope": 1, "leaf": 0.5, "shell": 0.1}
-STRONG = 40
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1}
+STRONG = 50
 
 
 def amount(p, kind):
