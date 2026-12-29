@@ -40,7 +40,7 @@ HELD = {
 
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=-0.3, y=-0.85, z=-0.5)
-EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_raw_shell": "shell", "ate_raw": "fish"}
+EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_shell_raw": "shell", "ate_raw": "fish"}
 PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut")}
 
 

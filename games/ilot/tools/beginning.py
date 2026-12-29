@@ -2,7 +2,7 @@
 a rod; and the boat of the wreck, a recipe of the notebook (book.py) that is mended where it lies, in three times, with a
 hull that shows how far it is.
 
-What the rest of the game reads: the stock `shell`, the actions `ate_raw_shell` and `eats_shell` for each one eaten (needs.py), and the
+What the rest of the game reads: the stock `shell`, the actions `ate_shell_raw` and `eats_shell` for each one eaten (needs.py), and the
 flag has_planks."""
 
 import make_island as isle
@@ -57,14 +57,14 @@ def shore(at):
 
 def first_meal():
     """Three of them, raw or cooked, wherever they are eaten."""
-    eaten = ("ate_raw_shell", "eats_shell")
+    eaten = ("ate_shell_raw", "eats_shell")
     return [
         number("eaten_shells"), *[entity(None, add(eats, "eaten_shells", VALUE, 1)) for eats in eaten],
         entity(None, watch("eaten_shells", VALUE, "shells_eaten", MEAL)),
         entity(None, watch("eaten_shells", VALUE, "shells_done", MEAL), while_on("step_shells")), entity(None, press("shells_done", "done_shells", 50)),
         *[entity(None, press(eats, "first_shell", 20)) for eats in eaten],
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}})
-          for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "ate_raw_shell"), ("eat_1", 3, "shell_eaten"))],
+          for sound, many, action in (("take_shell_1", 3, "got_shell"), ("knap_1", 2, "ate_shell_raw"), ("eat_1", 3, "shell_eaten"))],
         *[entity(None, press(eats, "shell_eaten", 16)) for eats in eaten],
     ]
 

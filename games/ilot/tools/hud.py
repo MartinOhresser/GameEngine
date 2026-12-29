@@ -294,7 +294,7 @@ def everything():
         *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.stores({f"stores_{kind}": STORES[kind] for kind in stores.KEPT}, at=(0.5, 0)),     # the common stores
         *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=("carried", "reserve.Load.max")), *hud.tools(TOOLS, "hands"),
-        *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
+        *hud.gains({kind: (picture, "gain.open_nut" if kind == "coconut_open" else f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *hud.put_away(kit.save_sign(dy=92)),      # (under the stores)
         kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),

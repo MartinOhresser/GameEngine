@@ -24,7 +24,7 @@ ACHES, SICK = 60, 3  # seconds the stomach hurts after raw water, and how many t
 FULL_UP = 95  # hunger from which one is not hungry at all, and keeps what one holds
 # What is eaten from the hand: what it says once it is, and what it gives back.
 FOODS = {
-    "fish": ("ate_raw", {"hunger": 12}), "shell": ("ate_raw_shell", {"hunger": 6}), "cooked": ("eats", {"hunger": 45}),
+    "fish": ("ate_raw", {"hunger": 12}), "shell": ("ate_shell_raw", {"hunger": 6}), "cooked": ("eats", {"hunger": 45}),
     "shell_cooked": ("eats_shell", {"hunger": 15}), "dried": ("ate_dried", {"hunger": 45}), "coconut_open": ("drank_nut", {"thirst": 35, "hunger": 12}),
 }
 # The ranks of the places one wakes at; what is built later goes above.
@@ -33,10 +33,7 @@ FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
 BEDS = {"shelter": ((0, 0.7, 0), 1.1), "cabin": ((0, 1.5, 1.7), 1.0)}  # where one lies down, and how large it is to the eye (story.py)
 WORDS = {       # said here until words_home.py says it
-    "do.take_coconut_open": ("Ramasser la noix ouverte", "Pick up the open coconut"),
-    "gain.coconut_open": ("+{value}  Noix de coco ouverte", "+{value}  Open coconut"),
     "gain.cooked": ("+{value}  Poisson cuit", "+{value}  Cooked fish"), "gain.shell_cooked": ("+{value}  Coquillage cuit", "+{value}  Cooked shellfish"),
-    "say.nut_is_whole": ("Elle est entière. Mes dents ont posé leurs conditions.", "It is whole. My teeth have made their terms clear."),
     "say.not_hungry": ("Je n'ai plus faim.", "I am not hungry any more."),
 }
 # The scenes of the end, where nothing runs out: from the first action of each pair to the second (none: for good).
@@ -47,14 +44,20 @@ NIGHT = {"hunger": 12, "thirst": 18}  # what a night's sleep takes: less than th
 def gauges():
     """What empties, and what is thought of it."""
     made = []
-    for need, low, blurs in (("hunger", "hungry", "hunger_blurs"), ("thirst", "thirsty", "thirst_blurs")):
+    for need, low, blurs, has, eased in (("hunger", "hungry", "hunger_blurs", "has_food", "hungry_food"), ("thirst", "thirsty", "thirst_blurs", "gourd_holds", "thirsty_gourd")):
         made += [
             entity(need, tag(need), {"reserve.Reserve": {
                 "kind": need, "amount": START, "max": FULL, "drain": DRAIN[need]}}),
-            entity(None, watch(need, AMOUNT, low, -1, SPOKEN, once=False)),
+            entity(None, watch(need, AMOUNT, f"{need}_nears", -1, SPOKEN, once=False)),
+            # (it is not thought of in the same way with something on oneself for it)
+            entity(None, press(f"{need}_nears", low), while_on(has, True)), entity(None, press(f"{need}_nears", eased), while_on(has)),
+            flag(has, f"{has}_now", f"{has}_no_more"), entity(None, watch(f"{need}_carried", VALUE, f"{has}_now", 0.5, once=False)),
+            entity(None, watch(f"{need}_carried", VALUE, f"{has}_no_more", -1, 0.49, once=False)),
+            entity(f"{need}_carried", tag(f"{need}_carried"), {"rules.Number": {}, "stats.Value": {"field": VALUE, "stat": f"{need}_carried"}}),
             entity(None, watch(need, AMOUNT, blurs, -1, BLURRED, once=False)),
         ]
-    return made
+    return made + [entity(None, {"stats.Modifier": {"stat": f"{need}_carried"}}, bind(AMOUNT, "stats.Modifier.add", kind, copy=True))
+                   for need, kinds in (("hunger", FOODS), ("thirst", ["gourd_water"])) for kind in kinds]
 
 
 def test_hook():
@@ -93,6 +96,7 @@ def belly():
     fed = while_on("gauges_rest", True)
     return [
         entity(None, press("raw_drunk", "belly_aches", 240), while_on("belly_hurts", True)), flag("belly_hurts", "belly_aches", "belly_rests"),
+        flag("spring_known", "belly_aches"), entity(None, press("drinks_spring", "spring_tried"), while_on("spring_known", True)), entity(None, press("drinks_spring", "spring_again"), while_on("spring_known")),
         entity("belly", tag("belly"), {"reserve.Reserve": {
             "kind": "heat", "amount": 0, "max": ACHES, "drain": 1, "empty_action": "belly_rests"}}),
         *[entity(None, on(start, "belly", AMOUNT, ACHES)) for start in ("raw_drunk", "belly_aches")],
@@ -112,11 +116,11 @@ def meals():
         # (what is drunk as well is never refused)
         *[fed(kind, *([] if "thirst" in gives else [while_on("full_up", True)])) for kind, (_, gives) in FOODS.items()],
         *[entity(None, press(f"uses_{kind}", "not_hungry"), while_on("full_up")) for kind, (_, gives) in FOODS.items() if "thirst" not in gives],
-        entity(None, press("uses_coconut", "nut_is_whole")),
+        entity(None, press("uses_coconut", "bites_nut")),
         *[entity(None, add(action, need, AMOUNT, value)) for action, gives in (*[(drink, SIP) for drink in ("drank_water", "drinks", "drinks_spring")], *FOODS.values())
           for need, value in gives.items()],
         *[entity(None, {"sound.Sound": {"sound": sound, "variants": many, "action": action, "pitch_spread": 0.05}}) for sound, many, action in (
-            ("take_fruit_1", 3, "got_coconut_open"), ("knap_1", 2, "nut_opens"), ("knock_1", 2, "nut_is_whole"), ("take_shell_1", 3, "got_shell_cooked"), ("sizzle", 1, "shell_ready"))],
+            ("take_fruit_1", 3, "got_coconut_open"), ("knap_1", 2, "nut_opens"), ("knock_1", 2, "bites_nut"), ("take_shell_1", 3, "got_shell_cooked"), ("sizzle", 1, "shell_ready"))],
     ]
 
 
@@ -130,7 +134,7 @@ def nut():
     shape = {"collision3d.Sphere": {"radius": 0.5}}
     model, scale = drawn("noix_de_coco_ouverte", ("noix_de_coco_c", 1.2))
     is_open = lambda *more: {"model3d.Model": {"model": model, "scale": scale}, **shape, "interact3d.Usable": {
-        "prompt": "do.take_coconut_open", "action": "got_coconut_open", "vanish": True, **taken("coconut_open")}}
+        "prompt": "do.take_open_nut", "action": "got_coconut_open", "vanish": True, **taken("coconut_open")}}
     whole = {**lies, "model3d.Model": {"model": "noix_de_coco_a", "scale": 1.2}, **shape,
              "interact3d.Usable": {"prompt": "do.take_coconut", "action": "got_coconut", "vanish": True, **taken("coconut")}, **look(1.15),
              "strike3d.Sturdy": {"material": "wood", "strength": 1, "broken_action": "nut_opens"}, "strike3d.Stage": {"over": 0, "upto": 1}}
@@ -297,10 +301,11 @@ def screen(hud):
     made += hud.gauge(None, "gourd_water", AMOUNT, high=3, at=(0, 1), dy=-29, length=54, colour=(127, 184, 216), dx=262,
                       picture="gourd", size=32, thick=8, when=hud.when("has_gourd", "toggle.Toggle.on"))
     # What the water is like, and where it is.
-    for words, action in (("raw_water", "drinks_spring"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
-                          ("gourd_made", "gourd_made"), ("shell_ready", "shell_ready"), ("nut_is_whole", "nut_is_whole"), ("not_hungry", "not_hungry")):
+    for words, action in (("raw_water", "spring_tried"), ("raw_again", "spring_again"), ("gourd_raw", "fills_gourd_raw"), ("gourd_safe", "fills_clean"), ("gourd_empty", "gourd_empty"),
+                          ("gourd_made", "gourd_made"), ("nut_whole", "bites_nut"), ("nut_open", "nut_opens"), ("not_hungry", "not_hungry")):
         made += hud.news(f"say.{words}", action, size=27, seconds=3, at=(0.5, 0.42), colour=(236, 232, 222))
-    for gain, actions in (("drank", ("drank_water", "drinks")), ("ate", ("eats", "eats_shell", "ate_raw_shell")), ("ate_dried", ("ate_dried",)), ("ate_nut", ("drank_nut",)), ("ate_raw", ("ate_raw",))):
+    for gain, actions in (("drank", ("drank_water", "drinks")), ("ate_fish", ("eats",)), ("ate_shell", ("eats_shell",)), ("ate_shell_raw", ("ate_shell_raw",)),
+                          ("ate_dried", ("ate_dried",)), ("ate_nut", ("drank_nut",)), ("ate_raw", ("ate_raw",))):
         for action in actions:
             made += hud.news(f"gain.{gain}", action, size=27, seconds=1.4, at=(0.5, 0.36), colour=(236, 232, 222))
     return made

@@ -23,12 +23,9 @@ FOODS = {
 }
 
 WORDS = {       # said here until words_home.py says it
-    "do.lay_fish": ("Mettre le poisson sur la broche", "Put the fish on the spit"), "do.lay_fish_bare": ("Poser le poisson sur le feu", "Put the fish on the fire"),
-    "do.lay_shell": ("Poser le coquillage au bord du feu", "Lay the shellfish by the fire"),
-    "do.take_cooked": ("Prendre le poisson cuit", "Take the cooked fish"), "do.take_shell_cooked": ("Prendre le coquillage cuit", "Take the cooked shellfish"),
-    "say.shell_ready": ("Le coquillage s'est ouvert tout seul.", "The shellfish opened all by itself."),
-    "say.no_spit": ("Il me faudrait une broche sur ce feu.", "This fire could do with a spit."),
+    "do.lay_fish_bare": ("Poser le poisson sur le feu", "Put the fish on the fire"),
 }
+LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do with it: do.<this>
 
 
 def rules(fire):
@@ -41,7 +38,7 @@ def rules(fire):
             number(f"{kind}_laid"), flag(room, f"{room}_opens", f"{room}_closes", on=True),
             entity(None, watch(f"{kind}_laid", VALUE, f"{room}_closes", many, once=False)), entity(None, watch(f"{kind}_laid", VALUE, f"{room}_opens", -1, many - 1, once=False)),
             *both(f"{kind}_wanted", "spit_hot" if kind == "fish" else "fire_lit", room), entity(None, on("fire_down", f"{kind}_laid", VALUE, 0)),
-            usable(f"lay_{kind}", f"lays_{kind}", fire, while_on(f"{kind}_wanted", False, f"holds_{kind}"), radius=0.75, height=0.45),
+            usable(LAYS[kind], f"lays_{kind}", fire, while_on(f"{kind}_wanted", False, f"holds_{kind}"), radius=0.75, height=0.45),
             entity(None, spend(f"lays_{kind}", kind, 1, f"lays_{kind}_1"))]
         for i in range(1, many + 1):
             lies, is_done, left = f"lies_{kind}_{i}", f"done_{kind}_{i}", f"left_{kind}_{i}"
@@ -80,7 +77,7 @@ def looks():
                     "rate": 7, "lifetime": 1.8, "speed": 0.6, "spread": 14, "size": 0.08, "end_size": 0.32, "size_spread": 0.35, "wind": 0.4, "wander": 0.2,
                     "shape": 4, "appear": 0.2, "vanish": 0.2, "opacity": 0.2, "opacity_end": 0.0, **rgb(0xE8E2DA), **rgb(0xC8C4C2, "end_")}}, there_while("fire_lit", False, lies)),
                 entity(None, part, at(0.05), {"collision3d.Sphere": {"radius": 0.3}, "interact3d.Usable": {
-                    "prompt": f"do.take_{done}", "action": f"takes_{kind}_{i}", **taken(done)}}, while_on(is_done)),
+                    "prompt": "do.take_cooked", "action": f"takes_{kind}_{i}", **taken(done)}}, while_on(is_done)),
                 *[entity(None, bind(AMOUNT, f"model3d.Model.{channel}", left, f"raw_{kind}_{i}", low=0.85 * seconds, high=0, out_low=255, out_high=brown))
                   for channel, brown in zip(("red", "green", "blue"), browns)]]
     for one in parts:

@@ -84,7 +84,7 @@ def basin():
         *[solid(f"spring_stone_{i + 1}", SPRING[0] + 0.07, LEVEL, SPRING[1] + side * 1.86, (0.7, 0.6, 0.7)) for i, side in enumerate((1, -1))],
         entity("in_the_pool", {"transform3d.Position": xyz(POOL[0], LEVEL - 0.35, POOL[1])}, tag("pool_air"), {
             "collision3d.Box": {"width": 2.2, "height": 0.3, "depth": 2.2}, "collision3d.Sensor": {}}),
-        flag("in_pool", "pool_entered", "pool_left"), entity(None, watch("pool_air", "collision3d.Sensor.inside", "pool_entered", 1, 1e6, once=False)),
+        flag("in_pool", "pool_entered", "pool_left"), entity(None, press("pool_entered", "wades", 60)), entity(None, watch("pool_air", "collision3d.Sensor.inside", "pool_entered", 1, 1e6, once=False)),
         entity(None, watch("pool_air", "collision3d.Sensor.inside", "pool_left", -1, 0, once=False)),
     ]
 
