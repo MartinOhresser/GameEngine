@@ -33,9 +33,8 @@ class words:
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | cook.WORDS | hunger.WORDS | {
-        "say.no_log": ("Il me faut un rondin", "I need a log"), "gain.coconut_open": ("+{value}  Noix ouverte", "+{value}  Open coconut"),
-        "gain.cooked": ("+{value}  Poisson grillé", "+{value}  Grilled fish"), "gain.shell_cooked": ("+{value}  Coquillage grillé", "+{value}  Grilled shellfish")}).items() if key not in words_home.WORDS["fr"]}
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | cook.WORDS | {
+        "say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
 icons.ICONS["water"] = [
