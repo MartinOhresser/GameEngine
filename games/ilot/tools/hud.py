@@ -134,11 +134,11 @@ WATER = (127, 184, 216)
 
 
 def on_oneself():
-    """What one has on oneself, in the order of the wheel (hands.HELD): the picture of each, how many or what is left of it,
+    """What one has on oneself, in the order of the wheel (hands.HOLDS): the picture of each, how many or what is left of it,
     and whether it is in the hand."""
     return [(TOOLS[name], (f"has_{name}", ON), f"holds_{name}", (f"wear_{name}", "reserve.Wear.left", 1, None)) if name in TOOLS else
             ("gourd", ("has_gourd", ON), "holds_gourd", ("gourd_water", AMOUNT, 3, WATER)) if name == "gourd" else
-            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HELD]
+            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HOLDS if name != "spit"]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -166,19 +166,26 @@ def talk():
               for action, said in words.MEETINGS.items()]]
 
 
-# What the hands do for the first time: from then on, how to do it is no longer said.
-LEARNT = {"empty": "got_book", "axe": "felled", "rod": "caught", "line_out": "caught", "plan": "placed", "boat": "in_rhythm", "mallet": "stage_done", "pick": "chipped"}
+# What is said of the hands, by what they are at, until it has been done once: the phases it goes with, the first and the last,
+# and what shows that it is known.
+LEARNT = {
+    "empty": ("empty", "empty", ["got_book"]), "axe": ("axe", "axe", ["felled"]), "rod": ("rod", "rod", ["caught"]),
+    "line_out": ("line_out", "line_out", ["caught"]), "plan": ("plan", "plan", ["placed"]), "boat": ("boat", "boat", ["in_rhythm"]),
+    "mallet": ("mallet", "mallet", ["stage_done"]), "pick": ("pick", "pick", ["chipped"]), "saw": ("saw", "saw", ["planks_made"]),
+    "held_gourd": ("gourd", "gourd", ["drank_water"]),
+    "held_food": (hands.FOODS[0], hands.FOODS[-1], ["drank_nut", "ate_dried", "ate_raw", "eats", "eats_shell"]),
+    "held_thing": (hands.MATERIALS[0], hands.MATERIALS[-1], ["thrown"])}
 
 
 def helps():
     """How to use what is in the hands, until it has been done."""
     made = []
-    for number, (phase, learnt) in enumerate(LEARNT.items()):
-        made += [entity(f"help_{phase}", tag(f"help_{phase}"), on_screen(0.5, 1, 0, -24),
-                        hud.text(f"help.{phase}", 17, (236, 240, 242), (0.5, 0.5)),
+    for name, (first, last, learnt) in LEARNT.items():
+        made += [entity(f"help_{name}", tag(f"help_{name}"), on_screen(0.5, 1, 0, -24),
+                        hud.text(f"help.{name}", 17, (236, 240, 242), (0.5, 0.5)),
                         hud.frame("pill", (16, 6), layer=hud.look.layer - 1),
-                        hud.when("hands", "phase.Phase.current", number, number)),
-                 entity(None, on(learnt, f"help_{phase}", "bind.ShownWhen.max", -1))]
+                        hud.when("hands", "phase.Phase.current", hands.PHASES.index(first), hands.PHASES.index(last))),
+                 *[entity(None, on(done, f"help_{name}", "bind.ShownWhen.max", -1)) for done in learnt]]
     return made
 
 
@@ -206,7 +213,7 @@ def news():
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
         *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
-        *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
+        *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
