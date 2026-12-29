@@ -12,6 +12,7 @@
     {"components": {"reserve.Reserve": {"kind": "wood", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "stick", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "stone", "amount": 0, "max": 9999}}},
+    {"components": {"reserve.Reserve": {"kind": "big_stone", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "leaf", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "fish", "amount": 0, "max": 9999}}},
     {"components": {"reserve.Reserve": {"kind": "rope", "amount": 0, "max": 9999}}},

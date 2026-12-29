@@ -321,6 +321,8 @@ def turns_to(p, recipe):
     p.on("book_at_hand").press("open_book").on("craft_book").wait(30)      # (it takes a moment to open)
     clicks(p, 384 if tab == 3 else tab * 144 - 384, -257)
     if tab < 3:     # (the great work of the age has a page of its own)
+        if sum(its[0] == tab for its in BOOK.values()) > 6:
+            clicks(p, -292, 232)        # (it opens where it was left)
         for _ in range(place // 6):     # (six to a page, then an arrow)
             clicks(p, -180, 232)
         clicks(p, -236, place % 6 * 60 - 142)
@@ -344,15 +346,18 @@ def crafts(p, recipe):
     turns_to(p, recipe)
     if not p.see(f"make_{recipe}.recipes.Recipe.craftable"):
         p.fail(f"{recipe} cannot be made with {carries(p)}")
+    had = amount(p, recipe) if recipe == "rope" else 0
     clicks(p, 236, 206)
+    if recipe == "rope" and p.wait(6) and amount(p, recipe) <= had:
+        p.fail("no rope is made")
     lasts = int(p.see(f"make_{recipe}.recipes.Recipe.ticks") or 0)
     if lasts:       # a tool is made before one's eyes, and the notebook closes by itself (crafts.py)
-        return p.wait(lasts + 12)
+        return off_the_page(p).wait(lasts + 12)
     return off_the_page(p).wait(12) if BOOK[recipe][3] else closes(p)
 
 
 # ------------------------------------------------------------------------------- what is carried
-KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "big_stone": 6, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
          "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
 
 
@@ -435,6 +440,8 @@ def fells(p):
 def of_a_palm(p, kind, many):
     """Wood or leaves: what lies there already, then another palm."""
     whole = {"wood": 2, "leaf": 8}[kind]
+    if kind == "leaf" and (not p.is_on("has_axe") or many - amount(p, kind) <= 4):      # (some lie on the sand; without a hatchet there are no others)
+        picks(p, "leaf_", kind, many, 10 if p.is_on("has_axe") else 1e9)
     while amount(p, kind) < many and room(p, kind) >= whole:
         x, _, z, *_ = p.body()
         lies = [one for one in p.lying if one[0] == kind]
@@ -520,7 +527,7 @@ def saws(p, many):
             if not amount(p, "wood"):       # no room for a log more
                 break
         while amount(p, "wood") and p.sawn < many:
-            tool(p, "saw").go(x, z + 1.7, 0.4).look(x, ground(x, z) + 0.95, z).wait(4)     # (a new one may have to be made)
+            tool(p, "saw").go(x, z + 1.4, 0.3).look(x, ground(x, z) + 0.75, z).wait(4)     # (a new one may have to be made)
             had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
             p.press("use", 2, 24)
             if amount(p, "wood") >= had:
@@ -537,7 +544,7 @@ def saws(p, many):
             p.wait(20)
             p.sawn += 3
         had = amount(p, "plank")
-        p.go(x + 0.9, z + 1.7, 0.4).look(x + 1.32, ground(x, z) + 0.35, z).wait(12)
+        p.go(x + 0.7, z + 1.5, 0.3).look(x + 0.85, ground(x, z) + 0.15, z).wait(12)
         for _ in range(3):
             p.press("use", 2, 16)
         p.sawn -= amount(p, "plank") - had
@@ -559,6 +566,8 @@ def fetches(p, kind, many):
         return picks(p, "driftwood_", kind, many)
     if kind == "coconut":
         return picks(p, "coconut_", kind, many)
+    if kind == "big_stone":
+        return picks(p, "big_stone_", kind, many)
     if kind == "stone":
         picks(p, "stone_", kind, many, 8 if p.is_on("has_pick") else 1e9)
         return quarries(p, many)
@@ -1066,7 +1075,8 @@ def rows_home(p):
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
-    talks(p.on("held_still"), "she_is_home", (3,)).on("step_settle")     # how her cabin is made is asked later
+    talks(p.on("held_still"), "she_is_home", (3,)).wait(120)     # how her cabin is made is asked later
+    p.on("step_beacon" if p.is_on("has_cabin_two") else "step_settle")     # (one that waited for her is hers already)
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
@@ -1085,10 +1095,17 @@ def meets(p, told, answers=()):
     return talks(p, told, answers)
 
 
-def houses_her(p):
-    """Her cabin, and what she says of it."""
-    builds(p, "cabin", *HERS, 6, 3.4, "has_cabin_two")
-    return meets(p.wait(120), "cabin_two_told")
+def spares(p):
+    """A second cabin before anybody needs one: one walks in, and out again."""
+    builds(p, "cabin", *HERS, 6, 3.4, "cabin_spare_2")
+    x, z = p.stands["cabin"]
+    p.go(x, z + WIDE["cabin"] + 1, 0.5).walks(x, z + 2.4, 0.3).walks(x, z + 0.4, 0.3).wait(60)
+    return p.walks(x, z + 2.4, 0.3).walks(x, z + WIDE["cabin"] + 1, 0.5).wait(60)
+
+
+def thanks(p):
+    """Maelle has the cabin that was to spare, and says so; the rain is caught already, so she may be asked to help."""
+    return meets(p.on("has_cabin_two").wait(120), "cabin_two_told").on("may_task")
 
 
 def catches_rain(p):
@@ -1200,8 +1217,8 @@ STONE_HOUSE, RAIN_AT, DRYER_AT = (15.0, 50.0), (11.5, 24.0), (23.0, 19.0)
 FOOT, WAY = (9.0, 20.5), ((4.0, 23.0), (-5.0, 29.0))      # of the way to the spring, and where it turns
 SHORE, LOOKOUT = (26.55, 13.0), (25.8, 27.0)  # where one fishes, and where one sees the raft from
 RAFT_AT = (104.0, 1.5, 37.0)  # sea.RAFT
-WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, sees, mends, rescues, rows_home,
-         houses_her, catches_rain, hangs_up, piles_up, puts_by, burns, welcomes, builds_in_stone, ends]
+WHOLE = [finds_book, knaps, lights, quenches, dines, shelters, works_wood, houses, sleeps, catches_rain, spares, sees, mends, rescues, rows_home,
+         thanks, hangs_up, piles_up, puts_by, burns, welcomes, builds_in_stone, ends]
 
 
 def plays(p, upto=None):

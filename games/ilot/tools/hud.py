@@ -49,9 +49,14 @@ icons.ICONS["dried"] = [
     *icons.line([(40, 44), (60, 44)], 3, 0x8A5630), *icons.line([(41, 56), (59, 56)], 3, 0x8A5630)]
 
 
+# (the stone, as large as its picture may be, with a small one by it for the size)
+icons.ICONS["big_stone"] = [([(1.18 * x - 12, 1.12 * y - 16) for x, y in points], colour) for points, colour in icons.ICONS["stone"]] + [
+    ([(66, 96), (70, 82), (82, 76), (95, 84), (94, 96)], 0xDDE3E6), ([(82, 76), (95, 84), (94, 96), (80, 96)], 0xB4BCC1)]
+
+
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")} | {
+STORES = {kind: kind for kind in ("wood", "stone", "big_stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")} | {
     "coconut_open": "coconut_open", "cooked": "grilled_fish", "shell_cooked": "shell_cooked"}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each

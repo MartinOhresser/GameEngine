@@ -41,6 +41,15 @@
       }
     },
     {
+      "name": "big_stone",
+      "components": {
+        "tag.Tag": {"tag": "big_stone"},
+        "reserve.Reserve": {"kind": "big_stone", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 6},
+        "stats.Modifier": {"stat": "carried_many"},
+        "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
+      }
+    },
+    {
       "name": "leaf",
       "components": {
         "tag.Tag": {"tag": "leaf"},

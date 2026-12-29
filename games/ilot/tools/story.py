@@ -75,6 +75,13 @@ def come_back(start):
     return [(x + right, z + along) for right, along in nuts], sticks
 
 
+def blown_down(start):
+    """Where leaves lie that nobody cut: a rope is the first thing one needs. The first ones in view of the notebook, the others under the palms."""
+    x, z = start
+    return [(x + right, z + along) for right, along in (
+        (-1.4, -10.6), (2.6, -9.0), (-2.2, -7.2), (0.4, -13.4), (-4.6, -9.4), (-5.2, -14.0), (-4.4, -3.6), (-6.4, 5.4), (-4.2, 11.6), (-7.6, -20.6))]
+
+
 def strewn(start, count=34):
     """Stones all along the beach: whatever looks like one that fits in the hand is one to take."""
     dice, made = random.Random(11), []
@@ -383,40 +390,40 @@ def home(name):
 
 def bench():
     """Where a log laid across it is sawn into planks, that fall in a pile on the ground at its end until they are taken."""
-    part, pile_at = {"transform3d.Position": {}}, 1.32
+    part, pile_at, top = {"transform3d.Position": {}}, 0.85, 0.78        # (how high the log on it comes)
     model, scale = drawn("etabli_nu", drawn("etabli", ("table_a", 1.15)))      # (the log it is drawn with comes and goes)
     log, large = drawn("rondin_etabli", ("rondin", 1.15))
     pile, small = drawn("tas_planches_a", ("tas_planches_a", 0.6))
 
-    def use(prompt, action, x, *when, up=0.95, wide=0.55):
+    def use(prompt, action, x, *when, up=top, wide=0.42):
         return entity(None, part, {"transform3d.Attach": xyz(x, up, 0), "collision3d.Sphere": {"radius": wide}, "interact3d.Usable": {
             "prompt": f"do.{prompt}", "action": action, "range": 3.4}}, while_on(*when), {"transform2d.Disabled": {}})
 
     return site("bench", BENCH, 1.2, 4, [book.COSTS["bench"]], [
-        *stakes(1.0, 0.6), modelled("top", model, 1, None, scale=scale),
-        piece("legs", 1, None, (0, 0.45, 0), **{"collision3d.Box": {"width": 1.8, "height": 0.9, "depth": 0.8}, "collision3d.Solid": {}}),
+        *stakes(0.9, 0.5), modelled("top", model, 1, None, scale=scale),
+        piece("legs", 1, None, (0, 0.36, 0), **{"collision3d.Box": {"width": 0.75, "height": 0.72, "depth": 0.5}, "collision3d.Solid": {}}),
         entity("air", part, {"transform3d.Attach": {}, "collision3d.Sensor": {}, "collision3d.Box": {"width": 6.4, "height": 1, "depth": 5.4}},
                tag("bench_air"), in_stage(1)),
         use("lay_log", "lays", 0, "bench_up", False, "log_on", True), use("saw", "asks_saw", 0, "log_on", False, "holds_saw", True),
-        use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
+        use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.2, wide=0.45),
         # The log: only the saw does anything to it. It is met before the bench itself, that a hatchet takes apart (pieces.site).
         entity("log", part, {
-            "transform3d.Attach": xyz(0, 0.9, 0), "collision3d.Box": {"width": 2, "height": 0.7, "depth": 1.7},
+            "transform3d.Attach": xyz(0, top, 0), "collision3d.Box": {"width": 1.4, "height": 1, "depth": BENCH[1] + 0.1},
             "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten"}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
                {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
             "carrier": "carried", "kind": "plank", "take": "takes_sawn", "take_action": "took_plank"}}),
         *[entity(f"sawn_{i + 1}", part, {
-            "transform3d.Attach": {**xyz(pile_at, 0.135 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": 0.72 * small},
+            "transform3d.Attach": {**xyz(pile_at, 0.105 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": round(0.56 * small, 3)},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
-        entity("sawdust", part, {"transform3d.Attach": xyz(0.1, 0.98, 0), "particles3d.Emitter": {
+        entity("sawdust", part, {"transform3d.Attach": xyz(0.05, top + 0.05, 0), "particles3d.Emitter": {
             "action": "log_bitten", "burst": 14, "rate": 0, "lifetime": 0.9, "speed": 1.2, "speed_spread": 0.7, "spread": 100, "gravity": 6, "size": 0.03,
             "end_size": 0.02, **rgb(0xE2C48E), **rgb(0xC9A06E, "end_")}}),
     ], "bench_built")
 
 
-BENCH, IN_A_LOG = (3.2, 1.6), 3     # its ground, and the planks of a log
+BENCH, IN_A_LOG = (2.2, 1.4), 3     # its ground, and the planks of a log
 STROKES = 6                         # of the saw through a log (gestures.STROKE says how long each takes)
 
 
@@ -499,7 +506,7 @@ def thread():
 
 def families(start=None):
     """What may stand several times."""
-    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 3.0, "rainwater": 3.2, "bench": 3.2}
+    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 3.0, "rainwater": 3.2, "bench": 2.2}
     ghosts = {
         "fire": plan("fire", 7, FIRE, 1.6, "feu_de_camp"), "shelter": plan("shelter", 5, (4.6, 3.4), 2, "abri_batons", uneven=1),
         "cabin": plan("cabin", 0, CABIN, 3, "cabane_c", uneven=1, stand=CABIN_STANDS), "bench": plan("bench", 8, BENCH, 1.5, *drawn("etabli", ("table_a", 1.15))),
@@ -525,7 +532,7 @@ def prefabs():
 def everything(start):
     at, several = places(start), families()
     made = [
-        *stores.everything(*come_back(start), washed_up(start)),      # (first: the stocks that serve are the oldest)
+        *stores.everything(*come_back(start), washed_up(start), blown_down(start), ending.by_the_rocks(start)),      # (first: the stocks that serve are the oldest)
         *hunger.everything({**at, "start": start}),
         *thread(), *cooked(), *book.everything(at["notebook"], at["crate"]), *ropes(at["rope"], at["wreck"]),
         *palms(start), *beginning.everything(at), *sea.everything(at["boat"], at["maelle"]),

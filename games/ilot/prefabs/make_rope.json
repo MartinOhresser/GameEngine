@@ -12,10 +12,10 @@
       "refused_action": "book_refused",
       "title": "make.rope",
       "text": "make.rope.line",
-      "after": "make_axe",
+      "state": 1,
       "action": "rope_made",
       "gives": "rope"
     }
   },
-  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 4, "order": 0, "picture": 2}}}]
+  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 4, "order": 0, "picture": 3}}}]
 }

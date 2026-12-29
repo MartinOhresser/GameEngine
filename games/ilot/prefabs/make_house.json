@@ -24,7 +24,7 @@
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 20, "order": 1, "picture": 3, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 20, "order": 1, "picture": 4, "later": true}}
     },
     {
       "name": "needs_2",
@@ -32,7 +32,7 @@
     },
     {
       "name": "needs_3",
-      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 8, "order": 3, "picture": 2, "later": true}}
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 8, "order": 3, "picture": 3, "later": true}}
     }
   ]
 }

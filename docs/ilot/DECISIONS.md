@@ -286,4 +286,15 @@ Conséquences, réglées par défaut :
 - **Maëlle porte ce qu'elle rapporte** dans ses bras (un fagot, une noix, un poisson) et le dépose devant la porte du logement qui tient le stock.
 - **La broche se bâtit sur un feu** (`build3d.Mount`, `book.ADDED`) : un seul plan pour tous les feux, 3 bâtons, aucun coup de maillet. Le feu tombe avec elle, et les coups de hachette comptent où qu'on vise sur lui.
 - **Ce qui ne se garde pas reste sur soi**, et le reste se dépose quand même.
-- **La scie s'ouvre avec le maillet, le sac à dos et le récupérateur avec la première corde.** Un récupérateur bâti avant l'arrivée de Maëlle ne la fait pas parler et ne permet pas de lui donner une tâche : il faut avoir bâti quelque chose depuis qu'elle est là.
+- **La scie s'ouvre avec le maillet, le sac à dos et le récupérateur avec la première corde.** Un récupérateur ou un séchoir bâti avant l'arrivée de Maëlle compte : dès qu'elle s'installe, on peut lui donner une tâche.
+
+### Les outils qui se taillent (29 décembre 2026)
+
+La première partie d'[AGE0_RESSOURCES.md](AGE0_RESSOURCES.md) l'emporte. Réglé par défaut en le construisant :
+
+- **La corde s'ouvre avec le carnet**, et dix paquets de feuilles tombées (2 feuilles chacun) se ramassent à la main sur la plage, les premiers en vue du carnet. Ils reviennent en 3 à 6 minutes.
+- **On peut toujours refaire une hachette** : feuilles tombées, bâtons et pierres se ramassent sans outil et reviennent tous. Le rondin du maillet vient d'un palmier, donc de la hachette.
+- **La grosse pierre pèse 6 kg.** Dix se trouvent près des rochers, dont cinq à moins de 16 m du point de départ ; chacune revient en 8 à 13 minutes.
+- **Douze coquillages au départ au lieu de vingt-trois** : deux par flaque et six sur le sable.
+- **L'établi est à la mesure du rondin qu'on ramasse** : 0,7 m de long, son terrain passe de 3,2 × 1,6 m à 2,2 × 1,4 m.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 14).

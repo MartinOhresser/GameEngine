@@ -26,6 +26,13 @@
       "components": {"tag.Tag": {"tag": "stores_stone"}, "reserve.Reserve": {"kind": "stone", "amount": 0, "max": 9999, "fill": 0}}
     },
     {
+      "name": "stores_big_stone",
+      "components": {
+        "tag.Tag": {"tag": "stores_big_stone"},
+        "reserve.Reserve": {"kind": "big_stone", "amount": 0, "max": 9999, "fill": 0}
+      }
+    },
+    {
       "name": "stores_leaf",
       "components": {"tag.Tag": {"tag": "stores_leaf"}, "reserve.Reserve": {"kind": "leaf", "amount": 0, "max": 9999, "fill": 0}}
     },

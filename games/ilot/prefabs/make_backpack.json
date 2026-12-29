@@ -18,5 +18,5 @@
       "gives": "backpack"
     }
   },
-  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 6, "order": 0, "picture": 4}}}]
+  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 6, "order": 0, "picture": 5}}}]
 }
