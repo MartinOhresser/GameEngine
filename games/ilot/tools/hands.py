@@ -125,7 +125,7 @@ def saw():
     return [
         entity("saw", tag("saw"), held("saw"), {
             "model3d.Model": {"model": model, "scale": round(0.67 * scale, 3)},
-            "model3d.InView": {"x": 0.27, "y": -0.3, "z": -0.66, "yaw": 16, "pitch": -24, "roll": 8, "fov": HAND_FOV}}),
+            "model3d.InView": {"x": 0.38, "y": -0.27, "z": -0.72, "yaw": 34, "pitch": -24, "roll": 8, "fov": HAND_FOV}}),
         *[entity(f"saw_{way}", {"tween2d.Punch": {"action": "uses_saw", "onto": "saw", "field": f"model3d.InView.{way}",
                                                   "amount": by, "ticks": 36, "swings": 2.5}})
           for way, by in (("z", -0.16), ("y", -0.04))],

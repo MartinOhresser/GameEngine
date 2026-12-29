@@ -31,7 +31,7 @@ FOODS = {
 BEACH, FIRE, SHELTER, CABIN = 0, 1, 2, 3
 FEET = 0.95  # the middle of the walker above the ground
 AWAY = 2  # hours that have gone by when one comes to
-BEDS = {"shelter": ((0, 0.7, 0), 1.1), "cabin": ((0, 1.5, 1.7), 1.0)}  # where one lies down, and how large it is to the eye (story.py)
+BEDS = {"shelter": ((0, 0.35, -0.1), 0.75), "cabin": ((-1.33, 0.9, -0.45), 0.85)}  # where one lies down, and how large it is to the eye (story.py)
 WORDS = {       # said here until words_home.py says it
     "gain.cooked": ("+{value}  Poisson cuit", "+{value}  Cooked fish"), "gain.shell_cooked": ("+{value}  Coquillage cuit", "+{value}  Cooked shellfish"),
     "say.not_hungry": ("Je n'ai plus faim.", "I am not hungry any more."),

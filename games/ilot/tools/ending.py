@@ -240,9 +240,9 @@ def house():
         wall(2, (side, tall / 2, 0), (thick, tall, 4)), wall(2, (-1.83, tall / 2, front), (1.35, tall, thick)),
         wall(2, (1.18, tall / 2, front), (2.65, tall, thick)), wall(4, (-1.12, 1.05, 2.32), (0.1, 2.0, 0.94)),     # (the door, wide open)
         wall(1, (0, 0.0, 0), (5, 0.16, 4)),
-        # The hearth, the bed, the chest and the table.
+        # The hearth, the bed and the table.
         wall(2, (-1.8, 0.55, 0), (0.7, 1.1, 1.4)), wall(4, (1.5, 0.3, -0.52), (1.1, 0.5, 2.1)),
-        wall(4, (-0.35, 0.35, -1.3), (1.0, 0.6, 0.6)), wall(4, (1.4, 0.45, 1.22), (1.4, 0.8, 0.7))]
+        wall(4, (1.4, 0.45, 1.22), (1.4, 0.8, 0.7))]
     # A small fire in the hearth, in the evening.
     height, flames = ambiance.blaze(0.22, 0.45)["flames"]
     lit = there_while("evening", False, "has_house")
@@ -257,8 +257,7 @@ def house():
         one("house_air", tag("house_air"), {"collision3d.Box": {"width": 4.2, "height": 2.6, "depth": 3.2}, "collision3d.Sensor": {}},
             while_on("has_house"), y=1.4),
         *[modelled(f"house_{what}", model, 4, None, at, turned) for what, model, at, turned in (
-            ("bed", "lit_palmes", (1.5, 0.08, -0.52), None), ("chest", "coffre", (-0.35, 0.08, -1.3), None),
-            ("table", "table_a", (1.4, 0.08, 1.22), {"yaw": 180}), ("logs", "buches_b", (-1.8, 0.12, 0), None))],
+            ("bed", "lit_palmes", (1.5, 0.08, -0.52), None), ("table", "table_a", (1.4, 0.08, 1.22), {"yaw": 180}), ("logs", "buches_b", (-1.8, 0.12, 0), None))],
         one("house_daylight", {"light3d.PointLight": {"radius": 4.5},
                                **{field.replace("__", "."): value for field, value in DAYLIGHT.items()}}, in_stage(4), y=1.7),
         one("house_flames", {"particles3d.Emitter": flames}, lit, x=-1.8, y=round(0.25 + height, 2)),
@@ -280,13 +279,14 @@ def house():
         # Where each one stands for that talk.
         *[one(name, tag(name), {"terrain3d.OnGround": {"offset": 0.92}}, x=x, z=z) for name, x, z in (
             ("house_me", -0.2, 7.4), ("house_maelle", -1.9, 3.8), ("house_basile", 1.3, 3.7))],
+        *stores.depot("house"),
     ], "house_built", knock="knocks_house", of="stone")
     return made
 
 
 def building():
     return [
-        *HOURS, flag("has_house_site", "house_placed", "house_down"),
+        *HOURS, *stores.keeping("house", while_on("has_house")), flag("has_house_site", "house_placed", "house_down"),
         # Stone first, then wood.
         flag("in_stone", "house_placed", "house_half"), entity(None, press("knocks_house", "knocks_stone"), while_on("in_stone")),
         entity(None, press("knocks_house", "knock"), while_on("in_stone", True)), flag("has_house", "house_built"),

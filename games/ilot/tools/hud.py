@@ -195,7 +195,7 @@ def news():
         entity("say_bite", on_screen(0.5, 0.36), text("say.bite", 42, 0xFFECAA, 0),
                bind("reaction.Cue.open", "text2d.Text.alpha", "catcher", high=0.02, out_high=255)),
         *small("tough", "glanced"), *small("lacking", "lacking"), *small("task_given", "tells_task"), *small("no_wood", "no_wood"),
-        *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"),
+        *small("nothing_left", "nothing_left"), *small("nothing_to_store", "nothing_to_store"), *small("not_kept", "not_kept"),
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_spit", "no_spit"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
