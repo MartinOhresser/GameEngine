@@ -1,0 +1,27 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "heap_wood",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": 0.02, "lean": 1},
+    "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3},
+    "model3d.Model": {"model": "tas_rondins_a", "scale": 0.85},
+    "collision3d.Sphere": {"radius": 0.55},
+    "interact3d.Usable": {
+      "prompt": "do.pick_up",
+      "action": "got_wood",
+      "vanish": true,
+      "needs_each": true,
+      "source": "wood",
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 4,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
+    }
+  },
+  "parts": []
+}

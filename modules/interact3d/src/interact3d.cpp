@@ -18,6 +18,7 @@
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
+#include <cmath>
 #include <algorithm>
 #include <cstdint>
 #include <numbers>
@@ -111,20 +112,35 @@ const app::FieldEntry* entry_of(const ecs::World& world, ecs::Entity target, std
     return entry.component == nullptr || entry.component->read == nullptr ? nullptr : &entry;
 }
 
-/// Whether what `usable` needs is there (a number that is missing counts as 0).
-bool may_use(ecs::World& world, ecs::Entity target, const Usable& usable) {
+constexpr double slack = 1e-4;
+
+/// The number `usable` needs something of (a number that is missing counts as 0).
+double number_needed(ecs::World& world, ecs::Entity target, const Usable& usable) {
     constexpr std::uint32_t none = 0xFFFFFFFFU;
-    if (usable.needs_field == none) {
-        return true;
-    }
     const ecs::Entity from =
         usable.needs_from == none ? target : tag::find(world, usable.needs_from);
     const app::FieldEntry* entry = entry_of(world, from, usable.needs_field);
     const auto now =
         entry == nullptr ? std::nullopt : entry->component->read(world, from, entry->field);
-    constexpr double slack = 1e-4;
-    return (now.has_value() ? app::scalar_as<double>(*now) : 0.0) + slack >=
-           static_cast<double>(usable.needs);
+    return now.has_value() ? app::scalar_as<double>(*now) : 0.0;
+}
+
+/// How much of the value of `target` a use takes, nothing when it is refused: all of it when what it
+/// needs is there; with needs_each, as many whole units as there is room for.
+std::optional<float> taken_by_a_use(ecs::World& world, ecs::Entity target, const Usable& usable) {
+    if (usable.needs_field == 0xFFFFFFFFU) {
+        return usable.value;
+    }
+    const double room = number_needed(world, target, usable) + slack;
+    const double each = static_cast<double>(usable.needs);
+    if (!usable.needs_each) {
+        return room >= each ? std::optional{usable.value} : std::nullopt;
+    }
+    if (room >= each * static_cast<double>(usable.value)) {
+        return usable.value;
+    }
+    const double fit = each > 0.0 ? std::floor(room / each) : 0.0;
+    return fit >= 1.0 ? std::optional{static_cast<float>(fit)} : std::nullopt;
 }
 
 /// Adds `value` to the field number `field` of `target`.
@@ -156,16 +172,21 @@ void use(ecs::World& world, ecs::Entity target) {
     if (usable == nullptr) {
         return;
     }
-    if (!may_use(world, target, *usable)) {
+    const std::optional<float> taken = taken_by_a_use(world, target, *usable);
+    if (!taken.has_value()) {
         raise(world, usable->refused_action);
         return;
     }
     usable->uses += 1U;
     const Usable copy = *usable; // the field may be its own: read before it changes
+    const bool some_stays = copy.needs_each && copy.value - *taken > 1e-4F;
+    if (copy.needs_each) {
+        usable->value = some_stays ? copy.value - *taken : 0.0F;
+    }
     raise(world, copy.action);
     const ecs::Entity source = tag::find(world, copy.source);
-    add_to(world, source.is_null() ? target : source, copy.field, copy.value);
-    if (copy.vanish) {
+    add_to(world, source.is_null() ? target : source, copy.field, *taken);
+    if (copy.vanish && !some_stays) {
         if (auto* commands = world.resource<ecs::Commands>(); commands != nullptr) {
             commands->despawn(target);
         }

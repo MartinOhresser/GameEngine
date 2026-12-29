@@ -344,6 +344,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.done_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "refused_action") {
             component.refused_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "pile") {
+            component.pile = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -384,6 +386,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "refused_action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->refused_action)};
+    }
+    if (field == "pile") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pile)};
     }
     return std::nullopt;
 }
@@ -435,10 +440,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->refused_action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "pile") {
+        component->pile = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_3_fields{{{"kind", "u32", "resource", false}, {"action", "u32", "action", false}, {"all_action", "u32", "action", false}, {"prefab", "u32", "prefab", false}, {"lot", "f32", "", false}, {"field", "u32", "field", false}, {"carrier", "u32", "tag", false}, {"from", "u32", "tag", false}, {"done_action", "u32", "action", false}, {"refused_action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_3_fields{{{"kind", "u32", "resource", false}, {"action", "u32", "action", false}, {"all_action", "u32", "action", false}, {"prefab", "u32", "prefab", false}, {"lot", "f32", "", false}, {"field", "u32", "field", false}, {"carrier", "u32", "tag", false}, {"from", "u32", "tag", false}, {"done_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"pile", "u32", "prefab", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

@@ -613,6 +613,18 @@ TEST_CASE("reserve: a Drop may tell the thing how much it holds") {
     CHECK(hands.press("all") == "refused");
 }
 
+TEST_CASE("reserve: a Drop of more than one lot in one thing makes its pile") {
+    Hands hands;
+    hands.settings().field = field_index(hands.app, "reserve.Yield.amount");
+    hands.settings().pile = 9U;
+    CHECK(hands.press("one") == "done"); // one of them: the thing itself
+    CHECK(hands.press("all") == "done"); // eight: a heap
+    CHECK(hands.made.size() == 2U);
+    CHECK(hands.made[0].prefab == 7U);
+    CHECK(hands.made[1].prefab == 9U);
+    CHECK(hands.made[1].fields[0].second == 8.0);
+}
+
 TEST_CASE("reserve: a Drop loses nothing when there is nowhere to put it, or when Disabled") {
     Hands hands;
     hands.settings().from = 5U; // nobody answers to it

@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_coconut_open",
       "vanish": true,
+      "needs_each": true,
       "source": "coconut_open",
       "field": "reserve.Reserve.amount",
       "value": 1,

@@ -13,6 +13,7 @@
       "prompt": "do.pick_up",
       "action": "got_fish",
       "vanish": true,
+      "needs_each": true,
       "source": "fish",
       "field": "reserve.Reserve.amount",
       "value": 1,
