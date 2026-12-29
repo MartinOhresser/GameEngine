@@ -118,8 +118,8 @@ void stow_one(ecs::World& world, ecs::Entity entity, Stash& stash) {
         return;
     }
     const std::vector<detail::Found> held = held_by(world, store);
-    const ecs::Entity carrier = stash.carrier == none ? detail::owner_of(world, entity)
-                                                      : tag::find(world, stash.carrier);
+    const ecs::Entity carrier =
+        stash.carrier == none ? detail::owner_of(world, entity) : tag::find(world, stash.carrier);
     const bool put = pressed(world, stash.put);
     const bool take = pressed(world, stash.take);
     float moved_in = 0.0F;
@@ -210,7 +210,8 @@ void wear_one(ecs::World& world, ecs::Entity entity, Wear& worn) {
     const bool left_some = stock == nullptr || stock->amount >= 1.0F - 1e-4F;
     worn.left = 0.0F;
     if (left_some) {
-        worn.left = worn.uses > 0.0F ? std::clamp(1.0F - (worn.used / worn.uses), 0.0F, 1.0F) : 1.0F;
+        worn.left =
+            worn.uses > 0.0F ? std::clamp(1.0F - (worn.used / worn.uses), 0.0F, 1.0F) : 1.0F;
     }
 }
 
@@ -276,8 +277,8 @@ void put_down(ecs::World& world) {
         if (world.has<transform2d::Disabled>(entity) || (!all && !pressed(world, drop.action))) {
             continue;
         }
-        press(world, put_down_one(world, entity, drop, all) ? drop.done_action
-                                                           : drop.refused_action);
+        press(world,
+              put_down_one(world, entity, drop, all) ? drop.done_action : drop.refused_action);
     }
 }
 
