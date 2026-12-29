@@ -209,6 +209,18 @@ def coco_ouverte(v):
     return m.rest(centre=True)
 
 
+@kit.model("coco_moitie", ground=0.02, seed=7313, tags=TAGS + ("ressource",))
+def coco_moitie(v):
+    """Half of an opened coconut, to be held at half its size, cup up, between the thumb and the fingers of an open hand,
+    where the two of coco_ouverte do not fit: on its origin it leaves room for the thumb of a left hand, on its grip for
+    that of a right one."""
+    m = Model("coco_moitie")
+    aside = 0.034
+    half_coconut(v.gen, m, T.translate(aside, 0, 0))
+    m.socket("grip", T.rotate_y(math.pi))
+    return m
+
+
 # ---------------------------------------------------------------------- what is cooked and dried
 def upper(mesh: Mesh) -> Mesh:
     """The faces of mesh above y = 0, with their vertices only."""
