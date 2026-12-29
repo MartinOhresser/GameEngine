@@ -18,7 +18,7 @@ LOADS, PLANKS = 9, 6                # the wreck gives its planks in so many time
 ROPES = (2, 4, 6, 7, 8)             # the loads that bring a rope too
 FINDS = {2: "found_bowl", 5: "found_letter"}
 SAIL = 3                            # the load that brings the sail down
-TAKES = {"rainwater": {"plank": 4, "leaf": 8, "rope": 2}, "dryer": {"stick": 8, "rope": 2}}      # what each work is made of
+TAKES = {"rainwater": {"stick": 6, "leaf": 8, "rope": 2}, "dryer": {"stick": 8, "rope": 2}}      # what each work is made of
 BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 
 

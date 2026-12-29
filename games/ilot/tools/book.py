@@ -25,6 +25,7 @@ BOOK = "craft"
 CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful"), ("age", "book.age")]
 COSTS = {
     "axe": {"stick": 1, "stone": 2}, "pick": {"stick": 2, "stone": 3}, "mallet": {"stick": 1, "wood": 1}, "rod": {"stick": 1, "rope": 1},
+    "saw": {"stick": 2, "stone": 2, "rope": 1}, "backpack": {"rope": 6},
     "rope": {"leaf": 4}, "gourd": {"coconut": 1, "rope": 1}, "spit": {"stick": 3},
     "fire": {"stick": 4}, "shelter": {"stick": 10, "leaf": 12}, "bench": {"wood": 4, "stone": 2},
     "cabin": {"plank": 40, "wood": 6, "leaf": 20, "rope": 4}, **settle.TAKES, "house": ending.HOUSE, "beacon": ending.BEACON, "boat": beginning.BOAT,
@@ -32,15 +33,17 @@ COSTS = {
 # name: its category, the recipe that opens it, the action that does (either is enough)
 RECIPES = {
     "axe": ("tools", None, None), "pick": ("tools", "axe", None), "mallet": ("tools", "axe", None), "rod": ("tools", "axe", None),
-    "gourd": ("tools", "rope", None),
+    "saw": ("tools", "mallet", None), "gourd": ("tools", "rope", None),
     "shelter": ("buildings", "axe", None), "bench": ("buildings", "mallet", None), "cabin": ("buildings", None, "bench_built"),
     "house": ("buildings", None, "welcomed"),
-    "fire": ("useful", "axe", None), "rope": ("useful", "axe", None), "spit": ("useful", None, "lights"),
+    "fire": ("useful", "axe", None), "rope": ("useful", "axe", None), "backpack": ("useful", "rope", None),
+    "spit": ("useful", None, "lights"),
     "boat": ("useful", None, "boat_seen"),      # it lies by the wreck
-    "dryer": ("useful", None, "home_told"), "rainwater": ("useful", None, "home_told"),
+    "dryer": ("useful", None, "home_told"), "rainwater": ("useful", "rope", None),
     "beacon": ("age", None, "home_told"),
 }
-MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "spit": "spit", "gourd": None}        # made at once: what it gives
+MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "backpack": "backpack", "spit": "spit", "gourd": None}        # made at once: what it gives
+ONCE = ["backpack"]                 # one is enough, and it is kept
 IN_PLACE = ["boat"]
 PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
@@ -60,6 +63,9 @@ WORDS = {
     "make.mallet": ("Maillet", "Mallet"),
     "make.mallet.line": ("Pour enfoncer, redresser et convaincre.", "To drive in, straighten out and persuade."),
     "make.rod": ("Canne à pêche", "Fishing rod"), "make.rod.line": ("La patience n'est pas fournie.", "Patience not included."),
+    "make.saw": ("Scie", "Saw"), "make.saw.line": ("Des dents de pierre. Le rondin rira moins que moi.", "Teeth of stone. The log will laugh less than I do."),
+    "make.backpack": ("Sac à dos", "Backpack"), "make.backpack.line": ("Des cordes nouées entre elles. Mes bras disent merci.", "Ropes tied to one another. My arms say thanks."),
+    "say.saw_made": ("Scie", "Saw"), "say.backpack_made": ("Un sac à dos : je porte bien plus", "A backpack: I can carry far more"),
     "make.spit": ("Broche", "Spit"),
     "make.spit.line": ("Au-dessus du feu. Le poisson n'a plus d'excuse.", "Over the fire. The fish has run out of excuses."),
     "plan.fire": ("Feu de camp", "Campfire"),
@@ -88,6 +94,7 @@ def prefabs(things):
         made.append({"schema_version": 1, "name": f"make_{name}", **recipes.recipe(
             f"make_{name}", category, kinds(name), words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,
+            **({"left": 1} if name in ONCE else {}),
             **({"action": f"{name}_made", **({"gives": MADE[name]} if MADE[name] else {})} if tool else {"action": f"plans_{name}", "closes": True}))})
     return made
 

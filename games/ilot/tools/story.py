@@ -99,7 +99,12 @@ def places(start):
 
 WORDS = {       # said here until words_home.py says it
     "do.put_spit": ("Poser la broche", "Set the spit"), "do.log": ("Ramasser les rondins", "Pick up the logs"), "do.fronds": ("Ramasser les feuilles", "Pick up the leaves"),
-    "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
+    "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"),
+    "say.log_not_held": ("Un rondin en main, et je le pose là.", "With a log in my hands, I can lay it there."),
+    "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
+    "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
+    "say.saw_broke": ("La scie a perdu ses dernières dents.", "The saw has lost its last teeth."),
+    "say.does_not_keep": ("Ce ne sont pas des aliments qui se gardent longtemps.", "This is not food that keeps for long."), "do.take_planks": ("Prendre les planches", "Take the planks"), "do.stones": ("Ramasser les pierres", "Pick up the stones"),
 }
 HERE = (0, 0)       # the middle of the fire, for all that is on it, by it and over it
 
@@ -426,7 +431,8 @@ def home(name):
 def bench():
     """Where a log laid across it is sawn into planks, that fall in a pile on the ground at its end until they are taken."""
     part, pile_at = {"transform3d.Position": {}}, 1.32
-    model, scale = drawn("etabli", ("table_a", 1.15))
+    model, scale = drawn("etabli_nu", drawn("etabli", ("table_a", 1.15)))      # (the log it is drawn with comes and goes)
+    log, large = drawn("rondin_etabli", ("rondin", 1.15))
     pile, small = drawn("tas_planches_a", ("tas_planches_a", 0.6))
 
     def use(prompt, action, x, *when, up=0.95, wide=0.55):
@@ -442,9 +448,10 @@ def bench():
         use("take_planks", "takes_sawn", pile_at, "bench_up", False, "bench_full", up=0.35, wide=0.75),
         # The log: only the saw does anything to it.
         entity("log", part, {
-            "transform3d.Attach": {**xyz(-0.12, 0.9, 0), "around": False, "yaw": LOG_LIES}, "model3d.Model": {"model": "rondin", "scale": 1.15},
-            "collision3d.Box": {"width": 1.5, "height": 0.7, "depth": 0.9},
+            "transform3d.Attach": xyz(0, 0.85, 0), "collision3d.Box": {"width": 1.8, "height": 0.7, "depth": 0.9},
             "strike3d.Sturdy": {"material": "sawn_log", "strength": 0}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
+        entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
+               {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
             "carrier": "carried", "kind": "plank", "take": "takes_sawn", "take_action": "took_plank"}}),
         *[entity(f"sawn_{i + 1}", part, {
@@ -457,7 +464,7 @@ def bench():
 
 
 BENCH, IN_A_LOG = (3.2, 1.6), 3     # its ground, and the planks of a log
-STROKES, LOG_LIES = 6, 0            # of the saw through a log (gestures.SAW says how long each takes), and how it is turned
+STROKES = 6                         # of the saw through a log (gestures.STROKE says how long each takes)
 
 
 def sawing():
