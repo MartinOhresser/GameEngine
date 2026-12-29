@@ -3,7 +3,7 @@ thing is in the hand. Described as a list of steps, not as an animation: the pos
 
     AXE = Crafting("axe", recipe="make_axe", steps=[
         Shape(["stone", "stone_half", "stone_head"], Held("pebble", 1.0), strikes=6, broken=["shard_a", "shard_b"]),
-        Join(Held("stick", 0.6), "axe_in_hand", scale=0.67), Tie(Held("rope", 0.4)), Raise(REST)])
+        Join(InHand("axe_haft_in_hand", 0.67), "axe_in_hand", 0.67, "axe_untied", meets=pose(0, 0.05, -0.6, pitch=78, roll=-90)), Tie(Held("rope", 0.4)), Raise(REST)])
     prefab = recipes.recipe("make_axe", ..., ticks=AXE.ticks, started=AXE.started, stopped="stops")
     scene += AXE.entities()
 
@@ -284,32 +284,49 @@ class Hold:
 @dataclass
 class Join:
     """The right hand brings something to what the left one holds; from then on both are the thing made, in one piece: a model with
-    the right hand on it, seen as untied until a Tie is done. model None: it is put with the rest, and the right hand comes away empty (another one comes after)."""
-    what: Held
+    the right hand on it, seen as untied until a Tie is done. what: Held in the right hand, or better InHand: the very haft of the
+    thing made, so that nothing but the head changes hands. meets: where the left hand is once what it holds is in its place on that
+    haft (none: nothing is brought to it, the right hand comes with all there is). model None: it is put with the rest, and the right
+    hand comes away empty (another one comes after)."""
+    what: Held | InHand
     model: str | None = None
     scale: float = 1.0
     untied: str | None = None
+    meets: dict | None = None
+    comes: dict | None = None       # where the right hand comes from (none: Hands.right_gone), for what is long: out of view, lying aside
 
     def play(self, craft):
-        hands, right, begins = craft.hands, craft.right, craft.now
-        right.takes(begins, self.what)
-        right.stays(begins)
-        right.to(begins + 18, hands.brings)
-        right.to(begins + 30, hands.joined)
-        meets = begins + 30
+        hands, left, begins = craft.hands, craft.left, craft.now
+        if isinstance(self.what, InHand):
+            right = _Part(f"{craft.name}_bringer_{len(craft.drawn)}", self.what.model, self.comes or hands.right_gone, self.what.scale, begins)
+            craft.drawn.append(right)
+            right.stays(begins)
+            right.to(begins + 18, {**hands.made, "x": hands.made["x"] + (0.05 if self.meets else 0)})
+            meets = begins + (36 if self.meets else 19)
+            if self.meets:
+                left.stays(begins + 12)
+                left.to(meets, self.meets)
+            right.to(meets, hands.made)
+        else:
+            right, meets = craft.right, begins + 30
+            right.takes(begins, self.what)
+            right.stays(begins)
+            right.to(begins + 18, hands.brings)
+            right.to(meets, hands.joined)
         craft.cue(meets, "joins")
         if self.model is None:
             right.takes(meets + 2, None)
             right.to(meets + 16, hands.right_gone)
         else:
-            right.last = meets + 1
-            craft.left.takes(meets, None)
+            right.last = meets - 1
             craft.thing = _Part(f"{craft.name}_thing", self.untied or self.model, hands.made, self.scale, meets)
             craft.thing.stays(meets)
             craft.tied = self.model if self.untied else None
-            craft.left.stays(meets + 4)
-            craft.left.to(meets + 16, hands.left_gone)
-        craft.now = meets + 16
+            if left.holds:
+                left.takes(meets, None)
+                left.stays(meets + 5)
+                left.to(meets + 16, hands.left_gone)
+        craft.now = meets + (16 if self.model is None or left.holds else 2)
 
 
 @dataclass
@@ -319,19 +336,19 @@ class Tie:
     turns: int = 2
     every: int = 16
     wide: float = 0.035
+    at: dict | None = None      # where (none: Hands.ties)
 
     def play(self, craft):
-        hands, left = craft.hands, craft.left
+        hands, left, there = craft.hands, craft.left, self.at or craft.hands.ties
         left.takes(craft.now, self.what)
         left.stays(craft.now)
-        left.to(craft.now + 14, hands.ties)
+        left.to(craft.now + 14, there)
         craft.now += 14
         for _ in range(self.turns):
             craft.cue(craft.now, "ties")
             for part, (across, up, turned) in enumerate(((1, 0.6, 14), (0, 1, 0), (-1, 0.4, -14), (0, 0, 0)), 1):
                 left.to(craft.now + self.every * part // 4, {
-                    **hands.ties, "x": hands.ties["x"] + across * self.wide, "y": hands.ties["y"] + up * self.wide,
-                    "roll": hands.ties["roll"] + turned})
+                    **there, "x": there["x"] + across * self.wide, "y": there["y"] + up * self.wide, "roll": there["roll"] + turned})
             if craft.thing:
                 craft.thing.stays(craft.now)
                 craft.thing.to(craft.now + self.every // 2, {**hands.made, "roll": hands.made["roll"] + 4})

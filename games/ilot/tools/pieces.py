@@ -1,6 +1,7 @@
 """What the scripts of games/ilot put together: things to use, counters, building sites. Nothing here
 knows the story."""
 
+import json
 from pathlib import Path
 
 from atmosphere import works
@@ -129,6 +130,14 @@ MODELS = Path(__file__).resolve().parent.parent / "models"
 def drawn(model, instead):
     """A model at its own size, or what takes its place until it is made: (its name, its scale)."""
     return (model, 1.0) if (MODELS / f"{model}.glb").exists() else instead
+
+
+def bounds(model):
+    """The corners of the box a model fills, at its own size: ((x, y, z), (x, y, z))."""
+    data = (MODELS / f"{model}.glb").read_bytes()
+    made = json.loads(data[20:20 + int.from_bytes(data[12:16], "little")])
+    shapes = [made["accessors"][part["attributes"]["POSITION"]] for mesh in made["meshes"] for part in mesh["primitives"]]
+    return tuple(min(one["min"][i] for one in shapes) for i in range(3)), tuple(max(one["max"][i] for one in shapes) for i in range(3))
 
 
 def heaps(ground, stages):

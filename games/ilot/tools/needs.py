@@ -123,6 +123,7 @@ def meals():
 def nut():
     """A coconut on the ground, fallen, or thrown there: it is picked up whole, or a blow of the hatchet opens it, and it is then
     picked up open. (The same thing in both cases: what falls again waits until neither is left: stores.comes_back.)"""
+    from hands import flies
     from pieces import drawn, taken      # (see looking_out)
 
     look = lambda up: bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=1.2, out_high=1.2 * up)
@@ -136,7 +137,7 @@ def nut():
                                "strike3d.Stage": {"over": -1, "upto": 0}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},
                     {"model3d.Model": {"model": model, "scale": scale}, **shape, "interact3d.Usable": {
                         "prompt": "do.take_open_nut", "action": "got_coconut_open", "vanish": True, **taken("coconut_open")}})
-    thrown = {**whole, "interact3d.PutDown": {"from": "walker", "distance": 1.1, "spread": 28, "fall": 3}}
+    thrown = {**{name: part for name, part in whole.items() if name != "terrain3d.OnGround"}, **flies("dropped_coconut", "coconut")}
     return [{"schema_version": 1, "name": name, "components": made, "parts": [opened]} for name, made in (("coconut", whole), ("dropped_coconut", thrown))]
 
 

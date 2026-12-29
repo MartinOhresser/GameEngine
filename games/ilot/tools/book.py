@@ -117,7 +117,7 @@ def found(at, crate):
     """Where the sea left it: against a crate, before the wreck, its cover to the sun that rises."""
     return [entity("notebook_crate", on_ground(crate, -0.08), {
         "transform3d.Rotation": {"yaw": 42}, "model3d.Model": {"model": "debris_a"},
-        "collision3d.Box": {"width": 0.9, "height": 0.65, "depth": 0.9}, "collision3d.Solid": {}}),
+        "collision3d.Box": {"width": 0.9, "height": 1.16, "depth": 0.9}, "collision3d.Solid": {}}),      # (half of it under the ground)
         entity("notebook_ashore", on_ground(at, 0.17), {
         "transform3d.Rotation": {"yaw": 36, "pitch": 62}, "model3d.Model": {"model": "carnet", "scale": 1.7},
         "collision3d.Sphere": {"radius": 0.7},
