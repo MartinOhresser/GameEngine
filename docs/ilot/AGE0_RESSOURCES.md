@@ -21,6 +21,10 @@ Demandes de Martin après sa partie. **Cette partie l'emporte sur tout le reste 
 
 ### Le reste
 - **Moins de coquillages par terre** : environ moitié moins *(réglage)*, sans que le début devienne injouable.
+- **Pendant la fabrication, chaque chose n'apparaît qu'à son tour** : aucune corde sur la tête, ni sur le bâton, avant l'étape où on l'attache.
+- **Jeter se voit** : la main droite lance ou lâche l'objet, qui part de la main et tombe ; l'objet suivant ne se montre qu'ensuite. Même chose pour un appui long, avec tout le tas.
+- **Ramasser se fait de la main gauche, et la main droite ne bouge pas** : elle garde ce qu'elle tient, à sa place, tout le temps du geste.
+- **Ce qu'on tient dans la main droite se boit et se mange de la main droite** : gourde, noix ouverte, poisson, coquillage. Il ne passe jamais dans la main gauche. (Remplace « boire et manger de la main gauche », qui ne vaut plus que pour ce qu'on n'a pas en main, comme boire à la source sans gourde.)
 - **Aucun doigt ne traverse ce qu'on tient**, la planche en premier : tous les objets tenus sont revus un par un, dans les deux mains.
 - **Le rondin posé sur l'établi a la taille de celui qu'on ramasse** ; l'établi est réduit pour lui aller.
 
