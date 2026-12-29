@@ -239,7 +239,7 @@ def comes_back(nuts, shore, stones):
         *[entity(f"coconut_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
-                "prefab": "coconut", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
+                "prefab": "coconut", "spent": "strike3d.Sturdy.broken", "after": FALLS[0], "after_high": FALLS[1], "source": "walker", "away": DROPS}})
           for i, at in enumerate(nuts)],
         *[entity(f"driftwood_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 47 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {

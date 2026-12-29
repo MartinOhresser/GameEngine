@@ -37,7 +37,7 @@
         "model3d.Model": {"model": "noix_de_coco_c", "scale": 1.2},
         "collision3d.Sphere": {"radius": 0.5},
         "interact3d.Usable": {
-          "prompt": "do.take_coconut_open",
+          "prompt": "do.take_open_nut",
           "action": "got_coconut_open",
           "vanish": true,
           "source": "coconut_open",

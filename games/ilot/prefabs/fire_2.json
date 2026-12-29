@@ -381,7 +381,7 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.45},
         "collision3d.Sphere": {"radius": 0.75},
-        "interact3d.Usable": {"prompt": "do.lay_fish", "action": "lays_fish_2"},
+        "interact3d.Usable": {"prompt": "do.grill", "action": "lays_fish_2"},
         "toggle.ActiveBy": {"toggle": "fish_wanted_2", "also": "holds_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
@@ -392,7 +392,7 @@
         "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.45},
         "collision3d.Sphere": {"radius": 0.75},
-        "interact3d.Usable": {"prompt": "do.lay_shell", "action": "lays_shell_2"},
+        "interact3d.Usable": {"prompt": "do.cook", "action": "lays_shell_2"},
         "toggle.ActiveBy": {"toggle": "shell_wanted_2", "also": "holds_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
@@ -998,7 +998,7 @@
         "transform3d.Attach": {"x": 0.262, "y": 0.24, "z": 0.562, "yaw": 115},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {
-          "prompt": "do.take_shell_cooked",
+          "prompt": "do.take_cooked",
           "action": "takes_shell_1_2",
           "source": "shell_cooked",
           "field": "reserve.Reserve.amount",
@@ -1112,7 +1112,7 @@
         "transform3d.Attach": {"x": 0.31, "y": 0.24, "z": -0.537, "yaw": 240},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {
-          "prompt": "do.take_shell_cooked",
+          "prompt": "do.take_cooked",
           "action": "takes_shell_2_2",
           "source": "shell_cooked",
           "field": "reserve.Reserve.amount",
@@ -1226,7 +1226,7 @@
         "transform3d.Attach": {"x": -0.62, "y": 0.24, "z": -0.0, "yaw": 360},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {
-          "prompt": "do.take_shell_cooked",
+          "prompt": "do.take_cooked",
           "action": "takes_shell_3_2",
           "source": "shell_cooked",
           "field": "reserve.Reserve.amount",
