@@ -29,7 +29,7 @@ C'est la délégation, sans menu ni liste de métiers.
 3. **La première fois, elle nous regarde** : on fait le geste une fois devant elle, puis elle le reprend. Ce métier est alors connu de tout le village, on ne le montre plus.
 
 - **Un outil de plus au râtelier, une personne de plus**, jusqu'à trois par lieu. On reprend l'outil, la personne redevient libre. On voit donc de loin qui travaille où.
-- Elle pose ce qu'elle produit **sur place, en tas**, puis le porte au stock commun quand elle a les bras pleins.
+- Elle pose ce qu'elle produit **sur place, en tas**, puis porte son tas au stock commun quand il est haut. Dès qu'un porteur est en poste, c'est lui qui s'en charge, et les autres ne quittent plus leur travail.
 - **Tas plein ou stock plein : elle s'arrête**, et repart quand il y a de la place, comme Maëlle avec son séchoir.
 - Les outils accrochés ne s'usent pas. Seuls les nôtres s'usent.
 - **Un lieu démoli** laisse ses outils par terre, et ses gens redeviennent libres.
@@ -49,8 +49,12 @@ Maëlle suit la même règle que les autres. Tant qu'on ne lui a rien confié, e
 | **Le chantier** | maillet | bâtir, comme aujourd'hui | il bâtit nos plans à notre place | 4 rondins, 6 planches |
 | **La carrière** | pioche | fendre le rocher | des pierres, des grosses pierres | 8 rondins, 4 cordes |
 | **Le potager** | bêche (nouvelle : 1 bâton, 1 pierre, 1 corde) | planter, arroser à la gourde | des légumes | 12 bâtons, 2 cordes |
-| **Le four d'argile** | bêche | creuser l'argile, la mouler, la cuire | des jarres, des briques, du charbon de bois. Il fait celui des trois dont le tas est le plus bas | 20 pierres, 10 argiles |
+| **Le four d'argile** | bêche | creuser l'argile, la mouler, la cuire | des jarres, des briques, du charbon de bois. Il fait celui des trois qui manque le plus au stock commun | 20 pierres, 10 argiles |
 | **L'enclos** | corde | ramener une chèvre sauvage au bout de la corde | du lait, servi le soir : chaque chèvre nourrit deux personnes sans toucher à la réserve | 14 rondins, 4 cordes |
+
+**L'argile** se voit au bord du ruisseau, sous la source : une terre rousse et lisse. On la creuse soi-même à la bêche, avant même d'avoir le four.
+
+**Le sac à dos** se refait autant de fois qu'on veut. On n'en porte toujours qu'un sur soi ; les autres vont au stock, et de là aux porteurs.
 
 La mine et la fonderie n'ont pas encore de poste : à l'âge 1 on n'y fait que le premier fer, de ses mains. Le fer de tous les jours, c'est l'âge 2.
 
@@ -74,6 +78,7 @@ Deux outils nouveaux seulement, taillés et assemblés sous nos yeux comme les a
 
 - **Une seule recette par besoin.** L'abri (un lit), la cabane (deux lits) et la maison en pierre restent, et leurs lits comptent. Pas de huttes : elles feraient double emploi avec la cabane.
 - **Se gardent** : le poisson séché ou fumé, les noix de coco, les légumes **mis en jarre**. D'où l'intérêt du four.
+- **La toile** vient des voiles : on les décroche à la main sur chacune des trois épaves, deux par épave. Il en faut deux, il y en a six, et la fonderie démolie rend toujours les siennes.
 - **Rien n'arrive tout fait** : ni panier, ni sac, ni lanterne, ni clou, ni tôle. Une jarre dans la réserve sort de notre four.
 
 ## L'île s'ouvre
@@ -97,7 +102,7 @@ Une souche se replante, d'un geste. Là où l'on a tout coupé sans replanter, l
 | **Celle qui fleurit** | **Salomé**, herboriste, et **Pim**, un enfant | Pim a de la fièvre : de l'eau de pluie et de quoi manger, puis porter les plants jusqu'au village | les graines du potager ; elle apprend à faire la fontaine |
 | **La dernière** | les parents de Pim, **Anouk** et **Tiago**, la grand-mère, la petite sœur | la grand-mère ne marche pas sur les rochers : un chemin jusqu'à elle | la famille est réunie ; Tiago cuisine pour tout le monde |
 
-**Les vingt-huit autres viennent d'eux-mêmes.** Leur navire faisait partie du même convoi. Dès qu'il y a **quatre lits libres et un jour d'avance à manger**, un radeau se montre au large dans les deux minutes, de jour, avec quatre à six personnes. Six radeaux suffisent : c'est donc le nombre de maisons qui décide du rythme, jamais l'attente. Le nombre de lits et de jours de nourriture se voit à l'écran : on sait donc toujours pourquoi personne ne vient.
+**Les vingt-huit autres viennent d'eux-mêmes.** Leur navire faisait partie du même convoi. Une fois la famille de Pim réunie, dès qu'il y a **quatre lits libres et un jour d'avance à manger**, un radeau se montre au large dans les deux minutes, de jour, avec quatre à six personnes, jamais plus que de lits libres. Six ou sept radeaux suffisent : c'est donc le nombre de maisons qui décide du rythme, jamais l'attente. Le nombre de lits et de jours de nourriture se voit à l'écran : on sait donc toujours pourquoi personne ne vient.
 
 **Le soir**, tout le monde se retrouve autour du feu du village et Tiago sert. On peut y prendre une portion, tenue en main. On n'est plus obligé de pêcher pour soi.
 
@@ -105,10 +110,10 @@ Une souche se replante, d'un geste. Là où l'on a tout coupé sans replanter, l
 
 | Temps | Ce qui se passe | Combien on est |
 | --- | --- | --- |
-| 0 à 10 min | Basile est là, sans lit. Il compte tout, et dit que la mer portait d'autres gens. La page de la forge s'ouvre | 3 |
+| 0 à 10 min | Basile est là. Il compte tout, et dit que la mer portait d'autres gens. La page de la forge s'ouvre | 3 |
 | 10 à 25 min | la coupe, la première personne au travail ; la forêt s'ouvre sur la clairière | 3 |
-| 25 à 45 min | Joss, puis Salomé et Pim ; le filet, le fumoir, le potager, les premières petites maisons | 8 |
-| 45 à 60 min | la famille ; la carrière, le four, la réserve commune ; le premier radeau | 12 à 18 |
+| 25 à 45 min | Joss, puis Salomé et Pim ; le filet, le fumoir, le potager ; la carrière et les premières petites maisons | 8 |
+| 45 à 60 min | la famille ; le four, la réserve commune ; le premier radeau | 12 à 18 |
 | 60 à 75 min | le bâtisseur prend le relais ; la fontaine, les chèvres, le chemin ; le grand arbre et le filon | 18 à 40 |
 | 75 à 90 min | la mine, la fonderie, la forge ; la première hache de fer, la fête | 40 |
 
@@ -117,7 +122,7 @@ Aucun de ces moments n'est imposé, sauf la première arrivée. Tout s'ouvre dan
 ## Ce qui presse, et ce qu'on fait quand tout tourne
 
 - **La nourriture** : chaque arrivant mange une part par jour. Le stock baisse sous nos yeux tant qu'on n'a pas assez de pêcheurs.
-- **Les lits** : la première nuit de Joss et des matelots tombe avant qu'on ait eu le temps de bâtir.
+- **Les lits** : l'âge 0 en laisse environ sept (la maison en pierre, deux cabanes, un abri). Joss et ses matelots les remplissent presque, Salomé et Pim n'en ont déjà plus.
 - **L'eau de la source** : sans fontaine, un habitant sur cinq a mal au ventre et se repose.
 - **Un goulot à la fois** : il manque toujours quelque chose (des planches, puis de la pierre, puis des bras), et on voit quoi, parce que les tas sont vides et que les gens attendent.
 
