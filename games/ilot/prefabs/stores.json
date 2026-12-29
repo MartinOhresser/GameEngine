@@ -56,8 +56,6 @@
       "components": {
         "tag.Tag": {"tag": "stores_dried"},
         "reserve.Reserve": {"kind": "dried", "amount": 0, "max": 9999, "fill": 0},
-        "transform2d.Position": {"x": 18, "y": 12},
-        "jobs.Demand": {},
         "stats.Modifier": {"stat": "food_stored"},
         "bind.Bind": {"source": "reserve.Reserve.amount", "target": "stats.Modifier.add", "copy": true}
       }

@@ -48,6 +48,8 @@ MODULES = [
     "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs", "checkpoint", "lifetime",
 ]
 
+# Names that only a play begun before still uses: its rules are in its save. Emptied when save_edition is raised.
+OLDER = {"action": ["fish_arrives", "fish_on_its_way", *(f"fish_dries_{i}" for i in (1, 2, 3))], "tag": ["fish_comes"]}
 BINDINGS = {
     "move_x": {"key:d": 1, "key:a": -1, "key:q": -1, "pad:left_x": 1},
     "move_y": {"key:s": 1, "key:w": -1, "key:z": -1, "pad:left_y": 1},
@@ -384,7 +386,8 @@ def manifest(entities, prefabs):
         "models": models(data),
         "atlases": ["art/font.json"],
         "lists": {
-            "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
+            "action": [*[a for a in actions if a not in BINDINGS], *[a for a in OLDER["action"] if a not in actions]],
+            "tag": [*every(data, "tag.Tag", "tag"), *OLDER["tag"]], "sound": sounds_of(data),
             "lottery": ["sea"], "phase": hands.PHASES,
             "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone", "sawn_log"], "stat": stats(data), "resource": resources,
             "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,

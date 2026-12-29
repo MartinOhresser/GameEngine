@@ -324,12 +324,38 @@
       }
     },
     {
-      "name": "hung",
-      "components": {"tag.Tag": {"tag": "hung_here_2"}, "reserve.Reserve": {"kind": "hung", "amount": 0, "max": 5, "fill": 0}}
-    },
-    {
       "name": "dry",
       "components": {"tag.Tag": {"tag": "dry_here_2"}, "reserve.Reserve": {"kind": "dry", "amount": 0, "max": 5, "fill": 0}}
+    },
+    {
+      "name": "hung",
+      "components": {
+        "transform3d.Position": {},
+        "tag.Tag": {"tag": "hung_here_2"},
+        "reserve.Reserve": {"kind": "hung", "amount": 0, "max": 0, "fill": 0},
+        "jobs.Demand": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 0.9},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0}
+      }
+    },
+    {
+      "name": "room",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "reserve.Reserve.max",
+          "from": "dry_here_2",
+          "onto": "hung_here_2",
+          "high": 5,
+          "out_low": 5,
+          "out_high": 0,
+          "rests": true
+        },
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
     },
     {"name": "wind_and_sun", "components": {"production.Producer": {"recipe": "drying", "base": 1}}},
     {

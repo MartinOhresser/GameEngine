@@ -506,7 +506,7 @@ def thread():
 
 def families(start=None):
     """What may stand several times."""
-    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 3.0, "rainwater": 3.2, "bench": 2.2}
+    grounds = {"fire": 1.8, "shelter": 4.6, "cabin": 5.4, "dryer": 2.2, "rainwater": 3.2, "bench": 2.2}
     ghosts = {
         "fire": plan("fire", 7, FIRE, 1.6, "feu_de_camp"), "shelter": plan("shelter", 5, (4.6, 3.4), 2, "abri_batons", uneven=1),
         "cabin": plan("cabin", 0, CABIN, 3, "cabane_c", uneven=1, stand=CABIN_STANDS), "bench": plan("bench", 8, BENCH, 1.5, *drawn("etabli", ("table_a", 1.15))),
@@ -514,7 +514,7 @@ def families(start=None):
     made = {
         "fire": (fire(), hearth()[1], ("fire_lit", "has_spit")), "shelter": (shelter(), home("shelter"), ()),
         "cabin": (cabin(), [*home("cabin"), *settle.for_her(), *atmosphere.room("cabin"), *DAYLIGHT[1]], ()),
-        "dryer": (stores.dryer(), stores.drying(), ()), "rainwater": (water.rainwater(), water.collecting(), ()), "bench": (bench(), sawing(), ())}
+        "dryer": (stores.dryer(), stores.drying(), ("rack_free",)), "rainwater": (water.rainwater(), water.collecting(), ()), "bench": (bench(), sawing(), ())}
     return [copies.Family(name, book.MANY[name], [hunger.furnish([root])[0], ghosts[name]], [
         *rules, *book.placed(name), *tasks.stands_there(name, grounds[name])], anys, own=OWN.get(name, ())) for name, (root, rules, anys) in made.items()]
 

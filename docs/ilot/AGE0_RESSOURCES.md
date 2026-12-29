@@ -113,6 +113,7 @@ Il a tout construit, puis il est resté bloqué, sans but : le grand feu attenda
 ## L'histoire et l'objectif
 
 - **La barque** : sa recette s'ouvre dès qu'on a vu la barque de l'épave. Plus besoin d'attendre une nuit, ni de fixer le large. Le radeau de Maëlle se voit dès le premier matin.
+- **Maëlle ne pêche que s'il y a un séchoir** (Martin, 29 décembre 2026). Elle suspend elle-même son poisson cru sur le séchoir le plus proche qui a une place ; il y sèche comme ceux du joueur, qui le décroche. Séchoir plein : elle arrête et rentre chez elle, puis repart dès que le joueur l'a vidé. Un séchoir démoli compte comme plein. Sans séchoir, elle répond que le poisson ne se garderait pas, et l'on choisit autre chose. Le poisson séché n'arrive donc plus tout seul au stock.
 - **Maëlle dit ce dont elle a besoin** : il lui faut une cabane, et on peut se servir de son bateau. On peut ensuite lui demander comment faire.
 - **Se coucher** est possible dès le soir.
 - **Le grand feu est l'ouvrage de l'âge.** Il a **sa propre page** dans le carnet, ouverte dès l'arrivée de Maëlle, qui explique qu'il ferait venir du secours. La page montre tout, sans condition cachée :

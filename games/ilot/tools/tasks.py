@@ -16,7 +16,7 @@ import json
 import land
 import make_island as isle
 import maelle
-from kit import add, bind, entity, on, press, tag, there_while, toggle, track, watch, while_on, xyz
+from kit import add, bind, both, entity, on, press, tag, there_while, toggle, track, watch, while_on, xyz
 from pieces import AMOUNT, flag, on_ground
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
@@ -37,15 +37,17 @@ STEPS, INSIDE = 4.6, 0.6                        # metres from the middle of her 
 LINES_UP, CLIMBS = 170, 150                     # ticks: the most she takes to stand before them, and to be inside from there
 
 TRADES = ["rest", "wood", "pick", "fish"]
-# trade: (what she puts in the stores of everyone (stores.py); her fish she dries herself, how many a round, seconds for each, where she stands, what she looks at, mood)
+# trade: (what she puts in the stores of everyone (stores.py); her fish she hangs on a rack (stores.dryer), and has none without; how many a round, seconds for each, where she stands, what she looks at, mood)
 WORK = {
     "wood": ("wood", 2, 14, (14, 4), (12.9, 4.0), "chops"),
     "pick": ("coconut", 1, 26, (15, 33), (13.75, 33.0), "picks"),
-    "fish": ("dried", 1, 40, (24, 31), (34.0, 31.0), "fishes"),
+    "fish": ("hung", 1, 40, (24, 31), (34.0, 31.0), "fishes"),
 }
+STORED = {trade: WORK[trade][0] for trade in ("wood", "pick")}       # what goes into the stores
+HANGS = 70                                      # ticks: how long she stands before the rack as she hangs one
 LEAVES = 2                                      # that come with each coconut
 DEPOT = (18, 12)                                # where she would put things down if there were no roof to put them under (stores.keeping)
-LOADS = {"wood": "tas_rondins_a", "pick": "noix_de_coco_b", "fish": "dorade_broche_doree"}      # what one sees her carry
+LOADS = {"wood": "tas_rondins_a", "pick": "noix_de_coco_b", "fish": "dorade_broche_crue"}      # what one sees her carry
 MOODS = ["chops", "picks", "fishes", *(f"carries_{trade}" for trade in LOADS)]
 FIRST_HELP = ("her_cabin_built", "rainwater_built", "dryer_built")  # after any of these she may be asked
 
@@ -138,7 +140,7 @@ def stands_there(name, side):
 # ------------------------------------------------------------------------------------- the rounds
 def wanted(kind):
     """What a store of the camp wears when others fill it too."""
-    return {**flat(DEPOT), "jobs.Demand": {}} if kind in [store for store, *_ in WORK.values()] else {}
+    return {**flat(DEPOT), "jobs.Demand": {}} if kind in STORED.values() else {}
 
 
 def places_of_work():
@@ -167,7 +169,7 @@ def rounds(home):
         *[entity(None, bind(flat_axis, axis, "maelle_way", "maelle_spot", copy=True, rests=True), while_on(*follows))
           for flat_axis, axis in ((FLAT_X, X), (FLAT_Y, Z))],
         entity(None, bind("collision3d.Sensor.inside", SPEED, "maelle_spot", "maelle_way", out_low=CREEPS, out_high=HURRIES, rests=True),
-               while_on("held_still", True)),
+               while_on("held_still", True, "she_hangs", True)),
         # Spoken to, she stops.
         entity(None, on("hold_still", "maelle", TO, 0), while_on("she_is_home")),
         entity(None, on("let_go", "maelle", TO, 1), while_on("she_is_home")),
@@ -285,6 +287,29 @@ def asked():
     ]
 
 
+def fish_rests():
+    """No rack with a place left on it, no fishing: she goes home until there is one again (rack_free: one of them has)."""
+    on_or_off = "toggle.Toggle.on"
+    return [
+        *[flag(f"told_{trade}", f"task_{trade}", group="told") for trade in TRADES], *both("fish_waits", "told_fish", "rack_free", True),
+        entity(None, watch("fish_waits", on_or_off, "fish_stops", 1, once=False)), entity(None, watch("fish_waits", on_or_off, "fish_again", -1, 0, once=False)),
+        entity(None, press("fish_stops", "she_goes_home"), while_on("she_works")),
+        entity(None, press("she_sets_off", "looks_at_racks", 5)), entity(None, press("looks_at_racks", "she_goes_home"), while_on("fish_waits")),
+        entity(None, press("fish_again", "she_sets_off", 30), while_on("told_fish", False, "is_night", True)),
+        entity(None, press("fish_stops", "brings_full", 300), while_on("in_earshot", False, "has_dryer")),
+    ]
+
+
+def hangs_fish():
+    """At the rack, she stops a moment and reaches for its poles."""
+    return [
+        flag("she_hangs", "puts_fish", "she_hung"), entity(None, press("puts_fish", "she_hung", HANGS)),
+        entity(None, press("puts_fish", "she_reaches", 4)), entity(None, on("she_reaches", "maelle_way", SPEED, 0)),
+        entity(None, on("she_reaches", "maelle_model", SET, mood("picks"))), entity(None, press("she_reaches", "she_is_there")),
+        entity(None, press("she_hung", "she_leaves_it")),
+    ]
+
+
 def brought():
     """What she puts down, and what she says of it to who is near, not each time."""
     coming = "jobs.Demand.coming"
@@ -294,6 +319,7 @@ def brought():
             "animation3d.Heading": {"turn": 0, "toward": "walker", "within": 14}}),
         *[entity(None, bind(axis, axis, "maelle", "earshot", copy=True)) for axis in (X, Y, Z)],
         entity("in_earshot", tag("in_earshot"), {"toggle.Toggle": {}}, bind("animation3d.Heading.near", "toggle.Toggle.on", "earshot")),
+        *hangs_fish(),
         flag("she_said", "she_says", "she_may_say"), entity(None, press("she_says", "she_may_say", BEFORE)),
         flag("task_back", "task_over"), entity(None, press("task_over", "task_done", 20), while_on("in_earshot", True)),
         # Night came before she had anything.
@@ -301,12 +327,15 @@ def brought():
         entity(None, press("night_comes", "comes_empty"), while_on("she_works", False, "she_is_loaded", True)),
         entity(None, press("comes_empty", "brings_nothing", 90), while_on("in_earshot")),
     ]
-    for trade, (kind, *_) in WORK.items():
+    for trade, kind in STORED.items():
         made += [
             entity(None, watch(f"stores_{kind}", coming, f"{trade}_on_its_way", 0.01, once=False)),
             entity(None, watch(f"stores_{kind}", coming, f"{trade}_arrives", -1, 0, once=False)),
             flag(f"{trade}_comes", f"{trade}_on_its_way", f"puts_{trade}"),
             entity(None, press(f"{trade}_arrives", f"puts_{trade}"), while_on(f"{trade}_comes")),
+        ]
+    for trade in WORK:      # (puts_fish comes from the rack she hangs it on: stores.drying)
+        made += [
             entity(None, press(f"puts_{trade}", "task_over")),
             entity(None, press(f"puts_{trade}", f"brings_{trade}", 20), while_on("in_earshot", False, "she_said", True)),
             entity(None, press(f"brings_{trade}", "she_says")),
@@ -362,6 +391,6 @@ def nights():
 def everything(start, at, home):
     built = [("beacon", 4.2), ("house", 6.2)]      # (what may be built several times: story.families)
     return [
-        *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *brought(), *nights(),
+        *board(solids(start, at)), *rounds(home), *gestures(), *props(), *asked(), *fish_rests(), *brought(), *nights(),
         *[one for name, side in built for one in stands_there(name, side)],
     ]

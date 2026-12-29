@@ -88,7 +88,8 @@ TALKS = {
                  ("maelle", "home.second", _asks("cabin_ask"))], []),
     # --- whenever one comes to her: what she can be asked, again and again
     # The rain collector may stand long before she lands.
-    "hub": ([("maelle", "maelle.rain_sip", {"line": {"once": True}}, GLAD, _while("has_rainwater")), *_asked("maelle", "hub")], [
+    "hub": ([("maelle", "maelle.rain_sip", {"line": {"once": True}}, GLAD, _while("has_rainwater")),
+             ("maelle", "maelle.rack_waits", _while("fish_waits")), *_asked("maelle", "hub")], [
         ("ask.cabin", "cabin_ask", _while("has_cabin_two", False)), ("ask.beacon", "beacon", _while("beacon_lit", False)),
         ("ask.help", "tasks", _while("may_task"), {"choice": {"action": "talk_tasks"}}), ("ask.nothing", "hub_bye")]),
     "hub_bye": ([("maelle", "hub.bye", GLAD)], []),
@@ -118,10 +119,15 @@ TALKS = {
     # --- what she is asked to do. Asked again, she goes straight to the question.
     "tasks": ([*[(who, key, {"line": {"once": True}}, *more) for who, key, *more in (
         ("maelle", "tasks.idle"), ("me", "me.help"), ("maelle", "tasks.wondered", GLAD))], *_asked("maelle", "tasks")], [
-        (f"ask.task_{task}", f"task_{task}", {"choice": {"action": action}}) for task, action in TASKS.items()]),
+        one for task, action in TASKS.items() for one in (
+            [("ask.task_fish", "task_fish", {"choice": {"action": action}}, _while("has_dryer")), ("ask.fish_first", "no_rack", _while("has_dryer", False))]
+            if task == "fish" else [(f"ask.task_{task}", f"task_{task}", {"choice": {"action": action}})])]),
+    # Without a rack, a fish would not keep: she says so, and asks again.
+    "no_rack": ([("maelle", "tasks.no_rack", _asks("tasks"))], []),
     **{f"task_{task}": ([("maelle", f"tasks.{task}")], []) for task in TASKS},
     **{f"back_{task}": _in_turn("maelle", [f"back.{task}_{i}" for i in (1, 2, 3)]) for task in ("wood", "pick", "fish")},
     "back_empty": ([("maelle", "back.empty", SAYS)], []),
+    "back_full": ([("maelle", "back.full", SAYS)], []),
     "week_half": ([("maelle", "maelle.counts", SAYS)], []),
     # --- the great fire
     "beacon_high": ([("maelle", "maelle.beacon", SAYS, GLAD)], []),
@@ -173,7 +179,8 @@ CHATTER = {
     "three_wake": "snores", "house_placed": "house_sixty", "house_half": "house_half",
 }
 # action: what she says as she puts down what she brings, each time
-RETURNS = {"brings_wood": "back_wood", "brings_pick": "back_pick", "brings_fish": "back_fish", "brings_nothing": "back_empty"}
+RETURNS = {"brings_wood": "back_wood", "brings_pick": "back_pick", "brings_fish": "back_fish", "brings_nothing": "back_empty",
+           "brings_full": "back_full"}
 # (the older tellings thought more, and at other moments)
 TALKS = {name: talk for name, talk in TALKS.items() if not name.startswith("think_") or name in THOUGHTS.values()}
 # action that opens a talk held face to face, the player still
@@ -348,7 +355,8 @@ _WORDS = {
     "tasks.ask": ("De quoi avez-vous besoin, d'abord ?", "What do you need first?"),
     "tasks.more": ("Autre chose ? Dites-moi, ça me fait plaisir.", "Something else? Tell me, I am glad to."),
     "ask.task_wood": ("Du bois.", "Wood."), "ask.task_pick": ("Des noix de coco et des palmes.", "Coconuts and palm leaves."),
-    "ask.task_fish": ("Du poisson.", "Fish."), "ask.task_rest": ("Rien. Reposez-vous.", "Nothing. Have a rest."),
+    "ask.task_fish": ("Du poisson.", "Fish."), "ask.fish_first": ("Du poisson.", "Fish."),
+    "ask.task_rest": ("Rien. Reposez-vous.", "Nothing. Have a rest."),
     "tasks.wood": ("J'y vais. Si je tarde, c'est que je parle à un arbre.",
                    "On my way. If I am late, I am talking to a tree."),
     "tasks.pick": ("J'y vais. Les noix de coco et moi, on se surveille.",
@@ -371,6 +379,11 @@ _WORDS = {
                     "I let one go. It looked as if it had plans."),
     "back.fish_3": ("Du poisson ! Je progresse. Ne me demandez pas comment.",
                     "Fish! I am getting better. Do not ask me how."),
+    "tasks.no_rack": ("J'irais bien. Mais sans séchoir, il ne tiendrait pas jusqu'à demain.",
+                      "I would gladly go. But without a rack, it would not keep until tomorrow."),
+    "maelle.rack_waits": ("Le séchoir est plein. Dès qu'il y a une place, j'y retourne.",
+                          "The rack is full. As soon as there is room, I will go back."),
+    "back.full": ("Le séchoir affiche complet. J'ai prévenu les suivants.", "The rack is fully booked. I told the next ones."),
     "back.empty": ("Rien, cette fois. Je suis désolée. J'y retournerai.",
                    "Nothing, this time. I am sorry. I will try again."),
     # --- a week of stores
