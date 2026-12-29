@@ -20,13 +20,13 @@ La **page de la forge** s'ouvre dans le carnet avec l'arrivée de Basile. Elle m
 
 L'âge finit par un geste, à la main : on sort le premier fer du four, on le bat sur une grosse pierre plate, et la **première hache de fer** est à nous. Le village regarde. On devient chef de village.
 
-## La règle qui porte l'âge : un lieu, une personne, un métier
+## La règle qui porte l'âge : des lieux de travail, et un métier pour chacun
 
 ### Donner un métier *(Martin)*
 
 - **Tout seul d'abord.** Un arrivant qui a un lit prend de lui-même un lieu de travail libre, celui où il est le plus doué.
 - **En lui parlant ensuite.** Quand on parle à quelqu'un, sa fiche s'ouvre : un **hexagone** de ses six talents, son métier du moment, et la conversation permet de lui en donner un autre. Il fait le changement tout seul.
-- **La place est déjà prise ?** Il la prend, et l'autre la perd. Celui-ci va à un lieu libre s'il y en a un ; sinon, il reste sans rien faire, jusqu'à ce qu'on lui parle.
+- **Toutes les places du lieu sont prises ?** Il prend celle du moins doué, et l'autre la perd. Celui-ci va à un lieu libre s'il y en a un ; sinon, il reste sans rien faire, jusqu'à ce qu'on lui parle.
 - **Sans lieu de travail, on peut toujours demander à quelqu'un de pêcher.** Il pêche à la ligne depuis la plage, moins bien qu'avec le filet de l'abri du pêcheur.
 
 Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, ceux de l'âge 2 compris) :
@@ -42,7 +42,8 @@ Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, 
 
 ### Travailler *(Martin)*
 
-- **Une personne par lieu.** On peut venir travailler à côté d'elle, en même temps ; un autre habitant, non. Pour aller plus vite, on bâtit un deuxième lieu.
+- **Chaque lieu a son nombre de places**, selon ce qu'on y fait : une à l'enclos, plusieurs à la mine. On peut toujours venir y travailler en plus. Un habitant de trop, non : on bâtit alors un deuxième lieu.
+- **Tout le monde a un métier** quand le village est complet, et ce que rapportent les quarante s'équilibre (tableau plus bas).
 - **La vitesse ne dépend que du talent.** Être à côté n'accélère personne. Même les meilleurs restent **plus lents que nous** *(réglage : de 20 % à 70 % de notre vitesse)*.
 - **On progresse en travaillant longtemps, mais jamais jusqu'au maximum** *(réglage : 7 sur 10)*, sauf ceux qui étaient déjà tout près de l'être en arrivant.
 - **Le stock est plein : on s'arrête**, et on reprend quand il y a de la place.
@@ -53,29 +54,58 @@ Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, 
 ### Un lit et de quoi manger *(Martin)*
 
 - **Chacun se sert dans la réserve à la fin de la journée**, tout seul : une part.
-- **S'il n'y en a pas assez, tout le village arrête de travailler.** Les gens ne sont pas contents, ils pêchent et mangent pour eux-mêmes, et on ne peut plus rien leur demander. Ils reviennent quand la réserve suffit de nouveau *(réglage : un jour d'avance pour tous)*.
+- **S'il n'y en a pas assez, tout le village arrête de travailler.** Les gens ne sont pas contents, ils pêchent et mangent pour eux-mêmes, et on ne peut plus rien leur demander. Ils reviennent quand la réserve suffit de nouveau *(réglage : un jour d'avance pour tous)*. Ce qu'ils pêchent en trop y revient peu à peu : on va plus vite en aidant, mais on n'est jamais bloqué.
 - **Sans lit, on ne travaille pas.** On attend, et on mange quand même.
 - **Personne ne meurt, personne ne part.**
 
 ## Les lieux de travail
 
-| Lieu | Ce qu'on y fait | Ce que son menu propose | Coût de départ, outils compris |
-| --- | --- | --- | --- |
-| **La coupe** | abattre à la hachette, scier | rondins et feuilles, ou planches | 10 rondins, 4 pierres, 4 cordes |
-| **L'abri du pêcheur** | lancer le filet dans le lagon | le filet, pour soi aussi. L'habitant met lui-même son poisson au fumoir ou au séchoir, et rapporte celui qui est prêt | 8 bâtons, 10 feuilles, 12 cordes |
-| **La réserve commune** | porter les tas des autres lieux jusqu'au stock, et du stock aux chantiers | ce qu'il y a en stock | 40 planches, 16 rondins, 30 feuilles, 12 cordes |
-| **L'atelier du bâtisseur** | bâtir à notre place les plans qu'on a posés | les plans en attente, et lequel passe en premier | 6 rondins, 6 planches, 1 corde |
-| **La carrière** | fendre le rocher à la pioche | pierres, ou grosses pierres | 10 rondins, 4 pierres, 5 cordes |
-| **Le potager** | planter, arroser | la bêche, et ce qu'on plante | 14 bâtons, 2 pierres, 3 cordes |
-| **Le four d'argile** | mouler, cuire | jarres, briques, ou charbon de bois | 20 pierres, 10 argiles |
-| **L'enclos** | s'occuper des chèvres | les chèvres ramenées ; leur lait nourrit deux personnes par jour chacune, sans toucher à la réserve | 14 rondins, 5 cordes |
+| Lieu | Places | Ce qu'on y fait | Ce que son menu propose | Coût de départ, outils compris |
+| --- | --- | --- | --- | --- |
+| **La coupe** | 2 : l'un abat, l'autre scie | abattre à la hachette, scier | rondins et feuilles, ou planches | 10 rondins, 4 pierres, 4 cordes |
+| **L'abri du pêcheur** | 3 : un sur la barque de Joss, deux au filet | lancer le filet dans le lagon | le filet, pour soi aussi. L'habitant met lui-même son poisson au fumoir ou au séchoir, et rapporte celui qui est prêt | 8 bâtons, 10 feuilles, 12 cordes |
+| **La réserve commune** | 4 porteurs | porter les tas des autres lieux jusqu'au stock, et du stock aux chantiers | ce qu'il y a en stock | 40 planches, 16 rondins, 30 feuilles, 12 cordes |
+| **L'atelier du bâtisseur** | 2 | bâtir à notre place les plans qu'on a posés | les plans en attente, et lequel passe en premier | 6 rondins, 6 planches, 1 corde |
+| **La carrière** | 3 | fendre le rocher à la pioche | pierres, ou grosses pierres | 10 rondins, 4 pierres, 5 cordes |
+| **Le potager** | 2 | planter, arroser | la bêche, et ce qu'on plante | 14 bâtons, 2 pierres, 3 cordes |
+| **Le four d'argile** | 2 : l'un creuse l'argile, l'autre cuit | mouler, cuire | jarres, briques, ou charbon de bois | 20 pierres, 10 argiles |
+| **L'enclos** | 1 | s'occuper des chèvres | traire (le lait d'une chèvre nourrit deux personnes par jour, sans toucher à la réserve), ou tuer une chèvre pour sa viande | 14 rondins, 5 cordes |
 
 - **Ce qu'un lieu sait faire s'affiche sur place** *(Martin)* : on le regarde, son menu s'ouvre, avec les coûts. On y fabrique soi-même, ou on choisit ce que l'habitant y fait. **Le carnet ne gagne que les bâtiments**, pas ce qui se fabrique dedans.
 - **Poser un plan ne change pas.** Avec un atelier du bâtisseur, quelqu'un tape au maillet pendant qu'on fait autre chose. Le premier bâtiment de chaque sorte reste à faire de nos mains.
 
 **L'argile** se voit au bord du ruisseau, sous la source : une terre rousse et lisse. On la ramasse à la main.
 
-La mine et la fonderie n'ont pas encore de poste : à l'âge 1 on n'y fait que le premier fer, de ses mains. Le fer de tous les jours, c'est l'âge 2.
+**La mine (3 places), la fonderie (2) et la forge (2)** donnent du travail dès qu'elles sont bâties. Le premier fer se fait de nos mains.
+
+**Trois métiers sans bâtiment à part** : le guetteur, sur la plateforme du grand arbre ; Tiago, à la cuisine du feu du village ; et la pêche à la ligne, toujours possible.
+
+### Les chèvres *(Martin)*
+
+- Elles donnent du **lait**, et de la **viande** si on le décide : six parts, qui se fument comme le poisson pour se garder. L'habitant de l'enclos ne tue jamais de lui-même.
+- À partir de deux, elles font des petits *(réglage : un tous les deux jours, jusqu'à six par enclos)*.
+- **Quand il n'en reste que deux, on ne peut plus en tuer.** Le jeu dit pourquoi : « Attention : il n'en resterait qu'une, et il n'y aurait plus de petits. »
+
+### Un village de quarante qui tombe juste
+
+Trente-six personnes travaillent : quarante, moins nous, Pim, la petite sœur et la grand-mère.
+
+| Lieu | Combien on en bâtit | Personnes | Ce qu'ils rapportent par jour *(réglage)* |
+| --- | --- | --- | --- |
+| Coupe | 2 | 4 | 80 rondins, ou leur équivalent en planches |
+| Abri du pêcheur | 2 | 6 | 60 parts de poisson |
+| Potager | 2 | 4 | 16 parts de légumes |
+| Enclos | 1 | 1 | 8 parts de lait, avec quatre chèvres |
+| Carrière | 2 | 6 | 120 pierres |
+| Four d'argile | 1 | 2 | 20 briques, jarres ou charbons |
+| Réserve commune | 1 | 4 | ils portent tout le reste |
+| Atelier du bâtisseur | 1 | 2 | une petite maison par jour |
+| Guetteur, cuisine | 1 de chaque | 2 | |
+| Mine, fonderie | 1 de chaque | 5 | le minerai et le fer, à la toute fin |
+
+- **Manger** : 84 parts rentrent, 40 sont mangées. La saison d'avance (200 parts) se remplit donc en cinq jours environ, moins si l'on commence avant d'être quarante, ou si l'on pêche aussi.
+- **Bâtir** : les neuf petites maisons et les trois ouvrages du fer demandent environ 500 pierres et 300 rondins, soit quatre ou cinq jours de travail du village.
+- Le robot qui joue mesurera tout cela avant qu'on le montre.
 
 Deux outils nouveaux seulement, le filet et la bêche, taillés et assemblés sous nos yeux comme les autres.
 
@@ -159,16 +189,9 @@ Trois icônes nouvelles, à côté du stock, sans un mot : les **habitants**, le
 
 Ni monnaie, ni troc, ni jauge de bonheur, ni combat. La palissade du tableau attend l'âge 2, avec la tour de guet : à l'âge 1, rien ne menace encore l'île, et une défense inutile serait une corvée. Le guetteur, lui, est là, et il sert. Les vêtements et le pain (il n'y a pas de blé) attendent aussi.
 
-## Ce qui reste à trancher
+## Tranché par Martin (29 décembre 2026)
 
-Avec ma proposition par défaut ; on avance avec elle tant que Martin n'a pas répondu.
-
-1. **Sortir d'une famine.** Si tout le monde arrête, pêcheurs compris, il faut remplir la réserve seul : jusqu'à 40 parts. *Par défaut : ce que les gens pêchent en trop revient peu à peu à la réserve ; on va plus vite en aidant, mais on n'est jamais bloqué.*
-2. **Une personne par lieu, 40 habitants.** Il faudrait une trentaine de lieux de travail pour occuper tout le monde. *Par défaut : on en bâtit autant qu'on veut, et ceux qui n'ont pas de lieu pêchent à la ligne si on le leur demande.*
-3. **Montrer le geste** la première fois devant l'habitant. *Par défaut : retiré, la conversation suffit.*
-4. **Les chèvres** ne donnent que du lait, on n'en tue aucune. *Par défaut : oui.*
-5. **La palissade** attend l'âge 2. *Par défaut : oui.*
-6. **La fin** : la première hache de fer, forgée de nos mains. *Par défaut : oui.*
+Le métier donné en parlant, le menu sur les bâtiments, la famine dont on sort toujours, les places selon les lieux, plus de geste à montrer, la viande de chèvre avec son garde-fou, la palissade à l'âge 2 (il n'y a pas encore d'ennemis), et la première hache de fer pour finir. **Il reste à lui montrer les modèles.**
 
 ## Ce que l'histoire déjà écrite doit changer
 

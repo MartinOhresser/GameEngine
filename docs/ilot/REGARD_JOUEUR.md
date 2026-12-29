@@ -54,6 +54,9 @@ Poids divisés, puis limite montée à 50 kg ; cabane bien plus chère ; deux fo
 18. **On reste le meilleur.** Les habitants sont toujours plus lents que le joueur, leur talent les distingue, et ils progressent sans jamais devenir parfaits. Pas de bonus caché : il a refusé que notre présence les accélère.
 19. **Une panne a une cause simple et un effet net.** Plus à manger : tout le monde arrête. Pas de lit : pas de travail. Il préfère cela à des vitesses divisées.
 
+20. **Une règle suit la réalité du lieu, pas l'uniformité.** Il a demandé une personne par lieu, puis l'a retirée en pensant à la mine et à la forge : le bon nombre dépend de ce qu'on y fait. Et tout le monde doit avoir quelque chose à faire.
+21. **Un choix qui ferme la suite est empêché, et expliqué** : on ne tue pas l'une des deux dernières chèvres, et le jeu dit pourquoi.
+
 ## Là où il change d'avis
 
 - L'inventaire : demandé le 24, réduit puis supprimé le 28. Manger seulement au camp : demandé le 28, retiré le 29 après une partie où il avait faim, les mains pleines de noix de coco. La marmite : complétée, puis retirée dans le même message.
