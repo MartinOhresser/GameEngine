@@ -49,7 +49,8 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick", "spit")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick", "spit")} | {
+    "coconut_open": "coconut_open", "cooked": "grilled_fish", "shell_cooked": "shell_cooked"}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
 # language, the control it gives a key to, and True for the negative side of its axis.
@@ -125,10 +126,16 @@ def works():
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
 GOLD_INK = (255, 216, 138)
-CARRIED = {kind: picture for kind, picture in STORES.items()}
-# From the right of the screen: the picture of a tool, what says one has it, what the hands are at while it is held, its wear.
-TOOLS = [(picture, (f"has_{tool}", ON), hands.PHASES.index(tool), (f"wear_{tool}", "reserve.Wear.left")) for tool, picture in (
-    ("axe", "hatchet"), ("pick", "pickaxe"), ("mallet", "mallet"), ("rod", "rod"))]
+TOOLS = {"axe": "hatchet", "pick": "pickaxe", "mallet": "mallet", "saw": "saw", "rod": "rod"}
+WATER = (127, 184, 216)
+
+
+def on_oneself():
+    """What one has on oneself, in the order of the wheel (hands.HELD): the picture of each, how many or what is left of it,
+    and whether it is in the hand."""
+    return [(TOOLS[name], (f"has_{name}", ON), f"holds_{name}", (f"wear_{name}", "reserve.Wear.left", 1, None)) if name in TOOLS else
+            ("gourd", ("has_gourd", ON), "holds_gourd", ("gourd_water", AMOUNT, 3, WATER)) if name == "gourd" else
+            (STORES[name], (name, AMOUNT, True), f"holds_{name}", None) for name in hands.HELD]
 
 
 # ------------------------------------------------------------------------------------- what is said
@@ -292,7 +299,7 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.stores({f"stores_{kind}": STORES[kind] for kind in stores.KEPT}, at=(0.5, 0)),     # the common stores
-        *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=stores.STRONG), *hud.tools(TOOLS, "hands"),
+        *hud.carried(on_oneself(), "carried"),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *hud.put_away(kit.save_sign(dy=92)),      # (under the stores)

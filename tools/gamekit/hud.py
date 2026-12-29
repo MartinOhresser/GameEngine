@@ -258,60 +258,51 @@ class Hud:
                          "source": field, "from": kind, "target": "text2d.Text.value", "copy": True}}, tag=count)]
         return made
 
-    def load(self, kinds, weight=None, limit=None, words="hud.load", field=AMOUNT, dy=None, size=22):
-        """What one carries, small, in the bottom right corner, and only what there is: {tag of the stock: picture}. When
-        it is heavy: weight is the (tag, field) of what it all weighs and limit the most one can carry, said under it
-        ("{value} kg", and words + ".limit": "/ {value} kg"), red near the limit."""
-        look = self.look
-        foot = -look.edge_gap if dy is None else dy
-        tag, column = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), self.frame("pill", (12, 7)),
-                                 vertical=True, align=1, gap=6)
-        row, entity = self.inner(tag, 0, gap=12)
-        made = [column, entity]
-        for order, (kind, picture) in enumerate(kinds.items()):
-            inner, one = self.inner(row, order, gap=4)
-            made += [one, self.item(inner, 0, self.sprite(picture, size), self.when(kind, field)),
-                     self.item(inner, 1, self.text("hud.number", look.small), self.when(kind, field), {"bind.Bind": {
-                         "source": field, "from": kind, "target": "text2d.Text.value", "copy": True, "step": 1}})]
-        if weight:
-            some, count = lambda: self.when(*weight, 0.01), self._name("weight")
-            line, entity = self.inner(tag, 1, gap=5)
-            made += [entity, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
-                "source": weight[1], "from": weight[0], "target": "text2d.Text.value", "copy": True, "step": 0.5}}, tag=count),
-                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale, value=limit), some())]
-            for channel, low, high in zip(("red", "green", "blue"), look.pale, HEAVY):
-                made.append(self.follow(*weight, f"text2d.Text.{channel}", count, low=0.85 * limit, high=0.95 * limit,
-                                        out_low=low, out_high=high))
-        return made
-
-    def tools(self, tools, hands, field="phase.Phase.current", dy=None, size=30, gap=6):
-        """The tools one has, in a row over what is carried, from the right, each at its own place; the one in the hand is
-        bright, the others faint: [(picture, (tag, field) of what is over 0 while one has it, the value of field on hands
-        while it is held, worn)]. worn: the (tag, field) of what is left of it, from 0 to 1, a line under its picture that
-        shortens and reddens; None for a tool that does not wear."""
+    def carried(self, things, load=None, words="hud.load", size=24, tall=430, foot=None):
+        """All that one has on oneself, in a column along the right edge, from its foot: tools, food, materials, in the order
+        one goes through them, and only what there is. What the hand holds has a bright box. When the column is full (tall
+        pixels) it goes on in another. things: [(picture, has, held, left)]: has, the (tag, field) of what is over 0 while
+        one has it, and True at the end when it is a number to say; held, the tag of the toggle that is on while it is in the
+        hand; left, None or (tag, field, most, colour) of what is left of it, a small bar: a blade that wears (colour None:
+        it reddens near the end), a flask. load: the tag of the reserve.Load it all weighs on, said under it ("{value} kg", and
+        words + ".limit": "/ {value} kg"), red once there is hardly room left."""
         look, made = self.look, []
-        dy = -look.edge_gap - 82 if dy is None else dy      # (clear of the two lines of what is carried)
-        for order, (picture, has, held, worn) in enumerate(tools):
+        foot = -look.edge_gap if foot is None else foot
+        tag, column = self.stack("carried", (1, 1), -look.edge_gap, foot - (38 if load else 0), (1, 1), vertical=True, align=1,
+                                 gap=5, wrap=tall)
+        made.append(column)
+        for order, (picture, has, held, left) in enumerate(things):
             if picture not in self.things:
                 self.things.append(picture)
-            dx = -look.edge_gap - 6 - size / 2 - order * (size + 12 + gap)
-            seen = lambda: self.when(*has, 0.01)
-            box = lambda kind, layer: self.frame(kind, (0, 0), width=size + 12, height=size + 12, layer=look.layer + layer)
-            made += [self.kit.place(self._name("tool"), (1, 1), dx, dy, {
-                **self.sprite(picture, size, alpha=150), **box("panel", 0), **seen()}),
-                self.kit.place(self._name("tool_held"), (1, 1), dx, dy, {
-                    **self.sprite(picture, size, layer=3), **box("row_on", 1), **self.when(hands, field, held, held)})]
-            if worn:
-                bar, wide = self._name("wear"), size - 4
-                line = {"atlas": "kit_plain", "height": 4, "pivot_x": 0, "screen": True, "unlit": True}
-                under = ((1, 1), dx - wide / 2, dy + size / 2 + 1)
-                made += [self.kit.place(self._name("wears"), *under, {
-                    "sprite2d.Sprite": {**line, "width": wide, "layer": look.layer + 1, **_rgb(look.glass), "alpha": 170}, **seen()}),
-                    self.kit.place(bar, *under, {"tag.Tag": {"tag": bar}, "sprite2d.Sprite": {
-                        **line, "width": wide, "layer": look.layer + 2, **_rgb(look.ink)}, **seen(), "bind.Bind": {
-                            "source": worn[1], "from": worn[0], "target": "sprite2d.Sprite.width", "out_high": wide}})]
-                for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.ink):
-                    made.append(self.follow(*worn, f"sprite2d.Sprite.{channel}", bar, low=0.1, high=0.35, out_low=low, out_high=high))
+            seen = lambda: self.when(*has[:2], 0.01)
+            boxes = [list(BOXES).index(kind) for kind in ("row", "row_on")]
+            cell, entity = self.inner(tag, order, self.frame("row", (7, 4), width=70, height=size + 10), seen(), {"bind.Bind": {
+                "source": "toggle.Toggle.on", "from": held, "target": "ui.Frame.frame", "out_low": boxes[0], "out_high": boxes[1]}}, gap=6)
+            made += [entity, self.item(cell, 0, self.sprite(picture, size), seen())]
+            if len(has) > 2:
+                made.append(self.item(cell, 1, self.text("hud.number", look.small), seen(), {"bind.Bind": {
+                    "source": has[1], "from": has[0], "target": "text2d.Text.value", "copy": True, "step": 1}}, width=25))
+            elif left:
+                source, field, most, colour = left
+                bar, wide = self._name("left"), 21
+                made.append(self.item(cell, 1, {"sprite2d.Sprite": {
+                    "atlas": "kit_plain", "width": wide, "height": 5, "pivot_x": 0, "screen": True, "unlit": True, "layer": look.layer + 2,
+                    **_rgb(colour or look.ink)}}, self.frame("bar", (2, 2), width=wide + 4, layer=look.layer + 1), seen(), {"bind.Bind": {
+                        "source": field, "from": source, "target": "sprite2d.Sprite.width", "high": most, "out_high": wide}}, tag=bar))
+                if colour is None:
+                    for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.ink):
+                        made.append(self.follow(source, field, f"sprite2d.Sprite.{channel}", bar, low=0.1 * most, high=0.35 * most,
+                                                out_low=low, out_high=high))
+        if load:
+            weight, count = "reserve.Load.weight", self._name("weight")
+            some = lambda: self.when(load, weight, 0.01)
+            line, pill = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), {**self.frame("pill", (12, 5)), **some()}, gap=5)
+            made += [pill, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
+                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True, "step": 0.5}}, tag=count),
+                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale), some(), {"bind.Bind": {
+                    "source": "reserve.Load.max", "from": load, "target": "text2d.Text.value", "copy": True}})]
+            for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.pale):
+                made.append(self.follow(load, "reserve.Load.free", f"text2d.Text.{channel}", count, low=2, high=6, out_low=low, out_high=high))
         return made
 
     def gains(self, kinds, field=AMOUNT, at=(0, 0), dx=None, dy=None):

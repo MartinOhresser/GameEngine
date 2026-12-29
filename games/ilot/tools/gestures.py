@@ -6,8 +6,9 @@ What to plug, in make_game.py: gestures.gestures(), and the tag of each tool of 
 import os
 import sys
 
-from hands import PAGES
-from kit import entity
+from hands import HAND_FOV, PAGES
+from kit import bind, entity, held, tag
+from pieces import drawn
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
 from gamekit import icons  # noqa: E402
@@ -33,6 +34,20 @@ icons.ICONS["pot"] = [
 icons.ICONS["stick"] = icons.line([(12, 84), (88, 20)], 9, WOODEN) + icons.line([(48, 54), (52, 28)], 6, WOODEN) + icons.line([(14, 80), (86, 19)], 3, PALE)
 icons.ICONS["spit"] = icons.line([(8, 40), (92, 40)], 5, WOODEN) + icons.line([(22, 92), (22, 40), (12, 22)], 6, DARK) + icons.line([(22, 40), (32, 22)], 6, DARK) + \
     icons.line([(78, 92), (78, 40), (68, 22)], 6, DARK) + icons.line([(78, 40), (88, 22)], 6, DARK)
+
+# (a frame of wood, a blade of knapped stone, a cord wound tight: nothing of metal)
+icons.ICONS["saw"] = [([(10, 70), (90, 70), (90, 80), (10, 80)], 0x9BA2A8)] + [
+    ([(12 + 11 * i, 79), (23 + 11 * i, 79), (20 + 11 * i, 92)], 0xD3D8DA) for i in range(7)] + icons.line(
+    [(11, 84), (13, 46), (20, 12)], 9, WOODEN) + icons.line([(89, 84), (87, 46), (80, 12)], 9, DARK) + icons.line(
+    [(14, 46), (86, 46)], 7, PALE) + icons.line([(18, 18), (82, 18)], 5, 0xD9C08C) + icons.line([(50, 18), (56, 38)], 4, DARK)
+icons.ICONS["coconut_open"] = [
+    (icons.round_shape(50, 56, 40, 34, corners=11), 0x6B3F24), (icons.round_shape(50, 44, 40, 24, corners=14), 0x8A5630),
+    (icons.round_shape(50, 44, 34, 19, corners=14), 0xF7F2E6), (icons.round_shape(50, 47, 23, 11, corners=12), 0xD9E6E2)]
+_STEAM = [shape for x in (34, 52, 70) for shape in icons.line([(x, 22), (x + 5, 14), (x - 2, 8), (x + 3, 1)], 3.5, 0xF4EFE6)]
+icons.ICONS["shell_cooked"] = [([(x, 24 + 0.76 * y) for x, y in points], colour) for points, colour in (
+    ([(50, 86), (12, 52), (20, 28), (38, 16), (62, 16), (80, 28), (88, 52)], 0xD98F5A), ([(50, 86), (12, 52), (20, 28)], 0xF0B27C),
+    ([(50, 86), (38, 16), (62, 16)], 0xC0733F), ([(50, 86), (62, 16), (80, 28)], 0xE5A06B), ([(50, 86), (80, 28), (88, 52)], 0xA65F33),
+    ([(38, 80), (62, 80), (56, 92), (44, 92)], 0xA65F33))] + _STEAM
 
 
 # What the open hand holds of each thing: (model, scale).
@@ -83,7 +98,35 @@ TOOLS = [(one, "model3d.InView.y") for one in NOTEBOOK] + [
 SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
 
 
+# The saw: its blade lies along the view, over what is cut. (field, at rest, drawn back, pushed through)
+SAW = (("x", 0.2, 0.17, 0.11), ("y", -0.3, -0.25, -0.31), ("z", -0.72, -0.6, -0.86), ("yaw", 8, 6, 2), ("pitch", 4, 2, -9), ("roll", -4, -2, 3))
+STROKE, BACK = 0.8, 0.5      # the seconds of a stroke, and how far back it starts
+
+
+def saw():
+    """The saw in the right hand, drawn back and pushed through while the button is held: each stroke that bites is `sawn`.
+    It cuts a log laid on the workbench (story.sawing), and nothing else."""
+    model, scale = drawn("scie_vue", drawn("scie", ("barque_epave_planche", 0.4)))
+    parts = {}
+    for field, rest, back, through in SAW:
+        # A straight line cannot pass by the three of them: what is said of the rest is where the blade settles.
+        parts[field] = entity(f"saw_{field}", bind("strike3d.Swing.swing", f"model3d.InView.{field}", "saw_arm", "saw", low=-BACK, high=1,
+                                                   out_low=back, out_high=through))
+    return [
+        entity("saw_arm", tag("saw_arm"), held("saw"), {
+            "transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
+            "strike3d.Swing": {"action": "act", "tool": "saw_edge", "range": 2.8, "swing_action": "saw_moves", "delay": 0.42, "rest": STROKE, "stop": 0,
+                               "windup": BACK, "bonus": 0, "hit_action": "sawn", "glance_action": "saw_slips", "miss_action": "saw_slips"}}),
+        entity("saw", tag("saw"), held("saw"), {
+            "model3d.Model": {"model": model, "scale": scale},
+            "model3d.InView": {**{field: rest for field, rest, _, _ in SAW}, "fov": HAND_FOV},
+            "tween2d.Settle": {"field": "model3d.InView.fov", "toward": HAND_FOV, "rate": 0.16}}),
+        *parts.values(),
+        *[entity(None, tag("saw_edge"), {"strike3d.Edge": edge}, held("saw")) for edge in ({"material": "sawn_log", "power": 1}, {"power": 0})],
+    ]
+
+
 def gestures():
-    return moves(MOVES) + lowered(TOOLS, MOVES) + relays(list(EATS), "hand_brings_food") + relays(list(PICKS), "hand_picks_up") + [
+    return saw() + moves(MOVES) + lowered(TOOLS, MOVES) + relays(list(EATS), "hand_brings_food") + relays(list(PICKS), "hand_picks_up") + [
         entity(f"heard_{action}", {"sound.Sound": {"sound": sound, "action": action, "variants": many, "pitch_spread": 0.05}})
         for action, sound, many in SOUNDS]
