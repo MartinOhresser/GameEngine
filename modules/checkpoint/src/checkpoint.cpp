@@ -156,11 +156,20 @@ struct Open {
     std::uint64_t since = 0;
     std::uint64_t link = 0;
     Spot* spot = nullptr;
+    bool was = false; // the best on the last tick
 };
 
 /// By group, then the best of each first.
 bool before(const Open& a, const Open& b) {
     return std::tie(a.group, b.rank, a.since, a.link) < std::tie(b.group, a.rank, b.since, b.link);
+}
+
+void raise(ecs::World& world, std::uint32_t action) {
+    auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    if (actions != nullptr && names != nullptr && action < names->names.size()) {
+        actions->raise(names->names[action]);
+    }
 }
 
 /// Copies the numbers the Return names from the Spot to the one brought back.
@@ -184,22 +193,31 @@ void choose(ecs::World& world) {
     const auto* time = world.resource<app::Time>();
     const std::uint64_t now = (time == nullptr ? 0U : time->tick) + 1U; // 0 says closed
     std::vector<Open> open;
+    std::vector<std::uint32_t> changed; // the actions of those that are the best no more, or now
     world.each<Spot>([&](ecs::Entity entity, Spot& spot) {
+        const bool was = spot.best;
         spot.best = false;
         if (world.has<transform2d::Disabled>(entity)) {
             spot.since = 0U;
+            if (was) {
+                changed.push_back(spot.action);
+            }
             return;
         }
         if (spot.since == 0U) {
             spot.since = now;
         }
-        open.push_back({spot.group, spot.rank, spot.since, entity.to_link(), &spot});
+        open.push_back({spot.group, spot.rank, spot.since, entity.to_link(), &spot, was});
     });
     std::ranges::sort(open, before);
     for (std::size_t i = 0; i < open.size(); i += 1U) {
-        if (i == 0U || open[i].group != open[i - 1U].group) {
-            open[i].spot->best = true;
+        open[i].spot->best = i == 0U || open[i].group != open[i - 1U].group;
+        if (open[i].spot->best != open[i].was) {
+            changed.push_back(open[i].spot->action);
         }
+    }
+    for (const std::uint32_t action : changed) {
+        raise(world, action);
     }
 }
 
