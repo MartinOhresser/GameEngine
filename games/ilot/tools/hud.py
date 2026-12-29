@@ -111,8 +111,8 @@ def works():
     counts = [entity(f"lack_{kind}", tag(f"lack_{kind}"), {"build3d.Shortage": {
         "from": "scout", **({"kind": kind} if kind != "all" else {})}}) for kind in ("all", *BUILT_OF)]
     # A log on the workbench: how far the saw is through it.
-    sawn = hud.gauge(None, "log_cut", NUMBER, high=story.STROKES, at=(0.5, 0.5), dy=68, when=hud.when("log_cut", NUMBER, 0.5, also=("by_the_bench", ON, 1, 1)),
-                     picture="saw", size=26)
+    sawn = [entity("sawing", tag("sawing"), {"rules.Number": {}}), *hud.gauge(
+        None, "sawing", NUMBER, high=story.STROKES, at=(0.5, 0.5), dy=68, when=hud.when("sawing", NUMBER, 0.5), picture="saw", size=26)]
     # What one has of it can be put down, as long as the key does nothing else.
     brings = [entity("may_bring", tag("may_bring"), {"build3d.Shortage": {"from": "carrier"}}),
               *hud.prompt("do.bring", hud.keys, "may_bring", "build3d.Shortage.held"),

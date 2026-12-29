@@ -449,7 +449,7 @@ def bench():
         # The log: only the saw does anything to it.
         entity("log", part, {
             "transform3d.Attach": xyz(0, 0.85, 0), "collision3d.Box": {"width": 1.8, "height": 0.7, "depth": 0.9},
-            "strike3d.Sturdy": {"material": "sawn_log", "strength": 0}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
+            "strike3d.Sturdy": {"material": "sawn_log", "strength": 0, "hit_action": "log_bitten"}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("log_seen", part, {"transform3d.Attach": xyz(0, 0 if log == "rondin_etabli" else 0.9, 0), "model3d.Model": {"model": log, "scale": large}},
                {"transform2d.Hidden": {}, "transform2d.Disabled": {}}, there_while("log_on")),
         entity("sawn", tag("bench_stock"), {"reserve.Reserve": {"kind": "plank", "amount": 0, "max": 999, "fill": 0}, "reserve.Stash": {
@@ -458,7 +458,7 @@ def bench():
             "transform3d.Attach": {**xyz(pile_at, 0.135 * i, 0), "around": False, "yaw": 90 + 3 * i}, "model3d.Model": {"model": pile, "scale": 0.72 * small},
             "transform2d.Hidden": {}, "bind.ShownWhen": {"source": AMOUNT, "from": "bench_stock", "min": least, "max": 1e6}}) for i, least in enumerate((1, 10, 22))],
         entity("sawdust", part, {"transform3d.Attach": xyz(0.1, 0.98, 0), "particles3d.Emitter": {
-            "action": "sawn", "burst": 14, "rate": 0, "lifetime": 0.9, "speed": 1.2, "speed_spread": 0.7, "spread": 100, "gravity": 6, "size": 0.03,
+            "action": "log_bitten", "burst": 14, "rate": 0, "lifetime": 0.9, "speed": 1.2, "speed_spread": 0.7, "spread": 100, "gravity": 6, "size": 0.03,
             "end_size": 0.02, **rgb(0xE2C48E), **rgb(0xC9A06E, "end_")}}),
     ], "bench_built")
 
@@ -469,7 +469,8 @@ STROKES = 6                         # of the saw through a log (gestures.STROKE 
 
 def sawing():
     """What goes with every workbench: a log is laid there from the hand, or from what one carries while the saw is held;
-    each stroke of the saw (sawn) cuts it a little more, and the last one makes it planks."""
+    each stroke of the saw (log_bitten) cuts it a little more, and the last one makes it planks. How far it is through the log one
+    stands by is told to the screen (sawing)."""
     return [
         flag("bench_up", "bench_built", "bench_down"), flag("log_on", "log_laid", "log_gone"), flag("by_the_bench", "bench_neared", "bench_quit"),
         entity(None, watch("bench_air", "collision3d.Sensor.inside", "bench_neared", 1, 1e6, once=False)),
@@ -480,7 +481,8 @@ def sawing():
         # Without the saw in hand, it says which is missing: the saw itself, or only to hold it.
         *[entity(None, press("asks_saw", said), while_on("has_saw", there_is_none)) for said, there_is_none in (("saw_not_held", False), ("no_saw", True))],
         entity(None, press("axe_glances", "asks_saw", 16), while_on("log_on", False, "by_the_bench")),
-        number("log_cut"), entity(None, add("sawn", "log_cut", VALUE, 1)),
+        number("log_cut"), entity(None, add("log_bitten", "log_cut", VALUE, 1)),
+        entity(None, bind(VALUE, VALUE, "log_cut", "sawing", copy=True), while_on("by_the_bench")), entity(None, on("bench_quit", "sawing", VALUE, 0)),
         entity(None, watch("log_cut", VALUE, "planks_made", STROKES, once=False)),
         *[entity(None, press(over, "log_gone")) for over in ("planks_made", "bench_down")], entity(None, on("log_gone", "log_cut", VALUE, 0)),
         entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
