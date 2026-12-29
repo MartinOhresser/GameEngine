@@ -718,13 +718,14 @@ TEST_CASE("recipes: what takes time is paid for and made at the end") {
     for (std::uint32_t i = 0; i < long_time && !there; ++i) {
         scene.app.run_frames(1);
         const std::uint32_t now = scene.of(scene.axe).elapsed;
-        CHECK((now == before + 1U || now == 0U));
-        CHECK(now <= long_time);
+        CHECK((now == before + 1U || now == long_time));
         before = now;
-        there = scene.pressed("got") || now == 0U;
+        there = scene.book().making == 0U;
     }
     CHECK(there);
-    CHECK(scene.book().making == 0U);
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.of(scene.axe).elapsed == long_time); // still shown as its action is raised
+    scene.app.run_frames(1);
     CHECK(scene.of(scene.axe).elapsed == 0U);
     CHECK(scene.of(scene.axe).times == 1U);
     CHECK(scene.amount(wood) == 1.0F);

@@ -106,6 +106,7 @@ def hand_grip(v):
     put(m.child("hand"), hand(v.gen, 0.016, 0.0))
     m.socket("handle", T.identity())
     m.socket("hang", T.translate(0, -0.03, 0), T.rotate_x(math.pi / 2))
+    m.socket("along", T.translate(0, 0.2, 0), T.rotate_z(math.pi / 2))   # what lies along x, held upright by its lower part
     return m
 
 

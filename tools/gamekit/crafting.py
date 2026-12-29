@@ -37,12 +37,21 @@ class Held:
 
 
 @dataclass(frozen=True)
+class InHand:
+    """A model drawn with the right hand already closed on it: seen in place of that hand. broken: the same just after it broke."""
+    model: str
+    scale: float = 1.0
+    broken: str | None = None
+
+
+@dataclass(frozen=True)
 class Hands:
     """The hands of a crafting and their poses, seen through fov."""
     left: str = "hand_open_b"
     right: str = "hand_grip"
     palm: str = "palm"      # the socket of the left one
     fist: str = "handle"    # that of the right one
+    scale: float = 1.0      # of both hands, and of what they hold with them
     fov: float = 50
     left_gone: dict = field(default_factory=lambda: pose(-0.3, -0.85, -0.5))
     right_gone: dict = field(default_factory=lambda: pose(0.3, -0.85, -0.5))
@@ -85,9 +94,11 @@ class Crafting:
         self.name, self.recipe, self.hands = name, recipe, hands or Hands()
         self.started = started or f"{name}_starts"
         self.now, self.cues, self.loose = 0, [], []
-        self.left = _Part(f"{name}_left", self.hands.left, self.hands.left_gone)
-        self.right = _Part(f"{name}_right", self.hands.right, self.hands.right_gone)
+        self.left = _Part(f"{name}_left", self.hands.left, self.hands.left_gone, self.hands.scale)
+        self.right = _Part(f"{name}_right", self.hands.right, self.hands.right_gone, self.hands.scale)
         self.thing = None       # what is made, once it is in one piece
+        self.tied = None        # what it is seen as once it is tied
+        self.drawn = []         # hands drawn with what they hold
         for step in steps:
             step.play(self)
         self.ticks = self.now
@@ -112,7 +123,7 @@ class Crafting:
     # ------------------------------------------------------------------ the entities
     def entities(self):
         made = []
-        for part in (self.left, self.right, *([self.thing] if self.thing else []), *self.loose):
+        for part in (self.left, self.right, *([self.thing] if self.thing else []), *self.drawn, *self.loose):
             made += self._part(part)
         named = {}
         for tick, action in self.cues:
@@ -185,33 +196,43 @@ class Crafting:
 @dataclass
 class Shape:
     """A thing is struck into another. stages: its models, from the raw one to the finished one (names, or Held), one after the
-    other as the blows fall; by: what strikes it, in the right hand, that breaks at its last blow into the models broken
-    (none: it holds); each of how_many of them gives strikes blows, one every `every` ticks."""
+    other as the blows fall; by: what strikes it, in the right hand, that breaks at its last blow into the models broken,
+    which fall (none, and no InHand.broken: it holds); each of how_many of them gives strikes blows, one every `every` ticks. aside: how far
+    each stage is struck from Hands.struck, (x, y), for what is larger or smaller (none: all of them right there)."""
     stages: list
-    by: Held
+    by: Held | InHand
     strikes: int = 6
     how_many: int = 1
     broken: tuple = ()
     every: int = 26
     scale: float = 1.0
+    aside: tuple = ()
 
     def play(self, craft):
         hands, left, right = craft.hands, craft.left, craft.right
         stages = [one if isinstance(one, Held) else Held(one, self.scale) for one in self.stages]
-        begins, blow = craft.now, 0
+        begins, blow, stage = craft.now, 0, 0
         left.takes(begins, stages[0])
         left.stays(begins)
         left.to(begins + 16, hands.work)
         for _ in range(self.how_many):
-            right.takes(craft.now, self.by)
-            right.stays(craft.now)
-            right.to(craft.now + 16, hands.raised)
+            whole = isinstance(self.by, InHand)
+            if whole:
+                hand = _Part(f"{craft.name}_striker_{len(craft.drawn)}", self.by.model, hands.right_gone, self.by.scale, craft.now)
+                craft.drawn.append(hand)
+            else:
+                hand = right
+                hand.takes(craft.now, self.by)
+            hand.stays(craft.now)
+            hand.to(craft.now + 16, hands.raised)
             craft.now += 16
             for strike in range(self.strikes):
                 blow += 1
                 falls = craft.now + 9
-                right.stays(craft.now + 3)
-                right.to(falls, hands.struck)
+                x, y = self.aside[stage] if self.aside else (0, 0)
+                struck = {**hands.struck, "x": hands.struck["x"] + x, "y": hands.struck["y"] + y}
+                hand.stays(craft.now + 3)
+                hand.to(falls, struck)
                 left.stays(falls - 1)
                 left.to(falls + 2, {**hands.work, "y": hands.work["y"] - 0.018, "pitch": hands.work["pitch"] - 3})
                 left.to(falls + 9, hands.work)
@@ -220,18 +241,32 @@ class Shape:
                 at = blow * (len(stages) - 1) // (self.strikes * self.how_many)
                 if at > (blow - 1) * (len(stages) - 1) // (self.strikes * self.how_many):
                     left.takes(falls, stages[at])
-                if last and self.broken:
+                stage = at
+                if last and (self.broken or (isinstance(self.by, InHand) and self.by.broken)):
                     craft.cue(falls, "breaks")
-                    right.takes(falls, None)
-                    craft.drops(falls, self.broken, {**hands.struck, "y": hands.struck["y"] + 0.02}, self.by.scale * 0.8)
-                    right.to(falls + 8, {**hands.struck, "x": hands.struck["x"] + 0.03, "y": hands.struck["y"] + 0.03})
+                    hand = self._breaks(craft, hand, falls)
+                    craft.drops(falls, self.broken, {**struck, "y": struck["y"] + 0.02}, self.by.scale)
+                    hand.to(falls + 8, {**struck, "x": struck["x"] + 0.03, "y": struck["y"] + 0.03})
                 else:
-                    right.to(falls + 3, hands.struck)
-                    right.to(craft.now + self.every, hands.raised)
+                    hand.to(falls + 3, struck)
+                    hand.to(craft.now + self.every, hands.raised)
                 craft.now += self.every
-            right.stays(craft.now - 4)
-            right.to(craft.now + 10, hands.right_gone)
+            hand.stays(craft.now - 4)
+            hand.to(craft.now + 10, hands.right_gone)
             craft.now += 12
+
+    def _breaks(self, craft, hand, tick):
+        """What strikes breaks: the hand is empty, or drawn with the halves in it; it is the one to move from then on."""
+        if not isinstance(self.by, InHand):
+            hand.takes(tick, None)
+            return hand
+        if self.by.broken is None:
+            return hand
+        hand.stays(tick)
+        hand.last = tick - 1
+        after = _Part(f"{craft.name}_striker_{len(craft.drawn)}", self.by.broken, hand.poses[-1][1], self.by.scale, tick)
+        craft.drawn.append(after)
+        return after
 
 
 @dataclass
@@ -249,10 +284,11 @@ class Hold:
 @dataclass
 class Join:
     """The right hand brings something to what the left one holds; from then on both are the thing made, in one piece: a model with
-    the right hand on it. model None: it is put with the rest, and the right hand comes away empty (another one comes after)."""
+    the right hand on it, seen as untied until a Tie is done. model None: it is put with the rest, and the right hand comes away empty (another one comes after)."""
     what: Held
     model: str | None = None
     scale: float = 1.0
+    untied: str | None = None
 
     def play(self, craft):
         hands, right, begins = craft.hands, craft.right, craft.now
@@ -268,8 +304,9 @@ class Join:
         else:
             right.last = meets + 1
             craft.left.takes(meets, None)
-            craft.thing = _Part(f"{craft.name}_thing", self.model, hands.made, self.scale, meets)
+            craft.thing = _Part(f"{craft.name}_thing", self.untied or self.model, hands.made, self.scale, meets)
             craft.thing.stays(meets)
+            craft.tied = self.model if self.untied else None
             craft.left.stays(meets + 4)
             craft.left.to(meets + 16, hands.left_gone)
         craft.now = meets + 16
@@ -302,6 +339,11 @@ class Tie:
             craft.now += self.every
         left.takes(craft.now, None)
         left.to(craft.now + 14, hands.left_gone)
+        if craft.thing and craft.tied:
+            before, craft.thing = craft.thing, _Part(f"{craft.name}_thing_tied", craft.tied, hands.made, craft.thing.scale, craft.now)
+            craft.thing.stays(craft.now)
+            before.last, craft.tied = craft.now - 1, None
+            craft.drawn.append(before)
         craft.now += 4
 
 

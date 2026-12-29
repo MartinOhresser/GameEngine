@@ -460,7 +460,7 @@ void work_on(ecs::World& world, ecs::Entity maker, Book& book, const Output& out
     const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
     if (can_make(world, recipe, lines, maker)) {
         book.making = 0U;
-        recipe.elapsed = 0U;
+        recipe.elapsed = recipe.ticks; // (until its action is heard: put_down)
         pay(world, maker, book, entity, lines, out);
     } else {
         give_up(world, book, out);
@@ -819,8 +819,25 @@ void show(ecs::World& world) {
     });
 }
 
+/// What was made on the tick before is not being made any more.
+void put_down(ecs::World& world) {
+    world.each<Recipe>([&](ecs::Entity entity, Recipe& recipe) {
+        if (recipe.elapsed == 0U) {
+            return;
+        }
+        bool made_now = false;
+        for (const ecs::Entity maker : books(world)) {
+            made_now = made_now || world.get<Book>(maker)->making == entity.to_link();
+        }
+        if (!made_now) {
+            recipe.elapsed = 0U;
+        }
+    });
+}
+
 void carry_on(ecs::World& world) {
     const Output out = output_of(world);
+    put_down(world);
     for (const ecs::Entity maker : books(world)) {
         work_on(world, maker, *world.get<Book>(maker), out);
     }

@@ -8,16 +8,10 @@ import os
 import sys
 
 from kit import entity, press, rgb, tag
-from pieces import drawn
+from pieces import MODELS
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
-from gamekit.crafting import Crafting, Held, Hands, Hold, Join, Raise, Shape, Tie, pose  # noqa: E402
-
-
-def there(model, *instead, **more):
-    """A thing in a hand: the model, or what takes its place until it is made."""
-    name, scale = drawn(model, instead)
-    return Held(name, scale, **more)
+from gamekit.crafting import Crafting, Held, Hands, Hold, InHand, Join, Raise, Shape, Tie, pose  # noqa: E402
 
 
 # Where each tool rests once it is in the hand (hands.py, gestures.py): it takes its place there without a jump.
@@ -25,32 +19,34 @@ REST = {
     "axe": pose(0.295, -0.336, -0.695, 10.25, -5, -0.75), "pick": pose(0.295, -0.336, -0.695, 10.25, -5, -0.75),
     "mallet": pose(0.23, -0.287, -0.7, 7.33, -2, -1), "saw": pose(0.38, -0.27, -0.72, 34, -24, 8), "rod": pose(0.27, -0.54, -0.6, 0, -30, 0),
 }
-PEBBLE = there("caillou_frappe", "caillou_a", 0.75, grip=None)
-SHARDS = [drawn(f"caillou_casse_{side}", (instead, 0))[0] for side, instead in (("a", "caillou_b"), ("b", "caillou_c"))]
-STICK, ROPE = there("manche", "baton", 0.6), Held("corde", 0.3)
+SIZE = 0.67       # that of the tools in the hand: the hands at work are at the same one, and what they hold is at its own
+STRIKER = InHand("percuteur_vue", SIZE, "percuteur_casse_vue")
+STICK, ROPE = Held("baton", 0.9, "along", "grip"), Held("corde", 0.5)
 
 
-def head(tool, *instead):
-    """The states of what is knapped, from the raw stone to the head: those that are drawn, or stones."""
-    made = [there(f"{tool}_{i + 1}", model, scale) for i, (model, scale) in enumerate(instead)]
-    return made
+def stages(raw, head):
+    """What is knapped, from the raw stone to the head of the tool."""
+    return [raw, *(Held(f"{head}{state}", 1.0) for state in ("_ebauche", "_a_moitie", ""))]
 
 
+def joined(tool, scale=SIZE):
+    """The stick brought to the head: the tool as it is before the rope, once it is drawn (pieces.MODELS)."""
+    bare = f"{tool}_nue"
+    return Join(STICK, tool, scale, bare if (MODELS / f"{bare}.glb").exists() else None)
+
+
+BOULDER = Held("grosse_pierre_a", 1.0)
 STEPS = {
-    "axe": [
-        Shape(head("tete_hachette", ("caillou_a", 1.25), ("caillou_c", 1.2), ("caillou_b", 1.0)), PEBBLE, strikes=5, broken=SHARDS),
-        Join(STICK, "hachette_pierre_vue", 0.67), Tie(ROPE), Raise(REST["axe"])],
-    "pick": [
-        Shape(head("tete_pioche", ("caillou_a", 1.9), ("caillou_c", 1.7), ("caillou_c", 1.5), ("caillou_b", 1.3)), PEBBLE, strikes=5, how_many=2,
-              broken=SHARDS),
-        Join(STICK, "pioche_vue", 0.67), Tie(ROPE), Raise(REST["pick"])],
-    "saw": [
-        Shape(head("lame_scie", ("caillou_a", 1.4), ("caillou_c", 1.3), ("caillou_b", 1.1)), PEBBLE, strikes=3, how_many=2, broken=SHARDS),
-        Join(STICK), Join(STICK, "scie_vue", 0.67), Tie(ROPE), Raise(REST["saw"])],
-    "mallet": [Hold(Held("rondin", 0.33)), Join(STICK, "maillet_vue", 0.67), Tie(ROPE), Raise(REST["mallet"])],
-    "rod": [Hold(ROPE), Join(STICK, "canne_peche_vue", 0.72), Tie(ROPE), Raise(REST["rod"])],
+    "axe": [Shape(stages(Held("caillou_a", 2.0), "tete_hachette"), STRIKER, strikes=5),
+            joined("hachette_pierre_vue", SIZE), Tie(ROPE), Raise(REST["axe"])],
+    "pick": [Shape(stages(BOULDER, "tete_pioche"), STRIKER, strikes=5, how_many=2, aside=((0.06, 0.035), (0.065, 0.02), (0.07, 0), (0.075, -0.015))),
+             joined("pioche_vue", SIZE), Tie(ROPE, turns=3), Raise(REST["pick"])],
+    "saw": [Shape(stages(BOULDER, "lame_scie"), STRIKER, strikes=4, how_many=2, aside=((0.06, 0.035), (0.075, 0.02), (0.09, 0), (0.1, -0.02))),
+            Join(STICK), joined("scie_vue", SIZE), Tie(ROPE), Raise(REST["saw"])],
+    "mallet": [Hold(Held("rondin", 0.45)), joined("maillet_vue", SIZE), Tie(ROPE, turns=4), Raise(REST["mallet"])],
+    "rod": [Hold(ROPE), joined("canne_peche_vue", 0.72), Tie(ROPE, turns=4), Raise(REST["rod"])],
 }
-HANDS = Hands()
+HANDS = Hands(scale=SIZE, raised=pose(0.15, -0.03, -0.56, pitch=14, roll=28), struck=pose(0.095, -0.155, -0.56, pitch=-12, roll=58))
 MADE = {tool: Crafting(f"craft_{tool}", f"make_{tool}", steps, HANDS) for tool, steps in STEPS.items()}
 STOPS, STOPPED = "making_stops", "making_stopped"      # what gives it up, and what is raised then
 FOV = 62     # that of the camera, wider than the one the hands are seen through
