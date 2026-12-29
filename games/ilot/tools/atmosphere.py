@@ -14,7 +14,7 @@ import math
 import random
 
 import ambiance
-from kit import bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz
+from kit import bind, both, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz
 
 VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
@@ -56,8 +56,8 @@ WADES, GRASS = 0.8, 4.3     # how high the middle of the walker is as they step 
 
 def steps():
     """Sand, grass, water or boards: each foot sounds as what it lands on."""
-    def foot(sound, volume, *when):
-        return entity(f"footsteps_{sound}", {"sound.OnChange": {
+    def foot(sound, volume, *when, name=None):
+        return entity(f"footsteps_{name or sound}", {"sound.OnChange": {
             "sound": f"step_{sound}_1", "variants": 5, "source": "walker", "volume": volume, "field": "fps3d.Walk.stride",
             "every": 2.1, "at": 1.05, "pitch_spread": 0.06}}, while_on(*when))
 
@@ -72,15 +72,15 @@ def steps():
         *[entity(None, press(start, end)) for start, end in (
             ("steps_in", "off_sand"), ("steps_out", "to_sand"), ("to_grass", "off_sand"), ("off_grass", "to_sand"))],
         *[one for name in ROOMS for one in room(name)],
-        foot("sand", 0.8, "on_sand", False, "indoors", True), foot("grass", 0.9, "on_grass", False, "indoors", True),
-        foot("water", 0.8, "wades"), foot("wood", 0.8, "indoors"),
+        foot("sand", 0.8, "on_sand", False, "indoors", True), *both("treads_grass", "on_grass", "in_pool", True), foot("grass", 0.9, "treads_grass", False, "indoors", True),
+        foot("water", 0.8, "wades"), foot("water", 0.8, "in_pool", name="pool"), foot("wood", 0.8, "indoors"),
         # Whoever wades leaves rings on the water.
         entity("wading", tag("wading"), {"transform3d.Position": {}, "water3d.Wake": {
             "width": 0.9, "step": 0.5, "life": 1.8, "grow": 0.5, "strength": 0.6, "full_speed": 1.5, "offset_y": -0.9, "touch": 0.4}},
             while_on("wades", False, "rowing", True)),
         *[entity(f"wading_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "walker", "wading", copy=True))
           for axis in "xyz"],
-        *[once("step_water_1", action, 5, 1.0) for action in ("ashore", "steps_in")],
+        *[once("step_water_1", action, 5, 1.0) for action in ("ashore", "steps_in", "pool_entered")],
     ]
 
 

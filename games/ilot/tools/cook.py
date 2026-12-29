@@ -11,7 +11,7 @@ got_shell_cooked, no_spit."""
 import math
 
 from kit import add, bind, both, entity, on, press, rgb, tag, there_while, watch, while_on, xyz
-from pieces import AMOUNT, VALUE, flag, number, spend, taken, usable
+from pieces import AMOUNT, VALUE, drawn, flag, number, spend, taken, usable
 
 ACROSS = -14            # degrees: how the spit is turned over the hearth
 # kind: what it becomes, the seconds it takes, (model, scale) raw then done, what it browns to, and its places from the
@@ -19,11 +19,12 @@ ACROSS = -14            # degrees: how the spit is turned over the hearth
 FOODS = {
     "fish": ("cooked", 25, ("dorade_broche_crue", 1), ("dorade_broche_doree", 1), (226, 178, 132),
              [(0.25, 90 + ACROSS, 0.915, ACROSS), (0.25, 270 + ACROSS, 0.915, ACROSS)]),
-    "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), ("coquillage_a", 1.3), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
+    "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), drawn("coquillage_b_cuit", ("coquillage_b", 1.6)), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
 }
 
 WORDS = {       # said here until words_home.py says it
-    "do.lay_fish": ("Mettre le poisson sur la broche", "Put the fish on the spit"), "do.lay_shell": ("Poser le coquillage au bord du feu", "Lay the shellfish by the fire"),
+    "do.lay_fish": ("Mettre le poisson sur la broche", "Put the fish on the spit"), "do.lay_fish_bare": ("Poser le poisson sur le feu", "Put the fish on the fire"),
+    "do.lay_shell": ("Poser le coquillage au bord du feu", "Lay the shellfish by the fire"),
     "do.take_cooked": ("Prendre le poisson cuit", "Take the cooked fish"), "do.take_shell_cooked": ("Prendre le coquillage cuit", "Take the cooked shellfish"),
     "say.shell_ready": ("Le coquillage s'est ouvert tout seul.", "The shellfish opened all by itself."),
     "say.no_spit": ("Il me faudrait une broche sur ce feu.", "This fire could do with a spit."),
@@ -33,7 +34,7 @@ WORDS = {       # said here until words_home.py says it
 def rules(fire):
     """What goes on over it, without its looks."""
     made = [flag("has_spit", "spit_set", "fire_down"), *both("spit_hot", "fire_lit", "has_spit"), *both("spit_misses", "fire_lit", "has_spit", True),
-            usable("lay_fish", "no_spit", fire, while_on("spit_misses", False, "holds_fish"), radius=0.75, height=0.45)]
+            usable("lay_fish_bare", "no_spit", fire, while_on("spit_misses", False, "holds_fish"), radius=0.75, height=0.45)]
     for kind, (done, seconds, *_, places) in FOODS.items():
         many, room = len(places), f"{kind}_room"
         made += [

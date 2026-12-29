@@ -73,6 +73,10 @@
     {
       "name": "stores_rod",
       "components": {"tag.Tag": {"tag": "stores_rod"}, "reserve.Reserve": {"kind": "rod", "amount": 0, "max": 9999, "fill": 0}}
+    },
+    {
+      "name": "stores_saw",
+      "components": {"tag.Tag": {"tag": "stores_saw"}, "reserve.Reserve": {"kind": "saw", "amount": 0, "max": 9999, "fill": 0}}
     }
   ]
 }

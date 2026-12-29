@@ -132,14 +132,14 @@
       }
     },
     {
-      "name": "poles",
+      "name": "sticks",
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "build3d.InStage": {"first": 1, "last": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "model3d.Model": {"model": "tas_batons_b", "scale": 1.0}
+        "model3d.Model": {"model": "tas_batons_b"}
       }
     },
     {

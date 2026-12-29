@@ -10,7 +10,7 @@ import math
 import atmosphere
 import make_island as isle
 from kit import add, bind, both, entity, on, press, tag, watch, while_on, xyz
-from pieces import AMOUNT, drawn, flag, modelled, on_ground, piece, site, spend, stakes
+from pieces import AMOUNT, flag, modelled, on_ground, piece, site, spend, stakes
 
 SPRING = (-12.8, 33.0)              # on the side of the hill, 12 metres over the sea
 LEVEL = 11.4                        # how high the ground is made level around it
@@ -46,20 +46,14 @@ def spring():
             "mode": 3, "height": LEVEL, "length_x": 12, "length_z": 12, "flat": 0.55, "square": True, "order": 1}}),
         entity(None, {"transform3d.Position": xyz(POOL[0], 0, POOL[1]), "terrain3d.Shape": {
             "mode": 2, "height": LEVEL - 1.0, "length_x": 4, "length_z": 4, "flat": 0.5, "order": 2}}),
-        # One walks on that grass, not on the ground dug under it.
-        entity("spring_lawn", {"transform3d.Position": xyz(POOL[0], LEVEL - 0.6, POOL[1])}, {
-            "collision3d.Box": {"width": 6, "height": 1.2, "depth": 6}, "collision3d.Solid": {}}),
+        *basin(),
         *[entity(None, {"transform3d.Position": xyz(SPRING[0], 0, SPRING[1]), "scatter3d.Clearing": {"radius": 9, "scatter": rocks}})
           for rocks in ("hill_rocks", "hill_rocks_steep")],
         *[entity(None, {"transform3d.Position": xyz(SPRING[0], LEVEL, SPRING[1]), "transform3d.Rotation": {"yaw": 90},
                         "model3d.Model": {"model": model, "scale": SCALE, "opacity": opacity}})
           for model, opacity in (("source_eau", 0.3), ("source_ecume", 0.7))],
         entity("spring", {"transform3d.Position": xyz(SPRING[0], LEVEL, SPRING[1])}, {
-            "transform3d.Rotation": {"yaw": 90}, "model3d.Model": {"model": "source", "scale": SCALE},
-            "collision3d.Box": {"width": 3.4, "height": 1.2, "depth": 4.2}, "collision3d.Solid": {},
-            "scatter3d.Clearing": {"radius": 5}}),
-        entity("spring_rock", {"transform3d.Position": xyz(SPRING[0] - 1.6, LEVEL + 0.9, SPRING[1])}, {
-            "transform3d.Rotation": {"yaw": 90}, "collision3d.Box": {"width": 4.4, "height": 2.2, "depth": 1.2}, "collision3d.Solid": {}}),
+            "transform3d.Rotation": {"yaw": 90}, "model3d.Model": {"model": "source", "scale": SCALE}, "scatter3d.Clearing": {"radius": 5}}),
         entity("heard_spring", on_ground(SPRING, 0.5), {
             "sound.Loop": {"sound": "brook", "fade": 1.5}, "sound3d.Source": {"full": 3, "reach": 34}}),
         entity("spring_near", on_ground(SPRING), {
@@ -67,13 +61,36 @@ def spring():
         flag("spring_found", "spring_seen"),
         # One drinks there, wherever one looks at the water, or fills the gourd one holds (gourd).
         *[at_water(prompt, action, at, size, while_on("dips_raw", held)) for at, size in (
-            ((SPRING[0] + 0.7, LEVEL + 0.6, SPRING[1]), (3.4, 0.4, 3.2)), (POURS, (1.2, 1.5, 1.2)))
+            ((POOL[0], LEVEL - 0.2, POOL[1]), (3.0, 0.3, 3.0)), (POURS, (1.2, 1.5, 1.2)))
           for prompt, action, held in (("gourd", "fills_gourd_raw", False), ("drink", "drinks_spring", True))],
     ]
 
 
+def basin():
+    """What one stands on there, for the ground is dug deeper than what is seen: the grass around the pool, a step of gravel and
+    its bed, that one walks down to and up from with water to the calves. Its rock stops who walks, and so do the two big stones."""
+    def solid(name, x, y, z, size, yaw=0):
+        return entity(name, {"transform3d.Position": xyz(x, y, z), "transform3d.Rotation": {"yaw": yaw}, "collision3d.Box": dict(zip(("width", "height", "depth"), size)),
+                             "collision3d.Solid": {}})
+
+    def ring(name, inner, deep, top):
+        """Eight slabs around the middle of the pool, their tops so high over the grass: what is inside of them is free."""
+        return [solid(f"{name}_{i + 1}", POOL[0] + (inner + deep / 2) * math.sin(math.radians(45 * i)), LEVEL + top - 0.6,
+                      POOL[1] + (inner + deep / 2) * math.cos(math.radians(45 * i)), (3.0, 1.2, deep), 45 * i) for i in range(8)]
+
+    return [
+        *ring("spring_lawn", 1.42, 1.9, 0), *ring("spring_step", 0.85, 0.6, -0.3), solid("spring_bed", POOL[0], LEVEL - 0.6 - 0.52, POOL[1], (2.2, 1.2, 2.2)),
+        solid("spring_rock", SPRING[0] - 1.65, LEVEL + 0.5, SPRING[1], (1.4, 3.0, 4.5)),
+        *[solid(f"spring_stone_{i + 1}", SPRING[0] + 0.07, LEVEL, SPRING[1] + side * 1.86, (0.7, 0.6, 0.7)) for i, side in enumerate((1, -1))],
+        entity("in_the_pool", {"transform3d.Position": xyz(POOL[0], LEVEL - 0.35, POOL[1])}, tag("pool_air"), {
+            "collision3d.Box": {"width": 2.2, "height": 0.3, "depth": 2.2}, "collision3d.Sensor": {}}),
+        flag("in_pool", "pool_entered", "pool_left"), entity(None, watch("pool_air", "collision3d.Sensor.inside", "pool_entered", 1, 1e6, once=False)),
+        entity(None, watch("pool_air", "collision3d.Sensor.inside", "pool_left", -1, 0, once=False)),
+    ]
+
+
 def at_water(prompt, action, at, size, *more):
-    """Water to look at: a box of it, above the stone that holds it."""
+    """Water to look at: a box of it."""
     return entity(None, {"transform3d.Position": xyz(*at), "collision3d.Box": dict(zip(("width", "height", "depth"), size)),
                          "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, *more)
 
@@ -112,9 +129,8 @@ def sea(start_z):
 def rainwater():
     """Broad leaves held up by four poles, over a bowl."""
     part = {"transform3d.Position": {}}
-    frame, scale = drawn("tas_batons_b", ("bois_flotte_a", 1))
     return site("rainwater", (3.2, 3.2), 2, 4, [{"stick": 6}, {"leaf": 8, "rope": 2}], [
-        *stakes(1.4, 1.4), modelled("poles", frame, 1, 1, scale=scale),
+        *stakes(1.4, 1.4), modelled("sticks", "tas_batons_b", 1, 1),
         entity("catcher", part, {
             "transform3d.Attach": {}, "model3d.Model": {"model": "recuperateur_pluie"}, "model3d.Switch": {"part": "eau"},
             "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}},

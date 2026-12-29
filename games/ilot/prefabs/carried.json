@@ -145,6 +145,17 @@
         "tag.Tag": {"tag": "tool_rod"},
         "reserve.Reserve": {"kind": "rod", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
       }
+    },
+    {
+      "name": "tool_saw",
+      "components": {
+        "tag.Tag": {"tag": "tool_saw"},
+        "reserve.Reserve": {"kind": "saw", "amount": 0, "max": 9999, "fill": 0, "floor": 1}
+      }
+    },
+    {
+      "name": "backpack",
+      "components": {"tag.Tag": {"tag": "backpack"}, "reserve.Reserve": {"kind": "backpack", "amount": 0, "max": 1, "fill": 0}}
     }
   ]
 }

@@ -199,7 +199,7 @@ def news():
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_spit", "no_spit"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
-        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
+        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
@@ -293,7 +293,7 @@ def everything():
     return hud.put_away([
         *hud.device(), *hud.aim(), *hunger.screen(hud),
         *hud.stores({f"stores_{kind}": STORES[kind] for kind in stores.KEPT}, at=(0.5, 0)),     # the common stores
-        *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=stores.STRONG), *hud.tools(TOOLS, "hands"),
+        *hud.load(CARRIED, weight=("carried", "reserve.Load.weight"), limit=("carried", "reserve.Load.max")), *hud.tools(TOOLS, "hands"),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in STORES.items()}, dx=hud.look.edge_gap, dy=hud.look.edge_gap),
         *works(), *news()]) + [
         *away(), *thoughts(), *talk(), *curtain(), *book.screen(kit, hud), *paused(), *hud.put_away(kit.save_sign(dy=92)),      # (under the stores)

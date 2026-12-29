@@ -22,6 +22,7 @@ Martin a rejoué l'âge 0 (« le jeu est vraiment assez bien ») et change ces r
 - **L'eau de la source rend toujours malade. Seule l'eau de pluie est saine**, celle du récupérateur.
 - **La gourde se remplit quand on la tient en main**, à la source comme au récupérateur. Sans elle, on boit sur place.
 - Le **récupérateur** s'ouvre dès qu'on sait faire une corde, sans attendre Maëlle ni l'établi : des bâtons, des feuilles et des cordes *(réglage : 6, 8 et 2)*. C'est la seule eau saine : il ne doit pas venir tard.
+- **On marche dans le bassin de la source** : on y descend et on en ressort à pied, sans sauter, avec de l'eau aux mollets *(réglage)* et des bruits de pas dans l'eau. Seuls le rocher et les pierres du bord arrêtent, là où on les voit.
 - Plus tard dans les âges, un ouvrage à la source pourra purifier son eau sur place.
 
 ### Manger
