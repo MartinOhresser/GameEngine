@@ -41,6 +41,8 @@ constexpr std::uint32_t no_room = 3;
 constexpr std::uint32_t too_close = 4;
 constexpr std::uint32_t too_far = 5;
 constexpr std::uint32_t none_left = 6;
+constexpr std::uint32_t no_mount = 7;
+constexpr std::uint32_t mounted = 8;
 
 /// The actions of the game and the length of a tick.
 struct Tools {
@@ -402,6 +404,160 @@ std::uint32_t judge(ecs::World& world, Plot& plot, const Plan& plan) {
     return plan.left == 0U ? none_left : fine;
 }
 
+// ---------------------------------------------------------------------------------- additions
+
+/// How far a line of additions is followed (a loop of owners stops there too).
+constexpr int most_added = 8;
+
+/// The Mount an addition is on; null for a Site that stands on its own.
+ecs::Entity mount_under(const ecs::World& world, ecs::Entity site) {
+    const auto* owner = world.get<transform2d::Owner>(site);
+    const ecs::Entity found =
+        owner == nullptr ? ecs::Entity{} : ecs::Entity::from_link(owner->entity);
+    return world.is_alive(found) && world.has<Mount>(found) ? found : ecs::Entity{};
+}
+
+/// The Site a Site is added to; null when it stands on its own.
+ecs::Entity host_of(const ecs::World& world, ecs::Entity site) {
+    return holder_of<Site>(world, mount_under(world, site));
+}
+
+/// The Site that stands on the ground under a Site and its additions.
+ecs::Entity root_of(const ecs::World& world, ecs::Entity site) {
+    for (int i = 0; i < most_added && !host_of(world, site).is_null(); i += 1) {
+        site = host_of(world, site);
+    }
+    return site;
+}
+
+/// What was added to a Site, and to its additions, built or not.
+std::vector<ecs::Entity> additions_of(ecs::World& world, ecs::Entity site) {
+    std::vector<ecs::Entity> all;
+    world.each<const Site>([&](ecs::Entity entity, const Site& /*one*/) {
+        if (entity != site && root_of(world, entity) == site) {
+            all.push_back(entity);
+        }
+    });
+    return all;
+}
+
+/// The addition on a Site still being built; null when there is none.
+ecs::Entity unfinished_on(ecs::World& world, ecs::Entity site) {
+    for (const ecs::Entity entity : additions_of(world, site)) {
+        if (!world.get<Site>(entity)->built && !world.has<transform2d::Disabled>(entity)) {
+            return entity;
+        }
+    }
+    return {};
+}
+
+/// The addition owned by a Mount; null when it has none.
+ecs::Entity on_mount(ecs::World& world, ecs::Entity mount) {
+    ecs::Entity found;
+    world.each<const Site>([&](ecs::Entity entity, const Site& /*one*/) {
+        if (found.is_null() && mount_under(world, entity) == mount) {
+            found = entity;
+        }
+    });
+    return found;
+}
+
+/// The Site whose part the gaze meets within range, as it is (an addition or not); null when what
+/// is in front is not one, or one that is Disabled.
+ecs::Entity site_hit(const ecs::World& world, ecs::Entity self, float range) {
+    const std::optional<Gaze> gaze = gaze_of(world, self);
+    if (!gaze) {
+        return {};
+    }
+    const auto site_of = [&world](ecs::Entity entity) {
+        const ecs::Entity site = holder_of<Site>(world, entity);
+        return world.has<transform2d::Disabled>(site) ? ecs::Entity{} : site;
+    };
+    const auto met =
+        collision3d::raycast(world, gaze->from, gaze->way, range, [&](ecs::Entity entity) {
+            return entity != self &&
+                   (!world.has<collision3d::Sensor>(entity) || !site_of(entity).is_null());
+        });
+    return met ? site_of(met->entity) : ecs::Entity{};
+}
+
+Plot plot_of(const ecs::World& world, ecs::Entity entity, const Site& site,
+             const transform3d::Position& at) {
+    const auto* turned = world.get<transform3d::Rotation>(entity);
+    return {transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw, site.width, site.depth};
+}
+
+/// The Site an addition would go on: the one looked at, else the one whose ground is pointed at.
+ecs::Entity host_pointed(ecs::World& world, ecs::Entity self, float range, Vec3 pointed) {
+    const ecs::Entity hit = site_hit(world, self, range);
+    if (!hit.is_null()) {
+        return root_of(world, hit);
+    }
+    ecs::Entity found;
+    world.each<const Site, const transform3d::Position>(
+        [&](ecs::Entity entity, const Site& site, const transform3d::Position& at) {
+            const Plot plot = plot_of(world, entity, site, at);
+            const Vec3 to = pointed - plot.middle;
+            if (found.is_null() && !world.has<transform2d::Disabled>(entity) &&
+                host_of(world, entity).is_null() &&
+                std::abs(dot(to, plot.right())) <= plot.width * 0.5F &&
+                std::abs(dot(to, plot.back())) <= plot.depth * 0.5F) {
+                found = entity;
+            }
+        });
+    return found;
+}
+
+/// Where a Plan with `on` goes: the free Mount of its kind, or why there is none.
+struct Fit {
+    ecs::Entity mount;
+    std::uint32_t why = no_mount;
+};
+
+Fit fit_on(ecs::World& world, ecs::Entity host, std::uint32_t kind) {
+    Fit fit;
+    const auto* site = world.get<Site>(host);
+    if (site == nullptr || !site->built) {
+        return fit;
+    }
+    std::vector<ecs::Entity> mounts;
+    world.each<const Mount>([&](ecs::Entity entity, const Mount& mount) {
+        if (mount.kind == kind && !world.has<transform2d::Disabled>(entity) &&
+            holder_of<Site>(world, entity) == host) {
+            mounts.push_back(entity);
+        }
+    });
+    for (const ecs::Entity entity : mounts) {
+        fit.why = mounted;
+        if (on_mount(world, entity).is_null()) {
+            return {entity, fine};
+        }
+    }
+    return fit;
+}
+
+/// Puts the Builder's ghost on the Mount looked at, and says whether it may go there; the Mount.
+ecs::Entity aim_at_mount(ecs::World& world, ecs::Entity self, Builder& builder, const Plan& plan,
+                         Vec3 pointed) {
+    const ecs::Entity host = host_pointed(world, self, builder.range, pointed);
+    const Fit fit = fit_on(world, host, plan.on);
+    builder.why = fit.why == fine && plan.left == 0U ? none_left : fit.why;
+    builder.valid = builder.why == fine;
+    Vec3 at = pointed;
+    const auto* stands = world.get<transform3d::Position>(host);
+    if (const auto* mount = world.get<Mount>(fit.mount); mount != nullptr && stands != nullptr) {
+        const auto* turned = world.get<transform3d::Rotation>(host);
+        const float yaw = turned == nullptr ? 0.0F : turned->yaw;
+        at = transform3d::vec(*stands) +
+             rotate(Quat::euler_degrees(yaw, 0.0F, 0.0F), {mount->x, mount->y, mount->z});
+        builder.yaw = yaw + mount->yaw;
+    }
+    builder.x = at.x;
+    builder.y = at.y;
+    builder.z = at.z;
+    return fit.mount;
+}
+
 // ----------------------------------------------------------------------------------- choosing
 
 /// The Plans on offer, in their order (the oldest first among equals).
@@ -470,7 +626,8 @@ std::optional<std::uint32_t> field_named(const app::FieldTable* table, std::stri
 }
 
 /// Asks for a prefab at a place of the 3D world, turned.
-void spawn_at(ecs::World& world, std::uint32_t prefab, Vec3 at, float yaw) {
+void spawn_at(ecs::World& world, std::uint32_t prefab, Vec3 at, float yaw,
+              std::uint64_t owner = 0U) {
     auto* requests = world.resource<app::SpawnRequests>();
     const auto* table = world.resource<app::FieldTable>();
     if (requests == nullptr) {
@@ -488,6 +645,7 @@ void spawn_at(ecs::World& world, std::uint32_t prefab, Vec3 at, float yaw) {
         }
     }
     requests->spawn_with(prefab, at.x, at.z, std::move(fields));
+    requests->queue.back().owner = owner;
 }
 
 void close(Builder& builder) {
@@ -524,12 +682,13 @@ ecs::Entity choose(ecs::World& world, Builder& builder, const Tools& tools) {
     return plan;
 }
 
-void place(ecs::World& world, Builder& builder, Plan& plan, const Tools& tools) {
+void place(ecs::World& world, Builder& builder, Plan& plan, const Tools& tools, ecs::Entity mount) {
     if (!builder.valid) {
         tools.raise(builder.refused_action);
         return;
     }
-    spawn_at(world, plan.prefab, {builder.x, builder.y, builder.z}, builder.yaw);
+    spawn_at(world, plan.prefab, {builder.x, builder.y, builder.z}, builder.yaw,
+             mount.is_null() ? 0U : mount.to_link());
     plan.count += 1U;
     plan.left -= plan.left == none || plan.left == 0U ? 0U : 1U;
     builder.placed += 1U;
@@ -537,6 +696,20 @@ void place(ecs::World& world, Builder& builder, Plan& plan, const Tools& tools) 
     if (!builder.keep_open) {
         close(builder);
     }
+}
+
+/// Puts the Builder's ghost on the ground pointed at, and says whether it may stand there.
+void stand_on_ground(ecs::World& world, Builder& builder, const Plan& plan, Vec3 pointed) {
+    Plot plot{pointed, builder.yaw, plan.width, plan.depth};
+    if (builder.on_grid) {
+        plot.middle.x = nearest(plot.middle.x, builder.grid);
+        plot.middle.z = nearest(plot.middle.z, builder.grid);
+    }
+    builder.why = judge(world, plot, plan);
+    builder.valid = builder.why == fine;
+    builder.x = plot.middle.x;
+    builder.y = plot.middle.y;
+    builder.z = plot.middle.z;
 }
 
 void plan_one(ecs::World& world, ecs::Entity self, Builder& builder, const Tools& tools) {
@@ -549,18 +722,15 @@ void plan_one(ecs::World& world, ecs::Entity self, Builder& builder, const Tools
     }
     Plan& plan = *world.get<Plan>(entity);
     turn(builder, tools);
-    Plot plot{pointed_at(world, builder, *gaze), builder.yaw, plan.width, plan.depth};
-    if (builder.on_grid) {
-        plot.middle.x = nearest(plot.middle.x, builder.grid);
-        plot.middle.z = nearest(plot.middle.z, builder.grid);
+    const Vec3 pointed = pointed_at(world, builder, *gaze);
+    ecs::Entity mount;
+    if (plan.on == none) {
+        stand_on_ground(world, builder, plan, pointed);
+    } else {
+        mount = aim_at_mount(world, self, builder, plan, pointed);
     }
-    builder.why = judge(world, plot, plan);
-    builder.valid = builder.why == fine;
-    builder.x = plot.middle.x;
-    builder.y = plot.middle.y;
-    builder.z = plot.middle.z;
     if (was_open && tools.pressed(builder.place)) {
-        place(world, builder, plan, tools);
+        place(world, builder, plan, tools, mount);
     }
 }
 
@@ -685,7 +855,7 @@ float missing_at(ecs::World& world, ecs::Entity entity, const Site& site) {
 }
 
 /// Removes a Site with everything that belongs to it.
-void take_down(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
+void remove_parts(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
     world.each<const transform2d::Owner>(
         [&](ecs::Entity entity, const transform2d::Owner& /*owner*/) {
             if (entity != site && holder_of<Site>(world, entity) == site) {
@@ -695,22 +865,24 @@ void take_down(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
     commands.despawn(site);
 }
 
-/// The Site in front, within range; null when what is in front is not one, or one that is Disabled.
-ecs::Entity site_in_front(const ecs::World& world, ecs::Entity self, float range) {
-    const std::optional<Gaze> gaze = gaze_of(world, self);
-    if (!gaze) {
-        return {};
+/// Removes a Site, what was added to it, and all their parts.
+void take_down(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
+    for (const ecs::Entity added : additions_of(world, site)) {
+        remove_parts(world, commands, added);
     }
-    const auto site_of = [&world](ecs::Entity entity) {
-        const ecs::Entity site = holder_of<Site>(world, entity);
-        return world.has<transform2d::Disabled>(site) ? ecs::Entity{} : site;
-    };
-    const auto met =
-        collision3d::raycast(world, gaze->from, gaze->way, range, [&](ecs::Entity entity) {
-            return entity != self &&
-                   (!world.has<collision3d::Sensor>(entity) || !site_of(entity).is_null());
-        });
-    return met ? site_of(met->entity) : ecs::Entity{};
+    remove_parts(world, commands, site);
+}
+
+/// The Site one works on in front, within range: what is being added to it first, and the Site
+/// itself for an addition that is done. Null when what is in front is not one.
+ecs::Entity site_in_front(ecs::World& world, ecs::Entity self, float range) {
+    const ecs::Entity hit = site_hit(world, self, range);
+    if (hit.is_null() || (!host_of(world, hit).is_null() && !world.get<Site>(hit)->built)) {
+        return hit;
+    }
+    const ecs::Entity root = root_of(world, hit);
+    const ecs::Entity added = unfinished_on(world, root);
+    return added.is_null() ? root : added;
 }
 
 /// The last stage a Bringer brings for: this one, or with ahead the last of the Site.
@@ -819,15 +991,32 @@ void salvage(ecs::World& world, ecs::Entity entity, const Site& site, const Salv
     }
 }
 
+/// The Salvage that says what a Site gives back: its own, else that of the Site it is added to.
+const Salvage* rule_of(const ecs::World& world, ecs::Entity site) {
+    const auto* rule = world.get<Salvage>(site);
+    return rule != nullptr ? rule : world.get<Salvage>(root_of(world, site));
+}
+
+/// Gives back a share of what was added to a Site, addition by addition.
+void salvage_additions(ecs::World& world, ecs::Entity site, ecs::Entity by) {
+    for (const ecs::Entity added : additions_of(world, site)) {
+        if (const Salvage* rule = rule_of(world, added); rule != nullptr) {
+            salvage(world, added, *world.get<Site>(added), *rule, by);
+        }
+    }
+}
+
 /// Takes a Site down and gives back a share of what it is made of.
 void demolish(ecs::World& world, ecs::Commands& commands, ecs::Entity self, const Bringer& bringer,
               ecs::Entity site, const Tools& tools) {
-    if (const auto* rule = world.get<Salvage>(site); rule != nullptr) {
+    if (const Salvage* rule = rule_of(world, site); rule != nullptr) {
         tools.raise(rule->action);
         salvage(world, site, *world.get<Site>(site), *rule, self);
+        salvage_additions(world, site, self);
         take_down(world, commands, site);
         return;
     }
+    salvage_additions(world, site, self);
     std::vector<std::pair<std::uint32_t, float>> back;
     each_supply(world, site, [&](const Supply& supply) {
         back.emplace_back(supply.kind, supply.brought * std::clamp(bringer.refund, 0.0F, 1.0F));
@@ -861,8 +1050,7 @@ void bring_one(ecs::World& world, ecs::Commands& commands, ecs::Entity self, Bri
     site.evolve = site.evolve || (site.built && tools.pressed(bringer.evolve));
     bringer.missing = missing_at(world, entity, site);
     const bool asked = bringer.wanted || tools.down(bringer.action);
-    if (!asked || bringer.time < bringer.rest ||
-        to_bring(world, entity, site, bringer) <= 0.0F) {
+    if (!asked || bringer.time < bringer.rest || to_bring(world, entity, site, bringer) <= 0.0F) {
         return;
     }
     const float given = bring_load(world, self, bringer, entity, site);
@@ -939,12 +1127,21 @@ bool take_apart(ecs::World& world, ecs::Entity entity, const Site& site, const T
     if (rule == nullptr) {
         return false;
     }
+    // An addition that is done comes down only with its Site: the work goes there.
+    if (site.built && !host_of(world, entity).is_null()) {
+        if (auto* below = world.get<Salvage>(root_of(world, entity)); below != nullptr) {
+            below->effort += std::max(rule->effort, 0.0F);
+        }
+        rule->effort = 0.0F;
+        return false;
+    }
     rule->worked += std::max(rule->effort, 0.0F);
     rule->effort = 0.0F;
     if (rule->work <= 0.0F || rule->worked < rule->work - 1e-4F) {
         return false;
     }
     salvage(world, entity, site, *rule, {});
+    salvage_additions(world, entity, {});
     tools.raise(rule->action);
     return true;
 }
@@ -953,6 +1150,13 @@ bool take_apart(ecs::World& world, ecs::Entity entity, const Site& site, const T
 void build_one(ecs::World& world, ecs::Entity entity, Site& site, const Tools& tools) {
     const float effort = std::max(site.effort, 0.0F);
     site.effort = 0.0F;
+    // A blow on what is built works on what is being added to it.
+    if (site.built && effort > 0.0F) {
+        const ecs::Entity added = unfinished_on(world, root_of(world, entity));
+        if (!added.is_null() && added != entity) {
+            world.get<Site>(added)->effort += effort;
+        }
+    }
     if (!site.built && site.stage >= site.stages) {
         site.built = true; // placed as already built
     }
@@ -1004,6 +1208,7 @@ void build(ecs::World& world) {
         site.evolve = false;
         const auto* turned = world.get<transform3d::Rotation>(entity);
         spawn_at(world, site.into, transform3d::vec(*at), turned == nullptr ? 0.0F : turned->yaw);
+        salvage_additions(world, entity, {}); // what was added does not move to the next version
         old.push_back(entity);
     });
     for (const ecs::Entity entity : old) {
@@ -1149,6 +1354,15 @@ void show(ecs::World& world) {
         heap.amount = lying(world, holder, *world.get<Site>(holder), heap.kind);
         set_there(world, *commands, entity, heap.amount > heap.above, true);
     });
+    std::vector<ecs::Entity> mounts;
+    world.each<const Mount>(
+        [&mounts](ecs::Entity entity, const Mount& /*mount*/) { mounts.push_back(entity); });
+    for (const ecs::Entity entity : mounts) {
+        const ecs::Entity added = on_mount(world, entity);
+        Mount& mount = *world.get<Mount>(entity);
+        mount.taken = !added.is_null();
+        mount.built = mount.taken && world.get<Site>(added)->built;
+    }
 }
 
 } // namespace ge::mod::build3d

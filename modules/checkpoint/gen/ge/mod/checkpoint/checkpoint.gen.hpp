@@ -37,18 +37,20 @@ struct Checkpoint {
     [[nodiscard]] friend bool operator==(const Checkpoint&, const Checkpoint&) = default;
 };
 
-/// A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed). A place left out of a group has no Spot of it, or a Disabled one.
+/// A place among several, of which one counts: where one is brought back to (the start of a level, a camp fire, a house), where the stocks of everyone lie, the headquarters. It is open while it is not transform2d.Disabled (toggle.ActiveBy, phase.ActiveIn: once built, once reached). Of the open Spots of one group (a tag, only used as the name of the group; none is a group too), the best is the one with the highest rank; at equal rank the one open the longest, then the first made. The module keeps best on that one alone (it moves by itself when a place opens or closes: show its things with it) and since, the tick it opened (0 while closed), both kept with the game. action (none: nothing) is raised when this Spot becomes the best or stops being it: give the Spots of a group the same one to hear of every change. A place left out of a group has no Spot of it, or a Disabled one.
 struct Spot {
     std::int32_t rank = 0;
     std::uint32_t group = 4294967295U;
     std::uint64_t since = 0ULL;
     bool best = false;
+    std::uint32_t action = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(rank);
         hasher.add(group);
         hasher.add(since);
         hasher.add(best);
+        hasher.add(action);
     }
 
     [[nodiscard]] friend bool operator==(const Spot&, const Spot&) = default;

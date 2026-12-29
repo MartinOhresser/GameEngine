@@ -12,7 +12,7 @@
 
 namespace ge::mod::build3d {
 
-/// Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).
+/// Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed; 7 nothing here takes it, 8 it has one already: a Plan with on) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).
 struct Builder {
     std::uint32_t open_action = 4294967295U;
     std::uint32_t close_action = 4294967295U;
@@ -75,7 +75,7 @@ struct Builder {
     [[nodiscard]] friend bool operator==(const Builder&, const Builder&) = default;
 };
 
-/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
+/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed. With on (a tag, only used as the name of a kind of Mount), it is not placed on the ground but added to what is built: it takes the place of a Mount of that kind on the Site looked at, or whose ground one points at (turning and the grid count for nothing).
 struct Plan {
     float order = 0.0F;
     std::uint32_t prefab = 0U;
@@ -87,6 +87,7 @@ struct Plan {
     float gap = 0.5F;
     std::uint32_t near = 4294967295U;
     float near_range = 10.0F;
+    std::uint32_t on = 4294967295U;
     std::uint32_t left = 4294967295U;
     bool shown = false;
     std::uint32_t count = 0U;
@@ -102,12 +103,36 @@ struct Plan {
         hasher.add(gap);
         hasher.add(near);
         hasher.add(near_range);
+        hasher.add(on);
         hasher.add(left);
         hasher.add(shown);
         hasher.add(count);
     }
 
     [[nodiscard]] friend bool operator==(const Plan&, const Plan&) = default;
+};
+
+/// A place on a Site where something may be added to it: an upgrade, an extension, a fitting (a spit on a fire, a gun on a tower, panels on a roof). On the Site itself or on a part of it, one Mount an entity. A Plan whose on is this kind goes only there, at x, y, z and yaw in the Site's frame, once the Site is built, while the Mount is not transform2d.Disabled and has nothing on it. What is placed is a Site of its own (its Supplies, its work, its parts), owned by the Mount (transform2d.Owner). While it is not built it is what a Bringer and a blow on the Site work on, and a demolish takes it down alone (giving it up). Built, it comes down only with its Site: a demolish of either takes both, work put into its Salvage goes to the Site's, and each gives back its share (its own Salvage, else the Site's). taken (something is on it, built or not) and built (it is finished) are the module's own, for what shows or forbids things.
+struct Mount {
+    std::uint32_t kind = 4294967295U;
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float yaw = 0.0F;
+    bool taken = false;
+    bool built = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(z);
+        hasher.add(yaw);
+        hasher.add(taken);
+        hasher.add(built);
+    }
+
+    [[nodiscard]] friend bool operator==(const Mount&, const Mount&) = default;
 };
 
 /// What is seen of a Plan (the one on this entity, or on its transform2d.Owner; of any Plan when neither has one: a reason, a help line) while it is chosen and not placed yet: the entity is shown (no transform2d.Hidden) only then, and with when 1 only where it may be placed, with 2 only where it may not (a green one and a red one). With a transform3d.Position it stands at the place, moved by x, y and z in the plan's own frame, and is turned with it, plus yaw (its transform3d.Rotation, added if missing). Without one it is only shown: a name on the screen, a price, a reason why (when a why is given, only for this reason). Give it no collision3d shape: it would be in its own way.
@@ -366,7 +391,7 @@ void count(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void cover(::ge::ecs::World& world);
 
-/// Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used.
+/// Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used; says what every Mount has on it.
 /// Runs in FixedUpdate.
 void show(::ge::ecs::World& world);
 
