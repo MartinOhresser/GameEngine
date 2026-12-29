@@ -22,9 +22,6 @@ FOODS = {
     "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), ("coquillage_cuit", 1.6), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
 }
 
-WORDS = {       # said here until words_home.py says it
-    "do.lay_fish_bare": ("Poser le poisson sur le feu", "Put the fish on the fire"),
-}
 LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do with it: do.<this>
 
 

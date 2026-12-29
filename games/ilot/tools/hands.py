@@ -32,8 +32,8 @@ WORDS = {   # said here until words_home.py says it
     "help.mallet": ("Clic gauche : frapper", "Left click: strike"),
     "hud.bring": ("{key:use}  Apporter", "{key:use}  Bring"),
     "say.nothing_left": ("Rien sur moi de ce qu'il faut ici", "I carry nothing of what this needs"),
-    "help.pick": ("{key:act} : casser la pierre     {key:next_tool} : changer d'outil",
-                  "{key:act}: break stone     {key:next_tool}: change tool"),
+    "help.pick": ("{key:act} : casser la pierre     {key:next_tool} : changer",
+                  "{key:act}: break stone     {key:next_tool}: change"),
     "do.pick_up": ("Ramasser", "Pick up"),
 }
 # Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.

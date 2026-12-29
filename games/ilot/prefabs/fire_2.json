@@ -49,11 +49,11 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 2.2, "height": 1.4, "depth": 2.2},
+        "collision3d.Box": {"width": 2.2, "height": 2.6, "depth": 2.2},
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire_2"},
         "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -305,9 +305,7 @@
         "interact3d.Usable": {"prompt": "do.rub", "action": "rub", "source": "ember_2", "field": "reserve.Reserve.amount", "value": 0.24},
         "toggle.ActiveBy": {"toggle": "fire_lit_2", "inverse": true, "also": "fire_there_2"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -375,9 +373,7 @@
         "interact3d.Usable": {"prompt": "do.lay_fish_bare", "action": "no_spit"},
         "toggle.ActiveBy": {"toggle": "spit_misses_2", "also": "holds_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -388,9 +384,7 @@
         "interact3d.Usable": {"prompt": "do.grill", "action": "lays_fish_2"},
         "toggle.ActiveBy": {"toggle": "fish_wanted_2", "also": "holds_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -401,9 +395,7 @@
         "interact3d.Usable": {"prompt": "do.cook", "action": "lays_shell_2"},
         "toggle.ActiveBy": {"toggle": "shell_wanted_2", "also": "holds_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -442,9 +434,7 @@
         "interact3d.Usable": {"prompt": "do.feed", "action": "feed_2"},
         "toggle.ActiveBy": {"toggle": "fire_low_2"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -790,9 +780,7 @@
           "needs_from": "carried",
           "refused_action": "too_loaded"
         },
-        "toggle.ActiveBy": {"toggle": "done_fish_1_2"},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "toggle.ActiveBy": {"toggle": "done_fish_1_2"}
       }
     },
     {
@@ -906,9 +894,7 @@
           "needs_from": "carried",
           "refused_action": "too_loaded"
         },
-        "toggle.ActiveBy": {"toggle": "done_fish_2_2"},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "toggle.ActiveBy": {"toggle": "done_fish_2_2"}
       }
     },
     {
@@ -1022,9 +1008,7 @@
           "needs_from": "carried",
           "refused_action": "too_loaded"
         },
-        "toggle.ActiveBy": {"toggle": "done_shell_1_2"},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "toggle.ActiveBy": {"toggle": "done_shell_1_2"}
       }
     },
     {
@@ -1138,9 +1122,7 @@
           "needs_from": "carried",
           "refused_action": "too_loaded"
         },
-        "toggle.ActiveBy": {"toggle": "done_shell_2_2"},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "toggle.ActiveBy": {"toggle": "done_shell_2_2"}
       }
     },
     {
@@ -1254,9 +1236,7 @@
           "needs_from": "carried",
           "refused_action": "too_loaded"
         },
-        "toggle.ActiveBy": {"toggle": "done_shell_3_2"},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
-        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+        "toggle.ActiveBy": {"toggle": "done_shell_3_2"}
       }
     },
     {
