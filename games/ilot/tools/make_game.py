@@ -163,7 +163,7 @@ def hands_heard():
         ("axe_made", "knap_1", 2, 1), ("rod_made", "take_leaf_1", 3, 1), ("mallet_made", "hammer_1", 4, 0.8), ("got_book", "page_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
-        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_made", "take_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
+        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_built", "put_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
         ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("to_place", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),

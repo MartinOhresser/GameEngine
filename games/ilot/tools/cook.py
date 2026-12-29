@@ -2,7 +2,7 @@
 shellfish lays it on the stones around the flames; it browns in plain sight, and is taken back in the hand once it is done.
 Several are there at once, each for itself.
 
-All of it belongs to one fire (story.hearth). The spit is added to it later (spit_set); until then a fish has nothing to
+All of it belongs to one fire (story.hearth). The spit is built onto it later (story.spit_site, spit_set); until then a fish has nothing to
 hang from, and it is said.
 
 What the rest of the game hears: grills (something was put there), fish_ready and shell_ready, got_cooked and
@@ -22,9 +22,6 @@ FOODS = {
     "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), ("coquillage_cuit", 1.6), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
 }
 
-WORDS = {       # said here until words_home.py says it
-    "do.put_spit": ("Poser la broche", "Set the spit"),
-}
 LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do with it: do.<this>
 
 
@@ -36,10 +33,7 @@ def rules(fire):
             # What is done comes off before anything else is put there, wherever one looks at the fire.
             number("all_done"), flag("some_done", "some_is_done", "none_is_done"),
             entity(None, watch("all_done", VALUE, "some_is_done", 1, 99, once=False)), entity(None, watch("all_done", VALUE, "none_is_done", -1, 0, once=False)),
-            entity(None, on("fire_down", "all_done", VALUE, 0)),
-            # (until it is built on the fire from the notebook, it is carried, and set here: these two lines go then)
-            usable("put_spit", "puts_spit", fire, while_on("has_spit", True, "carries_spit"), radius=0.6, height=0.6),
-            entity(None, spend("puts_spit", "spit", 1, "spit_set"))]
+            entity(None, on("fire_down", "all_done", VALUE, 0))]
     for kind, (done, seconds, *_, places) in FOODS.items():
         many, room = len(places), f"{kind}_room"
         made += [

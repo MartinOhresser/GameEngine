@@ -28,7 +28,7 @@ import tasks
 import water
 
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
-from pieces import (AMOUNT, VALUE, burst, carried, drawn, flag, found, in_stage, modelled, number, on_ground, piece, site, spend,
+from pieces import (AMOUNT, VALUE, burst, carried, drawn, flag, found, heaps, in_stage, modelled, needs, number, on_ground, piece, site, spend,
                     stakes, taken, usable, wall)
 
 # name, ticks after the step before (after what BEGINS says, when it is there)
@@ -103,6 +103,7 @@ WORDS = {       # said here until words_home.py says it
     "do.saw": ("Scier le rondin", "Saw the log"), "do.lay_log": ("Poser un rondin", "Lay a log"),
     "help.held_nut": ("{key:drop_item} : jeter, puis un coup de hachette l'ouvre     {key:next_tool} : changer",
                       "{key:drop_item}: drop, then a blow of the hatchet opens it     {key:next_tool}: change"),
+    "say.both_go": ("Si je défais ce feu, sa broche part avec.", "If I take this fire apart, its spit goes with it."),
     "say.log_not_held": ("Un rondin en main, et je le pose là.", "With a log in my hands, I can lay it there."),
     "say.saw_not_held": ("Pour scier, il me faut la scie en main.", "To saw it, I need the saw in my hand."),
     "say.no_saw": ("Sans scie, ce rondin restera un rondin.", "Without a saw, this log will stay a log."),
@@ -131,11 +132,13 @@ def hearth():
             bind(AMOUNT, "particles3d.Emitter.rate", "ember", out_high=26), there_while("fire_lit", inverse=True)),
         burst("first_flames", HERE, 0.3, "lights", 60, lifetime=0.9, speed=3, speed_spread=1.5, spread=70, gravity=1,
               size=0.09, end_size=0.02, glow=1.4, glow_end=1, **rgb(0xFFD070), **rgb(0xE0400E, "end_")),
-        *cook.rules(HERE),
+        entity(None, watch("spit_place", "build3d.Mount.built", "spit_set", 1, 1, once=False)), *cook.rules(HERE),
         entity(None, spend("feed", "stick", 1, "fed", "no_wood")),
         burst("fed_flares", HERE, 0.4, "fed", 24, lifetime=1.4, speed=2.2, speed_spread=1, spread=50, gravity=-0.5,
               size=0.035, end_size=0.012, glow=1.2, glow_end=1, **rgb(0xFFD678), **rgb(0xD6360A, "end_")),
         *days.sinks(HERE), *atmosphere.hearth(HERE), *hunger.by_the_fire(HERE),
+        # What is built over a fire comes down with it, and each blow says so: there is time to stop.
+        entity(None, press("torn_fire", "both_go", 1), while_on("has_spit")),
         entity("heard_fire", tag("heard_fire"), on_ground(HERE, 0.5), {"sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}},
                atmosphere.from_there(1.5, 18), there_while("fire_lit")),
         entity(None, bind("reserve.Reserve.fill", "sound.Loop.volume", "fire_life", "heard_fire", out_low=0.12)),
@@ -148,10 +151,29 @@ FIRE = (2.2, 2.2)
 def fire():
     """The camp fire: laid as soon as its sticks are there, without a blow; the hatchet scatters it."""
     made = site("fire", FIRE, 0.7, 0, [book.COSTS["fire"]], [
-        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *cook.looks()], "fire_laid", tears="fire")
+        *stakes(0.9, 0.9), modelled("hearth", "feu_de_camp", 1), *hearth()[0], *cook.looks(),
+        entity("spit_place", tag("spit_place"), {"build3d.Mount": {"kind": book.ADDED["spit"]}})], "fire_laid", tears="fire")
     hearth_model = next(one for one in made["parts"] if one.get("name") == "hearth")["components"]
+    # The hatchet meets the fire before all that one looks at over it (to feed it, to cook, to eat there), that belongs to it as well.
+    next(one for one in made["parts"] if one.get("name") == "whole")["components"]["collision3d.Box"] = {"width": FIRE[0], "height": 2 * 1.3, "depth": FIRE[1]}
     hearth_model |= {"model3d.Switch": {"part": "allume", "off": "eteint"}, **bind("toggle.Toggle.on", "model3d.Switch.on", "fire_lit")}
     return made
+
+
+def spit_site():
+    """The spit, as it is built onto a fire that stands: its three sticks, without a blow. Until then it is seen through. It is owned by
+    the fire's place for it: given up it leaves the fire as it was, built it comes down with it, and each gives back its part."""
+    ground, price = (1.7, 1.7), book.COSTS["spit"]
+    zone = {"transform3d.Position": {}, "transform3d.Attach": {}, "collision3d.Sensor": {},
+            "collision3d.Box": {"width": ground[0], "height": 1.6, "depth": ground[1]}}
+    waits = modelled("spit_waits", "broche", 0, 0, opacity=0.35)
+    waits["components"]["transform3d.Attach"]["yaw"] = cook.ACROSS
+    return {"schema_version": 1, "name": "spit", "components": {
+        "transform3d.Position": {}, "transform3d.Rotation": {},
+        "build3d.Site": {"stages": 1, "work": 0, "width": ground[0], "depth": ground[1], "supplied_action": "supplied",
+                         "lacking_action": "site_hungry", "stage_action": "stage_done", "built_action": "spit_built"},
+        "build3d.Salvage": {"carrier": "carried", "to": "stores", "action": "spit_down", "whole": True}},
+        "parts": [*needs(price), entity("yard", zone, in_stage(0, 0)), waits, *heaps(ground, [price])]}
 
 
 def cooked():
@@ -432,7 +454,7 @@ def her():
 PLANKS = settle.LOADS * settle.PLANKS + 6 * 2      # all there are: those of the wreck, and the boards beside it
 
 
-def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
+def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0, onto=None):
     """Where a building of the notebook would stand, while it is the one chosen (book.plans): its ghost, green where it may stand, red where it may not."""
     def shown(when, **more):
         return {"transform3d.Position": {}, "transform2d.Hidden": {}, "build3d.Ghost": {"when": when, **more}}
@@ -445,10 +467,10 @@ def plan(name, order, ground, height, model, uneven=0.7, scale=1, stand=0):
     parts += [entity(None, shown(when, **xyz(*at)), {
         "mesh3d.Box": {"width": size[0], "height": size[1], "depth": size[2]},
         "mesh3d.Material": {**rgb(tint), "glow": 0.8}})
-        for when, tint in ((1, 0x7CFFA0), (2, 0xFF5A46)) for at, size in edges]
+        for when, tint in ((1, 0x7CFFA0), (2, 0xFF5A46)) for at, size in edges if not onto]
     return {"schema_version": 1, "name": f"plan_{name}", "components": {
         "build3d.Plan": {"order": order, "prefab": name, "width": ground[0], "depth": ground[1], "height": height,
-                         "left": 1, "uneven": uneven, **({"stand": stand} if stand else {})}, **tag(f"plan_{name}"), **while_on(f"chosen_{name}")}, "parts": parts}
+                         **({"on": onto} if onto else {"left": 1}), "uneven": uneven, **({"stand": stand} if stand else {})}, **tag(f"plan_{name}"), **while_on(f"chosen_{name}")}, "parts": parts}
 
 
 # ------------------------------------------------------------------------------------- the others
@@ -497,7 +519,7 @@ OWN = {name: (f"picks_{name}", f"{name}_sited", *{"cabin": ("cabin_is_hers", "ca
 def prefabs():
     return [*[one for family in families() for one in family.prefabs()], young_palm(), *beginning.prefabs(), *ending.prefabs(), settle.wreck_prefab(), sea.boat(), her(), *map(atmosphere.gull, range(len(atmosphere.GULLS))),
             plan("beacon", 1, ending.PYRE, 2, "grand_feu"), plan("house", 6, ending.GROUND, 3.2, "maison_pierre_d", uneven=ending.UNEVEN, stand=0.5),
-            tasks.her_cabin(), *stores.prefabs()]
+            tasks.her_cabin(), spit_site(), plan("spit", 9, (1.7, 1.7), 1.2, "broche", onto=book.ADDED["spit"]), *stores.prefabs()]
 
 
 def everything(start):

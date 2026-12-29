@@ -15,7 +15,7 @@ from kit import add, bind, entity, on, press, tag, watch, while_on, xyz
 from pieces import AMOUNT, KILOS, VALUE, drawn, flag, found, modelled, number, on_ground, piece, site, spend, stakes, taken
 
 STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
-CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell", "spit",
+CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish", "dried", "shell",
            "coconut_open", "cooked", "shell_cooked")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
@@ -31,10 +31,9 @@ WORDS = {                           # said here until words_home.py says it
         ("dried", "du poisson séché", "dried fish"))},
     "do.stick": ("Ramasser le bâton", "Pick up the stick"),
     "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
-    "gain.spit": ("+{value}  Broche", "+{value}  Spit"),
     "do.takes_axe": ("Prendre la hachette", "Take the hatchet"), "do.takes_pick": ("Prendre la pioche", "Take the pick"),
     "do.takes_mallet": ("Prendre le maillet", "Take the mallet"), "do.takes_rod": ("Prendre la canne", "Take the rod"), "do.takes_saw": ("Prendre la scie", "Take the saw"),
-    "say.not_kept": ("Ce ne sont pas des aliments qui se gardent longtemps.", "This is not the kind of food that keeps for long."),
+    "say.not_kept": ("Ce ne sont pas des aliments qui sont stockables sur le long terme.", "This is not food that can be stored for the long term."),
     "say.nothing_to_store": ("Je n'ai rien à y mettre.", "I have nothing to put there."),
 }
 LEFT, ROLLS = (240, 480), (420, 720)     # seconds before the sea leaves another stick, and another stone

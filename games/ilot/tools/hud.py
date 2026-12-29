@@ -19,7 +19,7 @@ import words_home
 import words_needs
 from gamekit import Kit, Theme, icons
 from gamekit.hud import NUMBER, Hud
-from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
+from kit import add, bind, entity, on, on_screen, press, rect, tag, text, toggle, track, watch, while_on
 
 
 class words:
@@ -33,7 +33,7 @@ class words:
     MEETINGS = {("house_talks" if talk == "house" else action): talk for action, talk in words_home.MEETINGS.items()} | {
         "talk_basile_house": "basile_house", "talk_basile_waves": "basile_waves"}
     # Said here until words_home.py says it better: those it has come after, and win.
-    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | cook.WORDS | {
+    MEANWHILE = {key: said for key, said in (ending.WORDS | beginning.WORDS | hands.WORDS | stores.WORDS | book.WORDS | story.WORDS | settle.WORDS | {
         "say.no_log": ("Il me faut un rondin", "I need a log")}).items() if key not in words_home.WORDS["fr"]}
 
 GOLD = 0xFFD88A
@@ -51,7 +51,7 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick", "spit")} | {
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")} | {
     "coconut_open": "coconut_open", "cooked": "grilled_fish", "shell_cooked": "shell_cooked"}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
@@ -123,11 +123,11 @@ def works():
               *hud.prompt("do.undo", ("hud.key.home", "hud.pad.home"), "undoes", "build3d.Bringer.site", at=(0.5, 0.5), dy=189)]
     # The last thing it asks for, put down, is said.
     ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
-             entity(None, press("site_fed", "site_ready", 3), while_on("all_there"))]
+             entity(None, press("site_fed", "site_counted", 5)), entity(None, press("site_counted", "site_ready", 1), while_on("all_there", False, "site_done", True))]     # (some need no blow: they are done by then)
     return [*counts, *sawn, trough, bar, *made, strike, *brings, *ready, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
-        for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
+        for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left", "fire", "taken"))]]
 
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
@@ -219,7 +219,7 @@ def news():
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_spit", "no_spit"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
-        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
+        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_built", "spit_built"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),
@@ -227,9 +227,12 @@ def news():
         *great("keel", "keel_reached"),
         *great("rainwater_built", "rainwater_built"), *great("dryer_built", "dryer_built"),
         *great("house_built", "house_built"), *great("storm", "storm_comes"), *small("too_much", "too_loaded"), *small("no_week", "no_week"), *small("no_log", "no_log"), *small("log_not_held", "log_not_held"), *small("saw_not_held", "saw_not_held"), *small("no_saw", "no_saw"),
+        # (the first log only: they are many)
+        entity("logs_sawn", tag("logs_sawn"), {"rules.Number": {}}), entity(None, add("planks_made", "logs_sawn", NUMBER, 1)),
+        entity(None, watch("logs_sawn", NUMBER, "first_sawn", 1)), *small("sawn", "first_sawn"),
         *small("no_more", "no_more"),
         *great("pick_made", "pick_made"), *small("rope_made", "rope_made"), *great("bench_built", "bench_built"),
-        *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"),
+        *small("site_ready", "site_ready"), *small("site_hungry", "site_hungry"), *small("torn_down", "torn_down"), *small("both_go", "both_go"),
         *wearing(), *small("tool_worn", "tool_worn"), *[one for tool in TOOLS for one in small(f"{tool}_broke", f"{tool}_broke")],
         *helps(), *beginning.screen(hud),
         # Said large for a moment, then small in a corner until it is opened.

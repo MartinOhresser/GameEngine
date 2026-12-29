@@ -42,10 +42,11 @@ RECIPES = {
     "dryer": ("useful", None, "home_told"), "rainwater": ("useful", "rope", None),
     "beacon": ("age", None, "home_told"),
 }
-MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "backpack": "backpack", "spit": "spit", "gourd": None}        # made at once: what it gives
+MADE = {**{tool: tool for tool in stores.TOOLS}, "rope": "rope", "backpack": "backpack", "gourd": None}        # made at once: what it gives
 ONCE = ["backpack"]                 # one is enough, and it is kept
 IN_PLACE = ["boat"]
-PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE)]
+ADDED = {"spit": "hearth"}           # what is built onto something that stands already, and the kind of place it goes on (build3d.Mount)
+PLANS = [name for name in RECIPES if name not in (*MADE, *IN_PLACE, *ADDED)]
 FOOD = {"beacon": stores.WEEK}      # that must be in the stores, and stays there
 # The page of the great work of the age (gamekit.recipes): what it takes, what must be in the stores, its site.
 AGE = {"category": "age", "takes": COSTS["beacon"], "holds": ["food"], "why": "aim.0.food", "kept": "aim.kept", "stock": "stores_{}", "site": "beacon", "begun": "beacon_sited"}
@@ -66,13 +67,10 @@ WORDS = {
     "make.saw": ("Scie", "Saw"), "make.saw.line": ("Des dents de pierre. Le rondin rira moins que moi.", "Teeth of stone. The log will laugh less than I do."),
     "make.backpack": ("Sac à dos", "Backpack"), "make.backpack.line": ("Des cordes nouées entre elles. Mes bras disent merci.", "Ropes tied to one another. My arms say thanks."),
     "say.saw_made": ("Scie", "Saw"), "say.backpack_made": ("Un sac à dos : je porte bien plus", "A backpack: I can carry far more"),
-    "make.spit": ("Broche", "Spit"),
-    "make.spit.line": ("Au-dessus du feu. Le poisson n'a plus d'excuse.", "Over the fire. The fish has run out of excuses."),
     "plan.fire": ("Feu de camp", "Campfire"),
     "plan.fire.words": ("Du bois, deux bâtons, et beaucoup de frottement.", "Wood, two sticks, and a lot of rubbing."),
     "plan.boat": ("Barque de l'épave", "The wreck's boat"),
     "plan.boat.words": ("Des planches, une corde, et l'espoir que ça flotte.", "Planks, a rope, and the hope that it floats."),
-    "say.spit_made": ("Une broche", "A spit"),
     "do.take_book": ("Ramasser le carnet", "Pick up the notebook"), "say.got_book": ("Un carnet", "A notebook"),
     "say.mallet_made": ("Maillet", "Mallet"), "say.learnt": ("Une page de plus dans le carnet", "One more page in the notebook"),
     "say.no_mallet": ("Sans maillet, rien ne tiendra", "Without a mallet, nothing will hold"),
@@ -168,6 +166,11 @@ def plans():
             made += [entity(None, press(asks, f"picks_{name}{own}"), while_on(f"{name}_sited{own}", True)), entity(None, press(asks, then), while_on(f"{name}_sited{own}"))]
             asks = then
         made.append(entity(None, press(asks, "no_more" if many else "site_waits")))
+    # What is built onto another has one plan for them all: it says by itself where it may go.
+    for name in ADDED:
+        made += [entity(f"chosen_{name}", tag(f"chosen_{name}"), toggle(f"picks_{name}", group="plans")), entity(None, press(f"plans_{name}", f"picks_{name}")),
+                 entity(None, press(f"picks_{name}", "to_place", 2)), {"name": f"plan_{name}", "prefab": f"plan_{name}"},
+                 entity(None, press("placed", f"{name}_placed"), while_on(f"chosen_{name}"))]
     # What is begun is told by its site: the box in the corner goes.
     return made + [one for name in RECIPES if name not in MADE for one in (
         entity(f"follows_{name}", tag(f"follows_{name}"), {"toggle.Toggle": {}}, bind("recipes.Recipe.followed", "toggle.Toggle.on", f"make_{name}", copy=True)),

@@ -491,7 +491,7 @@ _WORDS = {
     "do.stick": ("Ramasser un bâton", "Pick up a stick"), "gain.stick": ("+{value}  Bâton", "+{value}  Stick"),
     "do.deposit": ("Déposer ce que je porte", "Put down what I carry"), "do.withdraw": ("Prendre dans le stock", "Take from the store"),
     "say.too_much": ("Je porte déjà trop. Mes bras ont voté, et c'est non.", "I am carrying too much already. My arms voted, and it is no."),
-    "say.not_kept": ("Ce ne sont pas des aliments qui se gardent longtemps.", "This is not the kind of food that keeps for long."),
+    "say.not_kept": ("Ce ne sont pas des aliments qui sont stockables sur le long terme.", "This is not food that can be stored for the long term."),
     "say.no_store": ("Nulle part où ranger. Il faudrait d'abord un toit.", "Nowhere to put things. That would take a roof."),
     "say.stores_moved": ("Les réserves ont déménagé. Elles préfèrent le nouveau toit.",
                          "The stores have moved. They like the new roof better."),

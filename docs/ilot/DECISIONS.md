@@ -284,5 +284,6 @@ Conséquences, réglées par défaut :
 - **Chaque matière a sa place** (`stores.PLACES`) : les tas longent les murs, la corde, les cocos et les poissons se comptent à l'œil, les outils de réserve pendent au mur, ou à la poutre de l'abri.
 - **On se couche en regardant le lit**, plus la porte : elle sert maintenant à entrer se servir.
 - **Maëlle porte ce qu'elle rapporte** dans ses bras (un fagot, une noix, un poisson) et le dépose devant la porte du logement qui tient le stock.
+- **La broche se bâtit sur un feu** (`build3d.Mount`, `book.ADDED`) : un seul plan pour tous les feux, 3 bâtons, aucun coup de maillet. Le feu tombe avec elle, et les coups de hachette comptent où qu'on vise sur lui.
 - **Ce qui ne se garde pas reste sur soi**, et le reste se dépose quand même.
 - **La scie s'ouvre avec le maillet, le sac à dos et le récupérateur avec la première corde.** Un récupérateur bâti avant l'arrivée de Maëlle ne la fait pas parler et ne permet pas de lui donner une tâche : il faut avoir bâti quelque chose depuis qu'elle est là.

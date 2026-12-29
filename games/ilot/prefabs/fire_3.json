@@ -49,11 +49,11 @@
         "transform3d.Position": {},
         "transform3d.Attach": {},
         "collision3d.Sensor": {},
-        "collision3d.Box": {"width": 2.2, "height": 1.4, "depth": 2.2},
+        "collision3d.Box": {"width": 2.2, "height": 2.6, "depth": 2.2},
         "build3d.InStage": {"first": 1},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire_3"},
         "strike3d.Yield": {"source": "fire_3", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
@@ -372,17 +372,6 @@
         "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.lay_fish_bare", "action": "no_spit"},
         "toggle.ActiveBy": {"toggle": "spit_is_told_3", "also": "holds_fish"},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.6},
-        "collision3d.Sphere": {"radius": 0.6},
-        "interact3d.Usable": {"prompt": "do.put_spit", "action": "puts_spit_3"},
-        "toggle.ActiveBy": {"toggle": "has_spit_3", "inverse": true, "also": "carries_spit"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -1334,6 +1323,7 @@
         }
       }
     },
+    {"name": "spit_place_3", "components": {"tag.Tag": {"tag": "spit_place_3"}, "build3d.Mount": {"kind": "hearth"}}},
     {
       "components": {
         "rules.Watch": {
