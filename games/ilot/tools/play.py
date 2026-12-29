@@ -317,7 +317,9 @@ def turns_to(p, recipe):
     p.on("book_at_hand").press("open_book").on("craft_book").wait(30)      # (it takes a moment to open)
     clicks(p, 384 if tab == 3 else tab * 144 - 384, -257)
     if tab < 3:     # (the great work of the age has a page of its own)
-        clicks(p, -236, place * 60 - 142)
+        for _ in range(place // 6):     # (six to a page, then an arrow)
+            clicks(p, -180, 232)
+        clicks(p, -236, place % 6 * 60 - 142)
     return p if p.see(f"make_{recipe}.recipes.Recipe.state") else p.fail(f"{recipe} is not known yet")
 
 
@@ -507,9 +509,8 @@ def saws(p, many):
             of_a_palm(p, "wood", max(1, min(room(p, "wood") + amount(p, "wood"), math.ceil((many - amount(p, "plank")) / 3))))
             if not amount(p, "wood"):       # no room for a log more
                 break
-        p.go(x, z + 1.7, 0.4)
         while amount(p, "wood") and p.sawn < many:
-            tool(p, "saw").look(x, ground(x, z) + 0.95, z).wait(4)
+            tool(p, "saw").go(x, z + 1.7, 0.4).look(x, ground(x, z) + 0.95, z).wait(4)     # (a new one may have to be made)
             had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
             p.press("use", 2, 24)
             if amount(p, "wood") >= had:

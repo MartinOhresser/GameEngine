@@ -192,6 +192,7 @@ def depot(name):
         made.append(use(f"heap_{kind}", f"takes_{kind}", f"takes_{kind}", at(*middle), {"collision3d.Sphere": {"radius": WIDE[kind]}}, keeps, False, f"some_{kind}"))
     x, up, z, apart, yaw = places["hangs"]
     for i, (tool, model) in enumerate(SPARES.items()):
+        i += 0.6 if tool == "saw" else 0        # (it is wide)
         where = places["rod"][:3] if tool == "rod" else (x, up, z + i * apart) if yaw else (x + i * apart, up, z)
         made += [entity(f"spare_{tool}", part, at(*where, yaw=yaw), {"model3d.Model": {"model": model}}, shown(tool, 1, 1e6)),
                  use(f"spare_{tool}_taken", f"takes_{tool}", f"takes_{tool}", at(where[0], where[1] + (0.9 if tool == "rod" else 0.3), where[2]),
