@@ -1091,7 +1091,7 @@
       "name": "spare_saw",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.62, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
+        "transform3d.Attach": {"x": 0.824, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
         "model3d.Model": {"model": "scie"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1108,7 +1108,7 @@
       "name": "spare_saw_taken",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.62, "y": 2.2, "z": -1.58},
+        "transform3d.Attach": {"x": 0.824, "y": 2.2, "z": -1.58},
         "collision3d.Sphere": {"radius": 0.16},
         "interact3d.Usable": {"prompt": "do.takes_saw", "action": "takes_saw", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_keeps_6", "also": "some_saw"}
