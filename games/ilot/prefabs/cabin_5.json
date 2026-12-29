@@ -587,13 +587,13 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0.98, "y": 0.7, "z": 1.2, "around": false, "yaw": 0},
-        "model3d.Model": {"model": "caillou_c", "scale": 2.9},
+        "model3d.Model": {"model": "grosse_pierre_a", "scale": 0.9},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",
           "from": "stores_big_stone",
           "min": 0.5,
-          "max": 1000000.0,
+          "max": 1.5,
           "also": "toggle.Toggle.on",
           "also_from": "cabin_keeps_5"
         }
@@ -603,14 +603,14 @@
       "name": "heap_big_stone_2",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.0, "y": 0.7, "z": 1.54, "around": false, "yaw": 77},
-        "model3d.Model": {"model": "caillou_c", "scale": 2.9},
+        "transform3d.Attach": {"x": 0.98, "y": 0.7, "z": 1.2, "around": false, "yaw": 0},
+        "model3d.Model": {"model": "tas_grosses_pierres_a", "scale": 0.85},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",
           "from": "stores_big_stone",
           "min": 1.5,
-          "max": 1000000.0,
+          "max": 3.5,
           "also": "toggle.Toggle.on",
           "also_from": "cabin_keeps_5"
         }
@@ -620,13 +620,30 @@
       "name": "heap_big_stone_3",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0.99, "y": 0.94, "z": 1.37, "around": false, "yaw": 154},
-        "model3d.Model": {"model": "caillou_c", "scale": 2.9},
+        "transform3d.Attach": {"x": 0.98, "y": 0.7, "z": 1.2, "around": false, "yaw": 0},
+        "model3d.Model": {"model": "tas_grosses_pierres_b", "scale": 0.8},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
           "source": "reserve.Reserve.amount",
           "from": "stores_big_stone",
           "min": 3.5,
+          "max": 6.5,
+          "also": "toggle.Toggle.on",
+          "also_from": "cabin_keeps_5"
+        }
+      }
+    },
+    {
+      "name": "heap_big_stone_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.98, "y": 0.7, "z": 1.2, "around": false, "yaw": 0},
+        "model3d.Model": {"model": "tas_grosses_pierres_c", "scale": 0.72},
+        "transform2d.Hidden": {},
+        "bind.ShownWhen": {
+          "source": "reserve.Reserve.amount",
+          "from": "stores_big_stone",
+          "min": 6.5,
           "max": 1000000.0,
           "also": "toggle.Toggle.on",
           "also_from": "cabin_keeps_5"

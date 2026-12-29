@@ -519,7 +519,7 @@ def saws(p, many):
             if not amount(p, "wood"):       # no room for a log more
                 break
         while amount(p, "wood") and p.sawn < many:
-            tool(p, "saw").go(x, z + 1.7, 0.4).look(x, ground(x, z) + 0.95, z).wait(4)     # (a new one may have to be made)
+            tool(p, "saw").go(x, z + 1.4, 0.3).look(x, ground(x, z) + 0.75, z).wait(4)     # (a new one may have to be made)
             had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
             p.press("use", 2, 24)
             if amount(p, "wood") >= had:
@@ -536,7 +536,7 @@ def saws(p, many):
             p.wait(20)
             p.sawn += 3
         had = amount(p, "plank")
-        p.go(x + 0.9, z + 1.7, 0.4).look(x + 1.32, ground(x, z) + 0.35, z).wait(12)
+        p.go(x + 0.7, z + 1.5, 0.3).look(x + 0.85, ground(x, z) + 0.15, z).wait(12)
         for _ in range(3):
             p.press("use", 2, 16)
         p.sawn -= amount(p, "plank") - had

@@ -25,7 +25,7 @@ BOOK = "craft"
 CATEGORIES = [("tools", "book.tools"), ("buildings", "book.buildings"), ("useful", "book.useful"), ("age", "book.age")]
 COSTS = {
     "axe": {"stone": 2, "stick": 1, "rope": 1}, "pick": {"big_stone": 1, "stone": 2, "stick": 1, "rope": 1}, "mallet": {"stick": 1, "wood": 1, "rope": 1},
-    "rod": {"stick": 1, "rope": 3}, "saw": {"stone": 3, "stick": 2, "rope": 1}, "backpack": {"rope": 6},
+    "rod": {"stick": 1, "rope": 3}, "saw": {"big_stone": 1, "stone": 2, "stick": 2, "rope": 1}, "backpack": {"rope": 6},
     "rope": {"leaf": 4}, "gourd": {"coconut": 1, "rope": 1}, "spit": {"stick": 3},
     "fire": {"stick": 4}, "shelter": {"stick": 10, "leaf": 12}, "bench": {"wood": 4, "stone": 2},
     "cabin": {"plank": 40, "wood": 6, "leaf": 20, "rope": 4}, **settle.TAKES, "house": ending.HOUSE, "beacon": ending.BEACON, "boat": beginning.BOAT,

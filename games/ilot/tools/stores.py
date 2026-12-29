@@ -122,7 +122,7 @@ HEAPS = {       # (from how many, up to how many, model, scale, where in the hea
     "plank": pile((1, "tas_planches_a", 0.6), (9, "tas_planches_b", 0.6), (25, "tas_planches_c", 0.6)),
     "wood": pile((1, "buches_b", 1.2), (3, "tas_rondins_a", 0.85), (8, "tas_rondins_b", 0.85), (20, "tas_rondins_c", 0.85)),
     "stone": pile((1, "tas_pierres_a", 0.55), (10, "tas_pierres_b", 0.5), (28, "tas_pierres_c", 0.42)),
-    "big_stone": one_by_one("caillou_c", 2.9, {1: (0, 0, 0), 2: (0.02, 0, 0.34), 4: (0.01, 0.24, 0.17)}),
+    "big_stone": pile((1, "grosse_pierre_a", 0.9), (2, "tas_grosses_pierres_a", 0.85), (4, "tas_grosses_pierres_b", 0.8), (7, "tas_grosses_pierres_c", 0.72)),
     "leaf": pile((1, "tas_feuilles_a", 0.6), (10, "tas_feuilles_b", 0.5), (30, "tas_feuilles_c", 0.48)),
     "stick": pile((1, "tas_batons_a", 0.7), (8, "tas_batons_b", 0.7), (24, "tas_batons_c", 0.7)),
     "rope": one_by_one("corde", 0.9, {1: (0, 0, 0), 3: (0.05, 0.09, 0.02), 7: (-0.02, 0.18, 0), 13: (0.02, 0.27, 0.03)}),
@@ -290,7 +290,7 @@ def stones():
     """Those that fit in the hand: without them nothing is made again, so the sea rolls others up."""
     return [{"schema_version": 1, "name": f"pebble_{letter}", "components": {
         name: fields for name, fields in found(None, f"caillou_{letter}", "stone", (0, 0), scale=1.7)["components"].items()}, "parts": []} for letter in "abc"] + [
-        {"schema_version": 1, "name": "boulder", "components": dict(found(None, "caillou_c", "big_stone", (0, 0), scale=3.2)["components"]), "parts": []}]
+        {"schema_version": 1, "name": f"big_stone_{letter}", "components": dict(found(None, f"grosse_pierre_{letter}", "big_stone", (0, 0))["components"]), "parts": []} for letter in "ab"]
 
 
 def leaves():
@@ -311,8 +311,8 @@ def comes_back(nuts, shore, stones, fallen, heavy):
         *[entity(f"{name}_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 67 * i % 360}, "build3d.Covered": {"margin": 0.4}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
-                "prefab": prefab, "after": low, "after_high": high, "source": "walker", "away": DROPS}})
-          for name, prefab, (low, high), spots in (("leaf", "fallen_leaf", BLOWN, fallen), ("big_stone", "boulder", HEAVY, heavy)) for i, at in enumerate(spots)],
+                "prefab": prefab[i % len(prefab)], "after": low, "after_high": high, "source": "walker", "away": DROPS}})
+          for name, prefab, (low, high), spots in (("leaf", ["fallen_leaf"], BLOWN, fallen), ("big_stone", ["big_stone_a", "big_stone_b"], HEAVY, heavy)) for i, at in enumerate(spots)],
         *[entity(f"coconut_{i + 1}", on_ground(at), {
             "transform3d.Rotation": {"yaw": 60 * i}, "build3d.Covered": {"margin": 0.6}, "renew.Spot": {
                 "barred": "build3d.Covered.over",
