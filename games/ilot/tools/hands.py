@@ -40,7 +40,7 @@ WORDS = {   # said here until words_home.py says it
 gestures.ROD["y"] = -0.42
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of book.py: what is drawn on the page of the notebook while one chooses its place
-DRAWN = {"cabin": "cabin", "shelter": "shelter", "house": "cabin", "beacon": "other", "fire": "other", "rainwater": "other", "dryer": "other", "bench": "other"}
+DRAWN = {"cabin": "cabin", "shelter": "shelter", "house": "cabin", "beacon": "other", "fire": "other", "rainwater": "other", "dryer": "other", "bench": "other", "spit": "other"}
 
 # (copies.MANY says how many plans there are of each)
 PAGES = {f"{name}{own}": drawn for name, drawn in DRAWN.items() for own in ([f"_{i + 1}" for i in range(MANY[name])] if name in MANY else [""])}
@@ -340,7 +340,7 @@ def choosing():
             entity(None, press("act", f"uses_{name}"), {"phase.ActiveIn": {"phases": [name]}}),
         ]
     # How many of each is carried: none or some. (stores.kept says it for the tools.)
-    for kind in (*FOODS, *MATERIALS, "spit"):     # (the spit is not held: story.cooking sets it on a fire)
+    for kind in (*FOODS, *MATERIALS):
         made += [entity(f"carries_{kind}", tag(f"carries_{kind}"), toggle(f"carries_{kind}_on", f"carries_{kind}_off")),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_on", 0.5, once=False)),
                  entity(None, watch(kind, "reserve.Reserve.amount", f"carries_{kind}_off", -1, 0.49, once=False))]

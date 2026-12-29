@@ -305,7 +305,9 @@
         "interact3d.Usable": {"prompt": "do.rub", "action": "rub", "source": "ember_2", "field": "reserve.Reserve.amount", "value": 0.24},
         "toggle.ActiveBy": {"toggle": "fire_lit_2", "inverse": true, "also": "fire_there_2"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -368,23 +370,14 @@
     {
       "components": {
         "transform3d.Position": {},
-        "terrain3d.OnGround": {"offset": 0.5},
-        "collision3d.Sphere": {"radius": 0.65},
-        "interact3d.Usable": {"prompt": "do.put_spit", "action": "puts_spit_2"},
-        "toggle.ActiveBy": {"toggle": "carries_spit", "also": "hearth_taken_2", "also_inverse": true},
-        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
-      }
-    },
-    {
-      "components": {
-        "transform3d.Position": {},
         "terrain3d.OnGround": {"offset": 0.4},
         "collision3d.Sphere": {"radius": 0.6},
         "interact3d.Usable": {"prompt": "do.grill", "action": "grill_2"},
         "toggle.ActiveBy": {"toggle": "can_grill_2", "also": "carries_fish"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -423,7 +416,9 @@
         "interact3d.Usable": {"prompt": "do.eat_shell", "action": "opens_shell_2"},
         "toggle.ActiveBy": {"toggle": "fire_lit_2", "also": "carries_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -460,7 +455,9 @@
         "interact3d.Usable": {"prompt": "do.boil", "action": "boils_2"},
         "toggle.ActiveBy": {"toggle": "pot_full", "also": "fire_busy_2", "also_inverse": true},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -499,7 +496,9 @@
         "interact3d.Usable": {"prompt": "do.gourd", "action": "fills_from_pot"},
         "toggle.ActiveBy": {"toggle": "pot_ready_2", "also": "gourd_wants"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -510,7 +509,9 @@
         "interact3d.Usable": {"prompt": "do.drink", "action": "sips_pot"},
         "toggle.ActiveBy": {"toggle": "pot_ready_2", "also": "gourd_wants", "also_inverse": true},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -521,7 +522,9 @@
         "interact3d.Usable": {"prompt": "do.feed", "action": "feed_2"},
         "toggle.ActiveBy": {"toggle": "fire_low_2"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -831,7 +834,9 @@
         "interact3d.Usable": {"prompt": "do.eat_camp", "action": "eats_camp"},
         "toggle.ActiveBy": {"toggle": "fire_lit_2", "also": "may_eat"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -926,7 +931,9 @@
         "transform3d.Attach": {"x": -0.25, "y": 0.915, "z": 0, "yaw": -14},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {"prompt": "do.eat", "action": "eats_1_2"},
-        "toggle.ActiveBy": {"toggle": "done_1_2"}
+        "toggle.ActiveBy": {"toggle": "done_1_2"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
     {
@@ -996,9 +1003,12 @@
         "transform3d.Attach": {"x": 0.25, "y": 0.915, "z": 0, "yaw": -14},
         "collision3d.Sphere": {"radius": 0.3},
         "interact3d.Usable": {"prompt": "do.eat", "action": "eats_2_2"},
-        "toggle.ActiveBy": {"toggle": "done_2_2"}
+        "toggle.ActiveBy": {"toggle": "done_2_2"},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_fire"},
+        "strike3d.Yield": {"source": "fire_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
       }
     },
+    {"name": "spit_place_2", "components": {"tag.Tag": {"tag": "spit_place_2"}, "build3d.Mount": {"kind": "hearth"}}},
     {
       "components": {
         "rules.Watch": {

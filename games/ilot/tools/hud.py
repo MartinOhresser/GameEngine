@@ -49,7 +49,7 @@ icons.ICONS["dried"] = [
 
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
 NEEDED = "build3d.Shortage.needed"      # still to be brought, whatever is carried
-STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick", "spit")}
+STORES = {kind: kind for kind in ("wood", "stone", "leaf", "plank", "rope", "fish", "dried", "coconut", "shell", "stick")}
 
 # The keys the player may change, on their page of the options (a pad keeps its buttons): what the line says, in each
 # language, the control it gives a key to, and True for the negative side of its axis.
@@ -116,11 +116,11 @@ def works():
               *hud.prompt("do.undo", ("hud.key.home", "hud.pad.home"), "undoes", "build3d.Bringer.site", at=(0.5, 0.5), dy=189)]
     # The last thing it asks for, put down, is said.
     ready = [entity("all_there", tag("all_there"), {"toggle.Toggle": {}}, bind(NEEDED, "toggle.Toggle.on", "lack_all", low=0.5, high=0)),
-             entity(None, press("site_fed", "site_ready", 3), while_on("all_there"))]
+             entity(None, press("site_fed", "site_counted", 5)), entity(None, press("site_counted", "site_ready", 1), while_on("all_there", False, "site_done", True))]     # (some need no blow: they are done by then)
     return [*counts, trough, bar, *made, strike, *brings, *ready, *[
         entity(f"why_{reason}", on_screen(0.5, 0.4), text(f"why.{reason}", 26, 0xFFBEAC), pill(), {
             "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}})
-        for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left"))]]
+        for i, reason in enumerate(("ground", "uneven", "room", "neighbour", "near", "left", "fire", "taken"))]]
 
 
 BUILT_OF = ("stone", "wood", "stick", "leaf", "plank", "rope")
@@ -198,7 +198,7 @@ def news():
         *small("snapped", "snapped"), *small("escaped", "escaped"), *small("scared", "scared"), *small("dry", "dry"),
         *small("no_pot", "no_pot"), *small("dryer_full", "rack_is_full"),
         *small("wreck_solid", "wreck_solid"), *small("salty", "salty"),
-        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_made", "spit_made"), *great("got_book", "got_book"),
+        *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("mallet_made", "mallet_made"), *great("saw_made", "saw_made"), *great("backpack_made", "backpack_made"), *great("spit_built", "spit_built"), *great("got_book", "got_book"),
         *small("learnt", "book_learnt"), *small("no_mallet", "no_mallet"), *small("site_waits", "site_waits"), *great("lit", "first_fire"),
         *great("shelter_built", "shelter_built"), *great("built", "cabin_built"), *great("fed_up", "well_fed"),
         *small("too_big", "too_big"), *small("big_rock", "too_heavy"), *small("too_thin", "too_thin"), *small("fish_ready", "fish_ready"), *great("boat_built", "boat_built"),

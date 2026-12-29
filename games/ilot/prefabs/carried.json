@@ -95,13 +95,6 @@
       }
     },
     {
-      "name": "spit",
-      "components": {
-        "tag.Tag": {"tag": "spit"},
-        "reserve.Reserve": {"kind": "spit", "amount": 0, "max": 9999, "fill": 0, "unit_weight": 0}
-      }
-    },
-    {
       "name": "coconut_open",
       "components": {
         "tag.Tag": {"tag": "coconut_open"},

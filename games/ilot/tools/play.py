@@ -820,12 +820,21 @@ def cooks(p):
     """Two fish over the fire, eaten hot."""
     x, y, z = fire_over(p)
     p.go(x, z, 1.7).look(x, y, z).wait(4)
-    if not p.is_on("has_spit_1"):
-        p.press("use", 2, 40).on("has_spit_1")
     p.press("use", 2, 30).press("use", 2, 30)
     for one, aside in ((1, -0.27), (2, 0.27)):
         p.on(f"done_{one}_1", 1700).look(x + 0.97 * aside, y + 0.4, z + 0.24 * aside).press("use", 2, 30)
     return p
+
+
+def spits(p):
+    """The spit, chosen in the notebook and built onto the fire that is there."""
+    fetches(p, "stick", BOOK["spit"][2]["stick"])
+    at = p.places["fire"]
+    crafts(p.go(at["x"], at["z"], 2.6).look(at["x"], p.height("fire"), at["z"]), "spit")
+    if p.wait(20).see("planner.build3d.Builder.why"):
+        p.fail(f"the spit does not go on the fire, why {p.see('planner.build3d.Builder.why')}")
+    p.press("act", 2, 30)
+    return brings(p, at["x"], at["z"], 2.2).on("has_spit_1")
 
 
 def dines(p):
@@ -833,7 +842,7 @@ def dines(p):
     if not p.is_on("has_rod"):
         makes(p, "rod")
     fishes(p, 2)
-    makes(p, "spit")
+    spits(p)
     return cooks(p)
 
 
