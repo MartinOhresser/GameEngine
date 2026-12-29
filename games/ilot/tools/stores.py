@@ -121,16 +121,16 @@ HEAPS = {       # (from how many, up to how many, model, scale, where in the hea
     "stick": pile((1, "tas_batons_a", 0.7), (8, "tas_batons_b", 0.7), (24, "tas_batons_c", 0.7)),
     "rope": one_by_one("corde", 0.9, {1: (0, 0, 0), 3: (0.05, 0.09, 0.02), 7: (-0.02, 0.18, 0), 13: (0.02, 0.27, 0.03)}),
     "coconut": one_by_one("noix_de_coco_a", 0.8, {1: (0, 0, 0), 2: (0.24, 0, 0.04), 3: (0.1, 0, 0.23), 5: (0.11, 0.17, 0.09), 7: (-0.13, 0, 0.21), 10: (0.33, 0, 0.25)}),
-    "dried": one_by_one("dorade_broche_doree", 0.8, {least: (0, 0, 0.16 * i) for i, least in enumerate((1, 2, 4, 7, 10, 14))}, yaw=0, roll=90),
+    "dried": one_by_one("dorade_broche_doree", 0.5, {least: (0, 0, 0.11 * i) for i, least in enumerate((1, 2, 4, 7, 10, 14))}, yaw=0, roll=90),
 }
-WIDE = {"plank": 0.5, "wood": 0.42, "stone": 0.36, "leaf": 0.36, "stick": 0.34, "rope": 0.24, "coconut": 0.34, "dried": 0.4}      # to the eye
+WIDE = {"plank": 0.5, "wood": 0.42, "stone": 0.36, "leaf": 0.36, "stick": 0.34, "rope": 0.24, "coconut": 0.34, "dried": 0.32}      # to the eye
 # Where they are in what one lives in: against its walls, the bed and the way in left free. floor: how high it is (None: on the
 # sand); each heap: across, how high over it, how far to the front, how it is turned; hangs: the spare tools, in a row along a wall
 # from the first place, so far from one to the next; rod: where that one stands; down: the middle and the size of what one looks at to put down.
 PLACES = {
     "shelter": {
         "floor": None, "plank": (1.2, 0, -0.45, 90), "wood": (-1.25, 0, -0.75, 90), "stone": (-1.2, 0, 0.2, 20), "leaf": (-0.55, 0, -1.05, 5),
-        "stick": (0.2, 0, -1.1, 4), "rope": (1.25, 0, 0.5, 30), "coconut": (0.62, 0, -0.95, 0), "dried": (0.72, 1.45, 1.06, 90),
+        "stick": (0.2, 0, -1.1, 4), "rope": (0.62, 0, -0.38, 30), "coconut": (0.62, 0, -0.95, 0), "dried": (0.72, 1.54, 1.06, 90),
         "hangs": (-1.45, 0.98, 1.06, 0.24, 0), "rod": (1.62, 0, 0.98, 0), "down": ((0, 0, -0.2), (3.3, 0.12, 2.5))},
     "cabin": {
         "floor": 0.7, "plank": (1.55, 0, -0.75, 90), "wood": (1.6, 0, 0.5, 90), "stone": (1.58, 0, 1.2, 20), "leaf": (0.7, 0, -1.25, 5),
@@ -188,7 +188,7 @@ def depot(name):
             dx, dz = (dz, dx) if kind == "dried" and yaw else (dx, dz)      # (in a row along what they hang from)
             made.append(entity(f"heap_{kind}_{i + 1}", part, at(x + dx, up + dy, z + dz, **{**turned, "yaw": yaw + turned.get("yaw", 0)}),
                                {"model3d.Model": {"model": model, "scale": scale}}, shown(kind, least, most)))
-        middle = (x, up + 0.15, z) if kind != "dried" else (x + (0.4 if yaw else 0), up, z + (0 if yaw else 0.4))
+        middle = (x, up + 0.15, z) if kind != "dried" else (x + (0.28 if yaw else 0), up, z + (0 if yaw else 0.28))
         made.append(use(f"heap_{kind}", f"takes_{kind}", f"takes_{kind}", at(*middle), {"collision3d.Sphere": {"radius": WIDE[kind]}}, keeps, False, f"some_{kind}"))
     x, up, z, apart, yaw = places["hangs"]
     for i, (tool, model) in enumerate(SPARES.items()):
