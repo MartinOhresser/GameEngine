@@ -49,6 +49,11 @@ Poids divisés, puis limite montée à 50 kg ; cabane bien plus chère ; deux fo
 14. **Beau, au moins autant que les images de concept.** Rien ne flotte, rien ne traverse, aucune texture ne ment sur la matière.
 15. **Les gestes comptent autant que les règles.** Chaque action a son animation : ses retours les plus précis portent sur les mains.
 
+16. **Les gens se gèrent en leur parlant** (29 décembre 2026, premier retour sur l'âge 1). Il a trouvé « un peu compliqué » de distribuer le travail avec des outils accrochés, et préfère une fiche de personnage lisible (un hexagone de talents) et un choix dans la conversation. Le geste réaliste vaut pour ce que font **nos** mains, pas pour organiser les autres.
+17. **Ce qu'un bâtiment sait faire se lit sur le bâtiment**, pas dans le carnet.
+18. **On reste le meilleur.** Les habitants sont toujours plus lents que le joueur, leur talent les distingue, et ils progressent sans jamais devenir parfaits. Pas de bonus caché : il a refusé que notre présence les accélère.
+19. **Une panne a une cause simple et un effet net.** Plus à manger : tout le monde arrête. Pas de lit : pas de travail. Il préfère cela à des vitesses divisées.
+
 ## Là où il change d'avis
 
 - L'inventaire : demandé le 24, réduit puis supprimé le 28. Manger seulement au camp : demandé le 28, retiré le 29 après une partie où il avait faim, les mains pleines de noix de coco. La marmite : complétée, puis retirée dans le même message.
