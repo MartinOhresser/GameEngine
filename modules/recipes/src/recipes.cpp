@@ -469,9 +469,6 @@ void work_on(ecs::World& world, ecs::Entity maker, Book& book, const Output& out
 }
 
 void step(ecs::World& world, ecs::Entity maker, Book& book, const Output& out) {
-    if (out.pressed(book.stop)) {
-        give_up(world, book, out);
-    }
     if (out.pressed(book.unfollow)) {
         unfollow(book);
     }
@@ -755,10 +752,14 @@ void watch(ecs::World& world, const Output& out) {
 void choose(ecs::World& world) {
     const Output out = output_of(world);
     for (const ecs::Entity maker : books(world)) {
-        if (!world.has<transform2d::Disabled>(maker)) {
-            step(world, maker, *world.get<Book>(maker), out);
-            unfold(world, *world.get<Book>(maker));
+        Book& book = *world.get<Book>(maker);
+        if (out.pressed(book.stop)) {
+            give_up(world, book, out);
         }
+        if (!world.has<transform2d::Disabled>(maker)) {
+            step(world, maker, book, out);
+        }
+        unfold(world, book); // (put away while it was closing, it goes on)
     }
 }
 

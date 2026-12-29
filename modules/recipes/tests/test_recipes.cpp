@@ -790,3 +790,18 @@ TEST_CASE("recipes: it waits while the game is paused") {
     scene.app.run_frames(static_cast<int>(long_time));
     CHECK(scene.of(scene.axe).times == 1U);
 }
+
+TEST_CASE("recipes: a book put away while it closes and something is made ends both") {
+    Scene scene;
+    scene.book().opening = 0.2F;
+    takes_time(scene);
+    scene.app.run_frames(20);
+    scene.press("craft");
+    CHECK(scene.app.world().insert(scene.maker, transform2d::Disabled{}));
+    CHECK(scene.book().opened > 0.0F);
+    scene.app.run_frames(20);
+    CHECK(scene.book().opened == 0.0F);
+    CHECK(scene.of(scene.axe).elapsed > 0U);
+    CHECK(scene.press("stop", "stopped"));
+    CHECK(scene.of(scene.axe).elapsed == 0U);
+}

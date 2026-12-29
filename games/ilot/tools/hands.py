@@ -25,7 +25,7 @@ MATERIALS = ["wood", "stick", "plank", "stone", "leaf", "rope"]
 HOLDS = [*TOOLS, "gourd", *FOODS, *MATERIALS]
 HANDS = ["empty", *HOLDS]  # the phases from which something else may be taken
 # (the first eight keep their numbers: the screen's helps count on them)
-PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick", "saw", "gourd", *FOODS, *MATERIALS]
+PHASES = ["empty", "axe", "rod", "line_out", "plan", "boat", "mallet", "pick", "saw", "gourd", *FOODS, *MATERIALS, "making"]
 PHASE = 6  # the mallet in the list of phases (make_game.py)
 AWAY = 30  # degrees: the narrow view a tool comes in from, out of the corner of the screen
 WORDS = {   # said here until words_home.py says it
@@ -298,8 +298,9 @@ def building():
         # ground of a site is not looked at while one has something for it: one puts that down first.
         entity("bearer", tag("bearer"), at_the_eye, {"build3d.Bringer": {"range": 3.4}}),
         # Before the first blow of the mallet, a site is given up as its plan is: all that lies there comes back.
-        entity("undoes", tag("undoes"), at_the_eye, {"build3d.Bringer": {"range": 3.4, "demolish": "cancel", "demolished_action": "site_undone"}},
+        entity("undoes", tag("undoes"), at_the_eye, {"build3d.Bringer": {"range": 3.4, "demolish": "gives_up_site", "demolished_action": "site_undone"}},
                while_on("site_there", False, "site_begun", True)),
+        entity(None, press("cancel", "gives_up_site"), {"phase.ActiveIn": {"phases": PHASES[:-1]}}),       # (it stops what is being made first)
         entity("bears", tag("bears"), {"build3d.Shortage": {"from": "bearer"}}),
         entity(None, bind("build3d.Shortage.held", "interact3d.Aim.range", "bears", "eye", low=0, high=0.5, out_low=3.2, out_high=0)),
         entity("aims", tag("aims"), {"toggle.Toggle": {}}, bind("interact3d.Aim.has_target", "toggle.Toggle.on", "eye", copy=True)),
@@ -349,7 +350,7 @@ def choosing():
         # A talk is held with empty hands.
         entity("talk_puts_down", goes("talk", HANDS, "empty")),
         entity("talk_takes_back", goes("talked", ["empty"], "axe"), while_on("has_axe")),
-        *[entity(f"{tool}_made_taken", goes(f"{tool}_made", HANDS, tool)) for tool in TOOLS],
+        *[entity(f"{tool}_made_taken", goes(f"{tool}_made", [*HANDS, "making"], tool)) for tool in TOOLS],
         # The mallet just made is seen for a moment: from then on it comes when it is needed.
         entity(None, press("mallet_made", "mallet_due")), entity(None, press("mallet_made", "axe_due", 150)),
         *[entity(f"take_{tool}", goes(f"take_{tool}", HANDS, tool), while_on(f"has_{tool}")) for tool in TOOLS],
@@ -359,6 +360,25 @@ def choosing():
         entity(None, press("rope_made", "braids")),     # (stores.kept says which one has)
         # What is taken off a fire, or an opened nut picked up, comes into the hand.
         *[entity(f"got_{kind}_taken", goes(f"got_{kind}", HANDS, kind)) for kind in ("cooked", "shell_cooked", "coconut_open")],
+    ]
+
+
+def crafting():
+    """While a tool is being made before one's eyes (crafts.py), both hands are taken: nothing is struck, changed, thrown, picked up nor
+    brought. One may walk. F stops it, and so does all that holds the player still: a talk, a faint, a night; nothing is lost."""
+    import crafts
+
+    making = {"phase.ActiveIn": {"phases": ["making"]}}
+    hands_off = lambda target, onto, value: entity(None, bind("phase.Phase.current", target, "hands", onto, out_low=value, out_high=value, rests=True), making)
+    return [
+        *crafts.everything(),
+        *[entity(f"{tool}_is_begun", goes(made.started, [*HANDS, "plan"], "making")) for tool, made in crafts.MADE.items()],
+        *[entity(None, press(start, crafts.STOPS), making) for start in ("cancel", "hold_still", "talk")],
+        # Back to the hatchet, or to empty hands without one, or before someone who speaks.
+        *[entity(None, {"phase.Transition": {**goes(crafts.STOPPED, ["making"], to)["phase.Transition"], "order": order}}, *when) for order, (to, *when) in enumerate((
+            ("empty", while_on("held_still")), ("axe", while_on("has_axe")), ("empty",)))],
+        # (written after what the rest says of them)
+        hands_off("interact3d.Aim.range", "eye", 0), hands_off("toggle.Toggle.on", "aims", 1),
     ]
 
 
@@ -406,6 +426,6 @@ def gauge():
 
 
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(), *mallet(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *crafting(), *feel(), *gauge()]
 
 
