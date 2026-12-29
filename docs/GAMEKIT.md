@@ -102,6 +102,30 @@ made += kit.pause()
 
 Voir l'atelier de `games/kit_demo`.
 
+## Tenir, porter, ranger, bâtir, faire travailler
+
+Six fichiers donnent les pièces d'un jeu à la première personne où l'on manipule la matière. Chacun rend des listes d'entités ou des préfabs, sans menu ni image. L'exemple le plus court de tous à la fois est la scène `quarry` de `games/gestes3d` ([`quarry.py`](../games/gestes3d/tools/quarry.py)) ; le plus complet est `games/ilot`.
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `entities.py` | Les petits mots communs : `entity`, `tag`, `bind`, `on`, `press`, `watch`, `flag`, `told_by`, `total`, `on_ground`, `usable`, `track`... |
+| `holding.py` | Une chose à la fois en main : `Holding.choosing` (la molette), `swung` et `edges` (un outil qui frappe), `wear` (l'usure), `Holding.dropped`, `leaves` et `drops` (jeter, une ou toutes), `pressed_or_held` (une touche, deux gestes) |
+| `stocks.py` | `Stocks(poids)` : ce qu'on porte (`carried`), ce qu'on range (`stores`), prendre et reprendre (`taken`, `doors`) ; `keeping` et `depot` : où le stock se voit, en tas ; `comes_back` : ce qui revient tout seul |
+| `sites.py` | `Sites(...).site` : un chantier en étapes où l'on apporte la matière, puis où l'on frappe ; `plan` : le fantôme qu'on pose |
+| `copies.py` | `Family` : le même bâtiment en plusieurs exemplaires, chacun avec ses nombres et ses drapeaux |
+| `workers.py` | `board` (où l'on marche), `post` (un poste de travail), `led_by`, `body` et `moves` (quelqu'un qu'on voit aller, travailler, rapporter) |
+
+```python
+GOODS, HOLDING = Stocks({"stone": 4, "wood": 6}), Holding("eye", "player", "carried")
+prefabs = [GOODS.carried(20, tools=["axe"]), GOODS.stores(wears=lambda kind: (workers.wanted((0, 0)),)), workers.body("mason", "mason_model")]
+scene += HOLDING.choosing({"axe": "has_axe", "stone": "carries_stone"}, uses="act") + HOLDING.drops(["stone", "wood"])
+scene += workers.post("cutting", "mason", "stone", many=2, seconds=4, at=(6, -2.5)) + workers.led_by("mason", "yard", at=(4, 1), trade="mason")
+```
+
+- Chaque chose tenue est une phase des mains (`phase.Phase`, tag `hands`) ; `holds_<nom>` dit qu'elle est en main, `uses_<nom>` est levée quand on s'en sert.
+- Rien n'est pris avec un `interact3d.Usable` seul : passer par `GOODS.taken(kind)`, qui refuse ce qui est trop lourd.
+- `Kit(dossier).uses(entités, modules)` donne les modules et les listes d'un jeu qui écrit son manifeste lui-même.
+
 ## L'apparence
 
 `Theme` (voir [`theme.py`](../tools/gamekit/theme.py)) regroupe couleurs, polices, tailles et places. Pour que deux jeux ne se ressemblent pas, changer d'abord :

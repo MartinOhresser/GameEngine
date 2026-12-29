@@ -14,19 +14,11 @@ import math
 import random
 
 import ambiance
-from kit import bind, both, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz
+from kit import bind, both, entity, flag, on, on_ground, press, rgb, tag, there_while, track, watch, while_on, xyz
 
 VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
 ROOMS = ("house",)     # (and every cabin: room)
-
-
-def flag(name, turned_on, off=None, **more):
-    return entity(name, tag(name), toggle(turned_on, off, **more))
-
-
-def on_ground(at, height=0.0):
-    return {"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": height}}
 
 
 def once(sound, action, many=1, volume=1.0, pitch=1.0, spread=0.05, *placed, name=None):

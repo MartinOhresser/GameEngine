@@ -9,7 +9,7 @@ One wakes on the beach with little left of either. Wherever one is, one eats and
 fish feeds little, a cooked one well (cook.py), and a coconut is opened with the hatchet first, on the ground. Raw water turns
 the stomach: for a while the hunger goes faster (water.py)."""
 
-from kit import add, bind, entity, on, press, tag, there_while, toggle, watch, while_on, xyz
+from kit import add, bind, entity, flag, on, press, tag, there_while, watch, while_on, xyz
 
 AMOUNT = "reserve.Reserve.amount"
 VALUE = "rules.Number.value"
@@ -150,10 +150,6 @@ def blur():
         entity(None, watch("thirst", AMOUNT, "thirst_clears", BLURRED + 0.5, FULL + 1, once=False)),
         entity(None, bind(AMOUNT, "postfx.Effects.blur", "thirst", "day", **lead, rests=True), while_on("parched")),
     ]
-
-
-def flag(name, turned_on, off=None):
-    return entity(name, tag(name), toggle(turned_on, off))
 
 
 def spot(name, at, rank, *when):

@@ -125,9 +125,10 @@ def held(*phases):
     return {"phase.ShowIn": {"phases": list(phases)}, "phase.ActiveIn": {"phases": list(phases)}}
 
 
-def flag(name, turned_on, off=None, **more):
-    """A toggle of its own, that answers to its name: on from one action to another."""
-    return entity(name, tag(name), toggle(turned_on, off, **more))
+def flag(name, turned_on, off=None, *parts, **more):
+    """A toggle of its own, that answers to its name: on from one action to another. parts: what it has besides; more: other
+    fields of the toggle.Toggle."""
+    return entity(name, tag(name), toggle(turned_on, off, **more), *parts)
 
 
 def number(name):

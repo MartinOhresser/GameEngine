@@ -13,7 +13,7 @@ import make_island as isle
 import hands
 import maelle
 import tasks
-from kit import (bind, entity, goes, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
+from kit import (bind, entity, flag, goes, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
 
 # On the way from the beach to OFFING, before the gap in the reef: alone on the horizon, and half a minute from the shore.
 RAFT = (104.0, 37.0)
@@ -25,10 +25,6 @@ HALF_WAY, HOME = 78, 58  # the x of the middle of the lagoon, and the one under 
 KNOWN = 10              # metres from the boat of the wreck: near enough to see what it is
 REACHED = 7.5           # metres from the raft: near enough to talk, and to step across
 TO_BEACH = 90           # the yaw of who looks from the sea to the beach
-
-
-def flag(name, turned_on, off=None, *more):
-    return entity(name, tag(name), toggle(turned_on, off), *more)
 
 
 # --------------------------------------------------------------------------------------- the boat

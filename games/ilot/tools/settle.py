@@ -10,7 +10,7 @@ import math
 
 import stores
 from pieces import AMOUNT, VALUE, drawn, on_ground, taken
-from kit import (add, entity, on, press, rgb, tag, there_while, toggle, watch, while_on, xyz)
+from kit import (add, entity, flag, on, press, rgb, tag, there_while, watch, while_on, xyz)
 
 SHARE = "strike3d.Sturdy.share"
 WRECK_YAW = 30
@@ -23,10 +23,6 @@ BLOWS = 6                           # of the hatchet, for a load, out of rhythm
 
 
 WORDS = {"do.planks": ("Ramasser les planches", "Pick up the planks")}      # said here until words_home.py says it
-
-
-def flag(name, turned_on, off=None, *more):
-    return entity(name, tag(name), toggle(turned_on, off), *more)
 
 
 def by_the_wreck(wreck, along, out):
