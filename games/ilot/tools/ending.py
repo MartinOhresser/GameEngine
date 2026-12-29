@@ -285,7 +285,7 @@ def house():
 
 def building():
     return [
-        *HOURS, *stores.keeping("house"), flag("has_house_site", "house_placed", "house_down"),
+        *HOURS, *stores.keeping("house", while_on("has_house")), flag("has_house_site", "house_placed", "house_down"),
         # Stone first, then wood.
         flag("in_stone", "house_placed", "house_half"), entity(None, press("knocks_house", "knocks_stone"), while_on("in_stone")),
         entity(None, press("knocks_house", "knock"), while_on("in_stone", True)), flag("has_house", "house_built"),

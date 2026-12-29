@@ -583,6 +583,16 @@
       }
     },
     {
+      "name": "house_door",
+      "components": {
+        "tag.Tag": {"tag": "house_door"},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.6, "y": 0.9, "z": 4.4},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0}
+      }
+    },
+    {
       "name": "stores_put",
       "components": {
         "transform3d.Position": {},

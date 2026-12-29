@@ -356,10 +356,20 @@
       "name": "rest",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 1.5, "z": 1.7},
-        "collision3d.Sphere": {"radius": 1.0},
+        "transform3d.Attach": {"x": -1.33, "y": 0.9, "z": -0.45},
+        "collision3d.Sphere": {"radius": 0.85},
         "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5},
         "toggle.ActiveBy": {"toggle": "may_rest", "also": "cabin_up_4"}
+      }
+    },
+    {
+      "name": "cabin_door_4",
+      "components": {
+        "tag.Tag": {"tag": "cabin_door_4"},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 4.6},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0}
       }
     },
     {
@@ -1000,7 +1010,7 @@
       "name": "spare_axe",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 1.75, "z": -0.5, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": -0.4, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
         "model3d.Model": {"model": "hachette_pierre"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1017,7 +1027,7 @@
       "name": "spare_axe_taken",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 2.05, "z": -0.5},
+        "transform3d.Attach": {"x": -0.4, "y": 2.2, "z": -1.58},
         "collision3d.Sphere": {"radius": 0.16},
         "interact3d.Usable": {"prompt": "do.takes_axe", "action": "takes_axe", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_keeps_4", "also": "some_axe"}
@@ -1027,7 +1037,7 @@
       "name": "spare_pick",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 1.75, "z": -0.2, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": -0.06, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
         "model3d.Model": {"model": "pioche"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1044,7 +1054,7 @@
       "name": "spare_pick_taken",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 2.05, "z": -0.2},
+        "transform3d.Attach": {"x": -0.06, "y": 2.2, "z": -1.58},
         "collision3d.Sphere": {"radius": 0.16},
         "interact3d.Usable": {"prompt": "do.takes_pick", "action": "takes_pick", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_keeps_4", "also": "some_pick"}
@@ -1054,7 +1064,7 @@
       "name": "spare_mallet",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 1.75, "z": 0.1, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": 0.28, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
         "model3d.Model": {"model": "maillet"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1071,7 +1081,7 @@
       "name": "spare_mallet_taken",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 2.05, "z": 0.1},
+        "transform3d.Attach": {"x": 0.28, "y": 2.2, "z": -1.58},
         "collision3d.Sphere": {"radius": 0.16},
         "interact3d.Usable": {"prompt": "do.takes_mallet", "action": "takes_mallet", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_keeps_4", "also": "some_mallet"}
@@ -1081,7 +1091,7 @@
       "name": "spare_saw",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 1.75, "z": 0.4, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": 0.62, "y": 1.9, "z": -1.58, "around": false, "yaw": 0},
         "model3d.Model": {"model": "hachette_pierre"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1098,7 +1108,7 @@
       "name": "spare_saw_taken",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.93, "y": 2.05, "z": 0.4},
+        "transform3d.Attach": {"x": 0.62, "y": 2.2, "z": -1.58},
         "collision3d.Sphere": {"radius": 0.16},
         "interact3d.Usable": {"prompt": "do.takes_saw", "action": "takes_saw", "range": 3.4},
         "toggle.ActiveBy": {"toggle": "cabin_keeps_4", "also": "some_saw"}
@@ -1108,7 +1118,7 @@
       "name": "spare_rod",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 1.8, "y": 0.7, "z": -1.5, "around": false, "yaw": 90},
+        "transform3d.Attach": {"x": 1.8, "y": 0.7, "z": -1.5, "around": false, "yaw": 0},
         "model3d.Model": {"model": "canne_peche"},
         "transform2d.Hidden": {},
         "bind.ShownWhen": {
@@ -1324,8 +1334,8 @@
       "name": "sleepless",
       "components": {
         "transform3d.Position": {},
-        "transform3d.Attach": {"x": 0, "y": 1.5, "z": 1.7},
-        "collision3d.Sphere": {"radius": 1.0},
+        "transform3d.Attach": {"x": -1.33, "y": 0.9, "z": -0.45},
+        "collision3d.Sphere": {"radius": 0.85},
         "interact3d.Usable": {"prompt": "do.sleep", "action": "storm_awake", "range": 4.5},
         "toggle.ActiveBy": {"toggle": "storm_near", "also": "cabin_up_4"}
       }

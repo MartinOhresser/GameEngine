@@ -130,12 +130,12 @@ WIDE = {"plank": 0.5, "wood": 0.42, "stone": 0.36, "leaf": 0.36, "stick": 0.34, 
 PLACES = {
     "shelter": {
         "floor": None, "plank": (1.2, 0, -0.45, 90), "wood": (-1.25, 0, -0.75, 90), "stone": (-1.2, 0, 0.2, 20), "leaf": (-0.55, 0, -1.05, 5),
-        "stick": (0.2, 0, -1.1, 4), "rope": (1.25, 0, 0.5, 30), "coconut": (0.62, 0, -0.95, 0), "dried": (1.5, 1.1, -0.1, 0),
-        "hangs": (-1.5, 0.75, -0.1, 0.26, 90), "rod": (1.62, 0, 0.98, 0), "down": ((0, 0, -0.2), (3.3, 0.12, 2.5))},
+        "stick": (0.2, 0, -1.1, 4), "rope": (1.25, 0, 0.5, 30), "coconut": (0.62, 0, -0.95, 0), "dried": (0.72, 1.45, 1.06, 90),
+        "hangs": (-1.45, 0.98, 1.06, 0.24, 0), "rod": (1.62, 0, 0.98, 0), "down": ((0, 0, -0.2), (3.3, 0.12, 2.5))},
     "cabin": {
         "floor": 0.7, "plank": (1.55, 0, -0.75, 90), "wood": (1.6, 0, 0.5, 90), "stone": (1.58, 0, 1.2, 20), "leaf": (0.7, 0, -1.25, 5),
         "stick": (-0.2, 0, -1.4, 0), "rope": (-0.95, 0, 1.4, 30), "coconut": (-1.65, 0, 1.15, 0), "dried": (-1.88, 1.2, 0.72, 0),
-        "hangs": (1.93, 1.05, -0.5, 0.3, 90), "rod": (1.8, 0, -1.5, 0), "down": ((0.62, 0, 0), (2.7, 0.12, 3.3))},
+        "hangs": (-0.4, 1.2, -1.58, 0.34, 0), "rod": (1.8, 0, -1.5, 0), "down": ((0.62, 0, 0), (2.7, 0.12, 3.3))},
     "house": {
         "floor": 0.08, "plank": (-1.45, 0, -1.3, 0), "wood": (-0.3, 0, -1.3, 0), "stone": (-1.72, 0, 1.2, 20), "leaf": (0.5, 0, -1.25, 5),
         "stick": (0.2, 0, 1.45, 0), "rope": (1.05, 0.8, 1.22, 30), "coconut": (1.4, 0.8, 1.12, 0), "dried": (-2.08, 1.25, 0.8, 0),
@@ -143,9 +143,22 @@ PLACES = {
 }
 
 
-def keeping(name):
-    """What goes with each of them: whether the stores are in it."""
-    return [flag(f"{name}_keeps", f"{name}_built", f"{name}_down")]
+BEFORE = {"shelter": (0, 3.4), "cabin": (0, 4.6), "house": (-0.6, 4.4)}      # where Maelle puts down what she brings: at its door
+RANKS = {"shelter": 1, "cabin": 2, "house": 3}
+
+
+def keeping(name, *stands):
+    """What goes with each of them: whether the stores are in it. stands: the components that say when they may be. The best that
+    stands has them, the first built among equals (checkpoint.Spot)."""
+    spot, keeps, comes = f"{name}_spot", f"{name}_keeps", f"{name}_takes_stores"
+    return [
+        entity(spot, tag(spot), {"checkpoint.Spot": {"rank": RANKS[name], "group": "stores"}}, *stands),
+        entity(keeps, tag(keeps), {"toggle.Toggle": {}}, bind("checkpoint.Spot.best", "toggle.Toggle.on", spot, copy=True)),
+        # Who brings something goes there from then on.
+        entity(None, watch(keeps, "toggle.Toggle.on", comes, 1, once=False)),
+        *[entity(None, on(comes, f"stores_{kind}", field, 0, **{"from": f"{name}_door", "from_field": field}))
+          for kind, *_ in tasks.WORK.values() for field in (tasks.FLAT_X, tasks.FLAT_Y)],
+    ]
 
 
 def depot(name):
@@ -166,13 +179,16 @@ def depot(name):
         return {**unseen, "bind.ShownWhen": {"source": AMOUNT, "from": f"stores_{kind}", "min": least - 0.5, "max": most, "also": "toggle.Toggle.on", "also_from": keeps}}
 
     middle, size = places["down"]
-    made = [use("stores_put", "store", "stores_put", at(*middle), {"collision3d.Box": dict(zip(("width", "height", "depth"), size))}, keeps)]
+    x, z = BEFORE[name]
+    door = entity(f"{name}_door", tag(f"{name}_door"), part, {"transform3d.Attach": xyz(x, 0.9, z), "transform3d.ToPlane": {}}, tasks.flat((0, 0)))
+    made = [door, use("stores_put", "store", "stores_put", at(*middle), {"collision3d.Box": dict(zip(("width", "height", "depth"), size))}, keeps)]
     for kind, looks in HEAPS.items():
         x, up, z, yaw = places[kind]
         for i, (least, most, model, scale, (dx, dy, dz), turned) in enumerate(looks):
+            dx, dz = (dz, dx) if kind == "dried" and yaw else (dx, dz)      # (in a row along what they hang from)
             made.append(entity(f"heap_{kind}_{i + 1}", part, at(x + dx, up + dy, z + dz, **{**turned, "yaw": yaw + turned.get("yaw", 0)}),
                                {"model3d.Model": {"model": model, "scale": scale}}, shown(kind, least, most)))
-        middle = (x, up + 0.15, z) if kind != "dried" else (x, up, z + 0.4)
+        middle = (x, up + 0.15, z) if kind != "dried" else (x + (0.4 if yaw else 0), up, z + (0 if yaw else 0.4))
         made.append(use(f"heap_{kind}", f"takes_{kind}", f"takes_{kind}", at(*middle), {"collision3d.Sphere": {"radius": WIDE[kind]}}, keeps, False, f"some_{kind}"))
     x, up, z, apart, yaw = places["hangs"]
     for i, (tool, model) in enumerate(SPARES.items()):

@@ -356,7 +356,7 @@ def shelter():
     return site("shelter", (4.6, 3.4), 2.4, 4, [{"stick": 10}, {"leaf": 12}], [
         *stakes(2.0, 1.5), modelled("frame", "abri_batons_a", 1, 1), modelled("roof", "abri_batons", 2),
         inside("shelter", (3.4, 2.2, 2.6), 2),
-        entity("nap", {"transform3d.Position": {}, "transform3d.Attach": xyz(0, 0.7, 0), "collision3d.Sphere": {"radius": 1.1},
+        entity("nap", {"transform3d.Position": {}, "transform3d.Attach": xyz(*hunger.BEDS["shelter"][0]), "collision3d.Sphere": {"radius": hunger.BEDS["shelter"][1]},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("shelter_up", False, "may_rest")),
         *stores.depot("shelter"),
     ], "shelter_built")
@@ -404,7 +404,7 @@ def cabin():
             "light3d.PointLight": {**rgb(0xFFB060), "radius": 7, "intensity": 1.1, "flicker": 0.12}},
             there_while("evening", False, "cabin_up")),
         entity("rest", part, {
-            "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
+            "transform3d.Attach": xyz(*hunger.BEDS["cabin"][0]), "collision3d.Sphere": {"radius": hunger.BEDS["cabin"][1]},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "rests", "range": 4.5}}, while_on("may_rest", False, "cabin_up")),
         *stores.depot("cabin"),
     ], "cabin_built")
@@ -416,7 +416,8 @@ CABIN = (5.2, 5.4)
 def home(name):
     """What goes with every place to sleep in: it stands or not, one is in it or not, and looks out of it on waking."""
     return [
-        *stores.keeping(name), flag(f"{name}_up", f"{name}_built", f"{name}_down"), flag(f"in_{name}", f"{name}_entered", f"{name}_left"),
+        *stores.keeping(name, while_on(f"{name}_up", False, *(("cabin_hers", True) if name == "cabin" else ()))),      # (not in Maelle's)
+        flag(f"{name}_up", f"{name}_built", f"{name}_down"), flag(f"in_{name}", f"{name}_entered", f"{name}_left"),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_entered", 1, 1e6, once=False)),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_left", -1, 0, once=False)),
         entity(None, press(f"{name}_down", f"{name}_left")), *hunger.looking_out(name),
