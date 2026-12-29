@@ -34,7 +34,7 @@
         "strike3d.Stage": {"over": -1, "upto": 0},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
-        "model3d.Model": {"model": "noix_de_coco_c", "scale": 1.2},
+        "model3d.Model": {"model": "coco_ouverte", "scale": 1.0},
         "collision3d.Sphere": {"radius": 0.5},
         "interact3d.Usable": {
           "prompt": "do.take_open_nut",

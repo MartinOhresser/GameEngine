@@ -56,7 +56,7 @@ def resting():
 
 # ------------------------------------------------------------------------------------ the gestures
 GONE = dict(x=-0.3, y=-0.85, z=-0.5)
-EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell", "ate_shell_raw": "shell", "ate_raw": "fish"}
+EATS = {"eats": "cooked_fish", "ate_dried": "dried", "eats_shell": "shell_cooked", "ate_shell_raw": "shell", "ate_raw": "fish"}
 PICKS = {f"got_{kind}": kind for kind in ("stone", "wood", "stick", "leaf", "plank", "shell", "rope", "coconut",
                                         "coconut_open", "fish", "cooked", "shell_cooked", "dried")}
 
@@ -79,7 +79,7 @@ DRUNK = Move("hand_drinks", "drank_water", "gourde_vue", [
     (44, dict(y=-0.11, pitch=66)), (56, dict(y=-0.08, pitch=88)), (84, dict(GONE, pitch=0))], cues={30: "gulps"})
 NUT = Move("hand_nut", "drank_nut", "hand_open_b", [
     (0, dict(GONE, yaw=0, pitch=0, roll=0)), (18, dict(x=-0.08, y=-0.14, z=-0.5, pitch=14)), (32, dict(x=-0.02, y=-0.11, z=-0.38, pitch=48)),
-    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="palm", cues={30: "gulps"}, **_hand({"drank_nut": "coconut"}))
+    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="palm", cues={30: "gulps"}, **_hand({"drank_nut": "coconut_open"}))
 PICKED = Move("hand_picks", "hand_picks_up", "hand_open_b", [
     (0, dict(GONE, yaw=0, pitch=-20, roll=0)), (12, dict(x=-0.1, y=-0.31, z=-0.8, pitch=-34)),
     (28, dict(x=-0.1, y=-0.13, z=-0.54, pitch=12)), (36, dict(x=-0.11, y=-0.14, z=-0.52)), (54, dict(GONE, pitch=20))],

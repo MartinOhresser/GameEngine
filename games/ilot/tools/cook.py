@@ -11,7 +11,7 @@ got_shell_cooked, no_spit."""
 import math
 
 from kit import add, bind, both, entity, on, press, rgb, tag, there_while, watch, while_on, xyz
-from pieces import AMOUNT, VALUE, drawn, flag, number, spend, taken, usable
+from pieces import AMOUNT, VALUE, flag, number, spend, taken, usable
 
 ACROSS = -14            # degrees: how the spit is turned over the hearth
 # kind: what it becomes, the seconds it takes, (model, scale) raw then done, what it browns to, and its places from the
@@ -19,7 +19,7 @@ ACROSS = -14            # degrees: how the spit is turned over the hearth
 FOODS = {
     "fish": ("cooked", 25, ("dorade_broche_crue", 1), ("dorade_broche_doree", 1), (226, 178, 132),
              [(0.25, 90 + ACROSS, 0.915, ACROSS), (0.25, 270 + ACROSS, 0.915, ACROSS)]),
-    "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), drawn("coquillage_b_cuit", ("coquillage_b", 1.6)), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
+    "shell": ("shell_cooked", 12, ("coquillage_b", 1.6), ("coquillage_cuit", 1.6), (214, 160, 120), [(0.62, way, 0.19, way + 90) for way in (25, 150, 270)]),
 }
 
 WORDS = {       # said here until words_home.py says it
@@ -31,7 +31,10 @@ LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do wi
 def rules(fire):
     """What goes on over it, without its looks."""
     made = [flag("has_spit", "spit_set", "fire_down"), *both("spit_hot", "fire_lit", "has_spit"), *both("spit_misses", "fire_lit", "has_spit", True),
-            usable("lay_fish_bare", "no_spit", fire, while_on("spit_misses", False, "holds_fish"), radius=0.75, height=0.45)]
+            usable("lay_fish_bare", "no_spit", fire, while_on("spit_misses", False, "holds_fish"), radius=0.75, height=0.45),
+            # (until it is built on the fire from the notebook, it is carried, and set here: these two lines go then)
+            usable("put_spit", "puts_spit", fire, while_on("has_spit", True, "carries_spit"), radius=0.6, height=0.6),
+            entity(None, spend("puts_spit", "spit", 1, "spit_set"))]
     for kind, (done, seconds, *_, places) in FOODS.items():
         many, room = len(places), f"{kind}_room"
         made += [
@@ -39,14 +42,14 @@ def rules(fire):
             entity(None, watch(f"{kind}_laid", VALUE, f"{room}_closes", many, once=False)), entity(None, watch(f"{kind}_laid", VALUE, f"{room}_opens", -1, many - 1, once=False)),
             *both(f"{kind}_wanted", "spit_hot" if kind == "fish" else "fire_lit", room), entity(None, on("fire_down", f"{kind}_laid", VALUE, 0)),
             usable(LAYS[kind], f"lays_{kind}", fire, while_on(f"{kind}_wanted", False, f"holds_{kind}"), radius=0.75, height=0.45),
-            entity(None, spend(f"lays_{kind}", kind, 1, f"lays_{kind}_1"))]
+            entity(None, spend(f"lays_{kind}", kind, 1, f"tries_{kind}_1"))]
         for i in range(1, many + 1):
             lies, is_done, left = f"lies_{kind}_{i}", f"done_{kind}_{i}", f"left_{kind}_{i}"
             puts, takes, cooks = f"puts_{kind}_{i}", f"takes_{kind}_{i}", f"cooks_{kind}_{i}"
             made += [
-                # At the first free place; with none left it stays in the hand.
-                entity(None, press(f"lays_{kind}_{i}", puts), while_on(lies, True)),
-                entity(None, press(f"lays_{kind}_{i}", f"lays_{kind}_{i + 1}") if i < many else add(f"lays_{kind}_{i}", kind, AMOUNT, 1), while_on(lies)),
+                # At the first free place; with none left it stays in the hand. (tries_, for the copies of a fire number lays_<kind>.)
+                entity(None, press(f"tries_{kind}_{i}", puts), while_on(lies, True)),
+                entity(None, press(f"tries_{kind}_{i}", f"tries_{kind}_{i + 1}") if i < many else add(f"tries_{kind}_{i}", kind, AMOUNT, 1), while_on(lies)),
                 flag(lies, puts, takes), flag(is_done, cooks, takes), entity(None, press(puts, "grills")),
                 entity(None, add(puts, f"{kind}_laid", VALUE, 1)), entity(None, add(takes, f"{kind}_laid", VALUE, -1)),
                 # The seconds it still takes: they only go by over flames.
