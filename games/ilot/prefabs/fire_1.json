@@ -371,7 +371,28 @@
         "terrain3d.OnGround": {"offset": 0.45},
         "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.lay_fish_bare", "action": "no_spit"},
-        "toggle.ActiveBy": {"toggle": "spit_misses_1", "also": "holds_fish"},
+        "toggle.ActiveBy": {"toggle": "spit_is_told_1", "also": "holds_fish"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.45},
+        "collision3d.Sphere": {"radius": 0.75},
+        "interact3d.Usable": {
+          "prompt": "do.take_cooked",
+          "action": "picks_up_fish_1",
+          "source": "cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.5,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "fish_done_1"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -382,7 +403,28 @@
         "terrain3d.OnGround": {"offset": 0.45},
         "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.grill", "action": "lays_fish_1"},
-        "toggle.ActiveBy": {"toggle": "fish_wanted_1", "also": "holds_fish"},
+        "toggle.ActiveBy": {"toggle": "fish_goes_on_1", "also": "holds_fish"},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": 0.45},
+        "collision3d.Sphere": {"radius": 0.75},
+        "interact3d.Usable": {
+          "prompt": "do.take_cooked",
+          "action": "picks_up_shell_1",
+          "source": "shell_cooked",
+          "field": "reserve.Reserve.amount",
+          "value": 1,
+          "needs": 0.1,
+          "needs_field": "reserve.Load.free",
+          "needs_from": "carried",
+          "refused_action": "too_loaded"
+        },
+        "toggle.ActiveBy": {"toggle": "shell_done_1"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }
@@ -393,7 +435,7 @@
         "terrain3d.OnGround": {"offset": 0.45},
         "collision3d.Sphere": {"radius": 0.75},
         "interact3d.Usable": {"prompt": "do.cook", "action": "lays_shell_1"},
-        "toggle.ActiveBy": {"toggle": "shell_wanted_1", "also": "holds_shell"},
+        "toggle.ActiveBy": {"toggle": "shell_goes_on_1", "also": "holds_shell"},
         "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
         "transform2d.Disabled": {}
       }

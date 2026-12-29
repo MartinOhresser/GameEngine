@@ -28,14 +28,24 @@ LAYS = {"fish": "grill", "shell": "cook"}       # what one is told one may do wi
 def rules(fire):
     """What goes on over it, without its looks."""
     made = [flag("has_spit", "spit_set", "fire_down"), *both("spit_hot", "fire_lit", "has_spit"), *both("spit_misses", "fire_lit", "has_spit", True),
-            usable("lay_fish_bare", "no_spit", fire, while_on("spit_misses", False, "holds_fish"), radius=0.75, height=0.45)]
+            *both("spit_is_told", "spit_misses", "some_done", True),
+            usable("lay_fish_bare", "no_spit", fire, while_on("spit_is_told", False, "holds_fish"), radius=0.75, height=0.45),
+            # What is done comes off before anything else is put there, wherever one looks at the fire.
+            number("all_done"), flag("some_done", "some_is_done", "none_is_done"),
+            entity(None, watch("all_done", VALUE, "some_is_done", 1, 99, once=False)), entity(None, watch("all_done", VALUE, "none_is_done", -1, 0, once=False)),
+            entity(None, on("fire_down", "all_done", VALUE, 0))]
     for kind, (done, seconds, *_, places) in FOODS.items():
         many, room = len(places), f"{kind}_room"
         made += [
             number(f"{kind}_laid"), flag(room, f"{room}_opens", f"{room}_closes", on=True),
             entity(None, watch(f"{kind}_laid", VALUE, f"{room}_closes", many, once=False)), entity(None, watch(f"{kind}_laid", VALUE, f"{room}_opens", -1, many - 1, once=False)),
             *both(f"{kind}_wanted", "spit_hot" if kind == "fish" else "fire_lit", room), entity(None, on("fire_down", f"{kind}_laid", VALUE, 0)),
-            usable(LAYS[kind], f"lays_{kind}", fire, while_on(f"{kind}_wanted", False, f"holds_{kind}"), radius=0.75, height=0.45),
+            *both(f"{kind}_goes_on", f"{kind}_wanted", "some_done", True), flag(f"{kind}_done", f"{kind}_is_done", f"{kind}_is_taken"),
+            number(f"{kind}_browned"), entity(None, on("fire_down", f"{kind}_browned", VALUE, 0)),
+            entity(None, watch(f"{kind}_browned", VALUE, f"{kind}_is_done", 1, many, once=False)), entity(None, watch(f"{kind}_browned", VALUE, f"{kind}_is_taken", -1, 0, once=False)),
+            usable("take_cooked", f"picks_up_{kind}", fire, while_on(f"{kind}_done"), radius=0.75, height=0.45, **taken(done)),
+            entity(None, press(f"picks_up_{kind}", f"finds_{kind}_1")),
+            usable(LAYS[kind], f"lays_{kind}", fire, while_on(f"{kind}_goes_on", False, f"holds_{kind}"), radius=0.75, height=0.45),
             entity(None, spend(f"lays_{kind}", kind, 1, f"tries_{kind}_1"))]
         for i in range(1, many + 1):
             lies, is_done, left = f"lies_{kind}_{i}", f"done_{kind}_{i}", f"left_{kind}_{i}"
@@ -46,6 +56,9 @@ def rules(fire):
                 entity(None, press(f"tries_{kind}_{i}", f"tries_{kind}_{i + 1}") if i < many else add(f"tries_{kind}_{i}", kind, AMOUNT, 1), while_on(lies)),
                 flag(lies, puts, takes), flag(is_done, cooks, takes), entity(None, press(puts, "grills")),
                 entity(None, add(puts, f"{kind}_laid", VALUE, 1)), entity(None, add(takes, f"{kind}_laid", VALUE, -1)),
+                *[entity(None, add(when, count, VALUE, by)) for when, by in ((cooks, 1), (takes, -1)) for count in (f"{kind}_browned", "all_done")],
+                entity(None, press(f"finds_{kind}_{i}", takes), while_on(is_done)),
+                *([entity(None, press(f"finds_{kind}_{i}", f"finds_{kind}_{i + 1}"), while_on(is_done, True))] if i < many else []),
                 # The seconds it still takes: they only go by over flames.
                 entity(left, tag(left), {"reserve.Reserve": {"kind": "heat", "amount": 0, "fill": 0, "max": seconds, "drain": 1, "empty_action": cooks}},
                        while_on("fire_lit", False, lies)),

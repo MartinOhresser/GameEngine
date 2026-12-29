@@ -295,6 +295,27 @@ TEST_CASE("strike3d: its parts are there as it wears, and struck for it") {
     CHECK(!there(whole) && !there(notched) && there(stump));
 }
 
+TEST_CASE("strike3d: what is left of a thing that gave way is not too tough") {
+    Scene scene;
+    auto& world = scene.app.world();
+    CHECK(world.insert(scene.thing, strike3d::Stage{0.0F, 1.0F}));
+    const ge::ecs::Entity rest = scene.part(scene.thing);
+    CHECK(world.insert(rest, transform3d::Position{0.0F, 1.0F, -2.0F}));
+    CHECK(world.insert(rest, collision3d::Box{1.0F, 1.0F, 1.0F}));
+    CHECK(world.insert(rest, strike3d::Stage{-1.0F, 0.0F}));
+    for (int blow = 0; blow < 3; ++blow) {
+        scene.tap(40);
+    }
+    scene.run(60);
+    CHECK(scene.sturdy().broken);
+    CHECK(world.has<transform2d::Disabled>(scene.thing));
+    const auto glanced = scene.heard["glanced"];
+    const auto missed = scene.heard["missed"];
+    scene.tap(40);
+    CHECK(scene.heard["glanced"] == glanced);
+    CHECK(scene.heard["missed"] == missed + 1);
+}
+
 TEST_CASE("strike3d: what vanishes takes its parts with it") {
     Scene scene;
     auto& world = scene.app.world();
