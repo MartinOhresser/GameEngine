@@ -231,6 +231,10 @@ class Player:
                 return self
             stuck = before is not None and before - far < 0.6 * min(before - near, 1.5)
             before = far
+            if stuck and self.is_on("held_still"):     # (Maelle stood there, and was spoken to)
+                takes_leave(self)
+                before = None
+                continue
             if stuck:
                 aside += 1
                 turn = (aside - 1) % 8
@@ -406,11 +410,12 @@ def fells(p):
         p.waited += 600
         p.go(*SHORE, 1.5).wait(600)
         name = there(p, "palm_to_fell_")
-    tool(p, "axe")
     at = p.places[name]
-    p.go(at["x"], at["z"], 1.5).look(at["x"], p.height(name) + 0.9, at["z"])
-    body = p.body()
+    def ready(): return tool(p, "axe").go(at["x"], at["z"], 1.5).look(at["x"], p.height(name) + 0.9, at["z"]).body()
+    body = ready()
     for _ in range(12):
+        if not p.is_on("has_axe"):      # (it broke halfway through)
+            body = ready()
         strikes(p, 1)
         if p.see(f"{name}.renew.Spot.state") == 3:
             break
@@ -476,10 +481,12 @@ def quarries(p, many):
                 p.waited += 600
                 p.go(*SHORE, 1.5).wait(600)
                 continue
-            tool(p, "pick")
             at = p.places[name]
-            p.go(at["x"], at["z"], 2.2).look(at["x"], ground(at["x"], at["z"]) + 0.5, at["z"])
+            def ready(): tool(p, "pick").go(at["x"], at["z"], 2.2).look(at["x"], ground(at["x"], at["z"]) + 0.5, at["z"])
+            ready()
             for _ in range(12):
+                if not p.is_on("has_pick"):
+                    ready()
                 strikes(p, 1)
                 if p.see(f"{name}.renew.Spot.state") == 3:
                     break
@@ -985,6 +992,21 @@ def talks(p, until, answers=()):
         else:  # the rest of the line, then the next one
             p.press("talk_on", 2, 90)
     return p.on(until)
+
+
+def takes_leave(p):
+    """Out of a talk one did not mean to begin: its last answer is always the one that ends it."""
+    for _ in range(20):
+        if not p.is_on("held_still"):
+            break
+        state, choices = p.see("talk.dialogue.Conversation.state", "talk.dialogue.Conversation.choices")
+        if state == 3:
+            for _ in range(int(choices) - 1):
+                p.press("menu_down", 2, 20)
+            p.press("accept", 2, 60)
+        else:
+            p.press("talk_on", 2, 90)
+    return p
 
 
 # ---------------------------------------------------------------------------------------- at sea
