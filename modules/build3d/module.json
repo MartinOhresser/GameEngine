@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "build3d",
   "version": "0.1.0",
-  "description": "Building things in a 3D world, the same on every run: a plan is chosen, seen as a ghost on the ground where one looks, free or on a grid, green where it may stand and red where it may not (ground, slope, room, neighbours), turned and placed; then it is built where it stands, stage after stage, by bringing what each one needs and putting work in, and it may later make way for its next version. A house, a wall, a camp, a bridge pier, a turret, furniture in a room, a machine in a factory.",
+  "description": "Building things in a 3D world, the same on every run: a plan is chosen, seen as a ghost on the ground where one looks, free or on a grid, green where it may stand and red where it may not (ground, slope, room, neighbours), turned and placed; then it is built where it stands, stage after stage, by bringing what each one needs and putting work in, it may be added to (an upgrade that goes only on what is already built), and it may later make way for its next version. A house, a wall, a camp, a bridge pier, a turret, furniture in a room, a machine in a factory.",
   "depends": ["collision3d", "reserve", "tag", "transform2d", "transform3d"],
   "components": [
     {
       "name": "Builder",
-      "description": "Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).",
+      "description": "Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed; 7 nothing here takes it, 8 it has one already: a Plan with on) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).",
       "replicable": true,
       "fields": [
         { "name": "open_action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -42,7 +42,7 @@
     },
     {
       "name": "Plan",
-      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.",
+      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed. With on (a tag, only used as the name of a kind of Mount), it is not placed on the ground but added to what is built: it takes the place of a Mount of that kind on the Site looked at, or whose ground one points at (turning and the grid count for nothing).",
       "replicable": true,
       "fields": [
         { "name": "order", "type": "f32", "default": 0 },
@@ -55,9 +55,24 @@
         { "name": "gap", "type": "f32", "default": 0.5 },
         { "name": "near", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "near_range", "type": "f32", "default": 10 },
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "left", "type": "u32", "default": 4294967295 },
         { "name": "shown", "type": "bool", "default": false },
         { "name": "count", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Mount",
+      "description": "A place on a Site where something may be added to it: an upgrade, an extension, a fitting (a spit on a fire, a gun on a tower, panels on a roof). On the Site itself or on a part of it, one Mount an entity. A Plan whose on is this kind goes only there, at x, y, z and yaw in the Site's frame, once the Site is built, while the Mount is not transform2d.Disabled and has nothing on it. What is placed is a Site of its own (its Supplies, its work, its parts), owned by the Mount (transform2d.Owner). While it is not built it is what a Bringer and a blow on the Site work on, and a demolish takes it down alone (giving it up). Built, it comes down only with its Site: a demolish of either takes both, work put into its Salvage goes to the Site's, and each gives back its share (its own Salvage, else the Site's). taken (something is on it, built or not) and built (it is finished) are the module's own, for what shows or forbids things.",
+      "replicable": true,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "taken", "type": "bool", "default": false },
+        { "name": "built", "type": "bool", "default": false }
       ]
     },
     {
@@ -207,7 +222,7 @@
       "name": "plan",
       "description": "Chooses, aims, turns and places the Plans of every open Builder. List build3d after the module that moves the eye (fps3d).",
       "stage": "FixedUpdate",
-      "reads": ["Site", "Footprint", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
+      "reads": ["Site", "Mount", "Footprint", "tag.Tag", "transform2d.Owner", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
       "writes": ["Builder", "Plan"]
     },
     {
@@ -252,10 +267,10 @@
     },
     {
       "name": "show",
-      "description": "Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used.",
+      "description": "Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used; says what every Mount has on it.",
       "stage": "FixedUpdate",
       "reads": ["InStage", "Site", "transform2d.Owner"],
-      "writes": ["Heap", "transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Heap", "Mount", "transform2d.Hidden", "transform2d.Disabled"],
       "after": ["build"]
     }
   ]

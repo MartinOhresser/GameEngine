@@ -1353,6 +1353,11 @@
             "near_range": {
               "type": "number"
             },
+            "on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "left": {
               "type": "integer",
               "minimum": 0,
@@ -1365,6 +1370,35 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "build3d.Mount": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "taken": {
+              "type": "boolean"
+            },
+            "built": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -2157,6 +2191,11 @@
             },
             "best": {
               "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -16463,6 +16502,11 @@
                   "near_range": {
                     "type": "number"
                   },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "left": {
                     "type": "integer",
                     "minimum": 0,
@@ -16475,6 +16519,35 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "build3d.Mount": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "taken": {
+                    "type": "boolean"
+                  },
+                  "built": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -17267,6 +17340,11 @@
                   },
                   "best": {
                     "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

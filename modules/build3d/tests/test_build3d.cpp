@@ -911,7 +911,7 @@ TEST_CASE("build3d: a Salvage gives its carrier what it can bear, and the rest t
     yard.item().stage = 2;
     world.get<build3d::Salvage>(yard.site)->effort = 1.0F;
     yard.scene.run(2);
-    CHECK(world.get<reserve::Reserve>(in_arms)->amount == 3.0F); // all it may bear
+    CHECK(world.get<reserve::Reserve>(in_arms)->amount == 3.0F);  // all it may bear
     CHECK(world.get<reserve::Reserve>(in_store)->amount == 3.0F); // the rest of the 6
 }
 
@@ -942,4 +942,136 @@ TEST_CASE("build3d: a Salvage is taken apart by work, and draws its share betwee
     const float back = reserve::stock_of(world, wood)->amount;
     CHECK(back >= 20.0F);
     CHECK(back <= 50.0F);
+}
+
+namespace {
+
+constexpr std::uint32_t hearth = 3; // a kind of Mount
+
+/// The yard's site, built, with a place to add something to it, and the plan that goes there.
+struct Upgrade {
+    Yard yard;
+    ge::ecs::Entity mount;
+
+    Upgrade() {
+        auto& world = yard.scene.app.world();
+        yard.item().stage = 2;
+        mount = yard.scene.part(yard.site);
+        build3d::Mount place;
+        place.kind = hearth;
+        place.y = 1.0F;
+        place.yaw = 90.0F;
+        CHECK(world.insert(mount, place));
+        world.get<build3d::Plan>(yard.scene.plan)->on = hearth;
+        build3d::Builder& builder = yard.scene.builder();
+        builder.range = 4.0F;
+        builder.keep_open = true;
+        yard.scene.run(2);
+    }
+    build3d::Mount& place() { return *yard.scene.app.world().get<build3d::Mount>(mount); }
+    /// What the spawner would make of a placing: a Site of one stage (4 wood) on the Mount.
+    ge::ecs::Entity add(std::uint32_t stages_done) {
+        auto& world = yard.scene.app.world();
+        const ge::ecs::Entity added = world.spawn();
+        build3d::Site item;
+        item.stages = 1;
+        item.work = 1.0F;
+        item.stage = stages_done;
+        CHECK(world.insert(added, item));
+        CHECK(world.insert(added, transform3d::Position{0.0F, 1.0F, -3.0F}));
+        CHECK(world.insert(added, transform2d::Owner{mount.to_link()}));
+        CHECK(world.insert(yard.scene.part(added), build3d::Supply{0, wood, 4.0F, 0.0F}));
+        yard.scene.run(2);
+        return added;
+    }
+    build3d::Salvage& all_back() {
+        build3d::Salvage rule;
+        rule.low = 1.0F;
+        rule.high = 1.0F;
+        rule.work = 1.0F;
+        rule.whole = true;
+        auto& world = yard.scene.app.world();
+        CHECK(world.insert(yard.site, rule));
+        return *world.get<build3d::Salvage>(yard.site);
+    }
+};
+
+} // namespace
+
+TEST_CASE("build3d: a plan with on goes only on a built Site that has room for it") {
+    Upgrade up;
+    build3d::Builder& builder = up.yard.scene.builder();
+    up.yard.scene.tap("open");
+    CHECK(builder.valid);
+    CHECK(near(builder.z, -3.0F)); // on the site, not on the ground pointed at
+    CHECK(near(builder.y, 1.0F));
+    CHECK(near(builder.yaw, 90.0F));
+    up.yard.scene.tap("place");
+    CHECK(up.yard.scene.asked.size() == 1U);
+    CHECK(up.yard.scene.asked[0].owner == up.mount.to_link());
+
+    up.add(0);
+    CHECK(up.place().taken);
+    CHECK(!up.place().built);
+    CHECK(!builder.valid);
+    CHECK(builder.why == 8U); // it has one
+
+    up.yard.item().stage = 0;
+    up.yard.item().built = false;
+    up.yard.scene.run(2);
+    CHECK(builder.why == 7U); // nothing built here takes it
+}
+
+TEST_CASE("build3d: a plan with on finds nothing where no Mount of its kind is") {
+    Upgrade up;
+    build3d::Builder& builder = up.yard.scene.builder();
+    up.place().kind = hearth + 1U;
+    up.yard.scene.tap("open");
+    CHECK(builder.why == 7U);
+    CHECK(!builder.valid);
+    up.yard.scene.tap("place");
+    CHECK(up.yard.scene.asked.empty());
+}
+
+TEST_CASE("build3d: an addition being built is what one brings to, and is given up alone") {
+    Upgrade up;
+    static_cast<void>(up.all_back());
+    auto& world = up.yard.scene.app.world();
+    const ge::ecs::Entity added = up.add(0);
+    build3d::Bringer& hands = *world.get<build3d::Bringer>(up.yard.scene.eye);
+    CHECK(hands.site == added.to_link());
+    hands.wanted = true;
+    up.yard.scene.run(20);
+    CHECK(reserve::stock_of(world, wood)->amount == 1.0F); // 5, 4 of them laid on it
+    world.get<build3d::Bringer>(up.yard.scene.eye)->wanted = false;
+    up.yard.scene.tap("demolish");
+    CHECK(!world.is_alive(added));
+    CHECK(world.is_alive(up.yard.site));
+    CHECK(reserve::stock_of(world, wood)->amount == 5.0F);
+}
+
+TEST_CASE("build3d: a blow on a built Site works on its addition, which comes down with it") {
+    Upgrade up;
+    static_cast<void>(up.all_back());
+    auto& world = up.yard.scene.app.world();
+    const ge::ecs::Entity added = up.add(0);
+    world.each<build3d::Supply>([](ge::ecs::Entity /*entity*/, build3d::Supply& supply) {
+        supply.brought = supply.amount;
+    });
+    up.yard.item().effort = 1.0F; // on the Site under it
+    up.yard.scene.run(3);
+    CHECK(world.get<build3d::Site>(added)->built);
+    CHECK(up.place().built);
+
+    reserve::stock_of(world, wood)->amount = 0.0F;
+    reserve::stock_of(world, wood)->max = 100.0F;
+    CHECK(world.insert(added, build3d::Salvage{}));
+    world.get<build3d::Salvage>(added)->effort = 1.0F; // a blow on the addition
+    up.yard.scene.run(3);
+    CHECK(!world.is_alive(added));
+    CHECK(!world.is_alive(up.yard.site));
+    // The Site's 2 wood come back, and a share of the 4 of its addition (which has its own rule).
+    const float back = reserve::stock_of(world, wood)->amount;
+    CHECK(back >= 2.0F);
+    CHECK(back <= 4.0F);
 }
