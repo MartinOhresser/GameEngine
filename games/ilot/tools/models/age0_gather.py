@@ -12,7 +12,7 @@ import numpy as np
 from age0 import ECORCE_CLAIRE, FISH, PROFILES
 from age0_camp import COOKED, NAGEOIRE_GRILLEE, OEIL_CUIT, POISSON_GRILLE, POISSON_SECHE
 from age0_things import CHAIR_COCO, FEUILLE_SOMBRE, FEUILLE_VERTE, broad_leaf, leaf_mix, stick
-from age0_tools import AUBIER, log_along_x, sawn_face
+from age0_tools import AUBIER, LOG_RADIUS as R, log_along_x, sawn_face, short_log
 from common import (BOIS_FLOTTE, CORDE, NOIX, PLANCHE_CLAIRE, POTEAU, TAU, M, Material, Mesh, Model, T, fish, kit, lin, merge,
                     pieces)
 
@@ -64,14 +64,7 @@ def rondin(v):
     of it goes black close to the eye. The measures of buches_b, turned across: the same scale holds it."""
     g = v.gen
     m = Model("rondin")
-    L, R, sides = 0.68, 0.095, v.sides(10)
-    bark = pieces.cylinder(R, L, sides, caps=False)
-    bark = bark.painted(lambda c, n: (1.0, 1.0, 1.0) if math.sin(math.atan2(c[2], c[0]) * 11) > 0.2 else (0.8, 0.78, 0.76))
-    m.add(bark.shaded(g, 0.12), ECORCE_CLAIRE, T.compose(T.translate(L / 2, R, 0), T.rotate_z(math.pi / 2)))
-    for end, way in ((-L / 2, math.pi / 2), (L / 2, -math.pi / 2)):
-        face = T.compose(T.translate(end, R, 0), T.rotate_z(way))
-        for mesh, material in sawn_face(R * 0.97, sides):
-            m.add(mesh, material, face)
+    short_log(m, g, v.sides(10))
     # Its right end comes a little forward: seen from across, it would only show a dark flank.
     turn = T.compose(T.translate(0, R, 0), T.rotate_y(-0.6), T.translate(0, -R, 0))
     m.root.parts = [(mesh.transformed(turn), material) for mesh, material in m.root.parts]

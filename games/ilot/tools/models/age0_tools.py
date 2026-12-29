@@ -8,10 +8,10 @@ import math
 
 import numpy as np
 
-from age0 import CUT_DARK, CUT_WOOD, put
+from age0 import CUT_DARK, CUT_WOOD, ECORCE_CLAIRE, put
 from age0_camp import BOIS_DUR, SILEX, STRIKE, lashing
 from common import (CORDE, CUIR, ECORCE, PLANCHE, PLANCHE_CLAIRE, POTEAU, SABLE, TAU, M, Material, Mesh, Model, T,
-                    hand, kit, merge, pieces)
+                    hand, kit, merge, noise, pieces)
 
 TAGS = ("age0",)
 
@@ -48,53 +48,58 @@ def log_along_x(m: Model, g, at, length: float, radius: float, sides: int = 10) 
             m.add(mesh, material, face)
 
 
+LOG_LENGTH, LOG_RADIUS = 0.68, 0.095     # the log one picks up, and lays on the workbench
+LOG_SEED = 7306 * 7919                    # of 'rondin': the log on the bench is that very one
+
+
+def short_log(m: Model, g, sides: int, *at) -> None:
+    """The log that is picked up, lying along x on y = 0: ridged pale bark and sawn ends."""
+    bark = pieces.cylinder(LOG_RADIUS, LOG_LENGTH, sides, caps=False)
+    bark = bark.painted(lambda c, n: (1.0, 1.0, 1.0) if math.sin(math.atan2(c[2], c[0]) * 11) > 0.2 else (0.8, 0.78, 0.76))
+    lying = T.compose(T.translate(LOG_LENGTH / 2, LOG_RADIUS, 0), T.rotate_z(math.pi / 2))
+    m.add(bark.shaded(g, 0.12), ECORCE_CLAIRE, *at, lying)
+    for end, way in ((-LOG_LENGTH / 2, math.pi / 2), (LOG_LENGTH / 2, -math.pi / 2)):
+        face = T.compose(T.translate(end, LOG_RADIUS, 0), T.rotate_z(way))
+        for mesh, material in sawn_face(LOG_RADIUS * 0.97, sides):
+            m.add(mesh, material, *at, face)
+
+
 def bench(v) -> tuple:
     """The workbench in three parts that share one origin: the trestles with their sawdust, the log
     they carry, and what a day of work leaves (the cut and the saw in it, the boards against it)."""
     g = v.gen
     stand, loaded, work = Model("etabli_nu"), Model("rondin_etabli"), Model("etabli")
-    R, top = 0.15, 0.86
+    R, top = LOG_RADIUS, 0.78
     axis = top - R
-    cross = axis - R * 1.3                                    # where the two legs of a trestle cross
+    cross = axis - 0.255                                      # low enough for the log to rest in the V of the legs
     wood, ties = [], []
-    for x in (-0.62, 0.62):
+    for x in (-0.21, 0.21):
         for side in (-1, 1):
-            foot = np.array((x + g.uniform(-0.02, 0.02) + side * 0.035, 0.0, side * 0.34))
-            through = np.array((x + side * 0.035, cross, 0.0))
-            end = foot + (through - foot) * 1.55
-            wood.append(pieces.beam(foot, end, 0.085, sides=6))
-        ties.append(lashing((x, cross, 0.0), 0.075, 3, 0.018, 0.011, tilt=math.pi / 2))
-    wood.append(pieces.beam((-0.78, 0.2, -0.16), (0.78, 0.21, -0.16), 0.06, sides=5))
+            foot = np.array((x + g.uniform(-0.012, 0.012) + side * 0.022, 0.0, side * 0.24))
+            through = np.array((x + side * 0.022, cross, 0.0))
+            end = foot + (through - foot) * 1.75
+            wood.append(pieces.beam(foot, end, 0.055, sides=6))
+        ties.append(lashing((x, cross, 0.0), 0.047, 3, 0.012, 0.0075, tilt=math.pi / 2))
+    wood.append(pieces.beam((-0.29, 0.17, -0.115), (0.29, 0.175, -0.115), 0.04, sides=5))
     stand.add(merge(*wood).shaded(g, 0.15), POTEAU)
     stand.add(merge(*ties).shaded(g, 0.15), CORDE)
 
-    log_along_x(loaded, g, (-0.04, axis, 0.0), 1.84, R, v.sides(10))
+    short_log(loaded, noise.rng(LOG_SEED), v.sides(10), T.translate(0, top - 2 * R, 0))
     # the cut: a pale slot, and the frame saw standing in it, its blade across the log
-    cut = 0.3
-    work.add(pieces.box(0.022, 0.2, 0.25).moved(cut, top - 0.19, 0.0), AUBIER)
-    saw = []
-    for z in (-0.34, 0.34):
-        saw.append(pieces.beam((cut, top - 0.13, z), (cut, top + 0.3, z * 1.06), 0.036, sides=6))
-    saw.append(pieces.beam((cut, top + 0.1, -0.35), (cut, top + 0.1, 0.35), 0.026, sides=5))
-    work.add(merge(*saw).shaded(g, 0.1), POTEAU)
-    blade = [pieces.box(0.008, 0.038, 0.68).moved(cut, top - 0.105, 0.0)]
-    for z in np.arange(-0.29, 0.3, 0.052 if v.lod == 0 else 0.11):   # its teeth
-        blade.append(pieces.hull([(cut - 0.004, top - 0.105, z - 0.02), (cut - 0.004, top - 0.105, z + 0.02),
-                                  (cut + 0.004, top - 0.105, z - 0.02), (cut + 0.004, top - 0.105, z + 0.02),
-                                  (cut, top - 0.14, z)]))
-    work.add(merge(*blade).shaded(g, 0.2), SILEX)
-    cord = pieces.rope((cut, top + 0.29, -0.355), (cut, top + 0.29, 0.355), 0.009, segments=2, sides=4)
-    work.add(merge(cord, lashing((cut, top + 0.29, 0.0), 0.014, 3, 0.012, 0.006, tilt=math.pi / 2)), CORDE)
+    cut = 0.13
+    work.add(pieces.box(0.016, 0.11, 0.155).moved(cut, top - 0.1, 0.0), AUBIER)
+    put(work.root, saw_parts(v), T.compose(T.translate(cut, top - 0.075, 0), T.rotate_y(math.pi / 2),
+                                           T.translate(-SAW_LENGTH / 2, 0, 0)))
 
-    dust = [pieces.blob(1.0, g, subdivisions=1, lumpiness=0.25).at(T.translate(x, -0.012, z), T.scale(r, h, r))
-            for x, z, r, h in ((cut, 0.06, 0.2, 0.06), (cut - 0.2, -0.08, 0.11, 0.035), (cut + 0.18, 0.2, 0.08, 0.03))]
+    dust = [pieces.blob(1.0, g, subdivisions=1, lumpiness=0.25).at(T.translate(x, -0.008, z), T.scale(r, h, r))
+            for x, z, r, h in ((cut, 0.05, 0.13, 0.038), (cut - 0.14, -0.06, 0.07, 0.022), (cut + 0.11, 0.13, 0.05, 0.02))]
     stand.add(merge(*dust).shaded(g, 0.16), SCIURE)
-    for k, (x, lean) in enumerate(((-0.42, 0.0), (-0.16, 0.05))):     # the boards already sawn
-        board = pieces.box(0.22, 0.86, 0.042, bevel=0.01)
+    for k, (x, lean) in enumerate(((-0.22, 0.0), (-0.085, 0.05))):    # the boards already sawn
+        board = pieces.box(0.12, 0.6, 0.026, bevel=0.006)
         work.add(board.shaded(g, 0.12), PLANCHE_CLAIRE if k else PLANCHE,
-                 T.compose(T.translate(x, 0.0, 0.5 + 0.02 * k), T.rotate_z(lean), T.rotate_x(-0.4)))
+                 T.compose(T.translate(x, 0.0, 0.33 + 0.012 * k), T.rotate_z(lean), T.rotate_x(-0.36)))
     for part in (stand, work):
-        part.socket("travail", T.translate(cut, top, 0.75), T.rotate_y(math.pi))
+        part.socket("travail", T.translate(cut, top, 0.6), T.rotate_y(math.pi))
     # the sawdust lies lowest: the same lift for the three parts keeps them on one another
     lift = -stand.bounds()[0][1]
     for part in (stand, loaded, work):
@@ -107,7 +112,7 @@ def bench(v) -> tuple:
 @kit.model("etabli", lods=2, ground=0.04, tags=TAGS + ("camp", "meuble", "chantier"))
 def etabli(v):
     """The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,
-    sawdust under it, the first boards leaning against it. 1.9 m long, the log's top at 0.86 m."""
+    sawdust under it, the first boards leaning against it. 0.7 m long, to the measure of the log one picks up, its top at 0.79 m."""
     stand, loaded, work = bench(v)
     work.root.parts = stand.root.parts + loaded.root.parts + work.root.parts
     return work
