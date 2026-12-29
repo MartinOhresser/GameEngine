@@ -270,11 +270,11 @@ def changing():
         entity("mallet_comes", goes("mallet_due", ["axe"], "mallet"), building),
         entity("axe_is_back", goes("axe_due", ["mallet"], "axe"), while_on("site_there", True, "mallet_came")),
         entity("axe_is_back_too", goes("axe_due", ["mallet"], "axe"), while_on("site_done", False, "mallet_came")),
-        # With the rod or with nothing in hand it waits for a click: one may only be passing by, or fishing.
+        # With the rod, a material or nothing in hand it waits for a click: one may only be passing by, or fishing.
         entity(None, press("act", "wants_mallet"), building),
-        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod"], "mallet"), while_on("held_still", True, "has_mallet")),
+        entity("mallet_is_wanted", goes("wants_mallet", ["empty", "rod", *MATERIALS], "mallet"), while_on("held_still", True, "has_mallet")),
         entity(None, press("wants_mallet", "no_mallet"), while_on("has_mallet", True)),
-        entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod")),
+        entity(None, on("wants_mallet", "mallet", "model3d.InView.fov", AWAY), at("empty", "rod", *MATERIALS)),
         entity(None, watch("hands", "phase.Phase.current", "mallet_in_hand", PHASE, PHASE, once=False)),
         # Each comes in from the corner of the view.
         entity(None, on("mallet_due", "mallet", "model3d.InView.fov", AWAY), at("axe")),
@@ -360,6 +360,8 @@ def choosing():
           for chosen in ("next_tool", "previous_tool", *(f"take_{tool}" for tool in TOOLS))],
         entity("line_breaks_too", goes("rod_gone", ["line_out"], "empty")),
         entity(None, press("rope_made", "braids")),     # (stores.kept says which one has)
+        # What is taken off a fire, or an opened nut picked up, comes into the hand.
+        *[entity(f"got_{kind}_taken", goes(f"got_{kind}", HANDS, kind)) for kind in ("cooked", "shell_cooked", "coconut_open")],
     ]
 
 

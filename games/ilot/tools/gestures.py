@@ -34,24 +34,23 @@ icons.ICONS["spit"] = icons.line([(8, 40), (92, 40)], 5, WOODEN) + icons.line([(
 
 # What the open hand holds of each thing: (model, scale).
 HELD = {
-    "wood": ("rondin", 0.33), "stick": ("baton", 0.6), "stone": ("caillou_a", 1.0), "leaf": ("feuilles", 0.8), "plank": ("planche", 0.8),
-    "rope": ("corde", 0.5), "fish": ("poisson_cru", 0.7), "cooked_fish": ("poisson_grille", 0.7), "cooked": ("poisson_grille", 0.7),
-    "dried": ("poisson_seche", 0.8), "shell": ("coquillage_b", 0.9), "shell_cooked": ("coquillage_cuit", 0.9),
+    "wood": ("rondin", 0.33), "stick": ("baton", 0.36), "stone": ("caillou_a", 1.2), "leaf": ("feuilles", 0.8), "plank": ("planche", 0.75),
+    "rope": ("corde", 0.5), "fish": ("poisson_cru", 0.65), "cooked_fish": ("poisson_grille", 0.65), "cooked": ("poisson_grille", 0.65),
+    "dried": ("poisson_seche", 0.75), "shell": ("coquillage_b", 0.9), "shell_cooked": ("coquillage_cuit", 0.9),
     "coconut": ("noix_de_coco_a", 0.5), "coconut_open": ("coco_ouverte", 0.5),
 }
-# Where the left hand rests with what is chosen.
-REST = {"x": -0.27, "y": -0.25, "z": -0.62, "yaw": 0, "pitch": 12, "roll": 0, "fov": 50}
-IN_LEFT = ["gourd", *FOODS, *MATERIALS]
+# Where the right hand, the one of the tools, rests with what is chosen: above what is carried, so that it is all seen.
+REST = {"x": 0.26, "y": -0.18, "z": -0.58, "yaw": 0, "pitch": 14, "roll": 0, "fov": 50}
+IN_HAND = ["gourd", *FOODS, *MATERIALS]
 
 
 def resting():
-    """The thing chosen, seen in the left hand for as long as it is the one held."""
-    def shown(name, model, *more):
-        return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.Model": {"model": model}, "model3d.InView": dict(REST)}, *more)
+    """The thing chosen, seen in the right hand for as long as it is the one held."""
+    def shown(name, model, scale):
+        return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.InView": dict(REST), "model3d.Model": {"model": "hand_open_a"}},
+                      {"model3d.Held": {"model": model, "socket": "palm", "scale": scale, "shown": True}})
 
-    return [shown("gourd", "gourde_vue")] + [
-        shown(kind, "hand_open_b", {"model3d.Held": {"model": HELD[kind][0], "socket": "palm", "scale": HELD[kind][1], "shown": True}})
-        for kind in (*FOODS, *MATERIALS)]
+    return [shown("gourd", "gourde", 0.6)] + [shown(kind, *HELD[kind]) for kind in (*FOODS, *MATERIALS)]
 
 
 # ------------------------------------------------------------------------------------ the gestures
@@ -90,7 +89,7 @@ NOTEBOOK = ("notebook", *(f"notebook_{place}" for place in PAGES))
 # How high each tool is held, to lower it while the other hand is seen.
 TOOLS = [(one, "model3d.InView.y") for one in NOTEBOOK] + [
     (f"{tool}_y", f"bind.Bind.{end}") for tool in ("axe", "pickaxe", "mallet") for end in ("out_low", "out_high")] + [
-    (f"held_{name}", "model3d.InView.y") for name in IN_LEFT] + [("saw", "model3d.InView.y")] + [
+    (f"held_{name}", "model3d.InView.y") for name in IN_HAND] + [("saw", "model3d.InView.y")] + [
     ("rod_hand_lifts", f"bind.Bind.{end}") for end in ("out_low", "out_high")]
 # (what the shell and the cooked fish are heard with is already said where they are eaten)
 SOUNDS = (("bites", "eat_1", 3), ("gulps", "drink_1", 2))
