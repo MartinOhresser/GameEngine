@@ -145,8 +145,9 @@ def notebook(v):
         z, thick = 0.066 - k * 0.0215, 0.0113 - 0.0008 * abs(k - 2)
         flesh.append(pieces.sweep([(edge, -0.03, z), (edge + 0.04, -0.025, z - 0.006), (edge + 0.075, -0.019, z - 0.012),
                                    (edge + 0.1, -0.015, z - 0.016)], [thick * f for f in (1.1, 1.05, 0.95, 0.75)], sides=6))
-    flesh.append(pieces.sweep([(edge - 0.018, -0.012, 0.075), (edge - 0.016, 0.01, 0.052), (edge - 0.001, 0.029, 0.034),
-                               (edge + 0.025, 0.033, 0.018), (edge + 0.045, 0.031, 0.008)],
+    # round the edge of the cover and down onto the page, without going into either
+    flesh.append(pieces.sweep([(edge - 0.022, -0.012, 0.075), (edge - 0.029, 0.013, 0.052), (edge - 0.011, 0.041, 0.034),
+                               (edge + 0.022, 0.044, 0.018), (edge + 0.045, 0.040, 0.008)],
                               (0.023, 0.019, 0.0145, 0.013, 0.0095), sides=6))
     wrist, way = np.array((edge - 0.004, -0.026, 0.085)), np.array((-0.3, 0.0, 0.95))
     way /= np.linalg.norm(way)

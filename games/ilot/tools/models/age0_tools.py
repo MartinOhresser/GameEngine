@@ -197,7 +197,7 @@ def scie_vue(v):
     m = Model("scie_vue")
     put(m.child("outil"), saw_parts(v), ACROSS)
     at = T.apply(ACROSS, np.array(((0.006, 0.0, 0.0),)))[0]
-    put(m.child("main"), hand(v.gen, 0.0235, SAW_GRIP), T.translate(*at))
+    put(m.child("main"), hand(v.gen, 0.0315, SAW_GRIP), T.translate(*at))
     m.socket("grip", T.translate(*(at + (0, SAW_GRIP, 0))), T.rotate_y(math.pi / 2))
     return m
 
@@ -256,6 +256,6 @@ def pioche_vue(v):
     struck as hachette_pierre_vue."""
     m = Model("pioche_vue")
     put(m.child("outil"), pick_parts(v), STRIKE)
-    put(m.child("main"), hand(v.gen, 0.0285, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.009, 0.0, 0.0),)))[0]))
+    put(m.child("main"), hand(v.gen, 0.0335, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.009, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.008, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
