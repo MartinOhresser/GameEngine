@@ -1,6 +1,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
 #include "ge/core/math.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
@@ -12,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::reserve {
@@ -212,7 +214,72 @@ void wear_one(ecs::World& world, ecs::Entity entity, Wear& worn) {
     }
 }
 
+/// How many things one press of a Drop may make.
+constexpr float most_things = 64.0F;
+
+/// What a press of a Drop makes: so many things, of so many units each.
+struct Lots {
+    int things = 0;
+    float units = 0.0F;
+};
+
+/// What of `there` leaves the stock: one lot, or everything in whole lots (with a field of the
+/// thing to say how much it holds, a smaller one, or one thing for all).
+Lots lots_of(const Drop& drop, float there, bool all) {
+    const float lot = drop.lot > 0.0F ? drop.lot : 1.0F;
+    if (drop.field != none) {
+        const float units = all ? there : std::min(there, lot);
+        return units > 1e-4F ? Lots{1, units} : Lots{};
+    }
+    const float whole = std::floor((there / lot) + 1e-4F);
+    const float things = std::min(whole, all ? most_things : 1.0F);
+    return {static_cast<int>(things), lot};
+}
+
+/// Puts down what a press of this Drop asks for; false when nothing could be.
+bool put_down_one(ecs::World& world, ecs::Entity entity, const Drop& drop, bool all) {
+    auto* requests = world.resource<app::SpawnRequests>();
+    const ecs::Entity who = drop.carrier == none ? entity : tag::find(world, drop.carrier);
+    const ecs::Entity from = drop.from == none ? ecs::Entity{} : tag::find(world, drop.from);
+    if (requests == nullptr || drop.prefab == none || who.is_null() ||
+        (drop.from != none && from.is_null())) {
+        return false; // nowhere to put it: it stays
+    }
+    Reserve* stock = stock_of(world, drop.kind, who);
+    if (stock == nullptr) {
+        return false;
+    }
+    const Lots lots = lots_of(drop, std::max(stock->amount - stock->floor, 0.0F), all);
+    const auto* at = from.is_null() ? nullptr : world.get<transform2d::Position>(from);
+    for (int made = 0; made < lots.things; made += 1) {
+        std::vector<std::pair<std::uint32_t, double>> fields;
+        if (drop.field != none) {
+            fields.emplace_back(drop.field, static_cast<double>(lots.units));
+        }
+        requests->spawn_with(drop.prefab, at == nullptr ? 0.0F : at->x,
+                             at == nullptr ? 0.0F : at->y, std::move(fields));
+        stock->amount = std::max(stock->amount - lots.units, 0.0F);
+    }
+    stock->fill = stock->max > 0.0F ? stock->amount / stock->max : 0.0F;
+    return lots.things > 0;
+}
+
 } // namespace
+
+void put_down(ecs::World& world) {
+    // (stock_of goes through the Reserves: the Drops are listed first.)
+    std::vector<ecs::Entity> drops;
+    world.each<const Drop>([&drops](ecs::Entity entity, const Drop&) { drops.push_back(entity); });
+    for (const ecs::Entity entity : drops) {
+        const Drop drop = *world.get<Drop>(entity);
+        const bool all = pressed(world, drop.all_action);
+        if (world.has<transform2d::Disabled>(entity) || (!all && !pressed(world, drop.action))) {
+            continue;
+        }
+        press(world, put_down_one(world, entity, drop, all) ? drop.done_action
+                                                           : drop.refused_action);
+    }
+}
 
 void weigh(ecs::World& world) {
     // (held_by goes through the Reserves: the Loads are listed first.)
