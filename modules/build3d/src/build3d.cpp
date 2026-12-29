@@ -323,7 +323,7 @@ bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const 
         const auto shape = collision3d::shape_of(world, entity);
         found = shape.has_value() && stands_on(*shape, plot, low, high);
         // What a Scatter sowed there: its trees, its rocks.
-        const transform3d::Obstacles* const sown = collision3d::obstacles_of(world, entity);
+        const auto* const sown = collision3d::obstacles_of(world, entity);
         if (found || sown == nullptr) {
             return;
         }
