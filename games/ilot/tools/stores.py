@@ -19,7 +19,7 @@ CARRIED = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "fish",
            "coconut_open", "cooked", "shell_cooked")
 KEPT = ("wood", "stick", "plank", "stone", "leaf", "rope", "coconut", "dried")      # what the stores take: raw fish does not keep
 EATEN = ("coconut", "dried")
-SPOILS = tuple(kind for kind in CARRIED if kind in ("fish", "shell", "cooked", "shell_cooked", "open_coconut"))     # food that is eaten soon, or lost
+SPOILS = ("fish", "shell", "coconut_open", "cooked", "shell_cooked")        # food that is eaten soon, or lost
 TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
 WEEK = 14                           # what the great fire asks to have put by: a meal a day for two
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes

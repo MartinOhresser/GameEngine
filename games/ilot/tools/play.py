@@ -343,7 +343,8 @@ def crafts(p, recipe):
 
 
 # ------------------------------------------------------------------------------- what is carried
-KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1}
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+         "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
 
 
 def amount(p, kind):
@@ -453,6 +454,15 @@ def tool(p, name):
         p.broken += 1
         makes(p, name)
     return p.press(f"take_{name}", 2, 24)
+
+
+def in_hand(p, name):
+    """Anything one has, by the wheel."""
+    for _ in range(24):
+        if p.is_on(f"holds_{name}"):
+            return p
+        p.press("next_tool", 2, 6)
+    return p.fail(f"{name} does not come in the hand")
 
 
 def quarries(p, many):
@@ -714,7 +724,7 @@ def drinks(p):
                 p.press("use", 2, 20)
             return p
     while p.see("thirst.reserve.Reserve.amount") < 66 and p.see("gourd_water.reserve.Reserve.amount") >= 1:
-        p.press("consume", 2, 90)
+        in_hand(p, "gourd").press("act", 2, 90)
     return p
 
 
@@ -876,7 +886,7 @@ def catches(p, fish):
         p.wait(30)
         if amount(p, "fish") >= fish:
             return p
-        p.press("home", 2, 60)
+        p.press("cancel", 2, 60)
     return p.fail("no fish")
 
 
@@ -987,7 +997,7 @@ def rescues(p):
 def rows_home(p):
     """Back to the beach by the camp: the player gets off, she follows, and they say what comes next."""
     p.wait(200)
-    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("home")
+    rows(p, 20, 27, 1, "boat.boat3d.Hull.aground").wait(120).press("cancel")
     p.until("walker.ride3d.Rider.stage", lambda stage: stage == 0).on("landed").wait(200)
     for _ in range(4):  # the eyes follow her up the beach
         p.look(*p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))).wait(60)
