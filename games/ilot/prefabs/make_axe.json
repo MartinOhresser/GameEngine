@@ -14,7 +14,11 @@
       "text": "make.axe.line",
       "state": 1,
       "action": "axe_made",
-      "gives": "axe"
+      "closes": true,
+      "gives": "axe",
+      "ticks": 288,
+      "started_action": "craft_axe_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [

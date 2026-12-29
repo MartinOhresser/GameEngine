@@ -47,18 +47,20 @@ BEFORE, AFTER, SEVERAL, UNFOLDING = range(11, 15)
 
 def recipe(name, category, needs=(), words=None, line=None, picture=0, order=0, book="book", state=0,
            after=None, unlock=None, action=None, left=None, closes=False, refused="book_refused",
-           gives=None, amount=None, done_by=None):
+           gives=None, amount=None, done_by=None, ticks=None, started=None, stopped=None):
     """The prefab of one recipe: itself (it answers to its name, for the ones it opens) and a part for
     each thing it asks for, as (resource, amount, picture) or (resource, amount, picture, True) for what
     is needed and kept, or "later" in its place for what is only told (a site asks for it). words and line are its name and what is said of it; state 1: known from the
     start; after names the recipe that opens it; action is what making it does; gives is the resource it
     puts in stock (amount of it, 1; refused while there is no room); done_by, the action that says a thing
-    only started by making it (a building) is there."""
+    only started by making it (a building) is there. ticks: how long making it takes (gamekit.crafting shows it), started and
+    stopped what is raised as it begins and when it is given up: what it takes is taken at the end."""
     made = {"book": book, "category": category, "order": order, "picture": picture,
             "refused_action": refused}
     for key, value in (("title", words), ("text", line), ("state", state or None), ("after", after),
                        ("unlock", unlock), ("action", action), ("left", left), ("closes", closes or None),
-                       ("gives", gives), ("gives_amount", amount), ("done_by", done_by)):
+                       ("gives", gives), ("gives_amount", amount), ("done_by", done_by), ("ticks", ticks),
+                       ("started_action", started), ("stopped_action", stopped)):
         if value is not None:
             made[key] = value
     parts = []

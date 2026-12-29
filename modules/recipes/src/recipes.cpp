@@ -384,13 +384,9 @@ void unfollow(Book& book) {
 }
 
 /// Takes what the recipe asks for and makes it, or starts it (done_by).
-void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, const Output& out) {
+void pay(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity,
+         const std::vector<ecs::Entity>& lines, const Output& out) {
     Recipe& recipe = *world.get<Recipe>(entity);
-    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
-    if (!can_make(world, recipe, lines, maker)) {
-        out.raise(recipe.refused_action);
-        return;
-    }
     for (const ecs::Entity line : lines) {
         const Ingredient& ingredient = *world.get<Ingredient>(line);
         reserve::Reserve* stock =
@@ -410,9 +406,65 @@ void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, 
     if (recipe.done_by == none && book.followed == entity.to_link()) {
         unfollow(book);
     }
+}
+
+/// Makes the recipe, or begins it when it takes time.
+void make(ecs::World& world, ecs::Entity maker, Book& book, ecs::Entity entity, const Output& out) {
+    Recipe& recipe = *world.get<Recipe>(entity);
+    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
+    if (!recipe_at(world, book.making).is_null() || !can_make(world, recipe, lines, maker)) {
+        out.raise(recipe.refused_action);
+        return;
+    }
+    if (recipe.ticks > 0U) {
+        book.making = entity.to_link();
+        recipe.elapsed = 0U;
+    } else {
+        pay(world, maker, book, entity, lines, out);
+    }
     if (recipe.closes && book.open) {
         book.open = false;
         out.raise(book.closed_action);
+    }
+}
+
+/// Gives up what is being made: nothing was taken yet.
+void give_up(ecs::World& world, Book& book, const Output& out) {
+    const ecs::Entity entity = recipe_at(world, book.making);
+    book.making = 0U;
+    if (entity.is_null()) {
+        return;
+    }
+    Recipe& recipe = *world.get<Recipe>(entity);
+    if (recipe.elapsed > 0U) { // (what has not begun yet has nothing to stop)
+        out.raise(recipe.stopped_action);
+    }
+    recipe.elapsed = 0U;
+}
+
+/// One tick more of what is being made.
+void work_on(ecs::World& world, ecs::Entity maker, Book& book, const Output& out) {
+    const ecs::Entity entity = recipe_at(world, book.making);
+    if (entity.is_null()) {
+        book.making = 0U;
+        return;
+    }
+    Recipe& recipe = *world.get<Recipe>(entity);
+    if (recipe.elapsed == 0U) {
+        out.raise(recipe.started_action);
+    }
+    recipe.elapsed += 1U;
+    if (recipe.elapsed <= recipe.ticks) {
+        return;
+    }
+    const std::vector<ecs::Entity> lines = ingredients_of(world, entity);
+    if (can_make(world, recipe, lines, maker)) {
+        book.making = 0U;
+        recipe.elapsed = recipe.ticks; // (until its action is heard: put_down)
+        pay(world, maker, book, entity, lines, out);
+    } else {
+        give_up(world, book, out);
+        out.raise(recipe.refused_action);
     }
 }
 
@@ -700,10 +752,14 @@ void watch(ecs::World& world, const Output& out) {
 void choose(ecs::World& world) {
     const Output out = output_of(world);
     for (const ecs::Entity maker : books(world)) {
-        if (!world.has<transform2d::Disabled>(maker)) {
-            step(world, maker, *world.get<Book>(maker), out);
-            unfold(world, *world.get<Book>(maker));
+        Book& book = *world.get<Book>(maker);
+        if (out.pressed(book.stop)) {
+            give_up(world, book, out);
         }
+        if (!world.has<transform2d::Disabled>(maker)) {
+            step(world, maker, book, out);
+        }
+        unfold(world, book); // (put away while it was closing, it goes on)
     }
 }
 
@@ -761,6 +817,30 @@ void show(ecs::World& world) {
                             page->categories.end() &&
                         (!tab.known || knows_some(world, tab.book, tab.category)));
     });
+}
+
+/// What was made on the tick before is not being made any more.
+void put_down(ecs::World& world) {
+    world.each<Recipe>([&](ecs::Entity entity, Recipe& recipe) {
+        if (recipe.elapsed == 0U) {
+            return;
+        }
+        bool made_now = false;
+        for (const ecs::Entity maker : books(world)) {
+            made_now = made_now || world.get<Book>(maker)->making == entity.to_link();
+        }
+        if (!made_now) {
+            recipe.elapsed = 0U;
+        }
+    });
+}
+
+void carry_on(ecs::World& world) {
+    const Output out = output_of(world);
+    put_down(world);
+    for (const ecs::Entity maker : books(world)) {
+        work_on(world, maker, *world.get<Book>(maker), out);
+    }
 }
 
 void deliver(ecs::World& world) {

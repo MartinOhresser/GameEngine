@@ -42,6 +42,9 @@ constexpr std::uint32_t unlock = 11;
 constexpr std::uint32_t closed = 12;
 constexpr std::uint32_t crafted = 13;
 constexpr std::uint32_t built = 14; // the thing a recipe only started is there
+constexpr std::uint32_t stop = 15;
+constexpr std::uint32_t started = 16;
+constexpr std::uint32_t stopped = 17;
 
 constexpr std::uint32_t wood = 0;
 constexpr std::uint32_t stone = 1;
@@ -74,7 +77,7 @@ struct Scene {
         CHECK(app.schedule().problems().empty());
         app.world().insert_resource(ge::app::ActionNames{
             {"open", "close", "craft", "follow", "unfollow", "next", "previous", "got", "refused",
-             "learnt", "ready", "unlock", "closed", "crafted", "built"}});
+             "learnt", "ready", "unlock", "closed", "crafted", "built", "stop", "started", "stopped"}});
         recipes::Book book;
         book.open_action = open;
         book.close_action = close;
@@ -87,6 +90,7 @@ struct Scene {
         book.ready_action = ready;
         book.closed_action = closed;
         book.crafted_action = crafted;
+        book.stop = stop;
         maker = spawn(book);
         stock(wood, 0.0F);
         stock(stone, 0.0F);
@@ -680,4 +684,125 @@ TEST_CASE("recipes: an ingredient may ask for a weighted sum, which is not taken
     CHECK(scene.of(scene.axe).times == 1U);
     CHECK(scene.amount(wood) == 3.0F); // the axe's own two, nothing for the sum
     CHECK(scene.amount(stone) == 0.0F);
+}
+
+namespace {
+
+constexpr std::uint32_t long_time = 30;
+
+/// The axe takes a while to make, and everything it takes is there.
+void takes_time(Scene& scene) {
+    recipes::Recipe& axe = scene.of(scene.axe);
+    axe.ticks = long_time;
+    axe.started_action = started;
+    axe.stopped_action = stopped;
+    axe.closes = true;
+    scene.have(wood, 3.0F);
+    scene.have(stone, 1.0F);
+    scene.press("open");
+}
+
+} // namespace
+
+TEST_CASE("recipes: what takes time is paid for and made at the end") {
+    Scene scene;
+    takes_time(scene);
+    CHECK(scene.press("craft", "started"));
+    CHECK(!scene.book().open);
+    CHECK(scene.book().making == scene.axe.to_link());
+    CHECK(scene.of(scene.axe).elapsed > 0U);
+    CHECK(scene.amount(wood) == 3.0F);
+    CHECK(scene.of(scene.axe).times == 0U);
+    std::uint32_t before = scene.of(scene.axe).elapsed;
+    bool there = false;
+    for (std::uint32_t i = 0; i < long_time && !there; ++i) {
+        scene.app.run_frames(1);
+        const std::uint32_t now = scene.of(scene.axe).elapsed;
+        CHECK((now == before + 1U || now == long_time));
+        before = now;
+        there = scene.book().making == 0U;
+    }
+    CHECK(there);
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.of(scene.axe).elapsed == long_time); // still shown as its action is raised
+    scene.app.run_frames(1);
+    CHECK(scene.of(scene.axe).elapsed == 0U);
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.amount(wood) == 1.0F);
+    CHECK(scene.amount(stone) == 0.0F);
+}
+
+TEST_CASE("recipes: given up on the way, nothing is lost and it may be made again") {
+    Scene scene;
+    takes_time(scene);
+    scene.press("craft");
+    CHECK(scene.press("stop", "stopped"));
+    CHECK(scene.book().making == 0U);
+    CHECK(scene.of(scene.axe).elapsed == 0U);
+    scene.app.run_frames(static_cast<int>(long_time) * 2);
+    CHECK(scene.amount(wood) == 3.0F);
+    CHECK(scene.amount(stone) == 1.0F);
+    CHECK(scene.of(scene.axe).times == 0U);
+    CHECK(!scene.press("stop", "stopped")); // nothing left to stop
+    scene.press("open");
+    CHECK(scene.press("craft", "started"));
+    scene.app.run_frames(static_cast<int>(long_time) + 2);
+    CHECK(scene.of(scene.axe).times == 1U);
+}
+
+TEST_CASE("recipes: one thing at a time, another is refused meanwhile") {
+    Scene scene;
+    takes_time(scene);
+    scene.have(wood, 9.0F);
+    scene.press("craft");
+    scene.press("open");
+    CHECK(scene.press("craft", "refused"));
+    CHECK(scene.book().making == scene.axe.to_link());
+    scene.app.run_frames(static_cast<int>(long_time));
+    CHECK(scene.of(scene.axe).times == 1U);
+    CHECK(scene.amount(wood) == 7.0F);
+}
+
+TEST_CASE("recipes: what it takes is gone before the end, it is refused and nothing is taken") {
+    Scene scene;
+    takes_time(scene);
+    scene.press("craft");
+    scene.have(stone, 0.0F);
+    bool refusal = false;
+    for (std::uint32_t i = 0; i < long_time + 2U; ++i) {
+        scene.app.run_frames(1);
+        refusal = refusal || scene.pressed("refused");
+    }
+    CHECK(refusal);
+    CHECK(scene.book().making == 0U);
+    CHECK(scene.of(scene.axe).times == 0U);
+    CHECK(scene.amount(wood) == 3.0F);
+}
+
+TEST_CASE("recipes: it waits while the game is paused") {
+    Scene scene;
+    takes_time(scene);
+    scene.press("craft");
+    const std::uint32_t at = scene.of(scene.axe).elapsed;
+    scene.app.world().resource<ge::app::Time>()->paused = true;
+    scene.app.run_frames(static_cast<int>(long_time) * 2);
+    CHECK(scene.of(scene.axe).elapsed == at);
+    scene.app.world().resource<ge::app::Time>()->paused = false;
+    scene.app.run_frames(static_cast<int>(long_time));
+    CHECK(scene.of(scene.axe).times == 1U);
+}
+
+TEST_CASE("recipes: a book put away while it closes and something is made ends both") {
+    Scene scene;
+    scene.book().opening = 0.2F;
+    takes_time(scene);
+    scene.app.run_frames(20);
+    scene.press("craft");
+    CHECK(scene.app.world().insert(scene.maker, transform2d::Disabled{}));
+    CHECK(scene.book().opened > 0.0F);
+    scene.app.run_frames(20);
+    CHECK(scene.book().opened == 0.0F);
+    CHECK(scene.of(scene.axe).elapsed > 0U);
+    CHECK(scene.press("stop", "stopped"));
+    CHECK(scene.of(scene.axe).elapsed == 0U);
 }

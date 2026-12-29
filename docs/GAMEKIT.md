@@ -80,6 +80,18 @@ made += kit.pause()
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
 - B ou le bouton Retour (Select) de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas ou les gâchettes changent de catégorie.
 - **En carnet ouvert** : `recipes.screen(..., paper=hud, sketches="hud_sketch")` remplace la page par deux pages de papier (celui d'un `hud.Hud`) : à gauche les recettes de la catégorie, une par ligne (six au plus) ; à droite la recette choisie, son croquis en grand et jusqu'à quatre matériaux ; les catégories sont des marque-pages. Il tient à la plus grande taille d'interface (120 %).
+- **Fabriquer prend du temps, sous les yeux du joueur** : `recipes.recipe(..., ticks=…, started="axe_starts", stopped="making_stopped")` fait durer une fabrication. **Rien n'est pris avant la fin** ; l'action `stop` du `recipes.Book` l'abandonne sans rien perdre, et rien d'autre ne se fabrique pendant ce temps. `gamekit.crafting` montre les deux mains au travail à partir d'une liste d'étapes, et donne la durée (`ticks`) à la recette :
+
+  ```python
+  from gamekit.crafting import Crafting, Held, Hold, InHand, Join, Raise, Shape, Tie
+  AXE = Crafting("craft_axe", recipe="make_axe", hands=HANDS, steps=[
+      Shape([Held("stone"), Held("rough_head"), Held("head")], InHand("striker", broken="striker_broken"), strikes=5),   # taillé par coups
+      Join(Held("stick", 0.9, "along"), "axe_in_hand", untied="axe_untied"), Tie(Held("rope", 0.5)), Raise(REST)])
+  prefabs["make_axe"] = recipes.recipe("make_axe", ..., ticks=AXE.ticks, started=AXE.started, stopped="making_stopped")
+  made += AXE.entities()
+  ```
+
+  `Shape` : un objet passe d'un état au suivant sous les coups, et ce qui frappe peut se casser (`how_many` à la suite) ; `Hold` : un objet qu'on apporte sans le tailler ; `Join` : un autre le rejoint ; `Tie` : on l'attache ; `Raise` : l'outil va prendre sa place dans la main. Chaque étape lève ce qui s'entend et se voit : `<nom>_strikes`, `_breaks`, `_joins`, `_ties` (sons, éclats, secousses). Arrêté, tout disparaît d'un coup. Exemple complet : `games/ilot/tools/crafts.py`.
   - Les images de `sketches` sont numérotées comme celles des recettes (`picture`) ; elles servent aussi, en petit, à la liste. Une recette inconnue est à peine esquissée, avec « ? » ; une recette faite est cochée.
   - Une recette se choisit par un clic, Entrée ou Sud, **pas en la survolant** (la souris en changerait en allant vers Fabriquer). Au clavier : descendre la liste, passer en dessous jusqu'à Fabriquer ou Suivre. La croix est pour la souris et le doigt.
   - Le papier est dessiné par script (`gamekit.paper`) : `hud.sheet(nom, largeur, hauteur)` donne la même feuille, à sa taille, à tout autre panneau.

@@ -2352,9 +2352,9 @@
       -0.191
      ],
      "max": [
-      0.253,
+      0.257,
       2.313,
-      0.323
+      0.325
      ],
      "sockets": [
       "bout",
@@ -2411,14 +2411,14 @@
       }
      ],
      "min": [
-      -0.049,
+      -0.054,
       -0.313,
       -0.167
      ],
      "max": [
-      0.25,
+      0.254,
       0.538,
-      0.306
+      0.308
      ],
      "sockets": [
       "grip"
@@ -2479,9 +2479,9 @@
       -0.106
      ],
      "max": [
-      0.251,
+      0.255,
       0.487,
-      0.318
+      0.321
      ],
      "sockets": [
       "grip"
@@ -2782,13 +2782,13 @@
      ],
      "min": [
       -0.65,
-      -0.177,
+      -0.169,
       -0.432
      ],
      "max": [
       1.65,
-      0.078,
-      0.043
+      0.086,
+      0.05
      ],
      "sockets": [
       "grip"
@@ -2814,12 +2814,12 @@
      ],
      "min": [
       -0.65,
-      -0.177,
-      -0.043
+      -0.169,
+      -0.05
      ],
      "max": [
       1.65,
-      0.078,
+      0.086,
       0.432
      ],
      "sockets": [
@@ -3525,7 +3525,7 @@
   },
   {
    "name": "etabli",
-   "about": "The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,\n    sawdust under it, the first boards leaning against it. 1.9 m long, the log's top at 0.86 m.",
+   "about": "The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,\n    sawdust under it, the first boards leaning against it. 0.7 m long, to the measure of the log one picks up, its top at 0.79 m.",
    "tags": [
     "age0",
     "camp",
@@ -3537,22 +3537,22 @@
      "files": [
       {
        "file": "etabli.glb",
-       "triangles": 1408
+       "triangles": 3318
       },
       {
        "file": "etabli.lod1.glb",
-       "triangles": 1330
+       "triangles": 2896
       }
      ],
      "min": [
-      -0.975,
+      -0.355,
       0.0,
-      -0.376
+      -0.299
      ],
      "max": [
-      0.895,
-      1.237,
-      0.535
+      0.355,
+      1.094,
+      0.352
      ],
      "sockets": [
       "travail"
@@ -3582,14 +3582,14 @@
       }
      ],
      "min": [
-      -0.78,
+      -0.29,
       0.0,
-      -0.371
+      -0.261
      ],
      "max": [
-      0.78,
-      0.873,
-      0.372
+      0.293,
+      0.805,
+      0.261
      ],
      "sockets": [
       "travail"
@@ -3613,14 +3613,14 @@
       }
      ],
      "min": [
-      -0.975,
-      0.615,
-      -0.143
+      -0.355,
+      0.631,
+      -0.09
      ],
      "max": [
-      0.895,
-      0.915,
-      0.143
+      0.355,
+      0.821,
+      0.09
      ],
      "sockets": []
     }
@@ -3679,9 +3679,9 @@
       -0.471
      ],
      "max": [
-      0.246,
+      0.253,
       0.347,
-      0.316
+      0.32
      ],
      "sockets": [
       "grip"
@@ -3737,14 +3737,14 @@
       }
      ],
      "min": [
-      -0.048,
+      -0.053,
       -0.313,
       -0.236
      ],
      "max": [
-      0.252,
+      0.256,
       0.561,
-      0.314
+      0.317
      ],
      "sockets": [
       "grip"
@@ -4460,6 +4460,781 @@
    ]
   },
   {
+   "name": "grosse_pierre",
+   "about": "A big pale stone, 0.38 m long: picked up by hand near the rocks, the head of a pick, or the blade of a saw, is in it.\n    Held at 0.67.",
+   "tags": [
+    "age0",
+    "pierre",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "grosse_pierre_a.glb",
+       "triangles": 28
+      }
+     ],
+     "min": [
+      -0.164,
+      0.0,
+      -0.102
+     ],
+     "max": [
+      0.164,
+      0.219,
+      0.102
+     ],
+     "sockets": [
+      "grip"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "grosse_pierre_b.glb",
+       "triangles": 30
+      }
+     ],
+     "min": [
+      -0.146,
+      0.0,
+      -0.099
+     ],
+     "max": [
+      0.146,
+      0.214,
+      0.099
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_grosses_pierres",
+   "about": "Big stones put by, in three sizes: a (2), b (4), c (7).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_a.glb",
+       "triangles": 70
+      }
+     ],
+     "min": [
+      -0.33,
+      0.0,
+      -0.124
+     ],
+     "max": [
+      0.312,
+      0.218,
+      0.147
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_b.glb",
+       "triangles": 124
+      }
+     ],
+     "min": [
+      -0.307,
+      0.0,
+      -0.424
+     ],
+     "max": [
+      0.325,
+      0.227,
+      0.393
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_c.glb",
+       "triangles": 228
+      }
+     ],
+     "min": [
+      -0.454,
+      0.0,
+      -0.404
+     ],
+     "max": [
+      0.349,
+      0.378,
+      0.392
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette_ebauche",
+   "about": "The stone of the hatchet at its first strokes: still round, flint bare at the edge to be.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette_ebauche.glb",
+       "triangles": 46
+      }
+     ],
+     "min": [
+      -0.116,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.116,
+      0.087,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette_a_moitie",
+   "about": "The head of the hatchet half knapped: its shape shows, flint bare over the front.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette_a_moitie.glb",
+       "triangles": 46
+      }
+     ],
+     "min": [
+      -0.117,
+      0.0,
+      -0.082
+     ],
+     "max": [
+      0.117,
+      0.074,
+      0.082
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette",
+   "about": "The finished head of the hatchet: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette.glb",
+       "triangles": 50
+      }
+     ],
+     "min": [
+      -0.121,
+      0.0,
+      -0.09
+     ],
+     "max": [
+      0.121,
+      0.064,
+      0.09
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche_ebauche",
+   "about": "The big stone at the first strokes of a pick head: longer than thick, flint bare at both ends.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche_ebauche.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.191,
+      0.0,
+      -0.081
+     ],
+     "max": [
+      0.191,
+      0.15,
+      0.081
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche_a_moitie",
+   "about": "The head of the pick half knapped, the first small stone broken on it.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche_a_moitie.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.208,
+      0.0,
+      -0.058
+     ],
+     "max": [
+      0.208,
+      0.103,
+      0.058
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche",
+   "about": "The finished head of the pick: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.23,
+      0.0,
+      -0.055
+     ],
+     "max": [
+      0.23,
+      0.062,
+      0.055
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie_ebauche",
+   "about": "The big stone at the first strokes of the saw blade: longer than high, still thick, no teeth.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie_ebauche.glb",
+       "triangles": 140
+      }
+     ],
+     "min": [
+      -0.205,
+      0.0,
+      -0.086
+     ],
+     "max": [
+      0.205,
+      0.142,
+      0.086
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie_a_moitie",
+   "about": "The blade half knapped: thin, and toothed over half of its length.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie_a_moitie.glb",
+       "triangles": 182
+      }
+     ],
+     "min": [
+      -0.265,
+      0.0,
+      -0.042
+     ],
+     "max": [
+      0.265,
+      0.037,
+      0.042
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie",
+   "about": "The finished blade of the saw: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie.glb",
+       "triangles": 174
+      }
+     ],
+     "min": [
+      -0.266,
+      0.0,
+      -0.034
+     ],
+     "max": [
+      0.266,
+      0.011,
+      0.034
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur",
+   "about": "The small hard stone that knaps the other, 0.15 m long, lying down.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur.glb",
+       "triangles": 80
+      }
+     ],
+     "min": [
+      -0.069,
+      0.0,
+      -0.029
+     ],
+     "max": [
+      0.069,
+      0.057,
+      0.029
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_casse",
+   "about": "The same stone broken in two.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_casse.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -0.092,
+      0.0,
+      -0.037
+     ],
+     "max": [
+      0.092,
+      0.08,
+      0.037
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_vue",
+   "about": "The hammer stone in the player's closed right hand: its ends stick out above and below the fist.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_vue.glb",
+       "triangles": 608
+      }
+     ],
+     "min": [
+      -0.051,
+      -0.313,
+      -0.054
+     ],
+     "max": [
+      0.257,
+      0.187,
+      0.325
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_casse_vue",
+   "about": "The same hand just after the stone broke: its two halves coming apart.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_casse_vue.glb",
+       "triangles": 612
+      }
+     ],
+     "min": [
+      -0.085,
+      -0.313,
+      -0.061
+     ],
+     "max": [
+      0.257,
+      0.287,
+      0.325
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hachette_pierre_vue_nue",
+   "about": "The hatchet in hand, its head set on the haft and not yet bound: in the place of hachette_pierre_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hachette_pierre_vue_nue.glb",
+       "triangles": 1614
+      }
+     ],
+     "min": [
+      -0.054,
+      -0.313,
+      -0.167
+     ],
+     "max": [
+      0.254,
+      0.538,
+      0.308
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche_vue_nue",
+   "about": "The pick in hand, its head not yet bound: in the place of pioche_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche_vue_nue.glb",
+       "triangles": 1704
+      }
+     ],
+     "min": [
+      -0.053,
+      -0.313,
+      -0.236
+     ],
+     "max": [
+      0.256,
+      0.561,
+      0.317
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scie_vue_nue",
+   "about": "The saw in hand, frame and blade together, no cord yet to hold them tight: in the place of scie_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie_vue_nue.glb",
+       "triangles": 1286
+      }
+     ],
+     "min": [
+      -0.333,
+      -0.323,
+      -0.465
+     ],
+     "max": [
+      0.253,
+      0.335,
+      0.32
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet_vue_nue",
+   "about": "The mallet in hand, its head not yet bound: in the place of maillet_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet_vue_nue.glb",
+       "triangles": 1612
+      }
+     ],
+     "min": [
+      -0.076,
+      -0.333,
+      -0.106
+     ],
+     "max": [
+      0.255,
+      0.48,
+      0.321
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "canne_peche_vue_nue",
+   "about": "The rod in hand before its cords: no wrapped grip, no line, and so no float nor hook. In the place of\n    canne_peche_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "canne_peche_vue_nue.glb",
+       "triangles": 1240
+      }
+     ],
+     "min": [
+      -0.065,
+      -0.263,
+      -0.167
+     ],
+     "max": [
+      0.257,
+      2.301,
+      0.325
+     ],
+     "sockets": [
+      "bout",
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod_handle_nue",
+   "about": "The same for the rod the game holds, that of games/gestes3d: the bare cane and its empty reel. In the place\n    of rod_handle.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rod_handle_nue.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.065,
+      -0.263,
+      -0.049
+     ],
+     "max": [
+      0.253,
+      0.621,
+      0.323
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "main_porte",
+   "about": "A hand that carries, palm up: a the right one, b the left one. What it holds stands on it\n    (socket_palm), or lies across it (socket_across, its length from side to side).",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "main_porte_a.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.046,
+      -0.268,
+      -0.128
+     ],
+     "max": [
+      0.195,
+      0.01,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "grip",
+      "palm"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "main_porte_b.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.195,
+      -0.268,
+      -0.128
+     ],
+     "max": [
+      0.046,
+      0.01,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "grip",
+      "palm"
+     ]
+    }
+   ]
+  },
+  {
    "name": "roc",
    "about": "A rock of the shore to break with the hatchet for its stones, 1.25 m wide and 0.9 m high: a\n    pale crack says so from afar. Three states with the same origin: this one, 'roc_fendu' and\n    'roc_eclats'.",
    "tags": [
@@ -4778,14 +5553,14 @@
       }
      ],
      "min": [
-      -0.301,
+      -0.316,
       -0.445,
-      -0.104
+      -0.122
      ],
      "max": [
-      0.1,
+      0.118,
       0.206,
-      0.35
+      0.359
      ],
      "sockets": [
       "grip"

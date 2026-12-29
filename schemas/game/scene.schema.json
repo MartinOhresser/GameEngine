@@ -9143,6 +9143,15 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "stop": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "making": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
                   "selected": {
                     "type": "integer",
                     "minimum": 0
@@ -9258,6 +9267,26 @@
                     "type": "number"
                   },
                   "done_by": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "started_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stopped_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "elapsed": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

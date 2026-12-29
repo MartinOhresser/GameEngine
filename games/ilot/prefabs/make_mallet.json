@@ -14,7 +14,11 @@
       "text": "make.mallet.line",
       "after": "make_axe",
       "action": "mallet_made",
-      "gives": "mallet"
+      "closes": true,
+      "gives": "mallet",
+      "ticks": 172,
+      "started_action": "craft_mallet_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [

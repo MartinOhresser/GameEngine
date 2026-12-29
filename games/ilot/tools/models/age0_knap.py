@@ -228,8 +228,9 @@ def striker(g) -> Mesh:
     return pieces.hull(points * np.array(STRIKER) * g.uniform(0.9, 1.0, (len(points), 1))).shaded(g, 0.16)
 
 
-def halves(g) -> list:
-    """The two halves of the hammer stone after it has broken, pale where it split: [upper, lower]."""
+def halves(g, apart: bool = True) -> list:
+    """The two halves of the hammer stone after it has broken, pale where it split: [upper, lower]. apart: just come
+    off one another; else each where it was in the whole stone."""
     whole = pieces.icosphere(1.0, 1).vertices * np.array(STRIKER)
     whole = whole * g.uniform(0.9, 1.0, (len(whole), 1))
     out = []
@@ -241,7 +242,7 @@ def halves(g) -> list:
         piece = piece.painted(lambda c, n, side=side, outside=outside: (1.0, 1.0, 1.0) if n[1] * side < -0.6
                               else outside)
         piece.colors = np.clip(piece.face_colors() * g.uniform(0.9, 1.0, (len(piece.faces), 1)), 0, 1)
-        out.append(piece.at(T.translate(0.008 * side, 0.017 * side, 0), T.rotate_z(turn)))
+        out.append(piece.at(T.translate(0.008 * side, 0.017 * side, 0), T.rotate_z(turn)) if apart else piece)
     return out
 
 
@@ -273,7 +274,7 @@ def fist(v, name: str, stones: list, material: Material) -> Model:
     m = Model(name)
     for mesh in stones:
         m.child("outil").add(mesh.moved(0, FIST, 0), material)
-    for mesh, skin in hand(v.gen, STRIKER[0], FIST, thumb_to=100):
+    for mesh, skin in hand(v.gen, STRIKER[0] + 0.003, FIST, thumb_to=100):
         m.child("main").add(mesh, skin)
     m.socket("grip", T.translate(0, FIST, 0))
     return m
@@ -288,5 +289,5 @@ def percuteur_vue(v):
 @kit.model("percuteur_casse_vue", ground=None, seed=7501, tags=TAGS + ("outil", "vue_fps"))
 def percuteur_casse_vue(v):
     """The same hand just after the stone broke: its two halves coming apart."""
-    upper_half, lower_half = halves(v.gen)
-    return fist(v, "percuteur_casse_vue", [upper_half.at(T.translate(-0.035, 0.07, -0.03)), lower_half], CASSURE)
+    upper_half, lower_half = halves(v.gen, apart=False)     # the lower one has not moved in the fist
+    return fist(v, "percuteur_casse_vue", [upper_half.at(T.translate(-0.055, 0.1, -0.035)), lower_half], CASSURE)

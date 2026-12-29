@@ -350,6 +350,9 @@ def crafts(p, recipe):
     clicks(p, 236, 206)
     if recipe == "rope" and p.wait(6) and amount(p, recipe) <= had:
         p.fail("no rope is made")
+    lasts = int(p.see(f"make_{recipe}.recipes.Recipe.ticks") or 0)
+    if lasts:       # a tool is made before one's eyes, and the notebook closes by itself (crafts.py)
+        return off_the_page(p).wait(lasts + 12)
     return off_the_page(p).wait(12) if BOOK[recipe][3] else closes(p)
 
 

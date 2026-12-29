@@ -12,7 +12,7 @@
 
 namespace ge::mod::recipes {
 
-/// Whoever makes things from a book of recipes (the character, or the screen that serves it): what it pays with is the reserve.Reserve that serves this entity (its own, its owner's, else the game's). open_action opens the book and closes it, close_action only closes it; opened_action and closed_action follow (for a toggle.Toggle that pauses the game, a sound). While it is open: a Tab or next and previous change the category (with places above 0, a leaf holds that many recipes: next and previous turn the leaves of a category, leaf the one shown from 0 and leaves how many there are, then go on to the next category), a Slot (or the focus on its button) selects a recipe, craft makes the selected one, follow follows it instead. unfollow works open or closed. One recipe is followed at a time (followed; 0: none); it stops being followed once made (with done_by, once that action comes). ready is true while the followed one can be made, and ready_action is raised when that becomes so. crafted_action is raised as soon as something is made, learnt_action when a recipe becomes known. selected and followed are links to Recipes. With opening above 0, it takes that many seconds to open, even in a paused game, and half of it to close: opened goes from 0 to 1 and back, and nothing of the page shows before it is 1, but what shows the opening itself (a Show with when 14). There is one Book of each book (the oldest). A transform2d.Disabled Book ignores its actions.
+/// Whoever makes things from a book of recipes (the character, or the screen that serves it): what it pays with is the reserve.Reserve that serves this entity (its own, its owner's, else the game's). open_action opens the book and closes it, close_action only closes it; opened_action and closed_action follow (for a toggle.Toggle that pauses the game, a sound). While it is open: a Tab or next and previous change the category (with places above 0, a leaf holds that many recipes: next and previous turn the leaves of a category, leaf the one shown from 0 and leaves how many there are, then go on to the next category), a Slot (or the focus on its button) selects a recipe, craft makes the selected one, follow follows it instead. unfollow works open or closed. One recipe is followed at a time (followed; 0: none); it stops being followed once made (with done_by, once that action comes). ready is true while the followed one can be made, and ready_action is raised when that becomes so. crafted_action is raised as soon as something is made, learnt_action when a recipe becomes known. selected and followed are links to Recipes. With opening above 0, it takes that many seconds to open, even in a paused game, and half of it to close: opened goes from 0 to 1 and back, and nothing of the page shows before it is 1, but what shows the opening itself (a Show with when 14). making is a link to the Recipe that is being made, for one that takes time (Recipe.ticks; 0: none): nothing else can be made meanwhile, and stop, open or closed, gives it up with nothing lost. There is one Book of each book (the oldest). A transform2d.Disabled Book ignores its actions, but for stop, ends its closing and carries on with what is being made: it can be put away meanwhile.
 struct Book {
     std::uint32_t book = 0U;
     std::uint32_t category = 0U;
@@ -29,6 +29,8 @@ struct Book {
     std::uint32_t crafted_action = 4294967295U;
     std::uint32_t learnt_action = 4294967295U;
     std::uint32_t ready_action = 4294967295U;
+    std::uint32_t stop = 4294967295U;
+    std::uint64_t making = 0ULL;
     std::uint64_t selected = 0ULL;
     std::uint64_t followed = 0ULL;
     bool ready = false;
@@ -54,6 +56,8 @@ struct Book {
         hasher.add(crafted_action);
         hasher.add(learnt_action);
         hasher.add(ready_action);
+        hasher.add(stop);
+        hasher.add(making);
         hasher.add(selected);
         hasher.add(followed);
         hasher.add(ready);
@@ -67,7 +71,7 @@ struct Book {
     [[nodiscard]] friend bool operator==(const Book&, const Book&) = default;
 };
 
-/// Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, gives gives_amount of gives to the reserve.Reserve that serves the maker (none: nothing is given; the room is counted before anything is taken, so a bag that only its own cost would empty still refuses), raises action once the game is not paused (what making it does besides: a gesture, open the choice of a place), and with closes closes the book. When it cannot be made (something missing, or no room for what it gives: max minus amount too small, or no Reserve of that kind), craft raises refused_action. With done_by, making it only starts it (a thing still to be placed and raised): it is counted as made when that action comes, and only then opens what comes after it; until then nothing has changed (given up or taken down half way, it is still known and followed, and may be started again). craftable (known, left, everything there and room), known and followed are written; while its book is closed only the followed recipe is counted (craftable of the others, and the have and enough of their lines, are as when it was last open).
+/// Something that can be made, in the book of the same number: a tool, a building, a dish, a spell to learn. Its category and order place it on the screen; title and text are its words, picture its frame in an atlas. state is 0 unknown (only guessed at on the screen), 1 known, 2 made. It becomes known when the recipe whose tag.Tag is after has been made (a chain: each thing made opens the next), or when the action unlock is raised; either may be left out, and a game starts with some known (state 1). It may be made left times (4294967295, the default: without end; 0: no more), times counts how many it was. What it asks for is said by its Ingredients. Making it takes them, gives gives_amount of gives to the reserve.Reserve that serves the maker (none: nothing is given; the room is counted before anything is taken, so a bag that only its own cost would empty still refuses), raises action once the game is not paused (what making it does besides: a gesture, open the choice of a place), and with closes closes the book. When it cannot be made (something missing, or no room for what it gives: max minus amount too small, or no Reserve of that kind), craft raises refused_action. With done_by, making it only starts it (a thing still to be placed and raised): it is counted as made when that action comes, and only then opens what comes after it; until then nothing has changed (given up or taken down half way, it is still known and followed, and may be started again). With ticks above 0, making it takes that many ticks of a game that is not paused: craft only begins it, and all of the above (what it takes, gives and raises) comes at the end, if everything is still there and there is still room (else refused_action). started_action is raised as it begins and stopped_action when it is given up (Book.stop) or refused at the end; elapsed goes from 1 to ticks meanwhile, stays there for the tick on which it is made (so that what is shown of the making gives way to what comes of it without a gap), and is 0 the rest of the time: a gauge, hands at work, a cue at a given tick can follow it. craftable (known, left, everything there and room), known and followed are written; while its book is closed only the followed recipe is counted (craftable of the others, and the have and enough of their lines, are as when it was last open).
 struct Recipe {
     std::uint32_t book = 0U;
     std::uint32_t category = 0U;
@@ -86,6 +90,10 @@ struct Recipe {
     std::uint32_t gives = 4294967295U;
     float gives_amount = 1.0F;
     std::uint32_t done_by = 4294967295U;
+    std::uint32_t ticks = 0U;
+    std::uint32_t started_action = 4294967295U;
+    std::uint32_t stopped_action = 4294967295U;
+    std::uint32_t elapsed = 0U;
     std::uint32_t pending = 0U;
     bool craftable = false;
     bool known = false;
@@ -109,6 +117,10 @@ struct Recipe {
         hasher.add(gives);
         hasher.add(gives_amount);
         hasher.add(done_by);
+        hasher.add(ticks);
+        hasher.add(started_action);
+        hasher.add(stopped_action);
+        hasher.add(elapsed);
         hasher.add(pending);
         hasher.add(craftable);
         hasher.add(known);
@@ -234,6 +246,10 @@ void learn(::ge::ecs::World& world);
 /// Counts what each ingredient has and needs, says what can be made, writes what the Shows show and hides the rest.
 /// Runs in FixedUpdate, even while paused.
 void show(::ge::ecs::World& world);
+
+/// Carries on what takes time to make, one tick more, and makes it at the end.
+/// Runs in FixedUpdate.
+void carry_on(::ge::ecs::World& world);
 
 /// Raises the action of what was made, once the game is not paused.
 /// Runs in FixedUpdate.

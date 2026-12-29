@@ -90,10 +90,12 @@ def open_hand(gen, side):
 @kit.model("hand_open", variants=2, ground=None, tags=("hand", "in_view"))
 def hand_open(v):
     """A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow
-    (socket_palm), or lies across it (socket_across, its length from side to side)."""
+    (socket_palm; socket_cup for what is round and just fits, between the thumb and the fingers), or lies across it
+    (socket_across, its length from side to side)."""
     m = Model("hand_open")
     put(m.child("hand"), open_hand(v.gen, 1 if v.index == 0 else -1))
     m.socket("palm", T.translate(0, -0.006, -0.012))
+    m.socket("cup", T.translate(0, 0.003, -0.012))
     m.socket("across", T.translate(0, -0.006, -0.02), T.rotate_y(math.pi / 2))
     return m
 
@@ -106,6 +108,7 @@ def hand_grip(v):
     put(m.child("hand"), hand(v.gen, 0.016, 0.0))
     m.socket("handle", T.identity())
     m.socket("hang", T.translate(0, -0.03, 0), T.rotate_x(math.pi / 2))
+    m.socket("along", T.translate(0, 0.2, 0), T.rotate_z(math.pi / 2))   # what lies along x, held upright by its lower part
     return m
 
 
@@ -145,8 +148,9 @@ def notebook(v):
         z, thick = 0.066 - k * 0.0215, 0.0113 - 0.0008 * abs(k - 2)
         flesh.append(pieces.sweep([(edge, -0.03, z), (edge + 0.04, -0.025, z - 0.006), (edge + 0.075, -0.019, z - 0.012),
                                    (edge + 0.1, -0.015, z - 0.016)], [thick * f for f in (1.1, 1.05, 0.95, 0.75)], sides=6))
-    flesh.append(pieces.sweep([(edge - 0.018, -0.012, 0.075), (edge - 0.016, 0.01, 0.052), (edge - 0.001, 0.029, 0.034),
-                               (edge + 0.025, 0.033, 0.018), (edge + 0.045, 0.031, 0.008)],
+    # round the edge of the cover and down onto the page, without going into either
+    flesh.append(pieces.sweep([(edge - 0.022, -0.012, 0.075), (edge - 0.029, 0.013, 0.052), (edge - 0.011, 0.041, 0.034),
+                               (edge + 0.022, 0.044, 0.018), (edge + 0.045, 0.040, 0.008)],
                               (0.023, 0.019, 0.0145, 0.013, 0.0095), sides=6))
     wrist, way = np.array((edge - 0.004, -0.026, 0.085)), np.array((-0.3, 0.0, 0.95))
     way /= np.linalg.norm(way)

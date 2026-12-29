@@ -54,6 +54,9 @@ HELD = {
     "dried": ("poisson_seche", 0.75), "shell": ("coquillage_b", 0.9), "shell_cooked": ("coquillage_cuit", 0.9),
     "coconut": ("noix_de_coco_a", 0.5), "coconut_open": ("coco_moitie", 0.5),
 }
+# What is round and small enough stands in the hollow of the hand; all the rest lies on a flat one, its thumb aside: no finger goes
+# through what is held (measured model by model, both hands).
+CUPPED = {"coco_moitie", "gourde"}
 TURNED = {"coco_moitie"}  # held by its grip in the right hand: it is not the same on the side of the thumb
 # Where the right hand, the one of the tools, rests with what is chosen: above what is carried, so that it is all seen.
 REST = {"x": 0.26, "y": -0.18, "z": -0.58, "yaw": 0, "pitch": 14, "roll": 0, "fov": 50}
@@ -63,8 +66,8 @@ IN_HAND = ["gourd", *FOODS, *MATERIALS]
 def resting():
     """The thing chosen, seen in the right hand for as long as it is the one held."""
     def shown(name, model, scale):
-        return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.InView": dict(REST), "model3d.Model": {"model": "hand_open_a"}},
-                      {"model3d.Held": {"model": model, "socket": "palm", "scale": scale, "shown": True, **({"grip": "grip"} if model in TURNED else {})}})
+        return entity(f"held_{name}", tag(f"held_{name}"), held(name), {"model3d.InView": dict(REST), "model3d.Model": {"model": "hand_open_a" if model in CUPPED else "main_porte_a"}},
+                      {"model3d.Held": {"model": model, "socket": "cup" if model in CUPPED else "palm", "scale": scale, "shown": True, **({"grip": "grip"} if model in TURNED else {})}})
 
     return [shown("gourd", "gourde", 0.6)] + [shown(kind, *HELD[kind]) for kind in (*FOODS, *MATERIALS)]
 
@@ -84,7 +87,7 @@ def _hand(actions):
 
 # The poses are those of games/gestes3d (docs/GESTES.md), mirrored: all of this is done with the left hand, for the right
 # one holds the tools.
-EATEN = Move("hand_eats", "hand_brings_food", "hand_open_b", [
+EATEN = Move("hand_eats", "hand_brings_food", "main_porte_b", [
     (0, dict(GONE, yaw=0, pitch=0, roll=0)), (16, dict(x=-0.1, y=-0.14, z=-0.5, pitch=10)),
     (28, dict(x=-0.02, y=-0.12, z=-0.36, pitch=26)), (38, dict(x=-0.05, y=-0.14, z=-0.46, pitch=12)),
     (50, dict(x=-0.02, y=-0.12, z=-0.36, pitch=26)), (60, dict(x=-0.06, y=-0.15, z=-0.46, pitch=8)), (80, dict(GONE, pitch=0))],
@@ -94,8 +97,8 @@ DRUNK = Move("hand_drinks", "drank_water", "gourde_vue", [
     (44, dict(y=-0.11, pitch=66)), (56, dict(y=-0.08, pitch=88)), (84, dict(GONE, pitch=0))], cues={30: "gulps"})
 NUT = Move("hand_nut", "drank_nut", "hand_open_b", [
     (0, dict(GONE, yaw=0, pitch=0, roll=0)), (18, dict(x=-0.08, y=-0.14, z=-0.5, pitch=14)), (32, dict(x=-0.02, y=-0.11, z=-0.38, pitch=48)),
-    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="palm", cues={30: "gulps"}, **_hand({"drank_nut": "coconut_open"}))
-PICKED = Move("hand_picks", "hand_picks_up", "hand_open_b", [
+    (58, dict(y=-0.09, pitch=60)), (84, dict(GONE, pitch=0))], socket="cup", cues={30: "gulps"}, **_hand({"drank_nut": "coconut_open"}))
+PICKED = Move("hand_picks", "hand_picks_up", "main_porte_b", [
     (0, dict(GONE, yaw=0, pitch=-20, roll=0)), (12, dict(x=-0.1, y=-0.31, z=-0.8, pitch=-34)),
     (28, dict(x=-0.1, y=-0.13, z=-0.54, pitch=12)), (36, dict(x=-0.11, y=-0.14, z=-0.52)), (54, dict(GONE, pitch=20))],
     socket="palm", held=(13, 54), **_hand(PICKS))

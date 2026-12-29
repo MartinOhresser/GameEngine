@@ -83,7 +83,7 @@ PICKED_UP = Move("picked_up", "picks_up", "hand_open_a", [        # son nom, l'a
 scene += moves([PICKED_UP]) + lowered([("lamp", "model3d.InView.y")], [PICKED_UP])
 ```
 
-- **Trois mains** (`games/gestes3d/tools/make_models.py`) : `hand_open_a` (la droite, paume en l'air), `hand_open_b` (la gauche), `hand_grip` (la droite fermée). Leurs prises : `palm` (posé dans le creux), `across` (en travers), `handle` (un manche), `hang` (ce qui pend). Un modèle qui a déjà sa main (une gourde) s'en passe : pas de `holds`.
+- **Trois mains** (`games/gestes3d/tools/make_models.py`) : `hand_open_a` (la droite, paume en l'air), `hand_open_b` (la gauche), `hand_grip` (la droite fermée). Îlot en a une quatrième, `main_porte_a` et `_b` (à plat, pouce écarté) : **pour tout ce qui est long, large ou gros, aucun doigt ne le traverse**. Leurs prises : `palm` (posé dans le creux ou sur la main à plat), `cup` (ce qui est rond et tient entre le pouce et les doigts), `across` (en travers), `handle` (un manche), `along` (un bâton tenu debout), `hang` (ce qui pend). Un modèle qui a déjà sa main (une gourde) s'en passe : pas de `holds`.
 - **La chose change avec l'action** : `holds={"eats_fish": "fish", "eats_coconut": "coconut"}`, puis `relays(["eats_fish", "eats_coconut"], "eats")` pour que les deux lancent le même geste. Une chose de plus à manger est une ligne de plus. Ce qu'on fabrique se montre de même : l'action `crafted`, levée en route, met l'outil fini dans la main.
 - **Deux mains** sont deux `Move` lancés par la même action.
 - **L'outil tenu s'efface** le temps du geste avec `lowered`. S'il est mené par un `bind.Bind`, donner les deux bouts de ce `Bind`, qui réécrirait le reste.

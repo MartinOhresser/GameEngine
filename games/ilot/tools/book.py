@@ -13,6 +13,7 @@ not been seen yet)."""
 
 import beginning
 from copies import MANY
+import crafts
 import ending
 import settle
 import stores
@@ -92,7 +93,7 @@ def prefabs(things):
         made.append({"schema_version": 1, "name": f"make_{name}", **recipes.recipe(
             f"make_{name}", category, kinds(name), words, f"{words}.line" if tool else f"{words}.words", list(SKETCHES).index(name), order, BOOK,
             0 if after or unlock else 1, f"make_{after}" if after else None, unlock,
-            **({"left": 1} if name in ONCE else {}),
+            **({"left": 1} if name in ONCE else {}), **(crafts.recipe(name) if name in crafts.MADE else {}),
             **({"action": f"{name}_made", **({"gives": MADE[name]} if MADE[name] else {})} if tool else {"action": f"plans_{name}", "closes": True}))})
     return made
 
@@ -105,7 +106,7 @@ def screen(kit, hud):
         name, parts = one.get("name"), one["components"]
         # The rest of the screen is put away under it, and comes back as it does after a pause.
         if name == f"{BOOK}_book_rules":
-            parts["recipes.Book"].update(opened_action="hud_off", closed_action="resume")
+            parts["recipes.Book"].update(opened_action="hud_off", closed_action="resume", stop=crafts.STOPS)
         elif name == f"{BOOK}_book":
             parts["toggle.Toggle"]["off"] = "resume"
     return made + [{"name": f"make_{name}", "prefab": f"make_{name}"} for name in RECIPES]
@@ -125,12 +126,15 @@ def found(at, crate):
 
 
 def at_hand():
-    """It opens when one is free to read: not while someone speaks, nor at the oars, nor with a line out."""
+    """It opens when one is free to read: not while someone speaks, nor at the oars, nor with a line out, nor while a
+    tool is being made."""
+    from hands import PHASES
+    MAKING = PHASES.index("making")
     phase = ("hands", "phase.Phase.current")
     return [
         flag("has_book", "got_book"), flag("hands_busy", "hands_taken", "hands_free"), flag("book_at_hand", "book_here", "book_away"),
-        *[entity(None, watch(*phase, "hands_taken", one, one, once=False)) for one in (3, 5)],
-        *[entity(None, watch(*phase, "hands_free", low, high, once=False)) for low, high in ((0, 2), (4, 4), (6, 6))],
+        *[entity(None, watch(*phase, "hands_taken", one, one, once=False)) for one in (3, 5, MAKING)],
+        *[entity(None, watch(*phase, "hands_free", low, high, once=False)) for low, high in ((0, 2), (4, 4), (6, MAKING - 1))],
         *[entity(None, press(start, "book_away")) for start in ("hold_still", "hands_taken")],
         entity(None, press("got_book", "book_here")),
         entity(None, press("let_go", "book_here"), while_on("has_book", False, "hands_busy", True)),
