@@ -53,7 +53,7 @@
     "fish.bar": "Sea bass, {value} g",
     "fish.merou": "Grouper, {value} g",
     "fish.thon": "Tuna, {value} g",
-    "help.quarry": "E: pick up, put by, take back   C: cut an axe (2 stones, 1 wood)   Tab: next thing   F: throw   Click: strike",
+    "help.quarry": "E: take, put by   C: cut an axe (2 stones, 1 wood)   Tab: change   F: throw   Click: strike",
     "do.pick_up": "Pick up",
     "do.store": "Put everything by",
     "do.takes_stone": "Take a stone",

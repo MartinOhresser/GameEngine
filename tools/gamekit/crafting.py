@@ -334,8 +334,8 @@ class Join:
 
 @dataclass
 class Tie:
-    """The left hand brings something and winds it round the thing made, turns times."""
-    what: Held
+    """The left hand brings something and winds it round the thing made, turns times (None: nothing is seen in it)."""
+    what: Held | None
     turns: int = 2
     every: int = 16
     wide: float = 0.035

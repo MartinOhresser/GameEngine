@@ -53,7 +53,7 @@
     "fish.bar": "Bar, {value} g",
     "fish.merou": "Mérou, {value} g",
     "fish.thon": "Thon, {value} g",
-    "help.quarry": "E : ramasser, ranger, reprendre   C : tailler une hache (2 pierres, 1 bois)   Tab : autre objet   F : jeter   Clic : frapper",
+    "help.quarry": "E : prendre, ranger   C : tailler une hache (2 pierres, 1 bois)   Tab : changer   F : jeter   Clic : frapper",
     "do.pick_up": "Ramasser",
     "do.store": "Tout ranger",
     "do.takes_stone": "Prendre une pierre",

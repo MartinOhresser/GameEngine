@@ -12,6 +12,7 @@ that comes before it. With --trips, each trip to a site is told. No library need
 
 import json
 import math
+import shutil
 import subprocess
 import sys
 import time
@@ -59,7 +60,9 @@ class Unreachable(SystemExit):
 class Player:
     """The game, played live by gerun --play: what is done is kept for the scenario. now is the tick reached."""
 
-    def __init__(self, gerun, name, comment):
+    def __init__(self, gerun, name, comment, since=FROM):
+        """since: the part of the age (WHOLE) that the play goes on with, from the play that was left before it."""
+        self.since = since
         self.gerun, self.name, self.comment = str(Path(gerun).resolve()), name, comment
         self.now, self.inputs, self.expect = 0, [], []
         self.stands = {}    # where what was built stands, by its name in the notebook
@@ -75,11 +78,13 @@ class Player:
         self.live = subprocess.Popen([self.gerun, str(GAME / "game.json"), "--play"], stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, encoding="utf-8")
         # The title first, then a new game, or the one that was left.
-        if FROM:
-            self.ask(f"take {self.left(FROM, 'save')}")
+        if since:
+            self.ask(f"take {self.left(since, 'save')}")
         self.wait(60).press("accept").until("walker.transform3d.Position.y", lambda y: True)
-        if FROM:
-            self.__dict__ |= json.loads(self.left(FROM, "json").read_text(encoding="utf-8"))
+        if since:
+            known = json.loads(self.left(since, "json").read_text(encoding="utf-8"))
+            del known["now"]        # (a scenario of its own counts its ticks from the title)
+            self.__dict__ |= known
             self.refused = set()
             self.wait(60)
 
@@ -269,8 +274,14 @@ class Player:
         made = {"schema_version": 1, "name": self.name, "ticks": self.now + 1}
         if self.now + 1 > SHORT:
             made["long"] = True
+        if self.since:
+            made["saved_game"] = f"saves/{self.since}.save"
         made.update(inputs=self.inputs, expect=self.expect)
         self.live.stdin.close()
+        if KEEPS and self.since:
+            kept = GAME / made["saved_game"]
+            kept.parent.mkdir(exist_ok=True)
+            shutil.copyfile(self.left(self.since, "save"), kept)
         if KEEPS:
             (SCENARIOS / f"{self.name}.json").write_text(
                 f"// {self.comment}\n// Written by tools/play.py, which played it.\n" + laid(made), encoding="utf-8",
@@ -1259,15 +1270,20 @@ def the_whole_age(gerun):
 
 PLAYED = {name: made for name, made in list(globals().items()) if name.startswith("the_")}
 
-if __name__ == "__main__":
+def all_of(played, script):
+    """Plays those whose name was asked for: each its own program, a few at once."""
     wanted = next((said for said in sys.argv[2:] if not said.startswith("--")), "")
-    chosen = [wanted] if wanted in PLAYED else [name for name in PLAYED if wanted in name]
+    chosen = [wanted] if wanted in played else [name for name in played if wanted in name]
     began = time.time()
-    if len(chosen) > 1:  # each its own program, a few at once
-        play = lambda name: subprocess.run([sys.executable, __file__, sys.argv[1], name, *(["--keep"] if KEEPS else [])]).returncode == 0
+    if len(chosen) > 1:
+        play = lambda name: subprocess.run([sys.executable, script, sys.argv[1], name, *(["--keep"] if KEEPS else [])]).returncode == 0
         with ThreadPoolExecutor(3) as several:
             good = list(several.map(play, chosen))
     else:
-        good = [PLAYED[name](sys.argv[1]) for name in chosen]
+        good = [played[name](sys.argv[1]) for name in chosen]
     print(f"{sum(good)} of {len(good)} played, {time.time() - began:.0f} s")
     sys.exit(0 if all(good) else 1)
+
+
+if __name__ == "__main__":
+    all_of(PLAYED, __file__)

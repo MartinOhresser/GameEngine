@@ -791,62 +791,7 @@
           "action": "axe_made_left_takes_4",
           "source": "axe_made_left",
           "field": "model3d.Held.shown",
-          "value": 1.0
-        }
-      }
-    },
-    {
-      "name": "axe_made_left_thing_3",
-      "components": {
-        "tag.Tag": {"tag": "axe_made_left_thing_3"},
-        "model3d.Held": {"model": "pebble", "scale": 0.3, "socket": "palm"}
-      }
-    },
-    {
-      "name": "axe_made_left_takes_4_model",
-      "components": {
-        "rules.OnAction": {
-          "action": "axe_made_left_takes_4",
-          "source": "axe_made_left",
-          "field": "model3d.Held.model",
-          "from": "axe_made_left_thing_3",
-          "from_field": "model3d.Held.model"
-        }
-      }
-    },
-    {
-      "name": "axe_made_left_takes_4_scale",
-      "components": {
-        "rules.OnAction": {
-          "action": "axe_made_left_takes_4",
-          "source": "axe_made_left",
-          "field": "model3d.Held.scale",
-          "from": "axe_made_left_thing_3",
-          "from_field": "model3d.Held.scale"
-        }
-      }
-    },
-    {
-      "name": "axe_made_left_takes_4_socket",
-      "components": {
-        "rules.OnAction": {
-          "action": "axe_made_left_takes_4",
-          "source": "axe_made_left",
-          "field": "model3d.Held.socket",
-          "from": "axe_made_left_thing_3",
-          "from_field": "model3d.Held.socket"
-        }
-      }
-    },
-    {
-      "name": "axe_made_left_takes_4_grip",
-      "components": {
-        "rules.OnAction": {
-          "action": "axe_made_left_takes_4",
-          "source": "axe_made_left",
-          "field": "model3d.Held.grip",
-          "from": "axe_made_left_thing_3",
-          "from_field": "model3d.Held.grip"
+          "value": 0.0
         }
       }
     },

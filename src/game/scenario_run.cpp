@@ -369,7 +369,12 @@ Outcome run_once(const Game& game, const ScenarioData& scenario,
                      [](const Check* a, const Check* b) { return a->at < b->at; });
 
     std::uint64_t done = 0;
-    app::MemoryStore store; // the scenario's own saved game, none at first
+    app::MemoryStore store; // the scenario's own saved game
+    if (!scenario.saved_game.empty()) {
+        const auto bytes = std::as_bytes(std::span(scenario.saved_game));
+        store.write({bytes.begin(), bytes.end()});
+        static_cast<void>(store.written()); // it is not this play that wrote it
+    }
     const auto run_until = [&](std::uint64_t tick) {
         while (true) {
             if (cut_at == done) {

@@ -84,6 +84,9 @@
         "type": "integer"
       }
     },
+    "saved_game": {
+      "type": "string"
+    },
     "expect": {
       "type": "array",
       "items": {

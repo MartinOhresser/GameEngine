@@ -26,7 +26,7 @@ SIZE = 0.67
 AXE = Crafting("axe_made", "make_axe", [
     Shape([Held("pebble", 2.0), Held("pebble", 1.7), Held("hatchet_head", 1.0)], Held("pebble", 0.8), strikes=4),
     Join(InHand("hatchet_haft", SIZE), "hatchet", SIZE, "hatchet_untied", meets=pose(0.02, 0.042, -0.637, 20, 78, -90)),
-    Tie(Held("pebble", 0.3), turns=2), Raise(pose(**AT_REST))],
+    Tie(None, turns=2), Raise(pose(**AT_REST))],
     Hands(scale=SIZE, raised=pose(0.03, 0.035, -0.53, pitch=22), struck=pose(-0.01, -0.09, -0.56, pitch=-8)))
 
 
@@ -147,10 +147,10 @@ def entities():
 SOUNDS = ["knap_1", "knap_2", "knock_1"]
 BINDINGS = {"make": {"key:c": 1}, "throws": {"key:f": 1}, "previous_tool": {"mouse:wheel": -1}}
 TEXTS = {
-    "fr": {"help.quarry": "E : ramasser, ranger, reprendre   C : tailler une hache (2 pierres, 1 bois)   Tab : autre objet   F : jeter   Clic : frapper",
+    "fr": {"help.quarry": "E : prendre, ranger   C : tailler une hache (2 pierres, 1 bois)   Tab : changer   F : jeter   Clic : frapper",
            "do.pick_up": "Ramasser", "do.store": "Tout ranger", "do.takes_stone": "Prendre une pierre", "do.takes_wood": "Prendre du bois",
            "hud.stored_stone": "Abri, pierre : {value}", "hud.stored_wood": "Abri, bois : {value}", "say.too_heavy": "Trop lourd.", "say.lacks": "Il manque de quoi la faire."},
-    "en": {"help.quarry": "E: pick up, put by, take back   C: cut an axe (2 stones, 1 wood)   Tab: next thing   F: throw   Click: strike",
+    "en": {"help.quarry": "E: take, put by   C: cut an axe (2 stones, 1 wood)   Tab: change   F: throw   Click: strike",
            "do.pick_up": "Pick up", "do.store": "Put everything by", "do.takes_stone": "Take a stone", "do.takes_wood": "Take wood",
            "hud.stored_stone": "Shed, stone: {value}", "hud.stored_wood": "Shed, wood: {value}", "say.too_heavy": "Too heavy.", "say.lacks": "Something is missing for it."},
 }
