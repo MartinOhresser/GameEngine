@@ -131,9 +131,9 @@ def talks():
 def for_her():
     """What goes with every cabin (story.families): one that is built while another stands is to spare, and may be Maelle's."""
     return [
-        entity(None, press("cabin_built", "cabin_to_spare"), while_on("has_cabin")), flag("cabin_spare", "cabin_to_spare", "cabin_left"),
-        entity(None, press("cabin_down", "cabin_left", 2)),
-        flag("cabin_hers", "cabin_is_hers", "cabin_left"), entity(None, press("cabin_down", "her_cabin_down"), while_on("cabin_hers")),
+        entity(None, press("cabin_built", "cabin_to_spare"), while_on("has_cabin")), flag("cabin_spare", "cabin_to_spare", "cabin_gone"),
+        entity(None, press("cabin_down", "cabin_gone", 2)),
+        flag("cabin_hers", "cabin_is_hers", "cabin_gone"), entity(None, press("cabin_down", "her_cabin_down"), while_on("cabin_hers")),
         *[entity(None, on("cabin_is_hers", "her_cabin", f"transform3d.{field}", 0, **{"from": "cabin", "from_field": f"transform3d.{field}"}))
           for field in ("Position.x", "Position.z", "Rotation.yaw")],
         entity(None, press("cabin_is_hers", "her_cabin_built", 2)),
