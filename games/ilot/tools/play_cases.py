@@ -9,8 +9,8 @@ there in the same way."""
 
 import sys
 
-from play import (FOOT, HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, makes, meets, off_the_page, picks, rows, rows_home, stored,
-                  stores_are, strikes, there, tool, turns_to)
+from play import (FOOT, HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, lays_log, makes, meets, off_the_page, picks, rows, rows_home,
+                  saws_log, stored, stores_are, strikes, there, tool, turns_to)
 
 HOUR, ON, AMOUNT = "turn.rules.Number.value", "toggle.Toggle.on", "reserve.Reserve.amount"
 CARRY, STATE = "maelle_way.jobs.Worker.carry", "maelle_way.jobs.Worker.state"
@@ -142,6 +142,34 @@ def the_rack_undone(gerun):
     asks(p, "wood")
     slowly(p, "stores_stores_wood.reserve.Reserve.amount", lambda wood: wood > had, 9000)
     return p.then(f"stores_stores_wood.reserve.Reserve.amount >= {had + 1}").written()
+
+
+def the_bench_given_back(gerun):
+    p = starts(gerun, "the_bench_given_back", "The workbench is taken apart with planks by it and a log on it: planks and log come back, and a part of what it took.", "houses")
+    fetches(p, "wood", 2)
+    saws_log(lays_log(p))
+    lays_log(p)
+    p.then(f"carried_plank.{AMOUNT} == 0").then(f"log_on_1.{ON} == true").then(f"bench_left_plank_1.{AMOUNT} == 3")
+    had = amount(p, "wood")
+    x, z = p.stands["bench"]        # (by its end: the log on it takes the blows from the front)
+    p.places["bench_end"] = {"x": x - 0.95, "z": z}
+    tool(p, "axe").go(x - 2.6, z, 0.3)
+    takes_apart(p, "bench_end", lambda: not p.is_on("has_bench"), 1.7, 0.4)
+    p.wait(10).then(f"carried_plank.{AMOUNT} == 3").then(f"carried_wood.{AMOUNT} >= {had + 1:g}")
+    return p.then(f"bench_left_wood_1.{AMOUNT} == 0").written()
+
+
+def the_rack_given_back(gerun):
+    p = starts(gerun, "the_rack_given_back", "The drying rack is taken apart with fish on it: they come back as they are, raw or dried.", "piles_up")
+    asks(p, "fish")
+    slowly(p, "on_rack_1.rules.Number.value", lambda many: many >= 3, 30000)
+    fish, dried = amount(p, "fish"), amount(p, "dried")
+    p.places["dryer"] = dict(zip("xz", p.stands["dryer"]))
+    takes_apart(p, "dryer", lambda: not p.is_on("has_dryer"), 2, 1)
+    p.wait(10)
+    if amount(p, "fish") + amount(p, "dried") < fish + dried + 3:
+        p.fail("fish were lost")
+    return p.then(f"carried_dried.{AMOUNT} == {amount(p, 'dried'):g}").then(f"carried_fish.{AMOUNT} == {amount(p, 'fish'):g}").then("on_rack_1.rules.Number.value == 0").written()
 
 
 def the_stores_undone(gerun):

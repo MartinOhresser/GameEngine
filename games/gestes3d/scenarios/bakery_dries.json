@@ -47,9 +47,9 @@
     {"at": 280, "check": "on_line.rules.Number.value == 1"},
     {"at": 300, "check": "on_line.rules.Number.value == 2"},
     {"at": 300, "check": "tray_wet_cloth.reserve.Reserve.amount == 0"},
-    {"at": 300, "check": "line_dry.reserve.Reserve.amount == 0"},
-    {"at": 480, "check": "line_dry.reserve.Reserve.amount == 1"},
-    {"at": 680, "check": "line_dry.reserve.Reserve.amount == 2"},
+    {"at": 300, "check": "line_done.reserve.Reserve.amount == 0"},
+    {"at": 480, "check": "line_done.reserve.Reserve.amount == 1"},
+    {"at": 680, "check": "line_done.reserve.Reserve.amount == 2"},
     "tray_dry_cloth.reserve.Reserve.amount == 2",
     "on_line.rules.Number.value == 0"
   ]

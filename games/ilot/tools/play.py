@@ -529,6 +529,30 @@ def quarries(p, many):
     return p
 
 
+def lays_log(p):
+    """A log on the workbench, the saw in hand."""
+    x, z = p.stands["bench"]
+    tool(p, "saw").go(x, z + 1.4, 0.3).look(x, ground(x, z) + 0.75, z).wait(4)     # (a new one may have to be made)
+    had = amount(p, "wood")
+    p.press("use", 2, 24)
+    return p if amount(p, "wood") < had else p.fail("the log is not laid on the bench")
+
+
+def saws_log(p):
+    """Stroke after stroke, while the button is held."""
+    cut = lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
+    p.set("act", 1)
+    for _ in range(80):
+        before = cut()
+        p.wait(8)
+        if cut() < before:
+            break
+    else:
+        p.fail("the log is not sawn")
+    p.set("act", 0)
+    return p.wait(20)
+
+
 def saws(p, many):
     """Logs into planks, at the workbench: three out of each, that is laid there and sawn."""
     x, z = p.stands["bench"]
@@ -538,21 +562,8 @@ def saws(p, many):
             if not amount(p, "wood"):       # no room for a log more
                 break
         while amount(p, "wood") and p.sawn < many:
-            tool(p, "saw").go(x, z + 1.4, 0.3).look(x, ground(x, z) + 0.75, z).wait(4)     # (a new one may have to be made)
-            had, cut = amount(p, "wood"), lambda: sum(p.see(f"log_cut_{one}.rules.Number.value") or 0 for one in (1, 2))
-            p.press("use", 2, 24)
-            if amount(p, "wood") >= had:
-                p.fail("the log is not laid on the bench")
-            p.set("act", 1)
-            for _ in range(80):         # (stroke after stroke, while the button is held)
-                before = cut()
-                p.wait(8)
-                if cut() < before:
-                    break
-            else:
-                p.fail("the log is not sawn")
-            p.set("act", 0)
-            p.wait(20)
+            lays_log(p)
+            saws_log(p)
             p.sawn += 3
         had = amount(p, "plank")
         p.go(x + 0.7, z + 1.5, 0.3).look(x + 0.85, ground(x, z) + 0.15, z).wait(12)

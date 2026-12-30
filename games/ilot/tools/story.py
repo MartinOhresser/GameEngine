@@ -449,6 +449,8 @@ def sawing():
         entity(None, add("planks_made", "bench_stock", AMOUNT, IN_A_LOG)), flag("bench_full", "bench_fills", "bench_empties"),
         entity(None, watch("bench_stock", AMOUNT, "bench_fills", 1, once=False)), entity(None, watch("bench_stock", AMOUNT, "bench_empties", -1, 0, once=False)),
         entity(None, press("bench_down", "bench_empties")), entity(None, press("bench_down", "bench_quit")),
+        # Taken apart, it gives back the log and the planks that lie there.
+        *stores.GOODS.gives_back("bench", "bench_down", {"plank": "bench_stock"}, {"wood": "log_on"}, kept=stores.KEPT),
     ]
 
 

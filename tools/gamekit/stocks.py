@@ -11,7 +11,7 @@ stands; and what comes back by itself where it lay. No inventory screen: things 
 What is carried answers to the name of its kind (brick), what is stored to stores_<kind>. Made of the module reserve (Reserve, Load,
 Stash), checkpoint (which place is the best one), renew (what comes back), interact3d and bind. See docs/GAMEKIT.md."""
 
-from .entities import AMOUNT, ON, bind, counts, entity, on, on_ground, tag, told_by, watch, while_on, xyz
+from .entities import AMOUNT, ON, add, bind, counts, entity, on, on_ground, press, tag, told_by, watch, while_on, xyz
 
 FLAT = ("transform2d.Position.x", "transform2d.Position.y")     # where something is on the board that workers walk (workers.py)
 
@@ -65,6 +65,25 @@ class Stocks:
     def some(self, kinds):
         """some_<kind>, while there is any in the common stock."""
         return [one for kind in kinds for one in told_by(f"some_{kind}", f"{self.stores_tag}_{kind}", AMOUNT, up=f"{kind}_in", down=f"{kind}_out")]
+
+    def gives_back(self, name, gone, stocks=None, flags=None, kept=None):
+        """What lies on something that is taken apart (the action gone) is not lost: it goes to who carries, as far as they have the
+        strength, and the rest to the common stock (kept: the kinds that keep there). stocks: {kind: the tag of the stock of it that
+        lies there, and goes with it}; flags: {kind: the flag that says that one lies there}."""
+        gives, rest, over = f"{name}_gives", f"{name}_leaves", f"{name}_is_cleared"
+        made = [entity(None, press(gone, gives, 1)), entity(None, press(gives, rest)), entity(None, press(rest, over))]
+        for kind in dict.fromkeys([*(stocks or {}), *(flags or {})]):
+            left = f"{name}_left_{kind}"       # as many as lie there; it is still known when they are gone
+            made += [entity(left, tag(left), {"reserve.Reserve": {"kind": kind, "amount": 0, "max": 9999, "fill": 0},
+                                              "reserve.Stash": {"carrier": self.carrier, "kind": kind, "take": gives}}),
+                     entity(None, on(over, left, AMOUNT, 0))]
+            if kind in (stocks or {}):
+                made.append(entity(None, bind(AMOUNT, AMOUNT, stocks[kind], left, copy=True)))
+            if kind in (flags or {}):
+                made.append(entity(None, add(gone, left, AMOUNT, 1), while_on(flags[kind])))
+            if kept is None or kind in kept:
+                made.append(entity(None, {"reserve.Stash": {"store": self.stores_tag, "carrier": left, "kind": kind, "put": rest}}))
+        return made
 
 
 # --------------------------------------------------------------------------------- how a heap looks

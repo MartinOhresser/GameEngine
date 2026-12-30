@@ -2,7 +2,13 @@
 {
   "schema_version": 1,
   "name": "line",
-  "components": {"transform3d.Position": {}, "transform3d.Rotation": {}},
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "line"},
+    "build3d.Site": {"stages": 1, "stage": 1, "built": true},
+    "build3d.Salvage": {"work": 1, "action": "line_down"}
+  },
   "parts": [
     {
       "name": "post_left",
@@ -150,14 +156,14 @@
       }
     },
     {
-      "name": "dry",
+      "name": "done",
       "components": {
         "tag.Tag": {"tag": "line_done_here"},
         "reserve.Reserve": {"kind": "hung_dry", "amount": 0, "max": 3, "fill": 0}
       }
     },
     {
-      "name": "hung",
+      "name": "raw",
       "components": {
         "tag.Tag": {"tag": "line_raw_here"},
         "reserve.Reserve": {"kind": "hung_wet", "amount": 0, "max": 0, "fill": 0}
@@ -178,12 +184,9 @@
         }
       }
     },
+    {"name": "turns", "components": {"production.Producer": {"recipe": "line_turns", "base": 1}}},
     {
-      "name": "wind_and_sun",
-      "components": {"production.Producer": {"recipe": "line_turns", "base": 1}}
-    },
-    {
-      "name": "unhooks_all",
+      "name": "takes_all",
       "components": {
         "reserve.Transfer": {"from": "hung_dry", "to": "dry_cloth"},
         "toggle.ActiveBy": {"toggle": "line_taking"},

@@ -324,11 +324,11 @@
       }
     },
     {
-      "name": "dry",
+      "name": "done",
       "components": {"tag.Tag": {"tag": "dry_here_3"}, "reserve.Reserve": {"kind": "dry", "amount": 0, "max": 5, "fill": 0}}
     },
     {
-      "name": "hung",
+      "name": "raw",
       "components": {
         "transform3d.Position": {},
         "tag.Tag": {"tag": "hung_here_3"},
@@ -357,9 +357,9 @@
         "transform2d.Disabled": {}
       }
     },
-    {"name": "wind_and_sun", "components": {"production.Producer": {"recipe": "drying", "base": 1}}},
+    {"name": "turns", "components": {"production.Producer": {"recipe": "drying", "base": 1}}},
     {
-      "name": "unhooks_all",
+      "name": "takes_all",
       "components": {
         "reserve.Transfer": {"from": "dry", "to": "dried"},
         "toggle.ActiveBy": {"toggle": "unhooking_3"},

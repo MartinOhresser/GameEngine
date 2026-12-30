@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
 from gamekit import workers  # noqa: E402
 from gamekit.crafting import Crafting, Held, Hands, InHand, Join, Raise, Shape, Tie, effects, pose  # noqa: E402
-from gamekit.entities import (AMOUNT, bind, entity, goes, held, on, on_ground, on_screen, press, rect, rgb, tag, text, track,  # noqa: E402
+from gamekit.entities import (AMOUNT, bind, entity, goes, held, on_ground, on_screen, press, rect, rgb, tag, text, track,  # noqa: E402
                               xyz)
 from gamekit.holding import AT_REST, Holding, edges, pressed_or_held, swung, wear  # noqa: E402
 from gamekit.recipes import recipe  # noqa: E402

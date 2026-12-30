@@ -14,8 +14,8 @@ import tasks
 from gamekit import stocks
 from gamekit.racks import Rack
 from gamekit.stocks import one_by_one, pile, stock
-from kit import add, bind, counts, entity, on, press, tag, total, watch, while_on, xyz
-from pieces import AMOUNT, GOODS, VALUE, drawn, flag, found, in_stage, modelled, number, piece, site, spend, stakes, taken
+from kit import bind, counts, entity, on, press, total, watch, while_on
+from pieces import AMOUNT, GOODS, VALUE, drawn, flag, found, in_stage, modelled, piece, site, stakes, taken
 
 STRONG, WITH_A_BACKPACK = 50, 70    # kilos one can carry
 CARRIED = ("wood", "stick", "plank", "stone", "big_stone", "leaf", "rope", "coconut", "fish", "dried", "shell",
@@ -156,7 +156,7 @@ def drying():
     return DRYING.rules("dryer_built", "dryer_down", brought=[
         entity(None, press("she_hung_one", "puts_fish")),
         *[entity(None, on("she_hung_one", "maelle_looks", axis, 0, **{"from": "hung_here", "from_field": axis})) for axis in (tasks.X, tasks.Z)],
-    ], taken=[entity(None, press("unhooked", "first_dried", 30))])
+    ], taken=[entity(None, press("unhooked", "first_dried", 30))]) + DRYING.gives_back(GOODS, "dryer_down", KEPT)
 
 
 # ---------------------------------------------------------------------- what comes back by itself

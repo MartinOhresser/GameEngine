@@ -235,6 +235,10 @@
       "line_takes",
       "line_counts",
       "line_down",
+      "line_gives",
+      "line_leaves",
+      "line_is_cleared",
+      "takes_apart",
       "got_dough",
       "got_wet_cloth",
       "line_refused"
@@ -459,6 +463,9 @@
       "line_ready",
       "line_done_here",
       "line_taking",
+      "line_left_wet_cloth",
+      "line_left_dry_cloth",
+      "oven",
       "raw_dough_1",
       "raw_dough_2"
     ],
@@ -486,10 +493,10 @@
       "dough",
       "heat",
       "wet_cloth",
+      "dry_cloth",
       "hung_wet",
       "hung_dry",
-      "bread",
-      "dry_cloth"
+      "bread"
     ],
     "group": ["walk"],
     "animation_set": ["adrift", "rises", "calls", "boards", "rides", "ashore", "mason"],
@@ -589,6 +596,7 @@
     "scenarios/a_wreck_is_taken_apart.json",
     "scenarios/bakery_bakes.json",
     "scenarios/bakery_dries.json",
+    "scenarios/bakery_is_taken_apart.json",
     "scenarios/hands_crafts.json",
     "scenarios/hands_drinks.json",
     "scenarios/hands_eats_coconut.json",

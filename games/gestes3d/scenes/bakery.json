@@ -1113,6 +1113,85 @@
       }
     },
     {
+      "components": {"rules.Press": {"start": "line_down", "action": "line_gives", "delay": 1, "ticks": 1}}
+    },
+    {
+      "components": {"rules.Press": {"start": "line_gives", "action": "line_leaves", "delay": 0, "ticks": 1}}
+    },
+    {
+      "components": {
+        "rules.Press": {"start": "line_leaves", "action": "line_is_cleared", "delay": 0, "ticks": 1}
+      }
+    },
+    {
+      "name": "line_left_wet_cloth",
+      "components": {
+        "tag.Tag": {"tag": "line_left_wet_cloth"},
+        "reserve.Reserve": {"kind": "wet_cloth", "amount": 0, "max": 9999, "fill": 0},
+        "reserve.Stash": {"carrier": "tray", "kind": "wet_cloth", "take": "line_gives"}
+      }
+    },
+    {
+      "components": {
+        "rules.OnAction": {
+          "action": "line_is_cleared",
+          "source": "line_left_wet_cloth",
+          "field": "reserve.Reserve.amount",
+          "value": 0
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "reserve.Reserve.amount",
+          "from": "line_raw_here",
+          "onto": "line_left_wet_cloth",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "line_left_dry_cloth",
+      "components": {
+        "tag.Tag": {"tag": "line_left_dry_cloth"},
+        "reserve.Reserve": {"kind": "dry_cloth", "amount": 0, "max": 9999, "fill": 0},
+        "reserve.Stash": {"carrier": "tray", "kind": "dry_cloth", "take": "line_gives"}
+      }
+    },
+    {
+      "components": {
+        "rules.OnAction": {
+          "action": "line_is_cleared",
+          "source": "line_left_dry_cloth",
+          "field": "reserve.Reserve.amount",
+          "value": 0
+        }
+      }
+    },
+    {
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "reserve.Reserve.amount",
+          "from": "line_done_here",
+          "onto": "line_left_dry_cloth",
+          "copy": true
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.OnAction": {"action": "takes_apart", "source": "oven", "field": "build3d.Salvage.effort", "value": 1}
+      }
+    },
+    {
+      "components": {
+        "rules.OnAction": {"action": "takes_apart", "source": "line", "field": "build3d.Salvage.effort", "value": 1}
+      }
+    },
+    {
       "name": "line_turns",
       "components": {"production.Recipe": {"recipe": "line_turns", "work": 6}}
     },
@@ -1135,6 +1214,7 @@
       "components": {"transform3d.Position": {"x": 3, "y": 0, "z": -2}}
     },
     {
+      "name": "dough_1",
       "components": {
         "transform3d.Position": {"x": 0, "y": 0, "z": 4.4},
         "terrain3d.OnGround": {"offset": 0.04},
@@ -1155,6 +1235,7 @@
       }
     },
     {
+      "name": "dough_2",
       "components": {
         "transform3d.Position": {"x": 0.1, "y": 0, "z": 3.4},
         "terrain3d.OnGround": {"offset": 0.04},
@@ -1175,6 +1256,7 @@
       }
     },
     {
+      "name": "dough_3",
       "components": {
         "transform3d.Position": {"x": 0, "y": 0, "z": 2.6},
         "terrain3d.OnGround": {"offset": 0.04},
@@ -1195,6 +1277,7 @@
       }
     },
     {
+      "name": "cloth_1",
       "components": {
         "transform3d.Position": {"x": 0, "y": 0, "z": 1.8},
         "terrain3d.OnGround": {"offset": 0.04},
@@ -1216,6 +1299,7 @@
       }
     },
     {
+      "name": "cloth_2",
       "components": {
         "transform3d.Position": {"x": 0, "y": 0, "z": 1},
         "terrain3d.OnGround": {"offset": 0.04},

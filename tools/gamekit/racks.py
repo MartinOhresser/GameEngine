@@ -14,8 +14,8 @@ a furnace. Two ways to go about it:
     prefab["parts"] += LINE.shown("wet_cloth", "cloth", LINE.along(0.3, 1.6)) + LINE.parts((0, 1.1, 0), "hang", "take_down")
     scene += LINE.rules("line_built", "line_down") + LINE.recipe()
 
-Both are written for one oven, one line: a copies.Family makes several. What lies in Places when they are taken apart (gone) is
-given back as it is, raw or ready, to whoever carries. Of the hands, they only read holds_<kind> (holding.py)."""
+Both are written for one oven, one line: a copies.Family makes several. What lies there when it is taken apart (gone) is
+given back as it is, raw or ready, to whoever carries (Rack.gives_back). Of the hands, they only read holds_<kind> (holding.py)."""
 
 import math
 from dataclasses import dataclass
@@ -167,12 +167,12 @@ class Rack:
             use("full", put, its["refused"], f"{name}_full", False, its["ready"], True),
             use(take, take, its["takes"], its["ready"]),
             # Put there, then ready: stocks of this one alone, as is what turns one into the other.
-            entity("dry", tag(its["done_here"]), {"reserve.Reserve": {"kind": self.done, "amount": 0, "max": self.many, "fill": 0}}),
-            entity("hung", *([PART] if brings else []), tag(its["raw_here"]), {
+            entity("done", tag(its["done_here"]), {"reserve.Reserve": {"kind": self.done, "amount": 0, "max": self.many, "fill": 0}}),
+            entity("raw", *([PART] if brings else []), tag(its["raw_here"]), {
                 "reserve.Reserve": {"kind": self.raw, "amount": 0, "max": 0, "fill": 0}, **({"jobs.Demand": {}} if brings else {}), **there}, *wears),
             entity("room", bind(AMOUNT, "reserve.Reserve.max", its["done_here"], its["raw_here"], high=self.many, out_low=self.many, out_high=0, rests=True), stands or {}),
-            entity("wind_and_sun", {"production.Producer": {"recipe": self.recipe_name, "base": 1}}),
-            entity("unhooks_all", {"reserve.Transfer": {"from": self.done, "to": self.gives}}, while_on(its["taking"]), {"transform2d.Disabled": {}}),
+            entity("turns", {"production.Producer": {"recipe": self.recipe_name, "base": 1}}),
+            entity("takes_all", {"reserve.Transfer": {"from": self.done, "to": self.gives}}, while_on(its["taking"]), {"transform2d.Disabled": {}}),
         ]
 
     def rules(self, built, gone, brought=(), taken=()):
@@ -202,6 +202,10 @@ class Rack:
             entity(None, press(gone, fills)), entity(None, on(gone, here, VALUE, 0)),
             entity(None, on(gone, its["ready"], "toggle.Toggle.on", 0)),
         ]
+
+    def gives_back(self, goods, gone, kept=None):
+        """Taken apart, it gives back what is on it, as it is (stocks.Stocks.gives_back)."""
+        return goods.gives_back(self.name, gone, {self.takes: self.words["raw_here"], self.gives: self.words["done_here"]}, kept=kept)
 
     def recipe(self):
         """How long it takes, the same for all its copies: once in the scene."""

@@ -62,7 +62,7 @@
     "hud.stored_wood": "Abri, bois : {value}",
     "say.too_heavy": "Trop lourd.",
     "say.lacks": "Il manque de quoi la faire.",
-    "help.bakery": "E : prendre, poser   Tab : changer ce qu'on tient   K : éteindre le four   L : le rallumer",
+    "help.bakery": "E : prendre, poser   Tab : changer ce qu'on tient   K : éteindre le four   L : le rallumer   X : tout démonter",
     "do.bake": "Mettre au four",
     "do.take_bread": "Prendre le pain",
     "do.hang": "Étendre le linge",

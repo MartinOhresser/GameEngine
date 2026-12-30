@@ -2,7 +2,13 @@
 {
   "schema_version": 1,
   "name": "oven",
-  "components": {"transform3d.Position": {}, "transform3d.Rotation": {}},
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "oven"},
+    "build3d.Site": {"stages": 1, "stage": 1, "built": true},
+    "build3d.Salvage": {"work": 1, "action": "oven_down"}
+  },
   "parts": [
     {
       "name": "hearth",

@@ -43,6 +43,7 @@
     {"action": "throws", "sources": {"key:f": 1}},
     {"action": "previous_tool", "sources": {"mouse:wheel": -1}},
     {"action": "lights", "sources": {"key:l": 1}},
-    {"action": "smothers", "sources": {"key:k": 1}}
+    {"action": "smothers", "sources": {"key:k": 1}},
+    {"action": "takes_apart", "sources": {"key:x": 1}}
   ]
 }

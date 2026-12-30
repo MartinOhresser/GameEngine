@@ -1377,7 +1377,8 @@ def of_the_kit(manifest):
                 own += [item for item in items if item not in own]
         manifest["prefabs"] += [one for one in ("prefabs/%s.json" % prefab["name"] for prefab in prefabs) if one not in manifest["prefabs"]]
         manifest["scenes"].append("scenes/%s.json" % name)
-    return manifest
+    manifest["scenarios"] = sorted("scenarios/" + name for name in os.listdir(os.path.join(GAME, "scenarios")))
+    return {**manifest, "start_scene": "jetty"}
 
 
 def main():
@@ -1409,8 +1410,6 @@ def main():
         {"action": action, "sources": sources} for action, sources in {**BINDINGS, **hands.BINDINGS, **{action: sources for place in PLACES for action, sources in place.BINDINGS.items()}}.items()]})
     for locale, entries in TEXTS.items():
         write("text/%s.json" % locale, {"schema_version": 1, "locale": locale, "entries": {**entries, **{key: words for place in PLACES for key, words in place.TEXTS[locale].items()}}})
-    scenarios = sorted("scenarios/" + f for f in os.listdir(os.path.join(GAME, "scenarios"))) \
-        if os.path.isdir(os.path.join(GAME, "scenarios")) else []
     write("game.json", of_the_kit({
         "schema_version": 1,
         "name": "gestes3d",
@@ -1441,8 +1440,6 @@ def main():
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
         "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json",
                    "scenes/cove.json", "scenes/hands.json"],
-        "scenarios": scenarios,
-        "start_scene": "jetty",
     }))
 
 
