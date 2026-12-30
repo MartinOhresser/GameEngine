@@ -11,11 +11,10 @@ import math
 import atmosphere
 import hands
 import maelle
-import make_island as isle
 import stores
 import tasks
 from days import DAYS
-from gamekit import skies
+from gamekit import bay, skies
 from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, modelled, number, on_ground, piece, site, stakes,
                     taken, wall)
@@ -116,7 +115,7 @@ def answer(start):
     raft is on the beach."""
     x, z = start
     raft_z = z - 32
-    far, near = isle.coast(raft_z) + 62, isle.coast(raft_z) + 1.0
+    far, near = bay.coast(raft_z) + 62, bay.coast(raft_z) + 1.0
     seen = ((X, x + 1.5), (Z, z - 4), (YAW, -40), ("fps3d.Look.pitch", 2))
     comes = track(None, X, "last_view", [(0, far), (1200, near)], let_go=False, again=False)
     lands = {"tween2d.Track": {**comes["tween2d.Track"], "end_action": "raft_lands"}}
@@ -172,14 +171,14 @@ def him():
 def welcome(start):
     """He steps down, walks up to the fire, and is talked to; then he is there for good."""
     z = start[1] - 21
-    spot = isle.coast(z, 6.5), z
+    spot = bay.coast(z, 6.5), z
 
     def clip(mood, animation, **more):
         return entity(None, {"animation3d.Clip": {"set": mood, "animation": animation, **more}})
 
     return [
         {"name": "basile", "prefab": "basile", "components": {
-            "transform3d.Position": xyz(isle.coast(start[1] - 32) + 62, 1, start[1] - 32)}},
+            "transform3d.Position": xyz(bay.coast(start[1] - 32) + 62, 1, start[1] - 32)}},
         entity("basile_spot", tag("basile_spot"), {"transform3d.Position": xyz(spot[0], 0, spot[1])}),
         clip("basile_waves", "appeler"), clip("basile_stands", "repos", fade=0.5),
         clip("basile_stands", "marche", priority=1, field=maelle.MOVING, min=0.25),
@@ -340,7 +339,7 @@ def gathering():
 def lapse(start):
     """The days go by before the house, then over the whole camp, seen from the beach; and the title that is given."""
     x, z = start
-    view = ((X, isle.coast(z - 27) - 1), (Y, 3.0), (Z, z - 27), (YAW, 162), ("fps3d.Look.pitch", -14))
+    view = ((X, bay.coast(z - 27) - 1), (Y, 3.0), (Z, z - 27), (YAW, 162), ("fps3d.Look.pitch", -14))
     return [
         *[entity(None, press("age_ends", then, wait)) for then, wait in (
             ("hold_still", 0), ("hold_still", 4), ("days_fly", 20), ("go_dark", 380), ("whole_camp", 445), ("go_light", 455),

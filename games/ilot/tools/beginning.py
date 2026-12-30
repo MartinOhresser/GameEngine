@@ -5,8 +5,8 @@ hull that shows how far it is.
 What the rest of the game reads: the stock `shell`, the actions `ate_shell_raw` and `eats_shell` for each one eaten (needs.py), and the
 flag has_planks."""
 
-import make_island as isle
 import settle
+from gamekit import bay
 from kit import add, bind, entity, press, rgb, tag, there_while, watch, while_on, xyz
 from pieces import (AMOUNT, VALUE, burst, flag, modelled, number, on_ground, piece, site, spend, taken, usable)
 
@@ -22,7 +22,7 @@ BOAT = {"plank": PLANKS, "rope": 1}
 # ---------------------------------------------------------------------------------- the first meal
 def pools():
     """The places of the handfuls, by name (story.places)."""
-    return {f"pool_{i + 1}": (isle.coast(z, 2.6), z) for i, z in enumerate(HANDFULS)}
+    return {f"pool_{i + 1}": (bay.coast(z, 2.6), z) for i, z in enumerate(HANDFULS)}
 
 
 def shellfish(name, model, scale, offset, lean):
@@ -50,7 +50,7 @@ def shore(at):
             *[lies(f"shell_{len(IN_ONE) * i + j + 1}", "shell_in_pool", (x + turn * right, z + turn * along), 97 * (i + 2 * j))
               for j, (right, along) in enumerate(IN_ONE)],
         ]
-    return made + [lies(f"shell_ashore_{i + 1}", "shell_ashore", (isle.coast(z, inland), z), 75 * i)
+    return made + [lies(f"shell_ashore_{i + 1}", "shell_ashore", (bay.coast(z, inland), z), 75 * i)
                    for i, (z, inland) in enumerate(ON_SAND)]
 
 

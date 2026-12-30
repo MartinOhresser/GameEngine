@@ -2,20 +2,13 @@
 with the hatchet, build with the mallet, fish, choose where to build. Assembled from the engine's gestures (docs/GESTES.md);
 two buttons do it all: E uses what is looked at, the left button works with what is held."""
 
-import importlib.util
-from pathlib import Path
-
-from kit import bind, entity, goes, held, on, on_screen, press, rect, rgb, tag, text, toggle, watch, while_on
-
-GESTURES = Path(__file__).resolve().parent.parent.parent / "gestes3d"
-_found = importlib.util.spec_from_file_location("gestures", GESTURES / "tools" / "make_assets.py")
-gestures = importlib.util.module_from_spec(_found)
-_found.loader.exec_module(gestures)
+from kit import AMOUNT, bind, entity, goes, held, on, press, rgb, tag, toggle, watch, while_on
 
 from copies import MANY  # noqa: E402
+from gamekit.fishing import Fishing, catch, gauge  # noqa: E402
 from gamekit.holding import TAP, Holding, edges, pressed_or_held, swung, wear  # noqa: E402
 from pieces import bounds, taken  # noqa: E402
-import sea  # noqa: E402 (it reads the gestures above)
+import sea  # noqa: E402
 
 FOV, HAND_FOV = 62, 50  # the camera's angle of view, and the one the hand is seen through
 TOOLS = ["axe", "pick", "mallet", "rod", "saw"]  # keys 1 to 5
@@ -38,8 +31,8 @@ WORDS = {   # said here until words_home.py says it
                   "{key:act}: break stone     {key:next_tool}: change"),
     "do.pick_up": ("Ramasser", "Pick up"),
 }
-# Held higher than in games/gestes3d, whose hand is cut by the bottom of the view.
-gestures.ROD["y"] = -0.42
+# Kinder than it could be: what lives there comes soon and gives time.
+FISHING = Fishing(at=(0.27, -0.42, 0.6), waits=(1.8, 5), window=0.9, feints=1, effort=(0.8, 1.2), splashes=True)
 NOTEBOOK = {"x": -0.18, "y": -0.12, "z": -0.55, "yaw": 14, "pitch": 52, "fov": HAND_FOV}
 # plan of book.py: what is drawn on the page of the notebook while one chooses its place
 DRAWN = {"cabin": "cabin", "shelter": "shelter", "house": "cabin", "beacon": "other", "fire": "other", "rainwater": "other", "dryer": "other", "bench": "other", "spit": "other"}
@@ -147,29 +140,6 @@ def dropping():
     ]
 
 
-def fishing():
-    """The rod of games/gestes3d, a little kinder: what lives there comes sooner and gives more time."""
-    made = [{"name": one["name"], "components": one["components"]} for one in gestures.named(gestures.fishing())]
-    parts = {one["name"]: one["components"] for one in made}
-    parts["caster"]["gesture.Charge"]["action"] = "act"
-    parts["catcher"]["tug.Tug"]["pull"] = "act"
-    parts["catcher"]["reaction.Cue"].update(press="act", wait_min=1.8, wait_max=5, window=0.9, feints=1)
-    parts["size_pulls"]["bind.Bind"].update(out_low=0.8, out_high=1.2)
-    drops = {"rate": 0, "gravity": 8, "end_size": 0.02, **rgb(0xDDF4F6, "end_")}
-    parts["float"]["particles3d.Emitter"] = {
-        "action": "splash", "burst": 26, "lifetime": 0.7, "speed": 2.4, "speed_spread": 1.2, "spread": 60, "size": 0.05,
-        **rgb(0xDDF4F6), **drops}
-    return made + [
-        entity("bite_splash", tag("bite_splash"), {
-            "transform3d.Position": {},
-            "particles3d.Emitter": {"action": "bite", "burst": 18, "lifetime": 0.6, "speed": 1.8, "speed_spread": 0.8,
-                                    "spread": 80, "size": 0.045, **rgb(0xFFFFFF), **drops}},
-            bind("transform3d.Position.x", "transform3d.Position.x", "float", copy=True)),
-        entity("bite_splash_z", bind("transform3d.Position.z", "transform3d.Position.z", "float", "bite_splash",
-                                     copy=True)),
-    ]
-
-
 # grams from and to, how often, how it pulls; the first age has only what comes near the shore
 SPECIES = [
     ("sardine", 10, 60, 180, 1.6, {"strength": 0.2, "yield": 0.7, "wander": 0.1, "stamina": 3}),
@@ -181,22 +151,9 @@ SPECIES = [
 
 
 def species():
-    """A species is data: how often it comes, how big, how it pulls, and its model shown when caught."""
-    made = []
-    for name, weight, low, high, scale, rival in SPECIES:
-        revealed = {"lottery.Reveal": {"draw": "catcher", "seconds": 2.6}}
-        made.append({"schema_version": 1, "name": name, "components": {
-            "lottery.Lot": {"set": "sea", "weight": weight, "low": low, "high": high, "skew": 1.8, "source": "fish",
-                            "field": "reserve.Reserve.amount", "give": 1},
-            "tug.Rival": rival,
-        }, "parts": [
-            entity("label", on_screen(0.5, 0.26), text(f"fish.{name}", 34, 0xFFF6DE), revealed,
-                   bind("lottery.Draw.last_amount", "text2d.Text.value", "catcher", copy=True, step=1)),
-            entity("body", {
-                "transform3d.Position": {},
-                "fps3d.Carried": {"eye": "eye", "x": 0, "y": -0.1, "z": 0.75, "yaw": 100},
-                "model3d.Model": {"model": name, "scale": scale}}, revealed)]})
-    return made
+    return [catch(name, weight, low, high, rival, ("fish", AMOUNT), [entity("body", {
+        "transform3d.Position": {}, "fps3d.Carried": {"eye": "eye", "x": 0, "y": -0.1, "z": 0.75, "yaw": 100},
+        "model3d.Model": {"model": name, "scale": scale}})]) for name, weight, low, high, scale, rival in SPECIES]
 
 
 def mallet():
@@ -353,28 +310,7 @@ def feel():
     ]
 
 
-def gauge():
-    """The line's gauge: a band that moves, a needle, what is won and what wears."""
-    wide, dy = 420.0, -118
-    along = {"out_low": -wide / 2, "out_high": wide / 2}
-    seen = {"toggle.ShownBy": {"toggle": "fight"}}
-    low = lambda up=0: on_screen(0.5, 1, 0, dy - up)
-    return [
-        entity("gauge_back", low(), rect(wide + 12, 32, 0x10181E, 150), seen),
-        entity("gauge_band", low(), rect(wide * 0.36, 22, 0x70CE8E, 220), seen,
-               bind("tug.Tug.center", "transform2d.Anchor.offset_x", "catcher", **along)),
-        entity("gauge_needle", low(), rect(6, 38, 0xFFFAEC), seen,
-               bind("tug.Tug.tension", "transform2d.Anchor.offset_x", "catcher", **along)),
-        entity("gauge_wear", low(), rect(wide + 20, 40, 0xEC4A36, 0, thickness=5), seen,
-               bind("tug.Tug.strain", "debug_draw.Rect.alpha", "catcher", out_high=255)),
-        entity("gauge_gain", low(32), rect(0, 7, 0xFFD678), seen,
-               bind("tug.Tug.progress", "debug_draw.Rect.width", "catcher", out_high=wide)),
-        entity("throw_gauge", on_screen(0.5, 0.5, 0, 46), rect(0, 6, 0xFFF6DE, 220),
-               bind("gesture.Charge.load", "debug_draw.Rect.width", "caster", out_high=150)),
-    ]
-
-
 def everything(start, yaw):
-    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(WEARS), *mallet(), *dropping(), *changing(), *fishing(), *building(), *choosing(), *crafting(), *feel(), *gauge()]
+    return [*player(start, yaw), *hatchet(), *pickaxe(), *wear(WEARS), *mallet(), *dropping(), *changing(), *FISHING.everything(), *building(), *choosing(), *crafting(), *feel(), *gauge()]
 
 

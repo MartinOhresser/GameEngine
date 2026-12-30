@@ -8,7 +8,7 @@ in sips."""
 import math
 
 import atmosphere
-import make_island as isle
+from gamekit import bay
 from gamekit.water import Basin
 from kit import bind, entity, flag, press, tag, watch, while_on, xyz
 from needs import FLASK
@@ -101,7 +101,7 @@ def gourd():
 def sea(start_z):
     """The edge of the sea, for who is thirsty and has found nothing better yet."""
     return [entity(f"sea_edge_{i + 1}", {
-        "transform3d.Position": xyz(isle.coast(start_z + along, -1.9), 0.05, start_z + along),
+        "transform3d.Position": xyz(bay.coast(start_z + along, -1.9), 0.05, start_z + along),
         "collision3d.Box": {"width": 4, "height": 0.1, "depth": 4},
         "interact3d.Usable": {"prompt": "do.drink", "action": "salty"}}, while_on("step_water"))
         for i, along in enumerate(SHORE)]

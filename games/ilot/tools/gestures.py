@@ -98,7 +98,7 @@ def _right():
     import hands
 
     ends = [(f"{tool}_y", made) for tool, made in (("axe", hands.hatchet()), ("pickaxe", hands.pickaxe()), ("mallet", hands.mallet()), ("saw", saw()))]
-    ends.append(("rod_hand_lifts", hands.fishing()))
+    ends.append(("rod_hand_lifts", hands.FISHING.everything()))
     return [(f"held_{name}", "model3d.InView.y", REST["y"]) for name in IN_HAND] + [
         (name, f"bind.Bind.{end}", next(one for one in made if one.get("name") == name)["components"]["bind.Bind"][end])
         for name, made in ends for end in ("out_low", "out_high")]

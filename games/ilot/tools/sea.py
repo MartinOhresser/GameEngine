@@ -1,5 +1,5 @@
 """The rescue at sea of games/ilot: the sign in the offing, the boat of the wreck pushed out, the way to the raft, Maelle
-who comes aboard, and the beach. The boat is the one of games/gestes3d (ride3d, boat3d, water3d: docs/GESTES.md),
+who comes aboard, and the beach. The boat is that of tools/gamekit/boat.py (docs/GESTES.md),
 Maelle's gestures are in maelle.py, what is said in words_sea.py, the steps in story.py.
 
 Her raft is there from the first morning. The page of the notebook that has the boat mended opens as one comes near the boat of
@@ -8,12 +8,11 @@ the wreck: boat_seen (book.RECIPES).
 Flags (toggles) of the story, that the screen reads too: sign_seen, boat_known, boat_ready, aboard, raft_reached, maelle_aboard,
 landed. rowing is on while the player sits in the boat, rows while their hands are free to row."""
 
-import make_island as isle
-
 import hands
 import maelle
 import tasks
-from kit import (bind, entity, flag, goes, on, press, rgb, tag, there_while, track, watch, while_on, xyz)
+from gamekit.boat import rider as seated, rowboat
+from kit import (bind, entity, flag, goes, on, press, tag, there_while, track, watch, while_on, xyz)
 
 # On the way from the beach to OFFING, before the gap in the reef: alone on the horizon, and half a minute from the shore.
 RAFT = (104.0, 37.0)
@@ -29,30 +28,11 @@ TO_BEACH = 90           # the yaw of who looks from the sea to the beach
 
 # --------------------------------------------------------------------------------------- the boat
 def boat():
-    """The boat of games/gestes3d, that is nowhere until it is mended, and that Maelle has a place in."""
-    made = hands.gestures.boat()
-    root = made["components"]
-    del root["bind.Bind"]  # its oars follow `rows`: they rest while someone talks
-    root |= there_while("boat_ready")
-    root["boat3d.Hull"].update(aground_action="aground")
-    root["boat3d.Oars"].update(stroke_action="stroke", beat_action="in_time", force=1.5, twist=68)
-    root["water3d.Wake"]["full_speed"] = 3.5
+    """It is nowhere until it is mended, and Maelle has a place in it. Its oars follow `rows`: they rest while someone talks."""
     # The lagoon that is seen from the beach: past it, a current brings the boat back.
-    root["boat3d.Within"] = {"x": 55, "z": 18, "radius": 88, "soft": 12, "limit_action": "turned_back"}
-    parts = []
-    for one in made["parts"]:
-        its = one["components"]
-        if one["name"] == "bench":
-            its = one["components"] = {"transform3d.Position": {}, "transform3d.Attach": {**xyz(), "yaw": 180, "around": False},
-                                       **maelle.boat_place()}
-        elif one["name"] == "boat_drawn":
-            its |= there_while("boat_ready")
-        elif one["name"] == "boat_board":
-            del its["bind.ShownWhen"]
-            its |= while_on("boat_ready", False, "rowing", True)
-        parts.append(one)
-    made["parts"] = parts
-    return made
+    lagoon = {"x": 55, "z": 18, "radius": 88, "soft": 12, "limit_action": "turned_back"}
+    return rowboat(lagoon, ((0.0, 0.0, 0.0), maelle.boat_place()), oars={"force": 1.5, "twist": 68}, full_speed=3.5, manned=False,
+                   there=there_while("boat_ready"), boards=while_on("boat_ready", False, "rowing", True))
 
 
 def launched(at):
@@ -81,10 +61,7 @@ def launched(at):
 
 def rider():
     """What the player needs to sit in it (hands.player)."""
-    return {"ride3d.Rider": {
-        "board": "board", "leave": "cancel", "seat": "boat", "range": 5, "sit": 0.05, "move_time": 0.7,
-        "turned": "fps3d.Look.yaw", "step_out": 3, "drop": 1.2, "seated_action": "boarded", "left_action": "ashore",
-        "refused_action": "too_deep"}}
+    return seated("cancel", 1.2, seated_action="boarded", left_action="ashore", refused_action="too_deep")
 
 
 # --------------------------------------------------------------------------------------- the sign

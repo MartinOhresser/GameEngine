@@ -1,5 +1,5 @@
-"""The land of games/ilot: the bay of games/ile3d, metre for metre, at the east end of an island six times as wide, with
-three others around it, each a bridge away. (games/ile3d keeps its own: make_island.py is only read here.)
+"""The land of games/ilot: the bay of tools/gamekit/bay.py, metre for metre, at the east end of an island six times as wide, with
+three others around it, each a bridge away.
 
 The bay is closed at first, by what one sees: a spur of cliffs that ends in the sea to the north and another to the south,
 the reef from one to the other, and between them, behind the hill, a jungle too thick to go through (THICKETS). That jungle
@@ -8,15 +8,19 @@ Scatter and disabling it takes it all away.
 
 World units are metres, x to the right, z towards the south; the sea is at height 0."""
 
+from pathlib import Path
+
 import numpy as np
 
-import make_island as isle
-from make_island import fbm, mound, smooth_max, ss
+from gamekit import bay, relief
+from gamekit.relief import clearing, disc, fbm, mound, smooth_max, square, ss, stand, to_line
 
+GAME = Path(__file__).resolve().parent.parent
 WIDE, DEEP = 750.0, 948.0           # metres, west to east and north to south
 CENTRE = (-135.0, 6.0)              # its numbers fall on those of the old grid: the bay is the same
 CELL = 3.0                          # metres a side of its squares: those of its table, for it to be light to draw
-STEP = isle.STEP
+STEP = bay.STEP
+BASALT = 0x7A6C70                   # what the stones of the shore are multiplied by, wet
 
 # What closes the bay, seen from above (x, z). The spurs, each from the hill to the sea; the jungle, from one to the other.
 NORTH = [(-30, -66), (8, -66), (38, -64), (62, -67), (88, -76)]
@@ -35,19 +39,6 @@ THICK = 9.0                         # metres from the middle of the jungle to it
 
 
 # ------------------------------------------------------------------------------------- distances
-def to_line(x, z, line):
-    """Metres to the nearest point of a line, and how far along it that is, 0 to 1."""
-    best, where, gone = np.full(np.shape(x), 1e9), np.zeros(np.shape(x)), 0.0
-    whole = sum(np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(line, line[1:]))
-    for (ax, az), (bx, bz) in zip(line, line[1:]):
-        length = np.hypot(bx - ax, bz - az)
-        t = np.clip(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / length ** 2, 0, 1)
-        far = np.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))
-        where = np.where(far < best, (gone + t * length) / whole, where)
-        best, gone = np.minimum(best, far), gone + length
-    return best, where
-
-
 def in_jungle(x, z):
     """Metres to the middle of the jungle that closes the bay, and how far along it, from north to south."""
     far, along = to_line(x, z, WEST)
@@ -65,10 +56,6 @@ def out_of_bay(x, z):
 
 
 # ------------------------------------------------------------------------------------- the relief
-def disc(x, z, cx, cz, r, stretch=1.0):
-    return r - np.hypot((x - cx) / stretch, z - cz)
-
-
 def shore_of(x, z):
     """Metres inland of the coast of all the islands but the bay (below 0 in the sea), about."""
     wx = x + 16 * fbm(x, z, 95, 111) + 5 * fbm(x, z, 30, 112)
@@ -123,7 +110,7 @@ def spurs(x, z):
 def heights(x, z):
     out = out_of_bay(x, z)
     share = ss(0, 26, out)
-    h = isle.heights(x, z) * (1 - share) + beyond(x, z) * share
+    h = bay.heights(x, z) * (1 - share) + beyond(x, z) * share
     # The reef goes from its old crest to the end of each spur.
     for line in (REEF_N, REEF_S):
         far, _ = to_line(x, z, line)
@@ -145,7 +132,7 @@ def meadow(x, z):
 def forest(x, z, h):
     """How thick the forest is, 0 to 1: that of the bay as it was; beyond, hills under trees and a wide meadow."""
     out = out_of_bay(x, z)
-    old = ss(4.0, 8.0, h) * ss(-0.75, -0.35, fbm(x, z, 40, 81)) * (1 - ss(62, 84, z))
+    old = bay.forest(x, z, h)
     new = ss(4.0, 7.0, h) * ss(-0.5, -0.1, fbm(x, z, 48, 181)) * (1 - meadow(x, z))
     near = in_jungle(x, z)[0]
     return np.clip(np.where(out < 0, old, new), 0, 1) * (near > THICK + np.where(out < 0, 4.5, -1))    # no pocket to be caught in, inside
@@ -158,15 +145,10 @@ def palms(x, z, h):
 
 
 # ---------------------------------------------------------------------------------- the grids and the scene
-OLD = isle.SIZE                     # what make_island.py sows stays where it sows it: over its own square,
+OLD = bay.SIZE                     # what bay.py sows stays where it sows it: over its own square,
 NEAR = 14.0                         # and no further than this many metres out of the bay
 THICKETS = {"thicket_north": (0.0, 0.27), "thicket_west": (0.27, 0.52), "thicket_hill": (0.52, 0.74), "thicket_south": (0.74, 1.0)}
 JUNGLE = {"jungle_a": 4, "jungle_b": 2, "jungle_c": 3, "jungle_d": 1}
-
-
-def square(centre, size, step, deep=None):
-    along = lambda size: np.arange(-size / 2, size / 2 + step / 2, step)
-    return np.meshgrid(centre[0] + along(size), centre[1] + along(deep or size))
 
 
 def outside_old(x, z):
@@ -185,7 +167,7 @@ def box_of(share):
 
 def crest(x, z):
     """Where rocks stand out of the surf: the old reef in front of the bay, and what ties it to the spurs."""
-    old = (np.abs(isle.past_reef(x, z)) < 9) & (out_of_bay(x, z) < 6) & (x > 90)
+    old = (np.abs(bay.past_reef(x, z)) < 9) & (out_of_bay(x, z) < 6) & (x > 90)
     new = np.minimum(to_line(x, z, REEF_N)[0], to_line(x, z, REEF_S)[0]) < 9
     return old | new
 
@@ -194,34 +176,34 @@ def make():
     """Writes the tables: the heights, and where things grow."""
     x, z = square(CENTRE, WIDE, STEP, DEEP)
     h = heights(x, z)
-    isle.grid(h, "heights", 2)
+    relief.grid(GAME, h, "heights", 2)
     away = out_of_bay(x, z) > NEAR
-    isle.grid(forest(x, z, h) * away, "forest_beyond", 1)
-    isle.grid(palms(x, z, h) * away, "palms_beyond", 1)
+    relief.grid(GAME, forest(x, z, h) * away, "forest_beyond", 1)
+    relief.grid(GAME, palms(x, z, h) * away, "palms_beyond", 1)
     x, z = square((0, 0), OLD, STEP)
     h = heights(x, z)
     near = out_of_bay(x, z) <= NEAR
     seen = in_jungle(x, z)[0] > THICK + VERGE
-    isle.grid(forest(x, z, h) * near * seen, "forest", 2)
-    isle.grid(palms(x, z, h) * near * seen, "palms", 2)
-    isle.grid(crest(x, z) * 1.0, "crest", 0)
-    isle.grid(near * 1.0, "wild", 0)
+    relief.grid(GAME, forest(x, z, h) * near * seen, "forest", 2)
+    relief.grid(GAME, palms(x, z, h) * near * seen, "palms", 2)
+    relief.grid(GAME, crest(x, z) * 1.0, "crest", 0)
+    relief.grid(GAME, near * 1.0, "wild", 0)
     x, z = square(CENTRE, WIDE, 2 * STEP, DEEP)
-    isle.grid(outside_old(x, z) * 1.0, "beyond", 0)
+    relief.grid(GAME, outside_old(x, z) * 1.0, "beyond", 0)
     for name, share in THICKETS.items():
         centre, size = box_of(share)
         x, z = square(centre, size, STEP)
         far, along = in_jungle(x, z)
-        isle.grid((far < THICK) * (along >= share[0] - 0.02) * (along <= share[1] + 0.02) * 1.0, name, 0)
+        relief.grid(GAME, (far < THICK) * (along >= share[0] - 0.02) * (along <= share[1] + 0.02) * 1.0, name, 0)
 
 
 GRIDS = ("heights", "forest", "palms", "forest_beyond", "palms_beyond", "crest", "wild", "beyond", *THICKETS)
 
 
 def nature():
-    """What make_island.py sows, over the land that is there now; then the same further away, and what closes the bay."""
+    """What bay.py sows, over the land that is there now; then the same further away, and what closes the bay."""
     made = []
-    for one in isle.nature():
+    for one in bay.nature():
         parts = one["components"]
         if parts.get("scatter3d.Clearing", {}).get("scatter") == "reef" and parts["scatter3d.Clearing"]["radius"] != 26:
             continue                # the crest has its own table here
@@ -237,27 +219,27 @@ def nature():
     rocks = {"rocher_grand_a": 1, "rocher_grand_b": 1, "rocher_grand_c": 1}
     small = {"rocher_a": 2, "rocher_b": 2, "rocher_c": 2, "rocher_d": 2}
     made += [
-        *isle.sow("forest_beyond", JUNGLE, grid="forest_beyond", spacing=7.0, jitter=0.9, scale_low=1.6, scale_high=2.5, offset=0.3,
+        *bay.sow("forest_beyond", JUNGLE, grid="forest_beyond", spacing=7.0, jitter=0.9, scale_low=1.6, scale_high=2.5, offset=0.3,
                   vary=0.5, lod=40, seed=12, **wide),
-        *isle.sow("palms_beyond", palm, grid="palms_beyond", spacing=11, jitter=1, density=0.6, scale_low=0.9, scale_high=1.5,
+        *bay.sow("palms_beyond", palm, grid="palms_beyond", spacing=11, jitter=1, density=0.6, scale_low=0.9, scale_high=1.5,
                   offset=-0.15, vary=0.5, lod=40, seed=13, **wide),
-        *isle.sow("shore_beyond", small | {"rocher_grand_a": 0.4}, grid="beyond", **{"from": -1.0}, to=0.3, spacing=6, jitter=1, clump=17,
+        *bay.sow("shore_beyond", small | {"rocher_grand_a": 0.4}, grid="beyond", **{"from": -1.0}, to=0.3, spacing=6, jitter=1, clump=17,
                   clump_share=0.4, scale_low=0.9, scale_high=1.9, offset=-0.12, red=118, green=106, blue=108, lean=0.8, vary=0.8,
                   reach=300, lod=40, seed=14, **wide),
-        *isle.sow("rocks_beyond", rocks, grid="beyond", **{"from": 5}, slope_from=32, spacing=11, jitter=1, density=0.4, scale_low=1.2,
+        *bay.sow("rocks_beyond", rocks, grid="beyond", **{"from": 5}, slope_from=32, spacing=11, jitter=1, density=0.4, scale_low=1.2,
                   scale_high=3.2, offset=-0.3, lean=0.7, red=150, green=140, blue=136, vary=0.6, lod=50, seed=16, **wide),
         # Great rocks where the reef comes to the spurs: a boat sees that it does not pass.
-        *[one for name, line, seed in (("gate_north", REEF_N, 17), ("gate_south", REEF_S, 18)) for one in isle.sow(
+        *[one for name, line, seed in (("gate_north", REEF_N, 17), ("gate_south", REEF_S, 18)) for one in bay.sow(
             name, rocks, at=tuple(np.mean(line, axis=0)), width=100, depth=110, grid="", **{"from": -2.6}, to=1.5, spacing=3.4, jitter=0.8,
             density=0.8, scale_low=0.9, scale_high=2.0, offset=-0.4, red=205, green=186, blue=178, lean=0.4, vary=0.8, lod=60, seed=seed)],
     ]
     for i, (name, share) in enumerate(THICKETS.items()):
         centre, size = box_of(share)
-        made += isle.sow(name, JUNGLE | {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid=name, at=centre, width=size,
+        made += bay.sow(name, JUNGLE | {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid=name, at=centre, width=size,
                          depth=size, spacing=2.6, jitter=0.35, scale_low=1.1, scale_high=1.6, offset=0.1, vary=0.6, lod=40, seed=70 + i)
     # No boulder hangs from the walls of the spurs.
     for ax, az, bx, bz in [(*a, *b) for line in (NORTH, SOUTH) for a, b in zip(line, line[1:])]:
-        made += [isle.clearing((round((ax + bx) / 2, 1), round((az + bz) / 2, 1)), 19, scatter=rocks_of)
+        made += [clearing((round((ax + bx) / 2, 1), round((az + bz) / 2, 1)), 19, scatter=rocks_of)
                  for rocks_of in ("hill_rocks", "hill_rocks_steep")]
     made += surf()
     for one in made:                # (a gate has no table)
@@ -283,8 +265,39 @@ def surf():
 
 
 def ground():
-    return {"name": "island", "components": {
-        "transform3d.Position": {"x": CENTRE[0], "z": CENTRE[1]},
-        "terrain3d.Terrain": {"width": WIDE, "depth": DEEP, "cell": CELL, "grid": "heights",
-                              "detail": 0.18, "detail_scale": 5, "noise_from": 1.9, "noise_full": 5},
-        "collision3d.Solid": {"friction": 6}}}
+    return relief.ground(WIDE, DEEP, CELL, CENTRE)
+
+
+# ------------------------------------------------------------------------------------- the castaway's beach
+def hearth(start):
+    """Where the fire of the camp burns."""
+    return start[0] - 2.8, start[1] - 18
+
+
+def camp(start):
+    """What is there from the first morning and stays, placed by hand around where the player wakes up, looking north. What can be
+    gathered is the story's."""
+    x, z = start
+    wreck, shelter = (bay.coast(z - 50, 5) + 1.0, z - 50), (x - 7.3, z - 19.5)
+    trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
+    rock = {"collision3d.Sphere": {"radius": 1.1}, "collision3d.Solid": {}}
+    ashore = lambda along, inland: (bay.coast(z + along, inland), z + along)
+    return [
+        stand("wreck", "epave", wreck, yaw=30, offset=-0.2),
+        stand("palm_behind", "palmier_c", (x - 11.5, z - 22), yaw=-60, scale=1.2, offset=-0.1, **trunk),
+        stand("crate_camp", "debris_a", (x - 3.9, z - 22), yaw=25),
+        stand("crate", "debris_a", ashore(-24, 1.5), yaw=60, lean=1),
+        stand("barrel", "debris_b", ashore(-14, 1.0), yaw=15, lean=1, scale=1.2),
+        stand("planks", "debris_c", ashore(-11, 2.0), yaw=80, lean=1, scale=1.3),
+        # Boulders between the camp and the wreck.
+        stand("boulder_1", "rocher_grand_a", ashore(-33, 6), yaw=30, scale=1.0, tint=BASALT, **rock),
+        stand("boulder_2", "rocher_grand_b", ashore(-27, 2.5), yaw=140, scale=0.8, tint=BASALT, **rock),
+        stand("boulder_3", "rocher_grand_c", ashore(-38, 8), yaw=250, scale=0.9, tint=BASALT, **rock),
+        clearing(hearth(start), 4.5), clearing(shelter, 4), clearing(wreck, 9, width=22, depth=11),
+        clearing((x, z), 3), clearing((x + 3.6, z - 7.5), 2.5),
+        # Nothing tall between the player and the view.
+        clearing((x - 2, z - 16), 0, width=16, depth=44, scatter="palms"),
+        clearing((x - 2, z - 16), 0, width=16, depth=44, scatter="young_palms"),
+        # Two tall palms frame the view.
+        stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk),
+    ]

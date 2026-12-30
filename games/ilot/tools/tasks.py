@@ -11,12 +11,9 @@ It waits for her when she falls behind.
 
 Flags that the screen reads too: may_task (she may be asked), task_back (she came back once)."""
 
-import json
-
 import land
-import make_island as isle
 import maelle
-from gamekit import workers
+from gamekit import relief, workers
 from gamekit.workers import flat
 from kit import add, bind, both, entity, on, press, tag, there_while, toggle, track, watch, while_on, xyz
 from pieces import AMOUNT, flag, on_ground
@@ -59,28 +56,15 @@ def mood(name):
 
 
 # ------------------------------------------------------------------------------- where one walks
-def grid(name):
-    text = (isle.GAME / "grids" / f"{name}.json").read_text(encoding="utf-8")
-    return json.loads("\n".join(line for line in text.splitlines() if not line.startswith("//")))["rows"]
-
-
-def read(rows, x, z, middle=(0, 0)):
-    """What a grid of the island, that lies around middle, says there."""
-    across, down = (x - middle[0]) / isle.STEP + (len(rows[0]) - 1) / 2, (z - middle[1]) / isle.STEP + (len(rows) - 1) / 2
-    i, j = int(across), int(down)
-    u, v = across - i, down - j
-    return (rows[j][i] * (1 - u) + rows[j][i + 1] * u) * (1 - v) + (rows[j + 1][i] * (1 - u) + rows[j + 1][i + 1] * u) * v
-
-
 def open_cells(solids):
     """The cells of the board one walks on, away from the palms and from what stands there (x, z, radius), by what they
     cost: the dry sand, then the edge of the sea. The sand is narrow: a cabin or two across it would close the way."""
-    heights, palms = grid("heights"), grid("palms")
+    heights, palms = relief.rows(land.GAME, "heights"), relief.rows(land.GAME, "palms")
 
     def is_open(x, z, low, high):
-        at = lambda right, along: read(heights, x + right, z + along, land.CENTRE)
+        at = lambda right, along: relief.read(heights, x + right, z + along, land.STEP, land.CENTRE)
         up, slope = at(0, 0), max(abs(at(0.5, 0) - at(-0.5, 0)), abs(at(0, 0.5) - at(0, -0.5)))
-        return low <= up <= high and slope <= STEEP and read(palms, x, z) <= WOODED and all(
+        return low <= up <= high and slope <= STEEP and relief.read(palms, x, z, land.STEP) <= WOODED and all(
             (x - ax) ** 2 + (z - az) ** 2 > (radius + 0.5) ** 2 for ax, az, radius in solids)
 
     def cells(low, high, first):
@@ -202,7 +186,7 @@ def solids(start, at):
     def places(entities, name):
         return [one["components"]["transform3d.Position"] for one in entities if (one.get("name") or "").startswith(name)]
 
-    return [*[(rock["x"], rock["z"], 0.9) for rock in places(isle.camp(start), "boulder_")],
+    return [*[(rock["x"], rock["z"], 0.9) for rock in places(land.camp(start), "boulder_")],
             *[(rock["x"], rock["z"], 0.7) for rock in places(rocks(start), "rock_")], (start[0] - 3.9, start[1] - 22, 0.6),
             (WORK["wood"][4][0] - 0.4, WORK["wood"][4][1], 0.4), (*WORK["pick"][4], 0.4)]
 

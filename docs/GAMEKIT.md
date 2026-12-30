@@ -126,6 +126,21 @@ Cinq autres donnent **le monde et le corps** : le temps qui passe, la lumière, 
 | `needs.py` | `Needs` : des jauges qui se vident, manger et boire, la vue qui se trouble, l'évanouissement ; `wakes`, `wakes_in` : où l'on se réveille ; `sack` : ce qu'on laisse en tombant |
 | `water.py` | `Flask` : une gourde, l'eau saine et l'eau sale ; `Basin` : un récupérateur de pluie |
 
+Deux autres donnent **des gestes entiers**, avec leur image ([GESTES.md](GESTES.md)) :
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `fishing.py` | `Fishing` : une canne en main, la ligne qu'on lance, la touche, la tension ; `catch` : le préfab d'une prise ; `gauge` : la jauge |
+| `boat.py` | `rowboat` : une barque où l'on monte et qu'on fait avancer coup par coup, avec une place sur le banc ; `rider` : ce qu'il faut au joueur pour s'y asseoir |
+
+Et trois **une terre** (ils demandent numpy, donc WSL sous Windows) :
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `relief.py` | des hauteurs qu'on additionne (`fbm`, `mound`, `ss`, `smooth_max`), les tables (`grid`, `rows`, `read`), le sol et ses couleurs (`ground`, `layer`), ce qu'on y pose (`stand`, `footprints`) et ce qu'on y sème (`sow`, `sow_slopes`, `clearing`) |
+| `bay.py` | une baie prête à jouer : plage, lagon, récif, collines et leur nature. `games/ile3d` la prend telle quelle, `games/ilot` au bout d'une île six fois plus large |
+| `trees.py` | `fellable_palm` : un palmier qu'on entaille, qui bascule et se casse en rondins |
+
 Pour **écrire les scénarios** d'un tel jeu, deux fichiers jouent à la place d'un joueur et notent ce qu'ils ont fait (voir [TESTING.md](TESTING.md)) :
 
 | Fichier | Ce qu'il donne |

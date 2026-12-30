@@ -4,8 +4,7 @@
     python3 games/ilot/tools/make_game.py             # needs numpy (WSL)
     python3 games/ilot/tools/make_game.py --sounds    # its sounds and its letters too
 
-The island is in land.py: the bay of games/ile3d at the end of a much larger one (its make_island.py is
-read here, so what grows there grows here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
+The island is in land.py: the bay of tools/gamekit/bay.py at the end of a much larger one; what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
 """
 
 import shutil
@@ -13,8 +12,7 @@ import sys
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parent.parent
-ISLAND = GAME.parent / "ile3d"
-sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
+sys.path.insert(0, str(GAME.parent.parent / "tools"))
 
 import atmosphere  # noqa: E402
 import days  # noqa: E402
@@ -27,14 +25,14 @@ import hands  # noqa: E402
 import hud  # noqa: E402
 import land  # noqa: E402
 import maelle  # noqa: E402
-import make_island as isle  # noqa: E402
 import needs as hunger  # noqa: E402
 import story  # noqa: E402
 import tasks  # noqa: E402
 import water  # noqa: E402
-from gamekit import fonts, skies, sounds, weather  # noqa: E402
+from gamekit import bay, fonts, skies, sounds, weather  # noqa: E402
 from kit import bind, entity, laid_out, one_line_each, press, tag, there_while, while_on  # noqa: E402
 
+LENDERS = [GAME.parent / "ile3d", GAME.parent / "gestes3d"]     # the games whose models are copied, for those this one has not
 HEADER = "// Written by tools/make_game.py: change it there.\n"
 START_Z = 34.0
 YAW = -9  # north, a little east, as the concept looks
@@ -83,14 +81,8 @@ def sea():
 
 
 def camp(start):
-    """What is there and stays: the wreck, the shelter, the trees that frame the view, the boulders. What can be
-    gathered is the story's."""
-    taken = {"shelter", "fire", "log", "coconut", "coconut_far", "rope", "palm_near"}
-    x, z = start
-    trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
-    # Nobody walked here before the player.
-    made = [one for one in isle.camp(start) if one.get("name") not in taken and not one.get("name", "").startswith("step_")] + [
-        isle.stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk)]
+    """What is there and stays (land.camp), and what it answers to the hatchet and to the hand."""
+    made = land.camp(start)
     for one in made:
         if one.get("name") in ("palm_near", "palm_behind"):
             one["components"].update(answers("too_big"))
@@ -135,12 +127,12 @@ def nature():
 
 def heard(start, storms=False):
     """The sea, the leaves, the birds and the insects; the storm changes them (atmosphere.py)."""
-    shore = (isle.coast(start[1] - 18), start[1] - 18)
+    shore = (bay.coast(start[1] - 18), start[1] - 18)
     jungle = (start[0] - 60, start[1] - 18)
     follows, keys = skies.by_the_hour("birds", lambda night: {
         "sound.Loop": {"sound": "birds", "volume": 0.7 * (1 - night)}})
     around = [
-        *skies.heard(isle.hearth(start), (shore[0] + 12, shore[1]), jungle),
+        *skies.heard(land.hearth(start), (shore[0] + 12, shore[1]), jungle),
         skies.spot("heard_birds", jungle, 0.5, {
             "sound.Loop": {"sound": "birds", "volume": 0.7, "fade": 1.5},
             "sound3d.Source": {"full": 2, "reach": 70, "falloff": 1, "half_x": 40, "half_y": 8, "half_z": 120, "width": 0.8}}, follows), *keys,
@@ -185,14 +177,14 @@ def world(start):
     return [
         *sky(),
         land.ground(),
-        *isle.LAYERS, *nature(), *camp(start),
+        *bay.LAYERS, *nature(), *camp(start),
         entity("wind", tag("wind"), {"wind3d.Wind": {"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}}),
         entity("limit", {"particles3d.Budget": {"max": 2700}}), *sea(),
     ]
 
 
 def beach():
-    return isle.coast(START_Z, 13), START_Z
+    return bay.coast(START_Z, 13), START_Z
 
 
 def written_scene(name, entities):
@@ -237,7 +229,7 @@ def scene():
     made = taking_ground([
         *island, *skies.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.DAYS.night,
-                               (isle.coast(start[1] - 32) + 62, start[1] - 32), book.PLANS),
+                               (bay.coast(start[1] - 32) + 62, start[1] - 32), book.PLANS),
         *hands.everything(start, YAW), *told,
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
@@ -298,7 +290,7 @@ def models(data):
         for path in mine:
             files.append(f"models/{path.name}")
         if not mine:
-            theirs = [path for game in (ISLAND, hands.GESTURES) for end in (".glb", ".lod*.glb")
+            theirs = [path for game in LENDERS for end in (".glb", ".lod*.glb")
                       for path in sorted((game / "models").glob(name + end))]
             if not theirs:
                 sys.exit(f"no model {name}")
@@ -395,7 +387,6 @@ def manifest(entities, prefabs):
 def main():
     for folder in ("grids", "sounds", "art", "scenarios"):
         (GAME / folder).mkdir(exist_ok=True)
-    isle.GAME = GAME
     land.make()
     if "--sounds" in sys.argv:  # those of the menus: make_sounds.py makes the island's
         sounds.Bank(str(GAME / "sounds"), seed=4, key="D", scale="major", timbre="soft").interface()

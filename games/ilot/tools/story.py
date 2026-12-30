@@ -16,9 +16,9 @@ import cook
 import copies
 import days
 import ending
+import land
 import maelle
 import needs as hunger
-import make_island as isle
 import sea
 import settle
 import stores
@@ -26,7 +26,8 @@ import summit
 import tasks
 import water
 
-from gamekit import sites, skies
+from gamekit import bay, sites, skies
+from gamekit.trees import fellable_palm
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, carried, drawn, flag, found, heaps, in_stage, modelled, needs, number, on_ground, piece, site, spend,
                     stakes, taken, usable, wall)
@@ -52,7 +53,7 @@ def washed_up(start):
     """Where the stones of the beach are, the first ones right before the eyes, with the sticks (come_back)."""
     x, z = start
     stones = [(x + 1.0, z - 4.2), (x - 2.6, z - 9.2), (x + 3.0, z - 13)]
-    stones += [(isle.coast(z + along + 3, 2 + 3 * (i % 2)), z + along + 3) for i, along in enumerate((-22, -29, -35, -41, -58, -66, 8, 14, 21, 28))]
+    stones += [(bay.coast(z + along + 3, 2 + 3 * (i % 2)), z + along + 3) for i, along in enumerate((-22, -29, -35, -41, -58, -66, 8, 14, 21, 28))]
     return [at for at in (*stones, *strewn(start)) if not under_the_wreck(at, start)]
 
 
@@ -70,7 +71,7 @@ def come_back(start):
     x, z = start
     nuts = [(-0.9, -7.6), (-7.4, -12.5), (-9, -25), (-6, 8), (-12, 4), (-11, -18), (-6.5, 15), (-7, -36)]
     sticks = [(x + 3.4, z - 7.0), (x - 1.6, z - 5.4), (x + 1.4, z - 11.5), (x + 4.4, z - 3.2), (x + 2.2, z + 3.6)] + [
-        (isle.coast(z + along, 3.5 + 2.5 * (i % 3)), z + along) for i, along in enumerate(
+        (bay.coast(z + along, 3.5 + 2.5 * (i % 3)), z + along) for i, along in enumerate(
             (-22, -29, -35, -41, -58, -66, 8, 14, 21, 28, -18, -25, -32, -38, -53, -62, 5, 11, 18, 25, 32))]
     return [(x + right, z + along) for right, along in nuts], sticks
 
@@ -87,7 +88,7 @@ def strewn(start, count=34):
     dice, made = random.Random(11), []
     while len(made) < count:
         z = start[1] + dice.uniform(-72, 40)
-        at = (isle.coast(z, dice.uniform(0.8, 11)), z)
+        at = (bay.coast(z, dice.uniform(0.8, 11)), z)
         if all(math.dist(at, other) > 3.2 for other in [*made, *places(start).values(), start]):
             made.append(at)
     return made
@@ -97,10 +98,10 @@ def strewn(start, count=34):
 def places(start):
     x, z = start
     return {
-        "notebook": (x + 1.0, z - 8.95), "crate": (x + 0.6, z - 9.4), "camp": isle.hearth(start),
-        "rope": (isle.coast(z - 16.5, 2.2), z - 16.5), "shore": (isle.coast(z - 21, 0.6), z - 21),
-        "wreck": (isle.coast(z - 50, 5) + 1.0, z - 50), "boat": (isle.coast(z - 43, -0.3), z - 43),
-        "maelle": (isle.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
+        "notebook": (x + 1.0, z - 8.95), "crate": (x + 0.6, z - 9.4), "camp": land.hearth(start),
+        "rope": (bay.coast(z - 16.5, 2.2), z - 16.5), "shore": (bay.coast(z - 21, 0.6), z - 21),
+        "wreck": (bay.coast(z - 50, 5) + 1.0, z - 50), "boat": (bay.coast(z - 43, -0.3), z - 43),
+        "maelle": (bay.coast(z - 8.5, 5.5), z - 8.5), "pile": (x - 6, z + 30),     # (for who has no shelter)
         **beginning.pools(),
     }
 
@@ -242,14 +243,9 @@ def scaled(parts, by):
 
 
 def young_palm():
-    """The palm games/ile3d fells (notched, it cracks, tips over and breaks into logs), a little younger, and that
+    """The palm of tools/gamekit/trees.py (notched, it cracks, tips over and breaks into logs), a little younger, and that
     there are many of: what one of them does is seen and heard from it alone. Its logs are the wood."""
-    isle.fellable_palm(yaw=75, scale=1.1)  # its notch, on +z, faces the beach
-    path = isle.GAME / "prefabs" / "fellable_palm.json"
-    made = json.loads("\n".join(line for line in path.read_text(encoding="utf-8").splitlines()
-                                if not line.startswith("//")))
-    path.unlink()
-    made["name"] = "young_palm"
+    made = fellable_palm(yaw=75, scale=1.1, name="young_palm")  # its notch, on +z, faces the beach
     root = made["components"]
     del root["tag.Tag"], root["sound.Sound"]
     root["strike3d.Sturdy"].update(hit_action="chop", falling_action="timber", broken_action="felled")

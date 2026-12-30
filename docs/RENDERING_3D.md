@@ -117,7 +117,7 @@ Sur le relief :
 - `transform3d.OnPlane` avec `ground` compte sa hauteur depuis le relief : un jeu à la logique 2D se dessine sur un sol vallonné ;
 - un module lit le sol par `ge/mod/transform3d/ground.hpp` (`ground_height`, `ground_normal`), sans dépendre de `terrain3d`.
 
-`games/ile3d` en est l'exemple : `tools/make_island.py` y calcule les hauteurs d'une île et sa baie.
+`games/ile3d` en est l'exemple : sa baie est celle de `tools/gamekit/bay.py`, écrite avec les mots de `tools/gamekit/relief.py` : des hauteurs qu'on additionne, des tables, ce qu'on pose et ce qu'on sème.
 
 ## Semer la nature
 

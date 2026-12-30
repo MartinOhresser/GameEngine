@@ -2161,34 +2161,34 @@
       "name": "gauge_back",
       "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -110},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -118},
         "debug_draw.Rect": {
           "width": 432.0,
-          "height": 34,
+          "height": 32,
           "red": 16,
-          "green": 26,
-          "blue": 34,
-          "alpha": 170,
+          "green": 24,
+          "blue": 30,
+          "alpha": 150,
           "screen": true
         },
-        "toggle.ShownBy": {"toggle": "fight", "inverse": false}
+        "toggle.ShownBy": {"toggle": "fight"}
       }
     },
     {
       "name": "gauge_band",
       "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -110},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -118},
         "debug_draw.Rect": {
           "width": 151.2,
-          "height": 24,
+          "height": 22,
           "red": 112,
           "green": 206,
           "blue": 142,
           "alpha": 220,
           "screen": true
         },
-        "toggle.ShownBy": {"toggle": "fight", "inverse": false},
+        "toggle.ShownBy": {"toggle": "fight"},
         "bind.Bind": {
           "source": "tug.Tug.center",
           "target": "transform2d.Anchor.offset_x",
@@ -2202,17 +2202,17 @@
       "name": "gauge_needle",
       "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -110},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -118},
         "debug_draw.Rect": {
           "width": 6,
-          "height": 40,
+          "height": 38,
           "red": 255,
           "green": 250,
           "blue": 236,
           "alpha": 255,
           "screen": true
         },
-        "toggle.ShownBy": {"toggle": "fight", "inverse": false},
+        "toggle.ShownBy": {"toggle": "fight"},
         "bind.Bind": {
           "source": "tug.Tug.tension",
           "target": "transform2d.Anchor.offset_x",
@@ -2226,10 +2226,10 @@
       "name": "gauge_wear",
       "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -110},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -118},
         "debug_draw.Rect": {
           "width": 440.0,
-          "height": 42,
+          "height": 40,
           "red": 236,
           "green": 74,
           "blue": 54,
@@ -2237,7 +2237,7 @@
           "screen": true,
           "thickness": 5
         },
-        "toggle.ShownBy": {"toggle": "fight", "inverse": false},
+        "toggle.ShownBy": {"toggle": "fight"},
         "bind.Bind": {
           "source": "tug.Tug.strain",
           "target": "debug_draw.Rect.alpha",
@@ -2250,17 +2250,17 @@
       "name": "gauge_gain",
       "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -144},
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": 0, "offset_y": -150},
         "debug_draw.Rect": {
           "width": 0,
-          "height": 8,
+          "height": 7,
           "red": 255,
           "green": 214,
           "blue": 120,
           "alpha": 255,
           "screen": true
         },
-        "toggle.ShownBy": {"toggle": "fight", "inverse": false},
+        "toggle.ShownBy": {"toggle": "fight"},
         "bind.Bind": {
           "source": "tug.Tug.progress",
           "target": "debug_draw.Rect.width",

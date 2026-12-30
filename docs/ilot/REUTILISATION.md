@@ -32,8 +32,9 @@ Les modules touchés depuis `origin/dev` (`build3d`, `checkpoint`, `dialogue`, `
 | Récupérateur de pluie, gourde | ★ `gamekit/water.py` | Oui | question ouverte : dans Îlot, l'eau sale de la gourde devient saine au récupérateur sans rien lui prendre (`mixes=True`) |
 | Séchoir | ★ `gamekit/racks.py` (`Rack`) | Oui | |
 | Cuisson | ★ `gamekit/racks.py` (`Places`) | Oui | |
-| La barque et le sauvetage | modules `ride3d`, `boat3d`, `water3d` ; `ilot/tools/sea.py` | Ramer : oui | la barque est décrite dans `gestes3d`, qu'Îlot importe |
-| L'île et sa lumière | `ile3d/tools`, `ilot/tools/land.py` | Non | c'est le décor du jeu ; `land.py` importe le script d'un autre jeu |
+| La barque et le sauvetage | ★ `gamekit/boat.py`, modules `ride3d`, `boat3d`, `water3d` | Oui | le radeau, Maëlle et la traversée restent à l'histoire (`ilot/tools/sea.py`), et c'est normal |
+| La pêche | ★ `gamekit/fishing.py`, modules `lottery`, `reaction`, `tug`, `launch3d` | Oui | les espèces restent au jeu |
+| L'île et sa lumière | ★ `gamekit/relief.py`, `bay.py`, `trees.py`, `skies.py` | Oui | ce qui ferme l'anse et les îles voisines restent au jeu (`ilot/tools/land.py`), et c'est normal |
 | Le robot qui joue | ★ `gamekit/robot.py` et `gamekit/deeds.py` | Oui | quoi ramasser et dans quel ordre reste dans `ilot/tools/play.py`, et c'est normal |
 | L'herbe d'un modèle sur la pente | `ilot/tools/flush.py` | Non | général à un nom près ; un seul modèle s'en sert |
 
@@ -46,7 +47,7 @@ Martin, 30 décembre 2026 : **tous, avant l'âge 1**. C'est le but de l'étape e
 | 1 | **Une machine à places visibles** (`gamekit/racks.py`) : poser, attendre, reprendre. Séchoir et cuisson en sont deux réglages | 3 fichiers | **Fait** : jeu généré identique ; scène `bakery` de `gestes3d` |
 | 2 | **Les besoins** (`gamekit/needs.py`), avec la gourde et le récupérateur (`gamekit/water.py`) | 2 fichiers | **Fait** : jeu généré identique ; scène `camp` de `gestes3d`, jouée par le robot |
 | 3 | **Les jours** (`gamekit/days.py`), la pluie et l'orage (`weather.py`), la lumière des heures (`skies.py`, venue d'`ile3d`) | 3 fichiers | **Fait** : `ilot` et la scène d'`ile3d` identiques ; même scène `camp` |
-| 4 | **Les gestes et la barque hors de `gestes3d`** (`gamekit/fishing.py`, `gamekit/boat.py`) : Îlot charge aujourd'hui le script d'un autre jeu | 2 jeux, 5 fichiers, une quarantaine de scénarios à revérifier | À faire |
+| 4 | **Les gestes, la barque et le relief hors des autres jeux** (`gamekit/fishing.py`, `boat.py`, `relief.py`, `bay.py`, `trees.py`) | 3 jeux | **Fait** : `ilot` et la scène d'`ile3d` identiques ; `gestes3d` pêche, rame et tient la même jauge, à quelques pixels près, et ses 50 scénarios passent |
 | 5 | **Le robot** (`gamekit/robot.py`, `gamekit/deeds.py`) : la marche et les gestes, à part des recettes d'Îlot | 1 fichier de 1 300 lignes coupé en trois | **Fait** : l'âge entier rejoué est identique partie par partie, et sept scénarios touche pour touche ; le robot joue aussi `bakery` |
 | 6 | **Le panneau du chantier** dans `gamekit/hud.py` | 1 fonction, une dizaine de textes | À faire |
 | 7 | **Les pièces de modèles** : les modèles de `gestes3d` se construisent avec ceux d'Îlot (`ilot/tools/models`) | `tools/modelkit`, 2 jeux, les images de contrôle | À faire |
