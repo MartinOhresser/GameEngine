@@ -67,6 +67,7 @@ Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, 
 | **Il produit une matière première** | coupe, carrière, abri du pêcheur, potager, enclos, mine | on y travaille, puis on **livre** à la réserve commune |
 | **Il transforme** | fumoir, four d'argile, atelier du bâtisseur, fonderie, forge | on **va chercher** les matières à la réserve commune, on fabrique, et le produit se range **sur les murs du lieu**. Les vivres repartent à la réserve, là où tout le monde mange |
 
+- **Une exception, le poisson** : cru, il ne se garde pas. Le pêcheur le porte donc droit au fumoir, y met du bois pris à la réserve, puis livre le poisson fumé.
 - **Mur plein : on s'arrête** de fabriquer. On vient y prendre ce dont on a besoin.
 - La distance compte : une coupe près de la réserve livre plus souvent. Un chemin aide tout le monde.
 - **Certains produits sont consommés par les habitants**, sans fin : le bois du fumoir et du four, les jarres où l'on garde les légumes, et surtout **ce qui agrandit la mine**.
