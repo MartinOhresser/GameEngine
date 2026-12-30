@@ -1,8 +1,8 @@
 """What is heard and what moves in games/ilot, over what the story does: the ground under the feet, the birds, the
 storm that gathers, breaks and clears, the spring, the wreck that comes apart, the works that go up.
 
-The light of every hour is games/ile3d/tools/ambiance.py's; when it rains is days.py's (rain_comes, rain_falls,
-rain_stops); how loud a sound is at volume 1 is make_sounds.py's.
+The light of every hour is tools/gamekit/skies.py's, the rain tools/gamekit/weather.py's; when it rains is days.py's (rain_comes,
+rain_falls, rain_stops); how loud a sound is at volume 1 is make_sounds.py's.
 
 For who adds something to the age:
     piece.site() calls works(): each stage of a site raises "<name>_up_<stage>", its dust and its sound, chosen from
@@ -10,36 +10,12 @@ For who adds something to the age:
     ROOMS: the closed rooms, by the start of the tag of their air ("<name>_air"): it rains on their roof, one walks
     there on boards."""
 
-import math
-import random
+from kit import again, bind, both, entity, flag, from_there, on_ground, once, press, rgb, tag, watch, while_on, xyz
+from gamekit import skies, weather
+from gamekit.weather import follows
 
-import ambiance
-from kit import bind, both, entity, flag, on, on_ground, press, rgb, tag, there_while, track, watch, while_on, xyz
-
-VALUE, VOLUME = "rules.Number.value", "sound.Loop.volume"
 Y = "transform3d.Position.y"
 ROOMS = ("house",)     # (and every cabin: room)
-
-
-def once(sound, action, many=1, volume=1.0, pitch=1.0, spread=0.05, *placed, name=None):
-    """A sound when an action comes."""
-    return entity(name, {"sound.Sound": {
-        "sound": sound, "action": action, "volume": volume, **({"variants": many} if many > 1 else {}),
-        **({"pitch": pitch} if pitch != 1 else {}), **({"pitch_spread": spread} if spread else {})}}, *placed)
-
-
-def loop(name, sound, volume=1.0, fade=1.5, *more):
-    return entity(name, tag(name), {"sound.Loop": {"sound": sound, "volume": volume, "fade": fade}}, *more)
-
-
-def again(sound, every, many=1, volume=1.0, first=1.0, pitch=1.0, spread=0.06, **more):
-    """A sound that comes again and again while its own volume is not nothing."""
-    return {"sound.Repeat": {"sound": sound, "variants": many, "field": "sound.Repeat.volume", "low": 0.02, "every": every,
-                             "first": first, "volume": volume, "pitch": pitch, "pitch_spread": spread, **more}}
-
-
-def from_there(full, reach, **more):
-    return {"sound3d.Source": {"full": full, "reach": reach, **more}}
 
 
 # ----------------------------------------------------------------------------------- under the feet
@@ -129,153 +105,16 @@ def birds(gulls, jungle):
     for name, at, up, sound, many, every, first, loud, reach, by_day in (
             ("gulls", gulls, 18, "gull_1", 4, 23, 6, 0.9, 110, True), ("gulls_far", (gulls[0] + 40, gulls[1] + 60), 20, "gull_1", 4, 41, 15, 0.7, 130, True),
             ("doves", jungle, 9, "bird_dove_1", 3, 37, 11, 0.8, 120, True), ("night_bird", jungle, 9, "bird_night_1", 3, 19, 8, 0.9, 120, False)):
-        follows, keys = ambiance.by_the_hour(f"heard_{name}", lambda night: {
-            "sound__Repeat": again(sound, every, many, loud * (night if not by_day else 1 - night), first)["sound.Repeat"]})
-        made += [entity(f"heard_{name}", *([tag("heard_gulls")] if name == "gulls" and "tag.Tag" not in follows else []), on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
-                        {part.replace("__", "."): fields for part, fields in follows.items()}, while_on("raining", True)), *keys]
+        hourly, keys = skies.by_the_hour(f"heard_{name}", lambda night: {
+            "sound.Repeat": again(sound, every, many, loud * (night if not by_day else 1 - night), first)["sound.Repeat"]})
+        made += [entity(f"heard_{name}", *([tag("heard_gulls")] if name == "gulls" else []), on_ground(at, up), again(sound, every, many, loud, first), from_there(12, reach, falloff=1),
+                        hourly, while_on("raining", True)), *keys]
     return made + [once("bird_warbler_1", "dawn", 3, 0.9), once("bird_dove_1", "dusk", 3, 0.8)]
 
 
 # --------------------------------------------------------------------------------------- the storm
-GATHERS = 0.9                   # hours before the night: the sky darkens, the wind gets up
-STORM = 0.0025                  # how fast, the share of the way each tick
-SKY = {                         # hour: what the storm leaves of its light (sun, disc), its clouds, its horizon
-    "golden": (0.25, 0, 0x6A7078, 0x8E9498), "sunset": (0.2, 0, 0x565C68, 0x7A7E88), "dusk": (0, 0, 0x343A4C, 0x474D62),
-    "moonrise": (0, 0, 0x343A4C, 0x474D62), "night": (0.45, 0, 0x1C2436, 0x263150), "night_end": (0.45, 0, 0x1C2436, 0x263150)}
-RGB = (("red", 16), ("green", 8), ("blue", 0))
-FAR = 210                       # metres one sees through the rain
 BOLTS = [                       # where each falls, and how long its thunder takes: (x, z), ticks, thunder, volume
     ((150, -70), 95, 2, 0.9), ((95, 25), 32, 1, 1.0), ((120, -110), 70, 2, 1.0)]
-
-
-def follows(name, onto, target, calm, wild, source="front", low=0.0, high=1.0):
-    return entity(f"{name}_in_the_storm", bind(VALUE, target, source, onto, low=low, high=high, out_low=calm, out_high=wild))
-
-
-def front(night):
-    """Two numbers from 0 to 1: "weather" is the rain that falls; "front", slower, is all that comes with it, the sky, the wind and
-    the sea, which begin before the first drop and calm down after the last."""
-    settle = {"rules.Number": {}, "tween2d.Settle": {"field": VALUE, "toward": 0, "rate": STORM}}
-    toward = "tween2d.Settle.toward"
-    hours = {name: (sun, horizon, sees, light) for name, _, _, horizon, _, light, sun, _, _, _, _, sees in ambiance.HOURS}
-    made = [
-        entity("front", tag("front"), settle),
-        entity(None, watch("turn", VALUE, "front_nears", night - GATHERS, night, once=False)),
-        entity(None, press("front_nears", "front_comes"), while_on("rain_due")),
-        entity(None, press("rain_comes", "front_comes")), entity(None, on("front_comes", "front", toward, 1)),
-        entity(None, on("rain_stops", "front", toward, 0)), entity(None, press("rests", "front_passes", 110)),
-        entity(None, press("stays_dry", "front_passes"), while_on("raining", True)),
-        entity(None, on("front_passes", "front", toward, 0)),
-        follows("clouds", "day", "light3d.Sky.clouds", ambiance.CLOUDS, 1), follows("mist", "day", "light3d.Fog.start", ambiance.HAZE, 12),
-        follows("wind", "wind", "wind3d.Wind.speed", 0.6, 2.6), follows("gusts", "wind", "wind3d.Wind.gust", 1.4, 6),
-        *[follows(f"{name}_of_the_light", "day", f"postfx.Effects.{name}", dry, wet) for name, dry, wet in (
-            ("tint_red", 255, 196), ("tint_green", 255, 214), ("tint_blue", 255, 232), ("saturation", 1.08, 0.74))],
-        # The sea gets up, and is heard.
-        follows("swell", "sea", "water3d.Water.swell", 0.35, 0.85), follows("ripple", "sea", "water3d.Water.ripple", 0.5, 1),
-        follows("foam", "sea", "water3d.Water.foam", 0.45, 1.0),
-        follows("surf", "heard_surf", VOLUME, 1, 0.25), follows("breakers", "heard_breakers", VOLUME, 0, 1, low=0.25),
-        loop("heard_wind", "wind", 0, 1.0), loop("heard_palms", "palms", 0, 1.0),
-        follows("wind_heard", "heard_wind", VOLUME, 0.25, 1.5), follows("palms_heard", "heard_palms", VOLUME, 0, 1.2, low=0.1),
-    ]
-    for name, (sun, disc, cloud, horizon) in SKY.items():
-        key = f"day_{name}"
-        was, sky, sees, light = hours[name]
-        own = ambiance.CLOUD[name]
-        slides = [("light3d.Fog.end", sees, FAR)]
-        slides += [("light3d.Sun.intensity", was, was * sun)] if was else []
-        slides += [("light3d.Sun.disc", ambiance.MOON if name.startswith(("moon", "night")) else 1, disc)]
-        for part, a, b in (("cloud", own, cloud), ("horizon", sky, horizon)):
-            slides += [(f"light3d.Sky.{part}_{colour}", a >> shift & 255, b >> shift & 255) for colour, shift in RGB]
-        # (its glow behind the clouds would stay red)
-        slides += [(f"light3d.Sun.{colour}", light >> shift & 255, 0x707888 >> shift & 255) for colour, shift in RGB
-                   if not name.startswith(("moon", "night"))]
-        made += [follows(f"{key}_{field.rsplit('.', 1)[1]}", key, field, calm, wild) for field, calm, wild in slides]
-    return made
-
-
-def keys_named(sky):
-    """The hours of the sky, each by its name: the storm changes them (a Blend writes them on the sky)."""
-    for one in sky:
-        if one["name"] in {f"day_{name}" for name in SKY}:
-            one["components"] |= tag(one["name"])
-    return sky
-
-
-def rain():
-    """What falls around who looks, less under a roof; what it does to the ground, to the leaves, and what still drips."""
-    white = {**rgb(0xC4D4EC), **rgb(0xC4D4EC, "end_")}
-    around = [entity(f"{what}_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "walker", what, copy=True))
-              for what in ("rain", "gale") for axis in "xyz"]
-    outside = while_on("indoors", True)
-    side = 4.5
-    patter = []
-    for i in range(9):
-        name, off = f"patter_{i + 1}", {"x": side * (i % 3 - 1), "z": side * (i // 3 - 1)}
-        patter += [
-            entity(name, tag(name), {"transform3d.Position": {}, "terrain3d.OnGround": {"offset": 0.02}, "particles3d.Emitter": {
-                "rate": 0, "lifetime": 0.2, "lifetime_spread": 0.05, "speed": 1.1, "speed_spread": 0.5, "spread": 110, "gravity": 9,
-                "area_x": side, "area_z": side, "size": 0.022, "end_size": 0.012, "appear": 0.01, "vanish": 0.3, "shape": 0,
-                "glow": 0.5, "glow_end": 0.4, "opacity": 0.7, "opacity_end": 0.4, "max": 60, **white}}, outside),
-            follows(name, name, "particles3d.Emitter.rate", 0, 60, "weather", low=0.5),
-            *[entity(f"{name}_{axis}", bind(f"transform3d.Position.{axis}", f"transform3d.Position.{axis}", "walker", name,
-                                            low=-1000, high=1000, out_low=off[axis] - 1000, out_high=off[axis] + 1000)) for axis in "xz"]]
-    return [
-        flag("raining", "rain_falls", "rain_stops"), flag("indoors", "goes_in", "goes_out_of"),
-        entity("rain", tag("rain"), {"transform3d.Position": {}, "particles3d.Emitter": {
-            "rate": 0, "lifetime": 0.56, "lifetime_spread": 0.06, "speed": 14, "speed_spread": 2, "yaw": 80, "pitch": -80, "spread": 5,
-            "wind": 0.6, "area_x": 18, "area_y": 3, "area_z": 18, "offset_y": 7, "size": 0.01, "end_size": 0.01, "size_spread": 0.3,
-            "stretch": 0.05, "appear": 0.01, "vanish": 0.01, "shape": 2, "max": 1500, "opacity": 0.5, "opacity_end": 0.5,
-            "glow": 0.5, "glow_end": 0.5, **white}}, outside),
-        follows("drops", "rain", "particles3d.Emitter.rate", 0, 2400, "weather", low=0.5),
-        # Leaves torn off, that cross the view.
-        entity("gale", tag("gale"), {"transform3d.Position": {}, "particles3d.Emitter": {
-            "rate": 0, "lifetime": 3, "speed": 5, "speed_spread": 2, "yaw": 80, "pitch": -4, "spread": 24, "wander": 5, "wind": 1.5, "gravity": 0.4,
-            "area_x": 20, "area_y": 4, "area_z": 24, "offset_x": 9, "offset_y": 1.8, "size": 0.11, "end_size": 0.11, "size_spread": 0.5,
-            "shape": 3, "spin": 420, "max": 40, **rgb(0x5E7A34), **rgb(0x86783C, "end_")}}, outside),
-        follows("torn_leaves", "gale", "particles3d.Emitter.rate", 0, 9, low=0.5),
-        *around, *patter,
-        *[loop(f"heard_rain_{where}", sound, 0, 0.6, while_on("indoors", where == "outside"))
-          for where, sound in (("outside", "rain"), ("inside", "rain_roof"))],
-        follows("noise_outside", "heard_rain_outside", VOLUME, 0, 1, "weather", low=0.4),
-        follows("noise_inside", "heard_rain_inside", VOLUME, 0, 1, "weather", low=0.4),
-        # Once it is over, the leaves drip for a while, and a far thunder goes away.
-        flag("dripping", "rain_stops", "dripped"), entity(None, press("rain_stops", "dripped", 2400)),
-        loop("heard_drips", "drips", 1, 4, while_on("dripping", False, "raining", True)),
-        once("thunder_3", "front_nears_heard", 1, 0.5), once("thunder_3", "rolls_away", 1, 0.45, 0.9),
-        entity(None, press("front_comes", "front_nears_heard", 700), while_on("storm_due")),
-        entity(None, press("storm_over", "rolls_away", 900)),
-    ]
-
-
-def lightning():
-    """Three bolts over the sea: the whole island lights up, then the thunder comes, sooner from the nearer ones."""
-    made = [
-        entity("flash", tag("flash"), {"rules.Number": {}},
-               track(None, VALUE, "flashes", [(0, 0), (2, 1), (6, 0.25), (9, 0.85), (13, 0.3), (40, 0)], smooth=False)),
-        entity("flash_lights", bind(VALUE, "postfx.Effects.exposure", "flash", "day", out_low=ambiance.FILM["exposure"], out_high=2.6)),
-    ]
-    for i, ((x, z), wait, kind, volume) in enumerate(BOLTS, 1):
-        made += [entity(None, press(f"bolt_{i}", "flashes")), entity(None, press(f"bolt_{i}", f"thunders_{i}", wait)),
-                 once(f"thunder_{kind}", f"thunders_{i}", 1, volume),
-                 flag(f"bolt_falls_{i}", f"bolt_{i}", f"bolt_over_{i}"), entity(None, press(f"bolt_{i}", f"bolt_over_{i}", 24)),
-                 entity(None, {"camera3d.Shake": {"action": f"thunders_{i}", "amount": 0.25 if kind == 1 else 0.1}})]
-        dice, at, height = random.Random(i), (0.0, 0.0), 0.0
-        while height < 95:
-            tall = dice.uniform(6, 13)
-            to = (at[0] + dice.uniform(-5, 5), at[1] + dice.uniform(-5, 5))
-            for width, length, off in ((0.45, 1.0, None), *(((0.16, 0.8, dice.uniform(-60, 60)),) if dice.random() < 0.4 else ())):
-                aside, deep = to[0] - at[0], to[1] - at[1]
-                lean = math.degrees(math.atan2(math.hypot(aside, deep), tall))
-                long = math.hypot(tall, aside, deep) * length * 1.04
-                made.append(entity(None, {
-                    "transform3d.Position": xyz(x + (at[0] + to[0]) / 2, height + tall / 2, z + (at[1] + to[1]) / 2),
-                    "transform3d.Rotation": {"yaw": round(math.degrees(math.atan2(aside, deep)) + (off or 0), 1), "pitch": round(lean + abs(off or 0) / 2, 1)},
-                    "mesh3d.Box": {"width": width, "height": round(long, 2), "depth": width},
-                    "mesh3d.Material": {**rgb(0xE6EEFF), "glow": 9}, "transform2d.Hidden": {},
-                    "bind.ShownWhen": {"source": VALUE, "from": "flash", "min": 0.5, "max": 2, "also": "toggle.Toggle.on",
-                                       "also_from": f"bolt_falls_{i}", "also_min": 1, "also_max": 1}}))
-            at, height = to, height + tall
-    return made
 
 
 # ------------------------------------------------------------------------------ the fire
@@ -295,7 +134,7 @@ def spring(at, foot):
     """Water that falls in the pool, at foot (x, y, z): drops, a little spray, and butterflies by day; the gourd that fills."""
     foot = {"transform3d.Position": xyz(*foot)}
     drops = {**rgb(0xDDF4F6), **rgb(0xBFE6EC, "end_"), "gravity": 7, "shape": 0, "appear": 0.02, "vanish": 0.3}
-    follows_day, keys = ambiance.by_the_hour("butterflies", lambda night: {"particles3d__Emitter": {"rate": 0.7 * (1 - night)}})
+    follows_day, keys = skies.by_the_hour("butterflies", lambda night: {"particles3d.Emitter": {"rate": 0.7 * (1 - night)}})
     return [
         entity("spring_drops", foot, {"particles3d.Emitter": {
             "rate": 34, "lifetime": 0.45, "speed": 1.0, "speed_spread": 0.5, "spread": 110, "area_x": 0.1, "area_z": 0.1, "size": 0.03,
@@ -306,7 +145,7 @@ def spring(at, foot):
         entity("butterflies", on_ground(at, 1.0), {"particles3d.Emitter": {
             "rate": 0.7, "lifetime": 9, "lifetime_spread": 2, "speed": 0.35, "speed_spread": 0.2, "spread": 360, "wander": 1.6, "area_x": 6, "area_y": 1,
             "area_z": 6, "size": 0.1, "end_size": 0.1, "shape": 3, "spin": 900, "max": 10, "reach": 45, **rgb(0xFFD65A), **rgb(0xFF9E4A, "end_")}},
-            {part.replace("__", "."): fields for part, fields in follows_day.items()}), *keys,
+            follows_day), *keys,
     ]
 
 
@@ -476,5 +315,6 @@ def weathered(around):
 
 
 def everything(start, wreck_at, spring_at, jungle, night, raft_from, built):
-    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *flock((start[0] + 26, start[1] - 30)), *front(night), *rain(), *lightning(),
+    return [*steps(), *birds((start[0] + 26, start[1] - 30), jungle), *flock((start[0] + 26, start[1] - 30)), *weather.front(night, "wind", "sea", ("heard_surf", "heard_breakers")), *weather.seen(),
+            *weather.thunder("storm_due", "storm_over"), *weather.lightning(BOLTS),
             *spring(*spring_at), *wreck(wreck_at), *ending(raft_from), *hands(), *fallen(built)]

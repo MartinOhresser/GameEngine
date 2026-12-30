@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import hands  # noqa: E402
 import bakery  # noqa: E402
+import camp  # noqa: E402
 import quarry  # noqa: E402
 from gamekit import Kit  # noqa: E402
 
@@ -1355,7 +1356,7 @@ def bare_hands():
     return out
 
 
-PLACES = [quarry, bakery]        # the scenes made of nothing but tools/gamekit, one file each
+PLACES = [quarry, bakery, camp]        # the scenes made of nothing but tools/gamekit, one file each
 
 
 def of_the_kit(manifest):
@@ -1363,6 +1364,7 @@ def of_the_kit(manifest):
     for place in PLACES:
         look, name = dict(player(0, 0.9, 6.2, 0, -32)), place.__name__
         look["eye"]["interact3d.Aim"] = {"range": 4, "use": "use", "assist": 8}
+        look["player"].update(getattr(place, "WALKER", {}))
         made, prefabs = named(look.items()) + place.entities(), place.prefabs()
         write("scenes/%s.json" % name, {"schema_version": 1, "name": name, "entities": made})
         for one in prefabs:
@@ -1422,7 +1424,8 @@ def main():
                        "planned, placed, built stage by stage, then turned into a house, on flat ground or on the "
                        "side of a hill; and a boat is rowed across a cove to fetch someone; and in a stonecutter's yard an axe is made "
                        "step by step, things are carried by weight and put by, and a mason works at a post; "
-                       "and bread is baked in an oven and cloth is dried on a line.",
+                       "and bread is baked in an oven and cloth is dried on a line; and in a camp one gets hungry and thirsty, "
+                       "sleeps through the night and catches the rain.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 4},
         "window": {"width": 1280, "height": 720, "adapt": True},

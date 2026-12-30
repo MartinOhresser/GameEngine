@@ -70,6 +70,21 @@
     "hud.dough": "Pâte : {value}",
     "hud.bread": "Pain : {value}",
     "hud.wet_cloth": "Linge mouillé : {value}",
-    "hud.dry_cloth": "Linge sec : {value}"
+    "hud.dry_cloth": "Linge sec : {value}",
+    "help.camp": "E : prendre, boire, remplir, dormir   Tab : changer ce qu'on tient   Clic : manger, boire",
+    "do.flask": "Remplir la gourde",
+    "do.drink": "Boire",
+    "do.sleep": "Dormir",
+    "do.sack": "Reprendre ses affaires",
+    "hud.hunger": "Faim : {value}",
+    "hud.thirst": "Soif : {value}",
+    "hud.flask": "Gourde : {value}",
+    "hud.basin": "Eau de pluie : {value}",
+    "hud.hour": "Heure : {value}",
+    "say.hungry": "J'ai faim.",
+    "say.thirsty": "J'ai soif.",
+    "say.belly": "Cette eau me fait mal au ventre.",
+    "say.not_hungry": "Je n'ai plus faim.",
+    "say.sack": "Mes affaires sont restées là-bas."
   }
 }

@@ -4,7 +4,7 @@
     python3 games/ilot/tools/make_game.py             # needs numpy (WSL)
     python3 games/ilot/tools/make_game.py --sounds    # its sounds and its letters too
 
-The island is in land.py: the bay of games/ile3d at the end of a much larger one (its make_island.py and ambiance.py are
+The island is in land.py: the bay of games/ile3d at the end of a much larger one (its make_island.py is
 read here, so what grows there grows here); what the hands do is in hands.py, the steps of the age in story.py, what the screen says in hud.py.
 """
 
@@ -16,7 +16,6 @@ GAME = Path(__file__).resolve().parent.parent
 ISLAND = GAME.parent / "ile3d"
 sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
-import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
@@ -33,7 +32,7 @@ import needs as hunger  # noqa: E402
 import story  # noqa: E402
 import tasks  # noqa: E402
 import water  # noqa: E402
-from gamekit import fonts, sounds  # noqa: E402
+from gamekit import fonts, skies, sounds, weather  # noqa: E402
 from kit import bind, entity, laid_out, one_line_each, press, tag, there_while, while_on  # noqa: E402
 
 HEADER = "// Written by tools/make_game.py: change it there.\n"
@@ -73,9 +72,8 @@ def written(path, data):
 
 # ------------------------------------------------------------------------------------- the world
 def sky():
-    """The light of the island (ambiance.sky), as it is; the hours go by from the first one (days.hours)."""
-    return atmosphere.keys_named(ambiance.sky(now=days.WAKES_AT, tween2d__Settle={
-        "field": days.NOW, "toward": days.FAR, "rate": days.FIRST_DAY}))
+    """The light of the island (skies.sky), as it is; the hours go by from the first one (days.DAYS)."""
+    return weather.named(skies.sky(days.DAYS.wakes_at, days.DAYS.sky()))
 
 
 def sea():
@@ -139,13 +137,13 @@ def heard(start, storms=False):
     """The sea, the leaves, the birds and the insects; the storm changes them (atmosphere.py)."""
     shore = (isle.coast(start[1] - 18), start[1] - 18)
     jungle = (start[0] - 60, start[1] - 18)
-    follows, keys = ambiance.by_the_hour("birds", lambda night: {
-        "sound__Loop": {"sound": "birds", "volume": 0.7 * (1 - night)}})
+    follows, keys = skies.by_the_hour("birds", lambda night: {
+        "sound.Loop": {"sound": "birds", "volume": 0.7 * (1 - night)}})
     around = [
-        *ambiance.heard(isle.hearth(start), (shore[0] + 12, shore[1]), jungle),
-        ambiance.spot("heard_birds", jungle, 0.5, sound__Loop={"sound": "birds", "volume": 0.7, "fade": 1.5},
-                      sound3d__Source={"full": 2, "reach": 70, "falloff": 1, "half_x": 40, "half_y": 8, "half_z": 120, "width": 0.8},
-                      **follows), *keys,
+        *skies.heard(isle.hearth(start), (shore[0] + 12, shore[1]), jungle),
+        skies.spot("heard_birds", jungle, 0.5, {
+            "sound.Loop": {"sound": "birds", "volume": 0.7, "fade": 1.5},
+            "sound3d.Source": {"full": 2, "reach": 70, "falloff": 1, "half_x": 40, "half_y": 8, "half_z": 120, "width": 0.8}}, follows), *keys,
         entity("sea_far", {"sound.Loop": {"sound": "sea_far", "fade": 3}}),
     ]
     around = [one for one in around if one["name"] != "heard_fire"]     # that of the player is heard where they lay it (story.hearth)
@@ -237,8 +235,8 @@ def scene():
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     told, several = story.everything(start)
     made = taking_ground([
-        *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
-        *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
+        *island, *skies.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
+        *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.DAYS.night,
                                (isle.coast(start[1] - 32) + 62, start[1] - 32), book.PLANS),
         *hands.everything(start, YAW), *told,
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
@@ -293,7 +291,7 @@ def models(data):
         if name in FIRES:  # their still flames would show through those that burn
             for path in sorted((GAME / "models").glob(f"{name}.glb")) + sorted((GAME / "models").glob(f"{name}.lod*.glb")):
                 shutil.copyfile(path, copies / path.name)
-                ambiance.burning(copies / path.name, ("flammes",))
+                skies.burning(copies / path.name, ("flammes",))
                 files.append(f"models/nature/{path.name}")
             continue
         mine = sorted((GAME / "models").glob(f"{name}.glb")) + sorted((GAME / "models").glob(f"{name}.lod*.glb"))

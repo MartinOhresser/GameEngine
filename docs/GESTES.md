@@ -2,7 +2,7 @@
 
 Ce que le joueur fait de ses mains, en vue à la première personne ([docs/RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne)) : lancer, attendre, ferrer, ramener ; frapper en rythme avec le bon outil ; choisir un plan, le poser, le bâtir. Chaque geste est un assemblage de petits modules sans mot de jeu : une attente avec une touche à saisir sert aussi bien à un tir de réflexe, une tension à tenir à une corde qu'on tire à deux.
 
-Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`), le flanc d'une colline (`hill`), et le chantier d'un tailleur de pierre (`quarry` : fabriquer par étapes, porter, ranger, un maçon à son poste), et un fournil (`bakery` : cuire au four, sécher sur un fil ; voir [GAMEKIT.md](GAMEKIT.md)). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
+Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`), le flanc d'une colline (`hill`), et le chantier d'un tailleur de pierre (`quarry` : fabriquer par étapes, porter, ranger, un maçon à son poste), un fournil (`bakery` : cuire au four, sécher sur un fil), et un camp (`camp` : la faim, la soif, le jour et la nuit, la pluie ; voir [GAMEKIT.md](GAMEKIT.md)). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
 
 ```bash
 ./build/platform/platform/sdl/geplay games/gestes3d/game.json     # y jouer

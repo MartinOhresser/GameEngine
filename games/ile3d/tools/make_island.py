@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ambiance import ambiance, burning, sky
+from ambiance import START, ambiance, skies
 
 GAME = Path(__file__).resolve().parent.parent
 SIZE = 480.0  # metres a side
@@ -607,8 +607,8 @@ def texts():
 def scene():
     start = (coast(34.0, 13), 34.0)
     entities = [
-        # The sky, the sun and the haze, by the hour (ambiance.py): before anything with a sky.
-        *sky(),
+        # The sky, the sun and the haze, by the hour (tools/gamekit/skies.py): before anything with a sky.
+        *skies.sky(START),
         {"name": "island", "components": {
             "transform3d.Position": {},
             "terrain3d.Terrain": {"width": SIZE, "depth": SIZE, "cell": CELL, "grid": "heights",
@@ -647,7 +647,7 @@ def manifest():
             if f'"model": "{path.name.split(".")[0]}"' in text]
     for path in used:
         shutil.copyfile(path, copies / path.name)
-    burning(copies / "feu_de_camp.glb")
+    skies.burning(copies / "feu_de_camp.glb")
     lines = [f'"models/{name}"' for name in own] + [f'"models/ilot/{path.name}"' for path in used]
     path = GAME / "game.json"
     before, rest = path.read_text(encoding="utf-8").split('  "models": [\n')

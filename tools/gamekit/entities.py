@@ -157,6 +157,30 @@ def spend(action, kind, price, done, refused="lacking"):
                                  "refused_action": refused}}
 
 
+# -------------------------------------------------------------------------------------- sounds
+def once(sound, action, many=1, volume=1.0, pitch=1.0, spread=0.05, *placed, name=None):
+    """A sound when an action comes. many: how many variants it has, one of which is heard."""
+    return entity(name, {"sound.Sound": {
+        "sound": sound, "action": action, "volume": volume, **({"variants": many} if many > 1 else {}),
+        **({"pitch": pitch} if pitch != 1 else {}), **({"pitch_spread": spread} if spread else {})}}, *placed)
+
+
+def loop(name, sound, volume=1.0, fade=1.5, *more):
+    """A sound that goes on, that answers to its name."""
+    return entity(name, tag(name), {"sound.Loop": {"sound": sound, "volume": volume, "fade": fade}}, *more)
+
+
+def again(sound, every, many=1, volume=1.0, first=1.0, pitch=1.0, spread=0.06, **more):
+    """A sound that comes again and again while its own volume is not nothing."""
+    return {"sound.Repeat": {"sound": sound, "variants": many, "field": "sound.Repeat.volume", "low": 0.02, "every": every,
+                             "first": first, "volume": volume, "pitch": pitch, "pitch_spread": spread, **more}}
+
+
+def from_there(full, reach, **more):
+    """It is heard from where the entity is: as loud as it is up to full metres, not at all from reach."""
+    return {"sound3d.Source": {"full": full, "reach": reach, **more}}
+
+
 # ------------------------------------------------------------------------------ on the ground, in 3D
 def on_ground(at, height=0.0, **more):
     return {"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": height, **more}}

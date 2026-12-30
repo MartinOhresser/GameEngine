@@ -27,9 +27,9 @@ Les modules touchés depuis `origin/dev` (`build3d`, `checkpoint`, `dialogue`, `
 | Les habitants à leur poste | ★ `gamekit/workers.py`, modules `jobs`, `nav2d`, `production` | Oui | ce que Maëlle dit et ressent reste au jeu, et c'est normal |
 | Les dialogues | module `dialogue`, `gamekit/hud.py` | Oui | |
 | Le HUD | `gamekit/hud.py`, ★ icônes dans `gamekit/icons.py` | Presque | le panneau du chantier (`hud.works`) |
-| Faim, soif, évanouissement | `ilot/tools/needs.py` | Non | les modules suffisent, mais l'assemblage nomme la gourde, la noix de coco et Maëlle |
-| Jour, nuit, orage | `ilot/tools/days.py`, `atmosphere.py` | Non | l'horloge est mêlée au grand feu, à l'abri et à la première tempête |
-| Récupérateur de pluie | `ilot/tools/water.py` | Non | court ; un stock qui se remplit par une action, mêlé à la gourde |
+| Faim, soif, évanouissement | ★ `gamekit/needs.py` | Oui | ce que valent la noix de coco ou le poisson reste dans `ilot/tools/needs.py`, et c'est normal |
+| Jour, nuit, orage | ★ `gamekit/days.py`, `gamekit/weather.py`, `gamekit/skies.py` | Oui | la première tempête et le grand feu restent à l'histoire (`ilot/tools/days.py`) |
+| Récupérateur de pluie, gourde | ★ `gamekit/water.py` | Oui | question ouverte : dans Îlot, l'eau sale de la gourde devient saine au récupérateur sans rien lui prendre (`mixes=True`) |
 | Séchoir | ★ `gamekit/racks.py` (`Rack`) | Oui | |
 | Cuisson | ★ `gamekit/racks.py` (`Places`) | Oui | |
 | La barque et le sauvetage | modules `ride3d`, `boat3d`, `water3d` ; `ilot/tools/sea.py` | Ramer : oui | la barque est décrite dans `gestes3d`, qu'Îlot importe |
@@ -44,9 +44,9 @@ Martin, 30 décembre 2026 : **tous, avant l'âge 1**. C'est le but de l'étape e
 | N° | Chantier | Coût | État |
 | --- | --- | --- | --- |
 | 1 | **Une machine à places visibles** (`gamekit/racks.py`) : poser, attendre, reprendre. Séchoir et cuisson en sont deux réglages | 3 fichiers | **Fait** : jeu généré identique ; scène `bakery` de `gestes3d` |
-| 2 | **Les besoins** (`gamekit/needs.py`) : une jauge qui baisse, ce qui la remonte, ce qui arrive à zéro, où l'on se réveille | 1 fichier à couper en deux, une cinquantaine de noms d'actions | À faire |
-| 3 | **Les jours** (`gamekit/days.py`) : horloge, nuit, pluie, sans le grand feu ni la tempête de l'histoire | 2 fichiers, plus la lumière d'`ile3d` | À faire |
+| 2 | **Les besoins** (`gamekit/needs.py`), avec la gourde et le récupérateur (`gamekit/water.py`) | 2 fichiers | **Fait** : jeu généré identique ; scène `camp` de `gestes3d`, jouée par le robot |
+| 3 | **Les jours** (`gamekit/days.py`), la pluie et l'orage (`weather.py`), la lumière des heures (`skies.py`, venue d'`ile3d`) | 3 fichiers | **Fait** : `ilot` et la scène d'`ile3d` identiques ; même scène `camp` |
 | 4 | **Les gestes et la barque hors de `gestes3d`** (`gamekit/fishing.py`, `gamekit/boat.py`) : Îlot charge aujourd'hui le script d'un autre jeu | 2 jeux, 5 fichiers, une quarantaine de scénarios à revérifier | À faire |
-| 5 | **Le robot** (`gamekit/robot.py`, `gamekit/deeds.py`) : la marche et les gestes, à part des recettes d'Îlot | 1 fichier de 1 300 lignes coupé en trois | **Fait** : sept parties rejouées donnent le même scénario, touche pour touche ; le robot joue aussi `bakery` |
+| 5 | **Le robot** (`gamekit/robot.py`, `gamekit/deeds.py`) : la marche et les gestes, à part des recettes d'Îlot | 1 fichier de 1 300 lignes coupé en trois | **Fait** : l'âge entier rejoué est identique partie par partie, et sept scénarios touche pour touche ; le robot joue aussi `bakery` |
 | 6 | **Le panneau du chantier** dans `gamekit/hud.py` | 1 fonction, une dizaine de textes | À faire |
 | 7 | **Les pièces de modèles** : les modèles de `gestes3d` se construisent avec ceux d'Îlot (`ilot/tools/models`) | `tools/modelkit`, 2 jeux, les images de contrôle | À faire |

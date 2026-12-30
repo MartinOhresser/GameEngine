@@ -116,6 +116,16 @@ Sept fichiers donnent les pièces d'un jeu à la première personne où l'on man
 | `copies.py` | `Family` : le même bâtiment en plusieurs exemplaires, chacun avec ses nombres et ses drapeaux |
 | `workers.py` | `board` (où l'on marche), `post` (un poste de travail), `led_by`, `body` et `moves` (quelqu'un qu'on voit aller, travailler, rapporter) |
 
+Cinq autres donnent **le monde et le corps** : le temps qui passe, la lumière, la pluie, la faim et la soif. L'exemple le plus court est la scène `camp` de `gestes3d` ([`camp.py`](../games/gestes3d/tools/camp.py)), où un jour dure une minute.
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `skies.py` | `sky` : le ciel, le soleil, la lune et la brume de chaque heure ; `by_the_hour` : ce qui suit l'heure (une lampe, un son) ; `blaze` et `fire` : un feu de bois ; `fireflies`, `heard` |
+| `days.py` | `Days` : l'heure, la nuit qui vient et s'en va, dormir jusqu'au matin (`turns`, `may_rest`, `sleeps`) |
+| `weather.py` | `rules` : quand il pleut ; `front` : le ciel, le vent et la mer qui changent avant ; `seen` : les gouttes, le sol, les toits ; `thunder`, `lightning` |
+| `needs.py` | `Needs` : des jauges qui se vident, manger et boire, la vue qui se trouble, l'évanouissement ; `wakes`, `wakes_in` : où l'on se réveille ; `sack` : ce qu'on laisse en tombant |
+| `water.py` | `Flask` : une gourde, l'eau saine et l'eau sale ; `Basin` : un récupérateur de pluie |
+
 Pour **écrire les scénarios** d'un tel jeu, deux fichiers jouent à la place d'un joueur et notent ce qu'ils ont fait (voir [TESTING.md](TESTING.md)) :
 
 | Fichier | Ce qu'il donne |

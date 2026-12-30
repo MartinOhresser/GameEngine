@@ -8,13 +8,14 @@ before the house: whoever has something else to do lets it go) and time_flies (t
 import json
 import math
 
-import ambiance
 import atmosphere
 import hands
 import maelle
 import make_island as isle
 import stores
 import tasks
+from days import DAYS
+from gamekit import skies
 from kit import (add, bind, entity, goes, held, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, flag, in_stage, modelled, number, on_ground, piece, site, stakes,
                     taken, wall)
@@ -31,11 +32,10 @@ A_ROCK, BLOWS = 4, 5            # stones in each half of a rock, and the blows t
 SPLITS = 480                    # seconds before another one is there
 
 X, Y, Z = (f"transform3d.Position.{axis}" for axis in "xyz")
-YAW, RATE, SET = "fps3d.Look.yaw", "tween2d.Settle.rate", "animation3d.Animator.set"
+YAW, SET = "fps3d.Look.yaw", "animation3d.Animator.set"
 MOODS = ["basile_waves", "basile_stands"]
-FAR = 10000                     # hours: what days.py makes the sun go towards
 EVENING = 17.4                  # the hour of the house: the sun is low
-DAYLIGHT, HOURS = ambiance.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
+DAYLIGHT, HOURS = skies.indoors("house_light", 4.5)      # what comes in by the door of the house, and when
 WORDS = {                       # said here until words_home.py says it
     "say.no_week": ("Pas encore. Il faut d'abord de quoi manger une semaine dans la réserve.", "Not yet. A week of food has to be in the stores first."),
 }
@@ -48,7 +48,7 @@ def one(name, *when, **at):
 
 def pace(action, hours, ticks, *when):
     """So many hours in so many ticks, for the sky and for the hour of the day (days.py)."""
-    return [entity(None, on(action, who, RATE, hours / ticks / FAR), *when) for who in ("day", "turn")]
+    return DAYS.pace(action, DAYS.pace_of(hours, ticks), *when)
 
 
 # --------------------------------------------------------------------------------- the great fire
@@ -78,7 +78,7 @@ def beacon():
                                   "needs_from": "food_stored", "refused_action": "no_week"}} | while_on(
                 "night_falls", False, "beacon_lit", True)),
         *[one(f"beacon_{name}", {"particles3d.Emitter": fields}, burning, y=height)
-          for name, (height, fields) in ambiance.blaze(2.2, 4.6).items()],
+          for name, (height, fields) in skies.blaze(2.2, 4.6).items()],
         one("beacon_roars", {"sound.Loop": {"sound": "fire_big", "fade": 1.5}, "sound3d.Source": {"full": 3, "reach": 45}},
             burning, y=1.2),
         one("beacon_light", {"light3d.PointLight": {**rgb(0xFF8A3A), "radius": 34, "intensity": 2.4, "flicker": 0.2}},
@@ -251,7 +251,7 @@ def house():
         wall(2, (-1.8, 0.55, 0), (0.7, 1.1, 1.4)), wall(4, (1.5, 0.3, -0.52), (1.1, 0.5, 2.1)),
         wall(4, (1.4, 0.45, 1.22), (1.4, 0.8, 0.7))]
     # A small fire in the hearth, in the evening.
-    height, flames = ambiance.blaze(0.22, 0.45)["flames"]
+    height, flames = skies.blaze(0.22, 0.45)["flames"]
     lit = there_while("evening", False, "has_house")
     made = site("house", GROUND, 3.2, 6, STAGES, [
         *stakes(GROUND[0] / 2 - 0.3, GROUND[1] / 2 - 0.3),
@@ -266,7 +266,7 @@ def house():
         *[modelled(f"house_{what}", model, 4, None, at, turned) for what, model, at, turned in (
             ("bed", "lit_palmes", (1.5, 0.08, -0.52), None), ("table", "table_a", (1.4, 0.08, 1.22), {"yaw": 180}), ("logs", "buches_b", (-1.8, 0.12, 0), None))],
         one("house_daylight", {"light3d.PointLight": {"radius": 4.5},
-                               **{field.replace("__", "."): value for field, value in DAYLIGHT.items()}}, in_stage(4), y=1.7),
+                               **DAYLIGHT}, in_stage(4), y=1.7),
         one("house_flames", {"particles3d.Emitter": flames}, lit, x=-1.8, y=round(0.25 + height, 2)),
         # Nothing tall before its door.
         one(None, {"scatter3d.Clearing": {"radius": 4.5}}, z=5),

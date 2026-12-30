@@ -70,6 +70,21 @@
     "hud.dough": "Dough: {value}",
     "hud.bread": "Bread: {value}",
     "hud.wet_cloth": "Wet cloth: {value}",
-    "hud.dry_cloth": "Dry cloth: {value}"
+    "hud.dry_cloth": "Dry cloth: {value}",
+    "help.camp": "E: take, drink, fill, sleep   Tab: change what is held   Click: eat, drink",
+    "do.flask": "Fill the flask",
+    "do.drink": "Drink",
+    "do.sleep": "Sleep",
+    "do.sack": "Take one's things back",
+    "hud.hunger": "Hunger: {value}",
+    "hud.thirst": "Thirst: {value}",
+    "hud.flask": "Flask: {value}",
+    "hud.basin": "Rain water: {value}",
+    "hud.hour": "Hour: {value}",
+    "say.hungry": "I am hungry.",
+    "say.thirsty": "I am thirsty.",
+    "say.belly": "This water hurts my stomach.",
+    "say.not_hungry": "I am not hungry any more.",
+    "say.sack": "My things were left over there."
   }
 }

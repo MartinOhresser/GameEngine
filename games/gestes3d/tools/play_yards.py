@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plays the yards of gestes3d (bakery.py, quarry.py) as someone who sees what they do, and writes the scenarios.
+"""Plays the yards of gestes3d (bakery.py, camp.py) as someone who sees what they do, and writes the scenarios.
 
     python3 games/gestes3d/tools/play_yards.py path/to/gerun [part of a scenario's name] [--keep]
 
@@ -55,7 +55,71 @@ def bakes_and_hangs(gerun):
     return p.then(f"dough_laid.{NUMBER} == 0").then(f"on_line.{NUMBER} == 0").written()
 
 
-PLAYED = {"bakery_bakes_and_hangs": bakes_and_hangs}
+# ------------------------------------------------------------------------------------------ the camp
+HUNGER, THIRST, SIPS, BASIN = (f"{one}.reserve.Reserve.amount" for one in ("hunger", "thirst", "flask_water", "basin_water"))
+
+
+class Camper(Doer):
+    CARRIED, LOAD, KILOS = "bag_{}", "bag", {"bread": 1}
+    WRITER = "tools/play_yards.py"
+
+
+def at_pond(p):
+    return p.go(-1.2, 1, 0.3).look(-2.4, 0.1, 1)
+
+
+def at_basin(p):
+    return p.go(1.6, 1, 0.3).look(3, 0.8, 1)
+
+
+def drinks_the_pond(gerun):
+    p = Camper(gerun, GAME, "camp_drinks_the_pond", "The pond fills the flask, and its water upsets the stomach: hunger goes three times as fast for a while. Bread is eaten, and refused once one is full.", "camp")
+    p.take("bread_1", "bread_2", "flask_lies")
+    calm = p.see("hunger.reserve.Reserve.drain")
+    in_hand(at_pond(p), "flask").press("use", 2, 12).then(f"{SIPS} == 3").then("flask_raw.toggle.Toggle.on == true")
+    before = p.see(THIRST)
+    p.press("act", 2, 45).then(f"{SIPS} == 2").then(f"{THIRST} > {before + 20:.0f}").then(f"hunger.reserve.Reserve.drain > {2.9 * calm:.2f}")
+    p.until("belly.reserve.Reserve.amount", lambda left: left == 0).then(f"hunger.reserve.Reserve.drain < {1.1 * calm:.2f}")
+    in_hand(p, "bread").press("act", 2, 12).press("act", 2, 12)
+    return p.then(f"{HUNGER} > 80").then(f"{HUNGER} <= 100").written()
+
+
+def sleeps_dry(gerun):
+    p = Camper(gerun, GAME, "camp_sleeps", "One may lie down from the evening on, and wakes up in the morning; the damp of the night is in the basin, and that water is good.", "camp")
+    p.take("bread_1", "flask_lies").then("may_rest.toggle.Toggle.on == false")
+    in_hand(p, "bread").press("act", 2, 12)
+    at_pond(p).press("use", 2, 12)
+    p.go(0, -2.6, 0.3).on("may_rest").look(0, 0.4, -4.6).press("use", 2, 60).then("held_still.toggle.Toggle.on == true")
+    p.until("turn.rules.Number.value", lambda hour: hour < 7).until("held_still.toggle.Toggle.on", lambda still: not still)
+    p.then("is_night.toggle.Toggle.on == false").then(f"{BASIN} == 2").then("world.blend.Blend.now > 29.5")
+    in_hand(at_basin(p), "flask").press("use", 2, 12)
+    return p.then(f"{SIPS} == 2").then(f"{BASIN} == 0").then("flask_raw.toggle.Toggle.on == false").written()
+
+
+def rained_on(gerun):
+    p = Camper(gerun, GAME, "camp_is_rained_on", "Awake at night: the sky closes in before the rain, the rain fills the basin, and stops by itself.", "camp")
+    p.take("bread_1")
+    at_pond(p).press("use", 2, 12)
+    in_hand(p, "bread").press("act", 2, 12)
+    p.on("rain_due", 900).until("front.rules.Number.value", lambda dark: dark > 0.2, 900).then("weather.rules.Number.value == 0")
+    p.on("raining", 900).until(BASIN, lambda water: water == 6, 300)
+    p.then("is_night.toggle.Toggle.on == true").then("weather.rules.Number.value > 0.5")
+    at_basin(p).press("use", 2, 12).then(f"{BASIN} == 5")
+    return p.until("raining.toggle.Toggle.on", lambda rains: not rains, 900).then("raining.toggle.Toggle.on == false").written()
+
+
+def faints(gerun):
+    p = Camper(gerun, GAME, "camp_faints", "Nothing is drunk: one faints, wakes up in the tent half fed, and what was carried waits where one fell.", "camp")
+    p.take("bread_1", "bread_2").then("bag_bread.reserve.Reserve.amount == 2")
+    p.until(THIRST, lambda left: left == 0, 1200).until("carried_back.checkpoint.Return.rank", lambda rank: rank == 1).wait(170)
+    p.then("bag_bread.reserve.Reserve.amount == 0").then("sack_waits.toggle.Toggle.on == true").then(f"{THIRST} > 40").then("player.transform3d.Position.z < -2")
+    at = p.see("sack.transform3d.Position.x", "sack.transform3d.Position.z")
+    p.go(*at, 1.4).look(at[0], 0.2, at[1]).press("use", 2, 12)
+    return p.then("bag_bread.reserve.Reserve.amount == 2").then("sack_waits.toggle.Toggle.on == false").written()
+
+
+PLAYED = {"bakery_bakes_and_hangs": bakes_and_hangs, "camp_drinks_the_pond": drinks_the_pond, "camp_sleeps": sleeps_dry, "camp_is_rained_on": rained_on,
+          "camp_faints": faints}
 
 if __name__ == "__main__":
     all_of(PLAYED, __file__)

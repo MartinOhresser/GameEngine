@@ -41,7 +41,7 @@ Une seule source ; le jeu la reprend sans en faire une variante.
 | Affichage, menus, dialogues | `tools/gamekit` |
 | Textes | `games/ilot/tools/words.py`, et `words_sea.py` pour le sauvetage |
 | La barque, le radeau et la traversée | `games/ilot/tools/sea.py` ; la barque vient de `games/gestes3d` |
-| Lumière et couleurs de chaque heure | `ambiance.sky()`, dans `games/ile3d/tools/ambiance.py` |
+| Lumière et couleurs de chaque heure | `skies.sky()`, dans `tools/gamekit/skies.py` |
 | Île, îles voisines, ce qui ferme l'anse | `games/ilot/tools/land.py` |
 | Anse, lagon, nature | `games/ile3d/tools/make_island.py` |
 | Pêche et construction | `games/gestes3d` |

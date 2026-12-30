@@ -9,7 +9,6 @@ import json
 import math
 import random
 
-import ambiance
 import atmosphere
 import beginning
 import book
@@ -27,7 +26,7 @@ import summit
 import tasks
 import water
 
-from gamekit import sites
+from gamekit import sites, skies
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 from pieces import (AMOUNT, VALUE, burst, carried, drawn, flag, found, heaps, in_stage, modelled, needs, number, on_ground, piece, site, spend,
                     stakes, taken, usable, wall)
@@ -125,7 +124,7 @@ def hearth():
     """All that belongs to one fire, wherever the player lays it: a spark that is rubbed for, then flames that cook and that keep
     the night away, what is cooked there (cook.py), the rain on it, and where one wakes by it."""
     burning = there_while("fire_lit", False, "fire_low", True)     # low: days.storm has its flames
-    flames = ambiance.fire(HERE)
+    flames = skies.fire(HERE)
     for one in flames:
         if "blend.Key" not in one["components"]:
             one["components"].update(there_while("fire_lit") if one.get("name") == "smoke" else burning)
@@ -333,7 +332,7 @@ def inside(name, size, last, high=1.0):
                           "collision3d.Box": dict(zip(("width", "height", "depth"), size))}, tag(f"{name}_air"), in_stage(last))
 
 
-DAYLIGHT = ambiance.indoors("cabin_light")      # what a light wears, its hours
+DAYLIGHT = skies.indoors("cabin_light")      # what a light wears, its hours
 
 
 CABIN_STANDS = 0.35  # of the unevenness of its ground, taken by its posts: the sand does not come through the floor
@@ -363,7 +362,7 @@ def cabin():
         modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *rail, *walls,
         inside("cabin", (3.9, 2.4, 3.2), 3, 1.7),
         entity("daylight", part, {"transform3d.Attach": xyz(0, 1.9, 0), "light3d.PointLight": {"radius": 6}},
-               {field.replace("__", "."): value for field, value in DAYLIGHT[0].items()}, in_stage(3)),
+               DAYLIGHT[0], in_stage(3)),
         entity("lamp", part, {
             "transform3d.Attach": xyz(-0.9, 2.8, 2.4),
             "light3d.PointLight": {**rgb(0xFFB060), "radius": 7, "intensity": 1.1, "flicker": 0.12}},
@@ -385,7 +384,7 @@ def home(name):
         flag(f"{name}_up", f"{name}_built", f"{name}_down"), flag(f"in_{name}", f"{name}_entered", f"{name}_left"),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_entered", 1, 1e6, once=False)),
         entity(None, watch(f"{name}_air", "collision3d.Sensor.inside", f"{name}_left", -1, 0, once=False)),
-        entity(None, press(f"{name}_down", f"{name}_left")), *hunger.looking_out(name),
+        entity(None, press(f"{name}_down", f"{name}_left")), *hunger.looks_out(name),
     ]
 
 

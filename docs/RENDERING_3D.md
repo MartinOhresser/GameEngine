@@ -194,7 +194,7 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 `wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
 
-Le jeu de référence est `games/ile3d` (`tools/ambiance.py`).
+Le jeu de référence est `games/ile3d` (`tools/ambiance.py`, avec `tools/gamekit/skies.py`).
 
 ## Le ressenti
 
@@ -235,7 +235,7 @@ Le module `blend` fait passer une entité d'un état à un autre quand un nombre
 - D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
 - Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
 
-`games/ile3d` fait défiler un jour en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. La lune reste basse sur la mer, pour s'y refléter, et son disque (`disc`) est bien plus faible que celui du soleil : à force égale, il ferait une tache blanche. Une pièce fermée, elle, est presque noire en plein jour, car les ombres n'y laissent que la lumière du ciel : `ambiance.indoors()` y met une `light3d.PointLight` douce qui suit l'heure. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
+`games/ile3d` fait défiler un jour en quatre minutes : les heures, le feu, les lucioles et les sons sont dans `tools/gamekit/skies.py`, à part du relief et de la nature. Ses heures sont réglées pour l'image de film avec les ombres du soleil : à midi, une intensité de 0,85 garde au sable sa couleur ; la nuit, c'est la lumière du ciel (`ambient_*`), plus que la lune, qui laisse voir où l'on pose les pieds. La lune reste basse sur la mer, pour s'y refléter, et son disque (`disc`) est bien plus faible que celui du soleil : à force égale, il ferait une tache blanche. Une pièce fermée, elle, est presque noire en plein jour, car les ombres n'y laissent que la lumière du ciel : `ambiance.indoors()` y met une `light3d.PointLight` douce qui suit l'heure. Les nuages ne prennent pas la teinte du ciel : chaque heure donne aussi leur couleur (`cloud_*`).
 
 Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi son `bottom_*`, proche du haut du ciel : sans cela, une bande nette apparaît sous l'horizon.
 
