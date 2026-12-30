@@ -12,7 +12,7 @@
 
 namespace ge::mod::interact3d {
 
-/// The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at ("Open", "Pick up", "Talk"). Used, it raises action, adds value to the number field ("module.Component.field") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.
+/// The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at ("Open", "Pick up", "Talk"). Used, it raises action, adds value to the number field ("module.Component.field") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). With needs_field, it can only be used while the number needs_field of the oldest entity with the tag needs_from (its own without needs_from) is at least needs: else refused_action is raised instead and nothing else happens (room for what is picked up, a key one has, power enough to start). With needs_each, needs is what one unit of value takes: only the units there is room for are taken (whole ones), the rest stays in the thing, whose value goes down, and vanish removes it once nothing is left (of a heap one takes what one can carry). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.
 struct Usable {
     std::uint32_t prompt = 0U;
     std::uint32_t action = 4294967295U;
@@ -24,6 +24,11 @@ struct Usable {
     std::uint32_t uses = 0U;
     bool aimed = false;
     float looked = 0.0F;
+    float needs = 1.0F;
+    std::uint32_t needs_field = 4294967295U;
+    std::uint32_t needs_from = 4294967295U;
+    std::uint32_t refused_action = 4294967295U;
+    bool needs_each = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(prompt);
@@ -36,6 +41,11 @@ struct Usable {
         hasher.add(uses);
         hasher.add(aimed);
         hasher.add(looked);
+        hasher.add(needs);
+        hasher.add(needs_field);
+        hasher.add(needs_from);
+        hasher.add(refused_action);
+        hasher.add(needs_each);
     }
 
     [[nodiscard]] friend bool operator==(const Usable&, const Usable&) = default;
@@ -77,13 +87,28 @@ struct Prompt {
     [[nodiscard]] friend bool operator==(const Prompt&, const Prompt&) = default;
 };
 
-/// Puts the entity down in front of whoever drops it, once, as it is made (the component is then removed): something taken out of a bag, a tool laid at one's feet, a sign planted. It goes distance world units in front of the entity that answers to from (a tag.Tag, with a transform3d.Position; only the way it faces along the ground counts), turned by up to spread degrees to either side at random, so that several do not lie in one another. A Solid in the way stops it short, and it comes down onto the first Solid under it within fall world units, its transform3d.Position above over it; with nothing under it, it is left at the height of from (on a relief, give it a terrain3d.OnGround). Its yaw becomes the one of from. While no entity answers to from, it waits.
+/// Puts the entity down in front of whoever drops it, once, as it is made (the component is then removed): something taken out of a bag, a tool laid at one's feet, a sign planted. It goes distance world units in front of the entity that answers to from (a tag.Tag, with a transform3d.Position; only the way it faces along the ground counts), turned by up to spread degrees to either side at random, so that several do not lie in one another. A Solid in the way stops it short, and it comes down onto the first Solid under it within fall world units, its transform3d.Position above over it; or onto the ground of the world when that is higher; with neither, it is left at the height of from. With lean (0 to 1) it leans with that ground, by that share of its slope. Its yaw becomes the one of from. While no entity answers to from, it waits. With leaves (a tag.Tag: a hand, the back of a lorry), it is seen going: it leaves the transform3d.Position of that entity and flies to its place in seconds, arc world units higher than the straight line halfway, turning over turns times on the way; it is transform2d.Disabled until it lies there (nothing picks it up in the air), and its place is chosen as it leaves. down_action is raised once it lies there (the sound of its fall). Give nothing else that holds it on the ground (a terrain3d.OnGround) to what flies. flying, elapsed, start_ and end_ and facing are the module's own.
 struct PutDown {
     std::uint32_t from = 4294967295U;
     float distance = 1.0F;
     float spread = 0.0F;
     float fall = 5.0F;
     float above = 0.0F;
+    float lean = 0.0F;
+    std::uint32_t leaves = 4294967295U;
+    float seconds = 0.5F;
+    float arc = 0.2F;
+    float turns = 0.0F;
+    std::uint32_t down_action = 4294967295U;
+    bool flying = false;
+    float elapsed = 0.0F;
+    float start_x = 0.0F;
+    float start_y = 0.0F;
+    float start_z = 0.0F;
+    float end_x = 0.0F;
+    float end_y = 0.0F;
+    float end_z = 0.0F;
+    float facing = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(from);
@@ -91,12 +116,27 @@ struct PutDown {
         hasher.add(spread);
         hasher.add(fall);
         hasher.add(above);
+        hasher.add(lean);
+        hasher.add(leaves);
+        hasher.add(seconds);
+        hasher.add(arc);
+        hasher.add(turns);
+        hasher.add(down_action);
+        hasher.add(flying);
+        hasher.add(elapsed);
+        hasher.add(start_x);
+        hasher.add(start_y);
+        hasher.add(start_z);
+        hasher.add(end_x);
+        hasher.add(end_y);
+        hasher.add(end_z);
+        hasher.add(facing);
     }
 
     [[nodiscard]] friend bool operator==(const PutDown&, const PutDown&) = default;
 };
 
-/// Puts every new PutDown entity in front of whoever drops it, and removes the component. It runs before transform3d places the parts, so that they are never seen elsewhere.
+/// Puts every new PutDown entity in front of whoever drops it, at once or through the air, and removes the component once it lies there. It runs before transform3d places the parts, so that they are never seen elsewhere.
 /// Runs in FixedUpdate.
 void put_down(::ge::ecs::World& world);
 

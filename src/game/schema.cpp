@@ -287,6 +287,8 @@ Value scenario_schema() {
     Value saved = type_only("object");
     saved.set("additionalProperties", type_only("integer"));
     properties.set("save", std::move(saved));
+    // A play that was left, for the game to go on with: a file of the game.
+    properties.set("saved_game", type_only("string"));
     const Value check = check_schema();
     properties.set("expect", array_of(check));
     return document("Scenario", std::move(properties),

@@ -30,7 +30,6 @@ namespace grid2d = ge::mod::grid2d;
 namespace inventory = ge::mod::inventory;
 namespace reserve = ge::mod::reserve;
 namespace sprite2d = ge::mod::sprite2d;
-namespace tag = ge::mod::tag;
 namespace text2d = ge::mod::text2d;
 namespace transform2d = ge::mod::transform2d;
 
@@ -53,8 +52,8 @@ struct World {
         text2d::install(app);
         camera2d::install(app);
         grid2d::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
-        tag::install(app);
         inventory::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());

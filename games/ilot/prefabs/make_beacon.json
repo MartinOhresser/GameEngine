@@ -6,23 +6,33 @@
     "tag.Tag": {"tag": "make_beacon"},
     "recipes.Recipe": {
       "book": "craft",
-      "category": "useful",
-      "order": 11,
-      "picture": 9,
+      "category": "age",
+      "order": 17,
+      "picture": 8,
       "refused_action": "book_refused",
-      "title": "plan.beacon",
-      "text": "plan.beacon.words",
-      "unlock": "all_settled",
+      "title": "aim.0",
+      "text": "aim.0.words",
+      "unlock": "home_told",
       "action": "plans_beacon",
-      "left": 1,
-      "closes": true,
-      "done_by": "beacon_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 20, "order": 0, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 40, "order": 0, "picture": 0, "later": true}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 30, "order": 1, "picture": 1, "later": true}}
+    },
+    {
+      "name": "needs_2",
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 10, "order": 2, "picture": 5, "later": true}}
+    },
+    {
+      "name": "needs_3",
+      "components": {"recipes.Ingredient": {"kind": "food", "amount": 14, "order": 3, "picture": 7, "later": true}}
     }
   ]
 }

@@ -492,32 +492,32 @@ def plays():
         key(Play("book_crafts_and_follows", "workshop", "The book: a hatchet made with the keys opens the "
                  "mallet, which is followed; wood gathered until everything is there, then made with the pointer."),
             # (Down the list of three, then to Make under the other page.)
-            ("open_book", 20), ("menu_down", 30), ("menu_down", 36), ("menu_down", 42), ("accept", 50))
-        .expect("hatchet.recipes.Recipe.times == 1", 60).expect("mallet.recipes.Recipe.state == 1", 60)
-        .expect("stock_wood.reserve.Reserve.amount == 1", 60)
+            ("open_book", 20), ("menu_down", 54), ("menu_down", 60), ("menu_down", 66), ("accept", 74))
+        .expect("hatchet.recipes.Recipe.times == 1", 84).expect("mallet.recipes.Recipe.state == 1", 84)
+        .expect("stock_wood.reserve.Reserve.amount == 1", 84)
         # (The focus stayed with the buttons: up to the mallet, chosen, then down to its Follow.)
-        .press("menu_up", 70).press("menu_up", 73).press("accept", 76).press("menu_down", 82).press("menu_down", 88).press("accept", 94)
-        .expect("craft_book_rules.recipes.Book.followed != 0", 110)
-        .press("back", 120).press("book_close", 120).expect("craft_book.toggle.Toggle.on == false", 130)
-        .expect("made_hatchet.toggle.Toggle.on == true", 130)
-        .press("accept", 140).press("accept", 150)
-        .expect("stock_wood.reserve.Reserve.amount == 5", 160)
-        .expect("craft_book_rules.recipes.Book.ready == true", 160)
-        .press("open_book", 170).click(here["craft_book_make"], 180)
-        .expect("mallet.recipes.Recipe.times == 1", 200)
-        .expect("craft_book_rules.recipes.Book.followed == 0", 200)
-        .click(here["craft_book_close"], 210).expect("made_mallet.toggle.Toggle.on == true", 230).lasts(240),
+        .press("menu_up", 94).press("menu_up", 97).press("accept", 100).press("menu_down", 106).press("menu_down", 112).press("accept", 118)
+        .expect("craft_book_rules.recipes.Book.followed != 0", 134)
+        .press("back", 144).press("book_close", 144).expect("craft_book.toggle.Toggle.on == false", 154)
+        .expect("made_hatchet.toggle.Toggle.on == true", 154)
+        .press("accept", 164).press("accept", 174)
+        .expect("stock_wood.reserve.Reserve.amount == 5", 184)
+        .expect("craft_book_rules.recipes.Book.ready == true", 184)
+        .press("open_book", 194).click(here["craft_book_make"], 228)
+        .expect("mallet.recipes.Recipe.times == 1", 248)
+        .expect("craft_book_rules.recipes.Book.followed == 0", 248)
+        .click(here["craft_book_close"], 258).expect("made_mallet.toggle.Toggle.on == true", 278).lasts(288),
         Play("book_escape_does_not_pause", "workshop", "Escape closes the book and nothing else.")
         .press("open_book", 20).press("pause", 40).press("back", 40).press("book_close", 40)
         .expect("craft_book.toggle.Toggle.on == false", 50).expect("pause.toggle.Toggle.on == false", 50)
         .press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
         .press("open_book", 80).expect("craft_book_rules.recipes.Book.open == false", 90).lasts(100),
         key(Play("book_with_a_pad", "workshop", "The shoulders change the category; a shelter that "
-                 "cannot be made yet is followed, then let go."), ("open_book", 20), ("book_next", 30),
-            ("menu_down", 36), ("menu_down", 42), ("accept", 50))
-        .expect("craft_book_rules.recipes.Book.followed != 0", 60)
-        .expect("shelter.recipes.Recipe.times == 0", 60)
-        .press("accept", 70).expect("craft_book_rules.recipes.Book.followed == 0", 80).lasts(90),
+                 "cannot be made yet is followed, then let go."), ("open_book", 20), ("book_next", 54),
+            ("menu_down", 60), ("menu_down", 66), ("accept", 74))
+        .expect("craft_book_rules.recipes.Book.followed != 0", 84)
+        .expect("shelter.recipes.Recipe.times == 0", 84)
+        .press("accept", 94).expect("craft_book_rules.recipes.Book.followed == 0", 104).lasts(114),
         Play("book_on_a_phone", "workshop", "A finger opens the book from the corner and makes the hatchet.",
              screen={"width": 2400, "height": 1080})
         .click((1600 - 98, 38), 20).expect("craft_book.toggle.Toggle.on == true", 30)
@@ -539,16 +539,16 @@ def both_pages():
     play.press("open_book", 220).expect(opened("craft_book", "true"), 230).expect(opened("bag", "false"), 230)
     play.press("bag", 240).expect(opened("bag", "true"), 250)
     play.expect("craft_book_rules.recipes.Book.open == false", 255)
-    play.press("open_book", 260).press("menu_down", 280).press("accept", 290)
-    play.expect("hatchet.reserve.Reserve.amount == 2", 305).expect("wood.reserve.Reserve.amount == 4", 305)
+    play.press("open_book", 260).press("menu_down", 304).press("accept", 314)
+    play.expect("hatchet.reserve.Reserve.amount == 2", 329).expect("wood.reserve.Reserve.amount == 4", 329)
     escape = lambda tick: [play.press(action, tick) for action in ("back", "pause", "book_close")]
-    escape(320)
-    play.expect(opened("craft_book", "false"), 330).expect(opened("pause", "false"), 330)
-    play.press("bag", 340)
-    escape(360)
-    play.expect(opened("bag", "false"), 370).expect(opened("pause", "false"), 370)
-    play.press("pause", 380).expect(opened("pause", "true"), 390)
-    return play.press("bag", 400).expect(opened("bag", "false"), 410).lasts(420)
+    escape(344)
+    play.expect(opened("craft_book", "false"), 354).expect(opened("pause", "false"), 354)
+    play.press("bag", 364)
+    escape(384)
+    play.expect(opened("bag", "false"), 394).expect(opened("pause", "false"), 394)
+    play.press("pause", 404).expect(opened("pause", "true"), 414)
+    return play.press("bag", 424).expect(opened("bag", "false"), 434).lasts(444)
 
 
 def bag_plays(here, key):

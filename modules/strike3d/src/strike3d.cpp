@@ -204,10 +204,14 @@ void land(ecs::World& world, ecs::Entity self, Swing& swing, const Tools& tools)
     swing.hit_x = met->point.x;
     swing.hit_y = met->point.y;
     swing.hit_z = met->point.z;
-    auto* sturdy = entity.is_null() || world.has<transform2d::Disabled>(entity)
-                       ? nullptr
-                       : world.get<Sturdy>(entity);
-    if (sturdy == nullptr) {
+    auto* sturdy = entity.is_null() ? nullptr : world.get<Sturdy>(entity);
+    if (sturdy != nullptr && (sturdy->broken || sturdy->falling > 0.0F)) {
+        // It has given way already, even if only what is left of it is there: nothing too tough
+        // about it.
+        tools.raise(swing.miss_action);
+        return;
+    }
+    if (sturdy == nullptr || world.has<transform2d::Disabled>(entity)) {
         tools.raise(swing.glance_action);
         return;
     }

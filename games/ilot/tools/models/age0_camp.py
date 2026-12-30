@@ -12,7 +12,7 @@ import math
 import numpy as np
 
 from age0 import FISH, PROFILES, barrel, flame, put
-from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CORDE, CUIR, ECORCE, FER,
+from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CORDE, CUIR, EAU_DOUCE, ECORCE, FER,
                     FLAMME, FLAMME_COEUR, FOUGERE, GALET, NOIX, OEIL, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, SABLE, TAU, VOILE, VOILE_SALE, M, Material, Mesh,
                     Model, T, fish, hand, kit, lin, merge, pieces)
@@ -34,7 +34,6 @@ TERRE_MOUILLEE = M("terre_mouillee", 0x4F4A38, 0.7, tint=True)
 HERBE_COLLINE = M("herbe_colline", 0x54833B, 0.95, tint=True)
 EAU_SOURCE = M("eau_source", 0x6DBDBE, 0.06, 0.2, double_sided=True)
 ECUME = M("ecume", 0xF4FBFA, 0.8, double_sided=True)
-EAU_DOUCE = M("eau_douce", 0x6FB6BE, 0.08, 0.2)
 MOUSSE = M("mousse", 0x5C7C3A, 0.95, tint=True)
 POISSON_SECHE = M("poisson_seche", 0xC79A5E, 0.6, double_sided=True)
 PLUMES = M("plumes", 0xFFFFFF, 0.75, double_sided=True)
@@ -136,7 +135,7 @@ def canne_peche_vue(v):
     parts, tip = rod_parts(v)
     m = Model("canne_peche_vue")
     put(m.child("outil"), parts)
-    put(m.child("main"), hand(v.gen, 0.028, 0.17))
+    put(m.child("main"), hand(v.gen, 0.033, 0.17))
     m.socket("grip", T.translate(0, 0.17, 0), T.rotate_y(math.pi))
     m.socket("bout", T.translate(*tip))
     return m
@@ -161,7 +160,7 @@ def hachette_pierre_vue(v):
     m = Model("hachette_pierre_vue")
     put(m.child("outil"), hatchet_parts(v), STRIKE)
     # the haft is bent: the hand goes where it is at the grip, turned with it
-    put(m.child("main"), hand(v.gen, 0.028, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.0172, 0.0, 0.0),)))[0]))
+    put(m.child("main"), hand(v.gen, 0.033, 0.12), T.translate(*T.apply(STRIKE, np.array(((0.0172, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
 
@@ -197,7 +196,7 @@ def maillet_vue(v):
     """The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("maillet_vue")
     put(m.child("outil"), mallet_parts(v), STRIKE)
-    put(m.child("main"), hand(v.gen, 0.0265, 0.1), T.translate(*T.apply(STRIKE, np.array(((0.0042, 0.0, 0.0),)))[0]))
+    put(m.child("main"), hand(v.gen, 0.0315, 0.1), T.translate(*T.apply(STRIKE, np.array(((0.0042, 0.0, 0.0),)))[0]))
     m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
     return m
 
@@ -451,56 +450,6 @@ def sechoir_poisson(v):
     return m
 
 
-@kit.model("recuperateur_pluie", lods=2, tags=TAGS + ("camp", "batiment"))
-def recuperateur_pluie(v):
-    """A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water
-    (node 'eau': hide it when the barrel is empty)."""
-    g = v.gen
-    m = Model("recuperateur_pluie")
-    R, H = 0.95, 1.75
-    corners = [np.array((x * R, H + g.uniform(-0.06, 0.1), z * R)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    frame, lines, ties = [], [], []
-    for c in corners:
-        foot = np.array((c[0] * 1.06, 0.0, c[2] * 1.06))
-        frame.append(pieces.sweep([foot, (foot + c) / 2 + g.uniform(-0.02, 0.02, 3), c + (0, 0.1, 0)],
-                                  (0.06, 0.048, 0.04), sides=v.sides(7)))
-        ties.append(lashing((c[0], c[1], c[2]), 0.052, 3, 0.022, 0.009))
-        away = np.array((c[0] * 1.55, 0.05, c[2] * 1.55))
-        lines.append(pieces.rope(c + (0, 0.04, 0), away, 0.012, sag=0.04, segments=4, sides=3))
-        frame.append(pieces.beam(away + (0, -0.05, 0), away + (-c[0] * 0.03, 0.14, -c[2] * 0.03), 0.045, sides=5))
-    m.add(merge(*frame).shaded(g, 0.14), BOIS_FLOTTE)
-    m.add(merge(*lines, *ties).shaded(g, 0.12), CORDE)
-    mouth = np.array((0.0, 1.02, 0.0))
-    n = v.detail(8, 4)
-    verts, faces = [], []
-    rows = v.detail(5, 3)
-    ring = []
-    for k in range(4):
-        a, b = corners[k], corners[(k + 1) % 4]
-        for i in range(n):
-            t = i / n
-            ring.append(a * (1 - t) + b * t + (0, -0.16 * math.sin(math.pi * t), 0) * np.ones(3))
-    count = len(ring)
-    for r in range(rows + 1):
-        u = r / rows
-        for i, p in enumerate(ring):
-            target = mouth + (0.09 * math.cos(math.atan2(p[2], p[0])), 0.0, 0.09 * math.sin(math.atan2(p[2], p[0])))
-            q = p * (1 - u) + target * u
-            q = q + (0, -0.22 * math.sin(math.pi * u), 0) * np.ones(3)
-            verts.append(q)
-    for r in range(rows):
-        for i in range(count):
-            a, b = r * count + i, r * count + (i + 1) % count
-            faces.append((a, b, b + count, a + count))
-    cloth = Mesh(np.array(verts), faces, closed=False).triangulated()
-    m.add(cloth.shaded(g, 0.08), VOILE_SALE)
-    m.add(pieces.sweep([corners[k % 4] for k in range(4)], 0.014, sides=4, closed_path=True), CORDE)
-    put(m.root, barrel(g), T.scale(1.15))
-    m.child("eau").add(pieces.cylinder(0.3, 0.012, 14).moved(0, 0.875, 0), EAU_DOUCE)   # hidden when empty
-    m.socket("eau", T.translate(0, 0.9, 0))
-    return m
-
-
 # The rowboat's oars: along x, the origin where they rest between the thole pins, the blade towards +x.
 def oar_parts(v) -> list:
     g = v.gen
@@ -526,7 +475,7 @@ def rowing_hand(v, left: bool) -> list:
     turn = T.identity()
     turn[:3, :3] = held @ own.T
     place = T.compose(T.scale(1, 1, -1) if left else T.identity(), T.translate(-0.55, 0, 0), turn)
-    return [(mesh.transformed(place), mat) for mesh, mat in hand(v.gen, 0.0262, 0.0, way=(-0.72, -0.35, 0.6))]
+    return [(mesh.transformed(place), mat) for mesh, mat in hand(v.gen, 0.0342, 0.0, way=(-0.72, -0.35, 0.6))]
 
 
 @kit.model("rame", lods=2, ground=None, tags=TAGS + ("outil",))
@@ -928,22 +877,42 @@ def mouette(v):
     return m
 
 
+FLIGHT, FLAPS_AT, BEAT, BEATS = 6.0, 3.6, 0.6, 3          # seconds: a long glide, then a few strokes
+
+
+def beat(t: float, lag: float) -> float:
+    """The stroke of a wing at time t of the flight, -1 (down) to 1 (up), 0 while it glides."""
+    u = t - FLAPS_AT - lag
+    return math.sin(u / BEAT * TAU) if 0.0 <= u <= BEAT * BEATS else 0.0
+
+
 @kit.model("mouette_vol", ground=None, tags=TAGS + ("animal",))
 def mouette_vol(v):
-    """A gull in flight: the wings are the nodes 'aile_g' and 'aile_d' (flap them around their z
-    axis, at the shoulder). Its origin is the middle of its body."""
+    """A gull in flight, its wings jointed: 'aile_g' and 'aile_d' at the shoulders, each carrying
+    'bout_g' or 'bout_d' at the elbow. Its animation 'voler' (6 s, a loop) glides for a long while,
+    then beats its wings three times. Its origin is the middle of its body."""
     g = v.gen
     m = Model("mouette_vol")
     m.add(gull_body(g, 0.0), PLUMES)
-    for name, s in (("aile_g", 1), ("aile_d", -1)):
+    for name, tip_name, s in (("aile_g", "bout_g", 1), ("aile_d", "bout_d", -1)):
         wing = m.child(name, T.translate(s * 0.06, 0.035, 0.02))
         inner = pieces.hull([(0, 0.008, 0.08), (0, -0.012, -0.07), (0, -0.006, 0.08), (s * 0.27, 0.075, 0.09),
                              (s * 0.27, 0.062, -0.055), (s * 0.27, 0.085, 0.06), (0, 0.006, -0.06)])
-        outer = pieces.hull([(s * 0.27, 0.078, 0.09), (s * 0.27, 0.062, -0.055), (s * 0.43, 0.082, 0.045),
-                             (s * 0.43, 0.072, -0.05), (s * 0.3, 0.085, 0.02)])
-        tip = pieces.hull([(s * 0.43, 0.082, 0.045), (s * 0.43, 0.07, -0.05), (s * 0.62, 0.045, -0.085),
-                           (s * 0.45, 0.085, 0.0)])
-        wing.add(merge(inner.painted(GREY), outer.painted(GREY), tip.painted(BLACK)).shaded(g, 0.05), PLUMES)
+        wing.add(inner.painted(GREY).shaded(g, 0.05), PLUMES)
+        hand_wing = wing.child(tip_name, T.translate(s * 0.27, 0.074, 0.01))
+        outer = pieces.hull([(0, 0.004, 0.08), (0, -0.012, -0.065), (s * 0.16, 0.008, 0.035),
+                             (s * 0.16, -0.002, -0.06), (s * 0.03, 0.011, 0.01)])
+        tip = pieces.hull([(s * 0.16, 0.008, 0.035), (s * 0.16, -0.004, -0.06), (s * 0.35, -0.029, -0.095),
+                           (s * 0.18, 0.011, -0.01)])
+        hand_wing.add(merge(outer.painted(GREY), tip.painted(BLACK)).shaded(g, 0.05), PLUMES)
+    m.socket("centre", T.identity())
+
+    clip = m.clip("voler")
+    times = [round(k * 0.06, 3) for k in range(int(round(FLIGHT / 0.06)) + 1)]
+    for name, tip_name, s in (("aile_g", "bout_g", 1), ("aile_d", "bout_d", -1)):
+        sway = [0.04 * math.sin(t / FLIGHT * TAU) for t in times]
+        clip.rotate(name, times, [T.rotate_z(s * (w + 0.55 * beat(t, 0.0))) for t, w in zip(times, sway)])
+        clip.rotate(tip_name, times, [T.rotate_z(s * (0.6 * w + 0.45 * beat(t, 0.1))) for t, w in zip(times, sway)])
     return m
 
 

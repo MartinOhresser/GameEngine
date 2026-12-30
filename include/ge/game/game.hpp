@@ -110,6 +110,9 @@ struct ScenarioData {
     /// What the save data holds before the first tick (`SaveData`), as a previous run of the
     /// program left it: name, whole number.
     std::vector<std::pair<std::string, std::int64_t>> save;
+    /// The saved game there is before the first tick (`app::SavedGame`), as a play that was left
+    /// wrote it (`gerun --play`, `keep`): its bytes, none when there is no saved game.
+    std::string saved_game;
     std::vector<Check> checks;
 };
 

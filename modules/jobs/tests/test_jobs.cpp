@@ -9,6 +9,7 @@
 #include "ge/mod/jobs/jobs.gen.hpp"
 #include "ge/mod/nav2d/nav2d.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -42,6 +43,7 @@ struct Colony {
         grid2d::install(app);
         nav2d::install(app);
         clock::install(app);
+        ge::mod::tag::install(app);
         reserve::install(app);
         jobs::install(app);
         CHECK(app.module_problems().empty());

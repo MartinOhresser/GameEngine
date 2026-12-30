@@ -19,6 +19,13 @@ COMMON = {
     "kit.question": ("?", "?"),
     "kit.ready": ("Tout est là", "Everything is there"),
     "kit.made": ("Déjà fabriqué", "Already made"),
+    "kit.work.takes": ("Il faut", "It takes"),
+    "kit.work.stored": ("en réserve", "in store"),
+    "kit.work.brought": ("apporté", "brought"),
+    "kit.work.holds": ("À garder en réserve", "To keep in store"),
+    "kit.work.waits": ("Pas encore commencé", "Not begun yet"),
+    "kit.work.begun": ("Le chantier avance", "The site is under way"),
+    "kit.work.begin": ("Choisir l'endroit", "Choose the place"),
     "kit.amount": ("{value}", "{value}"),
     "kit.need": ("/ {value}", "/ {value}"),
     "kit.yes": ("Oui", "Yes"),
@@ -82,6 +89,7 @@ COMMON = {
     "input.mouse.left": ("Clic gauche", "Left click"),
     "input.mouse.right": ("Clic droit", "Right click"),
     "input.mouse.middle": ("Clic du milieu", "Middle click"),
+    **{f"input.mouse.{way}": ("Molette", "Wheel") for way in ("wheel", "wheel_up", "wheel_down")},
 }
 LANGUAGES = ("fr", "en")
 

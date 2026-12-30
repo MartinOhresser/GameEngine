@@ -74,6 +74,27 @@ TEST_CASE("scripted input: events apply at their tick, in order") {
     CHECK(actions.value("move_x") == 0.0F);
 }
 
+TEST_CASE("scripted input: letting go keeps what is held for a time, and what is to come") {
+    ScriptedInput script;
+    script.add(1, "save", 1.0F); // no event puts it back: a hand holds it
+    script.add(1, "walk", 1.0F);
+    script.add(6, "walk", 0.0F);
+    script.add(4, "talk", 1.0F);
+    script.add(5, "talk", 0.0F);
+    Actions actions;
+    script.apply(1, actions);
+    script.let_go();
+    Actions later;
+    script.apply(2, later);
+    CHECK(later.value("save") == 0.0F);
+    CHECK(later.value("walk") == 1.0F);
+    script.apply(4, later);
+    CHECK(later.value("talk") == 1.0F);
+    script.apply(6, later);
+    CHECK(later.value("walk") == 0.0F);
+    CHECK(later.value("talk") == 0.0F);
+}
+
 TEST_CASE("app: the script drives the actions tick by tick") {
     App app;
     app.world().resource<ScriptedInput>()->add(0, "move_x", 1.0F);
@@ -187,4 +208,25 @@ TEST_CASE("app: a motion reaches one tick only, on top of the held value, howeve
     app.run_frames(2);
     const std::vector<float> expected = {8.0F, 0.0F, 0.0F, 2.5F, 0.5F};
     CHECK(seen == expected);
+}
+
+TEST_CASE("scripted input: what waits for the game is put off by every tick of a pause") {
+    ge::app::ScriptedInput script;
+    ge::app::Actions actions;
+    script.add(2, "own", 1.0F, true);
+    script.add(3, "other", 1.0F);
+    const auto tick = [&](std::uint64_t at, bool paused) {
+        actions.begin_tick();
+        script.apply(at, actions, paused);
+    };
+    tick(0, false);
+    tick(1, true);
+    tick(2, true);
+    tick(3, true);
+    CHECK(actions.pressed("other")); // the script of a test keeps its ticks
+    CHECK(!actions.down("own"));
+    tick(4, false);
+    CHECK(!actions.down("own"));
+    tick(5, false);
+    CHECK(actions.pressed("own")); // its tick, and three of pause
 }

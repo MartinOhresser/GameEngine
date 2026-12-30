@@ -10,12 +10,13 @@ first person; most of it serves any game. See docs/HUD.md and games/ilot.
 """
 import os
 
-from . import paper
+from . import icons, paper
 from .icons import draw
 from .menus import active
-from .pictures import Picture, box, clamp, mix, save_atlas
+from .pictures import Picture, box, clamp, kept_atlas, mix, save_atlas
 
 AMOUNT, NUMBER = "reserve.Reserve.amount", "rules.Number.value"
+HEAVY = (255, 128, 104)         # near the most one can carry, and the last of a tool
 KEYS, PAD, TOUCH = 0, 1, 2      # the number of the tag hud_device: what the player holds now
 CELL = 48                       # points of a cell of the boxes
 
@@ -38,7 +39,8 @@ class Look:
 # The boxes, by their number in the atlas hud_box: name, corner (pixels), margin, radius.
 BOXES = {"pill": (24, 1, 99), "panel": (18, 1, 12), "key": (10, 1, 6), "row": (13, 1, 9), "row_on": (13, 1, 9),
          "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99), "talk": (18, 1, 12),
-         "cell": (13, 1, 7), "cell_on": (13, 1, 7)}  # (on paper)
+         "cell": (13, 1, 7), "cell_on": (13, 1, 7),  # (on paper)
+         "slot": (13, 1, 9), "slot_on": (13, 1, 9)}
 SIGNS = ["dot", "ring", "diamond", "todo", "done", "next", "before", "after", "sun", "moon", "touch", "use", "jump",
          "book", "pause", "run"]
 
@@ -62,9 +64,9 @@ class Hud:
     # The words it needs itself, to add to those of the game.
     WORDS = {
         "fr": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Jour {day} · {hour} h {minute}",
-               "hud.key.use": "E", "hud.pad.use": "X"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{tenths,} kg", "hud.load.limit": "/ {value} kg"},
         "en": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Day {day} · {hour}:{minute}",
-               "hud.key.use": "E", "hud.pad.use": "X"},
+               "hud.key.use": "E", "hud.pad.use": "X", "hud.load": "{tenths} kg", "hud.load.limit": "/ {value} kg"},
     }
 
     # --- small parts ---------------------------------------------------------------------------------
@@ -223,12 +225,30 @@ class Hud:
             self.item(tag, 2, self.text("hud.space", look.prompt, alpha=0, shadow=0), {"interact3d.Prompt": {
                 "own_text": True}}, width=1)]
 
+    def prompt(self, words, keys, source, field, at=(0.5, 1), dy=-66):
+        """What a key does here and now, as aim says it of what is looked at, while a number is over 0 (from 1 up: at
+        once): a site to bring things to, a shore to step on. keys: the words of its caps, on a keyboard and on a pad."""
+        look = self.look
+        shows = lambda target: {"bind.Bind": {"source": field, "from": source, "target": target, "out_high": 255}}
+        tag, pill = self.stack("prompt", at, 0, dy, (0.5, 0.5), {
+            **self.frame("pill", (12, 8), height=46, alpha=0), **shows("ui.Frame.alpha")}, gap=12)
+        made = [pill, self.item(tag, 1, self.text(words, look.prompt, alpha=0), shows("text2d.Text.alpha")),
+                self.item(tag, 0, self.sprite("touch", 30, alpha=0), shows("sprite2d.Sprite.alpha"), self._device(TOUCH))]
+        for key, device in zip(keys, (KEYS, PAD)):
+            cap = self._name("cap")
+            made += [self.item(tag, 0, self.text(key, look.prompt - 2, look.key_ink, (0.5, 0.5), shadow=0, alpha=0), self.frame(
+                "key", (9, 3), width=30, layer=look.layer + 1, alpha=0), shows("ui.Frame.alpha"), self._device(device), tag=cap),
+                self.follow(source, field, "text2d.Text.alpha", cap, out_high=255)]
+        return made
+
     # --- what is carried ----------------------------------------------------------------------------------
 
-    def stores(self, kinds, field=AMOUNT):
-        """What is carried, in the corner, and only what there is: {tag of the stock: picture}."""
+    def stores(self, kinds, field=AMOUNT, at=(0, 0), dy=None):
+        """What there is, in pictures and numbers, and only what there is: {tag of the stock: picture}. In a corner
+        (what is carried), or at the top, at=(0.5, 0): what a camp has put by."""
         look = self.look
-        tag, pill = self.stack("stores", (0, 0), look.edge_gap, look.edge_gap, (0, 0), self.frame(
+        dx = look.edge_gap * (1 - 2 * at[0])
+        tag, pill = self.stack("stores", at, dx, look.edge_gap * (1 - 2 * at[1]) if dy is None else dy, at, self.frame(
             "pill", (16, 8), height=44), gap=18)
         made = [pill]
         for order, (kind, picture) in enumerate(kinds.items()):
@@ -237,6 +257,53 @@ class Hud:
             made += [entity, self.item(row, 0, self.sprite(picture, look.icon), self.when(kind, field)),
                      self.item(row, 1, self.text("hud.number", look.count), self.when(kind, field), {"bind.Bind": {
                          "source": field, "from": kind, "target": "text2d.Text.value", "copy": True}}, tag=count)]
+        return made
+
+    def carried(self, things, load=None, words="hud.load", size=24, tall=430, foot=None):
+        """All that one has on oneself, in a column along the right edge, from its foot: tools, food, materials, in the order
+        one goes through them, and only what there is. What the hand holds has a bright box. When the column is full (tall
+        pixels) it goes on in another. things: [(picture, has, held, left)]: has, the (tag, field) of what is over 0 while
+        one has it, and True at the end when it is a number to say; held, the tag of the toggle that is on while it is in the
+        hand; left, None or (tag, field, most, colour) of what is left of it, a small bar: a blade that wears (colour None:
+        it reddens near the end), a flask. load: the tag of the reserve.Load it all weighs on, said under it ("{tenths} kg", and
+        words + ".limit": "/ {value} kg"), red once there is hardly room left."""
+        look, made = self.look, []
+        foot = -look.edge_gap if foot is None else foot
+        tag, column = self.stack("carried", (1, 1), -look.edge_gap, foot - (38 if load else 0), (1, 1), vertical=True, align=1,
+                                 gap=5, wrap=tall)
+        made.append(column)
+        for order, (picture, has, held, left) in enumerate(things):
+            if picture not in self.things:
+                self.things.append(picture)
+            seen = lambda: self.when(*has[:2], 0.01)
+            boxes = [list(BOXES).index(kind) for kind in ("slot", "slot_on")]
+            cell, entity = self.inner(tag, order, self.frame("slot", (7, 4), width=70, height=size + 10), seen(), {"bind.Bind": {
+                "source": "toggle.Toggle.on", "from": held, "target": "ui.Frame.frame", "out_low": boxes[0], "out_high": boxes[1]}}, gap=6)
+            made += [entity, self.item(cell, 0, self.sprite(picture, size), seen())]
+            if len(has) > 2:
+                made.append(self.item(cell, 1, self.text("hud.number", look.small), seen(), {"bind.Bind": {
+                    "source": has[1], "from": has[0], "target": "text2d.Text.value", "copy": True, "step": 1}}, width=25))
+            elif left:
+                source, field, most, colour = left
+                bar, wide = self._name("left"), 21
+                made.append(self.item(cell, 1, {"sprite2d.Sprite": {
+                    "atlas": "kit_plain", "width": wide, "height": 5, "pivot_x": 0, "screen": True, "unlit": True, "layer": look.layer + 2,
+                    **_rgb(colour or look.ink)}}, self.frame("bar", (2, 2), width=wide + 4, layer=look.layer + 1), seen(), {"bind.Bind": {
+                        "source": field, "from": source, "target": "sprite2d.Sprite.width", "high": most, "out_high": wide}}, tag=bar))
+                if colour is None:
+                    for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.ink):
+                        made.append(self.follow(source, field, f"sprite2d.Sprite.{channel}", bar, low=0.1 * most, high=0.35 * most,
+                                                out_low=low, out_high=high))
+        if load:
+            weight, count = "reserve.Load.weight", self._name("weight")
+            some = lambda: self.when(load, weight, 0.01)
+            line, pill = self.stack("load", (1, 1), -look.edge_gap, foot, (1, 1), {**self.frame("pill", (12, 5)), **some()}, gap=5)
+            made += [pill, self.item(line, 0, self.text(words, look.small, look.pale), some(), {"bind.Bind": {
+                "source": weight, "from": load, "target": "text2d.Text.value", "copy": True}}, tag=count),
+                self.item(line, 1, self.text(f"{words}.limit", look.small, look.pale), some(), {"bind.Bind": {
+                    "source": "reserve.Load.max", "from": load, "target": "text2d.Text.value", "copy": True}})]
+            for channel, low, high in zip(("red", "green", "blue"), HEAVY, look.pale):
+                made.append(self.follow(load, "reserve.Load.free", f"text2d.Text.{channel}", count, low=2, high=6, out_low=low, out_high=high))
         return made
 
     def gains(self, kinds, field=AMOUNT, at=(0, 0), dx=None, dy=None):
@@ -368,15 +435,17 @@ class Hud:
             "t0": 0, "v0": start, "t1": ticks, "v1": end}})
             for action, start, end in ((opened, wide, close), (closed, close, wide))]
 
-    def thoughts(self, tag="thoughts", dy=-122, wrap=700, **conversation):
+    def thoughts(self, tag="thoughts", dy=-122, wrap=700, yields_to="talk", **conversation):
         """What is said while the game goes on, low in the view: what the player's own character thinks, and with a
         speaker what someone says at the oars, on a walk, over a radio, their name before it. A dialogue.Conversation
-        whose lines go by themselves (give them a hold); a dialogue.Start with busy 1 waits for the one before."""
+        whose lines go by themselves (give them a hold); a dialogue.Start with busy 1 waits for the one before.
+        Nothing is said over the conversation yields_to (none: ""), the box of Hud.talk: it waits for its end."""
         there = {"dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}}
         row, pill = self.stack("thought", (0.5, 1), 0, dy, (0.5, 0.5), {
             **self.frame("pill", (22, 9), alpha=235), **there}, gap=12)
         words = lambda **more: self.text("hud.none", self.look.thought, **more)
-        return [self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {"speed": 38, **conversation}}), pill,
+        return [self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {
+                    "speed": 38, **({"yields_to": yields_to} if yields_to else {}), **conversation}}), pill,
                 self.item(row, 0, words(), {"dialogue.SpeakerName": {"on": tag}}, there),
                 self.item(row, 1, words(wrap=wrap), {"dialogue.Said": {"on": tag}}, there)]
 
@@ -545,26 +614,30 @@ class Hud:
     # --- the pictures ---------------------------------------------------------------------------------------------
 
     def save_art(self, directory=None):
-        """hud_box, hud_sign, hud_thing, hud_sketch, hud_face and the sheets, in the game's art/ folder."""
+        """hud_box, hud_sign, hud_thing, hud_sketch, hud_face and the sheets, in the game's art/ folder. Those that
+        were painted before, the same, are taken from there (pictures.kept_atlas)."""
+        look = {name: getattr(self.look, name) for name in sorted(dir(self.look)) if name[0] != "_"}
+        shapes = lambda names: [(name, icons.ICONS[name]) for name in names]
         art = directory or os.path.join(self.kit.directory, "art")
-        save_atlas(art, "hud_box", [cell for name in BOXES for cell in self._box(name)], 3)
-        save_atlas(art, "hud_sign", [draw(name, 72) for name in SIGNS], 8)
+        kept_atlas(art, "hud_box", (BOXES, look), lambda: [cell for name in BOXES for cell in self._box(name)], 3)
+        kept_atlas(art, "hud_sign", shapes(SIGNS), lambda: [draw(name, 72) for name in SIGNS], 8)
         if self.touched:
             save_atlas(art, "hud_touch", [self._disc(name, on) for name in self.touched for on in (False, True)], 4)
         if self.things:
-            save_atlas(art, "hud_thing", [draw(name, 80) for name in self.things], 8)
+            kept_atlas(art, "hud_thing", shapes(self.things), lambda: [draw(name, 80) for name in self.things], 8)
         if self.faces:
-            faces = [Picture.load(path) for path in self.faces.values()]
-            save_atlas(art, "hud_face", [one.smaller(max(1, one.width // 256)) for one in faces], 4)
+            files = [open(path, "rb").read() for path in self.faces.values()]
+            smaller = lambda one: one.smaller(max(1, one.width // 256))
+            kept_atlas(art, "hud_face", files, lambda: [smaller(Picture.load(path)) for path in self.faces.values()], 4)
         if self.sketches:
-            save_atlas(art, "hud_sketch", [_sketch(shapes, self.look) for shapes in self.sketches.values()], 2)
+            kept_atlas(art, "hud_sketch", self.sketches, lambda: [_sketch(one, self.look) for one in self.sketches.values()], 2)
         if self.sketches and self.listed:
-            save_atlas(art, "hud_sketch_list", [draw(shapes, onto=Picture(192, 120), across=120)
-                                                for shapes in self.sketches.values()], 4)
+            kept_atlas(art, "hud_sketch_list", self.sketches, lambda: [
+                draw(one, onto=Picture(192, 120), across=120) for one in self.sketches.values()], 4)
         for name, (width, height, open_book, shadow) in self.sheets.items():
-            drawn = (paper.book(width, height, self.look.paper) if open_book
-                     else paper.sheet(width, height, self.look.paper, shadow))
-            save_atlas(art, f"hud_sheet_{name}", drawn)
+            kept_atlas(art, f"hud_sheet_{name}", (width, height, open_book, shadow, self.look.paper), lambda: (
+                paper.book(width, height, self.look.paper) if open_book
+                else paper.sheet(width, height, self.look.paper, shadow)))
 
     def _disc(self, name, pressed):
         """A round button of the touch screen, and its sign."""
@@ -590,6 +663,7 @@ class Hud:
         fill, edge, width = {
             "key": (look.key, (255, 255, 255, 0.5), 1.0), "row": ((255, 255, 255, 0.07), (255, 255, 255, 0.10), 1.0),
             "row_on": ((*look.mark, 0.26), (*look.mark, 0.95), 1.6), "bar": ((10, 14, 20, 0.6), look.edge, 1.0),
+            "slot": ((10, 14, 20, 0.42), (255, 255, 255, 0.10), 1.0), "slot_on": ((*mix((10, 14, 20), look.mark, 0.3), 0.72), (*look.mark, 1.0), 2.0),
             "talk": ((*look.glass[:3], 0.68), look.edge, 1.0),
             "cell": ((*look.paper_ink, 0.08), (*look.paper_ink, 0.3), 1.0), "cell_on": ((236, 170, 72, 0.4), (178, 116, 44, 1.0), 2.0),
             "paper": ((*look.paper, 1.0), (122, 92, 62, 0.35), 1.2)}.get(name, (look.glass, look.edge, 1.0))

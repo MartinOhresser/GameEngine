@@ -75,6 +75,10 @@ struct InputEvent {
     std::uint64_t tick = 0;
     std::string action;
     float value = 0.0F;
+    /// Its tick counts only while the game runs (see `ScriptedInput::add`).
+    bool waits = false;
+    /// Just added: not yet seen by a tick.
+    bool fresh = false;
 };
 
 /// A recorded or hand-written input: action changes at given ticks. It is the
@@ -88,14 +92,21 @@ public:
     void save(StateWriter& writer) const;
     void load(StateReader& reader);
 
-    /// Adds an event. Events may be added in any order; ties keep insertion order.
-    void add(std::uint64_t tick, std::string action, float value);
+    /// Adds an event. Events may be added in any order; ties keep insertion order. With
+    /// `waits`, what the game presses for itself: every tick of a pause (`Time::paused`) puts it
+    /// off by one, so that it is not spent where nothing hears it. One asked on the very tick
+    /// the pause begins belongs to it (what will close it): it goes through.
+    void add(std::uint64_t tick, std::string action, float value, bool waits = false);
 
     /// Sets, in `actions`, every event of `tick` that was not applied yet. A value other than 0
     /// is held, tick after tick, until an event of the script puts the action back to 0: it
     /// wins over what the player holds (`LiveInput`, set before it), so that "hold this for N
     /// ticks" (a cutscene that walks the hero) lasts N ticks in a window too.
-    void apply(std::uint64_t tick, Actions& actions);
+    void apply(std::uint64_t tick, Actions& actions, bool paused = false);
+
+    /// Lets go of what is held with no event to come that puts it back to 0: what a hand held as
+    /// the game was saved. What the game holds for a time, and what it will press, stay.
+    void let_go();
 
     [[nodiscard]] std::size_t size() const noexcept { return events_.size(); }
 

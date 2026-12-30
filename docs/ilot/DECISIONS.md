@@ -93,7 +93,7 @@ Les textes du plan revu par Martin sont dans `games/ilot/tools/words_home.py`, q
 - **L'ordre des étapes** : le feu, les coquillages, l'eau, la canne, puis une première nuit sous un abri de palmes ; la cabane le deuxième jour ; le sauvetage ; « S'installer » ; le grand feu, Basile et la maison en pierre.
 - **« S'installer » se fait dans l'ordre qu'on veut** : l'épave, la cabane de Maëlle, la pluie, le séchoir, les réserves, l'aide de Maëlle. Aucune phrase ne suppose qu'une autre ligne est finie.
 - **Le sommet de la colline est facultatif.** Si le joueur y a vu la fumée du nord, la dernière pensée de l'âge en tient compte.
-- **L'orage est petit** : il pleut, le feu baisse, on le sauve avec deux bois.
+- **L'orage est petit** : il pleut, le feu baisse, on le sauve avec deux bois. Si on tarde, il s'éteint, et on frotte de nouveau les bâtons.
 - **L'eau se fait bouillir dans une marmite de bord.** Son modèle n'existe pas encore.
 - **La quille reste** : Maëlle laisse démonter tout son bateau, sauf elle. C'est ce qui demeure sur la plage aux âges suivants.
 - **Le grand feu n'est plus promis pour le soir même** : à son arrivée, Maëlle demande d'abord un toit, de l'eau et des vivres. Rien ne presse.
@@ -134,7 +134,10 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **L'eau vient après le feu** : la marmite rejetée près de l'épave, la source sur la colline, puis le feu pour la faire bouillir. Le premier bol se boit sur place, les suivants se gardent (3 mesures par marmite). Le chemin de la source est dégagé et jalonné de points dorés, qu'on ne voit plus une fois la source trouvée.
 - **Un seul feu, un usage à la fois** : la marmite, la broche et le bois de la nuit ne se proposent jamais ensemble.
 - **Une fois Maëlle rentrée, les jours passent tout seuls** : 3 minutes de nuit pour 9 minutes de jour. On peut dormir dès la nuit tombée ; le grand feu la fait venir plus vite.
-- **La première pluie est un orage, la nuit qui suit la toile.** Il éteint presque le feu, et deux morceaux de bois le sauvent. On ne dort pas avant. Rater n'est pas possible : le feu attend.
+- **La première pluie est un orage, la nuit qui suit la toile.** Le feu baisse à vue d'œil pendant une minute et demie (flammes, lumière, bruit) : le temps de courir chercher deux morceaux de bois, qui le sauvent. Le premier lui rend vingt-cinq secondes.
+  - **Si on tarde, il s'éteint pour de vrai** (Martin, 28 décembre 2026). Les pierres et le bois restent, avec un peu de fumée ; il se rallume en frottant les bâtons, sans rien repayer.
+  - Rien n'est perdu ni bloqué : le poisson et la marmite attendent sur le feu éteint et reprennent où ils en étaient quand il se rallume. L'orage passe dans les deux cas, et on peut alors dormir ; on ne dort pas avant.
+  - La pluie de cette nuit-là tombe tant que le sort du feu n'est pas joué.
 - **Il pleut chaque nuit ensuite, et le récupérateur se remplit** : il donne 7 mesures d'un coup, contre 3 pour un aller à la source : bâtir épargne de la marche.
 - **Le séchoir** prend cinq poissons à la fois, vingt secondes chacun.
 - **La semaine de réserves se dépose au pied de l'abri** (10 poissons séchés, 8 noix de coco, 14 mesures d'eau, 14 bois) : on la voit monter, panier par panier.
@@ -154,7 +157,7 @@ La règle qui en sort : tout ce qui ressemble à une chose qu'on peut prendre ou
 - **Une tâche continue** : elle refait le trajet jusqu'à ce qu'on lui demande autre chose, ou de se reposer. On peut lui parler n'importe où, elle s'arrête pour répondre ; ce qu'elle porte est toujours déposé d'abord.
 - **Où et combien** : le bois au tronc couché, au nord du camp (2 par voyage) ; une noix de coco et 2 palmes au petit palmier du sud ; un poisson au bord de l'eau. Un voyage dure de 55 à 80 secondes : elle aide, sans remplacer le joueur.
 - **Le dépôt** est à la caisse du camp, avec un panier. Le compteur du joueur monte au moment où elle y arrive.
-- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
+- **La nuit, orage compris**, elle pose sa charge et rentre dans sa cabane, ou à sa place sur la plage tant que la cabane n'existe pas. Elle s'arrête au pied des marches, se met dans l'axe, monte tout droit et passe la porte ; elle ne disparaît qu'à l'intérieur. Elle reprend le matin. La nuit du grand feu, elle reste dehors.
 - **Son coup de main n'est pas obligatoire** : la ligne de l'objectif se coche au premier retour, mais l'étape finit sans elle.
 - **Ses phrases de retour** ne se disent que si le joueur est à moins de 14 mètres, et au plus toutes les 90 secondes.
 - **Les parties commencées avant ne se reprennent pas** (`save_edition` 4).
@@ -223,7 +226,10 @@ Le jeu ne dit plus quoi faire. Choix pris par défaut :
 - **Le panneau d'objectifs disparaît en entier, et le dernier point doré avec lui.** À l'écran, il ne reste que la recette que le joueur a choisi de suivre. L'histoire continue de suivre ce qui est fait (`step_…`), sans l'afficher.
 - **Le feu est une recette du carnet** (Utilitaires, deux bois), connue une fois la hachette faite. On le pose où l'on veut, sur un sol assez plat et libre, puis on frotte les bâtons. Tout ce qui va avec le suit : flammes, marmite, broche, coquillages, orage, bruit, endroit où l'on se réveille.
 - **On ne bâtit pas sur le feu**, et Maëlle le contourne où qu'il soit.
-- **Il n'y a qu'un feu, et pour l'instant il reste où on l'a posé** : le démonter pour le reposer ailleurs vient ensuite.
+- **Il n'y a qu'un feu, et on le démonte pour le poser ailleurs** (28 décembre 2026) : en visant ses pierres, « Démonter le feu » rend les deux morceaux de bois, et le carnet propose de nouveau la recette. La broche, une fois faite, se retrouve au-dessus du feu suivant ; il faut le rallumer.
+  - On ne démonte pas un feu où cuit un poisson, où chauffe la marmite, ni celui que la pluie est en train d'éteindre. Rien ne se perd donc. Éteint par l'orage, il se démonte, sauf s'il porte encore un poisson ou la marmite.
+  - Juste après avoir servi (un poisson pris, l'eau bue, un coquillage ouvert), il attend une seconde : appuyer une fois de trop ne le défait pas.
+  - Si l'orage arrive quand aucun feu ne brûle, il n'y a rien à sauver : l'orage passe, et on peut dormir.
 - **La broche est la recette d'après** (deux bois), connue quand le feu brûle. Elle se place toute seule au-dessus du feu, et s'efface tant que la marmite y est.
 - **Comment faire se lit sur l'objet regardé** : « Frotter les bâtons, vite ! », « Griller le poisson », « Mettre du bois au feu ». Un seul coquillage en poche suffit pour que le feu propose de l'ouvrir ; avant, il en fallait trois.
 - **La réserve de la semaine dit ce qu'elle contient quand on la regarde**, matière par matière, et plus dès qu'on passe à côté.
@@ -250,3 +256,45 @@ Conséquences, réglées par défaut :
 - **Les quantités de l'âge 0** sont proposées dans AGES.md. Celles des autres âges se fixeront quand on les construira.
 
 À trancher par Martin, plus tard : les attaques contre l'île se jouent-elles à la première personne, ou se règlent-elles comme les autres crises ?
+
+## L'âge 0 après la partie complète de Martin (28 décembre 2026)
+
+[AGE0_RESSOURCES.md](AGE0_RESSOURCES.md) dit ce que Martin a décidé, et remplace ce qui précède quand les deux se contredisent. Ce qui a été réglé par défaut en le construisant :
+
+- **Ce qu'on porte et ce qu'on a en réserve sont deux stocks différents.** Une recette prend sur soi, un chantier aussi. La réserve commune s'ouvre de n'importe quel abri et de n'importe quelle cabane : un panier où l'on dépose tout d'un coup, et un tas par matière, que l'on regarde pour en reprendre.
+- **Le poisson cru, les coquillages et la broche ne se déposent pas.** Tout le reste se garde.
+- **On apporte avec la touche de ce qu'on regarde**, quel que soit l'outil en main, deux unités par appui. Le maillet ne sert qu'à bâtir. Sur un chantier incomplet, il monte déjà ce qui peut l'être.
+- **Combien il peut y en avoir à la fois** : quatre feux, deux abris, deux établis, six cabanes, trois séchoirs, trois récupérateurs de pluie. Au-delà, le carnet le dit : « Il y en a bien assez comme ça ».
+- **Ce que font les outils avant de casser** (réglage) : 60 coups de hachette, 45 de pioche, 90 de maillet, 12 poissons pour la canne. L'outil suivant se fabrique, ou se prend dans la réserve.
+- **On démonte avec l'outil de la matière** : la hachette pour le bois, les feuilles et le feu, la pioche pour la maison en pierre. Ce qui ne tient pas sur soi va dans la réserve commune.
+- **La cabane de Maëlle est la deuxième qui est bâtie**, où qu'elle soit. S'il y en a déjà deux à son arrivée, elle s'y installe tout de suite. Si on la démonte, elle prend la suivante.
+- **La nourriture du grand feu est ce qui est en réserve et se mange** : noix de coco et poissons séchés, une part chacun. Elle doit y être, et elle y reste.
+- **Une broche prend une place du feu, la marmite l'autre** : un feu qui porte une broche refuse la marmite, et il faut un second feu. Faire bouillir coûte un bâton.
+- **Rien ne s'épuise.** Les pierres du rivage reviennent en 7 à 12 minutes et les bâtons en 4 à 8, comme déjà les noix, les palmiers et les rochers : dès qu'on s'en éloigne, et jamais là où quelque chose est bâti. Un outil cassé se refait donc toujours.
+- **La pierre était ce qui durait le plus** au grand feu et à la maison. Les coûts de Martin restent ; un rocher donne 8 pierres au lieu de 6 et revient en 8 minutes au lieu de 15, et six rochers de plus sont derrière le camp.
+- **Un chantier où rien n'est encore bâti s'abandonne** avec la touche qui renonce au plan (clic droit ou R) : il disparaît et rend tout ce qu'on y a posé, sans perte. Dès le premier coup de maillet, on le finit, puis il se démonte à l'outil, comme le reste, contre 20 à 50 %.
+- **Les planches sciées s'empilent par terre, au bout de l'établi**, et c'est le tas qu'on vise pour les prendre. Posées sur l'établi, elles flottaient au-dessus de la scie.
+- **Le chantier passe avant le caillou.** Tant qu'on porte de quoi le nourrir, la touche dépose, même si une pierre traîne au milieu.
+
+### Après les retours du 29 décembre 2026
+
+« Retours du 29 décembre 2026 », dans [AGE0_RESSOURCES.md](AGE0_RESSOURCES.md), remplace ce qui précède. Réglé par défaut en le construisant :
+
+- **Le stock commun est à l'intérieur d'un seul logement**, le meilleur debout (`checkpoint.Spot`, groupe `stores`). On entre, on regarde le sol et on dépose tout ; on regarde un tas et on en prend. Dans la maison en pierre, le coffre a laissé sa place aux tas.
+- **Chaque matière a sa place** (`stores.PLACES`) : les tas longent les murs, la corde, les cocos et les poissons se comptent à l'œil, les outils de réserve pendent au mur, ou à la poutre de l'abri.
+- **On se couche en regardant le lit**, plus la porte : elle sert maintenant à entrer se servir.
+- **Maëlle porte ce qu'elle rapporte** dans ses bras (un fagot, une noix, un poisson) et le dépose devant la porte du logement qui tient le stock.
+- **La broche se bâtit sur un feu** (`build3d.Mount`, `book.ADDED`) : un seul plan pour tous les feux, 3 bâtons, aucun coup de maillet. Le feu tombe avec elle, et les coups de hachette comptent où qu'on vise sur lui.
+- **Ce qui ne se garde pas reste sur soi**, et le reste se dépose quand même.
+- **La scie s'ouvre avec le maillet, le sac à dos et le récupérateur avec la première corde.** Un récupérateur ou un séchoir bâti avant l'arrivée de Maëlle compte : dès qu'elle s'installe, on peut lui donner une tâche.
+
+### Les outils qui se taillent (29 décembre 2026)
+
+La première partie d'[AGE0_RESSOURCES.md](AGE0_RESSOURCES.md) l'emporte. Réglé par défaut en le construisant :
+
+- **La corde s'ouvre avec le carnet**, et dix paquets de feuilles tombées (2 feuilles chacun) se ramassent à la main sur la plage, les premiers en vue du carnet. Ils reviennent en 3 à 6 minutes.
+- **On peut toujours refaire une hachette** : feuilles tombées, bâtons et pierres se ramassent sans outil et reviennent tous. Le rondin du maillet vient d'un palmier, donc de la hachette.
+- **La grosse pierre pèse 6 kg.** Dix se trouvent près des rochers, dont cinq à moins de 16 m du point de départ ; chacune revient en 8 à 13 minutes.
+- **Douze coquillages au départ au lieu de vingt-trois** : deux par flaque et six sur le sable.
+- **L'établi est à la mesure du rondin qu'on ramasse** : 0,7 m de long, son terrain passe de 3,2 × 1,6 m à 2,2 × 1,4 m.
+- **Les parties commencées avant ne se reprennent pas** (`save_edition` 14).

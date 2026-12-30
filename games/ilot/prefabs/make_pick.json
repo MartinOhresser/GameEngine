@@ -1,0 +1,39 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_pick",
+  "components": {
+    "tag.Tag": {"tag": "make_pick"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "tools",
+      "order": 1,
+      "picture": 13,
+      "refused_action": "book_refused",
+      "title": "make.pick",
+      "text": "make.pick.line",
+      "after": "make_axe",
+      "action": "pick_made",
+      "closes": true,
+      "gives": "pick",
+      "ticks": 468,
+      "started_action": "craft_pick_starts",
+      "stopped_action": "making_stopped"
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "big_stone", "amount": 1, "order": 0, "picture": 2}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 1, "picture": 1}}
+    },
+    {
+      "name": "needs_2",
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 2, "picture": 10}}
+    },
+    {"name": "needs_3", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 3, "picture": 5}}}
+  ]
+}

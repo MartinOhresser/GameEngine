@@ -215,8 +215,10 @@ TEST_CASE("strike3d: it comes down away from who struck, then grows back") {
     CHECK(std::abs(scene.sturdy().away - 90.0F) < 1e-3F);
     CHECK(scene.heard["falls"] == 1);
     CHECK(scene.heard["down"] == 0);
-    // What is falling takes no more blows.
+    // What is falling takes no more blows, and is not too tough for them either.
     scene.tap(25);
+    CHECK(scene.heard["glanced"] == 0);
+    CHECK(scene.heard["missed"] == 1);
     CHECK(scene.heard["struck"] == 1);
     CHECK(scene.sturdy().broken);
     CHECK(scene.sturdy().falling == 1.0F);
@@ -291,6 +293,27 @@ TEST_CASE("strike3d: its parts are there as it wears, and struck for it") {
     CHECK(there(notched) && !there(stump));
     scene.run(30);
     CHECK(!there(whole) && !there(notched) && there(stump));
+}
+
+TEST_CASE("strike3d: what is left of a thing that gave way is not too tough") {
+    Scene scene;
+    auto& world = scene.app.world();
+    CHECK(world.insert(scene.thing, strike3d::Stage{0.0F, 1.0F}));
+    const ge::ecs::Entity rest = scene.part(scene.thing);
+    CHECK(world.insert(rest, transform3d::Position{0.0F, 1.0F, -2.0F}));
+    CHECK(world.insert(rest, collision3d::Box{1.0F, 1.0F, 1.0F}));
+    CHECK(world.insert(rest, strike3d::Stage{-1.0F, 0.0F}));
+    for (int blow = 0; blow < 3; ++blow) {
+        scene.tap(40);
+    }
+    scene.run(60);
+    CHECK(scene.sturdy().broken);
+    CHECK(world.has<transform2d::Disabled>(scene.thing));
+    const auto glanced = scene.heard["glanced"];
+    const auto missed = scene.heard["missed"];
+    scene.tap(40);
+    CHECK(scene.heard["glanced"] == glanced);
+    CHECK(scene.heard["missed"] == missed + 1);
 }
 
 TEST_CASE("strike3d: what vanishes takes its parts with it") {

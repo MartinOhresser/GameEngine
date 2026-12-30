@@ -1,0 +1,38 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "dropped_shell",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "interact3d.PutDown": {
+      "from": "walker",
+      "distance": 1.4,
+      "spread": 16,
+      "fall": 3,
+      "above": 0.02,
+      "lean": 1,
+      "leaves": "leaves_dropped_shell",
+      "seconds": 0.42,
+      "arc": 0.16,
+      "turns": 1,
+      "down_action": "dropped"
+    },
+    "model3d.Model": {"model": "coquillage_b", "scale": 1.0},
+    "collision3d.Sphere": {"radius": 0.45},
+    "interact3d.Usable": {
+      "prompt": "do.pick_up",
+      "action": "got_shell",
+      "vanish": true,
+      "needs_each": true,
+      "source": "shell",
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 0.1,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
+    }
+  },
+  "parts": []
+}

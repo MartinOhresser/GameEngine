@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "build3d",
   "version": "0.1.0",
-  "description": "Building things in a 3D world, the same on every run: a plan is chosen, seen as a ghost on the ground where one looks, free or on a grid, green where it may stand and red where it may not (ground, slope, room, neighbours), turned and placed; then it is built where it stands, stage after stage, by bringing what each one needs and putting work in, and it may later make way for its next version. A house, a wall, a camp, a bridge pier, a turret, furniture in a room, a machine in a factory.",
+  "description": "Building things in a 3D world, the same on every run: a plan is chosen, seen as a ghost on the ground where one looks, free or on a grid, green where it may stand and red where it may not (ground, slope, room, neighbours), turned and placed; then it is built where it stands, stage after stage, by bringing what each one needs and putting work in, it may be added to (an upgrade that goes only on what is already built), and it may later make way for its next version. A house, a wall, a camp, a bridge pier, a turret, furniture in a room, a machine in a factory.",
   "depends": ["collision3d", "reserve", "tag", "transform2d", "transform3d"],
   "components": [
     {
       "name": "Builder",
-      "description": "Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).",
+      "description": "Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed; 7 nothing here takes it, 8 it has one already: a Plan with on) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).",
       "replicable": true,
       "fields": [
         { "name": "open_action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -42,7 +42,7 @@
     },
     {
       "name": "Plan",
-      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.",
+      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed. With on (a tag, only used as the name of a kind of Mount), it is not placed on the ground but added to what is built: it takes the place of a Mount of that kind on the Site looked at, or whose ground one points at (turning and the grid count for nothing).",
       "replicable": true,
       "fields": [
         { "name": "order", "type": "f32", "default": 0 },
@@ -55,9 +55,24 @@
         { "name": "gap", "type": "f32", "default": 0.5 },
         { "name": "near", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "near_range", "type": "f32", "default": 10 },
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "left", "type": "u32", "default": 4294967295 },
         { "name": "shown", "type": "bool", "default": false },
         { "name": "count", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Mount",
+      "description": "A place on a Site where something may be added to it: an upgrade, an extension, a fitting (a spit on a fire, a gun on a tower, panels on a roof). On the Site itself or on a part of it, one Mount an entity. A Plan whose on is this kind goes only there, at x, y, z and yaw in the Site's frame, once the Site is built, while the Mount is not transform2d.Disabled and has nothing on it. What is placed is a Site of its own (its Supplies, its work, its parts), owned by the Mount (transform2d.Owner). While it is not built it is what a Bringer and a blow on the Site work on, and a demolish takes it down alone (giving it up). Built, it comes down only with its Site: a demolish of either takes both, work put into its Salvage goes to the Site's, and each gives back its share (its own Salvage, else the Site's). taken (something is on it, built or not) and built (it is finished) are the module's own, for what shows or forbids things.",
+      "replicable": true,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "taken", "type": "bool", "default": false },
+        { "name": "built", "type": "bool", "default": false }
       ]
     },
     {
@@ -75,7 +90,7 @@
     },
     {
       "name": "Site",
-      "description": "Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.",
+      "description": "Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. With partial, work need not wait for all of a stage: it goes in as far as what has been brought allows (half the materials, half the work), and lacking_action is raised once no more can. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.",
       "replicable": true,
       "fields": [
         { "name": "stages", "type": "u32", "default": 3 },
@@ -94,7 +109,8 @@
         { "name": "share", "type": "f32", "default": 0 },
         { "name": "stage_share", "type": "f32", "default": 0 },
         { "name": "built", "type": "bool", "default": false },
-        { "name": "evolve", "type": "bool", "default": false }
+        { "name": "evolve", "type": "bool", "default": false },
+        { "name": "partial", "type": "bool", "default": false }
       ]
     },
     {
@@ -120,7 +136,7 @@
     },
     {
       "name": "Bringer",
-      "description": "Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something, load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.",
+      "description": "Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something (with ahead: at this stage or one to come, this one served first), load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -138,19 +154,48 @@
         { "name": "missing", "type": "f32", "default": 0 },
         { "name": "share", "type": "f32", "default": 0 },
         { "name": "time", "type": "f32", "default": 1000000 },
-        { "name": "brought", "type": "f32", "default": 0 }
+        { "name": "brought", "type": "f32", "default": 0 },
+        { "name": "ahead", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Salvage",
+      "description": "What taking a Site down (on this entity) gives back: of each resource it is made of (what its Supplies brought, and all they asked for at the stages done), a share drawn at random between low and high, rounded to a whole multiple of step (0: not rounded), given back to the stocks of the entity that answers to the tag.Tag carrier (none: the Bringer that demolishes), as far as its reserve.Load lets it, and what finds no room there to those of the entity that answers to to (none: it is lost). With neither (taken apart by work and no carrier) it all goes to to, else to the game's shared stocks. It is taken down by a Bringer's demolish (which then uses this share and not its refund), or by work: whatever takes it apart adds to effort (a blow of the right tool: a strike3d.Sturdy on a part of the Site, with a strike3d.Yield into this field), and once work of it has been put in (0: never that way) the Site goes, with all its parts. action is raised either way. With whole, what was brought to the stages that are not done is given back as it is, with no share drawn: nothing was built with it yet.",
+      "replicable": true,
+      "fields": [
+        { "name": "low", "type": "f32", "default": 0.2 },
+        { "name": "high", "type": "f32", "default": 0.5 },
+        { "name": "step", "type": "f32", "default": 1 },
+        { "name": "work", "type": "f32", "default": 4 },
+        { "name": "effort", "type": "f32", "default": 0 },
+        { "name": "worked", "type": "f32", "default": 0 },
+        { "name": "carrier", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "to", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "whole", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Heap",
+      "description": "What lies on a Site (the one on its transform2d.Owner), brought and not yet built with, of one resource (kind; none: all of them): amount, which goes down as the work goes on and is 0 once built. The entity is there (neither transform2d.Hidden nor Disabled) only while amount is above above: several of them with a rising above show a pile that grows. Give it no InStage as well.",
+      "replicable": false,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 4294967295, "ref": "resource" },
+        { "name": "above", "type": "f32", "default": 0 },
+        { "name": "amount", "type": "f32", "default": 0 }
       ]
     },
     {
       "name": "Shortage",
-      "description": "How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on. A kind that the game keeps no reserve of never lacks. All three are 0 while there is no Site in front, or once it is built.",
+      "description": "How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one), or of a Site, wherever one looks (a page that says how far it is; lacking then counts what the stocks that serve the Site hold); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on; held is what of it the Bringer does have, so what can be put down there and then. A kind that the game keeps no reserve of never lacks, and is never held. All are 0 while there is no Site in front, once it is built, or while the Bringer is transform2d.Disabled.",
       "replicable": false,
       "fields": [
         { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "kind", "type": "u32", "default": 4294967295, "ref": "resource" },
         { "name": "needed", "type": "f32", "default": 0 },
         { "name": "lacking", "type": "f32", "default": 0 },
-        { "name": "lacking_now", "type": "f32", "default": 0 }
+        { "name": "lacking_now", "type": "f32", "default": 0 },
+        { "name": "held", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -177,7 +222,7 @@
       "name": "plan",
       "description": "Chooses, aims, turns and places the Plans of every open Builder. List build3d after the module that moves the eye (fps3d).",
       "stage": "FixedUpdate",
-      "reads": ["Site", "Footprint", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
+      "reads": ["Site", "Mount", "Footprint", "tag.Tag", "transform2d.Owner", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
       "writes": ["Builder", "Plan"]
     },
     {
@@ -198,10 +243,10 @@
     },
     {
       "name": "build",
-      "description": "Takes the work put into every Site, moves it from stage to stage, and makes what evolves make way.",
+      "description": "Takes the work put into every Site, moves it from stage to stage, makes what evolves make way, and takes down what has been taken apart (Salvage).",
       "stage": "FixedUpdate",
       "reads": ["transform2d.Owner", "Supply", "transform3d.Position", "transform3d.Rotation"],
-      "writes": ["Site"],
+      "writes": ["Site", "Salvage", "reserve.Reserve"],
       "after": ["bring"]
     },
     {
@@ -222,10 +267,10 @@
     },
     {
       "name": "show",
-      "description": "Shows and hides the parts of every Site as its stages go by.",
+      "description": "Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used; says what every Mount has on it.",
       "stage": "FixedUpdate",
       "reads": ["InStage", "Site", "transform2d.Owner"],
-      "writes": ["transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Heap", "Mount", "transform2d.Hidden", "transform2d.Disabled"],
       "after": ["build"]
     }
   ]

@@ -121,6 +121,75 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 - **Un en-tête public** (`modules/<nom>/include/ge/mod/<nom>/…`, en-tête seul) offre une aide aux modules qui dépendent de celui-ci, sans appel d'un module à l'autre : `tag/find.hpp` (retrouver une entité), `transform2d/drawn.hpp` (où dessiner entre deux ticks), `sprite2d/layered.hpp` (dessiner sur une couche de sprites).
 - **L'ordre ne se règle qu'avec ses dépendances.** `after` et `before` ne peuvent nommer qu'un système du module ou de ses `depends` : un nom inconnu est une erreur du programme (`schedule().problems()`). Un module qui lit l'état d'un autre sans en dépendre doit donc donner le même résultat quel que soit l'ordre. Il lit un fait stable (`collision2d.Blocked.below` : « posé au sol ») plutôt qu'une valeur qui change au milieu du tick (la vitesse verticale, que la gravité vient de modifier).
 
+### Porter, déposer, user, bâtir, démolir
+
+**Une limite de poids** (`reserve.Load`) : les stocks de l'entité et de ceux qui lui appartiennent pèsent `amount × unit_weight`. Un don qui dépasse est réduit, par multiples de `step`, et `refused_action` le dit ; ce qui est écrit droit dans un `amount` est repris au tick suivant.
+
+```json
+{"name": "porte", "components": {"tag.Tag": {"tag": "porte"}, "reserve.Load": {"max": 40, "refused_action": "trop_lourd"}}},
+{"name": "porte_bois", "components": {"transform2d.Owner": {"entity": "porte"},
+  "reserve.Reserve": {"kind": "wood", "amount": 0, "max": 99, "unit_weight": 8}}}
+```
+
+**Un stock commun à plusieurs dépôts** (`reserve.Stash` avec `store`) : le stock est une entité étiquetée avec ses `Reserve`, chaque dépôt n'en est qu'une porte, et le perdre ne perd rien. Une porte par geste : tout poser, ou reprendre un rondin.
+
+```json
+{"components": {"reserve.Stash": {"put": "deposer", "store": "stock", "carrier": "porte"}}},
+{"components": {"reserve.Stash": {"take": "reprendre_bois", "store": "stock", "carrier": "porte", "kind": "wood", "take_amount": 1}}}
+```
+
+**Un outil qui s'use** (`reserve.Wear`) : n'activer l'entité que tant que l'outil est en main (`toggle`, `phase`). Au bout de `uses` coups, un exemplaire quitte le stock ; `left` (de 1 à 0) sert de jauge.
+
+```json
+{"components": {"reserve.Wear": {"kind": "axe", "action": "coup_utile", "uses": 30, "broken_action": "outil_casse"}}}
+```
+
+**Un chantier** (`build3d`) : `partial` laisse bâtir aussi loin que ce qui est là le permet ; `Bringer.ahead` apporte aussi pour les étapes à venir ; `Heap` montre ce qui attend, par ressource (ici un deuxième tas au-delà de 6).
+
+```json
+{"components": {"build3d.Site": {"stages": 2, "work": 8, "partial": true}}, "parts": [
+  {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 20}}},
+  {"components": {"build3d.Heap": {"kind": "plank"}, "model3d.Model": {"model": "tas_planches"}}},
+  {"components": {"build3d.Heap": {"kind": "plank", "above": 6}, "model3d.Model": {"model": "tas_planches"}}}]}
+```
+
+**Démolir** (`build3d.Salvage`, sur l'entité du `Site`) : une part tirée entre `low` et `high` de chaque ressource revient. « Avec le bon outil » est l'affaire de `strike3d` : une partie bâtie est un `Sturdy` de la matière voulue (l'`Edge` de l'outil la choisit), qui verse ses coups dans `Salvage.effort`. La part revient à `carrier` tant que sa limite de poids le permet, le reste à `to`.
+
+```json
+{"components": {"build3d.Site": {"stages": 1}, "build3d.Salvage": {"low": 0.2, "high": 0.5, "work": 4, "carrier": "porte", "to": "stock", "action": "demoli"}},
+ "parts": [{"components": {"build3d.InStage": {"first": 1}, "collision3d.Box": {"width": 2, "height": 2, "depth": 2},
+   "strike3d.Sturdy": {"material": "wood", "strength": 0},
+   "strike3d.Yield": {"field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}}}]}
+```
+
+**Jeter ce qu'on tient** (`reserve.Drop`, une entité par ressource, active tant qu'on la tient) : `action` retire `lot` unités et fait apparaître le préfab ramassable, `all_action` tout le stock (un objet par lot, 64 au plus par appui ; avec `field`, un seul objet à qui l'on dit combien il contient ; `pile` : le préfab de cet objet quand il en contient plus d'un lot). Un tas dont `interact3d.Usable.value` est ce nombre, avec `needs_each`, se ramasse autant qu'on a de place et garde le reste. Le préfab se place lui-même (`interact3d.PutDown`) ; avec `leaves` (une main, l'arrière d'un camion), on le voit partir de là, voler `seconds` secondes et se poser (`down_action` : le bruit de la chute), et personne ne le ramasse en l'air. Sans endroit ni préfab, rien ne quitte le stock. Appui court ou long : un `gesture.Charge`.
+
+```json
+{"components": {"gesture.Charge": {"action": "jeter", "min": 0.6, "short_action": "jeter_un", "released": "jeter_tout"}}},
+{"components": {"reserve.Drop": {"kind": "coconut", "action": "jeter_un", "all_action": "jeter_tout", "prefab": "coconut", "carrier": "carried"}}}
+```
+
+**Le meilleur dépôt** (`checkpoint.Spot` avec `group`) : parmi les lieux ouverts d'un groupe, un seul a `best` : le plus haut `rank`, puis le plus anciennement ouvert. Il change seul quand un lieu ouvre ou ferme ; un lieu exclu n'a pas de `Spot` dans le groupe. `action` est levée quand un `Spot` devient ou cesse d'être le meilleur. On montre ses objets (et ses `Usable`, inutilisables une fois cachés) avec `bind.ShownWhen` sur `checkpoint.Spot.best`.
+
+```json
+{"components": {"tag.Tag": {"tag": "cabane_depot"}, "checkpoint.Spot": {"group": "depot", "rank": 2}, "toggle.ActiveBy": {"toggle": "cabane_batie"}}},
+{"components": {"bind.ShownWhen": {"source": "checkpoint.Spot.best", "from": "cabane_depot", "min": 0.5, "max": 2}, "transform2d.Hidden": {}}}
+```
+
+**Une limite qui grandit** (sac à dos) : rien de neuf, `stats.Value` écrit `reserve.Load.max`, et un `stats.Modifier`, activé une fois le sac fait, l'augmente.
+
+```json
+{"components": {"reserve.Load": {"max": 50}, "stats.Value": {"field": "reserve.Load.max", "base": 50, "stat": "porte_max"}}},
+{"components": {"stats.Modifier": {"stat": "porte_max", "add": 20}, "toggle.ActiveBy": {"toggle": "sac_fait"}}}
+```
+
+**Ajouter à un ouvrage** (`build3d.Mount` et `Plan.on` : une broche sur un feu, un canon sur une tour) : l'ouvrage porte un `Mount` d'un genre (`kind`), le plan qui vise ce genre (`on`) ne se place que là, une fois l'ouvrage bâti et tant qu'il n'en a pas (`why` 7 rien ici ne le prend, 8 il en a déjà un). L'amélioration est un `Site` à part, à qui le `Mount` appartient : on y apporte et on la bâtit ; inachevée, elle s'abandonne seule ; bâtie, elle ne tombe qu'avec son ouvrage, et chacun rend sa part.
+
+```json
+{"name": "foyer", "components": {"build3d.Mount": {"kind": "feu", "y": 0.0}}},
+{"components": {"build3d.Plan": {"prefab": "broche", "on": "feu", "width": 1, "depth": 1}}}
+```
+
 ### Simulation et dessin
 
 - **La simulation** (`FixedUpdate`) ne lit que `Time`, `Random` et les actions. **Le dessin** (`Update`, `PostUpdate`) peut garder ses propres ressources ; il les exclut de l'empreinte du monde par un `hash` vide (`particles2d`, `transform2d::Trail`). Ainsi la vérification du déterminisme ne dépend pas de ce qui est dessiné.

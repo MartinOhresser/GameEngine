@@ -1,0 +1,483 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "dryer_2",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "tag.Tag": {"tag": "dryer_2"},
+    "scatter3d.Clearing": {"radius": 2.1},
+    "build3d.Site": {
+      "stages": 2,
+      "work": 4,
+      "width": 3.0,
+      "depth": 1.8,
+      "supplied_action": "supplied",
+      "lacking_action": "site_hungry",
+      "stage_action": "stage_done",
+      "built_action": "dryer_built_2"
+    },
+    "build3d.Salvage": {"work": 10, "carrier": "carried", "to": "stores", "action": "dryer_down_2", "whole": true},
+    "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": "knock"},
+    "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": true, "by_power": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "stick", "amount": 8}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "rope", "amount": 2}}},
+    {
+      "name": "yard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 3.0, "height": 4, "depth": 1.8},
+        "build3d.InStage": {"first": 0, "last": 1}
+      }
+    },
+    {
+      "name": "yard_floor",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 3.0, "height": 1.1, "depth": 1.8},
+        "build3d.InStage": {"first": 0, "last": 1}
+      }
+    },
+    {
+      "name": "whole",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 3.0, "height": 4, "depth": 2.3},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "strike3d.Sturdy": {"material": "built_wood", "strength": 0, "hit_action": "torn_wood"},
+        "strike3d.Yield": {"source": "dryer_2", "field": "build3d.Salvage.effort", "amount": 1, "each_hit": true, "by_power": true}
+      }
+    },
+    {
+      "name": "brought_stick_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_batons_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -1.15, "y": 0, "z": -0.45, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "stick", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "brought_rope_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "corde", "scale": 1.0},
+        "transform3d.Attach": {"x": 1.15, "y": 0, "z": -0.55, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "rope", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.3, "y": 0.3, "z": -0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -1.3, "y": 0.3, "z": 0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.3, "y": 0.3, "z": -0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 1.3, "y": 0.3, "z": 0.7},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08},
+        "mesh3d.Material": {"red": 180, "green": 140, "blue": 92}
+      }
+    },
+    {
+      "name": "poles",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "build3d.InStage": {"first": 1, "last": 1},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "model3d.Model": {"model": "bois_flotte_a"}
+      }
+    },
+    {
+      "name": "rack",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "model3d.Model": {"model": "sechoir_poisson"},
+        "model3d.Switch": {"part": "poissons"},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "crue_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
+        "bind.ShownWhen": {
+          "source": "rules.Number.value",
+          "from": "on_rack_2",
+          "min": 1,
+          "also": "reserve.Reserve.amount",
+          "also_from": "dry_here_2",
+          "also_min": 0,
+          "also_max": 0
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crue_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
+        "bind.ShownWhen": {
+          "source": "rules.Number.value",
+          "from": "on_rack_2",
+          "min": 2,
+          "also": "reserve.Reserve.amount",
+          "also_from": "dry_here_2",
+          "also_min": 0,
+          "also_max": 1
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crue_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.0, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
+        "bind.ShownWhen": {
+          "source": "rules.Number.value",
+          "from": "on_rack_2",
+          "min": 3,
+          "also": "reserve.Reserve.amount",
+          "also_from": "dry_here_2",
+          "also_min": 0,
+          "also_max": 2
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crue_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
+        "bind.ShownWhen": {
+          "source": "rules.Number.value",
+          "from": "on_rack_2",
+          "min": 4,
+          "also": "reserve.Reserve.amount",
+          "also_from": "dry_here_2",
+          "also_min": 0,
+          "also_max": 3
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crue_5",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_crue", "scale": 0.95},
+        "bind.ShownWhen": {
+          "source": "rules.Number.value",
+          "from": "on_rack_2",
+          "min": 5,
+          "also": "reserve.Reserve.amount",
+          "also_from": "dry_here_2",
+          "also_min": 0,
+          "also_max": 4
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "doree_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry_here_2", "min": 1},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "doree_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry_here_2", "min": 2},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "doree_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.0, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry_here_2", "min": 3},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "doree_4",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.36, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry_here_2", "min": 4},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "doree_5",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.72, "y": 1.58, "z": 0, "around": false, "roll": 90},
+        "model3d.Model": {"model": "dorade_broche_doree", "scale": 0.95},
+        "bind.ShownWhen": {"source": "reserve.Reserve.amount", "from": "dry_here_2", "min": 5},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "trestles",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.8, "z": 0},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "collision3d.Box": {"width": 2.4, "height": 1.6, "depth": 0.5},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "hang",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.hang", "action": "hangs_2", "range": 4},
+        "toggle.ActiveBy": {"toggle": "rack_free_2", "also": "rack_dried_2", "also_inverse": true}
+      }
+    },
+    {
+      "name": "full",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.hang", "action": "rack_is_full", "range": 4},
+        "toggle.ActiveBy": {"toggle": "rack_full_2", "also": "rack_dried_2", "also_inverse": true}
+      }
+    },
+    {
+      "name": "unhook",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 1.1, "z": 0},
+        "collision3d.Sphere": {"radius": 1.0},
+        "interact3d.Usable": {"prompt": "do.unhook", "action": "unhooks_2", "range": 4},
+        "toggle.ActiveBy": {"toggle": "rack_dried_2"}
+      }
+    },
+    {
+      "name": "dry",
+      "components": {"tag.Tag": {"tag": "dry_here_2"}, "reserve.Reserve": {"kind": "dry", "amount": 0, "max": 5, "fill": 0}}
+    },
+    {
+      "name": "hung",
+      "components": {
+        "transform3d.Position": {},
+        "tag.Tag": {"tag": "hung_here_2"},
+        "reserve.Reserve": {"kind": "hung", "amount": 0, "max": 0, "fill": 0},
+        "jobs.Demand": {},
+        "transform3d.Attach": {"x": 0, "y": 0.9, "z": 0.9},
+        "transform3d.ToPlane": {},
+        "transform2d.Position": {"x": 0, "y": 0}
+      }
+    },
+    {
+      "name": "room",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "target": "reserve.Reserve.max",
+          "from": "dry_here_2",
+          "onto": "hung_here_2",
+          "high": 5,
+          "out_low": 5,
+          "out_high": 0,
+          "rests": true
+        },
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {"name": "wind_and_sun", "components": {"production.Producer": {"recipe": "drying", "base": 1}}},
+    {
+      "name": "unhooks_all",
+      "components": {
+        "reserve.Transfer": {"from": "dry", "to": "dried"},
+        "toggle.ActiveBy": {"toggle": "unhooking_2"},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "dryer_2",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 1,
+          "action": "dryer_up_1_2",
+          "once": true,
+          "max": 1
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "dryer_up_1_2", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "dryer_up_1_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 2.7,
+          "area_z": 1.62,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "components": {
+        "rules.Watch": {
+          "source": "dryer_2",
+          "own": false,
+          "field": "build3d.Site.stage",
+          "min": 2,
+          "action": "dryer_up_2_2",
+          "once": true,
+          "max": 2
+        }
+      }
+    },
+    {
+      "components": {
+        "sound.Sound": {"sound": "beam_set_1", "action": "dryer_up_2_2", "volume": 1.0, "variants": 3, "pitch_spread": 0.05},
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "sound3d.Source": {"full": 6, "reach": 40}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0.25, "z": 0},
+        "particles3d.Emitter": {
+          "action": "dryer_up_2_2",
+          "burst": 46,
+          "rate": 0,
+          "spread": 150,
+          "area_x": 2.7,
+          "area_z": 1.62,
+          "max": 60,
+          "shape": 4,
+          "size": 0.16,
+          "end_size": 0.55,
+          "lifetime": 1.3,
+          "speed": 0.9,
+          "speed_spread": 0.5,
+          "gravity": 0.4,
+          "opacity": 0.45,
+          "opacity_end": 0.0,
+          "wind": 0.4,
+          "red": 216,
+          "green": 196,
+          "blue": 154,
+          "end_red": 230,
+          "end_green": 216,
+          "end_blue": 188
+        }
+      }
+    },
+    {
+      "name": "counted",
+      "components": {
+        "stats.Modifier": {"stat": "count_dryer", "add": 1},
+        "build3d.InStage": {"first": 2},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

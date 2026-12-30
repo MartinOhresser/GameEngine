@@ -1,0 +1,30 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_boat",
+  "components": {
+    "tag.Tag": {"tag": "make_boat"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 14,
+      "picture": 12,
+      "refused_action": "book_refused",
+      "title": "plan.boat",
+      "text": "plan.boat.words",
+      "unlock": "boat_seen",
+      "action": "plans_boat",
+      "closes": true
+    }
+  },
+  "parts": [
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 12, "order": 0, "picture": 4, "later": true}}
+    },
+    {
+      "name": "needs_1",
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 5, "later": true}}
+    }
+  ]
+}

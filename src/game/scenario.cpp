@@ -294,6 +294,26 @@ void read_save(Checker& checker, const json::Value& root, ScenarioData& scenario
     }
 }
 
+/// The optional "saved_game": a file of the game that holds a play that was left.
+void read_saved_game(const Context& context, Checker& checker, const json::Value& root,
+                     ScenarioData& scenario) {
+    std::string path;
+    if (!checker.text(root, "saved_game", "", false, path) || path.empty()) {
+        return;
+    }
+    if (!is_safe_relative(path)) {
+        checker.error("saved_game",
+                      "\"" + path + "\" must be a relative path inside the game's directory");
+        return;
+    }
+    std::optional<std::string> bytes = (*context.read)(context.directory + path);
+    if (!bytes || bytes->empty()) {
+        checker.error("saved_game", "cannot read the file \"" + context.directory + path + "\"");
+        return;
+    }
+    scenario.saved_game = std::move(*bytes);
+}
+
 void read_check(Checker& checker, const json::Value& value, const std::string& path,
                 ScenarioData& scenario) {
     Check check;
@@ -336,7 +356,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "description", "scene", "ticks",
-                            "long", "screen", "inputs", "lists", "save", "expect"});
+                            "long", "screen", "inputs", "lists", "save", "saved_game", "expect"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -365,6 +385,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     read_inputs(checker, *object, scenario);
     read_lists(checker, *object, scenario);
     read_save(checker, *object, scenario);
+    read_saved_game(context, checker, *object, scenario);
     if (const json::Value* expect = checker.array(*object, "expect", ""); expect != nullptr) {
         for (std::size_t i = 0; i < expect->items().size(); ++i) {
             read_check(checker, expect->items()[i], index_path("expect", i), scenario);

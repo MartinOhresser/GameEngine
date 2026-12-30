@@ -1272,7 +1272,7 @@
      "files": [
       {
        "file": "feu_de_camp.glb",
-       "triangles": 2024
+       "triangles": 2066
       }
      ],
      "min": [
@@ -1283,9 +1283,11 @@
      "max": [
       0.833,
       1.426,
-      0.681
+      0.735
      ],
      "sockets": [
+      "cuisson_1",
+      "cuisson_2",
       "feu"
      ]
     }
@@ -2350,9 +2352,9 @@
       -0.191
      ],
      "max": [
-      0.253,
+      0.257,
       2.313,
-      0.323
+      0.325
      ],
      "sockets": [
       "bout",
@@ -2409,14 +2411,14 @@
       }
      ],
      "min": [
-      -0.049,
+      -0.054,
       -0.313,
       -0.167
      ],
      "max": [
-      0.25,
+      0.254,
       0.538,
-      0.306
+      0.308
      ],
      "sockets": [
       "grip"
@@ -2477,9 +2479,9 @@
       -0.106
      ],
      "max": [
-      0.251,
+      0.255,
       0.487,
-      0.318
+      0.321
      ],
      "sockets": [
       "grip"
@@ -2728,42 +2730,6 @@
    ]
   },
   {
-   "name": "recuperateur_pluie",
-   "about": "A rain catcher: a sail stretched into a funnel on four poles, over a barrel of fresh water\n    (node 'eau': hide it when the barrel is empty).",
-   "tags": [
-    "age0",
-    "camp",
-    "batiment"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "recuperateur_pluie.glb",
-       "triangles": 1896
-      },
-      {
-       "file": "recuperateur_pluie.lod1.glb",
-       "triangles": 1624
-      }
-     ],
-     "min": [
-      -1.495,
-      -0.004,
-      -1.495
-     ],
-     "max": [
-      1.495,
-      1.921,
-      1.495
-     ],
-     "sockets": [
-      "eau"
-     ]
-    }
-   ]
-  },
-  {
    "name": "rame",
    "about": "An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the\n    blade towards +x. socket_grip is the handle.",
    "tags": [
@@ -2816,13 +2782,13 @@
      ],
      "min": [
       -0.65,
-      -0.177,
+      -0.169,
       -0.432
      ],
      "max": [
       1.65,
-      0.078,
-      0.043
+      0.086,
+      0.05
      ],
      "sockets": [
       "grip"
@@ -2848,12 +2814,12 @@
      ],
      "min": [
       -0.65,
-      -0.177,
-      -0.043
+      -0.169,
+      -0.05
      ],
      "max": [
       1.65,
-      0.078,
+      0.086,
       0.432
      ],
      "sockets": [
@@ -3187,7 +3153,7 @@
   },
   {
    "name": "mouette_vol",
-   "about": "A gull in flight: the wings are the nodes 'aile_g' and 'aile_d' (flap them around their z\n    axis, at the shoulder). Its origin is the middle of its body.",
+   "about": "A gull in flight, its wings jointed: 'aile_g' and 'aile_d' at the shoulders, each carrying\n    'bout_g' or 'bout_d' at the elbow. Its animation 'voler' (6 s, a loop) glides for a long while,\n    then beats its wings three times. Its origin is the middle of its body.",
    "tags": [
     "age0",
     "animal"
@@ -3210,7 +3176,16 @@
       0.158,
       0.287
      ],
-     "sockets": []
+     "sockets": [
+      "centre"
+     ],
+     "animations": [
+      {
+       "name": "voler",
+       "duration": 6.0,
+       "loop": true
+      }
+     ]
     }
    ]
   },
@@ -3408,6 +3383,1982 @@
       0.471
      ],
      "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons_a",
+   "about": "The shelter's first stage: four forked posts and the two poles they carry.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_a.glb",
+       "triangles": 592
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.184
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.083
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons_b",
+   "about": "The shelter's second stage: the frame with its rafters and its standing sticks, no roof yet.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons_b.glb",
+       "triangles": 2192
+      },
+      {
+       "file": "abri_batons_b.lod1.glb",
+       "triangles": 2192
+      }
+     ],
+     "min": [
+      -1.682,
+      -0.171,
+      -1.252
+     ],
+     "max": [
+      1.682,
+      2.039,
+      1.121
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "abri_batons",
+   "about": "The first shelter, finished: standing sticks and a roof of broad leaves, open to the front\n    (+z), 2.8 m between its front posts and 1.9 m high there. Stages: abri_batons_a, abri_batons_b.",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_batons.glb",
+       "triangles": 3348
+      },
+      {
+       "file": "abri_batons.lod1.glb",
+       "triangles": 2756
+      }
+     ],
+     "min": [
+      -1.913,
+      -0.171,
+      -1.677
+     ],
+     "max": [
+      1.949,
+      2.137,
+      1.283
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "recuperateur_pluie",
+   "about": "A rain catcher: broad leaves laid in a funnel on a frame of sticks, over half a coconut shell\n    that holds the fresh water (node 'eau': hide it when the shell is empty).",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "recuperateur_pluie.glb",
+       "triangles": 2358
+      },
+      {
+       "file": "recuperateur_pluie.lod1.glb",
+       "triangles": 2130
+      }
+     ],
+     "min": [
+      -1.509,
+      -0.075,
+      -1.503
+     ],
+     "max": [
+      1.509,
+      1.932,
+      1.51
+     ],
+     "sockets": [
+      "eau"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "etabli",
+   "about": "The workbench at work: two crossed trestles carrying a log, a frame saw standing in its cut,\n    sawdust under it, the first boards leaning against it. 0.7 m long, to the measure of the log one picks up, its top at 0.79 m.",
+   "tags": [
+    "age0",
+    "camp",
+    "meuble",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etabli.glb",
+       "triangles": 3318
+      },
+      {
+       "file": "etabli.lod1.glb",
+       "triangles": 2896
+      }
+     ],
+     "min": [
+      -0.355,
+      0.0,
+      -0.299
+     ],
+     "max": [
+      0.355,
+      1.094,
+      0.352
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "etabli_nu",
+   "about": "The same trestles with nothing on them, waiting for a log ('rondin_etabli', at the same place).",
+   "tags": [
+    "age0",
+    "camp",
+    "meuble",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etabli_nu.glb",
+       "triangles": 768
+      },
+      {
+       "file": "etabli_nu.lod1.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.29,
+      0.0,
+      -0.261
+     ],
+     "max": [
+      0.293,
+      0.805,
+      0.261
+     ],
+     "sockets": [
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rondin_etabli",
+   "about": "The log that lies on the trestles, to be shown over 'etabli_nu' at the same place.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin_etabli.glb",
+       "triangles": 164
+      }
+     ],
+     "min": [
+      -0.355,
+      0.631,
+      -0.09
+     ],
+     "max": [
+      0.355,
+      0.821,
+      0.09
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "scie",
+   "about": "A frame saw with a stone blade, standing on its teeth along x, 0.6 m long: for the stores, or\n    leaning on a wall. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie.glb",
+       "triangles": 2286
+      }
+     ],
+     "min": [
+      -0.297,
+      -0.002,
+      -0.029
+     ],
+     "max": [
+      0.299,
+      0.347,
+      0.029
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scie_vue",
+   "about": "The saw in the player's right hand, seen in first person: nodes 'outil' and 'main', held by its\n    near arm.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie_vue.glb",
+       "triangles": 2814
+      }
+     ],
+     "min": [
+      -0.338,
+      -0.323,
+      -0.471
+     ],
+     "max": [
+      0.253,
+      0.347,
+      0.32
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche",
+   "about": "A stone pick, to break stone: a long head pointed at both ends. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche.glb",
+       "triangles": 1920
+      }
+     ],
+     "min": [
+      -0.22,
+      -0.002,
+      -0.047
+     ],
+     "max": [
+      0.24,
+      0.561,
+      0.047
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche_vue",
+   "about": "The pick in the player's right hand, seen in first person: nodes 'outil' and 'main'. Placed and\n    struck as hachette_pierre_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche_vue.glb",
+       "triangles": 2448
+      }
+     ],
+     "min": [
+      -0.053,
+      -0.313,
+      -0.236
+     ],
+     "max": [
+      0.256,
+      0.561,
+      0.317
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "baton",
+   "about": "A stick the sea left: bleached, a little crooked, 0.72 m along x. In the hand, hold it at its\n    middle (socket_grip).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "baton.glb",
+       "triangles": 146
+      }
+     ],
+     "min": [
+      -0.372,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.362,
+      0.075,
+      0.093
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "corde",
+   "about": "A coil of rope twisted from leaves, lying flat, 0.3 m across. socket_grip is where the hand takes\n    it, on its near side.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "corde.glb",
+       "triangles": 1456
+      }
+     ],
+     "min": [
+      -0.179,
+      0.0,
+      -0.159
+     ],
+     "max": [
+      0.215,
+      0.099,
+      0.208
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rondin",
+   "about": "One log to hold in the hand, 0.68 m along x, its bark lighter than a felled trunk's so that no side\n    of it goes black close to the eye. The measures of buches_b, turned across: the same scale holds it.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rondin.glb",
+       "triangles": 164
+      }
+     ],
+     "min": [
+      -0.34,
+      0.0,
+      -0.271
+     ],
+     "max": [
+      0.34,
+      0.19,
+      0.271
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_batons",
+   "about": "Sticks brought together, in three sizes: a (small), b, c (large), about 1.1 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_batons_a.glb",
+       "triangles": 230
+      }
+     ],
+     "min": [
+      -0.534,
+      0.0,
+      -0.105
+     ],
+     "max": [
+      0.601,
+      0.12,
+      0.098
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_batons_b.glb",
+       "triangles": 506
+      }
+     ],
+     "min": [
+      -0.605,
+      0.0,
+      -0.166
+     ],
+     "max": [
+      0.624,
+      0.175,
+      0.182
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_batons_c.glb",
+       "triangles": 1058
+      }
+     ],
+     "min": [
+      -0.636,
+      0.0,
+      -0.288
+     ],
+     "max": [
+      0.613,
+      0.235,
+      0.252
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_rondins",
+   "about": "Logs brought together, in three sizes: a (two), b (five), c (nine), about 1 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_rondins_a.glb",
+       "triangles": 300
+      }
+     ],
+     "min": [
+      -0.531,
+      0.0,
+      -0.214
+     ],
+     "max": [
+      0.493,
+      0.213,
+      0.21
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rondins_b.glb",
+       "triangles": 750
+      }
+     ],
+     "min": [
+      -0.536,
+      0.0,
+      -0.319
+     ],
+     "max": [
+      0.517,
+      0.387,
+      0.322
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rondins_c.glb",
+       "triangles": 1350
+      }
+     ],
+     "min": [
+      -0.575,
+      0.0,
+      -0.417
+     ],
+     "max": [
+      0.545,
+      0.578,
+      0.428
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_feuilles",
+   "about": "Broad leaves heaped up, in three sizes: a (small), b, c (large, 1.6 m across).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_a.glb",
+       "triangles": 320
+      }
+     ],
+     "min": [
+      -0.458,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      0.465,
+      0.243,
+      0.466
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_b.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.684,
+      0.0,
+      -0.603
+     ],
+     "max": [
+      0.683,
+      0.437,
+      0.611
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_feuilles_c.glb",
+       "triangles": 1120
+      }
+     ],
+     "min": [
+      -0.788,
+      0.0,
+      -0.793
+     ],
+     "max": [
+      0.772,
+      0.8,
+      0.8
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "planche",
+   "about": "A short sawn board to hold in the hand or to lie on the ground, 0.38 m along x: pale new wood,\n    the marks of the saw across it, no nail.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "planche.glb",
+       "triangles": 236
+      }
+     ],
+     "min": [
+      -0.196,
+      0.0,
+      -0.115
+     ],
+     "max": [
+      0.196,
+      0.027,
+      0.115
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "feuilles",
+   "about": "A few broad leaves held by their stalks, 0.3 m along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "feuilles.glb",
+       "triangles": 152
+      }
+     ],
+     "min": [
+      -0.186,
+      0.0,
+      -0.114
+     ],
+     "max": [
+      0.15,
+      0.071,
+      0.115
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coco_ouverte",
+   "about": "A coconut split in two, both halves showing their white flesh, 0.38 m across: on the ground, or\n    in the hand at half its size (as the whole nut is held).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coco_ouverte.glb",
+       "triangles": 480
+      }
+     ],
+     "min": [
+      -0.203,
+      0.0,
+      -0.104
+     ],
+     "max": [
+      0.203,
+      0.156,
+      0.104
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coco_moitie",
+   "about": "Half of an opened coconut, to be held at half its size, cup up, between the thumb and the fingers of an open hand,\n    where the two of coco_ouverte do not fit: on its origin it leaves room for the thumb of a left hand, on its grip for\n    that of a right one.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coco_moitie.glb",
+       "triangles": 240
+      }
+     ],
+     "min": [
+      -0.062,
+      0.0,
+      -0.096
+     ],
+     "max": [
+      0.13,
+      0.094,
+      0.096
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_cru",
+   "about": "A raw dorade on its side, 0.4 m along x: in the hand, or just laid on the fire.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_cru.glb",
+       "triangles": 260
+      }
+     ],
+     "min": [
+      -0.193,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.193,
+      0.091,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_grille",
+   "about": "The same, golden with the marks of the fire: ready to eat.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_grille.glb",
+       "triangles": 260
+      }
+     ],
+     "min": [
+      -0.193,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.193,
+      0.091,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coquillage_cuit",
+   "about": "A scallop opened by the fire, its lid thrown back, the browned meat and its orange coral in the\n    shell: in the hand, or on the fire where the raw shell ('coquillage_b') was laid.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coquillage_cuit.glb",
+       "triangles": 286
+      }
+     ],
+     "min": [
+      -0.086,
+      0.0,
+      -0.063
+     ],
+     "max": [
+      0.086,
+      0.106,
+      0.063
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_seche",
+   "about": "A dried fish, split and flat, 0.32 m along x: in the hand, on the ground or in the stores.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_seche.glb",
+       "triangles": 188
+      }
+     ],
+     "min": [
+      -0.158,
+      0.0,
+      -0.068
+     ],
+     "max": [
+      0.158,
+      0.016,
+      0.068
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_noix",
+   "about": "Coconuts brought together on the ground, in three sizes: a (three), b (seven), c (fourteen).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_noix_a.glb",
+       "triangles": 264
+      }
+     ],
+     "min": [
+      -0.192,
+      0.0,
+      -0.147
+     ],
+     "max": [
+      0.183,
+      0.218,
+      0.194
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_noix_b.glb",
+       "triangles": 616
+      }
+     ],
+     "min": [
+      -0.28,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      0.275,
+      0.352,
+      0.189
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_noix_c.glb",
+       "triangles": 1232
+      }
+     ],
+     "min": [
+      -0.28,
+      0.0,
+      -0.279
+     ],
+     "max": [
+      0.281,
+      0.494,
+      0.275
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_poissons_seches",
+   "about": "Dried fish laid on broad leaves, in three sizes: a (two), b (five), c (nine).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_a.glb",
+       "triangles": 416
+      }
+     ],
+     "min": [
+      -0.257,
+      0.0,
+      -0.226
+     ],
+     "max": [
+      0.243,
+      0.026,
+      0.263
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_b.glb",
+       "triangles": 620
+      }
+     ],
+     "min": [
+      -0.351,
+      0.0,
+      -0.308
+     ],
+     "max": [
+      0.332,
+      0.04,
+      0.359
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_poissons_seches_c.glb",
+       "triangles": 1012
+      }
+     ],
+     "min": [
+      -0.421,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.398,
+      0.056,
+      0.43
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "sac_corde",
+   "about": "A back pack woven from rope, 0.46 m high: a basket weave, a flap closed by a stick, two straps\n    at its back (-z).",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "sac_corde.glb",
+       "triangles": 1916
+      }
+     ],
+     "min": [
+      -0.176,
+      0.0,
+      -0.212
+     ],
+     "max": [
+      0.176,
+      0.477,
+      0.151
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grosse_pierre",
+   "about": "A big pale stone, 0.38 m long: picked up by hand near the rocks, the head of a pick, or the blade of a saw, is in it.\n    Held at 0.67.",
+   "tags": [
+    "age0",
+    "pierre",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "grosse_pierre_a.glb",
+       "triangles": 28
+      }
+     ],
+     "min": [
+      -0.164,
+      0.0,
+      -0.102
+     ],
+     "max": [
+      0.164,
+      0.219,
+      0.102
+     ],
+     "sockets": [
+      "grip"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "grosse_pierre_b.glb",
+       "triangles": 30
+      }
+     ],
+     "min": [
+      -0.146,
+      0.0,
+      -0.099
+     ],
+     "max": [
+      0.146,
+      0.214,
+      0.099
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_grosses_pierres",
+   "about": "Big stones put by, in three sizes: a (2), b (4), c (7).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_a.glb",
+       "triangles": 70
+      }
+     ],
+     "min": [
+      -0.33,
+      0.0,
+      -0.124
+     ],
+     "max": [
+      0.312,
+      0.218,
+      0.147
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_b.glb",
+       "triangles": 124
+      }
+     ],
+     "min": [
+      -0.307,
+      0.0,
+      -0.424
+     ],
+     "max": [
+      0.325,
+      0.227,
+      0.393
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_grosses_pierres_c.glb",
+       "triangles": 228
+      }
+     ],
+     "min": [
+      -0.454,
+      0.0,
+      -0.404
+     ],
+     "max": [
+      0.349,
+      0.378,
+      0.392
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette_ebauche",
+   "about": "The stone of the hatchet at its first strokes: still round, flint bare at the edge to be.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette_ebauche.glb",
+       "triangles": 46
+      }
+     ],
+     "min": [
+      -0.116,
+      0.0,
+      -0.076
+     ],
+     "max": [
+      0.116,
+      0.087,
+      0.076
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette_a_moitie",
+   "about": "The head of the hatchet half knapped: its shape shows, flint bare over the front.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette_a_moitie.glb",
+       "triangles": 46
+      }
+     ],
+     "min": [
+      -0.117,
+      0.0,
+      -0.082
+     ],
+     "max": [
+      0.117,
+      0.074,
+      0.082
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_hachette",
+   "about": "The finished head of the hatchet: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_hachette.glb",
+       "triangles": 50
+      }
+     ],
+     "min": [
+      -0.121,
+      0.0,
+      -0.09
+     ],
+     "max": [
+      0.121,
+      0.064,
+      0.09
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche_ebauche",
+   "about": "The big stone at the first strokes of a pick head: longer than thick, flint bare at both ends.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche_ebauche.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.191,
+      0.0,
+      -0.081
+     ],
+     "max": [
+      0.191,
+      0.15,
+      0.081
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche_a_moitie",
+   "about": "The head of the pick half knapped, the first small stone broken on it.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche_a_moitie.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.208,
+      0.0,
+      -0.058
+     ],
+     "max": [
+      0.208,
+      0.103,
+      0.058
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tete_pioche",
+   "about": "The finished head of the pick: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tete_pioche.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.23,
+      0.0,
+      -0.055
+     ],
+     "max": [
+      0.23,
+      0.062,
+      0.055
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie_ebauche",
+   "about": "The big stone at the first strokes of the saw blade: longer than high, still thick, no teeth.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie_ebauche.glb",
+       "triangles": 140
+      }
+     ],
+     "min": [
+      -0.205,
+      0.0,
+      -0.086
+     ],
+     "max": [
+      0.205,
+      0.142,
+      0.086
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie_a_moitie",
+   "about": "The blade half knapped: thin, and toothed over half of its length.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie_a_moitie.glb",
+       "triangles": 182
+      }
+     ],
+     "min": [
+      -0.265,
+      0.0,
+      -0.042
+     ],
+     "max": [
+      0.265,
+      0.037,
+      0.042
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lame_scie",
+   "about": "The finished blade of the saw: the one the tool in hand has.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lame_scie.glb",
+       "triangles": 174
+      }
+     ],
+     "min": [
+      -0.266,
+      0.0,
+      -0.034
+     ],
+     "max": [
+      0.266,
+      0.011,
+      0.034
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur",
+   "about": "The small hard stone that knaps the other, 0.15 m long, lying down.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur.glb",
+       "triangles": 80
+      }
+     ],
+     "min": [
+      -0.069,
+      0.0,
+      -0.029
+     ],
+     "max": [
+      0.069,
+      0.057,
+      0.029
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_casse",
+   "about": "The same stone broken in two.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_casse.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -0.092,
+      0.0,
+      -0.037
+     ],
+     "max": [
+      0.092,
+      0.08,
+      0.037
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_vue",
+   "about": "The hammer stone in the player's closed right hand: its ends stick out above and below the fist.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_vue.glb",
+       "triangles": 608
+      }
+     ],
+     "min": [
+      -0.051,
+      -0.313,
+      -0.054
+     ],
+     "max": [
+      0.257,
+      0.187,
+      0.325
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "percuteur_casse_vue",
+   "about": "The same hand just after the stone broke: its two halves coming apart.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "percuteur_casse_vue.glb",
+       "triangles": 612
+      }
+     ],
+     "min": [
+      -0.085,
+      -0.313,
+      -0.061
+     ],
+     "max": [
+      0.257,
+      0.287,
+      0.325
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hachette_pierre_vue_nue",
+   "about": "The hatchet in hand, its head set on the haft and not yet bound: in the place of hachette_pierre_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hachette_pierre_vue_nue.glb",
+       "triangles": 750
+      }
+     ],
+     "min": [
+      -0.054,
+      -0.313,
+      -0.167
+     ],
+     "max": [
+      0.254,
+      0.538,
+      0.308
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche_vue_nue",
+   "about": "The pick in hand, its head not yet bound: in the place of pioche_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche_vue_nue.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.053,
+      -0.313,
+      -0.236
+     ],
+     "max": [
+      0.256,
+      0.561,
+      0.317
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scie_vue_nue",
+   "about": "The saw in hand, frame and blade together, no cord yet to hold them tight: in the place of scie_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie_vue_nue.glb",
+       "triangles": 854
+      }
+     ],
+     "min": [
+      -0.333,
+      -0.323,
+      -0.465
+     ],
+     "max": [
+      0.253,
+      0.335,
+      0.32
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet_vue_nue",
+   "about": "The mallet in hand, its head not yet bound: in the place of maillet_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet_vue_nue.glb",
+       "triangles": 820
+      }
+     ],
+     "min": [
+      -0.076,
+      -0.333,
+      -0.106
+     ],
+     "max": [
+      0.255,
+      0.48,
+      0.321
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "canne_peche_vue_nue",
+   "about": "The rod in hand before its cords: no wrapped grip, no line, and so no float nor hook. In the place of\n    canne_peche_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "canne_peche_vue_nue.glb",
+       "triangles": 1240
+      }
+     ],
+     "min": [
+      -0.065,
+      -0.263,
+      -0.167
+     ],
+     "max": [
+      0.257,
+      2.301,
+      0.325
+     ],
+     "sockets": [
+      "bout",
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod_handle_nue",
+   "about": "The same for the rod the game holds, that of games/gestes3d: the bare cane and its empty reel. In the place\n    of rod_handle.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rod_handle_nue.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.065,
+      -0.263,
+      -0.049
+     ],
+     "max": [
+      0.253,
+      0.621,
+      0.323
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hachette_pierre_vue_manche",
+   "about": "The haft of the hatchet in hand, waiting for its head: in the place of hachette_pierre_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hachette_pierre_vue_manche.glb",
+       "triangles": 700
+      }
+     ],
+     "min": [
+      -0.054,
+      -0.313,
+      -0.071
+     ],
+     "max": [
+      0.254,
+      0.523,
+      0.308
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pioche_vue_manche",
+   "about": "The haft of the pick in hand, waiting for its head: in the place of pioche_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pioche_vue_manche.glb",
+       "triangles": 668
+      }
+     ],
+     "min": [
+      -0.053,
+      -0.313,
+      -0.063
+     ],
+     "max": [
+      0.256,
+      0.561,
+      0.317
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scie_vue_manche",
+   "about": "The frame of the saw in hand, waiting for its blade: in the place of scie_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "scie_vue_manche.glb",
+       "triangles": 680
+      }
+     ],
+     "min": [
+      -0.333,
+      -0.323,
+      -0.465
+     ],
+     "max": [
+      0.253,
+      0.335,
+      0.32
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet_vue_manche",
+   "about": "The handle of the mallet in hand, waiting for its head: in the place of maillet_vue.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet_vue_manche.glb",
+       "triangles": 652
+      }
+     ],
+     "min": [
+      -0.05,
+      -0.333,
+      -0.056
+     ],
+     "max": [
+      0.255,
+      0.401,
+      0.321
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "main_porte",
+   "about": "A hand that carries, palm up: a the right one, b the left one. What it holds stands on it\n    (socket_palm), or lies across it (socket_across, its length from side to side).",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "main_porte_a.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.046,
+      -0.268,
+      -0.128
+     ],
+     "max": [
+      0.195,
+      0.01,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "grip",
+      "palm"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "main_porte_b.glb",
+       "triangles": 640
+      }
+     ],
+     "min": [
+      -0.195,
+      -0.268,
+      -0.128
+     ],
+     "max": [
+      0.046,
+      0.01,
+      0.471
+     ],
+     "sockets": [
+      "across",
+      "grip",
+      "palm"
+     ]
     }
    ]
   },
@@ -3686,7 +5637,7 @@
   },
   {
    "name": "gourde",
-   "about": "A water gourd standing.",
+   "about": "The water gourd standing: a coconut shell in a net of rope.",
    "tags": [
     "age0",
     "ressource"
@@ -3696,18 +5647,18 @@
      "files": [
       {
        "file": "gourde.glb",
-       "triangles": 556
+       "triangles": 822
       }
      ],
      "min": [
-      -0.078,
+      -0.091,
       0.0,
-      -0.078
+      -0.089
      ],
      "max": [
-      0.117,
-      0.278,
-      0.078
+      0.091,
+      0.296,
+      0.089
      ],
      "sockets": []
     }
@@ -3715,7 +5666,7 @@
   },
   {
    "name": "gourde_vue",
-   "about": "The gourd held, seen in first person (nodes 'outil' and 'main').",
+   "about": "The gourd in the player's left hand, seen in first person (nodes 'outil' and 'main'), its origin\n    in the middle of the shell (socket_grip).",
    "tags": [
     "age0",
     "outil",
@@ -3726,18 +5677,18 @@
      "files": [
       {
        "file": "gourde_vue.glb",
-       "triangles": 1120
+       "triangles": 1374
       }
      ],
      "min": [
-      -0.078,
-      -0.433,
-      -0.076
+      -0.316,
+      -0.445,
+      -0.122
      ],
      "max": [
-      0.258,
-      0.113,
-      0.326
+      0.118,
+      0.206,
+      0.359
      ],
      "sockets": [
       "grip"

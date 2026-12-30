@@ -80,6 +80,18 @@ made += kit.pause()
 - `atlas` porte une image par recette, `things` une par sorte d'ingrédient. `places` et `lines` : combien de recettes une catégorie montre, et combien d'ingrédients une recette demande, au plus.
 - B ou le bouton Retour (Select) de la manette ouvre (et le bouton du coin), Échap ou le bouton de droite ferme ; les flèches ou un stick choisissent, Entrée ou le bouton du bas presse ; Page haut et bas ou les gâchettes changent de catégorie.
 - **En carnet ouvert** : `recipes.screen(..., paper=hud, sketches="hud_sketch")` remplace la page par deux pages de papier (celui d'un `hud.Hud`) : à gauche les recettes de la catégorie, une par ligne (six au plus) ; à droite la recette choisie, son croquis en grand et jusqu'à quatre matériaux ; les catégories sont des marque-pages. Il tient à la plus grande taille d'interface (120 %).
+- **Fabriquer prend du temps, sous les yeux du joueur** : `recipes.recipe(..., ticks=…, started="axe_starts", stopped="making_stopped")` fait durer une fabrication. **Rien n'est pris avant la fin** ; l'action `stop` du `recipes.Book` l'abandonne sans rien perdre, et rien d'autre ne se fabrique pendant ce temps. `gamekit.crafting` montre les deux mains au travail à partir d'une liste d'étapes, et donne la durée (`ticks`) à la recette :
+
+  ```python
+  from gamekit.crafting import Crafting, Held, Hold, InHand, Join, Raise, Shape, Tie, pose
+  AXE = Crafting("craft_axe", recipe="make_axe", hands=HANDS, steps=[
+      Shape([Held("stone"), Held("rough_head"), Held("head")], InHand("striker", broken="striker_broken"), strikes=5),   # taillé par coups
+      Join(InHand("axe_haft"), "axe_in_hand", untied="axe_untied", meets=pose(0, 0.05, -0.6, pitch=78, roll=-90)), Tie(Held("rope", 0.5)), Raise(REST)])
+  prefabs["make_axe"] = recipes.recipe("make_axe", ..., ticks=AXE.ticks, started=AXE.started, stopped="making_stopped")
+  made += AXE.entities()
+  ```
+
+  `Shape` : un objet passe d'un état au suivant sous les coups, et ce qui frappe peut se casser (`how_many` à la suite) ; `Hold` : un objet qu'on apporte sans le tailler ; `Join` : la main droite amène le manche (`InHand` : le modèle même de l'outil fini, sans sa tête) et la gauche y pose ce qu'elle tient, à `meets` ; rien ne saute au moment où ils ne font plus qu'un (`comes` : d'où vient ce qui est long) ; `Tie` : on l'attache ; `Raise` : l'outil va prendre sa place dans la main. Chaque étape lève ce qui s'entend et se voit : `<nom>_strikes`, `_breaks`, `_joins`, `_ties` (sons, éclats, secousses). Arrêté, tout disparaît d'un coup. Exemple complet : `games/ilot/tools/crafts.py`.
   - Les images de `sketches` sont numérotées comme celles des recettes (`picture`) ; elles servent aussi, en petit, à la liste. Une recette inconnue est à peine esquissée, avec « ? » ; une recette faite est cochée.
   - Une recette se choisit par un clic, Entrée ou Sud, **pas en la survolant** (la souris en changerait en allant vers Fabriquer). Au clavier : descendre la liste, passer en dessous jusqu'à Fabriquer ou Suivre. La croix est pour la souris et le doigt.
   - Le papier est dessiné par script (`gamekit.paper`) : `hud.sheet(nom, largeur, hauteur)` donne la même feuille, à sa taille, à tout autre panneau.
@@ -89,6 +101,30 @@ made += kit.pause()
 - Un compteur du jeu lié à un stock (`bind.Bind`) ne se redessine pas pendant la pause : le cacher de même, le carnet dit lui-même ce qu'on a.
 
 Voir l'atelier de `games/kit_demo`.
+
+## Tenir, porter, ranger, bâtir, faire travailler
+
+Six fichiers donnent les pièces d'un jeu à la première personne où l'on manipule la matière. Chacun rend des listes d'entités ou des préfabs, sans menu ni image. L'exemple le plus court de tous à la fois est la scène `quarry` de `games/gestes3d` ([`quarry.py`](../games/gestes3d/tools/quarry.py)) ; le plus complet est `games/ilot`.
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `entities.py` | Les petits mots communs : `entity`, `tag`, `bind`, `on`, `press`, `watch`, `flag`, `told_by`, `total`, `on_ground`, `usable`, `track`... |
+| `holding.py` | Une chose à la fois en main : `Holding.choosing` (la molette), `swung` et `edges` (un outil qui frappe), `wear` (l'usure), `Holding.dropped`, `leaves` et `drops` (jeter, une ou toutes), `pressed_or_held` (une touche, deux gestes) |
+| `stocks.py` | `Stocks(poids)` : ce qu'on porte (`carried`), ce qu'on range (`stores`), prendre et reprendre (`taken`, `doors`) ; `keeping` et `depot` : où le stock se voit, en tas ; `comes_back` : ce qui revient tout seul |
+| `sites.py` | `Sites(...).site` : un chantier en étapes où l'on apporte la matière, puis où l'on frappe ; `plan` : le fantôme qu'on pose |
+| `copies.py` | `Family` : le même bâtiment en plusieurs exemplaires, chacun avec ses nombres et ses drapeaux |
+| `workers.py` | `board` (où l'on marche), `post` (un poste de travail), `led_by`, `body` et `moves` (quelqu'un qu'on voit aller, travailler, rapporter) |
+
+```python
+GOODS, HOLDING = Stocks({"stone": 4, "wood": 6}), Holding("eye", "player", "carried")
+prefabs = [GOODS.carried(20, tools=["axe"]), GOODS.stores(wears=lambda kind: (workers.wanted((0, 0)),)), workers.body("mason", "mason_model")]
+scene += HOLDING.choosing({"axe": "has_axe", "stone": "carries_stone"}, uses="act") + HOLDING.drops(["stone", "wood"])
+scene += workers.post("cutting", "mason", "stone", many=2, seconds=4, at=(6, -2.5)) + workers.led_by("mason", "yard", at=(4, 1), trade="mason")
+```
+
+- Chaque chose tenue est une phase des mains (`phase.Phase`, tag `hands`) ; `holds_<nom>` dit qu'elle est en main, `uses_<nom>` est levée quand on s'en sert.
+- Rien n'est pris avec un `interact3d.Usable` seul : passer par `GOODS.taken(kind)`, qui refuse ce qui est trop lourd.
+- `Kit(dossier).uses(entités, modules)` donne les modules et les listes d'un jeu qui écrit son manifeste lui-même.
 
 ## L'apparence
 

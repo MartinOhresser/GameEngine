@@ -18,12 +18,12 @@ sys.path[:0] = [str(ISLAND / "tools"), str(GAME.parent.parent / "tools")]
 
 import ambiance  # noqa: E402
 import atmosphere  # noqa: E402
-import bag  # noqa: E402
 import days  # noqa: E402
 import beginning  # noqa: E402
 import book  # noqa: E402
 import ending  # noqa: E402
 import flush  # noqa: E402
+import gestures  # noqa: E402
 import hands  # noqa: E402
 import hud  # noqa: E402
 import land  # noqa: E402
@@ -45,22 +45,24 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs", "checkpoint",
+    "animation3d", "saved_game", "renew", "production", "stats", "camera2d", "grid2d", "nav2d", "clock", "jobs", "checkpoint", "lifetime",
 ]
 
+# Names that only a play begun before still uses: its rules are in its save. Emptied when save_edition is raised.
+OLDER = {"action": ["fish_arrives", "fish_on_its_way", *(f"fish_dries_{i}" for i in (1, 2, 3))], "tag": ["fish_comes"]}
 BINDINGS = {
     "move_x": {"key:d": 1, "key:a": -1, "key:q": -1, "pad:left_x": 1},
     "move_y": {"key:s": 1, "key:w": -1, "key:z": -1, "pad:left_y": 1},
     "look_x": {"mouse:dx": 1}, "look_y": {"mouse:dy": 1}, "turn_x": {"pad:right_x": 1}, "turn_y": {"pad:right_y": 1},
     "run": {"key:left_shift": 1, "pad:left_stick": 1}, "jump": {"key:space": 1, "pad:south": 1},
     "use": {"key:e": 1, "pad:west": 1}, "act": {"mouse:left": 1, "pad:right_trigger": 1},
-    "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
-    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "next_tool": {"key:tab": 1, "pad:north": 1},
+    "cancel": {"mouse:right": 1, "key:f": 1, "pad:east": 1}, "drop_item": {"key:r": 1, "pad:dpad_down": 1},
+    "take_axe": {"key:1": 1}, "take_pick": {"key:2": 1}, "take_mallet": {"key:3": 1}, "take_rod": {"key:4": 1},
+    "take_saw": {"key:5": 1},
+    "next_tool": {"key:tab": 1, "pad:north": 1, "mouse:wheel_down": 1}, "previous_tool": {"mouse:wheel_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"mouse:wheel": -6, "pad:right_shoulder": 1},
-    "consume": {"key:c": 1, "pad:dpad_down": 1},
     "pause": {"key:escape": 1, "pad:start": 1},
-    **bag.BINDINGS, "bag": {"key:i": 1, "pad:right_stick": 1},      # (the small button beside Start opens the notebook)
 }
 
 def written(path, data):
@@ -153,18 +155,17 @@ def heard(start, storms=False):
 def hands_heard():
     """What the hands do, and what comes of it: (action, sound, how many variants of it, how loud)."""
     heard_once = [
-        *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
-        ("taken", "take_wood_1", 3, 1), ("got_coconut", "take_fruit_1", 3, 1),
-        ("got_pot", "put_stone_1", 3, 0.8), ("draws", "pour_1", 2, 1), ("pot_on", "sizzle", 1, 0.25),
-        ("drinks", "drink_1", 2, 1), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
-        ("fire_sinks", "quench", 1, 0.5), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
-        ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8), ("cracked", "put_stone_1", 3, 0.7),
+        *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("big_stone", "stone"), ("rope", "leaf"))],
+        ("got_coconut", "take_fruit_1", 3, 1),
+        ("drinks", "drink_1", 2, 1), ("gourd_made", "knap_1", 2, 0.7), ("hung_one", "take_leaf_1", 3, 1), ("unhooks", "take_leaf_1", 3, 1),
+        ("fire_sinks", "quench", 1, 0.5), ("fire_dies", "quench", 1, 1), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
+        ("splits", "pickaxe_1", 4, 0.9), ("rock_split", "stone_breaks_1", 2, 1), ("house_built", "stone_stands", 1, 0.8),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("knocks_stone", "put_stone_1", 3, 1), ("glanced", "knock_1", 2, 0.6), ("taps", "knock_1", 2, 0.6),
         ("mallet_in_hand", "take_wood_1", 3, 0.35), ("stored", "basket_1", 3, 0.8),
         ("axe_made", "knap_1", 2, 1), ("rod_made", "take_leaf_1", 3, 1), ("mallet_made", "hammer_1", 4, 0.8), ("got_book", "page_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
         ("snapped", "line_snap", 1, 1), ("rub", "grind_1", 3, 0.7),
-        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_made", "take_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
+        ("lights", "ignite", 1, 1), ("fire_laid", "put_wood_1", 3, 1), ("spit_built", "put_wood_1", 3, 1), ("fed", "put_wood_1", 3, 1), ("fire_saved", "ignite", 1, 0.8),
         ("grills", "sizzle", 1, 0.25), ("fish_ready", "sizzle", 1, 0.4), ("fish_ready", "step_done", 1, 0.25),
         ("too_big", "knock_1", 2, 1), ("too_heavy", "put_stone_1", 3, 0.7), ("too_thin", "take_leaf_1", 3, 1), ("eats", "eat_1", 3, 1), ("to_place", "page_1", 3, 1), ("lacking", "deny", 1, 0.6),
         ("refused", "deny", 1, 0.6), ("stage_done", "step_done", 1, 0.2), ("title_end", "success", 1, 0.3),
@@ -204,8 +205,7 @@ def written_scene(name, entities):
 
 
 # What lies there and takes its ground though nothing stops a body there: the hand cannot build over it. Width and depth.
-TAKES_GROUND = {"pot": (1.2, 1.2), "crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3),
-                "her_basket": (0.7, 0.7), "week_pile": (2.6, 1.8)}
+TAKES_GROUND = {"crate_camp": (1.0, 1.0), "notebook_crate": (1.0, 1.0), "barrel": (0.9, 0.9), "planks": (2.3, 1.3)}
 
 
 def taking_ground(entities):
@@ -235,17 +235,26 @@ def title():
 def scene():
     start = beach()
     island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
-    made = [*bag.furnish(taking_ground([
+    told, several = story.everything(start)
+    made = taking_ground([
         *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start, True), *hands_heard(),
         *atmosphere.everything(start, story.places(start)["wreck"], (water.SPRING, water.FALL), (start[0] - 60, start[1] - 18), days.NIGHT,
-                               (isle.coast(start[1] - 32) + 62, start[1] - 32)),
-        *hands.everything(start, YAW), *story.everything(start),
+                               (isle.coast(start[1] - 32) + 62, start[1] - 32), book.PLANS),
+        *hands.everything(start, YAW), *told,
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
         entity("gets_up", press("wakes", "let_go")),
         *[{"name": name, "prefab": name} for name, *_ in hands.SPECIES],
-        *hud.everything(),
-    ])), *bag.everything(hud.hud)]
+        *hud.everything(), *gestures.gestures(),
+    ])
+    # (what the hands do lowers the tool that is held: gestures.lowered)
+    for one in made:
+        if one.get("name") in {tool for tool, _ in gestures.TOOLS}:
+            one["components"].update(tag(one["name"]))
+    # What the rest of the game hears of what may stand several times (copies.py).
+    rest = [one for one in story.prefabs() if not one["name"].startswith(tuple(f"{family.name}_" for family in several))]
+    for one in several:
+        made += one.relays([*made, *rest])
     return written_scene("age_0", [*made, *hud.one_at_a_time(made)])
 
 
@@ -303,7 +312,8 @@ def models(data):
 
 ACTION_FIELDS = {
     "rules.Press": ("start", "action"), "rules.OnAction": ("action",), "rules.Watch": ("action",),
-    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action",),
+    "toggle.Toggle": ("action", "turn_on", "off"), "interact3d.Usable": ("action", "refused_action"), "build3d.Salvage": ("action",),
+    "reserve.Load": ("refused_action",), "reserve.Wear": ("action", "broken_action"),
     "reserve.Purchase": ("action", "done_action", "refused_action"), "tween2d.Track": ("start", "end_action"),
     "phase.Transition": ("action",), "particles3d.Emitter": ("action",), "sound.Sound": ("action",),
     "transform2d.Hitstop": ("action",), "camera3d.Shake": ("action",), "interact3d.Aim": ("use",),
@@ -320,7 +330,7 @@ ACTION_FIELDS = {
     "ride3d.Rider": ("board", "leave", "seated_action", "left_action", "refused_action"),
     "boat3d.Hull": ("aground_action", "bump_action"), "boat3d.Oars": ("action", "stroke_action", "beat_action"),
     "boat3d.Within": ("limit_action",), "fps3d.WalkTo": ("arrived_action",), "collision3d.Sensor": ("action",),
-    "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "stage_action", "built_action"),
+    "animation3d.Clip": ("action",), "build3d.Site": ("supplied_action", "lacking_action", "stage_action", "built_action"),
     "checkpoint.Return": ("action", "done_action"), "reserve.Stash": ("put", "take", "put_action", "take_action"),
 }
 
@@ -345,6 +355,10 @@ def sounds_of(data):
     return list(dict.fromkeys(names))
 
 
+def stats(data):
+    return list(dict.fromkeys(every(data, "stats.Modifier", "stat") + every(data, "stats.Value", "stat")))
+
+
 def manifest(entities, prefabs):
     data = [entities, prefabs]
     actions = list(dict.fromkeys(a for component, fields in ACTION_FIELDS.items()
@@ -354,7 +368,7 @@ def manifest(entities, prefabs):
     written("game.json", hud.finish({
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         # To be raised when the story changes too much for a play already begun: it is then refused, and said.
-        "save_edition": 8,
+        "save_edition": 14,
         "description": "The first age of an island: a castaway wakes up on a beach, finds a notebook of things to make, a hatchet first, lights a fire, "
                        "eats shellfish, finds a spring, fishes, sleeps under palm leaves, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
                        "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
@@ -368,11 +382,12 @@ def manifest(entities, prefabs):
         "models": models(data),
         "atlases": ["art/font.json"],
         "lists": {
-            "action": [a for a in actions if a not in BINDINGS], "tag": every(data, "tag.Tag", "tag"), "sound": sounds_of(data),
-            "lottery": ["sea"], "phase": bag.PHASES,
-            "material": ["wood", "frame", "trunk", "stone", "works"], "stat": [f"house_{kind}" for kind in ending.HOUSE], "resource": resources,
-            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS], "grid": [*land.GRIDS, tasks.BOARD, bag.BAG], "trade": tasks.TRADES,
-            "model_part": ["allume", "eteint", "rames_rangees", "eau", "bouillons", "poissons"],
+            "action": [*[a for a in actions if a not in BINDINGS], *[a for a in OLDER["action"] if a not in actions]],
+            "tag": [*every(data, "tag.Tag", "tag"), *OLDER["tag"]], "sound": sounds_of(data),
+            "lottery": ["sea"], "phase": hands.PHASES,
+            "material": ["wood", "frame", "trunk", "stone", "works", "built_wood", "built_stone", "sawn_log"], "stat": stats(data), "resource": resources,
+            "animation_set": [*maelle.MOODS, *tasks.MOODS, *ending.MOODS, atmosphere.FLIGHT], "grid": [*land.GRIDS, tasks.BOARD], "trade": tasks.TRADES,
+            "model_part": ["allume", "eteint", "rames_rangees", "eau", "poissons"],
             "recipe": ["drying", *(f"by_her_{trade}" for trade in tasks.WORK)]},
         "prefabs": [f"prefabs/{one['name']}.json" for one in prefabs],
         "scenes": ["scenes/title.json", "scenes/age_0.json"], "scenarios": scenarios, "start_scene": "title",
@@ -389,8 +404,8 @@ def main():
         fonts.save_font(str(GAME / "art"), "font", "Ubuntu[wdth,wght].ttf", 48)
     entities = [*title(), *scene()]
     flush.check(entities)
-    ending.enough(story.PLANKS, beginning.PLANKS)
-    prefabs = [*bag.furnish_prefabs([*story.prefabs(), *hands.species(), hunger.sack_prefab()]), *bag.prefabs(hud.hud), *book.prefabs(list(hud.STORES.values()))]
+    prefabs = [*story.prefabs(), *hands.species(), *[one for one in hands.dropped() if one["name"] != "dropped_coconut"],
+               *hunger.nut(), hunger.sack_prefab(), *book.prefabs(list(hud.STORES.values()))]
     for one in prefabs:
         written(f"prefabs/{one['name']}.json", one)
     manifest(entities, prefabs)

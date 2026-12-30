@@ -12,7 +12,7 @@
 
 namespace ge::mod::reserve {
 
-/// The stock of one kind of resource (an item of the game's resource list): amount, at most max. Whatever spends or gathers (an entity) uses the Reserve of the kind on itself or on an entity that belongs to it (transform2d.Owner: a character's mana and strength, each on an entity it owns), else the one of its owner, and so on up the line of owners; when there is none, the oldest Reserve of the kind (one stock shared by everyone). It loses drain every second by itself (a body that needs it to live, a fire that burns its wood) and never goes below floor through a drain or a cost (a place where the stock is spared: costs that would go below it are refused). When amount reaches 0, the action empty_action (none by default) is pressed once. The module keeps gained (everything it was given, through a Gain or another module: what was gathered, for a rule) and fill, amount divided by max (0 to 1), for a gauge, a picture or a rule. A transform2d.Disabled Reserve does not drain by itself.
+/// The stock of one kind of resource (an item of the game's resource list): amount, at most max. Whatever spends or gathers (an entity) uses the Reserve of the kind on itself or on an entity that belongs to it (transform2d.Owner: a character's mana and strength, each on an entity it owns), else the one of its owner, and so on up the line of owners; when there is none, the oldest Reserve of the kind (one stock shared by everyone). It loses drain every second by itself (a body that needs it to live, a fire that burns its wood) and never goes below floor through a drain or a cost (a place where the stock is spared: costs that would go below it are refused). When amount reaches 0, the action empty_action (none by default) is pressed once. The module keeps gained (everything it was given, through a Gain or another module: what was gathered, for a rule) and fill, amount divided by max (0 to 1), for a gauge, a picture or a rule. A transform2d.Disabled Reserve does not drain by itself. unit_weight is what one unit weighs, for the Load that may limit what is carried (0: nothing); weighed is the module's own (the amount at the last weighing).
 struct Reserve {
     std::uint32_t kind = 0U;
     float amount = 100.0F;
@@ -22,6 +22,8 @@ struct Reserve {
     std::uint32_t empty_action = 4294967295U;
     float fill = 1.0F;
     float gained = 0.0F;
+    float unit_weight = 0.0F;
+    float weighed = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
@@ -32,9 +34,88 @@ struct Reserve {
         hasher.add(empty_action);
         hasher.add(fill);
         hasher.add(gained);
+        hasher.add(unit_weight);
+        hasher.add(weighed);
     }
 
     [[nodiscard]] friend bool operator==(const Reserve&, const Reserve&) = default;
+};
+
+/// A limit on what someone or something carries: the Reserves on this entity and on those that belong to it (transform2d.Owner) weigh amount x unit_weight each, max altogether. What is given past it is not taken in: a gift (through this module or another) is cut to what fits, in whole multiples of step (0: any amount), and an amount written straight into a Reserve is taken back down the next tick. refused_action is raised each time something was left out. What is already carried is never taken away (a max that is lowered empties nothing). The module keeps weight (all that is carried), free (what may still be added) and full (not one more unit of anything that weighs would fit). A pack, a hold, a truck's bed, an arm.
+struct Load {
+    float max = 100.0F;
+    float step = 1.0F;
+    std::uint32_t refused_action = 4294967295U;
+    float weight = 0.0F;
+    float free = 100.0F;
+    bool full = false;
+    bool refused = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(max);
+        hasher.add(step);
+        hasher.add(refused_action);
+        hasher.add(weight);
+        hasher.add(free);
+        hasher.add(full);
+        hasher.add(refused);
+    }
+
+    [[nodiscard]] friend bool operator==(const Load&, const Load&) = default;
+};
+
+/// Something counted in a Reserve whose units wear out with use, one at a time: tools, filters, soles. Each time action is pressed, the unit in use (of the Reserve of kind, the one of this entity) wears by per; after uses of it (0: it never wears) that unit is gone from the Reserve, broken_action is raised and the next one, new, is in use. With none left nothing wears. The module keeps used (on the unit in use) and left (1: new, towards 0: about to break; 0 with no unit), for a gauge. A transform2d.Disabled Wear does not wear: enable it only while the thing is in hand.
+struct Wear {
+    std::uint32_t kind = 0U;
+    std::uint32_t action = 4294967295U;
+    float per = 1.0F;
+    float uses = 20.0F;
+    std::uint32_t broken_action = 4294967295U;
+    float used = 0.0F;
+    float left = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(action);
+        hasher.add(per);
+        hasher.add(uses);
+        hasher.add(broken_action);
+        hasher.add(used);
+        hasher.add(left);
+    }
+
+    [[nodiscard]] friend bool operator==(const Wear&, const Wear&) = default;
+};
+
+/// Puts what a stock holds down into the world, as things that can be picked up again: what one holds, thrown to the ground; cargo jettisoned; coins spilt. When action is pressed, lot units of kind leave the Reserve that serves carrier (a tag.Tag; none: this entity) and a thing is made from prefab; when all_action is pressed, as many things as the stock fills (64 at most at a press). Without field, a thing is worth lot units by itself (its prefab says so) and less than lot stays. With field ("pickup.Pickup.value", "reserve.Yield.amount"), the thing is told there how many units it holds, what is left may make a smaller one, and all_action puts everything in one thing; a thing that holds more than one lot is made from pile instead of prefab, when there is one (a heap). The thing appears at the transform2d.Position of the entity that answers to from (a tag.Tag; none: at 0, 0), or where its prefab says (an interact3d.PutDown). done_action is raised when something was put down, refused_action when nothing could be (not enough, no such from): then nothing leaves the stock. What is under the floor of the Reserve stays. A gesture.Charge can raise action on a short press and all_action on a long one. A transform2d.Disabled Drop does nothing: enable it only while the thing is in hand.
+struct Drop {
+    std::uint32_t kind = 0U;
+    std::uint32_t action = 4294967295U;
+    std::uint32_t all_action = 4294967295U;
+    std::uint32_t prefab = 4294967295U;
+    float lot = 1.0F;
+    std::uint32_t field = 4294967295U;
+    std::uint32_t carrier = 4294967295U;
+    std::uint32_t from = 4294967295U;
+    std::uint32_t done_action = 4294967295U;
+    std::uint32_t refused_action = 4294967295U;
+    std::uint32_t pile = 4294967295U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(action);
+        hasher.add(all_action);
+        hasher.add(prefab);
+        hasher.add(lot);
+        hasher.add(field);
+        hasher.add(carrier);
+        hasher.add(from);
+        hasher.add(done_action);
+        hasher.add(refused_action);
+        hasher.add(pile);
+    }
+
+    [[nodiscard]] friend bool operator==(const Drop&, const Drop&) = default;
 };
 
 /// While the entity is not transform2d.Disabled, takes from its Reserve of kind (the one of this entity, see Reserve) per_second every second, plus per_unit for every unit of the number field names ("transform2d.Velocity.x", without its sign) on this same entity: walking that tires, an engine that burns more the faster it goes.
@@ -159,12 +240,17 @@ struct Ladder {
     [[nodiscard]] friend bool operator==(const Ladder&, const Ladder&) = default;
 };
 
-/// A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. When put is pressed, everything that the stocks of its owner (the shared stocks without one) hold above their floor goes into it, as far as it has room; when take is pressed, it all goes back, and what does not fit stays. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.
+/// A place where stocks are left and taken back: a bag dropped where someone fell, a chest, a locker, a camp store. What it can hold is said by the Reserves it has, one of each kind, on itself or on entities that belong to it (transform2d.Owner); what they hold serves nobody else. With store (a tag.Tag) it is instead a door to the stocks of the entity that answers to it: a store that several places give onto, the same from each, and that outlives them. When put is pressed, what the stocks of carrier (a tag.Tag; none: its owner, else the shared stocks) hold above their floor goes into it, as far as it has room; when take is pressed, it goes back, as far as the carrier has room (see Load), and what does not fit stays. Only of kind (none: every kind), and no more than put_amount or take_amount of each at a press (0: all), so one press may leave everything and another take back one. A transform2d.Disabled Stash does neither. held is all it holds, for what shows or hides it.
 struct Stash {
     std::uint32_t put = 4294967295U;
     std::uint32_t take = 4294967295U;
     std::uint32_t put_action = 4294967295U;
     std::uint32_t take_action = 4294967295U;
+    std::uint32_t store = 4294967295U;
+    std::uint32_t carrier = 4294967295U;
+    std::uint32_t kind = 4294967295U;
+    float put_amount = 0.0F;
+    float take_amount = 0.0F;
     float held = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
@@ -172,6 +258,11 @@ struct Stash {
         hasher.add(take);
         hasher.add(put_action);
         hasher.add(take_action);
+        hasher.add(store);
+        hasher.add(carrier);
+        hasher.add(kind);
+        hasher.add(put_amount);
+        hasher.add(take_amount);
         hasher.add(held);
     }
 
@@ -193,6 +284,18 @@ void trade(::ge::ecs::World& world);
 /// Puts stocks into the Stashes and takes them back.
 /// Runs in FixedUpdate.
 void stow(::ge::ecs::World& world);
+
+/// Makes the things of every Drop whose action is pressed, and takes them out of the stock.
+/// Runs in FixedUpdate.
+void put_down(::ge::ecs::World& world);
+
+/// Wears the unit in use of every Wear whose action is pressed, and takes away those that break.
+/// Runs in FixedUpdate.
+void wear(::ge::ecs::World& world);
+
+/// Cuts what was given past every Load, and keeps what each one carries.
+/// Runs in FixedUpdate.
+void weigh(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

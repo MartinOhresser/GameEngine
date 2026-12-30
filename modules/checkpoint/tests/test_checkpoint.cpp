@@ -168,3 +168,78 @@ TEST_CASE("checkpoint: with no open Spot a Return brings nobody") {
     run.tap("faint");
     CHECK(run.app.world().get<transform2d::Position>(hero)->x == 7.0F);
 }
+
+TEST_CASE("checkpoint: of the Spots of a group one is best: the highest, then the longest open") {
+    Run run;
+    const auto spot = [&run](int rank, std::uint32_t group, bool open) {
+        const ge::ecs::Entity entity = run.app.world().spawn();
+        checkpoint::Spot made{rank};
+        made.group = group;
+        CHECK(run.app.world().insert(entity, made));
+        if (!open) {
+            CHECK(run.app.world().insert(entity, transform2d::Disabled{}));
+        }
+        return entity;
+    };
+    const auto best = [&run](ge::ecs::Entity entity) {
+        return run.app.world().get<checkpoint::Spot>(entity)->best;
+    };
+    const ge::ecs::Entity first = spot(1, level_tag, false); // made first, built last
+    const ge::ecs::Entity second = spot(1, level_tag, true);
+    const ge::ecs::Entity house = spot(2, level_tag, false);
+    const ge::ecs::Entity alone = spot(0, 0xFFFFFFFFU, true); // another group
+    run.run(3);
+    CHECK(best(second));
+    CHECK(best(alone));
+    CHECK(!best(first));
+    CHECK(run.app.world().get<checkpoint::Spot>(first)->since == 0U);
+
+    CHECK(run.app.world().remove<transform2d::Disabled>(first));
+    run.run(2);
+    CHECK(best(second)); // open longer than the one made before it
+    CHECK(!best(first));
+
+    CHECK(run.app.world().remove<transform2d::Disabled>(house));
+    run.run(2);
+    CHECK(best(house)); // something better was built
+    CHECK(!best(second));
+    CHECK(best(alone));
+
+    CHECK(run.app.world().insert(house, transform2d::Disabled{})); // and pulled down
+    CHECK(run.app.world().insert(second, transform2d::Disabled{}));
+    run.run(2);
+    CHECK(best(first));
+    CHECK(!best(house));
+    CHECK(!best(second));
+}
+
+TEST_CASE("checkpoint: a Spot says when it becomes the best of its group, and when it stops") {
+    Run run;
+    run.app.world().resource<ge::app::ActionNames>()->names = {"moved"};
+    const auto spot = [&run](int rank) {
+        const ge::ecs::Entity entity = run.app.world().spawn();
+        checkpoint::Spot made{rank};
+        made.group = level_tag;
+        made.action = 0U;
+        CHECK(run.app.world().insert(entity, made));
+        return entity;
+    };
+    const auto told = [&run] {
+        bool said = false;
+        for (int tick = 0; tick < 3; tick += 1) {
+            run.run(1);
+            said = said || run.app.world().resource<ge::app::Actions>()->pressed("moved");
+        }
+        return said;
+    };
+    const ge::ecs::Entity hut = spot(1);
+    CHECK(told());
+    CHECK(!told()); // nothing changed since
+    const ge::ecs::Entity house = spot(2);
+    CHECK(told());
+    CHECK(run.app.world().insert(house, transform2d::Disabled{}));
+    CHECK(told());
+    CHECK(run.app.world().insert(hut, transform2d::Disabled{})); // none is left
+    CHECK(told());
+    CHECK(!told());
+}

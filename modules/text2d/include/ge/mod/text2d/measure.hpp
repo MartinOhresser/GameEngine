@@ -43,6 +43,20 @@ inline std::string format_number(double value) {
     return out;
 }
 
+/// A number with one decimal at most, after `mark`: 3.5, 12; rounded, half away from zero.
+inline std::string format_tenths(double value, char mark) {
+    constexpr double limit = 1.0e15;
+    const double clamped = std::clamp(value, -limit, limit);
+    const auto tenths = static_cast<std::int64_t>(std::llround(std::fabs(clamped) * 10.0));
+    std::string out = clamped < 0.0 && tenths != 0 ? "-" : "";
+    out += std::to_string(tenths / 10);
+    if (tenths % 10 != 0) {
+        out += mark;
+        out += static_cast<char>('0' + (tenths % 10));
+    }
+    return out;
+}
+
 /// A whole number with its thousands set apart: 12 345 678.
 inline std::string format_grouped(double value) {
     constexpr double limit = 1.0e18;
@@ -99,14 +113,16 @@ inline std::string with_date(const std::string& source, double hours) {
     return replaced(hour, "{minute}", (minute < 10 ? "0" : "") + std::to_string(minute));
 }
 
-/// The text with its {value} and {grouped} replaced by the number, its {clock} by the time it
-/// makes, its {day}, {hour} and {minute} by those it makes.
+/// The text with its {value}, {tenths}, {tenths,} and {grouped} replaced by the number, its {clock}
+/// by the time it makes, its {day}, {hour} and {minute} by those it makes.
 inline std::string with_value(const std::string& source, double value) {
     if (source.find('{') == std::string::npos) {
         return source;
     }
     const std::string plain = replaced(source, "{value}", format_number(value));
-    const std::string grouped = replaced(plain, "{grouped}", format_grouped(value));
+    const std::string point = replaced(plain, "{tenths}", format_tenths(value, '.'));
+    const std::string comma = replaced(point, "{tenths,}", format_tenths(value, ','));
+    const std::string grouped = replaced(comma, "{grouped}", format_grouped(value));
     return with_date(replaced(grouped, "{clock}", format_clock(value)), value);
 }
 

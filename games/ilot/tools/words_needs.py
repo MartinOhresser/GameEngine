@@ -32,11 +32,17 @@ def _brought(who, name, worried=()):
 TALKS = {
     "hungry": _in_turn(None, ["think.hungry.1", "think.hungry.2"]),
     "thirsty": _in_turn(None, ["think.thirsty.1", "think.thirsty.2"]),
+    # The same, with something to eat in one's pockets, or a gourd that is not empty.
+    "hungry_food": _in_turn(None, ["think.hungry_food.1", "think.hungry_food.2"]),
+    "thirsty_gourd": ([(None, "think.thirsty_gourd.1", SAYS)], []),
+    # Water from the spring: it hurts a while, and hunger comes faster.
+    "belly_aches": _in_turn(None, ["think.belly_aches.1", "think.belly_aches.2", "think.belly_aches.3"]),
+    "belly_rests": _in_turn(None, ["think.belly_rests.1", "think.belly_rests.2"]),
+    "storm_awake": ([(None, "think.storm_awake.1", SAYS)], []),        # one lies down, and the storm is for tonight
     **{name: ([(None, f"think.{name}.{i + 1}", SAYS) for i in range(lines)], []) for name, lines in (
         ("hunger_blurs", 1), ("thirst_blurs", 1), ("woke_alone", 2), ("sack_left", 2), ("sack_taken", 1),
         ("nothing_to_eat", 1))},
     "woke_found": _brought("maelle", "found", (WORRIED,)),
-    "woke_found_basile": _brought("basile", "carried"),
 }
 THOUGHTS = {name: name for name in TALKS if not name.startswith("woke_found")}
 CHATTER = {name: name for name in TALKS if name.startswith("woke_found")}
@@ -48,6 +54,12 @@ _WORDS = {
                        "I am hungry. My stomach is telling the whole beach."),
     "think.hungry.2": ("Mon ventre se plaint. Il a des arguments.",
                        "My stomach is complaining. It makes a good case."),
+    "think.hungry_food.1": ("J'ai faim, et de quoi manger sur moi. Mon ventre ne comprend pas.",
+                            "I am hungry, with food on me. My stomach fails to see the point."),
+    "think.hungry_food.2": ("Mon ventre sait très bien ce que je transporte.",
+                            "My stomach knows perfectly well what I am carrying."),
+    "think.thirsty_gourd.1": ("J'ai soif, et la gourde clapote. Elle le fait exprès.",
+                              "I am thirsty, and the gourd is sloshing. On purpose."),
     "think.thirsty.1": ("J'ai soif. La mer, ça ne compte pas.",
                         "I am thirsty. The sea does not count."),
     "think.thirsty.2": ("J'ai la gorge sèche. J'entends couler de l'eau partout.",
@@ -56,6 +68,18 @@ _WORDS = {
                              "My head is spinning. So are my legs."),
     "think.thirst_blurs.1": ("Je vois flou. Ma langue colle.",
                              "Everything is a blur. My tongue is sticking."),
+    "think.belly_aches.1": ("Mon ventre gargouille. L'eau de la source avait des habitants.",
+                            "My belly is rumbling. That spring water was inhabited."),
+    "think.belly_aches.2": ("Encore la source. Mon ventre tient un registre, maintenant.",
+                            "The spring again. My stomach is keeping a record now."),
+    "think.belly_aches.3": ("Aïe. Une si jolie source. Et ça creuse, en plus.",
+                            "Ouch. Such a pretty spring. And it makes me hungrier."),
+    "think.belly_rests.1": ("Ça passe. L'eau du ciel, au moins, n'a encore croisé personne.",
+                            "It is easing. Rain, at least, has not met anyone yet."),
+    "think.belly_rests.2": ("Mon ventre s'est calmé. Nous sommes de nouveau en bons termes.",
+                            "My belly has settled. We are on good terms again."),
+    "think.storm_awake.1": ("Impossible de dormir. L'orage arrive, et il n'a pas l'air de chuchoter.",
+                            "No way to sleep. The storm is coming, and it does not whisper."),
     # --- awake again, before there is anyone else
     "think.woke_alone.1": ("Je ne sais pas comment j'ai fait pour rentrer.", "I do not know how I made it back."),
     "think.woke_alone.2": ("J'ai le ventre vide, et du sable plein la bouche.",
@@ -65,26 +89,32 @@ _WORDS = {
     "found.again": ("Doucement. Je suis là. Vous m'avez encore fait peur.", "Gently. I am here. You frightened me again."),
     "found.heavy": ("Je n'ai pu porter que vous. Vos affaires étaient trop lourdes.",
                     "I could only carry you. Your things were too heavy."),
-    "found.left": ("Elles sont restées là-bas, dans un sac. Elles vous attendront.",
-                   "They are still out there, in a sack. They will wait for you."),
+    "found.left": ("Elles sont restées là-bas, en tas. Elles vous attendront.",
+                   "They are still out there, in a heap. They will wait for you."),
     "found.rest": ("Buvez, mangez un peu. Et la prochaine fois, appelez-moi.", "Drink, eat a little. And next time, call me."),
-    # --- by Basile
-    "carried.first": ("Vous respirez. Bien. J'ai compté chaque souffle.", "You are breathing. Good. I counted every breath."),
-    "carried.again": ("Vous respirez. J'ai recompté, pour être sûr.", "You are breathing. I counted again, to be sure."),
-    "carried.heavy": ("Vos affaires pesaient trop lourd. J'ai préféré vous porter, vous.",
-                      "Your things weighed too much. I chose to carry you."),
-    "carried.left": ("Le sac est resté là-bas. Tout y est, j'ai fait la liste.", "The sack is still out there. It is all in it, I made a list."),
-    "carried.rest": ("Mangez, maintenant. J'ai mis un poisson de côté.", "Now eat. I have put a fish aside."),
     # --- the sack
     "think.sack_left.1": ("J'ai encore mes outils.", "I still have my tools."),
-    "think.sack_left.2": ("Le reste est dans mon sac, là où mes jambes ont lâché.",
-                          "The rest is in my sack, where my legs gave way."),
-    "think.sack_taken.1": ("Mon sac ! Il n'a pas bougé. Il est plus sage que moi.", "My sack! It has not moved. It is wiser than me."),
+    "think.sack_left.2": ("Le reste est là-bas, où mes jambes ont lâché.",
+                          "The rest is out there, where my legs gave way."),
+    "think.sack_taken.1": ("Mes affaires ! Elles n'ont pas bougé. Plus sages que moi.", "My things! They have not moved. They are wiser than me."),
     "think.nothing_to_eat.1": ("Je n'ai rien à manger ni à boire sur moi.",
                                "I have nothing to eat or drink on me."),
     # --- on the screen
-    "do.sack": ("Reprendre mon sac", "Take my sack back"),
-    "help.consume": ("{key:consume} : manger ou boire ce que je porte", "{key:consume}: eat or drink what I carry"),
+    "do.sack": ("Reprendre mes affaires", "Take my things back"),
+    # What a thing in hand does; {key:drop_item} throws it on the ground.
+    "help.held_gourd": ("{key:act} : boire     {key:next_tool} : changer", "{key:act}: drink     {key:next_tool}: change"),
+    "help.held_food": ("{key:act} : manger     {key:drop_item} : jeter     {key:next_tool} : changer",
+                       "{key:act}: eat     {key:drop_item}: drop     {key:next_tool}: change"),
+    "help.held_thing": ("{key:drop_item} : jeter, longtemps : tout jeter     {key:next_tool} : changer",
+                        "{key:drop_item}: drop, held: drop them all     {key:next_tool}: change"),
+    "help.saw": ("{key:act} : scier, à l'établi     {key:next_tool} : changer",
+                 "{key:act}: saw, at the workbench     {key:next_tool}: change"),
+    "gain.ate_dried": ("Du poisson séché. On mâche, on réfléchit.", "Dried fish. Plenty of time to think while chewing."),
+    "gain.ate_nut": ("Une noix de coco, bien méritée", "A coconut, well earned"),
+    "gain.ate_raw": ("Du poisson cru. Il me regardait encore.", "Raw fish. It was still looking at me."),
+    "gain.ate_fish": ("Du poisson grillé, avec vue sur la mer", "Grilled fish, with a view of the sea"),
+    "gain.ate_shell": ("Un coquillage grillé. Il s'est ouvert tout seul.", "A grilled shellfish. It opened up by itself."),
+    "gain.ate_shell_raw": ("Un coquillage cru. Il a filé sans dire un mot.", "A raw shellfish. It went down without a word."),
     "gain.ate": ("La faim s'éloigne", "Less hungry"), "gain.drank": ("La soif s'éloigne", "Less thirsty"),
 }
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}

@@ -1,0 +1,47 @@
+// A tall palm struck, a big rock struck and lifted: they say why not, and give nothing.
+// Written by tools/play.py, which played it.
+{
+  "schema_version": 1,
+  "name": "the_things_too_big",
+  "ticks": 755,
+  "saved_game": "saves/works_wood.save",
+  "inputs": [
+    {"tick": 60, "action": "accept", "value": 1},
+    {"tick": 62, "action": "accept", "value": 0},
+    {"tick": 155, "action": "take_axe", "value": 1},
+    {"tick": 157, "action": "take_axe", "value": 0},
+    {"tick": 181, "action": "look_x", "value": 449.094},
+    {"tick": 181, "action": "look_y", "value": -148.756},
+    {"tick": 182, "action": "look_x", "value": 0},
+    {"tick": 182, "action": "look_y", "value": 0},
+    {"tick": 184, "action": "move_y", "value": -1},
+    {"tick": 401, "action": "move_y", "value": 0},
+    {"tick": 407, "action": "look_x", "value": 0.039},
+    {"tick": 407, "action": "look_y", "value": 244.726},
+    {"tick": 408, "action": "look_x", "value": 0},
+    {"tick": 408, "action": "look_y", "value": 0},
+    {"tick": 410, "action": "use", "value": 1},
+    {"tick": 412, "action": "use", "value": 0},
+    {"tick": 442, "action": "act", "value": 1},
+    {"tick": 444, "action": "act", "value": 0},
+    {"tick": 484, "action": "look_x", "value": -1209.539},
+    {"tick": 484, "action": "look_y", "value": -244.726},
+    {"tick": 485, "action": "look_x", "value": 0},
+    {"tick": 485, "action": "look_y", "value": 0},
+    {"tick": 487, "action": "move_y", "value": -1},
+    {"tick": 703, "action": "move_y", "value": 0},
+    {"tick": 709, "action": "look_x", "value": 0.011},
+    {"tick": 709, "action": "look_y", "value": 203.794},
+    {"tick": 710, "action": "look_x", "value": 0},
+    {"tick": 710, "action": "look_y", "value": 0},
+    {"tick": 712, "action": "act", "value": 1},
+    {"tick": 714, "action": "act", "value": 0}
+  ],
+  "expect": [
+    {"at": 442, "check": "boulder_2.interact3d.Usable.uses == 1"},
+    {"at": 484, "check": "arm.strike3d.Swing.hits == 15"},
+    {"at": 754, "check": "arm.strike3d.Swing.hits == 16"},
+    {"at": 754, "check": "carried_wood.reserve.Reserve.amount == 1"},
+    {"at": 754, "check": "carried_stone.reserve.Reserve.amount == 0"}
+  ]
+}

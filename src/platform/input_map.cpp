@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <set>
 #include <utility>
 
@@ -210,6 +211,11 @@ void RawState::set(std::string_view source, float value) {
 
 void RawState::add(std::string_view source, float amount) {
     set(source, value(source) + amount);
+    // Each way the wheel turns is also a motion of its own, so that two actions can tell them
+    // apart.
+    if (source == "mouse:wheel" && amount != 0.0F) {
+        add(amount > 0.0F ? "mouse:wheel_up" : "mouse:wheel_down", std::abs(amount));
+    }
 }
 
 void RawState::clear_motions() {
@@ -269,7 +275,8 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
 }
 
 bool is_motion_source(std::string_view source) {
-    return source == "mouse:dx" || source == "mouse:dy" || source == "mouse:wheel";
+    return source == "mouse:dx" || source == "mouse:dy" || source == "mouse:wheel" ||
+           source == "mouse:wheel_up" || source == "mouse:wheel_down";
 }
 
 bool is_valid_source(std::string_view source) {
@@ -354,12 +361,22 @@ InputMap rebound(const InputMap& base, const app::Settings& settings) {
     return map;
 }
 
+namespace {
+
+/// What a menu says of a control: what a player may choose for it, and the wheel, which stays its
+/// own.
+bool is_told(std::string_view source) {
+    return is_choosable_source(source) || source.starts_with("mouse:wheel");
+}
+
+} // namespace
+
 void publish_controls(const InputMap& map, app::Settings& settings) {
     for (const auto& [action, negative] : controls_of(map)) {
         std::string sources;
         for (const Binding& binding : map.bindings()) {
             if (binding.action == action && (binding.scale < 0.0F) == negative &&
-                is_choosable_source(binding.source)) {
+                is_told(binding.source)) {
                 if (!sources.empty()) {
                     sources += ',';
                 }

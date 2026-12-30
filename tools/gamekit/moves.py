@@ -137,6 +137,23 @@ def lowered(numbers, made, by=1.3):
         for action, ticks in longest.items() for tag, field in numbers]
 
 
+def gives_way(numbers, made, by=1.2, back=16, name="gives_way"):
+    """The hand that makes these moves is the one that holds something: what rests in it is out of view from the first tick of a
+    move, which starts from that very pose, and comes up again back ticks after its end, whatever is held by then.
+    numbers: [(tag, field, its value at rest)], how high each thing that this hand may hold is; for one that a bind.Bind moves,
+    both ends of that Bind. One number (the tag name) says how far away they are, and all follow it."""
+    longest = {}
+    for move in made:
+        longest[move.action] = max(longest.get(move.action, 0), move.ticks)
+    return [{"name": name, "components": {"tag.Tag": {"tag": name}, "rules.Number": {}}}] + [
+        {"name": f"{name}_for_{action}", "components": {"tween2d.Track": {
+            "field": "rules.Number.value", "onto": name, "start": action, "again": True, "let_go": True, "keys": 3,
+            "t0": 0, "v0": 1, "t1": ticks, "v1": 1, "t2": ticks + back, "v2": 0}}} for action, ticks in longest.items()] + [
+        {"name": f"{tag}_{field.rsplit('.', 1)[1]}_{name}", "components": {"bind.Bind": {
+            "source": "rules.Number.value", "from": name, "target": field, "onto": tag, "out_low": rest, "out_high": round(rest - by, 3)}}}
+        for tag, field, rest in numbers]
+
+
 def relays(actions, into):
     """Each of these actions raises into as well: whatever is eaten starts the same move."""
     return [{"name": f"{action}_is_{into}", "components": {

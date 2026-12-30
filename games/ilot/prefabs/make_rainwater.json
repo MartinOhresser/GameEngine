@@ -7,30 +7,28 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 10,
-      "picture": 8,
+      "order": 16,
+      "picture": 7,
       "refused_action": "book_refused",
       "title": "plan.rainwater",
       "text": "plan.rainwater.words",
-      "unlock": "home_told",
+      "after": "make_rope",
       "action": "plans_rainwater",
-      "left": 1,
-      "closes": true,
-      "done_by": "rainwater_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "plank", "amount": 4, "order": 0, "picture": 3, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 6, "order": 0, "picture": 10, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "canvas", "amount": 1, "order": 1, "picture": 5, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 8, "order": 1, "picture": 3, "later": true}}
     },
     {
       "name": "needs_2",
-      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 2, "picture": 4, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 2, "order": 2, "picture": 5, "later": true}}
     }
   ]
 }

@@ -5,6 +5,7 @@
 #include "ge/app/settings.hpp"
 #include "ge/app/text.hpp"
 #include "ge/app/time.hpp"
+#include "ge/mod/text2d/measure.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -154,6 +155,16 @@ TEST_CASE("text2d: {grouped} writes a very big number whole, its thousands set a
     text.value = 999.4;
     small.show(0.0F, 0.0F, text);
     CHECK(small.drawn().size() == 3U); // no space, no decimals
+}
+
+TEST_CASE("text2d: {tenths} writes one decimal at most, after a point or a comma") {
+    CHECK(text2d::with_value("{tenths} kg", 3.5) == "3.5 kg");
+    CHECK(text2d::with_value("{tenths,} kg", 3.5) == "3,5 kg");
+    CHECK(text2d::with_value("{tenths,}", 12.0) == "12");
+    CHECK(text2d::with_value("{tenths}", 11.96) == "12");
+    CHECK(text2d::with_value("{tenths}", 0.25) == "0.3");
+    CHECK(text2d::with_value("{tenths}", -1.5) == "-1.5");
+    CHECK(text2d::with_value("{tenths}", -0.01) == "0");
 }
 
 TEST_CASE("text2d: letters the font lacks leave a gap, and bad references draw nothing") {

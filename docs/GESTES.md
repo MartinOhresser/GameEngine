@@ -2,7 +2,7 @@
 
 Ce que le joueur fait de ses mains, en vue à la première personne ([docs/RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne)) : lancer, attendre, ferrer, ramener ; frapper en rythme avec le bon outil ; choisir un plan, le poser, le bâtir. Chaque geste est un assemblage de petits modules sans mot de jeu : une attente avec une touche à saisir sert aussi bien à un tir de réflexe, une tension à tenir à une corde qu'on tire à deux.
 
-Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`), et le flanc d'une colline (`hill`). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
+Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`), le flanc d'une colline (`hill`), et le chantier d'un tailleur de pierre (`quarry` : fabriquer par étapes, porter, ranger, un maçon à son poste ; voir [GAMEKIT.md](GAMEKIT.md)). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
 
 ```bash
 ./build/platform/platform/sdl/geplay games/gestes3d/game.json     # y jouer
@@ -83,10 +83,12 @@ PICKED_UP = Move("picked_up", "picks_up", "hand_open_a", [        # son nom, l'a
 scene += moves([PICKED_UP]) + lowered([("lamp", "model3d.InView.y")], [PICKED_UP])
 ```
 
-- **Trois mains** (`games/gestes3d/tools/make_models.py`) : `hand_open_a` (la droite, paume en l'air), `hand_open_b` (la gauche), `hand_grip` (la droite fermée). Leurs prises : `palm` (posé dans le creux), `across` (en travers), `handle` (un manche), `hang` (ce qui pend). Un modèle qui a déjà sa main (une gourde) s'en passe : pas de `holds`.
+- **Trois mains** (`games/gestes3d/tools/make_models.py`) : `hand_open_a` (la droite, paume en l'air), `hand_open_b` (la gauche), `hand_grip` (la droite fermée). Îlot en a une quatrième, `main_porte_a` et `_b` (à plat, pouce écarté) : **pour tout ce qui est long, large ou gros, aucun doigt ne le traverse**. Leurs prises : `palm` (posé dans le creux ou sur la main à plat), `cup` (ce qui est rond et tient entre le pouce et les doigts), `across` (en travers), `handle` (un manche), `along` (un bâton tenu debout), `hang` (ce qui pend). Un modèle qui a déjà sa main (une gourde) s'en passe : pas de `holds`.
 - **La chose change avec l'action** : `holds={"eats_fish": "fish", "eats_coconut": "coconut"}`, puis `relays(["eats_fish", "eats_coconut"], "eats")` pour que les deux lancent le même geste. Une chose de plus à manger est une ligne de plus. Ce qu'on fabrique se montre de même : l'action `crafted`, levée en route, met l'outil fini dans la main.
 - **Deux mains** sont deux `Move` lancés par la même action.
-- **L'outil tenu s'efface** le temps du geste avec `lowered`. S'il est mené par un `bind.Bind`, donner les deux bouts de ce `Bind`, qui réécrirait le reste.
+- **La main qui tient la chose fait le geste** (manger, boire, jeter ce qu'on a en main) : le `Move` part de la pose de repos, et `gives_way(numbers, moves)` cache tout ce que cette main peut tenir dès la première image, puis le fait revenir quand le geste est fini, même si elle tient alors autre chose. `numbers` : `[(tag, champ, valeur au repos)]`.
+- **L'autre main** (ramasser avec la gauche) ne touche à rien : la droite garde ce qu'elle tient, à sa place.
+- **L'outil tenu s'efface** quand c'est voulu, le temps du geste, avec `lowered`. S'il est mené par un `bind.Bind`, donner les deux bouts de ce `Bind`, qui réécrirait le reste.
 - **Rien ne bloque** : la main est posée dans la vue (`model3d.InView`), donc suit le regard. L'effet (rendre la faim, remplir la gourde) se branche sur l'action qui lance le geste, ou sur un `cue` pour qu'il tombe au bon moment.
 - **Les limites de la vue** : à 0,5 m, une main est visible entre -0,23 et 0,23 de haut ; à 0,8 m, entre -0,37 et 0,37. Un avant-bras fait 46 cm : trop levé, on en voit le bout.
 

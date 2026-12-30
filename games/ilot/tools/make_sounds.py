@@ -34,7 +34,6 @@ def places(bank):
         bank.one(f"thunder_{number}", n.thunder, -21, near=near)
     bank.loop("rain_roof", n.rain_roof, -31)
     bank.loop("drips", n.drips, -40)
-    bank.loop("boil", n.boil, -33, flat=True)
     for number, cries in enumerate((1, 2, 5, 6), 1):
         bank.one(f"gull_{number}", lambda rng, cries: n.far_off(rng, n.gull(rng, cries), 0.35), -29,
                  flat=True, cries=cries)
@@ -92,16 +91,16 @@ def boat(bank):
     bank.takes("oar_in", b.oar_in, 4, -28)
     bank.takes("oar_pull", b.oar_pull, 4, -28)
     bank.takes("boat_creak", b.creak, 4, -32)
+    bank.takes("hull_knock", b.hull_knock, 3, -27)
     bank.loop("hull_laps", b.hull_laps, -34)
     bank.takes("nail", b.nail, 4, -24)
     bank.takes("boat_sand", b.beached, 3, -24)
     bank.takes("sail_flap", b.flap, 4, -26)
-    bank.loop("sail", b.cloth, -31, flat=True)
+    bank.loop("sail", b.cloth, -34, flat=True)
 
 
 def works(bank):
     """What is built and what comes apart."""
-    bank.takes("pot_fill", c.fill, 2, -27)
     bank.takes("beam_set", c.beam_set, 3, -24)
     bank.takes("leaves_laid", c.leaves_laid, 3, -27)
     bank.takes("stones_set", c.stones_set, 3, -23)
@@ -111,6 +110,15 @@ def works(bank):
     bank.one("horn", b.horn, -27)
     bank.one("days_pass", n.days_pass, -29)
     bank.one("written", c.written, -31)
+    bank.takes("saw", c.saw, 4, -26)
+    bank.takes("braid", c.braid, 2, -29)
+    bank.takes("gourd_fill", c.gourd_fill, 2, -28)
+    bank.one("tool_breaks", c.tool_breaks, -23)
+    bank.takes("torn_wood", c.torn_wood, 3, -24)
+    bank.takes("torn_stone", c.torn_stone, 2, -23)
+    bank.takes("book_opens", c.book_opens, 2, -29)
+    bank.one("book_closes", c.book_closes, -30)
+    bank.takes("belly", c.belly, 2, -31)
 
 
 def hamlet(bank):
@@ -143,7 +151,7 @@ GROUPS = {
         ("brook", "La source"), ("wind", "Vent"), ("leaves", "Feuillages"), ("palms", "Palmes"),
         ("birds", "Oiseaux du jour"), ("crickets", "Grillons"), ("fire", "Feu de camp"),
         ("fire_big", "Le grand feu"), ("rain", "Pluie"),
-        ("rain_roof", "Pluie sous un toit de palmes"), ("drips", "Ça goutte après la pluie"), ("boil", "L'eau qui bout")],
+        ("rain_roof", "Pluie sous un toit de palmes"), ("drips", "Ça goutte après la pluie")],
     "Bêtes et ciel": [
         ("gull", "Mouette"), ("bird_whistle", "Oiseau siffleur"), ("bird_warbler", "Fauvette"),
         ("bird_dove", "Tourterelle"), ("bird_night", "Oiseau de nuit"), ("thunder", "Tonnerre")],
@@ -167,9 +175,14 @@ GROUPS = {
     "Bâtir et démonter": [
         ("beam_set", "Une poutre se pose"), ("leaves_laid", "Des palmes sur le toit"),
         ("stones_set", "Un rang de pierres"), ("planks_fall", "Un bordé de l'épave tombe"),
-        ("pot_fill", "Remplir la marmite"), ("fire_takes", "Le grand feu prend"),
+        ("fire_takes", "Le grand feu prend"),
         ("log_cracks", "Une bûche éclate dans le grand feu"), ("horn", "Du large, une conque répond"),
-        ("days_pass", "Les jours filent"), ("written", "Noté dans le carnet")],
+        ("days_pass", "Les jours filent"), ("written", "Noté dans le carnet"),
+        ("torn_wood", "Démonter un ouvrage en bois"), ("torn_stone", "Démonter un ouvrage en pierre")],
+    "Les gestes de l'âge 0": [
+        ("saw", "Scier une planche à l'établi"), ("braid", "Tresser une corde"), ("gourd_fill", "Remplir la gourde"),
+        ("tool_breaks", "L'outil casse"), ("book_opens", "Ouvrir le carnet"), ("book_closes", "Le refermer"),
+        ("belly", "Le ventre gargouille")],
     "Le hameau (âge 1)": [
         ("flint", "Tailler la pierre"), ("dig", "Bêcher"), ("plant", "Planter"), ("pour", "Arroser"),
         ("clay", "Pétrir l'argile"), ("pot", "Poser une poterie"), ("kiln", "Le four d'argile"),
@@ -181,7 +194,7 @@ GROUPS = {
         ("stone_stands", "La pierre se dresse"), ("hamlet", "Le hameau au loin")],
     "La barque et le radeau": [
         ("oar_in", "La rame entre dans l'eau"), ("oar_pull", "La rame tire"),
-        ("boat_creak", "Le bois grince"), ("hull_laps", "Clapot contre la coque"),
+        ("boat_creak", "Le bois grince"), ("hull_knock", "La coque cogne"), ("hull_laps", "Clapot contre la coque"),
         ("nail", "Clouer une planche"), ("boat_sand", "La coque racle le sable"),
         ("sail_flap", "La toile claque"), ("sail", "La toile au vent")],
 }
@@ -235,7 +248,7 @@ SCENES = {
         ("rain_roof", 1, None), ("wind", 0.6, None), ("surf_storm", 0.5, None), ("thunder", 0.7, [4, 15])],
     "Après la pluie": [("drips", 1, None), ("surf", 1, None), ("leaves", 0.6, None), ("crickets", 0.6, None)],
     "À la source, puis au feu": [
-        ("brook", 1, None), ("leaves", 1, None), ("pot_fill", 1, [3]), ("fire", 1, None), ("put_wood", 1, [9]), ("boil", 1, None)],
+        ("brook", 1, None), ("leaves", 1, None), ("gourd_fill", 1, [3]), ("fire", 1, None), ("put_wood", 1, [9])],
     "Le grand feu, et la réponse du large": [
         ("surf", 1, None), ("fire_big", 1, None), ("fire_takes", 1, [0.5]), ("log_cracks", 1, [5, 9.5, 14]), ("horn", 1, [11])],
     "On démonte l'épave, on bâtit": [

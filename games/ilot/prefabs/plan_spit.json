@@ -1,0 +1,28 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "plan_spit",
+  "components": {
+    "build3d.Plan": {"order": 9, "prefab": "spit", "width": 1.7, "depth": 1.7, "height": 1.2, "on": "hearth", "uneven": 0.7},
+    "tag.Tag": {"tag": "plan_spit"},
+    "toggle.ActiveBy": {"toggle": "chosen_spit"}
+  },
+  "parts": [
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 1},
+        "model3d.Model": {"model": "broche", "scale": 1, "red": 156, "green": 255, "blue": 184, "opacity": 0.5, "glow": 0.35}
+      }
+    },
+    {
+      "components": {
+        "transform3d.Position": {},
+        "transform2d.Hidden": {},
+        "build3d.Ghost": {"when": 2},
+        "model3d.Model": {"model": "broche", "scale": 1, "red": 255, "green": 106, "blue": 84, "opacity": 0.5, "glow": 0.35}
+      }
+    }
+  ]
+}

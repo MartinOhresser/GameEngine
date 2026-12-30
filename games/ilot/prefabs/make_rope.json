@@ -1,0 +1,21 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "make_rope",
+  "components": {
+    "tag.Tag": {"tag": "make_rope"},
+    "recipes.Recipe": {
+      "book": "craft",
+      "category": "useful",
+      "order": 11,
+      "picture": 14,
+      "refused_action": "book_refused",
+      "title": "make.rope",
+      "text": "make.rope.line",
+      "state": 1,
+      "action": "rope_made",
+      "gives": "rope"
+    }
+  },
+  "parts": [{"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "leaf", "amount": 4, "order": 0, "picture": 3}}}]
+}

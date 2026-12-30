@@ -7,19 +7,25 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "tools",
-      "order": 2,
+      "order": 3,
       "picture": 2,
       "refused_action": "book_refused",
       "title": "make.rod",
       "text": "make.rod.line",
-      "after": "make_mallet",
-      "unlock": "mallet_made",
+      "after": "make_axe",
       "action": "rod_made",
-      "left": 1
+      "closes": true,
+      "gives": "rod",
+      "ticks": 169,
+      "started_action": "craft_rod_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [
-    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 0, "picture": 0}}},
-    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 1, "picture": 4}}}
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 0, "picture": 10}}
+    },
+    {"name": "needs_1", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 3, "order": 1, "picture": 5}}}
   ]
 }

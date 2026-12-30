@@ -348,3 +348,41 @@ TEST_CASE("ui: a picture that is quite clear takes no room in a Stack") {
     scene.app.run_frames(1);
     CHECK(scene.get<ui::Stack>(line).width == 0.0F);
 }
+
+TEST_CASE("ui: a Stack that wraps goes on in another line, as far along as its pivot says") {
+    Scene scene;
+    const auto whole = scene.stack(row);
+    auto& made = scene.get<ui::Stack>(whole);
+    made.wrap = 45.0F;
+    made.pivot_x = 1.0F;
+    made.pivot_y = 1.0F;
+    const auto first = scene.word(0, row, 0);
+    const auto second = scene.word(1, row, 1);
+    scene.app.run_frames(1);
+    CHECK(scene.get<ui::Stack>(whole).width == 40.0F); // the longest line
+    CHECK(scene.get<ui::Stack>(whole).height == 25.0F);
+    CHECK(scene.x(first) == 60.0F);
+    CHECK(scene.y(first) == 25.0F);
+    CHECK(scene.x(second) == 90.0F);
+    CHECK(scene.y(second) == 40.0F);
+}
+
+TEST_CASE("ui: a vertical Stack that wraps makes columns, and a thing too tall has its own") {
+    Scene scene;
+    const auto whole = scene.stack(row, true);
+    scene.get<ui::Stack>(whole).wrap = 26.0F;
+    const auto first = scene.word(0, row, 0);
+    const auto second = scene.word(1, row, 1);
+    const auto third = scene.word(1, row, 2);
+    scene.app.run_frames(1);
+    CHECK(scene.get<ui::Stack>(whole).width == 55.0F);
+    CHECK(scene.get<ui::Stack>(whole).height == 25.0F);
+    CHECK(scene.x(first) == 72.5F);
+    CHECK(scene.y(second) == 52.5F);
+    CHECK(scene.x(third) == 117.5F);
+    CHECK(scene.y(third) == 45.0F);
+    scene.get<ui::Stack>(whole).wrap = 5.0F;
+    scene.app.run_frames(1);
+    CHECK(scene.get<ui::Stack>(whole).width == 70.0F);
+    CHECK(scene.get<ui::Stack>(whole).height == 10.0F);
+}

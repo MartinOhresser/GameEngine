@@ -1,64 +1,18 @@
-"""What the scripts of games/ilot put together: things to use, counters, building sites. Nothing here
-knows the story."""
+"""What the scripts of games/ilot put together: things to use, counters, building sites. The pieces are those of tools/gamekit
+(entities.py, sites.py); here is what this island makes of them: its weights, its heaps, its models. Nothing here knows the story."""
+
+from pathlib import Path
 
 from atmosphere import works
-from kit import add, bind, entity, rgb, tag, there_while, toggle, xyz  # noqa: F401
+from kit import AMOUNT, VALUE, as_parts, bind, burst, entity, flag, number, on_ground, spend, usable  # noqa: F401
+from gamekit.holding import box_of
+from gamekit.sites import Sites, in_stage, modelled, needs, piece, stakes, wall  # noqa: F401
+from gamekit.stocks import Stocks
 
-AMOUNT = "reserve.Reserve.amount"
-VALUE = "rules.Number.value"
-
-
-def on_ground(at, height=0.0, **more):
-    return {"transform3d.Position": xyz(at[0], 0, at[1]), "terrain3d.OnGround": {"offset": height, **more}}
-
-
-def carried(things):
-    """The same things, now parts of what they are put on, wherever that is: (the parts, what has no place). Each keeps
-    how far it was from (0, 0), and lies as high over the ground there."""
-    parts, rest = [], []
-    for one in things:
-        own = one["components"]
-        if "terrain3d.OnGround" not in own:
-            rest.append(one)
-            continue
-        at = own["transform3d.Position"]
-        own |= {"transform3d.Position": {}, "transform3d.Attach": xyz(at["x"], 0, at["z"])}
-        if "toggle.ShownBy" in own:
-            own.setdefault("transform2d.Hidden", {})
-        if "toggle.ActiveBy" in own:
-            own.setdefault("transform2d.Disabled", {})
-        parts.append(one)
-    return parts, rest
-
-
-def usable(prompt, action, at, *more, radius=0.8, height=0.4, **fields):
-    """Something to look at and to use: a point over the ground with a prompt."""
-    return entity(None, on_ground(at, height), {
-        "collision3d.Sphere": {"radius": radius},
-        "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, **fields}}, *more)
-
-
-def store(kind, amount=0, top=99):
-    return entity(kind, tag(kind), {"reserve.Reserve": {"kind": kind, "amount": amount, "max": top}})
-
-
-def spend(action, kind, price, done, refused="lacking"):
-    return {"reserve.Purchase": {"action": action, "kind": kind, "price": price, "done_action": done,
-                                 "refused_action": refused}}
-
-
-def number(name):
-    return entity(name, tag(name), {"rules.Number": {}})
-
-
-def flag(name, turned_on, off=None):
-    return entity(name, tag(name), toggle(turned_on, off))
-
-
-def burst(name, at, height, action, count, **fields):
-    """A handful of particles when an action comes."""
-    return entity(name, on_ground(at, height), {"particles3d.Emitter": {
-        "action": action, "burst": count, "rate": 0, **fields}})
+KILOS = {"wood": 4, "plank": 2, "stone": 2, "big_stone": 6, "coconut": 1, "fish": 0.5, "dried": 0.5, "stick": 0.5, "rope": 0.5, "leaf": 0.25, "shell": 0.1,
+         "coconut_open": 1, "cooked": 0.5, "shell_cooked": 0.1}
+GOODS = Stocks(KILOS)
+carried, taken = as_parts, GOODS.taken
 
 
 # --------------------------------------------------------------------------- what lies on the ground
@@ -67,56 +21,29 @@ def found(name, model, kind, at, *more, scale=1.0, yaw=0, radius=0.55):
     return entity(name, on_ground(at, lean=1), {
         "transform3d.Rotation": {"yaw": yaw}, "model3d.Model": {"model": model, "scale": scale},
         "collision3d.Sphere": {"radius": radius},
-        "interact3d.Usable": {"prompt": f"do.{kind}", "action": f"got_{kind}", "vanish": True, "source": kind,
-                              "field": AMOUNT}},
+        "interact3d.Usable": {"prompt": f"do.{kind}", "action": f"got_{kind}", "vanish": True, **taken(kind)}},
         bind("interact3d.Usable.aimed", "model3d.Model.scale", out_low=scale, out_high=round(scale * 1.15, 3)), *more)
 
 
+# ------------------------------------------------------------------------------------- the models
+MODELS = Path(__file__).resolve().parent.parent / "models"
+
+
+def drawn(model, instead):
+    """A model at its own size, or what takes its place until it is made: (its name, its scale)."""
+    return (model, 1.0) if (MODELS / f"{model}.glb").exists() else instead
+
+
+def bounds(model):
+    """The corners of the box a model fills, at its own size: ((x, y, z), (x, y, z))."""
+    return box_of(MODELS / f"{model}.glb")
+
+
 # ------------------------------------------------------------------------------- what is built
-def needs(*stages):
-    return [{"components": {"build3d.Supply": {"stage": stage, "kind": kind, "amount": amount}}}
-            for stage, kinds in enumerate(stages) for kind, amount in kinds.items()]
-
-
-def in_stage(first, last=None):
-    made = {"build3d.InStage": {"first": first} | ({} if last is None else {"last": last})}
-    if first > 0:
-        made |= {"transform2d.Hidden": {}, "transform2d.Disabled": {}}
-    return made
-
-
-def piece(name, first, last=None, at=(0, 0, 0), **more):
-    return entity(name, {"transform3d.Position": {}, "transform3d.Attach": xyz(*at)}, in_stage(first, last), more)
-
-
-def modelled(name, model, first, last=None, at=(0, 0, 0), turned=None, **look):
-    made = piece(name, first, last, at, **{"model3d.Model": {"model": model, **look}})
-    if turned:
-        made["components"]["transform3d.Attach"] |= {"around": False, **turned}
-    return made
-
-
-def wall(first, at, size):
-    return piece(None, first, None, at, **{
-        "collision3d.Box": {"width": size[0], "height": size[1], "depth": size[2]}, "collision3d.Solid": {}})
-
-
-def stakes(half_x, half_z, when=None):
-    """The four corners of a site that waits, or of a place that is there while `when` says so."""
-    return [entity(None, {"transform3d.Position": {}, "transform3d.Attach": xyz(sx * half_x, 0.3, sz * half_z)}, when or in_stage(0, 0), {
-        "mesh3d.Box": {"width": 0.08, "height": 0.8, "depth": 0.08}, "mesh3d.Material": rgb(0xB48C5C)})
-        for sx in (-1, 1) for sz in (-1, 1)]
-
-
-def site(name, ground, height, work, stages, parts, built, knock="knock"):
-    """Something built in stages. Around it, a zone that hands and mallet reach but that stops no one; each
-    blow puts its power into the work. Nothing else is of its material: only the mallet works it."""
-    return {"schema_version": 1, "name": name, "components": {
-        "transform3d.Position": {}, "transform3d.Rotation": {}, "tag.Tag": {"tag": name},     # (what tells its stages looks for it)
-        "collision3d.Box": {"width": ground[0], "height": 2 * height, "depth": ground[1]}, "collision3d.Sensor": {},
-        "scatter3d.Clearing": {"radius": max(ground) / 2 + 0.6},
-        "build3d.Site": {"stages": len(stages), "work": work, "width": ground[0], "depth": ground[1],
-                         "supplied_action": "supplied", "stage_action": "stage_done", "built_action": built},
-        "strike3d.Sturdy": {"material": "works", "strength": 0, "hit_action": knock},
-        "strike3d.Yield": {"field": "build3d.Site.effort", "amount": 1, "each_hit": True, "by_power": True}},
-        "parts": needs(*stages) + parts + works(name, ground, stages)}
+HEAPED = {      # what lies on a site, by kind: (model, scale, how long along the side, from how many)
+    "wood": ("tas_rondins_a", 1.0, 0.9, (0, 5, 11)), "plank": ("tas_planches_a", 1.0, 1.3, (0, 13)),
+    "stone": ("tas_pierres_a", 1.0, 0.7, (0, 9, 19)), "leaf": ("tas_feuilles_a", 1.0, 0.8, (0,)),
+    "stick": ("tas_batons_a", 1.0, 0.7, (0,)), "rope": ("corde", 1.0, 0.5, (0,)),
+}
+SITES = Sites(HEAPED, hard={"wood": 10, "stone": 8}, told=works)     # hard: the blows, by their power, that take down what is built of it
+heaps, site = SITES.heaps, SITES.site

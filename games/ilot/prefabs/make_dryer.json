@@ -7,26 +7,24 @@
     "recipes.Recipe": {
       "book": "craft",
       "category": "useful",
-      "order": 9,
-      "picture": 7,
+      "order": 15,
+      "picture": 6,
       "refused_action": "book_refused",
       "title": "plan.dryer",
       "text": "plan.dryer.words",
       "unlock": "home_told",
       "action": "plans_dryer",
-      "left": 1,
-      "closes": true,
-      "done_by": "dryer_built"
+      "closes": true
     }
   },
   "parts": [
     {
       "name": "needs_0",
-      "components": {"recipes.Ingredient": {"kind": "wood", "amount": 6, "order": 0, "picture": 0, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 8, "order": 0, "picture": 10, "later": true}}
     },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 2, "order": 1, "picture": 4, "keep": true}}
+      "components": {"recipes.Ingredient": {"kind": "rope", "amount": 2, "order": 1, "picture": 5, "later": true}}
     }
   ]
 }

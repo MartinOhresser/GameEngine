@@ -1,0 +1,38 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "heap_big_stone",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "interact3d.PutDown": {
+      "from": "walker",
+      "distance": 1.82,
+      "spread": 16,
+      "fall": 3,
+      "above": 0.02,
+      "lean": 1,
+      "leaves": "leaves_heap_big_stone",
+      "seconds": 0.42,
+      "arc": 0.16,
+      "turns": 0,
+      "down_action": "dropped"
+    },
+    "model3d.Model": {"model": "tas_grosses_pierres_a", "scale": 1.0},
+    "collision3d.Sphere": {"radius": 0.55},
+    "interact3d.Usable": {
+      "prompt": "do.pick_up",
+      "action": "got_big_stone",
+      "vanish": true,
+      "needs_each": true,
+      "source": "big_stone",
+      "field": "reserve.Reserve.amount",
+      "value": 1,
+      "needs": 6,
+      "needs_field": "reserve.Load.free",
+      "needs_from": "carried",
+      "refused_action": "too_loaded"
+    }
+  },
+  "parts": []
+}

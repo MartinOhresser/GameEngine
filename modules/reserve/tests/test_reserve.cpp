@@ -2,8 +2,11 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/spawn.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
+#include "ge/mod/stats/stats.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -12,6 +15,7 @@
 #include <cmath>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -24,6 +28,7 @@ constexpr std::uint32_t stone = 1U;
 ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
+    ge::mod::tag::install(app);
     reserve::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
@@ -373,4 +378,294 @@ TEST_CASE("reserve: a Stash takes from the stocks of its owner, and a Disabled o
     CHECK(amount_of(app, kept) == 4.0F);
     CHECK(amount_of(app, his) == 0.0F);
     CHECK(amount_of(app, shared) == 9.0F);
+}
+
+namespace {
+
+constexpr std::uint32_t none = 0xFFFFFFFFU;
+
+/// Someone who carries no more than max, in multiples of 1.
+ge::ecs::Entity carrier(ge::app::App& app, float max) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    reserve::Load load;
+    load.max = max;
+    load.refused_action = 0;
+    CHECK(app.world().insert(entity, load));
+    return entity;
+}
+
+/// A stock of a kind that weighs unit_weight each.
+reserve::Reserve heavy(std::uint32_t kind, float amount, float unit_weight) {
+    reserve::Reserve made;
+    made.kind = kind;
+    made.amount = amount;
+    made.unit_weight = unit_weight;
+    return made;
+}
+
+/// Whether the action is raised on the next tick.
+bool said(ge::app::App& app, const char* action) {
+    app.run_frames(1);
+    return app.world().resource<ge::app::Actions>()->pressed(action);
+}
+
+} // namespace
+
+TEST_CASE("reserve: a Load takes in no more than it may carry, and says what it leaves") {
+    ge::app::App app = game();
+    const ge::ecs::Entity hero = carrier(app, 40.0F);
+    const ge::ecs::Entity logs = owned(app, hero, heavy(water, 0.0F, 8.0F));
+    const ge::ecs::Entity leaves = owned(app, hero, heavy(stone, 0.0F, 0.5F));
+    app.run_frames(2);
+
+    CHECK(reserve::room_of(app.world(), water, hero) == 5.0F);
+    CHECK(reserve::give(app.world(), water, 10.0F, hero) == 5.0F);
+    app.run_frames(1);
+    CHECK(said(app, "dry"));
+    const reserve::Load* load = app.world().get<reserve::Load>(hero);
+    CHECK(load->weight == 40.0F);
+    CHECK(load->free == 0.0F);
+    CHECK(load->full);
+    CHECK(amount_of(app, logs) == 5.0F);
+    CHECK(reserve::give(app.world(), stone, 1.0F, hero) == 0.0F);
+    CHECK(amount_of(app, leaves) == 0.0F);
+}
+
+TEST_CASE("reserve: what is written past a Load is taken back, what was carried stays") {
+    ge::app::App app = game();
+    const ge::ecs::Entity hero = carrier(app, 40.0F);
+    const ge::ecs::Entity logs = owned(app, hero, heavy(water, 3.0F, 8.0F));
+    const ge::ecs::Entity leaves = owned(app, hero, heavy(stone, 4.0F, 0.5F));
+    app.run_frames(2);
+
+    app.world().get<reserve::Reserve>(logs)->amount = 9.0F; // a yield written straight in
+    app.run_frames(1);
+    CHECK(amount_of(app, logs) == 4.0F); // 32 + 2, and no room for a fifth
+    CHECK(amount_of(app, leaves) == 4.0F);
+    CHECK(said(app, "dry"));
+    CHECK(!app.world().get<reserve::Load>(hero)->full); // twelve leaves would still fit
+
+    app.world().get<reserve::Load>(hero)->max = 10.0F;
+    app.run_frames(2);
+    CHECK(amount_of(app, logs) == 4.0F);
+    CHECK(app.world().get<reserve::Load>(hero)->full);
+}
+
+TEST_CASE("reserve: several Stashes give onto one store, a kind and a number at a time") {
+    ge::app::App app = game();
+    app.world().resource<ge::app::ActionNames>()->names = {"full", "put", "take", "take_one"};
+    constexpr std::uint32_t hands = 0U;
+    constexpr std::uint32_t store = 1U;
+    const ge::ecs::Entity hero = carrier(app, 40.0F);
+    CHECK(app.world().insert(hero, ge::mod::tag::Tag{hands}));
+    const ge::ecs::Entity logs = owned(app, hero, heavy(water, 4.0F, 8.0F));
+    const ge::ecs::Entity camp = app.world().spawn();
+    CHECK(app.world().insert(camp, ge::mod::tag::Tag{store}));
+    const ge::ecs::Entity kept = owned(app, camp, heavy(water, 20.0F, 8.0F));
+
+    const auto door = [&](std::uint32_t put, std::uint32_t take, float amount) {
+        reserve::Stash made;
+        made.put = put;
+        made.take = take;
+        made.store = store;
+        made.carrier = hands;
+        made.take_amount = amount; // what is left is never limited here
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    };
+    const ge::ecs::Entity near_door = door(1U, none, 0.0F);
+    door(none, 2U, 0.0F);
+    door(none, 3U, 1.0F);
+    app.run_frames(2);
+
+    raise(app, "put");
+    CHECK(amount_of(app, logs) == 0.0F);
+    CHECK(amount_of(app, kept) == 24.0F);
+    CHECK(app.world().get<reserve::Stash>(near_door)->held == 24.0F);
+    raise(app, "take_one");
+    CHECK(amount_of(app, logs) == 1.0F);
+    raise(app, "take"); // as much as can be carried
+    CHECK(amount_of(app, logs) == 5.0F);
+    CHECK(amount_of(app, kept) == 19.0F);
+
+    // The store outlives a door.
+    CHECK(app.world().despawn(near_door));
+    app.run_frames(2);
+    CHECK(amount_of(app, kept) == 19.0F);
+}
+
+TEST_CASE("reserve: a Wear breaks one unit after its uses, and then the next is new") {
+    ge::app::App app = game();
+    app.world().resource<ge::app::ActionNames>()->names = {"hit", "broke"};
+    const ge::ecs::Entity axes = stock(app, reserve::Reserve{water, 2.0F, 5.0F});
+    const ge::ecs::Entity worn = app.world().spawn();
+    reserve::Wear made;
+    made.kind = water;
+    made.action = 0;
+    made.broken_action = 1;
+    made.uses = 3.0F;
+    CHECK(app.world().insert(worn, made));
+    const auto hit = [&] {
+        app.world().resource<ge::app::Actions>()->raise("hit");
+        app.run_frames(1);
+        return said(app, "broke");
+    };
+
+    CHECK(!hit());
+    CHECK(near(app.world().get<reserve::Wear>(worn)->left, 2.0F / 3.0F));
+    CHECK(!hit());
+    CHECK(hit());
+    CHECK(amount_of(app, axes) == 1.0F);
+    CHECK(app.world().get<reserve::Wear>(worn)->left == 1.0F);
+
+    CHECK(app.world().insert(worn, transform2d::Disabled{}));
+    CHECK(!hit());
+    CHECK(app.world().get<reserve::Wear>(worn)->used == 0.0F);
+    CHECK(app.world().remove<transform2d::Disabled>(worn));
+    hit();
+    hit();
+    CHECK(hit());
+    CHECK(amount_of(app, axes) == 0.0F);
+    CHECK(app.world().get<reserve::Wear>(worn)->left == 0.0F);
+    CHECK(!hit()); // nothing left to wear
+}
+
+namespace {
+
+/// A game with a Drop of water in hand, and what its prefab was asked for.
+struct Hands {
+    ge::app::App app = game();
+    ge::ecs::Entity hero;
+    ge::ecs::Entity logs;
+    ge::ecs::Entity drop;
+    std::vector<ge::app::SpawnRequest> made;
+
+    Hands() {
+        app.world().resource<ge::app::ActionNames>()->names = {"one", "all", "done", "refused"};
+        app.set_prefab_spawner([this](ge::app::App&, const ge::app::SpawnRequest& request) {
+            made.push_back(request);
+        });
+        hero = carrier(app, 100.0F);
+        CHECK(app.world().insert(hero, ge::mod::tag::Tag{0U}));
+        CHECK(app.world().insert(hero, transform2d::Position{3.0F, 4.0F}));
+        logs = owned(app, hero, heavy(water, 9.0F, 1.0F));
+        reserve::Drop thrown;
+        thrown.kind = water;
+        thrown.action = 0U;
+        thrown.all_action = 1U;
+        thrown.prefab = 7U;
+        thrown.carrier = 0U;
+        thrown.from = 0U;
+        thrown.done_action = 2U;
+        thrown.refused_action = 3U;
+        drop = app.world().spawn();
+        CHECK(app.world().insert(drop, thrown));
+        app.run_frames(2);
+    }
+    reserve::Drop& settings() { return *app.world().get<reserve::Drop>(drop); }
+    /// Presses, and says what was answered.
+    std::string press(const char* action) {
+        app.world().resource<ge::app::Actions>()->raise(action);
+        app.run_frames(1);
+        app.run_frames(1);
+        const auto* actions = app.world().resource<ge::app::Actions>();
+        if (actions->pressed("done")) {
+            return "done";
+        }
+        return actions->pressed("refused") ? "refused" : "nothing";
+    }
+};
+
+} // namespace
+
+TEST_CASE("reserve: a Drop puts one thing down where one stands, or all that there is") {
+    Hands hands;
+    CHECK(hands.press("one") == "done");
+    CHECK(amount_of(hands.app, hands.logs) == 8.0F);
+    CHECK(hands.made.size() == 1U);
+    CHECK(hands.made[0].prefab == 7U);
+    CHECK(hands.made[0].x == 3.0F);
+    CHECK(hands.made[0].y == 4.0F);
+    CHECK(hands.made[0].fields.empty());
+
+    hands.settings().lot = 3.0F; // a thing is three of them: two left over stay in hand
+    CHECK(hands.press("all") == "done");
+    CHECK(hands.made.size() == 3U);
+    CHECK(amount_of(hands.app, hands.logs) == 2.0F);
+    CHECK(hands.press("one") == "refused");
+    CHECK(amount_of(hands.app, hands.logs) == 2.0F);
+}
+
+TEST_CASE("reserve: a Drop may tell the thing how much it holds") {
+    Hands hands;
+    const std::uint32_t field = field_index(hands.app, "reserve.Yield.amount");
+    hands.settings().field = field;
+    hands.settings().lot = 4.0F;
+    CHECK(hands.press("one") == "done");
+    CHECK(hands.press("all") == "done"); // one thing for the five that are left
+    CHECK(hands.made.size() == 2U);
+    CHECK(hands.made[0].fields.size() == 1U);
+    CHECK(hands.made[0].fields[0].first == field);
+    CHECK(hands.made[0].fields[0].second == 4.0);
+    CHECK(hands.made[1].fields[0].second == 5.0);
+    CHECK(amount_of(hands.app, hands.logs) == 0.0F);
+    CHECK(hands.press("all") == "refused");
+}
+
+TEST_CASE("reserve: a Drop of more than one lot in one thing makes its pile") {
+    Hands hands;
+    hands.settings().field = field_index(hands.app, "reserve.Yield.amount");
+    hands.settings().pile = 9U;
+    CHECK(hands.press("one") == "done"); // one of them: the thing itself
+    CHECK(hands.press("all") == "done"); // eight: a heap
+    CHECK(hands.made.size() == 2U);
+    CHECK(hands.made[0].prefab == 7U);
+    CHECK(hands.made[1].prefab == 9U);
+    CHECK(hands.made[1].fields[0].second == 8.0);
+}
+
+TEST_CASE("reserve: a Drop loses nothing when there is nowhere to put it, or when Disabled") {
+    Hands hands;
+    hands.settings().from = 5U; // nobody answers to it
+    CHECK(hands.press("all") == "refused");
+    hands.settings().from = 0U;
+    hands.settings().prefab = 0xFFFFFFFFU;
+    CHECK(hands.press("one") == "refused");
+    hands.settings().prefab = 7U;
+    CHECK(hands.app.world().insert(hands.drop, transform2d::Disabled{}));
+    CHECK(hands.press("one") == "nothing");
+    CHECK(hands.made.empty());
+    CHECK(amount_of(hands.app, hands.logs) == 9.0F);
+}
+
+TEST_CASE("reserve: a Load may grow: stats.Value writes its max") {
+    ge::app::App app;
+    transform2d::install(app);
+    ge::mod::tag::install(app);
+    reserve::install(app);
+    ge::mod::stats::install(app);
+    CHECK(app.module_problems().empty());
+    const ge::ecs::Entity hero = carrier(app, 50.0F);
+    ge::mod::stats::Value limit;
+    limit.field = field_index(app, "reserve.Load.max");
+    limit.base = 50.0F;
+    limit.stat = 0U;
+    CHECK(app.world().insert(hero, limit));
+    const ge::ecs::Entity logs = owned(app, hero, heavy(water, 0.0F, 4.0F));
+    const ge::ecs::Entity pack = app.world().spawn();
+    ge::mod::stats::Modifier bigger;
+    bigger.stat = 0U;
+    bigger.add = 20.0F;
+    CHECK(app.world().insert(pack, bigger));
+    CHECK(app.world().insert(pack, transform2d::Disabled{})); // not made yet
+    app.run_frames(2);
+    CHECK(reserve::room_of(app.world(), water, hero) == 12.0F);
+
+    CHECK(app.world().remove<transform2d::Disabled>(pack));
+    app.run_frames(2);
+    CHECK(app.world().get<reserve::Load>(hero)->max == 70.0F);
+    CHECK(reserve::give(app.world(), water, 100.0F, hero) == 17.0F);
+    app.run_frames(2);
+    CHECK(amount_of(app, logs) == 17.0F);
 }

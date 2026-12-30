@@ -49,6 +49,7 @@ Les scénarios sont des fichiers de `scenarios/`, listés dans le manifeste (`"s
 - `long` (facultatif, `false` par défaut) : un scénario long, laissé de côté par une passe rapide (`gerun --test --quick`, et la CI). Pour un scénario qui joue longtemps un gros jeu (au-delà de quelques secondes de jeu) : il tourne en entier en local et aux jalons, pas sur chaque PR. Nommé par `--scenario`, il tourne quand même.
 - `lists` (facultatif) : listes d'exécution remplies avant le premier tick, comme le ferait un hôte : `"lists": { "games": ["Alpha", "Beta"] }`. Les noms viennent de la liste `runtime_list` du jeu.
 - `save` (facultatif) : ce que la sauvegarde contient avant le premier tick, comme l'aurait laissé une partie précédente : `"save": { "best_score": 120 }` (des nombres entiers).
+- `saved_game` (facultatif) : une partie laissée là, dans un fichier du jeu : `"saved_game": "saves/two_cabins.save"`. Le jeu la trouve comme la sienne et la reprend par son « Continuer ». Elle s'écrit avec `gerun --play` et `keep` (plus bas). De quoi tester la fin d'un long jeu en quelques secondes, et vérifier qu'une partie commencée s'ouvre encore : si `save_edition` change, il faut la refaire. Attention : une partie sauvée contient ses règles (les entités de la scène, telles qu'elles étaient) ; après un changement de la scène, on la refait aussi pour que le scénario essaie les nouvelles.
 - `expect` : une vérification est soit un texte (vérifiée à la fin), soit `{ "at": N, "check": "…" }` (vérifiée après N ticks).
 
 Un jeu qui garde ses parties (module `saved_game`) les garde en mémoire pendant un scénario : il part sans aucune, sauve, puis peut la reprendre. Les entrées du scénario continuent à leurs ticks après la reprise ; ce qui était tenu au moment de sauver est relâché.
@@ -79,8 +80,10 @@ Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible �
 | `set ACTION VALEUR` | donne cette valeur à l'action dès le prochain tick |
 | `run N [CHAMP…]` | joue N ticks ; avec des champs (`entite.module.Composant.champ`), une ligne par tick |
 | `see CHAMP…` | les valeurs de ces champs, maintenant (`none` si l'entité n'est plus là) |
+| `keep FICHIER` | écrit dans ce fichier la partie que le jeu a sauvée |
+| `take FICHIER` | la partie sauvée est désormais celle de ce fichier |
 
-Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play`. Modèle : `games/ilot/tools/play.py`, un robot qui regarde, marche, vise et écrit le scénario de ce qu'il a fait.
+Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play` ; `keep FICHIER` l'écrit et `take FICHIER` la donne à une autre partie, qui la reprend par le « Continuer » du jeu : de quoi essayer la fin d'un long jeu sans tout rejouer. Modèle : `games/ilot/tools/play.py`, un robot qui regarde, marche, vise et écrit le scénario de ce qu'il a fait.
 
 ### L'empreinte : à manier avec précaution
 

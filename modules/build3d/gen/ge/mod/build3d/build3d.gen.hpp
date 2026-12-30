@@ -12,7 +12,7 @@
 
 namespace ge::mod::build3d {
 
-/// Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).
+/// Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed; 7 nothing here takes it, 8 it has one already: a Plan with on) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).
 struct Builder {
     std::uint32_t open_action = 4294967295U;
     std::uint32_t close_action = 4294967295U;
@@ -75,7 +75,7 @@ struct Builder {
     [[nodiscard]] friend bool operator==(const Builder&, const Builder&) = default;
 };
 
-/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.
+/// Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most, with nothing Solid nor any body in the way up to height above it (the trees and rocks a Solid scatter3d.Scatter sows among them), no ground taken by a Footprint, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). It stands at the lowest point of its ground with stand 0 (the ground may come up through its floor), at the highest with 1 (posts, or a base that goes down by uneven, fill the gap), or in between; a relief that is Solid is looked at all over, not only at the corners. To level the ground at that height, give the prefab a terrain3d.Shape (mode 3, height 0, from_self). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed. With on (a tag, only used as the name of a kind of Mount), it is not placed on the ground but added to what is built: it takes the place of a Mount of that kind on the Site looked at, or whose ground one points at (turning and the grid count for nothing).
 struct Plan {
     float order = 0.0F;
     std::uint32_t prefab = 0U;
@@ -87,6 +87,7 @@ struct Plan {
     float gap = 0.5F;
     std::uint32_t near = 4294967295U;
     float near_range = 10.0F;
+    std::uint32_t on = 4294967295U;
     std::uint32_t left = 4294967295U;
     bool shown = false;
     std::uint32_t count = 0U;
@@ -102,12 +103,36 @@ struct Plan {
         hasher.add(gap);
         hasher.add(near);
         hasher.add(near_range);
+        hasher.add(on);
         hasher.add(left);
         hasher.add(shown);
         hasher.add(count);
     }
 
     [[nodiscard]] friend bool operator==(const Plan&, const Plan&) = default;
+};
+
+/// A place on a Site where something may be added to it: an upgrade, an extension, a fitting (a spit on a fire, a gun on a tower, panels on a roof). On the Site itself or on a part of it, one Mount an entity. A Plan whose on is this kind goes only there, at x, y, z and yaw in the Site's frame, once the Site is built, while the Mount is not transform2d.Disabled and has nothing on it. What is placed is a Site of its own (its Supplies, its work, its parts), owned by the Mount (transform2d.Owner). While it is not built it is what a Bringer and a blow on the Site work on, and a demolish takes it down alone (giving it up). Built, it comes down only with its Site: a demolish of either takes both, work put into its Salvage goes to the Site's, and each gives back its share (its own Salvage, else the Site's). taken (something is on it, built or not) and built (it is finished) are the module's own, for what shows or forbids things.
+struct Mount {
+    std::uint32_t kind = 4294967295U;
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float yaw = 0.0F;
+    bool taken = false;
+    bool built = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(z);
+        hasher.add(yaw);
+        hasher.add(taken);
+        hasher.add(built);
+    }
+
+    [[nodiscard]] friend bool operator==(const Mount&, const Mount&) = default;
 };
 
 /// What is seen of a Plan (the one on this entity, or on its transform2d.Owner; of any Plan when neither has one: a reason, a help line) while it is chosen and not placed yet: the entity is shown (no transform2d.Hidden) only then, and with when 1 only where it may be placed, with 2 only where it may not (a green one and a red one). With a transform3d.Position it stands at the place, moved by x, y and z in the plan's own frame, and is turned with it, plus yaw (its transform3d.Rotation, added if missing). Without one it is only shown: a name on the screen, a price, a reason why (when a why is given, only for this reason). Give it no collision3d shape: it would be in its own way.
@@ -131,7 +156,7 @@ struct Ghost {
     [[nodiscard]] friend bool operator==(const Ghost&, const Ghost&) = default;
 };
 
-/// Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.
+/// Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. With partial, work need not wait for all of a stage: it goes in as far as what has been brought allows (half the materials, half the work), and lacking_action is raised once no more can. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.
 struct Site {
     std::uint32_t stages = 3U;
     float work = 4.0F;
@@ -150,6 +175,7 @@ struct Site {
     float stage_share = 0.0F;
     bool built = false;
     bool evolve = false;
+    bool partial = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(stages);
@@ -169,6 +195,7 @@ struct Site {
         hasher.add(stage_share);
         hasher.add(built);
         hasher.add(evolve);
+        hasher.add(partial);
     }
 
     [[nodiscard]] friend bool operator==(const Site&, const Site&) = default;
@@ -206,7 +233,7 @@ struct InStage {
     [[nodiscard]] friend bool operator==(const InStage&, const InStage&) = default;
 };
 
-/// Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something, load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.
+/// Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something (with ahead: at this stage or one to come, this one served first), load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none; a transform2d.Disabled Site is not one), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.
 struct Bringer {
     std::uint32_t action = 4294967295U;
     bool wanted = false;
@@ -224,6 +251,7 @@ struct Bringer {
     float share = 0.0F;
     float time = 1000000.0F;
     float brought = 0.0F;
+    bool ahead = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -242,18 +270,64 @@ struct Bringer {
         hasher.add(share);
         hasher.add(time);
         hasher.add(brought);
+        hasher.add(ahead);
     }
 
     [[nodiscard]] friend bool operator==(const Bringer&, const Bringer&) = default;
 };
 
-/// How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on. A kind that the game keeps no reserve of never lacks. All three are 0 while there is no Site in front, or once it is built.
+/// What taking a Site down (on this entity) gives back: of each resource it is made of (what its Supplies brought, and all they asked for at the stages done), a share drawn at random between low and high, rounded to a whole multiple of step (0: not rounded), given back to the stocks of the entity that answers to the tag.Tag carrier (none: the Bringer that demolishes), as far as its reserve.Load lets it, and what finds no room there to those of the entity that answers to to (none: it is lost). With neither (taken apart by work and no carrier) it all goes to to, else to the game's shared stocks. It is taken down by a Bringer's demolish (which then uses this share and not its refund), or by work: whatever takes it apart adds to effort (a blow of the right tool: a strike3d.Sturdy on a part of the Site, with a strike3d.Yield into this field), and once work of it has been put in (0: never that way) the Site goes, with all its parts. action is raised either way. With whole, what was brought to the stages that are not done is given back as it is, with no share drawn: nothing was built with it yet.
+struct Salvage {
+    float low = 0.2F;
+    float high = 0.5F;
+    float step = 1.0F;
+    float work = 4.0F;
+    float effort = 0.0F;
+    float worked = 0.0F;
+    std::uint32_t carrier = 4294967295U;
+    std::uint32_t to = 4294967295U;
+    std::uint32_t action = 4294967295U;
+    bool whole = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(low);
+        hasher.add(high);
+        hasher.add(step);
+        hasher.add(work);
+        hasher.add(effort);
+        hasher.add(worked);
+        hasher.add(carrier);
+        hasher.add(to);
+        hasher.add(action);
+        hasher.add(whole);
+    }
+
+    [[nodiscard]] friend bool operator==(const Salvage&, const Salvage&) = default;
+};
+
+/// What lies on a Site (the one on its transform2d.Owner), brought and not yet built with, of one resource (kind; none: all of them): amount, which goes down as the work goes on and is 0 once built. The entity is there (neither transform2d.Hidden nor Disabled) only while amount is above above: several of them with a rising above show a pile that grows. Give it no InStage as well.
+struct Heap {
+    std::uint32_t kind = 4294967295U;
+    float above = 0.0F;
+    float amount = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(above);
+        hasher.add(amount);
+    }
+
+    [[nodiscard]] friend bool operator==(const Heap&, const Heap&) = default;
+};
+
+/// How much of one kind the Site in front of a Bringer still asks for, for a text, a picture or a rule: one entity a kind. from is the tag.Tag of the Bringer (none: the oldest one), or of a Site, wherever one looks (a page that says how far it is; lacking then counts what the stocks that serve the Site hold); kind an item of the game's resource list (none: all of them together). needed is what is still to be brought, at this stage and at those to come; lacking is what of it the Bringer does not have in the reserve.Reserve it takes from, so what is to be fetched; lacking_now is the same for this stage only: with 0 the work can go on; held is what of it the Bringer does have, so what can be put down there and then. A kind that the game keeps no reserve of never lacks, and is never held. All are 0 while there is no Site in front, once it is built, or while the Bringer is transform2d.Disabled.
 struct Shortage {
     std::uint32_t from = 4294967295U;
     std::uint32_t kind = 4294967295U;
     float needed = 0.0F;
     float lacking = 0.0F;
     float lacking_now = 0.0F;
+    float held = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(from);
@@ -261,6 +335,7 @@ struct Shortage {
         hasher.add(needed);
         hasher.add(lacking);
         hasher.add(lacking_now);
+        hasher.add(held);
     }
 
     [[nodiscard]] friend bool operator==(const Shortage&, const Shortage&) = default;
@@ -304,7 +379,7 @@ void ghost(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void bring(::ge::ecs::World& world);
 
-/// Takes the work put into every Site, moves it from stage to stage, and makes what evolves make way.
+/// Takes the work put into every Site, moves it from stage to stage, makes what evolves make way, and takes down what has been taken apart (Salvage).
 /// Runs in FixedUpdate.
 void build(::ge::ecs::World& world);
 
@@ -316,7 +391,7 @@ void count(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void cover(::ge::ecs::World& world);
 
-/// Shows and hides the parts of every Site as its stages go by.
+/// Shows and hides the parts of every Site as its stages go by, and its Heaps as they fill and are used; says what every Mount has on it.
 /// Runs in FixedUpdate.
 void show(::ge::ecs::World& world);
 

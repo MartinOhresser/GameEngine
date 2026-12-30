@@ -31,6 +31,92 @@
    ]
   },
   {
+   "name": "hatchet_haft",
+   "about": "The haft of the hatchet in the right hand, before its head comes onto it: in the place of hatchet.",
+   "tags": [
+    "tool",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hatchet_haft.glb",
+       "triangles": 700
+      }
+     ],
+     "min": [
+      -0.049,
+      -0.313,
+      -0.066
+     ],
+     "max": [
+      0.25,
+      0.523,
+      0.306
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "hatchet_untied",
+   "about": "The hatchet in the right hand, its head set and not yet bound: in the place of hatchet.",
+   "tags": [
+    "tool",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hatchet_untied.glb",
+       "triangles": 748
+      }
+     ],
+     "min": [
+      -0.049,
+      -0.313,
+      -0.168
+     ],
+     "max": [
+      0.25,
+      0.538,
+      0.306
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "hatchet_head",
+   "about": "The head of the hatchet alone, lying flat: what comes of a stone that is knapped.",
+   "tags": [
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hatchet_head.glb",
+       "triangles": 48
+      }
+     ],
+     "min": [
+      -0.108,
+      -0.013,
+      -0.082
+     ],
+     "max": [
+      0.131,
+      0.053,
+      0.098
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "rod_handle",
    "about": "The lower part of a fishing rod in the right hand: the cane, its wrapped grip and the stick\n    the line is wound on. The rest of the cane bends: a cord draws it, from the top of this one.",
    "tags": [
@@ -61,7 +147,7 @@
   },
   {
    "name": "hand_open",
-   "about": "A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow\n    (socket_palm), or lies across it (socket_across, its length from side to side).",
+   "about": "A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow\n    (socket_palm; socket_cup for what is round and just fits, between the thumb and the fingers), or lies across it\n    (socket_across, its length from side to side).",
    "tags": [
     "hand",
     "in_view"
@@ -86,6 +172,7 @@
      ],
      "sockets": [
       "across",
+      "cup",
       "palm"
      ]
     },
@@ -108,6 +195,7 @@
      ],
      "sockets": [
       "across",
+      "cup",
       "palm"
      ]
     }
@@ -139,6 +227,7 @@
       0.317
      ],
      "sockets": [
+      "along",
       "handle",
       "hang"
      ]
@@ -167,7 +256,7 @@
      ],
      "max": [
       0.159,
-      0.045,
+      0.056,
       0.544
      ],
      "sockets": []

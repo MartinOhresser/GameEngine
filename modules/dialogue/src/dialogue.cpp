@@ -450,12 +450,14 @@ void run(const Desk& desk, Conversation& talk, ecs::Entity conversation, float s
 ecs::Entity called(const Desk& desk, ecs::Entity conversation, bool was_open, bool is_open) {
     ecs::Entity best;
     desk.world->each<Start>([&](ecs::Entity entity, Start& start) {
-        const bool wanted = desk.pressed(start.action) || start.waiting;
+        const bool now = desk.pressed(start.action);
+        const bool wanted = now || start.waiting;
         if (!wanted || desk.conversation(start.on) != conversation || !desk.works(entity) ||
             (start.once && start.times > 0U) || !desk.holds(entity)) {
             return;
         }
-        if (was_open && (!is_open || start.busy != busy_cuts_in)) {
+        const bool cuts_in = now && start.busy == busy_cuts_in;
+        if (was_open && (!is_open || !cuts_in)) {
             start.waiting = start.waiting || start.busy != busy_ignores;
             return;
         }
@@ -464,6 +466,14 @@ ecs::Entity called(const Desk& desk, ecs::Entity conversation, bool was_open, bo
         }
     });
     return best;
+}
+
+/// Whether the Conversation a talk leaves the floor to is open.
+bool yields(const Desk& desk, const Conversation& talk) {
+    const auto* other = talk.yields_to == none
+                            ? nullptr
+                            : desk.world->get<Conversation>(desk.tags.find(talk.yields_to));
+    return other != nullptr && other != &talk && other->open;
 }
 
 } // namespace
@@ -475,8 +485,11 @@ void step(ecs::World& world) {
         if (!desk.works(entity) || (time->paused && !talk.in_pause)) {
             return;
         }
-        const bool was_open = talk.open;
-        if (was_open) {
+        const bool silent = yields(desk, talk);
+        const bool was_open = talk.open || silent;
+        if (silent && talk.open) {
+            close(desk, talk);
+        } else if (!silent && talk.open) {
             run(desk, talk, entity, time->fixed_delta);
         }
         const ecs::Entity start = called(desk, entity, was_open, talk.open);

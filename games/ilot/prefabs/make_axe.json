@@ -14,14 +14,22 @@
       "text": "make.axe.line",
       "state": 1,
       "action": "axe_made",
-      "left": 1
+      "closes": true,
+      "gives": "axe",
+      "ticks": 294,
+      "started_action": "craft_axe_starts",
+      "stopped_action": "making_stopped"
     }
   },
   "parts": [
-    {"name": "needs_0", "components": {"recipes.Ingredient": {"kind": "wood", "amount": 1, "order": 0, "picture": 0}}},
+    {
+      "name": "needs_0",
+      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 0, "picture": 1}}
+    },
     {
       "name": "needs_1",
-      "components": {"recipes.Ingredient": {"kind": "stone", "amount": 2, "order": 1, "picture": 1}}
-    }
+      "components": {"recipes.Ingredient": {"kind": "stick", "amount": 1, "order": 1, "picture": 10}}
+    },
+    {"name": "needs_2", "components": {"recipes.Ingredient": {"kind": "rope", "amount": 1, "order": 2, "picture": 5}}}
   ]
 }

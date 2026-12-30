@@ -1,0 +1,54 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "spit",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "build3d.Site": {
+      "stages": 1,
+      "work": 0,
+      "width": 1.7,
+      "depth": 1.7,
+      "supplied_action": "supplied",
+      "lacking_action": "site_hungry",
+      "stage_action": "stage_done",
+      "built_action": "spit_built"
+    },
+    "build3d.Salvage": {"carrier": "carried", "to": "stores", "action": "spit_down", "whole": true}
+  },
+  "parts": [
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "stick", "amount": 3}}},
+    {
+      "name": "yard",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {},
+        "collision3d.Sensor": {},
+        "collision3d.Box": {"width": 1.7, "height": 1.6, "depth": 1.7},
+        "build3d.InStage": {"first": 0, "last": 0}
+      }
+    },
+    {
+      "name": "spit_waits",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0, "yaw": -14},
+        "build3d.InStage": {"first": 0, "last": 0},
+        "model3d.Model": {"model": "broche", "opacity": 0.35}
+      }
+    },
+    {
+      "name": "brought_stick_1",
+      "components": {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"lean": 1},
+        "model3d.Model": {"model": "tas_batons_a", "scale": 1.0},
+        "transform3d.Attach": {"x": -0.5, "y": 0, "z": -0.4, "around": false, "yaw": 20},
+        "build3d.Heap": {"kind": "stick", "above": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

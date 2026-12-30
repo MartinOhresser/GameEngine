@@ -16,9 +16,10 @@ namespace ge::platform {
 /// "mouse:left". A button is 0 (up) or 1 (down). "mouse:x" and "mouse:y" are
 /// the pointer's position in pixels of the game (not clamped to [-1, 1]). "mouse:dx" and
 /// "mouse:dy" are motions: how far the mouse moved, in pixels, also while the pointer is captured
-/// (`app::PointerCapture`); "mouse:wheel" is how far its wheel turned (up is positive). A motion
-/// event says how much was moved since the previous one: the loop adds up those of a frame, and
-/// the action they drive gets them as a motion (`app::LiveInput::add_motion`, not clamped).
+/// (`app::PointerCapture`); "mouse:wheel" is how far its wheel turned (up is positive), and
+/// "mouse:wheel_up" and "mouse:wheel_down" how far it turned that way alone (both positive). A
+/// motion event says how much was moved since the previous one: the loop adds up those of a frame,
+/// and the action they drive gets them as a motion (`app::LiveInput::add_motion`, not clamped).
 /// "touch:down", "touch:x" and "touch:y" are the first finger, "touch:down2" and so on the next
 /// ones. Kinds: `key`, `mouse`, `touch`, `pad` (any gamepad) and `pad1` to `pad4` (the gamepad of
 /// one player): the names of a pad's controls are in pad.hpp ("pad:south", "pad:left_x"). In an
@@ -72,7 +73,8 @@ private:
     std::vector<Binding> bindings_;
 };
 
-/// Whether `source` is a motion: "mouse:dx", "mouse:dy", "mouse:wheel".
+/// Whether `source` is a motion: "mouse:dx", "mouse:dy", "mouse:wheel", "mouse:wheel_up",
+/// "mouse:wheel_down".
 [[nodiscard]] bool is_motion_source(std::string_view source);
 
 /// Whether `source` has the "kind:name" form with a known kind (and, for a pad, a name of
@@ -92,7 +94,8 @@ private:
 [[nodiscard]] InputMap rebound(const InputMap& base, const app::Settings& settings);
 
 /// Tells `settings` (`Settings::set_bound`) what drives each control of `map` that has a key or a
-/// mouse button: its choosable sources, in the order of the map, separated by commas.
+/// mouse button: its choosable sources and the wheel of the mouse (which a choice does not
+/// replace), in the order of the map, separated by commas.
 void publish_controls(const InputMap& map, app::Settings& settings);
 
 /// A problem in an input file: where (`path` inside the document) and why.

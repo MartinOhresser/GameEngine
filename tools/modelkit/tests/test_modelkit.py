@@ -58,6 +58,14 @@ class PiecesTest(unittest.TestCase):
                 self.assertEqual(mesh.open_edges(), 0, "every edge is shared by two faces in opposite directions")
                 self.assertGreater(mesh.volume(), 0, "faces point outwards")
 
+    def test_open_tubes_face_outwards(self):
+        for mesh in (pieces.cylinder(0.5, 2, 9, caps=False),
+                     pieces.sweep([(0, 0, 0), (0, 1, 0), (0, 2, 0)], (0.3, 0.25, 0.2), 7, caps=False)):
+            for face in mesh.faces:
+                p = mesh.vertices[list(face)]
+                normal, middle = np.cross(p[1] - p[0], p[2] - p[0]), p.mean(axis=0)
+                self.assertGreater(float(normal[0] * middle[0] + normal[2] * middle[2]), 0.0)
+
     def test_flat_normals_point_away_from_a_convex_centre(self):
         for name in ("box", "bevel box", "cylinder", "cone", "icosphere", "hip roof", "rock"):
             mesh = solids()[name]

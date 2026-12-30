@@ -1,3 +1,5 @@
+#include "ge/app/input.hpp"
+#include "ge/app/saved_game.hpp"
 #include "ge/game/game.hpp"
 #include "ge/game/runtime.hpp"
 #include "ge/game/scenario.hpp"
@@ -15,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <map>
 #include <string>
 
@@ -404,6 +407,69 @@ TEST_CASE("scenario: a play is saved, then taken up where it was, and the inputs
     REQUIRE(loaded.ok());
     CHECK(all_failures(ge::game::run_scenario(loaded.game, loaded.game.scenarios[0], linked))
               .empty());
+}
+
+TEST_CASE("scenario: a scenario can go on with a play that was left in a file") {
+    Files files = sample();
+    files["g/game.json"] = R"({
+        "schema_version": 1, "name": "demo", "save_edition": 3,
+        "modules": ["transform2d", "lifetime", "action_control", "saved_game"],
+        "lists": {"action": ["go_back"]},
+        "prefabs": ["pilot.json"], "scenes": ["main.json"], "scenarios": ["run_right.json"],
+        "start_scene": "main"
+    })";
+    files["g/main.json"] = R"({
+        "schema_version": 1, "name": "main",
+        "entities": [
+            {"name": "hero", "prefab": "pilot"},
+            {"name": "memory", "components": {"saved_game.Load": {"action": "go_back"}}}
+        ]
+    })";
+    files["g/run_right.json"] = R"({
+        "schema_version": 1, "name": "run_right", "ticks": 20, "saved_game": "plays/left.save",
+        "inputs": [{"tick": 5, "action": "go_back", "value": 1}],
+        "expect": [
+            {"at": 5, "check": "hero.transform2d.Position.x == 0"},
+            "hero.transform2d.Position.x == 30"
+        ]
+    })";
+    const auto without = load(files);
+    CHECK(!without.ok());
+    CHECK(mentions(without, "saved_game: cannot read the file \"g/plays/left.save\""));
+
+    files["g/run_right.json"].replace(files["g/run_right.json"].find("plays/"), 6, "../");
+    CHECK(mentions(load(files), "saved_game: \"../left.save\" must be a relative path"));
+    files["g/run_right.json"].replace(files["g/run_right.json"].find("../"), 3, "plays/");
+
+    // The play that was left: thirty ticks to the right.
+    files["g/plays/left.save"] = "anything";
+    const auto game = load(files);
+    REQUIRE(game.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, game.game, linked).ok());
+    app.world().insert_resource(ge::app::ScriptedInput{});
+    app.world().resource<ge::app::ScriptedInput>()->add(0, "move_x", 1.0F);
+    app.run_frames(30);
+    ge::app::MemoryStore store;
+    app.world().resource<ge::app::SavedGame>()->save = true;
+    CHECK(!ge::app::serve_saved_game(app, store).has_value());
+    const auto kept = store.read();
+    REQUIRE(kept.size() == 1U);
+    std::string bytes;
+    for (const std::byte one : kept.front()) {
+        bytes.push_back(static_cast<char>(one));
+    }
+    files["g/plays/left.save"] = bytes;
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    CHECK(all_failures(ge::game::run_scenario(loaded.game, loaded.game.scenarios[0], linked))
+              .empty());
+
+    // A file that is no saved game: the game goes on as it was.
+    files["g/plays/left.save"] = "anything";
+    const auto damaged = load(files);
+    REQUIRE(damaged.ok());
+    CHECK(!ge::game::run_scenario(damaged.game, damaged.game.scenarios[0], linked).passed());
 }
 
 TEST_CASE("scenario: a game that cannot start fails the scenario") {

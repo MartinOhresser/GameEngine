@@ -18,9 +18,9 @@ import numpy as np
 GAME = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(GAME.parent / "ilot" / "tools" / "models"))
 
-from age0_camp import BAMBOU, BAMBOU_NOEUD, hatchet_parts  # noqa: E402
+from age0_camp import BAMBOU, BAMBOU_NOEUD, SILEX, hatchet_parts  # noqa: E402
 from age0 import put  # noqa: E402
-from common import (CORDE, PEAU, PLAYER_SKIN, POTEAU, SKINS, VETEMENT, M, Model, T, hand, lin, merge,  # noqa: E402
+from common import (CORDE, ECORCE, PEAU, PLAYER_SKIN, POTEAU, SKINS, VETEMENT, M, Model, T, hand, lin, merge,  # noqa: E402
                     pieces)
 from modelkit.kit import Kit  # noqa: E402
 
@@ -38,6 +38,38 @@ def hatchet(v):
     put(m.child("tool"), hatchet_parts(v), strike)
     # The haft is bent: the hand goes where it is at the grip, turned with it.
     put(m.child("hand"), hand(v.gen, 0.028, 0.12), T.translate(*T.apply(strike, np.array(((0.0172, 0.0, 0.0),)))[0]))
+    return m
+
+
+HATCHET = sum((i + 1) * ord(c) for i, c in enumerate("hatchet"))      # the seed of the hatchet: these are its own parts
+
+
+def hatchet_with(v, *materials):
+    """The same hatchet in the same place, with only these parts of it."""
+    m = hatchet(v)
+    tool = next(node for node in m.root.children if node.name == "tool")
+    tool.parts = [(mesh, material) for mesh, material in tool.parts if material.name in {one.name for one in materials}]
+    return m
+
+
+@kit.model("hatchet_haft", ground=None, seed=HATCHET, tags=("tool", "in_view"))
+def hatchet_haft(v):
+    """The haft of the hatchet in the right hand, before its head comes onto it: in the place of hatchet."""
+    return hatchet_with(v, ECORCE)
+
+
+@kit.model("hatchet_untied", ground=None, seed=HATCHET, tags=("tool", "in_view"))
+def hatchet_untied(v):
+    """The hatchet in the right hand, its head set and not yet bound: in the place of hatchet."""
+    return hatchet_with(v, ECORCE, SILEX)
+
+
+@kit.model("hatchet_head", ground=None, seed=HATCHET, tags=("in_view",))
+def hatchet_head(v):
+    """The head of the hatchet alone, lying flat: what comes of a stone that is knapped."""
+    m = Model("hatchet_head")
+    put(m.child("head"), [part for part in hatchet_parts(v) if part[1].name == SILEX.name],
+        T.translate(0, 0.02, 0), T.rotate_x(math.pi / 2), T.translate(-0.04, -0.44, 0))
     return m
 
 
@@ -90,10 +122,12 @@ def open_hand(gen, side):
 @kit.model("hand_open", variants=2, ground=None, tags=("hand", "in_view"))
 def hand_open(v):
     """A hand held out, palm up: a the right one, b the left one. What it holds stands in the hollow
-    (socket_palm), or lies across it (socket_across, its length from side to side)."""
+    (socket_palm; socket_cup for what is round and just fits, between the thumb and the fingers), or lies across it
+    (socket_across, its length from side to side)."""
     m = Model("hand_open")
     put(m.child("hand"), open_hand(v.gen, 1 if v.index == 0 else -1))
     m.socket("palm", T.translate(0, -0.006, -0.012))
+    m.socket("cup", T.translate(0, 0.003, -0.012))
     m.socket("across", T.translate(0, -0.006, -0.02), T.rotate_y(math.pi / 2))
     return m
 
@@ -106,6 +140,7 @@ def hand_grip(v):
     put(m.child("hand"), hand(v.gen, 0.016, 0.0))
     m.socket("handle", T.identity())
     m.socket("hang", T.translate(0, -0.03, 0), T.rotate_x(math.pi / 2))
+    m.socket("along", T.translate(0, 0.2, 0), T.rotate_z(math.pi / 2))   # what lies along x, held upright by its lower part
     return m
 
 
@@ -145,8 +180,9 @@ def notebook(v):
         z, thick = 0.066 - k * 0.0215, 0.0113 - 0.0008 * abs(k - 2)
         flesh.append(pieces.sweep([(edge, -0.03, z), (edge + 0.04, -0.025, z - 0.006), (edge + 0.075, -0.019, z - 0.012),
                                    (edge + 0.1, -0.015, z - 0.016)], [thick * f for f in (1.1, 1.05, 0.95, 0.75)], sides=6))
-    flesh.append(pieces.sweep([(edge - 0.018, -0.012, 0.075), (edge - 0.016, 0.01, 0.052), (edge - 0.001, 0.029, 0.034),
-                               (edge + 0.025, 0.033, 0.018), (edge + 0.045, 0.031, 0.008)],
+    # round the edge of the cover and down onto the page, without going into either
+    flesh.append(pieces.sweep([(edge - 0.022, -0.012, 0.075), (edge - 0.029, 0.013, 0.052), (edge - 0.011, 0.041, 0.034),
+                               (edge + 0.022, 0.044, 0.018), (edge + 0.045, 0.040, 0.008)],
                               (0.023, 0.019, 0.0145, 0.013, 0.0095), sides=6))
     wrist, way = np.array((edge - 0.004, -0.026, 0.085)), np.array((-0.3, 0.0, 0.95))
     way /= np.linalg.norm(way)
