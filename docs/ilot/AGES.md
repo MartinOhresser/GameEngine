@@ -87,6 +87,8 @@ Pour tester et équilibrer, chaque âge a une **scène de départ** : une île d
 
 ## Âge 1 — La pierre
 
+> **Détaillé et revu avec Martin** dans [AGE1.md](AGE1.md), qui compte dès qu'elle dit autre chose que cette section. L'œil du maître (travailler plus vite en présence du joueur) n'existe pas à l'âge 1.
+
 *Un hameau autour d'une maison en pierre.*
 
 - **Le joueur fait** : tailler la pierre (haches, pointes), couper du bois, cueillir, planter un potager, pêcher au filet dans le lagon, fumer le poisson, porter des charges ; puis visiter l'île et repérer les filons de fer.
