@@ -26,9 +26,9 @@ constexpr int exit_usage = 2;
 constexpr const char* usage_text =
     "gerun - run a game described by JSON files, without a window\n"
     "\n"
-    "Usage: gerun GAME.json [--ticks N]\n"
+    "Usage: gerun GAME.json [--ticks N] [--scene NAME]\n"
     "       gerun GAME.json --test [--scenario NAME] [--quick] [--part I/N]\n"
-    "       gerun GAME.json --play\n"
+    "       gerun GAME.json --play [--scene NAME]\n"
     "\n"
     "Without --test, runs N ticks (default 60) and prints the number of\n"
     "entities and a fingerprint of the final state. With --test, runs the\n"
@@ -38,6 +38,7 @@ constexpr const char* usage_text =
     "With --play, obeys what it reads, one command a line, and answers each:\n"
     "\"set ACTION VALUE\", \"run N [FIELD...]\", \"see FIELD...\", a field being\n"
     "entity.module.Component.field (docs/TESTING.md).\n"
+    "With --scene, the game starts in this scene instead of its first one.\n"
     "Exit codes: 0 success, 1 invalid game or failed scenario, 2 usage.\n";
 
 struct Arguments {
@@ -45,6 +46,7 @@ struct Arguments {
     std::uint32_t ticks = 60;
     bool test = false;
     bool play = false;       ///< Obeys the commands of the standard input.
+    std::string scene;       ///< Without --test: where the game starts (empty: its first scene).
     std::string scenario;    ///< With --test: only this one.
     bool quick = false;      ///< With --test: leave out the long scenarios.
     std::uint32_t part = 0;  ///< With --test: which part of the scenarios runs,
@@ -64,17 +66,43 @@ bool read_part(std::string_view text, Arguments& out) {
            read_number(text.substr(slash + 1), out.parts) && out.part < out.parts;
 }
 
+bool takes_value(std::string_view option) {
+    return option == "--ticks" || option == "--scenario" || option == "--scene" ||
+           option == "--part";
+}
+
+/// Reads an option and its value (null when nothing comes after it). Returns an error message, or
+/// empty.
+std::string read_option(const std::string& option, const std::string* value, Arguments& out) {
+    if (option == "--ticks") {
+        if (value == nullptr) {
+            return "--ticks needs a number";
+        }
+        return read_number(*value, out.ticks)
+                   ? ""
+                   : "--ticks needs a whole number, not \"" + *value + "\"";
+    }
+    out.test = out.test || option != "--scene";
+    if (option == "--part") {
+        const bool read = value != nullptr && read_part(*value, out);
+        return read ? "" : "--part needs I/N, with I from 0 to N - 1";
+    }
+    if (value == nullptr) {
+        return option + " needs a name";
+    }
+    (option == "--scene" ? out.scene : out.scenario) = *value;
+    return "";
+}
+
 /// Returns an error message, or empty.
 std::string parse(const std::vector<std::string>& args, Arguments& out) {
     for (std::size_t i = 0; i < args.size(); ++i) {
         const std::string& arg = args[i];
-        if (arg == "--ticks") {
-            if (i + 1 >= args.size()) {
-                return "--ticks needs a number";
-            }
-            const std::string& text = args[++i];
-            if (!read_number(text, out.ticks)) {
-                return "--ticks needs a whole number, not \"" + text + "\"";
+        if (takes_value(arg)) {
+            i += 1;
+            const std::string* value = i < args.size() ? &args[i] : nullptr;
+            if (std::string problem = read_option(arg, value, out); !problem.empty()) {
+                return problem;
             }
         } else if (arg == "--test") {
             out.test = true;
@@ -82,18 +110,6 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
             out.play = true;
         } else if (arg == "--quick") {
             out.quick = true;
-            out.test = true;
-        } else if (arg == "--scenario") {
-            if (i + 1 >= args.size()) {
-                return "--scenario needs a name";
-            }
-            out.scenario = args[++i];
-            out.test = true;
-        } else if (arg == "--part") {
-            if (i + 1 >= args.size() || !read_part(args[i + 1], out)) {
-                return "--part needs I/N, with I from 0 to N - 1";
-            }
-            ++i;
             out.test = true;
         } else if (arg.starts_with("--")) {
             return "unknown option " + arg;
@@ -178,7 +194,7 @@ int run_gerun(const std::vector<std::string>& args, std::span<const game::Module
         return exit_usage;
     }
 
-    const game::LoadedGame loaded =
+    game::LoadedGame loaded =
         game::load_game(arguments.game_path, read_file, game::catalog_of(modules));
     for (const module::Diagnostic& diagnostic : loaded.diagnostics) {
         err << diagnostic.to_string() << '\n';
@@ -189,6 +205,14 @@ int run_gerun(const std::vector<std::string>& args, std::span<const game::Module
 
     if (arguments.test) {
         return run_tests(loaded.game, arguments, modules, out, err);
+    }
+
+    if (!arguments.scene.empty()) {
+        if (loaded.game.find_scene(arguments.scene) == nullptr) {
+            err << arguments.game_path << ": no scene is named \"" << arguments.scene << "\"\n";
+            return exit_invalid;
+        }
+        loaded.game.manifest.start_scene = arguments.scene;
     }
 
     if (arguments.play) {

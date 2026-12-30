@@ -7,9 +7,9 @@
 
 namespace ge::runner {
 
-/// `gerun GAME.json --play`: plays the game as another program tells it, one command a line of
-/// `in`, one answer a command in `out` (flushed). That program looks, decides and goes on, without
-/// starting the game again each time: a bot, a script that writes a scenario.
+/// `gerun GAME.json --play [--scene NAME]`: plays the game as another program tells it, one command
+/// a line of `in`, one answer a command in `out` (flushed). That program looks, decides and goes
+/// on, without starting the game again each time: a bot, a script that writes a scenario.
 ///
 ///   set ACTION VALUE   gives this value to the action, from the next tick on
 ///   run N [FIELD...]   runs N ticks; with fields (entity.module.Component.field), one line a tick:

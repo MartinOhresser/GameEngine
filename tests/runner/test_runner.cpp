@@ -157,6 +157,19 @@ TEST_CASE("runner: --play obeys what it reads, one answer a command") {
     CHECK(has(run.out, "error \"ship\" is not"));
 }
 
+TEST_CASE("runner: --scene starts the game in another scene") {
+    const std::string treasure = std::string(GE_SOURCE_DIR) + "/games/treasure_run/game.json";
+    const Run first = gerun({treasure, "--ticks", "1"});
+    const Run credits = gerun({treasure, "--ticks", "1", "--scene", "credits"});
+    CHECK(first.code == 0);
+    CHECK(credits.code == 0);
+    CHECK(first.out != credits.out);
+    const Run nowhere = gerun({treasure, "--play", "--scene", "nowhere"});
+    CHECK(nowhere.code == 1);
+    CHECK(has(nowhere.err, "no scene is named \"nowhere\""));
+    CHECK(gerun({treasure, "--scene"}).code == 2);
+}
+
 TEST_CASE("runner: an invalid game is reported with its problems") {
     const Run missing = gerun({"/definitely/not/here/game.json"});
     CHECK(missing.code == 1);
