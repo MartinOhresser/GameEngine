@@ -38,7 +38,7 @@ Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, 
 | **Pêche** | l'abri du pêcheur, la ligne |
 | **Terre** | le potager, l'enclos |
 | **Feu** | le four d'argile, puis la fonderie et la forge |
-| **Bras** | porter, bâtir |
+| **Bâtir** | l'atelier du bâtisseur |
 
 ### Travailler *(Martin)*
 
@@ -58,20 +58,37 @@ Les six talents (proposition, pour que l'hexagone suffise à tous les métiers, 
 - **Sans lit, on ne travaille pas.** On attend, et on mange quand même.
 - **Personne ne meurt, personne ne part.**
 
+## Qui porte quoi *(Martin, 30 décembre 2026)*
+
+**Chacun porte ce qu'il produit, ou va chercher ce qu'il lui faut. On les voit marcher, chargés, d'un lieu à l'autre.** Il n'y a donc pas de porteur à nommer.
+
+| Sorte de lieu | Lesquels | Le trajet |
+| --- | --- | --- |
+| **Il produit une matière première** | coupe, carrière, abri du pêcheur, potager, enclos, mine | on y travaille, puis on **livre** à la réserve commune |
+| **Il transforme** | fumoir, four d'argile, atelier du bâtisseur, fonderie, forge | on **va chercher** les matières à la réserve commune, on fabrique, et le produit se range **sur les murs du lieu**. Les vivres repartent à la réserve, là où tout le monde mange |
+
+- **Mur plein : on s'arrête** de fabriquer. On vient y prendre ce dont on a besoin.
+- La distance compte : une coupe près de la réserve livre plus souvent. Un chemin aide tout le monde.
+- **Certains produits sont consommés par les habitants**, sans fin : le bois du fumoir et du four, les jarres où l'on garde les légumes, et surtout **ce qui agrandit la mine**.
+- **Les outils ne sont pas consommés par les habitants**, seulement par nous, qui les usons.
+
+**Agrandir la mine.** Chaque avancée demande 4 étais, 2 longueurs de rail et, une fois sur trois, un wagonnet, **tout en bois à cet âge, en fer au suivant**. L'atelier du bâtisseur les fabrique. La galerie s'allonge pour de vrai, et chaque avancée découvre du minerai. Sans étais, les mineurs attendent, et cela se voit.
+
 ## Les lieux de travail
 
 | Lieu | Places | Ce qu'on y fait | Ce que son menu propose | Coût de départ, outils compris |
 | --- | --- | --- | --- | --- |
 | **La coupe** | 2 : l'un abat, l'autre scie | abattre à la hachette, scier | rondins et feuilles, ou planches | 10 rondins, 4 pierres, 4 cordes |
 | **L'abri du pêcheur** | 3 : un sur la barque de Joss, deux au filet | lancer le filet dans le lagon | le filet, pour soi aussi. L'habitant met lui-même son poisson au fumoir ou au séchoir, et rapporte celui qui est prêt | 8 bâtons, 10 feuilles, 12 cordes |
-| **La réserve commune** | 4 porteurs | porter les tas des autres lieux jusqu'au stock, et du stock aux chantiers | ce qu'il y a en stock | 40 planches, 16 rondins, 30 feuilles, 12 cordes |
-| **L'atelier du bâtisseur** | 2 | bâtir à notre place les plans qu'on a posés | les plans en attente, et lequel passe en premier | 6 rondins, 6 planches, 1 corde |
+| **La réserve commune** | aucune | rien : tout le monde y livre et s'y sert | ce qu'il y a en stock | 40 planches, 16 rondins, 30 feuilles, 6 cordes |
+| **L'atelier du bâtisseur** | 2 | bâtir à notre place les plans qu'on a posés | les plans en attente, et lequel passe en premier ; les étais, les rails et les wagonnets de bois | 6 rondins, 6 planches, 1 corde |
 | **La carrière** | 3 | fendre le rocher à la pioche | pierres, ou grosses pierres | 10 rondins, 4 pierres, 5 cordes |
 | **Le potager** | 2 | planter, arroser | la bêche, et ce qu'on plante | 14 bâtons, 2 pierres, 3 cordes |
 | **Le four d'argile** | 2 : l'un creuse l'argile, l'autre cuit | mouler, cuire | jarres, briques, ou charbon de bois | 20 pierres, 10 argiles |
 | **L'enclos** | 1 | s'occuper des chèvres | traire (le lait d'une chèvre nourrit deux personnes par jour, sans toucher à la réserve), ou tuer une chèvre pour sa viande | 14 rondins, 5 cordes |
 
-- **Ce qu'un lieu sait faire s'affiche sur place** *(Martin)* : on le regarde, son menu s'ouvre, avec les coûts. On y fabrique soi-même, ou on choisit ce que l'habitant y fait. **Le carnet ne gagne que les bâtiments**, pas ce qui se fabrique dedans.
+- **Chaque lieu est un vrai bâtiment, avec au moins un mur** *(Martin)*. À l'intérieur, sur un mur : **des dessins de ce qu'on peut y faire**, tracés au charbon sur les planches. À côté, **des étagères et des crochets où se range ce qui est fait**. Pas de panneau dehors.
+- **On regarde un dessin** : son coût s'affiche. On y fabrique soi-même, ou on choisit ce que l'habitant y fait. **Le carnet ne gagne que les bâtiments**, pas ce qui se fabrique dedans.
 - **Poser un plan ne change pas.** Avec un atelier du bâtisseur, quelqu'un tape au maillet pendant qu'on fait autre chose. Le premier bâtiment de chaque sorte reste à faire de nos mains.
 
 **L'argile** se voit au bord du ruisseau, sous la source : une terre rousse et lisse. On la ramasse à la main.
@@ -92,40 +109,40 @@ Trente-six personnes travaillent : quarante, moins nous, Pim, la petite sœur et
 
 | Lieu | Combien on en bâtit | Personnes | Ce qu'ils rapportent par jour *(réglage)* |
 | --- | --- | --- | --- |
-| Coupe | 2 | 4 | 80 rondins, ou leur équivalent en planches |
+| Coupe | 3 | 6 | 120 rondins, ou leur équivalent en planches |
 | Abri du pêcheur | 2 | 6 | 60 parts de poisson |
 | Potager | 2 | 4 | 16 parts de légumes |
 | Enclos | 1 | 1 | 8 parts de lait, avec quatre chèvres |
-| Carrière | 2 | 6 | 120 pierres |
+| Carrière | 2 | 6 | 180 pierres |
 | Four d'argile | 1 | 2 | 20 briques, jarres ou charbons |
-| Réserve commune | 1 | 4 | ils portent tout le reste |
-| Atelier du bâtisseur | 1 | 2 | une petite maison par jour |
+| Atelier du bâtisseur | 2 | 4 | deux maisons par jour, ou les étais et les rails |
 | Guetteur, cuisine | 1 de chaque | 2 | |
 | Mine, fonderie | 1 de chaque | 5 | le minerai et le fer, à la toute fin |
 
 - **Manger** : 84 parts rentrent, 40 sont mangées. La saison d'avance (200 parts) se remplit donc en cinq jours environ, moins si l'on commence avant d'être quarante, ou si l'on pêche aussi.
-- **Bâtir** : les neuf petites maisons et les trois ouvrages du fer demandent environ 500 pierres et 300 rondins, soit quatre ou cinq jours de travail du village.
+- **Bâtir** : les neuf maisons en pierre et les trois ouvrages du fer demandent environ 820 pierres et 430 rondins, soit quatre ou cinq jours de travail du village.
+- Ces chiffres comptent le temps de marche jusqu'à la réserve.
 - Le robot qui joue mesurera tout cela avant qu'on le montre.
 
 Deux outils nouveaux seulement, le filet et la bêche, taillés et assemblés sous nos yeux comme les autres.
 
-**Le porteur et le bâtisseur** sont ceux qui nous libèrent : on pose un plan, l'un apporte les matériaux en tas, l'autre tape.
+**Le bâtisseur** est celui qui nous libère : on pose un plan, il va chercher les matériaux à la réserve, les pose en tas, et tape.
 
 ## Ce qu'on bâtit
 
 | Ouvrage | À quoi il sert | Coût de départ |
 | --- | --- | --- |
-| **Petite maison** | quatre lits. Murs de pierre, toit de feuilles. Plusieurs formes pour la même recette : aucune rue de maisons jumelles | 30 pierres, 12 planches, 8 rondins, 10 feuilles |
+| **Maison en pierre** | **celle de l'âge 0, la même recette et le même modèle** *(Martin)*. Quatre lits. Pas de vitres : des ouvertures avec des volets, et la lueur du foyer. D'une maison à l'autre, seules changent la teinte de la pierre et de la paille, et ce qui traîne devant la porte | comme à l'âge 0 : 60 pierres, 20 planches, 12 rondins, 8 feuilles |
 | **Réserve commune** | le stock commun y passe tout entier : c'est le nouveau « meilleur endroit ». Quatre fois plus de place, tout se voit en tas | plus haut |
 | **Fumoir** | vingt poissons à la fois, contre cinq au séchoir, mais il brûle du bois | 20 planches, 20 pierres |
 | **Fontaine filtrante** | à la source : l'eau passe dans du sable et du charbon, elle devient saine pour tous | 30 pierres, 10 briques, 10 charbons |
-| **Chemin** | on y marche plus vite, les porteurs aussi | 1 pierre par pas |
+| **Chemin** | on y marche plus vite, et tous ceux qui portent aussi | 1 pierre par pas |
 | **Plateforme du grand arbre** | on voit toute l'île, et de là le filon. Un **guetteur** peut s'y installer : il souffle dans une conque quand un radeau approche | 15 planches, 6 cordes |
 | **Mine** | l'entrée du filon | 40 rondins, 30 planches, 10 cordes |
 | **Fonderie** | le haut fourneau d'argile et son soufflet de toile, taillé dans les voiles des épaves | 80 pierres, 60 briques, 20 rondins, 2 toiles |
 | **Forge** | l'ouvrage de l'âge | 150 pierres, 60 planches, 40 rondins, 20 briques |
 
-- **Une seule recette par besoin.** L'abri (un lit), la cabane (deux lits) et la maison en pierre restent, et leurs lits comptent. Pas de huttes : elles feraient double emploi avec la cabane.
+- **Une seule recette par besoin.** L'abri (un lit), la cabane (deux lits) et la maison en pierre restent, et leurs lits comptent. Ni huttes, ni petites maisons à part.
 - **Se gardent** : le poisson séché ou fumé, les noix de coco, les légumes **mis en jarre**. D'où l'intérêt du four.
 - **La toile** vient des voiles : on les décroche à la main sur chacune des trois épaves, deux par épave. Il en faut deux, il y en a six, et la fonderie démolie rend toujours les siennes.
 - **Rien n'arrive tout fait** : ni panier, ni sac, ni lanterne, ni clou, ni tôle. Une jarre dans la réserve sort de notre four.
@@ -167,7 +184,7 @@ Une souche se replante, d'un geste. Là où l'on a tout coupé sans replanter, l
 | --- | --- | --- |
 | 0 à 10 min | Basile est là. Il compte tout, et dit que la mer portait d'autres gens. La page de la forge s'ouvre | 3 |
 | 10 à 25 min | la forêt s'ouvre sur la clairière ; la coupe, la première personne au travail | 3 |
-| 25 à 45 min | Joss, puis Salomé et Pim ; le filet, le fumoir, le potager ; la carrière et les premières petites maisons | 8 |
+| 25 à 45 min | Joss, puis Salomé et Pim ; le filet, le fumoir, le potager ; la carrière et les premières maisons en pierre | 8 |
 | 45 à 60 min | la famille ; le four, la réserve commune ; le premier radeau | 12 à 18 |
 | 60 à 75 min | le bâtisseur prend le relais ; la fontaine, les chèvres, le chemin ; le grand arbre et le filon | 18 à 40 |
 | 75 à 90 min | la mine, la fonderie, la forge ; la première hache de fer, la fête | 40 |
@@ -195,4 +212,4 @@ Le métier donné en parlant, le menu sur les bâtiments, la famine dont on sort
 
 ## Ce que l'histoire déjà écrite doit changer
 
-`words_age1.py` (23 décembre) reste la base : les personnages et leurs répliques conviennent. À reprendre : les huttes deviennent des petites maisons ; la liste d'objectifs et la leçon donnée à Basile disparaissent ; Basile parle de la fumée derrière la forêt ; la forge remplace le cercle de pierres comme fin de l'âge ; Tiago est boulanger sans blé, il cuisine en attendant ; Pim a de la fièvre.
+`words_age1.py` (23 décembre) reste la base : les personnages et leurs répliques conviennent. À reprendre : les huttes deviennent des maisons en pierre ; la liste d'objectifs et la leçon donnée à Basile disparaissent ; Basile parle de la fumée derrière la forêt ; la forge remplace le cercle de pierres comme fin de l'âge ; Tiago est boulanger sans blé, il cuisine en attendant ; Pim a de la fièvre.

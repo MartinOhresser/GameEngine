@@ -57,6 +57,11 @@ Poids divisés, puis limite montée à 50 kg ; cabane bien plus chère ; deux fo
 20. **Une règle suit la réalité du lieu, pas l'uniformité.** Il a demandé une personne par lieu, puis l'a retirée en pensant à la mine et à la forge : le bon nombre dépend de ce qu'on y fait. Et tout le monde doit avoir quelque chose à faire.
 21. **Un choix qui ferme la suite est empêché, et expliqué** : on ne tue pas l'une des deux dernières chèvres, et le jeu dit pourquoi.
 
+22. **On réutilise ce qui existe avant d'inventer.** « Pourquoi ne pas réutiliser la maison en pierre de l'âge 0 ? » Un modèle ou une recette de plus doit se justifier.
+23. **L'économie se voit marcher.** Les habitants portent pour de vrai, de l'endroit où l'on produit à la réserve, et de la réserve à l'endroit où l'on fabrique. Rien ne se déplace tout seul, aucun transport n'est caché.
+24. **Ce qui est produit est rangé là où on le fabrique**, visible, sur les murs.
+25. **Le beau ne doit pas faire ramer le jeu** : il l'a rappelé en acceptant de nouveaux arbres.
+
 ## Là où il change d'avis
 
 - L'inventaire : demandé le 24, réduit puis supprimé le 28. Manger seulement au camp : demandé le 28, retiré le 29 après une partie où il avait faim, les mains pleines de noix de coco. La marmite : complétée, puis retirée dans le même message.
