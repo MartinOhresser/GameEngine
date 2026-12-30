@@ -1000,7 +1000,7 @@ struct Upgrade {
 
 TEST_CASE("build3d: a plan with on goes only on a built Site that has room for it") {
     Upgrade up;
-    build3d::Builder& builder = up.yard.scene.builder();
+    const build3d::Builder& builder = up.yard.scene.builder();
     up.yard.scene.tap("open");
     CHECK(builder.valid);
     CHECK(near(builder.z, -3.0F)); // on the site, not on the ground pointed at
@@ -1024,7 +1024,7 @@ TEST_CASE("build3d: a plan with on goes only on a built Site that has room for i
 
 TEST_CASE("build3d: a plan with on finds nothing where no Mount of its kind is") {
     Upgrade up;
-    build3d::Builder& builder = up.yard.scene.builder();
+    const build3d::Builder& builder = up.yard.scene.builder();
     up.place().kind = hearth + 1U;
     up.yard.scene.tap("open");
     CHECK(builder.why == 7U);

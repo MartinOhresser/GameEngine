@@ -176,6 +176,13 @@ std::string save_path_of(const Arguments& arguments, const std::string& game_nam
     return directory.empty() ? std::string() : directory + "save.txt";
 }
 
+/// Where the saved game is. A scenario leaves that of the player alone: it only takes up the one
+/// beside --save.
+std::string saved_game_of(const Arguments& arguments, const std::string& save_path) {
+    return arguments.scenario.empty() || !arguments.save.empty() ? beside(save_path, "world.sav")
+                                                                 : std::string();
+}
+
 } // namespace
 
 int run_geplay(const std::vector<std::string>& args, std::span<const game::ModuleEntry> modules,
@@ -203,10 +210,7 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     play.window_height = arguments.window_height;
     play.save_path = save_path_of(arguments, loaded.game.manifest.name);
     play.settings_path = beside(play.save_path, "settings.txt");
-    // A scenario leaves the saved game of the player alone: it only takes up the one beside --save.
-    if (arguments.scenario.empty() || !arguments.save.empty()) {
-        play.saved_game_path = beside(play.save_path, "world.sav");
-    }
+    play.saved_game_path = saved_game_of(arguments, play.save_path);
     play.stats = arguments.stats ? &out : nullptr;
     const auto [width, height] = window_size_of(loaded, play);
 

@@ -404,7 +404,7 @@ TEST_CASE("recipes: a category of many recipes is turned leaf by leaf") {
     third.state = 1;
     const Entity rod = scene.spawn(third);
     scene.book().places = 2;
-    recipes::Slot first;
+    const recipes::Slot first;
     const Entity place = scene.spawn(first);
     recipes::Slot second;
     second.index = 1;

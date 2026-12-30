@@ -1,4 +1,4 @@
-// A coconut opened, a gourd, a rod, and two fish browned on the spit.
+// A coconut opened, a gourd, a rod, and two fish browned on the spit: one is eaten, the other kept by whoever is no longer hungry.
 // Written by tools/play.py, which played it.
 {
   "schema_version": 1,
@@ -966,7 +966,7 @@
     {"tick": 10994, "action": "act", "value": 0}
   ],
   "expect": [
-    {"at": 11034, "check": "eaten.rules.Number.value == 2"},
+    {"at": 11034, "check": "eaten.rules.Number.value == 1"},
     {"at": 11034, "check": "has_gourd.toggle.Toggle.on == true"}
   ]
 }

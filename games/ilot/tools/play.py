@@ -1257,8 +1257,8 @@ def the_first_morning(gerun):
 
 
 def the_first_noon(gerun):
-    p = plays(Player(gerun, "the_first_noon", "A coconut opened, a gourd, a rod, and two fish browned on the spit."), dines)
-    return p.then("eaten.rules.Number.value == 2").then("has_gourd.toggle.Toggle.on == true").written()
+    p = plays(Player(gerun, "the_first_noon", "A coconut opened, a gourd, a rod, and two fish browned on the spit: one is eaten, the other kept by whoever is no longer hungry."), dines)
+    return p.then("eaten.rules.Number.value == 1").then("has_gourd.toggle.Toggle.on == true").written()
 
 
 def the_first_days(gerun):

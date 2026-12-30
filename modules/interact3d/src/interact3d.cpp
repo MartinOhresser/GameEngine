@@ -133,7 +133,7 @@ std::optional<float> taken_by_a_use(ecs::World& world, ecs::Entity target, const
         return usable.value;
     }
     const double room = number_needed(world, target, usable) + slack;
-    const double each = static_cast<double>(usable.needs);
+    const auto each = static_cast<double>(usable.needs);
     if (!usable.needs_each) {
         return room >= each ? std::optional{usable.value} : std::nullopt;
     }
