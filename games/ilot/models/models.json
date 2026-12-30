@@ -10237,6 +10237,295 @@
    ]
   },
   {
+   "name": "arbre_rond",
+   "about": "A broad leaved tree of the forest, about 6 m: a stout trunk, a round crown of four or five masses.",
+   "tags": [
+    "foret",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbre_rond_a.glb",
+       "triangles": 392
+      },
+      {
+       "file": "arbre_rond_a.lod1.glb",
+       "triangles": 139
+      },
+      {
+       "file": "arbre_rond_a.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -2.881,
+      -0.8,
+      -2.636
+     ],
+     "max": [
+      2.3,
+      6.555,
+      2.332
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbre_rond_b.glb",
+       "triangles": 475
+      },
+      {
+       "file": "arbre_rond_b.lod1.glb",
+       "triangles": 171
+      },
+      {
+       "file": "arbre_rond_b.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -3.125,
+      -0.8,
+      -2.754
+     ],
+     "max": [
+      2.687,
+      6.147,
+      3.308
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbre_rond_c.glb",
+       "triangles": 404
+      },
+      {
+       "file": "arbre_rond_c.lod1.glb",
+       "triangles": 142
+      },
+      {
+       "file": "arbre_rond_c.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -2.891,
+      -0.8,
+      -1.83
+     ],
+     "max": [
+      1.806,
+      6.699,
+      2.693
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "arbre_parasol",
+   "about": "A spreading tree, about 6 m and wider than tall: wide flat masses in two storeys, on boughs one sees.",
+   "tags": [
+    "foret",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbre_parasol_a.glb",
+       "triangles": 513
+      },
+      {
+       "file": "arbre_parasol_a.lod1.glb",
+       "triangles": 175
+      },
+      {
+       "file": "arbre_parasol_a.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -2.493,
+      -0.8,
+      -2.682
+     ],
+     "max": [
+      3.247,
+      6.142,
+      3.717
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbre_parasol_b.glb",
+       "triangles": 515
+      },
+      {
+       "file": "arbre_parasol_b.lod1.glb",
+       "triangles": 176
+      },
+      {
+       "file": "arbre_parasol_b.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -3.192,
+      -0.8,
+      -2.88
+     ],
+     "max": [
+      1.874,
+      6.173,
+      2.992
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "arbre_haut",
+   "about": "A tall tree that stands out of the others, about 9 m: a long bare trunk, a small crown of three masses piled up.",
+   "tags": [
+    "foret",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbre_haut.glb",
+       "triangles": 293
+      },
+      {
+       "file": "arbre_haut.lod1.glb",
+       "triangles": 108
+      },
+      {
+       "file": "arbre_haut.lod2.glb",
+       "triangles": 42
+      }
+     ],
+     "min": [
+      -1.559,
+      -0.8,
+      -2.379
+     ],
+     "max": [
+      2.182,
+      8.734,
+      1.187
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "arbuste",
+   "about": "A bush of the forest, as wide as a man is tall: a heap of small masses, for it not to be taken for a rock from near.",
+   "tags": [
+    "foret",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbuste_a.glb",
+       "triangles": 279
+      },
+      {
+       "file": "arbuste_a.lod1.glb",
+       "triangles": 80
+      },
+      {
+       "file": "arbuste_a.lod2.glb",
+       "triangles": 36
+      }
+     ],
+     "min": [
+      -0.946,
+      -0.056,
+      -0.908
+     ],
+     "max": [
+      1.006,
+      1.028,
+      0.83
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbuste_b.glb",
+       "triangles": 281
+      },
+      {
+       "file": "arbuste_b.lod1.glb",
+       "triangles": 80
+      },
+      {
+       "file": "arbuste_b.lod2.glb",
+       "triangles": 36
+      }
+     ],
+     "min": [
+      -1.026,
+      0.007,
+      -0.942
+     ],
+     "max": [
+      0.89,
+      1.075,
+      0.951
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "arbre_souche",
+   "about": "What is left of a felled tree of the forest: its foot as wide as it was, the pale cut, a splinter.",
+   "tags": [
+    "foret",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbre_souche.glb",
+       "triangles": 184
+      },
+      {
+       "file": "arbre_souche.lod1.glb",
+       "triangles": 36
+      }
+     ],
+     "min": [
+      -0.395,
+      -0.8,
+      -0.365
+     ],
+     "max": [
+      0.395,
+      0.512,
+      0.405
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "habitant",
    "about": "An islander: one skeleton, six looks (skin, hair, clothes, skirt or trousers, hat, beard).",
    "tags": [

@@ -42,9 +42,9 @@ Tout est en JSON, écrit par des scripts ; aucun C++ n'est propre au jeu.
 | `atmosphere.py` | ce qu'on entend et ce qui bouge autour de l'histoire : l'orage, les pas selon le sol, les oiseaux, la source et la marmite, l'épave, les chantiers |
 | `play.py` | les scénarios, écrits par un robot qui joue (voir plus bas) |
 
-L'île est dans `games/ilot/tools/land.py` : l'anse de `games/ile3d`, au bout d'une île bien plus grande, avec trois îles voisines à portée de pont. Sa jungle et son ciel viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier.
+L'île est dans `games/ilot/tools/land.py` : l'anse de `games/ile3d`, au bout d'une île bien plus grande, avec trois îles voisines à portée de pont. Son ciel et ce qui y pousse viennent de `games/ile3d` ; `make_game.py` les reprend au lieu de les copier. Ses arbres et ses buissons sont à elle (`tools/models/trees.py`) : un tronc qu'on peut frapper, une couronne de quelques masses rondes, et la même silhouette de loin. Il y en a des milliers à l'image, comptés encore trois fois pour les ombres : chaque triangle compte.
 
-L'anse est d'abord fermée par ce qu'on voit : deux falaises qui finissent dans la mer, les récifs, et derrière la colline une forêt trop dense. Cette forêt est en quatre zones, chacune avec son nom (`thicket_north`, `thicket_west`, `thicket_hill`, `thicket_south`). Un `scatter3d.Clearing` qui vise une zone y ouvre un passage ; retirer la zone l'ouvre en entier.
+L'anse est d'abord fermée par ce qu'on voit : deux falaises qui finissent dans la mer, les récifs, et derrière la colline une forêt trop dense. Cette forêt est en quatre zones, chacune avec son nom (`thicket_north`, `thicket_west`, `thicket_hill`, `thicket_south`). Un `scatter3d.Clearing` qui vise une zone y ouvre un passage ; retirer la zone l'ouvre en entier. Les buissons entre les troncs sont semés à part (`thicket_west_low`…) : ils n'arrêtent personne, et s'enlèvent avec leur zone.
 
 ### Les faits et la liste
 

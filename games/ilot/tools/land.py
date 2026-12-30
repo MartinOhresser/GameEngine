@@ -161,7 +161,11 @@ def palms(x, z, h):
 OLD = isle.SIZE                     # what make_island.py sows stays where it sows it: over its own square,
 NEAR = 14.0                         # and no further than this many metres out of the bay
 THICKETS = {"thicket_north": (0.0, 0.27), "thicket_west": (0.27, 0.52), "thicket_hill": (0.52, 0.74), "thicket_south": (0.74, 1.0)}
-JUNGLE = {"jungle_a": 4, "jungle_b": 2, "jungle_c": 3, "jungle_d": 1}
+# The trees of the forest (tools/models/trees.py): model, share, and what of it stops a body (radius, height), its trunk.
+TREES = {"arbre_rond_a": 3, "arbre_rond_b": 3, "arbre_rond_c": 1.5, "arbre_parasol_a": 1.2, "arbre_parasol_b": 1, "arbre_haut": 1.4}
+TRUNK = {"radius": 0.34, "height": 3.6}
+THICK_TRUNK = {"radius": 1.1, "height": 9.0}    # in the jungle that closes the bay
+BUSHES = {"arbuste_a": 1.5, "arbuste_b": 1.3}
 
 
 def square(centre, size, step, deep=None):
@@ -218,6 +222,33 @@ def make():
 GRIDS = ("heights", "forest", "palms", "forest_beyond", "palms_beyond", "crest", "wild", "beyond", *THICKETS)
 
 
+def choices(scatter, models, **more):
+    return [{"components": {"scatter3d.Choice": {"scatter": scatter, "model": model, "weight": weight} | more}} for model, weight in models.items()]
+
+
+def regrown(sown):
+    """What make_island.py sows, with the trees and the bushes of this island in the place of its own."""
+    made, done = [], set()
+    for one in sown:
+        choice = one["components"].get("scatter3d.Choice")
+        kind = next((kind for kind in ("jungle", "bush") if choice and choice["model"].startswith(kind)), None)
+        if kind is None:
+            made.append(one)
+        elif (kind, choice["scatter"]) not in done:
+            done.add((kind, choice["scatter"]))
+            steep = choice["scatter"].endswith("_steep")
+            made += choices(choice["scatter"], TREES, **({} if steep else TRUNK)) if kind == "jungle" else choices(choice["scatter"], BUSHES)
+        if one.get("name", "").startswith("forest"):
+            one["components"]["scatter3d.Scatter"]["offset"] = -0.05
+        if one.get("name") == "undergrowth":
+            one["components"]["scatter3d.Scatter"]["reach"] = 110
+        if one.get("name") == "great_ferns":
+            one["components"]["scatter3d.Scatter"].update(scale_low=1.2, scale_high=2.0, reach=140)
+            # (round bushes among them: some of these ferns were as wide as a house)
+            made += choices("great_ferns", {name: 0.8 * share for name, share in BUSHES.items()})
+    return made
+
+
 def nature():
     """What make_island.py sows, over the land that is there now; then the same further away, and what closes the bay."""
     made = []
@@ -232,12 +263,13 @@ def nature():
         if one.get("name") in ("great_ferns", "undergrowth"):
             parts["scatter3d.Scatter"]["grid"] = "wild"     # every plant counts: none where nobody goes yet
         made.append(one)
+    made = regrown(made)
     wide = {"width": WIDE, "depth": DEEP, "at": CENTRE}
     palm = {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}
     rocks = {"rocher_grand_a": 1, "rocher_grand_b": 1, "rocher_grand_c": 1}
     small = {"rocher_a": 2, "rocher_b": 2, "rocher_c": 2, "rocher_d": 2}
     made += [
-        *isle.sow("forest_beyond", JUNGLE, grid="forest_beyond", spacing=7.0, jitter=0.9, scale_low=1.6, scale_high=2.5, offset=0.3,
+        *isle.sow("forest_beyond", TREES, grid="forest_beyond", spacing=7.6, jitter=0.9, scale_low=1.5, scale_high=2.4, offset=-0.9,
                   vary=0.5, lod=40, seed=12, **wide),
         *isle.sow("palms_beyond", palm, grid="palms_beyond", spacing=11, jitter=1, density=0.6, scale_low=0.9, scale_high=1.5,
                   offset=-0.15, vary=0.5, lod=40, seed=13, **wide),
@@ -253,8 +285,11 @@ def nature():
     ]
     for i, (name, share) in enumerate(THICKETS.items()):
         centre, size = box_of(share)
-        made += isle.sow(name, JUNGLE | {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid=name, at=centre, width=size,
-                         depth=size, spacing=2.6, jitter=0.35, scale_low=1.1, scale_high=1.6, offset=0.1, vary=0.6, lod=40, seed=70 + i)
+        made += isle.sow(name, TREES | {"palmier_a": 1, "palmier_b": 1, "palmier_d": 1}, grid=name, at=centre, width=size,
+                         depth=size, spacing=2.6, jitter=0.35, scale_low=1.0, scale_high=1.4, offset=-0.05, vary=0.6, lod=40, seed=70 + i)
+        # What one sees between the trunks: bushes, that stop nobody by themselves. Whoever opens a way takes them away too.
+        made += isle.sow(f"{name}_low", BUSHES | {"undergrowth_a": 0.6, "undergrowth_b": 0.6}, grid=name, at=centre, width=size, depth=size, spacing=1.9,
+                         jitter=1, density=0.7, scale_low=1.0, scale_high=1.8, offset=-0.1, vary=0.8, reach=70, lod=25, seed=80 + i)
     # No boulder hangs from the walls of the spurs.
     for ax, az, bx, bz in [(*a, *b) for line in (NORTH, SOUTH) for a, b in zip(line, line[1:])]:
         made += [isle.clearing((round((ax + bx) / 2, 1), round((az + bz) / 2, 1)), 19, scatter=rocks_of)
@@ -265,8 +300,9 @@ def nature():
             del one["components"]["scatter3d.Scatter"]["grid"]
         choice = one["components"].get("scatter3d.Choice", {})
         if choice.get("scatter") in THICKETS:
-            # Solid up to its leaves, or the eye would be among them; and from the slope above one would jump on a lower one, and over.
-            choice |= {"radius": 1.0 if "palm" in choice["model"] else 2.5, "height": 9.0}
+            # Wider than its trunk, for nobody to go between two of them, yet near enough for a hatchet to reach it; and tall, or from the
+            # slope above one would jump on a lower one, and over.
+            choice |= THICK_TRUNK
     return made
 
 
