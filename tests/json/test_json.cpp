@@ -67,9 +67,10 @@ TEST_CASE("json: arrays and objects keep their order") {
 TEST_CASE("json: errors say where and why") {
     const auto result = parse("{\n  \"a\": 1,\n  \"b\": ?\n}");
     REQUIRE(result.error.has_value());
-    CHECK(result.error->line == 3U);
-    CHECK(result.error->column == 8U);
-    CHECK(result.error->to_string().find("3:8") == 0U);
+    const auto error = result.error.value_or(ge::json::ParseError{});
+    CHECK(error.line == 3U);
+    CHECK(error.column == 8U);
+    CHECK(error.to_string().find("3:8") == 0U);
 }
 
 TEST_CASE("json: strict about the grammar") {
@@ -200,8 +201,9 @@ TEST_CASE("json: relaxed files allow comments and trailing commas") {
 TEST_CASE("json: relaxed comment errors and strict mode") {
     const auto unterminated = parse("1 /* never closed", ge::json::relaxed);
     REQUIRE(unterminated.error.has_value());
-    CHECK(unterminated.error->message == "unterminated comment");
-    CHECK(unterminated.error->column == 3U);
+    const auto error = unterminated.error.value_or(ge::json::ParseError{});
+    CHECK(error.message == "unterminated comment");
+    CHECK(error.column == 3U);
     const auto lone_slash = parse("[1 / 2]", ge::json::relaxed);
     CHECK(lone_slash.error.has_value());
     CHECK(parse("// only a comment", ge::json::relaxed).error.has_value());
