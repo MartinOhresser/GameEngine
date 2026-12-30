@@ -595,6 +595,7 @@
     "scenarios/a_tree_is_felled_on_a_phone.json",
     "scenarios/a_wreck_is_taken_apart.json",
     "scenarios/bakery_bakes.json",
+    "scenarios/bakery_bakes_and_hangs.json",
     "scenarios/bakery_dries.json",
     "scenarios/bakery_is_taken_apart.json",
     "scenarios/hands_crafts.json",

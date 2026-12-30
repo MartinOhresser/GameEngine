@@ -9,7 +9,9 @@ A scenario does not wait twenty minutes: the action parch, bound to nothing, lea
 import math
 
 import needs
-from play import FOOT, SHORE, all_of, amount, boards, burns, fishes, picks
+from gamekit.deeds import amount, boards
+from gamekit.robot import all_of
+from play import FOOT, SHORE, burns, fishes, picks
 from play_cases import AMOUNT, ON, comes_back, faints, starts
 
 THIRST, SACK = f"thirst.{AMOUNT}", "sack.reserve.Stash.held"

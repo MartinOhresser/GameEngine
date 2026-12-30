@@ -116,6 +116,13 @@ Sept fichiers donnent les pièces d'un jeu à la première personne où l'on man
 | `copies.py` | `Family` : le même bâtiment en plusieurs exemplaires, chacun avec ses nombres et ses drapeaux |
 | `workers.py` | `board` (où l'on marche), `post` (un poste de travail), `led_by`, `body` et `moves` (quelqu'un qu'on voit aller, travailler, rapporter) |
 
+Pour **écrire les scénarios** d'un tel jeu, deux fichiers jouent à la place d'un joueur et notent ce qu'ils ont fait (voir [TESTING.md](TESTING.md)) :
+
+| Fichier | Ce qu'il donne |
+| --- | --- |
+| `robot.py` | `Robot` : regarder, marcher en contournant, viser, presser, attendre qu'un nombre soit bon, vérifier, écrire le scénario ; `leaves` et `since` : reprendre une longue partie là où une autre l'a laissée ; `Relief` : la hauteur du sol |
+| `deeds.py` | `Doer` et les gestes sur les pièces ci-dessus : `there`, `tool`, `in_hand`, `strikes`, `Notebook` et `crafts`, `places_it`, `brings`, `assembles`, `talks`, `meets`, `catches`, `boards`, `rows` |
+
 ```python
 GOODS, HOLDING = Stocks({"stone": 4, "wood": 6}), Holding("eye", "player", "carried")
 prefabs = [GOODS.carried(20, tools=["axe"]), GOODS.stores(wears=lambda kind: (workers.wanted((0, 0)),)), workers.body("mason", "mason_model")]

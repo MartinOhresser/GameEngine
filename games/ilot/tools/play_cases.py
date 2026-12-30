@@ -9,8 +9,9 @@ there in the same way."""
 
 import sys
 
-from play import (FOOT, HULL, Player, all_of, amount, boards, clicks, crafts, fetches, ground, in_hand, lays_log, makes, meets, off_the_page, picks, rows, rows_home,
-                  saws_log, stored, stores_are, strikes, there, tool, turns_to)
+from play import (FOOT, HULL, Player, fetches, ground, lays_log, makes, meets, picks, rows_home, saws_log, stores_are)
+from gamekit.deeds import amount, boards, clicks, crafts, in_hand, off_the_page, rows, stored, strikes, there, tool, turns_to
+from gamekit.robot import all_of
 
 HOUR, ON, AMOUNT = "turn.rules.Number.value", "toggle.Toggle.on", "reserve.Reserve.amount"
 CARRY, STATE = "maelle_way.jobs.Worker.carry", "maelle_way.jobs.Worker.state"

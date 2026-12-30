@@ -73,7 +73,7 @@ Les entités citées sont celles **nommées dans les scènes du jeu** ; la véri
 
 ### Écrire un scénario en jouant : `gerun --play`
 
-Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible à écrire tick par tick. `gerun JEU.json --play` laisse un autre programme jouer : il lit une commande par ligne sur l'entrée standard et répond une ligne, sans jamais relancer le jeu.
+Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible à écrire tick par tick. `gerun JEU.json --play` laisse un autre programme jouer : il lit une commande par ligne sur l'entrée standard et répond une ligne, sans jamais relancer le jeu. `--scene NOM` le fait commencer dans une autre scène que la première, comme la clé `scene` d'un scénario.
 
 | Commande | Effet |
 | --- | --- |
@@ -83,7 +83,7 @@ Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible �
 | `keep FICHIER` | écrit dans ce fichier la partie que le jeu a sauvée |
 | `take FICHIER` | la partie sauvée est désormais celle de ce fichier |
 
-Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play` ; `keep FICHIER` l'écrit et `take FICHIER` la donne à une autre partie, qui la reprend par le « Continuer » du jeu : de quoi essayer la fin d'un long jeu sans tout rejouer. Modèle : `games/ilot/tools/play.py`, un robot qui regarde, marche, vise et écrit le scénario de ce qu'il a fait.
+Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play` ; `keep FICHIER` l'écrit et `take FICHIER` la donne à une autre partie, qui la reprend par le « Continuer » du jeu : de quoi essayer la fin d'un long jeu sans tout rejouer. **Ne pas réécrire ce programme** : `tools/gamekit/robot.py` est un joueur à la première personne qui regarde, marche, vise, attend et écrit le scénario de ce qu'il a fait ; `tools/gamekit/deeds.py` sait se servir des pièces de `gamekit` (ramasser, tenir, ouvrir le carnet, bâtir, parler, ramer, pêcher). Exemples : `games/gestes3d/tools/play_yards.py` (le plus court), `games/ilot/tools/play.py` (une partie de trois quarts d'heure).
 
 ### L'empreinte : à manier avec précaution
 
