@@ -144,12 +144,13 @@ def brick_held(v):
 @kit.model("tas_jarres", variants=3, seed=7703, tags=TAGS + ("ressource",))
 def jar_heap(v):
     """Jars put by: a (two), b (five), c (ten, on two rows of boards)."""
+    from age1_village import jar            # here: the village builds with the things of this module
     g = v.gen
     m = Model("tas_jarres")
     spots = [(-0.22, 0, 0.0), (0.22, 0, 0.06), (0.0, 0, -0.38), (-0.45, 0, -0.34), (0.46, 0, -0.3), (-0.65, 0, 0.05),
              (0.66, 0, 0.1), (-0.25, 0, -0.74), (0.22, 0, -0.72), (0.02, 0, 0.42)]
     for k, (x, y, z) in enumerate(spots[:(2, 5, 10)[v.index]]):
-        put(m.root, pot(g, 0 if k % 4 != 3 else 1, g.uniform(0.85, 1.15)), T.translate(x, y, z))
+        put(m.root, jar(g, g.uniform(0.85, 1.15)), T.translate(x, y, z))
     return m.rest()
 
 
@@ -168,7 +169,8 @@ def brick_heap(v):
                     at = T.compose(T.translate(offset * 1.0, 0.0375 + layer * 0.078, j * 0.118), T.rotate_y(math.pi / 2))
                 else:
                     at = T.translate(j * 0.118, 0.0375 + layer * 0.078, offset)
-                bricks.append(brick(g).moved(0, -0.0375, 0).transformed(at))
+                plain = pieces.box(0.23, 0.075, 0.11).jittered(0.003, g).shaded(g, 0.22)     # no bevel: there are many
+                bricks.append(plain.moved(0, -0.0375, 0).transformed(at))
     m.add(merge(*bricks), TERRE_CUITE)
     return m.rest()
 
@@ -223,17 +225,18 @@ def iron_axe_view(v):
 
 
 # -------------------------------------------------------------------------------------------------- sail cloth
-def cloth_roll(g, length: float = 0.62, radius: float = 0.095) -> list:
+def cloth_roll(g, length: float = 0.62, radius: float = 0.095, sides: int = 14) -> list:
     """A length of sail cloth rolled up along x and tied twice, lying on y = 0."""
     body = pieces.lathe([(0.0, 0.0), (radius * 0.9, 0.0), (radius, 0.03), (radius * 0.96, length / 2), (radius, length - 0.03),
-                         (radius * 0.9, length), (0.0, length)], 14)
+                         (radius * 0.9, length), (0.0, length)], sides)
     body = body.at(T.translate(length / 2, radius, 0), T.rotate_z(math.pi / 2)).shaded(g, 0.07)
     turns = []
     for x in (-length / 2 - 0.002, length / 2 + 0.002):
-        turns += [pieces.torus(radius * f, 0.006, 14, 4).at(T.translate(x, radius, 0), T.rotate_z(math.pi / 2)) for f in (0.36, 0.68)]
+        turns += [pieces.torus(radius * f, 0.006, sides, 3).at(T.translate(x, radius, 0), T.rotate_z(math.pi / 2))
+                  for f in ((0.36, 0.68) if sides > 10 else (0.55,))]
     edge = pieces.hull([(x, radius + dy, z) for x in (-length / 2 + 0.01, length / 2 - 0.01)
                         for dy, z in ((-0.035, radius + 0.004), (-0.09, radius + 0.035), (-0.072, radius + 0.004))])
-    ties = [pieces.torus(radius + 0.006, 0.012, 14, 5).at(T.translate(x, radius, 0), T.rotate_z(math.pi / 2))
+    ties = [pieces.torus(radius + 0.006, 0.012, sides, 5 if sides > 10 else 3).at(T.translate(x, radius, 0), T.rotate_z(math.pi / 2))
             for x in (-length * 0.27, length * 0.27)]
     return [(merge(body, edge), TOILE_ROULEE), (merge(*turns).painted((0.7, 0.68, 0.62)), TOILE_ROULEE),
             (merge(*ties).shaded(g, 0.12), CORDE)]
@@ -255,5 +258,5 @@ def sail_cloth_heap(v):
     m = Model("tas_toiles_voile")
     spots = ((0.0, 0.0), (0.21, 0.0), (-0.21, 0.0), (0.105, 0.165), (-0.105, 0.165), (0.0, 0.33))
     for z, y in spots[:(1, 3, 6)[v.index]]:
-        put(m.root, cloth_roll(g, g.uniform(0.56, 0.68)), T.translate(g.uniform(-0.03, 0.03), y, z))
+        put(m.root, cloth_roll(g, g.uniform(0.56, 0.68), sides=6), T.translate(g.uniform(-0.03, 0.03), y, z))
     return m.rest()

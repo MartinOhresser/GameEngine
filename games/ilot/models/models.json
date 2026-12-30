@@ -6195,15 +6195,15 @@
      "files": [
       {
        "file": "fumoir.glb",
-       "triangles": 10690
+       "triangles": 14906
       },
       {
        "file": "fumoir.lod1.glb",
-       "triangles": 5726
+       "triangles": 8374
       }
      ],
      "min": [
-      -1.873,
+      -5.094,
       -0.03,
       -1.47
      ],
@@ -6214,7 +6214,13 @@
      ],
      "sockets": [
       "fumee",
-      "porte"
+      "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6"
      ]
     }
    ]
@@ -6232,21 +6238,21 @@
      "files": [
       {
        "file": "four_argile.glb",
-       "triangles": 5146
+       "triangles": 10330
       },
       {
        "file": "four_argile.lod1.glb",
-       "triangles": 4598
+       "triangles": 7766
       }
      ],
      "min": [
-      -1.813,
+      -2.311,
       -0.04,
-      -1.078
+      -2.526
      ],
      "max": [
-      1.76,
-      1.728,
+      2.316,
+      2.65,
       1.216
      ],
      "sockets": [
@@ -6255,6 +6261,12 @@
       "place_2",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas"
      ]
     }
@@ -6405,23 +6417,29 @@
      "files": [
       {
        "file": "potager.glb",
-       "triangles": 7302
+       "triangles": 11650
       }
      ],
      "min": [
       -2.14,
       -0.02,
-      -1.338
+      -2.626
      ],
      "max": [
-      2.064,
-      1.323,
+      2.071,
+      2.65,
       1.345
      ],
      "sockets": [
       "place_1",
       "place_2",
       "place_joueur",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -6537,21 +6555,21 @@
      "files": [
       {
        "file": "enclos.glb",
-       "triangles": 11278
+       "triangles": 15890
       },
       {
        "file": "enclos.lod1.glb",
-       "triangles": 3458
+       "triangles": 6278
       }
      ],
      "min": [
       -2.822,
       -0.04,
-      -2.216
+      -3.326
      ],
      "max": [
       2.678,
-      1.834,
+      2.65,
       3.269
      ],
      "sockets": [
@@ -6561,6 +6579,12 @@
       "place_1",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas"
      ]
     }
@@ -7562,11 +7586,11 @@
      "files": [
       {
        "file": "poste_bati.glb",
-       "triangles": 4884
+       "triangles": 6540
       },
       {
        "file": "poste_bati.lod1.glb",
-       "triangles": 4348
+       "triangles": 6004
       }
      ],
      "min": [
@@ -7583,6 +7607,12 @@
       "place_1",
       "place_2",
       "place_joueur",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "travail"
      ]
     }
@@ -7819,7 +7849,7 @@
   },
   {
    "name": "reserve_commune",
-   "about": "The hamlet's store: a long open shed under big leaves on a raised floor, its back planked. Put the\n    heaps ('tas_...') on 'socket_tas_1' to 'tas_3' (on the floor, 2 m apart) and 'tas_4' (outside).",
+   "about": "The village's store, its centre: a wide shed under big leaves, open in front, on a raised floor. Each\n    good has its own place, a socket named after its heap ('socket_tas_planches', 'socket_tas_vivres'...):\n    put the heap there, in the height (a, b, c) that says how much is left. 'socket_porte', 'socket_place_N'.",
    "tags": [
     "age1",
     "batiment",
@@ -7830,22 +7860,22 @@
      "files": [
       {
        "file": "reserve_commune.glb",
-       "triangles": 11784
+       "triangles": 11316
       },
       {
        "file": "reserve_commune.lod1.glb",
-       "triangles": 3472
+       "triangles": 4092
       }
      ],
      "min": [
-      -3.803,
-      -0.04,
-      -2.0
+      -5.431,
+      0.0,
+      -2.7
      ],
      "max": [
-      3.799,
-      3.705,
-      2.838
+      5.462,
+      4.005,
+      2.915
      ],
      "sockets": [
       "place_1",
@@ -7854,10 +7884,24 @@
       "place_4",
       "place_joueur",
       "porte",
-      "tas_1",
-      "tas_2",
-      "tas_3",
-      "tas_4"
+      "tas_argile",
+      "tas_bois",
+      "tas_briques",
+      "tas_charbon",
+      "tas_cordes",
+      "tas_etais",
+      "tas_feuilles",
+      "tas_grosses_pierres",
+      "tas_jarres",
+      "tas_lingots",
+      "tas_minerai",
+      "tas_pierres",
+      "tas_planches",
+      "tas_poisson",
+      "tas_rails",
+      "tas_rondins",
+      "tas_toiles_voile",
+      "tas_vivres"
      ]
     }
    ]
@@ -7883,14 +7927,14 @@
       }
      ],
      "min": [
-      -3.363,
+      -4.863,
       -0.002,
-      -1.84
+      -2.54
      ],
      "max": [
-      3.344,
+      4.844,
       0.552,
-      1.84
+      2.54
      ],
      "sockets": []
     },
@@ -7906,14 +7950,14 @@
       }
      ],
      "min": [
-      -3.3,
+      -4.8,
       -0.014,
-      -1.968
+      -2.664
      ],
      "max": [
-      4.403,
-      3.607,
-      2.715
+      5.903,
+      3.609,
+      3.415
      ],
      "sockets": []
     }
@@ -8065,7 +8109,7 @@
      "files": [
       {
        "file": "tas_vivres_a.glb",
-       "triangles": 746
+       "triangles": 266
       }
      ],
      "min": [
@@ -8074,9 +8118,9 @@
       -0.304
      ],
      "max": [
-      0.507,
-      0.577,
-      0.395
+      0.513,
+      0.575,
+      0.4
      ],
      "sockets": []
     },
@@ -8084,7 +8128,7 @@
      "files": [
       {
        "file": "tas_vivres_b.glb",
-       "triangles": 2102
+       "triangles": 902
       }
      ],
      "min": [
@@ -8093,9 +8137,9 @@
       -0.666
      ],
      "max": [
-      0.511,
+      0.506,
       0.627,
-      0.65
+      0.647
      ],
      "sockets": []
     },
@@ -8103,7 +8147,7 @@
      "files": [
       {
        "file": "tas_vivres_c.glb",
-       "triangles": 4578
+       "triangles": 1486
       }
      ],
      "min": [
@@ -8112,9 +8156,9 @@
       -0.666
      ],
      "max": [
-      1.07,
+      1.047,
       0.677,
-      0.899
+      0.891
      ],
      "sockets": []
     }
@@ -8200,11 +8244,11 @@
      "files": [
       {
        "file": "carriere.glb",
-       "triangles": 3184
+       "triangles": 7520
       },
       {
        "file": "carriere.lod1.glb",
-       "triangles": 2784
+       "triangles": 5328
       }
      ],
      "min": [
@@ -8213,7 +8257,7 @@
       -2.95
      ],
      "max": [
-      2.981,
+      6.623,
       2.76,
       1.056
      ],
@@ -8223,6 +8267,12 @@
       "place_3",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -8300,21 +8350,21 @@
      "files": [
       {
        "file": "poste_coupe.glb",
-       "triangles": 5484
+       "triangles": 11052
       },
       {
        "file": "poste_coupe.lod1.glb",
-       "triangles": 4980
+       "triangles": 8532
       }
      ],
      "min": [
-      -2.085,
+      -2.322,
       -0.023,
-      -1.704
+      -2.226
      ],
      "max": [
-      1.739,
-      1.157,
+      2.373,
+      2.65,
       1.504
      ],
      "sockets": [
@@ -8322,6 +8372,12 @@
       "place_2",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -8372,11 +8428,11 @@
      "files": [
       {
        "file": "abri_pecheur.glb",
-       "triangles": 7756
+       "triangles": 8776
       },
       {
        "file": "abri_pecheur.lod1.glb",
-       "triangles": 3678
+       "triangles": 4698
       }
      ],
      "min": [
@@ -8395,6 +8451,12 @@
       "place_3",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -9010,11 +9072,11 @@
      "files": [
       {
        "file": "mine_fer.glb",
-       "triangles": 6354
+       "triangles": 11562
       },
       {
        "file": "mine_fer.lod1.glb",
-       "triangles": 5812
+       "triangles": 9004
       }
      ],
      "min": [
@@ -9023,7 +9085,7 @@
       -3.65
      ],
      "max": [
-      4.234,
+      8.485,
       4.56,
       2.39
      ],
@@ -9033,6 +9095,12 @@
       "place_3",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -9134,17 +9202,17 @@
      "files": [
       {
        "file": "fonderie.glb",
-       "triangles": 8324
+       "triangles": 12236
       },
       {
        "file": "fonderie.lod1.glb",
-       "triangles": 3370
+       "triangles": 5602
       }
      ],
      "min": [
       -2.978,
       0.0,
-      -1.65
+      -2.726
      ],
      "max": [
       3.404,
@@ -9157,6 +9225,12 @@
       "place_2",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -9258,11 +9332,11 @@
      "files": [
       {
        "file": "forge.glb",
-       "triangles": 12686
+       "triangles": 13278
       },
       {
        "file": "forge.lod1.glb",
-       "triangles": 3378
+       "triangles": 3970
       }
      ],
      "min": [
@@ -9282,6 +9356,12 @@
       "place_2",
       "place_joueur",
       "porte",
+      "range_1",
+      "range_2",
+      "range_3",
+      "range_4",
+      "range_5",
+      "range_6",
       "tas",
       "travail"
      ]
@@ -9368,6 +9448,830 @@
      "sockets": [
       "fumee"
      ]
+    }
+   ]
+  },
+  {
+   "name": "charge_rondin",
+   "about": "A log carried across the arms. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_rondin.glb",
+       "triangles": 96
+      }
+     ],
+     "min": [
+      -0.583,
+      -0.088,
+      -0.083
+     ],
+     "max": [
+      0.583,
+      0.128,
+      0.13
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_planches",
+   "about": "Three boards carried across the arms. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_planches.glb",
+       "triangles": 132
+      }
+     ],
+     "min": [
+      -0.64,
+      0.02,
+      -0.045
+     ],
+     "max": [
+      0.63,
+      0.15,
+      0.158
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_pierres",
+   "about": "Two stones carried against the chest. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_pierres.glb",
+       "triangles": 50
+      }
+     ],
+     "min": [
+      -0.173,
+      -0.03,
+      -0.058
+     ],
+     "max": [
+      0.222,
+      0.341,
+      0.219
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_jarre",
+   "about": "A jar of clay carried by its belly. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_jarre.glb",
+       "triangles": 172
+      }
+     ],
+     "min": [
+      -0.235,
+      -0.08,
+      -0.113
+     ],
+     "max": [
+      0.245,
+      0.33,
+      0.373
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_poissons",
+   "about": "The catch, on a split board held level. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_poissons.glb",
+       "triangles": 264
+      }
+     ],
+     "min": [
+      -0.311,
+      0.07,
+      -0.112
+     ],
+     "max": [
+      0.331,
+      0.178,
+      0.288
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_briques",
+   "about": "A stack of bricks carried in the arms. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_briques.glb",
+       "triangles": 264
+      }
+     ],
+     "min": [
+      -0.228,
+      -0.114,
+      -0.039
+     ],
+     "max": [
+      0.229,
+      0.159,
+      0.099
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_feuilles",
+   "about": "An armful of palm leaves tied with a cord. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_feuilles.glb",
+       "triangles": 500
+      }
+     ],
+     "min": [
+      -0.515,
+      -0.023,
+      -0.17
+     ],
+     "max": [
+      0.422,
+      0.19,
+      0.315
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_etais",
+   "about": "Props for the mine, tied, carried across the arms. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_etais.glb",
+       "triangles": 312
+      }
+     ],
+     "min": [
+      -0.525,
+      -0.018,
+      -0.11
+     ],
+     "max": [
+      0.562,
+      0.23,
+      0.25
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_rails",
+   "about": "Two lengths of wooden rail carried across the arms. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_rails.glb",
+       "triangles": 176
+      }
+     ],
+     "min": [
+      -0.6,
+      0.02,
+      -0.15
+     ],
+     "max": [
+      0.6,
+      0.14,
+      0.31
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charge_charbon",
+   "about": "Charcoal carried in a wide dish of clay. Held at socket_charge.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charge_charbon.glb",
+       "triangles": 524
+      }
+     ],
+     "min": [
+      -0.29,
+      0.01,
+      -0.17
+     ],
+     "max": [
+      0.29,
+      0.206,
+      0.41
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "etai",
+   "about": "A small bundle of props, for a shelf.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etai.glb",
+       "triangles": 256
+      }
+     ],
+     "min": [
+      -0.25,
+      -0.008,
+      -0.18
+     ],
+     "max": [
+      0.287,
+      0.13,
+      0.18
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "rail_bois",
+   "about": "A short length of wooden rail on its sleepers, for a shelf.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rail_bois.glb",
+       "triangles": 176
+      }
+     ],
+     "min": [
+      -0.25,
+      0.0,
+      -0.23
+     ],
+     "max": [
+      0.25,
+      0.12,
+      0.23
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charbon",
+   "about": "A small heap of charcoal, for a shelf.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charbon.glb",
+       "triangles": 312
+      }
+     ],
+     "min": [
+      -0.143,
+      -0.01,
+      -0.203
+     ],
+     "max": [
+      0.178,
+      0.143,
+      0.19
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "viande",
+   "about": "A leg of goat: a (raw), b (smoked, it keeps). Held by the bone or laid on a shelf.",
+   "tags": [
+    "age1",
+    "ressource",
+    "elevage"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "viande_a.glb",
+       "triangles": 148
+      }
+     ],
+     "min": [
+      -0.213,
+      -0.004,
+      -0.095
+     ],
+     "max": [
+      0.239,
+      0.149,
+      0.096
+     ],
+     "sockets": [
+      "grip"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "viande_b.glb",
+       "triangles": 148
+      }
+     ],
+     "min": [
+      -0.222,
+      0.005,
+      -0.103
+     ],
+     "max": [
+      0.239,
+      0.16,
+      0.096
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lait",
+   "about": "A wide jar of clay full of goat's milk.",
+   "tags": [
+    "age1",
+    "ressource",
+    "elevage"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lait.glb",
+       "triangles": 172
+      }
+     ],
+     "min": [
+      -0.14,
+      0.0,
+      -0.133
+     ],
+     "max": [
+      0.14,
+      0.25,
+      0.133
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "wagonnet_bois",
+   "about": "The mine's wagon, all of wood: a box of boards on two axles and four wheels cut from a trunk, to run\n    on the wooden rails (0.76 m apart). socket_charge for what it carries, socket_grip where one pushes.",
+   "tags": [
+    "age1",
+    "meuble",
+    "mine"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "wagonnet_bois.glb",
+       "triangles": 832
+      },
+      {
+       "file": "wagonnet_bois.lod1.glb",
+       "triangles": 784
+      }
+     ],
+     "min": [
+      -0.45,
+      0.001,
+      -0.475
+     ],
+     "max": [
+      0.45,
+      0.742,
+      0.645
+     ],
+     "sockets": [
+      "charge",
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_etais",
+   "about": "Props for the mine in the store: a (small), b, c (large).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_etais_a.glb",
+       "triangles": 256
+      }
+     ],
+     "min": [
+      -0.443,
+      -0.008,
+      -0.18
+     ],
+     "max": [
+      0.444,
+      0.13,
+      0.18
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_etais_b.glb",
+       "triangles": 512
+      }
+     ],
+     "min": [
+      -0.422,
+      -0.008,
+      -0.18
+     ],
+     "max": [
+      0.474,
+      0.25,
+      0.22
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_etais_c.glb",
+       "triangles": 768
+      }
+     ],
+     "min": [
+      -0.443,
+      -0.008,
+      -0.18
+     ],
+     "max": [
+      0.483,
+      0.37,
+      0.22
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_rails",
+   "about": "Lengths of wooden rail in the store: a (small), b, c (large).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_rails_a.glb",
+       "triangles": 176
+      }
+     ],
+     "min": [
+      -0.566,
+      0.0,
+      -0.217
+     ],
+     "max": [
+      0.534,
+      0.12,
+      0.243
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rails_b.glb",
+       "triangles": 528
+      }
+     ],
+     "min": [
+      -0.585,
+      0.0,
+      -0.227
+     ],
+     "max": [
+      0.588,
+      0.37,
+      0.243
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_rails_c.glb",
+       "triangles": 880
+      }
+     ],
+     "min": [
+      -0.579,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.587,
+      0.62,
+      0.25
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_charbon",
+   "about": "Charcoal in the store: a (small), b, c (large).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_charbon_a.glb",
+       "triangles": 360
+      }
+     ],
+     "min": [
+      -0.226,
+      -0.01,
+      -0.262
+     ],
+     "max": [
+      0.17,
+      0.15,
+      0.174
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_charbon_b.glb",
+       "triangles": 660
+      }
+     ],
+     "min": [
+      -0.384,
+      -0.014,
+      -0.316
+     ],
+     "max": [
+      0.332,
+      0.151,
+      0.284
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_charbon_c.glb",
+       "triangles": 1080
+      }
+     ],
+     "min": [
+      -0.439,
+      -0.012,
+      -0.382
+     ],
+     "max": [
+      0.365,
+      0.155,
+      0.416
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_cordes",
+   "about": "Coils of rope in the store: a (small), b, c (large).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_cordes_a.glb",
+       "triangles": 360
+      }
+     ],
+     "min": [
+      -0.36,
+      0.006,
+      -0.184
+     ],
+     "max": [
+      0.382,
+      0.084,
+      0.234
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_cordes_b.glb",
+       "triangles": 720
+      }
+     ],
+     "min": [
+      -0.36,
+      0.006,
+      -0.404
+     ],
+     "max": [
+      0.382,
+      0.174,
+      0.234
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_cordes_c.glb",
+       "triangles": 1080
+      }
+     ],
+     "min": [
+      -0.36,
+      0.006,
+      -0.404
+     ],
+     "max": [
+      0.382,
+      0.264,
+      0.234
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "galerie",
+   "about": "The mine's gallery, one length after another: a (3 m of gallery: rock walls, two frames of props with\n    their lagging, wooden rails on sleepers; 'socket_suite' at its far end, where the next one starts; a torch\n    in node 'lumiere'), b (the face where the digging stands: rock with its veins of ore; set on the last\n    'socket_suite'). The gallery runs from z = 0 towards -z, 2.1 m wide and 2.1 m high inside.",
+   "tags": [
+    "age1",
+    "batiment",
+    "mine"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "galerie_a.glb",
+       "triangles": 2214
+      },
+      {
+       "file": "galerie_a.lod1.glb",
+       "triangles": 2166
+      }
+     ],
+     "min": [
+      -1.93,
+      -0.1,
+      -3.089
+     ],
+     "max": [
+      1.935,
+      2.845,
+      0.127
+     ],
+     "sockets": [
+      "suite"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "galerie_b.glb",
+       "triangles": 588
+      },
+      {
+       "file": "galerie_b.lod1.glb",
+       "triangles": 588
+      }
+     ],
+     "min": [
+      -1.8,
+      -0.1,
+      -0.77
+     ],
+     "max": [
+      1.8,
+      2.632,
+      0.559
+     ],
+     "sockets": []
     }
    ]
   },
@@ -9514,18 +10418,18 @@
      "files": [
       {
        "file": "tas_jarres_a.glb",
-       "triangles": 792
+       "triangles": 212
       }
      ],
      "min": [
-      -0.392,
+      -0.371,
       0.0,
-      -0.169
+      -0.158
      ],
      "max": [
-      0.429,
-      0.597,
-      0.266
+      0.424,
+      0.567,
+      0.261
      ],
      "sockets": []
     },
@@ -9533,18 +10437,18 @@
      "files": [
       {
        "file": "tas_jarres_b.glb",
-       "triangles": 1998
+       "triangles": 530
       }
      ],
      "min": [
-      -0.652,
+      -0.634,
       0.0,
-      -0.545
+      -0.55
      ],
      "max": [
-      0.66,
-      0.571,
-      0.237
+      0.663,
+      0.568,
+      0.262
      ],
      "sockets": []
     },
@@ -9552,18 +10456,18 @@
      "files": [
       {
        "file": "tas_jarres_c.glb",
-       "triangles": 3996
+       "triangles": 1060
       }
      ],
      "min": [
-      -0.85,
+      -0.824,
       0.0,
-      -0.93
+      -0.928
      ],
      "max": [
-      0.829,
-      0.608,
-      0.605
+      0.85,
+      0.563,
+      0.589
      ],
      "sockets": []
     }
@@ -9581,18 +10485,18 @@
      "files": [
       {
        "file": "tas_briques_a.glb",
-       "triangles": 440
+       "triangles": 120
       }
      ],
      "min": [
-      -0.232,
+      -0.235,
       0.0,
-      -0.232
+      -0.236
      ],
      "max": [
-      0.233,
-      0.162,
-      0.232
+      0.235,
+      0.157,
+      0.236
      ],
      "sockets": []
     },
@@ -9600,18 +10504,18 @@
      "files": [
       {
        "file": "tas_briques_b.glb",
-       "triangles": 1320
+       "triangles": 360
       }
      ],
      "min": [
-      -0.246,
+      -0.245,
       0.0,
-      -0.247
+      -0.245
      ],
      "max": [
-      0.247,
-      0.319,
-      0.247
+      0.245,
+      0.315,
+      0.245
      ],
      "sockets": []
     },
@@ -9619,18 +10523,18 @@
      "files": [
       {
        "file": "tas_briques_c.glb",
-       "triangles": 2552
+       "triangles": 696
       }
      ],
      "min": [
-      -0.309,
+      -0.308,
       0.0,
-      -0.308
+      -0.307
      ],
      "max": [
-      0.309,
-      0.475,
-      0.31
+      0.308,
+      0.471,
+      0.308
      ],
      "sockets": []
     }
@@ -9711,16 +10615,16 @@
      "files": [
       {
        "file": "toile_voile.glb",
-       "triangles": 876
+       "triangles": 764
       }
      ],
      "min": [
-      -0.318,
+      -0.317,
       -0.018,
       -0.11
      ],
      "max": [
-      0.318,
+      0.317,
       0.208,
       0.13
      ],
@@ -9742,16 +10646,16 @@
      "files": [
       {
        "file": "tas_toiles_voile_a.glb",
-       "triangles": 876
+       "triangles": 212
       }
      ],
      "min": [
-      -0.332,
+      -0.336,
       0.0,
-      -0.11
+      -0.098
      ],
      "max": [
-      0.299,
+      0.294,
       0.226,
       0.13
      ],
@@ -9761,16 +10665,16 @@
      "files": [
       {
        "file": "tas_toiles_voile_b.glb",
-       "triangles": 2628
+       "triangles": 636
       }
      ],
      "min": [
-      -0.33,
+      -0.322,
       0.0,
-      -0.32
+      -0.308
      ],
      "max": [
-      0.359,
+      0.354,
       0.226,
       0.34
      ],
@@ -9780,16 +10684,16 @@
      "files": [
       {
        "file": "tas_toiles_voile_c.glb",
-       "triangles": 5256
+       "triangles": 1272
       }
      ],
      "min": [
-      -0.32,
+      -0.336,
       0.0,
-      -0.32
+      -0.308
      ],
      "max": [
-      0.347,
+      0.349,
       0.556,
       0.34
      ],

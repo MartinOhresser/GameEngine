@@ -15,6 +15,7 @@ from age0_house import heap_into, stone
 from age0_tools import pick_parts
 from age1_racks import put_down
 from age1 import standing, ARGILE, ARGILE_FOUR, BOIS_NEUF, EAU_AUGE, MINERAI, NOIR_FOUR, PIERRE_DRESSEE, TERRE_CUITE, logs, stick
+from age1_ateliers import atelier, drawings, shelves
 from age1_village import chips, jar, leaf_roof, plank_pile, pole_pile, rafters, stake_out
 from arch import MORTIER, SOUBASSEMENT, TAILLE, Build, masonry
 from common import (BRAISE, CHARBON, CORDE, FLAMME, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
@@ -206,6 +207,7 @@ def iron_mine(v):
     m.socket("tas", T.translate(-2.2, 0, 2.3))
     standing(m, ((-0.42, -0.35, -0.42, -1.2), (0.42, -0.35, 0.42, -1.2), (-1.75, 0.15, -2.3, -1.0)),
              (1.75, 0.3, 1.9, -1.0))
+    atelier(m, g, v, ("minerai", "etai", "rail"), 6.1, 0.0)
     return m
 
 
@@ -341,6 +343,7 @@ def smelter(v):
     m.socket("tas", T.translate(3.6, 0, 0.3))
     m.socket("porte", T.translate(0.4, 0, 1.9))
     standing(m, ((1.42, 0.0, 0.0, 0.0), (-1.0, 1.15, -1.0, -0.2)), (0.05, 1.3, -0.8, -0.2))
+    atelier(m, g, v, ("lingot",), 0.0, -2.6, 2.6)
     return m
 
 
@@ -570,6 +573,8 @@ def forge(v):
         leaf = pieces.box(0.42, 0.88, 0.05, bevel=0.012).moved(side * 0.69, 1.26, -GD / 2 - 0.07)
         m.add(leaf.shaded(g, 0.15), PLANCHE_SOMBRE)
     standing(m, ((-0.6, 0.75, 0.25, 0.7), (-1.5, -0.35, -2.2, -1.5)), (1.1, 0.85, 0.25, 0.7), (2.3, 2.7))
+    drawings(m, g, ("hache", "beche"), 1.3, 1.65, -GD / 2 + 0.52, 2)     # before the face of the stone wall
+    shelves(m, g, 2.25, -GD / 2 + 0.5, 0.66, y=1.05)
     return m
 
 

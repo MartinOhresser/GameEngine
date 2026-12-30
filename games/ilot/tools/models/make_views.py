@@ -182,7 +182,7 @@ HOUSES = (("maison_pierre", 3), ("maison_pierre_teinte", 0), ("maison_pierre_tei
 # name: (model of the pile, its size, what each place holds, what each does)
 CREWS = {"poste_coupe": ("tas_rondins", 2, ("hachette_pierre", "scie"), ("frapper", "frapper")),
          "abri_pecheur": ("tas_poisson", 2, ("canne_peche", "", "canne_peche"), ("pecher", "cueillir", "pecher")),
-         "reserve_commune": ("", 0, ("", "", "", ""), ("porter", "repos", "porter", "porter")),
+         "reserve_commune": ("", 0, ("charge_planches", "", "charge_pierres", "charge_feuilles"), ("porter", "repos", "porter", "porter")),
          "poste_bati": ("tas_planches", 2, ("maillet", "maillet"), ("frapper", "frapper")),
          "carriere": ("tas_pierres", 2, ("pioche", "maillet", "pioche"), ("frapper", "frapper", "frapper")),
          "potager": ("tas_vivres", 2, ("beche", ""), ("cueillir", "cueillir")),
@@ -200,19 +200,19 @@ def work(view: View, name: str, x: float, z: float, yaw: float, people: int = 9,
     pile, size, tools, clips = CREWS[name]
     view.put(name, x, z, yaw, lit="lumiere" if name == "four_argile" else "")
     spots = view.sockets(name)
+    stock(view, name, x, z, yaw)
     if pile and "tas" in spots:
         view.put(pile, *turned(x, z, yaw, spots["tas"][0], spots["tas"][2]), yaw + 90, size)
     for k, (tool, clip) in enumerate(list(zip(tools, clips))[:people]):
         sx, sy, sz, face = spots[f"place_{k + 1}"]
         px, pz = turned(x, z, yaw, sx, sz)
         view.person(px, pz, yaw + face, clip, 0.3 + 0.13 * k, who + k, level=ground(x, z) + sy - 0.02 if sy > 0.1 else None,
-                    tool=tool)
+                    tool=tool, socket="charge" if tool.startswith("charge_") else "main_droite")
     if name == "reserve_commune":
-        heaps = (("tas_bois", "tas_1"), ("tas_poisson", "tas_2"), ("tas_vivres", "tas_3"), ("tas_briques", "tas_4"))
-        for what, spot in heaps:
-            sx, sy, sz, face = spots[spot]
+        for k, (what, spot) in enumerate(item for item in spots.items() if item[0].startswith("tas_")):
+            sx, sy, sz, face = spot
             px, pz = turned(x, z, yaw, sx, sz)
-            view.put(what, px, pz, yaw + face, 2, level=ground(x, z) - 0.04 + sy)
+            view.put(what, px, pz, yaw + face, (2, 2, 1, 2, 0, 1)[k % 6], level=ground(x, z) - 0.04 + sy if sy > 0.1 else None)
     if name == "enclos":
         for k in range(3):
             sx, _, sz, face = spots[f"chevre_{k + 1}"]
@@ -220,6 +220,28 @@ def work(view: View, name: str, x: float, z: float, yaw: float, people: int = 9,
     if "fumee" in spots:
         sx, sy, sz, _ = spots["fumee"]
         view.smoke(*turned(x, z, yaw, sx, sz), sy)
+
+
+SHELVES = {"poste_coupe": (("rondin", 0), ("planche", 0), ("feuilles", 0), ("planche", 0), ("corde", 0)),
+           "abri_pecheur": (("poisson_seche", 0), ("poisson_seche", 0), ("corde", 0)),
+           "poste_bati": (("etai", 0), ("etai", 0), ("rail_bois", 0), ("rail_bois", 0), ("corde", 0), ("corde", 0)),
+           "fumoir": (("tas_poissons_seches", 2), ("viande", 1), ("tas_poissons_seches", 1), ("tas_poissons_seches", 2), ("corde", 0)),
+           "four_argile": (("jarre", 0), ("jarre", 0), ("brique", 0), ("charbon", 0)),
+           "carriere": (("grosse_pierre", 0), ("caillou", 1), ("grosse_pierre", 1), ("grosse_pierre", 0)),
+           "potager": (("noix_de_coco", 0), ("jarre", 0), ("noix_de_coco", 1)),
+           "enclos": (("lait", 0), ("lait", 0), ("viande", 0), ("viande", 0)),
+           "mine_fer": (("tas_minerai", 0), ("etai", 0), ("rail_bois", 0), ("etai", 0)),
+           "fonderie": (("tas_lingots", 0), ("tas_lingots", 0), ("tas_lingots", 0)),
+           "forge": (("tas_lingots", 0), ("corde", 0))}
+
+
+def stock(view: View, name: str, x: float, z: float, yaw: float) -> None:
+    """Products on the shelves and pegs of a workplace's wall."""
+    spots = view.sockets(name)
+    for k, (what, index) in enumerate(SHELVES.get(name, ())):
+        if f"range_{k + 1}" in spots:
+            sx, sy, sz, face = spots[f"range_{k + 1}"]
+            view.put(what, *turned(x, z, yaw, sx, sz), yaw + face, index, level=ground(x, z) - 0.04 + sy)
 
 
 def path(view: View, points, start: int = 0) -> None:
@@ -301,6 +323,7 @@ def village(view: View, people: bool = True) -> None:
     work(view, "poste_bati", -63.0, -117.0, 170, crew, 6)
     view.put("maison_pierre", -45.0, -110.0, 205, 2)
     view.put("fumoir", -77.0, -153.0, 150, lit="lumiere")
+    stock(view, "fumoir", -77.0, -153.0, 150)
     spots = view.sockets("fumoir")
     if "fumee" in spots:
         view.smoke(*turned(-77.0, -153.0, 150, spots["fumee"][0], spots["fumee"][2]), spots["fumee"][1])
@@ -316,9 +339,9 @@ def village(view: View, people: bool = True) -> None:
         return
     for k, (x, z, yaw, clip, at, load) in enumerate((
             (-55.6, -157.9, -100, "assis", 0.2, ""), (-60.6, -157.3, 100, "assis", 0.6, ""),
-            (-58.3, -159.5, 0, "repos", 0.4, ""), (-60.5, -155.0, 210, "porter", 0.3, "jarre"),
-            (-70.0, -159.0, 20, "porter", 0.55, "toile_voile"), (-58.5, -146.0, 25, "marche", 0.2, ""),
-            (-49.5, -133.0, 200, "marche", 0.6, ""), (-48.5, -121.0, 40, "porter", 0.4, "brique"))):
+            (-58.3, -159.5, 0, "repos", 0.4, ""), (-60.5, -155.0, 210, "porter", 0.3, "charge_jarre"),
+            (-70.0, -159.0, 20, "porter", 0.55, "charge_poissons"), (-58.5, -146.0, 25, "marche", 0.2, ""),
+            (-49.5, -133.0, 200, "marche", 0.6, ""), (-48.5, -121.0, 40, "porter", 0.4, "charge_briques"))):
         view.person(x, z, yaw, clip, at, k, tool=load, socket="charge")
     view.person(-61.8, -172.5, 20, "marche", 0.2, 5, level=0.55)
     for k, (x, z, yaw, clip) in enumerate(((-55.8, -159.1, 30, "course"), (-57.0, -147.0, 210, "saluer"))):
@@ -375,8 +398,84 @@ def v_iron(view: View) -> None:
         view.put(what, x, z, 30, index)
     for k, (x, z, yaw, clip, at) in enumerate(((-68.3, -135.4, 20, "frapper", 0.45), (-73.4, -133.6, -60, "porter", 0.3),
                                                (-80.6, -130.2, -150, "porter", 0.7))):
-        view.person(x, z, yaw, clip, at, k)
+        view.person(x, z, yaw, clip, at, k, tool={0: "maillet", 1: "charge_charbon", 2: "charge_pierres"}[k],
+                    socket="main_droite" if k == 0 else "charge")
     view.camera((-74.0, 3.5, -142.5), (-74.6, 4.3, -129.0), 58)
+
+
+def wall_view(view: View, name: str, at: tuple, far: float = 2.9, side: float = 0.6, clip: str = "repos",
+              who: tuple = (1.6, 0.9, 200), fov: float = 52.0) -> None:
+    """Before the wall of a workplace (at: its middle, in the model's frame), from the eyes of who walks in."""
+    x, z, yaw = -64.0, -142.0, 188.0
+    view.clear(x, z, 22.0, 22.0)
+    view.put(name, x, z, yaw, lit="lumiere" if name in ("fumoir", "four_argile") else "")
+    stock(view, name, x, z, yaw)
+    ex, ez = turned(x, z, yaw, at[0] + side, at[1] + far)
+    tx, tz = turned(x, z, yaw, at[0], at[1])
+    h = ground(x, z)
+    view.camera((ex, h + 1.65, ez), (tx, h + 1.12, tz), fov)
+    view.person(*turned(x, z, yaw, at[0] + who[0], at[1] + who[1]), yaw + who[2], clip, 0.3, 2)
+
+
+def v_wall_builder(view: View) -> None:
+    wall_view(view, "poste_bati", (0.0, -0.93), 3.2, 0.4, who=(1.75, 0.8, 215))
+
+
+def v_wall_smokehouse(view: View) -> None:
+    wall_view(view, "fumoir", (-3.25, -0.5), 2.7, -0.4, who=(-1.55, 0.6, 130))
+
+
+def v_wall_forge(view: View) -> None:
+    wall_view(view, "forge", (1.55, -2.1), 3.3, -0.6, who=(-1.9, 1.9, 140), fov=56.0)
+
+
+def v_store(view: View) -> None:
+    """The common store, full, seen as one comes to it, and someone bringing planks."""
+    x, z, yaw = -64.0, -142.0, 188.0
+    view.clear(x, z, 30.0, 30.0)
+    work(view, "reserve_commune", x, z, yaw, 0)
+    h = ground(x, z)
+    for k, (dx, dz, turn, what) in enumerate(((-1.7, 3.6, 180, "charge_planches"), (2.4, 4.6, 215, "charge_rondin"),
+                                              (0.9, 3.1, 150, "charge_jarre"))):
+        view.person(*turned(x, z, yaw, dx, dz), yaw + turn, "porter", 0.25 + 0.3 * k, k + 1, tool=what, socket="charge")
+    view.camera((*turned_y(x, z, yaw, -3.4, 10.4, h + 3.0),), (*turned_y(x, z, yaw, 0.2, 0.0, h + 1.0),), 52)
+
+
+def turned_y(x: float, z: float, yaw: float, dx: float, dz: float, y: float) -> tuple:
+    px, pz = turned(x, z, yaw, dx, dz)
+    return px, y, pz
+
+
+def v_carry(view: View) -> None:
+    """Every load, carried: a line of people on their way to the store."""
+    view.clear(-64.0, -142.0, 24.0, 16.0)
+    loads = ("charge_rondin", "charge_planches", "charge_pierres", "charge_poissons", "charge_jarre", "charge_briques",
+             "charge_feuilles", "charge_etais", "charge_rails")
+    for k, what in enumerate(loads):
+        x, z = -59.6 - 1.15 * k, -142.0 + 0.5 * (k % 2)
+        view.person(x, z, 205, "porter", 0.11 * k, k, tool=what, socket="charge")
+    h = ground(-64.0, -142.0)
+    view.camera((-64.2, h + 1.7, -149.6), (-64.2, h + 0.95, -141.8), 50)
+
+
+def v_gallery(view: View) -> None:
+    """Two lengths of gallery and the face, the wagon on its rails, from the mouth."""
+    x, z = -64.0, -142.0
+    view.clear(x, z, 16.0, 26.0)
+    h = ground(x, z)
+    level = h + 0.06
+    for k in range(2):
+        view.put("galerie", x, z - 3.0 * k, 0, 0, level=level, lit="lumiere")
+    view.put("galerie", x, z - 6.0, 0, 1, level=level)
+    view.put("wagonnet_bois", x, z - 2.5, 0, level=level + 0.12)
+    view.put("tas_minerai", x, z - 2.5, 0, 0, level=level + 0.36)
+    for k in range(2):
+        view.entities.append({"components": {
+            "transform3d.Position": {"x": x - 0.6, "y": level + 1.6, "z": z - 0.5 - 3.0 * k},
+            "light3d.PointLight": {"radius": 5.0, "red": 255, "green": 160, "blue": 80, "intensity": 2.0}}})
+    view.person(x + 0.35, z - 5.2, 185, "frapper", 0.4, 1, level=level, tool="pioche")
+    view.person(x - 1.0, z + 0.5, 165, "porter", 0.3, 3, level=level, tool="charge_etais", socket="charge")
+    view.camera((x + 0.25, level + 1.6, z + 2.6), (x - 0.1, level + 0.95, z - 4.0), 56)
 
 
 # ---------------------------------------------------------------------- what is held, in first person
@@ -410,6 +509,12 @@ VIEWS = {
     "ateliers": (v_workplaces, "golden", -28.0),
     "maisons": (v_houses, "golden", -30.0),
     "fer": (v_iron, "dusk", None),
+    "mur_batisseur": (v_wall_builder, "golden", -20.0),
+    "mur_fumoir": (v_wall_smokehouse, "golden", -20.0),
+    "mur_forge": (v_wall_forge, "golden", -20.0),
+    "reserve": (v_store, "golden", -20.0),
+    "portage": (v_carry, "golden", -20.0),
+    "galerie": (v_gallery, "golden", -20.0),
     "main_beche": (held_view("beche_vue", "brique", 0.55, turn=(52.0, -14.0, -4.0)), "golden", -20.0),
     "main_hache": (held_view("hache_fer_vue", "", 1.0, turn=(28.0, -8.0, -2.0)), "golden", -20.0),
     "main_jarre": (held_view("jarre_vue", "brique", 0.55, turn=(8.0, 4.0, 0.0), at=(0.25, -0.24, -0.72)), "golden", -20.0),

@@ -17,6 +17,7 @@ from age0_house import PIERRE_CHAUDE, Masonry, heap_into, stone
 from age0_tools import pick_parts, saw_parts
 from age1 import (standing, ARGILE, ARGILE_FOUR, BOIS_NEUF, FILET, PIERRE_DRESSEE, TERRE, TERRE_BATTUE, TERRE_CUITE, VIVANT,
                   hanging_fish, logs, pot, stick, stones)
+from age1_ateliers import atelier, drawings, planks, shelves
 from age1_racks import put_down
 from common import (CHAUME, CHAUME_PALME, CORDE, FEUILLAGE, FEUILLAGE_SOMBRE, HERBE, M, PIERRE,
                     PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, TAU, Mesh, Model, T, hand, kit, lin,
@@ -147,13 +148,13 @@ def jar(g, s: float = 1.0) -> list:
     return [(body.transformed(T.scale(s, s, s)).shaded(g, 0.12), TERRE_CUITE)]
 
 
-def coconuts(g, count: int, spread: float, rise: float = 0.0) -> list:
-    """A heap of coconuts: [(mesh, material)]."""
+def coconuts(g, count: int, spread: float, rise: float = 0.0, detail: int = 1) -> list:
+    """A heap of coconuts: [(mesh, material)]. detail 0 for the heaps, seen from a little way."""
     nuts = []
     for k in range(count):
         a, r = k * 2.4, spread * math.sqrt((k + 0.2) / count)
         y = rise * max(0.0, 1 - r / spread)
-        nuts.append(pieces.icosphere(g.uniform(0.085, 0.1), 1).at(T.translate(r * math.cos(a), 0.075 + y, r * math.sin(a)),
+        nuts.append(pieces.icosphere(g.uniform(0.085, 0.1), detail).at(T.translate(r * math.cos(a), 0.075 + y, r * math.sin(a)),
                                                                   T.rotate_y(a), T.scale(1.0, 0.92, 1.12)).shaded(g, 0.2))
     return [(merge(*nuts), COCO)]
 
@@ -241,6 +242,9 @@ def building_yard(v):
     put_down(m, mallet_parts(v), T.translate(-1.18, 0.0, 1.04), T.rotate_x(-0.28))
     m.socket("travail", T.translate(-0.2, 0, 0.2), T.rotate_y(math.pi))
     standing(m, ((-0.75, 0.26, -0.75, -0.4), (0.35, 0.26, 0.35, -0.4)), (0.2, 1.55, 0.2, 0.85))
+    planks(m, g, 0.0, -0.93, 2.75, 2.2)
+    drawings(m, g, ("maison", "etai", "rail", "wagonnet"), -0.65, 1.35, -0.93, 2)
+    shelves(m, g, 0.72, -0.93, 1.0)
     return m
 
 
@@ -356,7 +360,7 @@ def pen_site(v):
 
 
 # ---------------------------------------------------------------------- the common store and its heaps
-SW, SD, SH, SFLOOR = 6.2, 3.2, 2.15, 0.3
+SW, SD, SH, SFLOOR = 9.2, 4.6, 2.15, 0.3
 
 
 def store_frame(m, g, v, top: bool) -> None:
@@ -373,30 +377,48 @@ def store_frame(m, g, v, top: bool) -> None:
     m.add(merge(*posts).shaded(g, 0.14), POTEAU)
 
 
+# A place for each good, named after its heap ('socket_<heap>'), where the heap goes: (x, z, turn in degrees).
+# Under the roof on the raised floor, and outside the ends for what fears neither rain nor sun.
+STORE_PLACES = {
+    "tas_planches": (-3.7, 0.0, 90),
+    "tas_feuilles": (-2.2, -1.35, 0), "tas_argile": (-0.55, -1.35, 0), "tas_jarres": (1.15, -1.35, 0),
+    "tas_briques": (2.45, -1.35, 0), "tas_lingots": (3.25, -1.35, 0), "tas_charbon": (4.05, -1.35, 0),
+    "tas_vivres": (-1.9, 0.85, 0), "tas_poisson": (-0.2, 0.9, 0), "tas_toiles_voile": (0.85, 0.9, 0),
+    "tas_cordes": (1.75, 0.9, 0), "tas_etais": (2.75, 0.9, 0), "tas_rails": (3.9, 0.75, 90),
+}
+STORE_OUTSIDE = {
+    "tas_rondins": (-5.8, 0.7, 90), "tas_bois": (-5.8, -1.2, 0),
+    "tas_pierres": (5.9, 0.7, 0), "tas_grosses_pierres": (5.7, -1.0, 0), "tas_minerai": (7.5, -0.4, 0),
+}
+
+
 @kit.model("reserve_commune", lods=2, ground=0.05, tags=TAGS + ("batiment", "entrepot"))
 def common_store(v):
-    """The hamlet's store: a long open shed under big leaves on a raised floor, its back planked. Put the
-    heaps ('tas_...') on 'socket_tas_1' to 'tas_3' (on the floor, 2 m apart) and 'tas_4' (outside)."""
+    """The village's store, its centre: a wide shed under big leaves, open in front, on a raised floor. Each
+    good has its own place, a socket named after its heap ('socket_tas_planches', 'socket_tas_vivres'...):
+    put the heap there, in the height (a, b, c) that says how much is left. 'socket_porte', 'socket_place_N'."""
     g = v.gen
     m = Model("reserve_commune")
     store_frame(m, g, v, top=True)
-    m.add(plank_wall(g, SW - 0.2, SH - 0.5, board=0.26), PLANCHE_SOMBRE, T.translate(0, SFLOOR, -SD / 2 + 0.05))
-    beams = [pieces.beam((-SW / 2, SFLOOR + SH - 0.08, z), (SW / 2, SFLOOR + SH - 0.08, z), 0.14, up=(0, 0, 1))
+    m.add(plank_wall(g, SW - 0.2, SH - 0.5, board=0.3), PLANCHE_SOMBRE, T.translate(0, SFLOOR, -SD / 2 + 0.05))
+    beams = [pieces.beam((-SW / 2, SFLOOR + SH - 0.08, z), (SW / 2, SFLOOR + SH - 0.08, z), 0.15, up=(0, 0, 1))
              for z in (-SD / 2 + 0.08, SD / 2 - 0.08)]
     for x in np.linspace(-SW / 2 + 0.08, SW / 2 - 0.08, 4):
         beams.append(pieces.beam((x, SFLOOR + SH - 0.55, SD / 2 - 0.08), (x + (0.4 if x < 0 else -0.4), SFLOOR + SH - 0.08,
                                                                           SD / 2 - 0.08), 0.08))
     m.add(merge(*beams).shaded(g, 0.12), PLANCHE_SOMBRE)
-    leaf_roof(m, g, SW, SD, 1.05, SFLOOR + SH, overhang=0.4, rows=v.detail(4, 3), width=v.detail(0.5, 0.9),
-              segments=v.detail(6, 3))
-    ramp = pieces.plank(1.4, 0.62, 0.05, g).at(T.translate(1.0, 0.13, SD / 2 + 0.55), T.rotate_x(0.25), T.rotate_y(math.pi / 2))
-    m.add(ramp.shaded(g, 0.1), PLANCHE_CLAIRE)
-    for k, x in enumerate((-2.05, 0.0, 2.05)):
-        m.socket(f"tas_{k + 1}", T.translate(x, SFLOOR - 0.02, -0.15), T.rotate_y(math.pi / 2))
-    m.socket("tas_4", T.translate(SW / 2 + 1.2, 0.0, 0.2))
-    m.socket("porte", T.translate(1.0, 0.0, SD / 2 + 1.1))
-    standing(m, ((-2.4, 2.2, -2.4, 0.0), (-1.1, 2.2, -1.1, 0.0), (0.2, 2.2, 0.2, 0.0), (2.5, 2.2, 2.5, 0.0)),
-             (1.3, 2.3, 1.3, 0.0))
+    leaf_roof(m, g, SW, SD, 1.35, SFLOOR + SH, overhang=0.4, rows=v.detail(4, 3), width=v.detail(0.62, 1.0),
+              segments=v.detail(5, 3))
+    for x in (-1.5, 1.5):
+        ramp = pieces.plank(2.6, 0.7, 0.05, g).at(T.translate(x, 0.14, SD / 2 + 0.28), T.rotate_x(0.42))
+        m.add(ramp.shaded(g, 0.1), PLANCHE_CLAIRE)
+    for name, (x, z, turn) in STORE_PLACES.items():
+        m.socket(name, T.translate(x, SFLOOR - 0.02, z), T.rotate_y(math.radians(turn)))
+    for name, (x, z, turn) in STORE_OUTSIDE.items():
+        m.socket(name, T.translate(x, 0.0, z), T.rotate_y(math.radians(turn)))
+    front = SD / 2 + 0.75
+    m.socket("porte", T.translate(0.0, 0.0, front + 0.8))
+    standing(m, tuple((x, front, x, 0.0) for x in (-2.6, -1.1, 0.9, 2.4)), (3.8, front, 3.8, 0.0))
     return m
 
 
@@ -465,16 +487,16 @@ def fish_heap(v):
     return m.rest()
 
 
-def vegetables(g, count: int, spread: float) -> list:
+def vegetables(g, count: int, spread: float, detail: int = 1, leaves: int = 4) -> list:
     """A heap of roots and gourds on big leaves: [(mesh, material)]."""
     mat = [palm_leaf(g, 0.75, 0.34, 6).at(T.translate(0, 0.012 + 0.004 * k, 0), T.rotate_y(k * 2.1),
-                                             T.translate(-0.36, 0, 0)) for k in range(4)]
+                                             T.translate(-0.36, 0, 0)) for k in range(leaves)]
     food = []
     for k in range(count):
         a, r = k * 2.4, spread * math.sqrt((k + 0.2) / count)
         lift = 0.14 * max(0.0, 1 - r / spread)
         tone = lin((0xC96A24, 0x6E8F3A, 0xB8432C, 0xD8B45A)[k % 4])
-        food.append(pieces.icosphere(g.uniform(0.06, 0.09), 1)
+        food.append(pieces.icosphere(g.uniform(0.06, 0.09), detail)
                     .at(T.translate(r * math.cos(a), 0.06 + lift, r * math.sin(a)), T.rotate_y(a), T.scale(1.25, 0.85, 0.95))
                     .painted(tone).shaded(g, 0.2))
     return [(merge(*mat), CHAUME_PALME), (merge(*food), VIVANT)]
@@ -486,16 +508,16 @@ def food_heap(v):
     g = v.gen
     m = Model("tas_vivres")
     put(m.root, jar(g, 1.15), T.translate(-0.25, 0, -0.1))
-    put(m.root, coconuts(g, 8, 0.24, 0.13), T.translate(0.25, 0, 0.1))
+    put(m.root, coconuts(g, 8, 0.24, 0.13, detail=0), T.translate(0.25, 0, 0.1))
     if v.index >= 1:
         put(m.root, jar(g), T.translate(-0.45, 0, -0.45))
         put(m.root, jar(g, 1.05), T.translate(0.05, 0, -0.48))
-        put(m.root, vegetables(g, 12, 0.3), T.translate(-0.5, 0, 0.3))
+        put(m.root, vegetables(g, 12, 0.3, detail=0), T.translate(-0.5, 0, 0.3))
     if v.index >= 2:
         put(m.root, jar(g, 1.25), T.translate(0.5, 0, -0.42))
         put(m.root, jar(g, 0.9), T.translate(-0.8, 0, -0.15))
-        put(m.root, coconuts(g, 12, 0.3, 0.2), T.translate(0.75, 0, 0.12))
-        put(m.root, vegetables(g, 14, 0.3), T.translate(0.15, 0, 0.55))
+        put(m.root, coconuts(g, 6, 0.26, 0.16, detail=0), T.translate(0.75, 0, 0.12))
+        put(m.root, vegetables(g, 8, 0.28, detail=0, leaves=2), T.translate(0.15, 0, 0.55))
     return m.rest()
 
 
@@ -574,6 +596,7 @@ def quarry(v):
     m.socket("tas", T.translate(2.7, 0, 0.7))
     m.socket("porte", T.translate(0, 0, 1.6))
     standing(m, ((-1.0, -0.42, -1.0, -1.7), (0.1, -0.42, 0.1, -1.7), (1.2, -0.42, 1.2, -1.7)), (0.1, 0.65, 0.1, -1.7))
+    atelier(m, g, v, ("pierre", "grosse_pierre"), 4.6, -0.6, 2.8)
     return m
 
 
@@ -627,6 +650,7 @@ def sawing_yard(v):
     m.socket("tas", T.translate(2.3, 0, -0.5))
     m.socket("porte", T.translate(0, 0, 1.7))
     standing(m, ((-0.5, 0.7, -0.5, 0.0), (0.6, 0.7, 0.6, 0.0)), (-1.55, 0.75, -1.0, 0.0))
+    atelier(m, g, v, ("rondins", "feuilles", "planches"), 0.0, -2.1)
     return m
 
 
@@ -684,7 +708,9 @@ def fisher_shelter(v):
             palms.append(f.at(T.translate(x + g.uniform(-0.07, 0.07), y + 0.05 + 0.014 * (k % 3), z),
                               T.rotate_y(math.pi / 2), T.rotate_z(-0.37)).shaded(g, 0.2))
     m.add(merge(*palms), CHAUME_PALME)
-    m.add(plank_wall(g, 2.6, 1.1, board=0.22), PLANCHE_SOMBRE, T.translate(0, 0.05, -0.97))
+    planks(m, g, 0.0, -0.93, 2.6, 1.55)
+    drawings(m, g, ("filet", "poisson"), -0.6, 1.08, -0.93, 2)
+    shelves(m, g, 0.68, -0.93, 1.0, y=0.46)
     rods = [stick((1.05 + 0.13 * k, 0.0, 0.95), (1.25 + 0.1 * k, 2.45, 0.62), 0.016, 5) for k in range(3)]
     m.add(merge(*rods).shaded(g, 0.15), BOIS_NEUF)
     net_frame(m, g, v, -2.55, 0.2)

@@ -18,6 +18,7 @@ from common import (ALGUE, BRAISE, BUCHE, CENDRE, CHAUME, CHAUME_PALME, CHAUME_T
                     FEUILLAGE_SOMBRE, FLAMME, HERBE, M, MEMBRURE, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
                     PLANCHE_SOMBRE, POTEAU, SABLE, TAU, VOILE_SALE, Mesh, Model, T, fish, hand, kit, lin, merge, pieces,
                     plank_wall, thatch_roof)
+from age1_ateliers import atelier
 from age1_racks import put_down, rope_coil, spade_parts
 
 TAGS = ("age1",)
@@ -185,7 +186,9 @@ def fumoir(v):
         put(m, hanging_fish(g, (w / 2 + 0.36 + 0.18 * k, 1.4, 0.75), 0.34))
     put(m, logs(g, -w / 2 - 0.45, 0.25, 0.75, 3, 0.085, math.pi / 2))
     m.socket("porte", T.translate(-0.15, 0, d / 2 + 0.6))
-    return m.rest(sink=0.03)
+    m = m.rest(sink=0.03)
+    atelier(m, g, v, ("poisson_fume", "viande_fumee"), -3.25, -0.5, 2.4)
+    return m
 
 
 @kit.model("four_argile", lods=2, ground=0.05, tags=TAGS + ("batiment", "atelier"))
@@ -236,6 +239,7 @@ def four_argile(v):
     m.socket("porte", T.translate(0, 0, 1.5))
     m.rest(sink=0.04)
     standing(m, ((-0.75, 1.05, 0.0, -0.3), (0.8, 1.14, 0.0, -0.3)), (0.0, 1.75, 0.0, -0.3), (-2.3, 0.6))
+    atelier(m, g, v, ("jarre", "brique", "charbon"), 0.0, -2.4)
     return m
 
 
@@ -339,6 +343,7 @@ def garden(v, name: str, stage: int) -> Model:
     m.rest(sink=0.02)
     if stage == 2:
         standing(m, ((-1.05, 1.65, -1.05, 0.0), (1.05, 1.65, 1.05, 0.0)), (0.0, 1.7, 0.0, 0.0), (2.2, 0.7))
+        atelier(m, g, v, ("beche", "plant"), 0.0, -2.5, 2.8)
     return m
 
 
@@ -500,6 +505,7 @@ def enclos(v):
         m.socket(f"chevre_{k + 1}", T.translate(x, 0, z), T.rotate_y(yaw))
     m.rest(sink=0.04)
     standing(m, ((0.4, 0.9, 0.4, -0.6),), (-0.8, 0.9, -0.6, -0.6), (3.3, 1.5))
+    atelier(m, g, v, ("lait", "viande"), 0.0, -3.2, 2.8)
     return m
 
 

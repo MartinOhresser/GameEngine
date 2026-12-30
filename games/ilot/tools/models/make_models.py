@@ -26,6 +26,7 @@ import age0_things  # noqa: E402,F401
 import age0_tools  # noqa: E402,F401
 import age1  # noqa: E402,F401
 import age1_fer  # noqa: E402,F401
+import age1_marchandises  # noqa: E402,F401
 import age1_racks  # noqa: E402,F401
 import age1_things  # noqa: E402,F401
 import age1_village  # noqa: E402,F401
