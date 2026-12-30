@@ -342,7 +342,7 @@ class Showcase:
         """Age 1: the hamlet around its fire, seen from a little above."""
         self.world("jour", (3.0, 4.2, 11.0), (-1.0, 0.8, -3.0), fov=68)
         for k, (x, z, yaw) in enumerate(((-7.5, -8.5, 25), (-2.0, -11.0, 0), (4.0, -10.5, -15))):
-            self.place("maison_1", x, z, yaw, index=k)
+            self.place("maisonnette", x, z, yaw, index=k)
         self.place("fumoir", -5.0, -2.8, 25, lit=True)
         self.place("four_argile", 0.6, -4.5, -10, lit=True)
         self.place("potager", 5.2, -2.0, -12)
@@ -387,7 +387,7 @@ class Showcase:
         self.world("soir", (1.5, 4.6, 13.5), (0.0, 0.9, -2.0), fov=62)
         for k, (x, z, yaw) in enumerate(((-9.0, -4.5, 30), (-3.4, -8.0, 8), (3.6, -8.4, -10), (9.4, -4.2, -35))):
             self.place("maisonnette", x, z, yaw, index=k, lit=True)
-        self.place("maison_1", -10.5, 3.0, 60, lit=True)
+        self.place("maisonnette", -10.5, 3.0, 60, lit=True)
         self.place("reserve_commune", 1.0, -0.6, 0)
         for name, index, x in (("tas_bois", 2, -1.05), ("tas_vivres", 2, 1.0), ("tas_poisson", 2, 3.05)):
             self.place(name, x, -0.75, 90 if name == "tas_bois" else 0, index=index, y=0.28)
@@ -408,7 +408,7 @@ class Showcase:
 
     def sites(self) -> None:
         """Every building site of age 1, a row each, from the stakes to the finished thing."""
-        rows = (("maisonnette", 3), ("maison_1", 2), ("fumoir", 2), ("four_argile", 2), ("reserve_commune", 2))
+        rows = (("maisonnette", 3), ("fumoir", 2), ("four_argile", 2), ("reserve_commune", 2))
         for r, (name, stages) in enumerate(rows):
             z = -8.0 * r
             for k in range(stages):
@@ -454,7 +454,7 @@ class Showcase:
         """The resources and pots of age 1, on the ground."""
         self.world("jour", (0.0, 1.9, 3.4), (0.0, 0.1, 0.0), fov=60)
         rows = (("fruits", "legumes", "herbes", "argile", "pierre_taillee"),
-                ("poterie", "poterie", "poterie", "filet", "cuir"))
+                ("poterie", "poterie", "poterie", "filet", "toile_voile"))
         for r, row in enumerate(rows):
             for k, name in enumerate(row):
                 self.place(name, -1.9 + 0.95 * k, 0.55 - 1.2 * r, index=k if name == "poterie" else 0)
@@ -513,7 +513,7 @@ class Showcase:
     def ages(self) -> None:
         """One row an age, the oldest in front."""
         rows = [["cabane", "abri_palmes", "sechoir_poisson", "grand_feu", "barque"],
-                ["maison_1", "ponton", "ponton_bout", "feu_de_camp"],
+                ["maisonnette", "ponton", "ponton_bout", "feu_de_camp"],
                 ["maison_2", "forge", "moulin", "phare", "caravelle"],
                 ["maison_3", "orfevre", "taverne", "banque", "mairie", "halle"],
                 ["comptoir", "theatre", "palais", "universite", "galion"],

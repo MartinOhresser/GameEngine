@@ -18,12 +18,13 @@ from common import (ALGUE, BRAISE, BUCHE, CENDRE, CHAUME, CHAUME_PALME, CHAUME_T
                     FEUILLAGE_SOMBRE, FLAMME, HERBE, M, MEMBRURE, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
                     PLANCHE_SOMBRE, POTEAU, SABLE, TAU, VOILE_SALE, Mesh, Model, T, fish, hand, kit, lin, merge, pieces,
                     plank_wall, thatch_roof)
+from age1_racks import put_down, rope_coil, spade_parts
 
 TAGS = ("age1",)
 
-TERRE_CUITE = M("terre_cuite", 0xB86A45, 0.85, tint=True)
-ARGILE_FOUR = M("argile_four", 0xBE8660, 0.95, tint=True)
-ARGILE = M("argile", 0x9C6B52, 0.6)
+TERRE_CUITE = M("terre_cuite", 0x8E6750, 0.97, tint=True)
+ARGILE_FOUR = M("argile_four", 0x8F7056, 0.98, tint=True)
+ARGILE = M("argile", 0x8D7354, 0.98)              # dug clay: an ochre earth, matt
 TERRE = M("terre", 0x5E4330, 0.98, tint=True)
 TERRE_BATTUE = M("terre_battue", 0xA5845C, 0.98, tint=True)
 NOIR_FOUR = M("noir_four", 0x140E0A, 1.0)
@@ -31,14 +32,13 @@ PIERRE_DRESSEE = M("pierre_dressee", 0xA9A294, 0.9, tint=True)
 PIERRE_LEVEE = M("pierre_levee", 0x8E8A80, 0.92, tint=True)
 PEINTURE = M("ocre_peint", 0xB4562E, 0.9)
 ECORCE_CLAIRE = M("ecorce_claire", 0x7C604A, 0.95)
-MINERAI = M("minerai", 0x9A5230, 0.55, 0.45)
+MINERAI = M("minerai", 0x5C2C20, 0.95)            # iron ore: a dark rust red, matt
 PAILLETTE = M("paillette", 0xD8B070, 0.25, 0.85)
 VIVANT = M("vivant", 0xFFFFFF, 0.8, double_sided=True)     # plants and food: their colour is in COLOR_0
 PELAGE = M("pelage", 0xFFFFFF, 0.9)
 EAU_AUGE = M("eau_auge", 0x5E94A0, 0.08, 0.2)
 BOIS_NEUF = M("bois_neuf", 0xC29A68, 0.75)
 FILET = M("filet", 0xB8A47C, 0.95)
-CUIR_CLAIR = M("cuir_clair", 0xB58A5C, 0.85, double_sided=True)
 
 FEUILLE, FEUILLE_PALE, CHOU = lin(0x4F8E36), lin(0x86B44A), lin(0x9CC07A)
 CAROTTE, CITROUILLE, TIGE = lin(0xE0741E), lin(0xE28A24), lin(0x6A7A34)
@@ -112,6 +112,16 @@ def pot(g, kind: int = 0, s: float = 1.0) -> list:
 
 
 # ---------------------------------------------------------------------- smoking and firing
+def standing(m, places, player, pile=None) -> None:
+    """Where people stand at a workplace: sockets 'place_1', 'place_2'... for its people and 'place_joueur'
+    for the player, each (x, z, look_x, look_z) turned to its work; pile: 'socket_tas', where what it makes
+    is set down."""
+    for name, (x, z, at_x, at_z) in [(f"place_{k + 1}", p) for k, p in enumerate(places)] + [("place_joueur", player)]:
+        m.socket(name, T.translate(x, 0.0, z), T.rotate_y(math.atan2(at_x - x, at_z - z)))
+    if pile:
+        m.socket("tas", T.translate(pile[0], 0.0, pile[1]))
+
+
 @kit.model("fumoir", lods=2, ground=0.05, tags=TAGS + ("batiment", "atelier"))
 def fumoir(v):
     """The smokehouse: a small plank house on stones under thatch, its door ajar on the fish hanging
@@ -222,8 +232,11 @@ def four_argile(v):
         m.add(pieces.rock((0.3, 0.22, 0.26), g, points=9).moved(1.55, 0.0, z).shaded(g, 0.2), PIERRE)
     for k, (z, s) in enumerate(((-0.75, 0.9), (-0.32, 0.8), (0.08, 0.7))):
         put(m, pot(g, k, s if close else s * 0.98), T.translate(1.55, 0.245, z))
+    put_down(m, spade_parts(v), T.translate(-1.6, -0.09, 1.1), T.rotate_x(0.1))
     m.socket("porte", T.translate(0, 0, 1.5))
-    return m.rest(sink=0.04)
+    m.rest(sink=0.04)
+    standing(m, ((-0.75, 1.05, 0.0, -0.3), (0.8, 1.14, 0.0, -0.3)), (0.0, 1.75, 0.0, -0.3), (-2.3, 0.6))
+    return m
 
 
 @kit.model("poterie", variants=3, tags=TAGS + ("decor", "ressource"))
@@ -320,8 +333,13 @@ def garden(v, name: str, stage: int) -> Model:
     m.add(merge(*green), VIVANT)
     # A jar for watering, at a corner.
     put(m, pot(g, 0, 0.85), T.translate(W / 2 + 0.3, 0, D / 2 - 0.2))
+    if stage == 2:
+        put_down(m, spade_parts(v), T.translate(-1.95, -0.09, 0.9), T.rotate_z(0.12))
     m.socket("travail", T.translate(0, 0, D / 2 + 0.5))
-    return m.rest(sink=0.02)
+    m.rest(sink=0.02)
+    if stage == 2:
+        standing(m, ((-1.05, 1.65, -1.05, 0.0), (1.05, 1.65, 1.05, 0.0)), (0.0, 1.7, 0.0, 0.0), (2.2, 0.7))
+    return m
 
 
 @kit.model("potager_a", lods=1, ground=0.05, tags=TAGS + ("batiment", "chantier"))
@@ -477,9 +495,12 @@ def enclos(v):
                  .painted(lin(0xC8B060)).shaded(g, 0.2) for _ in range(50)]
         m.add(merge(*straw), VIVANT)
     m.socket("porte", T.translate(0, 0, D / 2 + 0.5))
+    put_down(m, rope_coil(g), T.translate(0.65, 0.98, D / 2 + 0.08))
     for k, (x, z, yaw) in enumerate(((-1.5, -1.2, 0.6), (0.7, 0.4, -1.2), (1.4, -0.6, 2.4))):
         m.socket(f"chevre_{k + 1}", T.translate(x, 0, z), T.rotate_y(yaw))
-    return m.rest(sink=0.04)
+    m.rest(sink=0.04)
+    standing(m, ((0.4, 0.9, 0.4, -0.6),), (-0.8, 0.9, -0.6, -0.6), (3.3, 1.5))
+    return m
 
 
 # ---------------------------------------------------------------------- the path
@@ -730,6 +751,10 @@ def grand_arbre(v):
     m.add(merge(*ladder).shaded(g, 0.15), PLANCHE_CLAIRE)
     m.add(pieces.rope((-1.35, deck - 0.1, 2.5), (-1.5, 0.9, 2.7), 0.028, sag=0.0, segments=8), CORDE)
     m.add(merge(*[pieces.torus(0.06, 0.03, 8, 4).moved(-1.49, 1.0 + 0.55 * k, 2.69 - 0.022 * k) for k in range(4)]), CORDE)
+    # the post and peg where the watchman's conch hangs
+    m.add(merge(stick((-1.55, deck + 0.95, 2.58), (-1.55, deck + 1.6, 2.58), 0.04),
+                stick((-1.55, deck + 1.54, 2.58), (-1.35, deck + 1.57, 2.66), 0.022, 6)).shaded(g, 0.12), POTEAU)
+    m.socket("outil_1", T.translate(-1.36, deck + 1.56, 2.66))
     m.socket("echelle", T.translate(0.93, 0, 3.9), T.rotate_y(math.pi))
     m.socket("vue", T.translate(0, deck - 0.04, 2.1))
     return m
@@ -890,19 +915,20 @@ def argile(v):
     return m.rest()
 
 
-def shallow_basket(g) -> list:
-    body = pieces.lathe([(0.2, 0.0), (0.3, 0.1), (0.32, 0.12), (0.29, 0.12), (0.19, 0.03), (0.0, 0.03)], 14)
-    body = body.painted(lambda c, n: (1, 1, 1) if int((math.atan2(c[2], c[0]) + 4) * 14 / TAU + int(c[1] / 0.035)) % 2 else (0.78,) * 3)
-    return [(body.shaded(g, 0.1), M("osier", 0xB78F55, 0.85)), (pieces.torus(0.31, 0.018, 16, 4).moved(0, 0.12, 0),
-                                                                  M("osier_sombre", 0x8A6638, 0.85))]
+def leaf_mat(g) -> list:
+    """Three big leaves laid across one another, to set food on: [(mesh, material)]."""
+    leaves = [pieces.frond(0.7, 0.3, droop=0.02, segments=6, gen=g, rise=0.0, fold=0.12, rachis=0.012)
+              .at(T.translate(0, 0.012 + 0.005 * k, 0), T.rotate_y(k * 2.1 + 0.4), T.translate(-0.34, 0, 0)).shaded(g, 0.18)
+              for k in range(3)]
+    return [(merge(*leaves), CHAUME_PALME)]
 
 
 @kit.model("fruits", variants=2, tags=TAGS + ("ressource",))
 def fruits(v):
-    """A shallow basket of the island's fruit: bananas, mangoes, figs."""
+    """The island's fruit on big leaves: bananas, mangoes, figs."""
     g = v.gen
     m = Model("fruits")
-    put(m, shallow_basket(g))
+    put(m, leaf_mat(g))
     food = []
     for k in range(6):
         a = k * TAU / 6 + g.uniform(-0.2, 0.2) + v.index
@@ -922,10 +948,10 @@ def fruits(v):
 
 @kit.model("legumes", variants=2, tags=TAGS + ("ressource",))
 def legumes(v):
-    """A shallow basket of the garden's vegetables: cabbage, carrots, a small pumpkin."""
+    """The garden's vegetables on big leaves: cabbage, carrots, a small pumpkin."""
     g = v.gen
     m = Model("legumes")
-    put(m, shallow_basket(g))
+    put(m, leaf_mat(g))
     food = [mesh.moved(-0.11, 0.07, -0.05) for mesh in cabbage(g, 0.75)]
     food += pumpkin(g, (0.13, 0.04, -0.07), 0.11)
     for k in range(6):
@@ -959,28 +985,6 @@ def herbes(v):
                     parts.append(vine_leaf(g, (tip[0] * t, tip[1], -0.16 + (tip[2] + 0.16) * t), 0.028))
         m.add(merge(*parts), VIVANT, T.translate(x, 0.06, 0.02), T.rotate_y(g.uniform(-0.25, 0.25)))
         m.add(pieces.torus(0.022, 0.007, 8, 4).at(T.translate(x, 0.085, -0.11), T.rotate_x(math.pi / 2)), CORDE)
-    return m.rest()
-
-
-@kit.model("cuir", tags=TAGS + ("ressource",))
-def cuir(v):
-    """A goat hide laced on a frame of poles to dry."""
-    g = v.gen
-    m = Model("cuir")
-    frame = [stick((sx * 0.55, 0.0, 0.0), (sx * 0.55, 1.35, -0.1), 0.04) for sx in (-1, 1)]
-    frame += [stick((-0.65, y, -0.1 * y / 1.35), (0.65, y, -0.1 * y / 1.35), 0.035) for y in (0.24, 1.22)]
-    frame += [stick((sx * 0.55, 0.9, -0.07), (sx * 0.62, 0.0, -0.55), 0.03) for sx in (-1, 1)]
-    m.add(merge(*frame).shaded(g, 0.15), POTEAU)
-    outline = [(-0.16, 1.12), (0.0, 1.07), (0.16, 1.12), (0.44, 1.08), (0.33, 0.9), (0.3, 0.7), (0.34, 0.52), (0.46, 0.33),
-               (0.2, 0.4), (0.0, 0.3), (-0.2, 0.4), (-0.46, 0.33), (-0.34, 0.52), (-0.3, 0.7), (-0.33, 0.9), (-0.44, 1.08)]
-    hide = pieces.extrude([(x, y) for x, y in outline], 0.014)
-    hide = hide.displaced(lambda p: np.stack((p[:, 0], p[:, 2], p[:, 1] - 0.1 * p[:, 2] / 1.35), axis=1))
-    m.add(hide.shaded(g, 0.12), CUIR_CLAIR)
-    laces = []
-    for x, y in outline[::2] + [outline[3], outline[7], outline[11]]:
-        to = (math.copysign(0.55, x), y, -0.1 * y / 1.35) if abs(x) > 0.25 else (x, 1.22 if y > 0.7 else 0.24, -0.1 * (1.22 if y > 0.7 else 0.24) / 1.35)
-        laces.append(stick((x, y, -0.1 * y / 1.35 + 0.01), to, 0.007, 3))
-    m.add(merge(*laces), CORDE)
     return m.rest()
 
 
@@ -1065,7 +1069,7 @@ def filets_sechage(v):
 
 
 # ---------------------------------------------------------------------- the cast net
-PLOMB = M("plomb", 0x77726C, 0.55, 0.25)
+PLOMB = M("lest_de_pierre", 0x6E675C, 0.96)       # the weights of a net: small stones
 MAILLE = M("maille", 0xD2C296, 0.95, double_sided=True)     # knotted cord seen as flat ribbons
 
 

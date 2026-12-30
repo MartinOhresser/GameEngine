@@ -161,16 +161,16 @@ def cut(length: float, openings, y0: float, y1: float) -> list:
 class Masonry:
     """Courses of dry stone in two colours over a dark core that closes the joints."""
 
-    def __init__(self, gen, size: float):
-        self.g, self.size = gen, size
-        self.stones = {PIERRE: [], PIERRE_CHAUDE: []}
+    def __init__(self, gen, size: float, tones: tuple = (PIERRE, PIERRE_CHAUDE), share: float = 0.55):
+        self.g, self.size, self.tones, self.share = gen, size, tones, share      # share: how often the second tone
+        self.stones = {tones[0]: [], tones[1]: []}
         self.core = []
 
     def add(self, mesh, place):
         g = self.g
         tone = float(g.uniform(0.78, 1.14))
-        warm = g.random() < 0.55
-        self.stones[PIERRE_CHAUDE if warm else PIERRE].append(mesh.at(place).painted((tone,) * 3).shaded(g, 0.12))
+        warm = g.random() < self.share
+        self.stones[self.tones[1] if warm else self.tones[0]].append(mesh.at(place).painted((tone,) * 3).shaded(g, 0.12))
 
     def course(self, length: float, y0: float, y1: float, place, openings=()):
         g = self.g

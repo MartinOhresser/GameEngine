@@ -12,20 +12,23 @@ import numpy as np
 
 from age0 import flame, put
 from age0_house import heap_into, stone
-from age1 import ARGILE, ARGILE_FOUR, BOIS_NEUF, EAU_AUGE, MINERAI, NOIR_FOUR, PAILLETTE, PIERRE_DRESSEE, logs, stick
-from age1_village import chips, plank_pile, pole_pile, rafters, sack, stake_out, straw_bundles
-from arch import ARDOISE, LAMPE, MORTIER, NOIR, SOUBASSEMENT, TAILLE, Build, gable_roof, masonry
-from common import (BRAISE, CHARBON, CHAUME_TOIT, CORDE, CUIR, FER, FLAMME, M, PIERRE, PIERRE_SOMBRE, PLANCHE,
-                    PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, TAU, Model, T, kit, merge, pieces, rock_face,
-                    thatch_roof)
+from age0_tools import pick_parts
+from age1_racks import put_down
+from age1 import standing, ARGILE, ARGILE_FOUR, BOIS_NEUF, EAU_AUGE, MINERAI, NOIR_FOUR, PIERRE_DRESSEE, TERRE_CUITE, logs, stick
+from age1_village import chips, jar, leaf_roof, plank_pile, pole_pile, rafters, stake_out
+from arch import MORTIER, SOUBASSEMENT, TAILLE, Build, masonry
+from common import (BRAISE, CHARBON, CORDE, FLAMME, M, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
+                    PLANCHE_SOMBRE, POTEAU, TAU, Model, T, kit, merge, pieces, rock_face)
 
 TAGS = ("age1",)
 SITE = TAGS + ("batiment", "chantier")
 
 ROCHE = M("roche", 0x857C70, 0.95, tint=True)
 ROCHE_OMBRE = M("roche_ombre", 0x655E55, 0.95, tint=True)
-VEINE = M("veine_de_fer", 0xA84A26, 0.5, 0.45)
-LINGOT = M("fer_lingot", 0x565A62, 0.55, 0.55)
+VEINE = M("veine_de_fer", 0x66281B, 0.95)          # the seam: dark rust red, matt, so that it reads as ore
+VEINE_CLAIRE = M("veine_de_fer_claire", 0x8E4A30, 0.95)
+LINGOT = M("fer_lingot", 0x6A6560, 0.55, 0.35)
+LAUZE = M("lauze", 0x7E807E, 0.95, tint=True)      # flat stones laid as a roof
 
 
 def rocks(g, places, points: int, tilt: float = 0.25) -> list:
@@ -49,8 +52,8 @@ def ore_pieces(g, x: float, z: float, count: int, spread: float, size: float = 0
 # ---------------------------------------------------------------------- the vein in the cliff
 @kit.model("falaise_filon", lods=2, ground=0.5, tags=TAGS + ("place", "falaise", "pierre_a_minerai"))
 def ore_cliff(v):
-    """A stretch of cliff, 9 m wide and 6 m high, with the seam of iron running across it: red and
-    glinting, to be spotted from the lagoon. Stand it against the hill; 'socket_travail' at its
+    """A stretch of cliff, 9 m wide and 6 m high, with the seam of iron running across it: a dark
+    rust red on the grey rock, to be spotted from the lagoon. Stand it against the hill; 'socket_travail' at its
     foot."""
     g = v.gen
     m = Model("falaise_filon")
@@ -75,10 +78,10 @@ def ore_cliff(v):
         seam.append(pieces.rock((s * 1.35, s * 0.75, s * 0.8), g, points=10, flat=0.1)
                     .at(T.translate(x, y - s * 0.35, z), T.rotate_z(0.38)).shaded(g, 0.3))
         if k % 2 == 0:
-            glints.append(pieces.rock((0.13, 0.12, 0.13), g, points=6).moved(x + g.uniform(-0.15, 0.15),
+            glints.append(pieces.rock((0.2, 0.14, 0.16), g, points=8).moved(x + g.uniform(-0.15, 0.15),
                                                                               y + g.uniform(-0.1, 0.12), z + s * 0.34))
     m.add(merge(*seam), VEINE)
-    m.add(merge(*glints), PAILLETTE)
+    m.add(merge(*glints), VEINE_CLAIRE)
     m.add(merge(*ore_pieces(g, -0.4, 1.35, v.detail(14, 7), 0.8, 0.28)), MINERAI)
     m.socket("travail", T.translate(0, 0, 2.2), T.rotate_y(math.pi))
     return m
@@ -110,6 +113,24 @@ def ingot_heap(v):
                                T.translate(0, 0, (k - 1.5) * 0.125)).shaded(g, 0.12))
     m.add(merge(*bars), LINGOT)
     return m
+
+
+# ---------------------------------------------------------------------- light
+def torch(m, g, x: float, y: float, z: float, lean: float = 0.25) -> None:
+    """A torch set in the wall: its stick and its wrapped head; the flame is in the node 'lumiere'."""
+    top = (x, y + 0.42, z + lean * 0.42)
+    m.add(stick((x, y, z), top, 0.028, 6).shaded(g, 0.15), POTEAU)
+    m.add(pieces.cylinder(0.055, 0.11, 8, top=0.065).moved(top[0], top[1] - 0.02, top[2]).shaded(g, 0.2), CHARBON)
+    m.child("lumiere").add(flame(g, 0.24, 0.07, (0.015, 0.0), 6).moved(top[0], top[1] + 0.07, top[2]), FLAMME)
+
+
+def fire_bowl(m, g, x: float, y: float, z: float) -> None:
+    """A bowl of fired clay holding a small fire (the flame in the node 'lumiere')."""
+    bowl = pieces.lathe([(0.07, 0.0), (0.17, 0.08), (0.19, 0.13), (0.16, 0.13), (0.07, 0.05), (0.0, 0.05)], 12)
+    m.add(bowl.moved(x, y, z).shaded(g, 0.12), TERRE_CUITE)
+    fire = m.child("lumiere")
+    fire.add(merge(*[flame(g, g.uniform(0.14, 0.26), 0.055, (0.01, 0.0), 6).moved(x + dx, y + 0.07, z + dz)
+                     for dx, dz in ((-0.05, 0.01), (0.05, -0.02), (0.0, 0.04))]), FLAMME)
 
 
 # ---------------------------------------------------------------------- the mine
@@ -167,7 +188,7 @@ def track(m, g, z0: float, z1: float) -> None:
 @kit.model("mine_fer", lods=2, ground=0.4, tags=TAGS + ("batiment", "atelier", "mine"))
 def iron_mine(v):
     """The iron mine: a timbered gallery into the rock, its plank track, the barrow of ore, the spoil
-    and a lamp (node 'lumiere'). 'socket_porte' (the mouth), 'socket_travail', 'socket_tas'."""
+    and a torch (its flame in node 'lumiere'). 'socket_porte' (the mouth), 'socket_travail', 'socket_tas'."""
     g = v.gen
     m = Model("mine_fer")
     mine_rock(m, g, v)
@@ -177,16 +198,14 @@ def iron_mine(v):
     barrow(m, g, 0.1, 1.5, 0.15, True)
     m.add(merge(*ore_pieces(g, -2.0, 1.2, v.detail(18, 8), 0.75, 0.28, 0.4)), MINERAI)
     heap_into(m, g, v.detail(10, 6), 0.55, T.translate(2.3, 0, 1.15))
-    m.add(merge(stick((1.05, 1.62, 0.34), (1.05, 1.62, 0.58), 0.025), stick((1.05, 1.62, 0.56), (1.05, 1.45, 0.56), 0.008)), NOIR)
-    m.add(pieces.cone(0.11, 0.09, 4, start=math.pi / 4).moved(1.05, 1.39, 0.56), NOIR)
-    m.child("lumiere").add(pieces.box(0.11, 0.16, 0.11).moved(1.05, 1.22, 0.56), LAMPE)
-    pick = [stick((1.55, 0.02, 0.75), (1.25, 1.05, 0.35), 0.026, 6),
-            pieces.sweep([(0.98, 1.0, 0.42), (1.25, 1.1, 0.34), (1.52, 1.0, 0.26)], (0.006, 0.042, 0.006), sides=5)]
-    m.add(pick[0], POTEAU)
-    m.add(pick[1], FER)
+    torch(m, g, 1.13, 1.05, 0.42)
+    for side in (-1, 1):
+        put_down(m, pick_parts(v), T.translate(side * 1.3, 0.0, 0.55), T.rotate_z(side * 0.42), T.rotate_y(math.pi / 2))
     m.socket("porte", T.translate(0, 0, 0.55))
     m.socket("travail", T.translate(0, 0, -0.1), T.rotate_y(math.pi))
     m.socket("tas", T.translate(-2.2, 0, 2.3))
+    standing(m, ((-0.42, -0.35, -0.42, -1.2), (0.42, -0.35, 0.42, -1.2), (-1.75, 0.15, -2.3, -1.0)),
+             (1.75, 0.3, 1.9, -1.0))
     return m
 
 
@@ -229,29 +248,43 @@ def furnace_footing(m, g, v) -> None:
 def furnace_body(m, g, v, height: float) -> None:
     profile = [(0.86, 0.0), (0.8, 0.5), (0.68, 1.1), (0.56, 1.7), (0.46, 2.15), (0.5, 2.3), (0.4, 2.32), (0.28, 2.28)]
     kept = [p for p in profile if p[1] <= height]
-    body = pieces.lathe(kept, v.sides(14)).jittered(0.022, g).shaded(g, 0.14)
+    body = pieces.lathe(kept, v.sides(14)).jittered(0.03, g).shaded(g, 0.24)
     m.add(body, ARGILE_FOUR, T.translate(FX, 0.28, FZ))
     bands = [pieces.torus(r + 0.02, 0.03, v.sides(14), 4).moved(FX, 0.28 + y, FZ) for r, y in ((0.82, 0.4), (0.66, 1.2), (0.52, 1.9))
              if y < height - 0.1]
     if bands:
-        m.add(merge(*bands), CUIR)
+        m.add(merge(*bands), M("argile_cuite_sombre", 0x5C4436, 0.98))
+
+
+TOILE_SOUFFLET = M("toile_de_voile", 0xDCD0B4, 0.95)
+
+
+def cloth_bag(g, x0: float, y: float, x1: float, low: float, high: float, z: float, half: float) -> list:
+    """The folds of a bellows of cloth, from its nozzle at (x0, y) to its open end at x1."""
+    folds, out = 4, []
+    for k in range(folds):
+        a, b = low + (high - low) * k / folds, low + (high - low) * (k + 1) / folds
+        wide = half * (1.0 if k % 2 == 0 else 0.82)
+        fold = pieces.hull([(x0, y - 0.02 + 0.01 * k, z - 0.03), (x0, y - 0.02 + 0.01 * k, z + 0.03),
+                            (x1, a, z - wide), (x1, a, z + wide), (x1, b, z - wide), (x1, b, z + wide)])
+        out.append(fold.painted((1.0, 1.0, 1.0) if k % 2 == 0 else (0.72, 0.7, 0.64)).shaded(g, 0.05))
+    return out
 
 
 def bellows(m, g, x: float, z: float) -> None:
-    """Two leather bags between boards, their nozzles to -x (into the furnace). The node 'soufflet'
+    """Two bags of sail cloth between boards, their nozzles to -x (into the furnace). The node 'soufflet'
     turns about its z axis, at the nozzles."""
     pivot = (x - 0.3, 0.36, z)
     node = m.child("soufflet", T.translate(*pivot))
     back = tuple(-v for v in pivot)
     for dz in (-0.2, 0.2):
-        bag = pieces.hull([(x - 0.3, 0.36, z + dz - 0.03), (x - 0.3, 0.36, z + dz + 0.03), (x + 0.42, 0.33, z + dz - 0.16),
-                           (x + 0.42, 0.33, z + dz + 0.16), (x + 0.42, 0.68, z + dz - 0.16), (x + 0.42, 0.68, z + dz + 0.16)])
-        node.add(bag.shaded(g, 0.1).moved(*back), CUIR)
+        for mesh in cloth_bag(g, x - 0.3, 0.36, x + 0.42, 0.33, 0.68, z + dz, 0.16):
+            node.add(mesh.moved(*back), TOILE_SOUFFLET)
         node.add(pieces.hull([(px, py + 0.012, pz) for px, py, pz in ((x - 0.3, 0.36, z + dz - 0.04), (x - 0.3, 0.36, z + dz + 0.04),
                                                                       (x + 0.46, 0.68, z + dz - 0.17),
                                                                       (x + 0.46, 0.68, z + dz + 0.17))]
                              + [(x - 0.3, 0.4, z + dz), (x + 0.46, 0.73, z + dz)]).moved(*back), PLANCHE_CLAIRE)
-        m.add(stick((x - 0.28, 0.37, z + dz), (x - 0.68, 0.34, z + dz * 0.5), 0.035, 7), FER)
+        m.add(stick((x - 0.28, 0.37, z + dz), (x - 0.68, 0.34, z + dz * 0.5), 0.05, 7).shaded(g, 0.12), TERRE_CUITE)
         node.add(stick((x + 0.38, 0.7, z + dz), (x + 0.5, 1.05, z + dz), 0.022, 6).moved(*back), POTEAU)
     m.add(merge(pieces.box(0.8, 0.3, 0.68).moved(x + 0.08, 0, z)).shaded(g, 0.12), PLANCHE_SOMBRE)
 
@@ -265,17 +298,14 @@ def furnace_shelter(m, g, v, roof: bool) -> None:
     if not roof:
         m.add(rafters(g, w, d, 0.75, 0.25, 4), POTEAU, top)
         return
-    thatch, poles, ties = thatch_roof(g, w, d, 0.75, overhang=0.28, rows=v.detail(4, 3), bundle=v.detail(0.18, 0.46),
-                                      straws=v.detail(50, 0), stems=v.detail(3, 0))
-    m.add(thatch, CHAUME_TOIT, top)
-    m.add(poles.shaded(g, 0.1), POTEAU, top)
-    m.add(ties, CORDE, top)
+    leaf_roof(m, g, w, d, 0.75, 0.0, overhang=0.3, rows=v.detail(4, 3), width=v.detail(0.42, 0.7),
+              segments=v.detail(6, 3), place=top)
 
 
 @kit.model("fonderie", lods=2, ground=0.05, tags=TAGS + ("batiment", "atelier", "fonderie"))
 def smelter(v):
-    """Where the ore becomes iron: a tall furnace of clay on its stones, the leather bellows, charcoal,
-    and a thatched shelter over the ingot moulds. Node 'braises' (the fire and the glowing mouth),
+    """Where the ore becomes iron: a tall furnace of clay on its stones, its bellows of sail cloth, charcoal,
+    and a thatched shelter over the moulds (empty until iron is made: 'tas_lingots'). Node 'braises' (the fire and the glowing mouth),
     'soufflet' (the bellows). 'socket_fumee', 'socket_travail', 'socket_tas'."""
     g = v.gen
     m = Model("fonderie")
@@ -303,15 +333,14 @@ def smelter(v):
     for k in range(4):
         x = 1.3 + 0.3 * k
         m.add(pieces.box(0.16, 0.035, 0.52).moved(x, 0.1, 0.1), NOIR_FOUR)
-        if k < 3:
-            m.add(pieces.box(0.11, 0.05, 0.44, bevel=0.012).moved(x, 0.11, 0.1).shaded(g, 0.1), LINGOT)
-    m.add(merge(*[stick((1.2 + 0.05 * s, 0.12, 0.72), (2.0, 0.12, 0.66 - 0.05 * s), 0.016, 5) for s in (-1, 1)]), NOIR)
-    put(m.root, sack(g, 0.85), T.translate(2.35, 0, -0.9))
+    m.add(merge(*[stick((1.2 + 0.05 * s, 0.12, 0.72), (2.0, 0.12, 0.66 - 0.05 * s), 0.022, 6) for s in (-1, 1)]).shaded(g, 0.15), PLANCHE_SOMBRE)
+    put(m.root, jar(g, 1.2), T.translate(2.35, 0, -0.9))
     put(m.root, logs(g, 1.15, -0.95, 0.8, 2, 0.08))
     m.socket("fumee", T.translate(FX, 2.9, FZ))
     m.socket("travail", T.translate(FX + 0.1, 0, FZ + 1.6), T.rotate_y(math.pi))
     m.socket("tas", T.translate(3.6, 0, 0.3))
     m.socket("porte", T.translate(0.4, 0, 1.9))
+    standing(m, ((1.42, 0.0, 0.0, 0.0), (-1.0, 1.15, -1.0, -0.2)), (0.05, 1.3, -0.8, -0.2))
     return m
 
 
@@ -340,7 +369,7 @@ def smelter_site(v):
         plank_pile(m, g, 1.55, 0.1, 0.1, 2, 1.4)
     else:
         bellows(m, g, FX + 1.45, FZ)
-        straw_bundles(m, g, 2.3, -0.2, 4, math.pi / 2)
+        pole_pile(m, g, 2.4, -0.2, math.pi / 2, 9, 1.6)
     return m
 
 
@@ -393,6 +422,49 @@ def forge_walls(b: Build, share: float = 1.0) -> None:
     forge_wall(b, GD - 0.5, GH * min(share, 0.45), T.compose(T.translate(GW / 2 - 0.22, 0, 0.0), T.rotate_y(math.pi / 2)))
 
 
+def slab_roof(b: Build, w: float, d: float, rise: float, y: float, overhang: float = 0.55, end: float = 0.3) -> None:
+    """A roof of flat stones laid in rows from the eaves up (ridge along x) over walls w by d whose top
+    is at y, with its two stone gables."""
+    g = b.gen
+    slope = math.atan2(rise, d / 2)
+    run = (d / 2 + overhang) / math.cos(slope)
+    half = w / 2 + end
+    rows, width = (9, 0.55) if b.close else (5, 1.1)
+    long = run / rows * 1.45
+    under, slabs = [], []
+    for side in (-1, 1):
+        under.append(pieces.hull([(x, py + dy, pz) for x in (-half + 0.06, half - 0.06)
+                                  for py, pz in ((rise, 0.0), (rise - run * math.sin(slope), side * run * math.cos(slope)))
+                                  for dy in (-0.09, -0.01)]))
+        for row in range(rows):
+            end_u = run - row * (run - long) / (rows - 1)
+            x = -half - (row % 2) * width * 0.45
+            while x < half - 0.05:
+                wide = width * g.uniform(0.65, 1.5)
+                x0, x1 = max(x, -half), min(x + wide, half)
+                x += wide
+                if x1 - x0 < 0.12:
+                    continue
+                u = end_u + g.uniform(-0.11, 0.06)                    # ragged: split stone, not a sawn tile
+                pts = [(px + g.uniform(-0.06, 0.06), py, pz + g.uniform(-0.07, 0.07)) for px in (x0 + 0.02, x1 - 0.02)
+                       for py in (0.0, 0.085) for pz in (-long, 0.0)]
+                tone = ((1.0, 1.0, 0.98), (0.84, 0.87, 0.9), (1.06, 1.02, 0.93), (0.7, 0.71, 0.72))[int(g.integers(0, 4))]
+                at = T.compose(T.translate(0, rise - u * math.sin(slope) + 0.035 + 0.016 * row, side * u * math.cos(slope)),
+                               T.rotate_x(side * slope))
+                if side < 0:
+                    pts = [(px, py, -pz) for px, py, pz in pts]
+                slabs.append(pieces.hull(pts).at(at).painted(tone).shaded(g, 0.1))
+    with b.at(T.translate(0, y, 0)):
+        b.add(MORTIER, merge(*under))
+        b.add(LAUZE, merge(*slabs))
+        ridge = [pieces.rock((0.5, 0.24, 0.42), g, points=10).moved(x, rise + 0.12, 0.0).shaded(g, 0.18)
+                 for x in np.arange(-half + 0.2, half, 0.42)]
+        b.add(PIERRE_SOMBRE, merge(*ridge))
+        for side in (-1, 1):
+            gable = pieces.section([(-d / 2 + 0.05, 0.0), (d / 2 - 0.05, 0.0), (0.0, rise - 0.06)], 0.34)
+            b.add(PIERRE, gable.shaded(g, 0.12).moved(side * (w / 2 - 0.2), 0, 0))
+
+
 def forge_timbers(b: Build) -> None:
     g = b.gen
     posts = [pieces.beam((x, 0.2, GD / 2 - 0.18), (x, 0.2 + GH, GD / 2 - 0.18), 0.24) for x in (-GW / 2 + 0.2, 0.35, GW / 2 - 0.2)]
@@ -433,47 +505,38 @@ def forge_hearth(b: Build, stack: float) -> None:
     b.socket("fumee", T.translate(HX, stack + 0.45, HZ - 0.4))
 
 
-def anvil_mesh():
-    return pieces.hull([(-0.34, 0, -0.14), (0.34, 0, -0.14), (-0.34, 0, 0.14), (0.34, 0, 0.14), (-0.18, 0.16, -0.08),
-                        (0.18, 0.16, -0.08), (-0.18, 0.16, 0.08), (0.18, 0.16, 0.08)]), \
-        merge(pieces.box(0.66, 0.14, 0.24, bevel=0.02).moved(-0.05, 0.16, 0),
-              pieces.hull([(0.27, 0.3, -0.11), (0.27, 0.3, 0.11), (0.27, 0.2, 0.0), (0.64, 0.27, 0.0)]))
-
-
 def forge_furniture(b: Build) -> None:
     g = b.gen
     with b.at(T.translate(0.25, 0.2, 0.7)):
         b.add(POTEAU, pieces.cylinder(0.34, 0.56, 10, top=0.3).jittered(0.012, g).shaded(g, 0.18))
         b.add(BOIS_NEUF, pieces.cylinder(0.27, 0.02, 10).moved(0, 0.555, 0))
-        foot, top = anvil_mesh()
-        b.add(NOIR, foot.moved(0, 0.57, 0), top.moved(0, 0.57, 0))
-        b.socket("enclume", T.translate(0, 0.9, 0))
-        b.add(NOIR, pieces.beam((-0.2, 0.9, 0.0), (0.05, 0.9, 0.2), 0.035), pieces.box(0.17, 0.07, 0.08).moved(0.08, 0.87, 0.23))
+        # The first anvil: a big flat stone on a block of stone, and a hammer with its head of stone.
+        stone_top = pieces.rock((0.86, 0.2, 0.56), g, points=22, flat=0.45).moved(0, 0.53, 0)
+        b.add(PIERRE_SOMBRE, stone_top.shaded(g, 0.1))
+        b.socket("enclume", T.translate(0, 0.74, 0))
+        b.add(POTEAU, pieces.beam((-0.22, 0.75, 0.02), (0.08, 0.75, 0.2), 0.035, sides=6))
+        b.add(PIERRE, pieces.rock((0.2, 0.11, 0.13), g, points=12).moved(0.11, 0.72, 0.22))
     # The bellows against the hearth.
     with b.at(T.translate(HX + 1.45, 0.2, HZ)):
         b.add(PLANCHE_SOMBRE, pieces.box(0.55, 0.5, 0.45).moved(0.1, 0, 0))
-        b.add(CUIR, pieces.hull([(-0.45, 0.6, -0.04), (-0.45, 0.6, 0.04), (0.45, 0.5, -0.28), (0.45, 0.5, 0.28),
-                                 (0.45, 0.95, -0.28), (0.45, 0.95, 0.28)]), node="soufflet")
+        b.add(TOILE_SOUFFLET, *cloth_bag(g, -0.45, 0.62, 0.45, 0.5, 0.95, 0.0, 0.28), node="soufflet")
         b.add(PLANCHE_CLAIRE, pieces.hull([(-0.46, 0.63, -0.05), (-0.46, 0.63, 0.05), (0.5, 0.96, -0.3), (0.5, 0.96, 0.3),
                                            (-0.46, 0.66, -0.05), (-0.46, 0.66, 0.05), (0.5, 0.99, -0.3), (0.5, 0.99, 0.3)]),
               node="soufflet")
-        b.add(NOIR, pieces.beam((-0.45, 0.62, 0), (-0.75, 0.66, 0), 0.07, sides=7))
-    # The quenching trough, the tool rack, coal, ingots.
+        b.add(TERRE_CUITE, pieces.beam((-0.45, 0.62, 0), (-0.75, 0.66, 0), 0.09, sides=7))
+    # The quenching trough, the bench, the charcoal.
     with b.at(T.translate(1.95, 0.2, -0.35)):
         b.add(PLANCHE, pieces.box(0.7, 0.12, 1.25, bevel=0.02).moved(0, 0.08, 0),
               *[pieces.box(0.09, 0.4, 1.25, bevel=0.015).moved(s * 0.31, 0.16, 0) for s in (-1, 1)],
               *[pieces.box(0.7, 0.4, 0.09, bevel=0.015).moved(0, 0.16, s * 0.58) for s in (-1, 1)])
         b.add(EAU_AUGE, pieces.box(0.55, 0.02, 1.1).moved(0, 0.48, 0))
-    with b.at(T.translate(1.0, 0.2, -GD / 2 + 0.55)):
-        b.add(PLANCHE_SOMBRE, pieces.beam((-0.7, 1.75, 0), (0.95, 1.75, 0), 0.1))
-        for k, x in enumerate(np.linspace(-0.55, 0.8, 6)):
-            b.add(NOIR, pieces.beam((x, 1.75, 0.08), (x, 1.05 + 0.08 * (k % 3), 0.08), 0.035, sides=5))
-            head = pieces.box(0.2, 0.09, 0.1) if k % 2 == 0 else pieces.torus(0.07, 0.016, 8, 4).at(T.rotate_x(math.pi / 2))
-            b.add(NOIR, head.moved(x, 0.98 + 0.08 * (k % 3), 0.08))
+    with b.at(T.translate(1.0, 0.2, -GD / 2 + 0.55)):       # a bench: clay jars under it, moulds on it
         b.add(PLANCHE, pieces.box(1.5, 0.08, 0.5, bevel=0.015).moved(0.1, 0.72, 0.1),
               *[pieces.box(0.09, 0.72, 0.09).moved(x, 0, z) for x in (-0.55, 0.75) for z in (-0.08, 0.28)])
-        bars = [pieces.box(0.34, 0.06, 0.09, bevel=0.012).moved(0.45, 0.8 + 0.065 * (k // 3), 0.02 + 0.11 * (k % 3)) for k in range(5)]
-        b.add(LINGOT, *bars)
+        b.add(TERRE_CUITE, *[pieces.box(0.3, 0.09, 0.2, bevel=0.02).moved(-0.4 + 0.42 * k, 0.8, 0.1) for k in range(3)])
+        for x in (-0.2, 0.45):
+            for mesh, material in jar(g, 0.95):
+                b.add(material, mesh.moved(x, 0.0, 0.12))
     coal = [pieces.rock((0.18, 0.12, 0.16), g, points=7).moved(HX - 0.4 + g.uniform(-0.45, 0.45), 0.2 + g.uniform(0, 0.12),
                                                                HZ + 1.55 + g.uniform(-0.35, 0.35))
             for _ in range(28 if b.close else 10)]
@@ -482,28 +545,32 @@ def forge_furniture(b: Build) -> None:
 
 @kit.model("forge", lods=2, ground=0.05, tags=TAGS + ("batiment", "atelier", "monument"))
 def forge(v):
-    """The forge, the work that ends the age of stone: walls of stone open to the front, a slate roof
-    on oak posts, the tall chimney over its hearth, bellows, anvil, trough and tools. Nodes 'braises'
-    (the fire), 'soufflet' (the bellows), 'lumiere' (the lamp). 'socket_fumee', 'socket_enclume',
+    """The forge, the work that ends the age of stone: walls of stone open to the front, a roof of flat stones
+    on oak posts, the tall chimney over its hearth, bellows, the flat stone that serves as anvil, trough and bench. Nodes 'braises'
+    (the fire), 'soufflet' (the bellows), 'lumiere' (the small fire in its bowl). 'socket_fumee', 'socket_enclume',
     'socket_travail', 'socket_porte'. The bellows turn about their z axis, at the nozzle."""
     g = v.gen
     b = Build("forge", g, v.lod)
     forge_floor(b)
     forge_walls(b)
     forge_timbers(b)
-    gable_roof(b, ARDOISE, GW, GD, GR, 0.36 + GH, PIERRE, overhang=0.55, end=0.3)
+    slab_roof(b, GW, GD, GR, 0.36 + GH)
     forge_hearth(b, 7.2)
     forge_furniture(b)
     b.add(BRAISE, *[pieces.rock((0.24, 0.1, 0.2), g, points=8).moved(HX + g.uniform(-0.5, 0.5), 1.04, HZ + g.uniform(-0.15, 0.35))
                     for _ in range(10)], node="braises")
     b.add(FLAMME, *[flame(g, g.uniform(0.2, 0.42), 0.07, (0.02, 0.0), 5).moved(HX + dx, 1.1, HZ + 0.05) for dx in (-0.22, 0.05, 0.27)],
           node="braises")
-    b.add(NOIR, pieces.beam((0.35, GH - 0.1, GD / 2 - 0.02), (0.35, GH - 0.1, GD / 2 + 0.3), 0.04),
-          pieces.cone(0.16, 0.13, 4, start=math.pi / 4).moved(0.35, GH - 0.32, GD / 2 + 0.3))
-    b.add(LAMPE, pieces.box(0.15, 0.22, 0.15).moved(0.35, GH - 0.55, GD / 2 + 0.3), node="lumiere")
     b.socket("travail", T.translate(0.25, 0.2, 1.5), T.rotate_y(math.pi))
     b.socket("porte", T.translate(-1.2, 0, GD / 2 + 0.6))
-    return b.done({"soufflet": (HX + 1.0, 0.82, HZ)})
+    m = b.done({"soufflet": (HX + 1.0, 0.82, HZ)})
+    m.add(pieces.rock((0.46, 0.66, 0.46), g, points=14, flat=0.35).moved(0.82, 0.0, GD / 2 + 0.28).shaded(g, 0.15), PIERRE)
+    fire_bowl(m, g, 0.82, 0.62, GD / 2 + 0.28)
+    for side in (-1, 1):                                  # the shutters of the back window, open outward
+        leaf = pieces.box(0.42, 0.88, 0.05, bevel=0.012).moved(side * 0.69, 1.26, -GD / 2 - 0.07)
+        m.add(leaf.shaded(g, 0.15), PLANCHE_SOMBRE)
+    standing(m, ((-0.6, 0.75, 0.25, 0.7), (-1.5, -0.35, -2.2, -1.5)), (1.1, 0.85, 0.25, 0.7), (2.3, 2.7))
+    return m
 
 
 @kit.model("forge_chantier", variants=3, lods=2, ground=0.05, tags=SITE + ("forge",))
@@ -530,8 +597,8 @@ def forge_site(v):
         leaning = [pieces.beam((x, 0.2, GD / 2 + 0.4), (x, 1.9, -0.2 + GD / 2), 0.2, 0.05) for x in (-2.1, -1.85)]
         m.add(merge(*leaning).shaded(g, 0.15), PLANCHE_CLAIRE)
     else:
-        slates = [pieces.box(0.5, 0.035, 0.32).moved(1.2 + g.uniform(-0.04, 0.04), 0.22 + 0.038 * k, 0.8) for k in range(9)]
+        slates = [pieces.box(0.5, 0.05, 0.34).moved(1.2 + g.uniform(-0.04, 0.04), 0.22 + 0.038 * k, 0.8) for k in range(9)]
         slates += [pieces.box(0.5, 0.035, 0.32).moved(1.85 + g.uniform(-0.04, 0.04), 0.22 + 0.038 * k, 0.75) for k in range(6)]
-        m.add(merge(*slates).shaded(g, 0.12), ARDOISE)
-        put(m.root, sack(g), T.translate(-1.6, 0.2, 1.2))
+        m.add(merge(*slates).shaded(g, 0.12), LAUZE)
+        put(m.root, jar(g, 1.3), T.translate(-1.6, 0.2, 1.2))
     return m

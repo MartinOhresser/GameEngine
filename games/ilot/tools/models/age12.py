@@ -11,6 +11,8 @@ import math
 
 import numpy as np
 
+from age0_camp import lashing
+from age1_fer import torch
 from common import (CHAUME, CORDE, FER, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, TAU,
                     VOILE, BRAISE, M, Model, T, kit, lin, merge, pieces, plank_wall)
 
@@ -50,35 +52,6 @@ def windows(model, rects, depth_z, gen):
 
 def facing(mesh, angle):
     return mesh.transformed(T.rotate_y(angle))
-
-
-# ---------------------------------------------------------------------- houses that grow in place
-@kit.model("maison_1", variants=3, lods=2, tags=TAGS1 + ("batiment", "maison"))
-def maison_1(v):
-    """Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door
-    towards +z. Fits the footprint of maison_2, which replaces it on the same plot."""
-    g = v.gen
-    r = g.uniform(1.9, 2.2)
-    h = g.uniform(1.7, 2.0)
-    sides = v.sides(14)
-    m = Model("maison_1")
-    wall = pieces.cylinder(r, h, sides).painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.35) % 2 else (0.9, 0.88, 0.84))
-    m.add(wall.shaded(g, 0.1), TORCHIS)
-    stakes = [pieces.beam((r * math.cos(a), 0, r * math.sin(a)), (r * math.cos(a), h + 0.05, r * math.sin(a)), 0.1, sides=5)
-              for a in np.arange(sides) * TAU / sides + TAU / sides / 2]
-    m.add(pieces.cylinder(r + 0.12, 0.25, sides), PIERRE_SOMBRE)
-    m.add(merge(*stakes).shaded(g, 0.12), POTEAU)
-    roof = []
-    for k, (rr, hh, y) in enumerate(((r + 0.65, 1.3, h - 0.25), (r * 0.72, 1.2, h + 0.55), (r * 0.38, 0.9, h + 1.3))):
-        cone = pieces.cylinder(rr, hh, sides, top=rr * 0.25 if k < 2 else 0.05).moved(0, y, 0)
-        roof.append(cone.jittered(0.03, g))
-    m.add(merge(*roof).shaded(g, 0.18), CHAUME)
-    m.add(pieces.box(0.85, 1.55, 0.12, bevel=0.02), PLANCHE_SOMBRE, T.translate(0, 0.25, r - 0.02))
-    m.add(pieces.beam((-0.5, 1.85, r + 0.05), (0.5, 1.85, r + 0.05), 0.1, sides=5), POTEAU)
-    m.child("lumieres").add(pieces.box(0.4, 0.3, 0.04), LUMIERE_FENETRE, T.rotate_y(0.9), T.translate(0, 1.05, r + 0.01))
-    m.socket("porte", T.translate(0, 0, r + 0.1))
-    m.socket("fumee", T.translate(0, h + 2.3, 0))
-    return m
 
 
 @kit.model("maison_2", variants=3, lods=2, tags=TAGS2 + ("batiment", "maison"))
@@ -243,16 +216,16 @@ def ponton(v):
 
 @kit.model("ponton_bout", tags=TAGS1 + ("batiment", "port"))
 def ponton_bout(v):
-    """The end of the pier: a segment with mooring posts, a coil of rope and a lamp post."""
+    """The end of the pier: a segment with mooring posts, a coil of rope and a torch on a post (its flame in
+    'lumiere')."""
     g = v.gen
     m = Model("ponton_bout")
     pier_segment(m, g, end=True)
     m.add(merge(*[pieces.torus(0.18 - k * 0.01, 0.025, 10, 4).moved(0.6, PIER_POST + 0.1 + k * 0.045, 0.8) for k in range(3)]), CORDE)
-    lamp = Model("x")
-    lampadaire_into(lamp, g, 2.4)
-    for mesh, mat in lamp.root.parts:
-        m.add(mesh, mat, T.translate(-PIER_W / 2 + 0.25, PIER_POST + 0.07, 0.0))
-    m.child("lumiere", T.translate(-PIER_W / 2 + 0.25, PIER_POST + 0.07, 0.0)).add(lamp_light(2.4), LUMIERE_LAMPE)
+    x, deck = -PIER_W / 2 + 0.25, PIER_POST + 0.07
+    m.add(pieces.beam((x, deck - 0.2, 0.0), (x, deck + 1.3, 0.0), 0.11, sides=8).shaded(g, 0.15), POTEAU)
+    m.add(lashing((x, deck + 1.22, 0.0), 0.06, 3, 0.022), CORDE)
+    torch(m, g, x, deck + 1.15, 0.0, 0.12)
     m.socket("pont", T.translate(0, PIER_POST + 0.07, 0))
     return m
 
@@ -288,7 +261,7 @@ def lampadaire(v):
     return m
 
 
-@kit.model("lanterne", tags=TAGS1 + ("decor", "lumiere", "outil"))
+@kit.model("lanterne", tags=("age2",) + ("decor", "lumiere", "outil"))
 def lanterne(v):
     """A hand lantern: an iron cage around a glowing glass, a ring to hold it (socket_grip)."""
     m = Model("lanterne")

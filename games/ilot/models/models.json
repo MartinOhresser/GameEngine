@@ -5927,6 +5927,193 @@
    ]
   },
   {
+   "name": "beche",
+   "about": "The digging spade standing on its blade. socket_grip is the hand.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "beche.glb",
+       "triangles": 1704
+      }
+     ],
+     "min": [
+      -0.075,
+      -0.001,
+      -0.034
+     ],
+     "max": [
+      0.075,
+      0.967,
+      0.034
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beche_vue",
+   "about": "The spade in the player's right hand, in first person: nodes 'outil' and 'main'. Placed as\n    hachette_pierre_vue.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "beche_vue.glb",
+       "triangles": 2232
+      }
+     ],
+     "min": [
+      -0.076,
+      -0.313,
+      -0.051
+     ],
+     "max": [
+      0.255,
+      0.741,
+      0.324
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beche_vue_nue",
+   "about": "The same before its cord is tied.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "beche_vue_nue.glb",
+       "triangles": 1704
+      }
+     ],
+     "min": [
+      -0.076,
+      -0.313,
+      -0.051
+     ],
+     "max": [
+      0.255,
+      0.741,
+      0.324
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "conque",
+   "about": "The watchman's conch, lying on its side. socket_grip is the hand.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "conque.glb",
+       "triangles": 1376
+      }
+     ],
+     "min": [
+      -0.173,
+      0.0,
+      -0.116
+     ],
+     "max": [
+      0.173,
+      0.186,
+      0.116
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pendu_conque",
+   "about": "The conch hung by a loop of cord at the lookout.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pendu_conque.glb",
+       "triangles": 1416
+      }
+     ],
+     "min": [
+      -0.175,
+      -0.361,
+      -0.075
+     ],
+     "max": [
+      0.047,
+      0.003,
+      0.156
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "conque_vue",
+   "about": "The conch in the player's right hand, held by its middle, slanted so that the whole shell shows:\n    nodes 'outil' and 'main'. Placed as hachette_pierre_vue.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "conque_vue.glb",
+       "triangles": 1904
+      }
+     ],
+     "min": [
+      -0.199,
+      -0.343,
+      -0.128
+     ],
+     "max": [
+      0.266,
+      0.16,
+      0.33
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
    "name": "fumoir",
    "about": "The smokehouse: a small plank house on stones under thatch, its door ajar on the fish hanging\n    over the embers (node 'lumiere'), a louvre for the smoke on the ridge, a rack of smoked fish\n    and firewood outside. Sockets 'porte' and 'fumee'.",
    "tags": [
@@ -5976,11 +6163,11 @@
      "files": [
       {
        "file": "four_argile.glb",
-       "triangles": 3442
+       "triangles": 5146
       },
       {
        "file": "four_argile.lod1.glb",
-       "triangles": 2910
+       "triangles": 4598
       }
      ],
      "min": [
@@ -5990,12 +6177,16 @@
      ],
      "max": [
       1.76,
-      1.64,
-      1.15
+      1.728,
+      1.216
      ],
      "sockets": [
       "fumee",
-      "porte"
+      "place_1",
+      "place_2",
+      "place_joueur",
+      "porte",
+      "tas"
      ]
     }
    ]
@@ -6145,20 +6336,24 @@
      "files": [
       {
        "file": "potager.glb",
-       "triangles": 5598
+       "triangles": 7302
       }
      ],
      "min": [
-      -1.7,
+      -2.14,
       -0.02,
       -1.338
      ],
      "max": [
       2.064,
-      1.253,
+      1.323,
       1.345
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_joueur",
+      "tas",
       "travail"
      ]
     }
@@ -6273,11 +6468,11 @@
      "files": [
       {
        "file": "enclos.glb",
-       "triangles": 9696
+       "triangles": 11278
       },
       {
        "file": "enclos.lod1.glb",
-       "triangles": 1876
+       "triangles": 3458
       }
      ],
      "min": [
@@ -6294,7 +6489,10 @@
       "chevre_1",
       "chevre_2",
       "chevre_3",
-      "porte"
+      "place_1",
+      "place_joueur",
+      "porte",
+      "tas"
      ]
     }
    ]
@@ -6497,11 +6695,11 @@
      "files": [
       {
        "file": "grand_arbre.glb",
-       "triangles": 8580
+       "triangles": 8616
       },
       {
        "file": "grand_arbre.lod1.glb",
-       "triangles": 4608
+       "triangles": 4644
       }
      ],
      "min": [
@@ -6516,6 +6714,7 @@
      ],
      "sockets": [
       "echelle",
+      "outil_1",
       "vue"
      ]
     }
@@ -6757,7 +6956,7 @@
   },
   {
    "name": "fruits",
-   "about": "A shallow basket of the island's fruit: bananas, mangoes, figs.",
+   "about": "The island's fruit on big leaves: bananas, mangoes, figs.",
    "tags": [
     "age1",
     "ressource"
@@ -6767,18 +6966,18 @@
      "files": [
       {
        "file": "fruits_a.glb",
-       "triangles": 1006
+       "triangles": 878
       }
      ],
      "min": [
-      -0.328,
+      -0.316,
       0.0,
-      -0.328
+      -0.339
      ],
      "max": [
-      0.328,
-      0.224,
-      0.328
+      0.337,
+      0.246,
+      0.307
      ],
      "sockets": []
     },
@@ -6786,18 +6985,18 @@
      "files": [
       {
        "file": "fruits_b.glb",
-       "triangles": 1006
+       "triangles": 878
       }
      ],
      "min": [
-      -0.328,
+      -0.316,
       0.0,
-      -0.328
+      -0.339
      ],
      "max": [
-      0.328,
-      0.224,
-      0.328
+      0.312,
+      0.247,
+      0.304
      ],
      "sockets": []
     }
@@ -6805,7 +7004,7 @@
   },
   {
    "name": "legumes",
-   "about": "A shallow basket of the garden's vegetables: cabbage, carrots, a small pumpkin.",
+   "about": "The garden's vegetables on big leaves: cabbage, carrots, a small pumpkin.",
    "tags": [
     "age1",
     "ressource"
@@ -6815,18 +7014,18 @@
      "files": [
       {
        "file": "legumes_a.glb",
-       "triangles": 1100
+       "triangles": 972
       }
      ],
      "min": [
-      -0.328,
+      -0.316,
       0.0,
-      -0.328
+      -0.339
      ],
      "max": [
-      0.328,
-      0.282,
-      0.328
+      0.318,
+      0.306,
+      0.321
      ],
      "sockets": []
     },
@@ -6834,18 +7033,18 @@
      "files": [
       {
        "file": "legumes_b.glb",
-       "triangles": 1100
+       "triangles": 972
       }
      ],
      "min": [
-      -0.328,
+      -0.316,
       0.0,
-      -0.328
+      -0.339
      ],
      "max": [
-      0.328,
-      0.282,
-      0.328
+      0.319,
+      0.306,
+      0.317
      ],
      "sockets": []
     }
@@ -6894,35 +7093,6 @@
       0.303,
       0.138,
       0.234
-     ],
-     "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "cuir",
-   "about": "A goat hide laced on a frame of poles to dry.",
-   "tags": [
-    "age1",
-    "ressource"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "cuir.glb",
-       "triangles": 244
-      }
-     ],
-     "min": [
-      -0.65,
-      0.0,
-      -0.576
-     ],
-     "max": [
-      0.65,
-      1.366,
-      0.038
      ],
      "sockets": []
     }
@@ -7224,108 +7394,8 @@
    ]
   },
   {
-   "name": "maisonnette",
-   "about": "The plain house of stone of a family: 3.8 x 3.2 m of dry stone under thatch, one door and one\n    window (lit at night in 'lumieres'). Three looks. lod2 is for a whole village.",
-   "tags": [
-    "age1",
-    "batiment",
-    "maison"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "maisonnette_a.glb",
-       "triangles": 10112
-      },
-      {
-       "file": "maisonnette_a.lod1.glb",
-       "triangles": 3386
-      },
-      {
-       "file": "maisonnette_a.lod2.glb",
-       "triangles": 956
-      }
-     ],
-     "min": [
-      -2.304,
-      -0.016,
-      -2.17
-     ],
-     "max": [
-      2.304,
-      3.87,
-      2.188
-     ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "maisonnette_b.glb",
-       "triangles": 9766
-      },
-      {
-       "file": "maisonnette_b.lod1.glb",
-       "triangles": 3298
-      },
-      {
-       "file": "maisonnette_b.lod2.glb",
-       "triangles": 868
-      }
-     ],
-     "min": [
-      -2.304,
-      -0.019,
-      -2.186
-     ],
-     "max": [
-      2.312,
-      3.61,
-      2.19
-     ],
-     "sockets": [
-      "porte"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "maisonnette_c.glb",
-       "triangles": 10178
-      },
-      {
-       "file": "maisonnette_c.lod1.glb",
-       "triangles": 3372
-      },
-      {
-       "file": "maisonnette_c.lod2.glb",
-       "triangles": 956
-      }
-     ],
-     "min": [
-      -2.429,
-      -0.018,
-      -2.196
-     ],
-     "max": [
-      2.304,
-      3.87,
-      2.183
-     ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
-    }
-   ]
-  },
-  {
    "name": "maisonnette_chantier",
-   "about": "The small stone house going up: a (stakes, cords, first course, the stones waiting), b (walls\n    and lintels), c (gables and bare roof timbers, the thatch waiting).",
+   "about": "The small stone house going up: a (stakes, cords, first course, the stones waiting), b (walls\n    and lintels), c (gables and bare roof timbers, the leaves waiting).",
    "tags": [
     "age1",
     "batiment",
@@ -7336,21 +7406,21 @@
      "files": [
       {
        "file": "maisonnette_chantier_a.glb",
-       "triangles": 1002
+       "triangles": 1028
       },
       {
        "file": "maisonnette_chantier_a.lod1.glb",
-       "triangles": 694
+       "triangles": 692
       }
      ],
      "min": [
-      -2.254,
-      -0.043,
-      -1.932
+      -2.266,
+      -0.93,
+      -1.94
      ],
      "max": [
-      3.562,
-      0.551,
+      3.54,
+      0.552,
       1.94
      ],
      "sockets": []
@@ -7359,21 +7429,21 @@
      "files": [
       {
        "file": "maisonnette_chantier_b.glb",
-       "triangles": 3886
+       "triangles": 4024
       },
       {
        "file": "maisonnette_chantier_b.lod1.glb",
-       "triangles": 1438
+       "triangles": 1464
       }
      ],
      "min": [
-      -1.915,
-      -0.052,
-      -1.615
+      -1.92,
+      -0.93,
+      -1.62
      ],
      "max": [
-      3.279,
-      1.996,
+      3.348,
+      1.995,
       2.282
      ],
      "sockets": []
@@ -7382,30 +7452,229 @@
      "files": [
       {
        "file": "maisonnette_chantier_c.glb",
-       "triangles": 5216
+       "triangles": 6036
       },
       {
        "file": "maisonnette_chantier_c.lod1.glb",
-       "triangles": 2328
+       "triangles": 3162
       }
      ],
      "min": [
       -2.1,
-      -0.016,
+      -0.93,
       -1.917
      ],
      "max": [
-      3.218,
+      3.124,
       3.078,
-      2.783
+      2.776
      ],
      "sockets": []
     }
    ]
   },
   {
-   "name": "maison_1_chantier",
-   "about": "The round hut going up (then 'maison_1'): a (the ring of stones, the first stakes, clay and\n    poles waiting), b (all the stakes, half the daub, the bare cone of the roof).",
+   "name": "maisonnette",
+   "about": "The house of stone of a family: 3.8 x 3.2 m of dry stone under big leaves, on a footing that takes up\n    the slope, its step before the door. Five houses for the same recipe: a long one, a steep gable to the\n    front, a small one with its lean-to, a tall one of two floors under a porch roof, one with a second gable over\n    its door. Windows lit at night in 'lumieres'.\n    lod2 is for a whole village.",
+   "tags": [
+    "age1",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maisonnette_a.glb",
+       "triangles": 16192
+      },
+      {
+       "file": "maisonnette_a.lod1.glb",
+       "triangles": 4430
+      },
+      {
+       "file": "maisonnette_a.lod2.glb",
+       "triangles": 1440
+      }
+     ],
+     "min": [
+      -3.093,
+      -0.94,
+      -1.96
+     ],
+     "max": [
+      3.103,
+      3.48,
+      3.57
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_b.glb",
+       "triangles": 14168
+      },
+      {
+       "file": "maisonnette_b.lod1.glb",
+       "triangles": 4108
+      },
+      {
+       "file": "maisonnette_b.lod2.glb",
+       "triangles": 1224
+      }
+     ],
+     "min": [
+      -1.99,
+      -0.94,
+      -2.27
+     ],
+     "max": [
+      1.99,
+      4.73,
+      3.57
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_c.glb",
+       "triangles": 15404
+      },
+      {
+       "file": "maisonnette_c.lod1.glb",
+       "triangles": 4030
+      },
+      {
+       "file": "maisonnette_c.lod2.glb",
+       "triangles": 1268
+      }
+     ],
+     "min": [
+      -3.084,
+      -0.94,
+      -1.96
+     ],
+     "max": [
+      2.427,
+      3.18,
+      3.57
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_d.glb",
+       "triangles": 17690
+      },
+      {
+       "file": "maisonnette_d.lod1.glb",
+       "triangles": 5414
+      },
+      {
+       "file": "maisonnette_d.lod2.glb",
+       "triangles": 1616
+      }
+     ],
+     "min": [
+      -2.589,
+      -0.94,
+      -1.96
+     ],
+     "max": [
+      2.608,
+      4.255,
+      3.57
+     ],
+     "sockets": [
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maisonnette_e.glb",
+       "triangles": 20790
+      },
+      {
+       "file": "maisonnette_e.lod1.glb",
+       "triangles": 5664
+      },
+      {
+       "file": "maisonnette_e.lod2.glb",
+       "triangles": 1836
+      }
+     ],
+     "min": [
+      -2.957,
+      -0.94,
+      -1.96
+     ],
+     "max": [
+      2.971,
+      3.83,
+      3.57
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poste_bati",
+   "about": "The builder's place: a light roof of planks on four posts, a heavy bench with its pegs and wedges,\n    a trestle with a beam being squared, timber put by. 'socket_travail' at the bench.",
+   "tags": [
+    "age1",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poste_bati.glb",
+       "triangles": 4884
+      },
+      {
+       "file": "poste_bati.lod1.glb",
+       "triangles": 4348
+      }
+     ],
+     "min": [
+      -2.273,
+      -0.011,
+      -1.179
+     ],
+     "max": [
+      2.11,
+      2.439,
+      1.304
+     ],
+     "sockets": [
+      "place_1",
+      "place_2",
+      "place_joueur",
+      "travail"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poste_bati_chantier",
+   "about": "The builder's place going up: a (stakes and cords, the timber waiting), b (the frame).",
    "tags": [
     "age1",
     "batiment",
@@ -7415,46 +7684,46 @@
     {
      "files": [
       {
-       "file": "maison_1_chantier_a.glb",
-       "triangles": 770
+       "file": "poste_bati_chantier_a.glb",
+       "triangles": 556
       },
       {
-       "file": "maison_1_chantier_a.lod1.glb",
-       "triangles": 584
+       "file": "poste_bati_chantier_a.lod1.glb",
+       "triangles": 556
       }
      ],
      "min": [
-      -3.01,
-      -0.002,
-      -2.232
+      -1.543,
+      -0.001,
+      -1.09
      ],
      "max": [
-      3.356,
-      1.984,
-      2.232
+      1.679,
+      0.551,
+      1.09
      ],
      "sockets": []
     },
     {
      "files": [
       {
-       "file": "maison_1_chantier_b.glb",
-       "triangles": 1952
+       "file": "poste_bati_chantier_b.glb",
+       "triangles": 524
       },
       {
-       "file": "maison_1_chantier_b.lod1.glb",
-       "triangles": 1452
+       "file": "poste_bati_chantier_b.lod1.glb",
+       "triangles": 492
       }
      ],
      "min": [
-      -2.935,
-      -0.001,
-      -2.523
+      -1.45,
+      -0.0,
+      -1.108
      ],
      "max": [
-      3.308,
-      3.63,
-      2.279
+      1.45,
+      2.374,
+      1.108
      ],
      "sockets": []
     }
@@ -7496,20 +7765,20 @@
      "files": [
       {
        "file": "fumoir_chantier_b.glb",
-       "triangles": 1828
+       "triangles": 2434
       },
       {
        "file": "fumoir_chantier_b.lod1.glb",
-       "triangles": 1828
+       "triangles": 2434
       }
      ],
      "min": [
-      -1.972,
-      -0.0,
+      -1.971,
+      -0.014,
       -1.252
      ],
      "max": [
-      2.383,
+      2.313,
       2.784,
       1.252
      ],
@@ -7634,7 +7903,7 @@
   },
   {
    "name": "reserve_commune",
-   "about": "The hamlet's store: a long open shed under thatch on a raised floor, its back planked. Put the\n    heaps ('tas_...') on 'socket_tas_1' to 'tas_3' (on the floor, 2 m apart) and 'tas_4' (outside).",
+   "about": "The hamlet's store: a long open shed under big leaves on a raised floor, its back planked. Put the\n    heaps ('tas_...') on 'socket_tas_1' to 'tas_3' (on the floor, 2 m apart) and 'tas_4' (outside).",
    "tags": [
     "age1",
     "batiment",
@@ -7645,24 +7914,29 @@
      "files": [
       {
        "file": "reserve_commune.glb",
-       "triangles": 8436
+       "triangles": 11784
       },
       {
        "file": "reserve_commune.lod1.glb",
-       "triangles": 2736
+       "triangles": 3472
       }
      ],
      "min": [
-      -3.547,
+      -3.803,
       -0.04,
-      -2.235
+      -2.0
      ],
      "max": [
-      3.547,
-      4.02,
+      3.799,
+      3.705,
       2.838
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_3",
+      "place_4",
+      "place_joueur",
       "porte",
       "tas_1",
       "tas_2",
@@ -7708,22 +7982,22 @@
      "files": [
       {
        "file": "reserve_commune_chantier_b.glb",
-       "triangles": 2406
+       "triangles": 3618
       },
       {
        "file": "reserve_commune_chantier_b.lod1.glb",
-       "triangles": 1726
+       "triangles": 2938
       }
      ],
      "min": [
       -3.3,
-      -0.011,
+      -0.014,
       -1.968
      ],
      "max": [
-      4.55,
+      4.403,
       3.607,
-      2.71
+      2.715
      ],
      "sockets": []
     }
@@ -7798,7 +8072,7 @@
   },
   {
    "name": "tas_poisson",
-   "about": "Smoked fish put by, in three sizes: a (one basket), b (two), c (four, stacked).",
+   "about": "Smoked fish put by on a rack of boards, in three sizes: a (one shelf), b (two), c (three).",
    "tags": [
     "age1",
     "ressource"
@@ -7808,18 +8082,18 @@
      "files": [
       {
        "file": "tas_poisson_a.glb",
-       "triangles": 406
+       "triangles": 520
       }
      ],
      "min": [
-      -0.27,
+      -0.56,
       0.0,
-      -0.27
+      -0.276
      ],
      "max": [
-      0.27,
-      0.269,
-      0.27
+      0.56,
+      0.2,
+      0.276
      ],
      "sockets": []
     },
@@ -7827,18 +8101,18 @@
      "files": [
       {
        "file": "tas_poisson_b.glb",
-       "triangles": 812
+       "triangles": 960
       }
      ],
      "min": [
-      -0.27,
+      -0.56,
       0.0,
-      -0.27
+      -0.276
      ],
      "max": [
-      0.79,
-      0.269,
-      0.39
+      0.56,
+      0.42,
+      0.276
      ],
      "sockets": []
     },
@@ -7846,18 +8120,18 @@
      "files": [
       {
        "file": "tas_poisson_c.glb",
-       "triangles": 1448
+       "triangles": 1400
       }
      ],
      "min": [
-      -0.77,
+      -0.56,
       0.0,
-      -0.29
+      -0.276
      ],
      "max": [
-      0.79,
-      0.469,
-      0.41
+      0.56,
+      0.64,
+      0.276
      ],
      "sockets": []
     }
@@ -7865,7 +8139,7 @@
   },
   {
    "name": "tas_vivres",
-   "about": "Food put by, in three sizes: a (a sack and a basket), b, c (sacks, baskets and jars).",
+   "about": "Food put by, in three sizes: a (a jar and coconuts), b, c (more jars, coconuts and vegetables).",
    "tags": [
     "age1",
     "ressource"
@@ -7875,18 +8149,18 @@
      "files": [
       {
        "file": "tas_vivres_a.glb",
-       "triangles": 538
+       "triangles": 746
       }
      ],
      "min": [
-      -0.486,
+      -0.445,
       0.0,
-      -0.319
+      -0.304
      ],
      "max": [
-      0.501,
-      0.589,
-      0.339
+      0.507,
+      0.577,
+      0.395
      ],
      "sockets": []
     },
@@ -7894,18 +8168,18 @@
      "files": [
       {
        "file": "tas_vivres_b.glb",
-       "triangles": 804
+       "triangles": 2102
       }
      ],
      "min": [
-      -0.527,
+      -0.86,
       0.0,
-      -0.779
+      -0.666
      ],
      "max": [
-      0.501,
-      0.59,
-      0.339
+      0.511,
+      0.627,
+      0.65
      ],
      "sockets": []
     },
@@ -7913,18 +8187,18 @@
      "files": [
       {
        "file": "tas_vivres_c.glb",
-       "triangles": 1478
+       "triangles": 4578
       }
      ],
      "min": [
-      -0.891,
+      -0.952,
       0.0,
-      -0.892
+      -0.666
      ],
      "max": [
-      1.0,
-      0.932,
-      0.339
+      1.07,
+      0.677,
+      0.899
      ],
      "sockets": []
     }
@@ -8010,11 +8284,11 @@
      "files": [
       {
        "file": "carriere.glb",
-       "triangles": 1268
+       "triangles": 3184
       },
       {
        "file": "carriere.lod1.glb",
-       "triangles": 868
+       "triangles": 2784
       }
      ],
      "min": [
@@ -8028,6 +8302,10 @@
       1.056
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_3",
+      "place_joueur",
       "porte",
       "tas",
       "travail"
@@ -8049,7 +8327,7 @@
      "files": [
       {
        "file": "carriere_chantier_a.glb",
-       "triangles": 712
+       "triangles": 714
       },
       {
        "file": "carriere_chantier_a.lod1.glb",
@@ -8072,11 +8350,11 @@
      "files": [
       {
        "file": "carriere_chantier_b.glb",
-       "triangles": 950
+       "triangles": 946
       },
       {
        "file": "carriere_chantier_b.lod1.glb",
-       "triangles": 744
+       "triangles": 746
       }
      ],
      "min": [
@@ -8087,7 +8365,7 @@
      "max": [
       2.961,
       2.704,
-      1.131
+      1.102
      ],
      "sockets": []
     }
@@ -8095,7 +8373,7 @@
   },
   {
    "name": "poste_coupe",
-   "about": "Where wood is cut: a log on two trestles, the chopping block with its axe, logs and planks\n    stacked, shavings. 'socket_travail', 'socket_tas'.",
+   "about": "Where wood is cut: a log on two trestles, the chopping block with its hatchet stuck in it, the saw left in the cut, logs and planks\n    stacked, shavings. 'socket_travail', 'socket_tas'.",
    "tags": [
     "age1",
     "batiment",
@@ -8106,24 +8384,27 @@
      "files": [
       {
        "file": "poste_coupe.glb",
-       "triangles": 1434
+       "triangles": 5484
       },
       {
        "file": "poste_coupe.lod1.glb",
-       "triangles": 1314
+       "triangles": 4980
       }
      ],
      "min": [
-      -2.094,
+      -2.085,
       -0.023,
-      -1.699
+      -1.704
      ],
      "max": [
-      1.819,
-      1.12,
-      1.494
+      1.739,
+      1.157,
+      1.504
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_joueur",
       "porte",
       "tas",
       "travail"
@@ -8163,7 +8444,7 @@
   },
   {
    "name": "abri_pecheur",
-   "about": "The fisher's shelter: a lean-to of palms open to +z, rods against it, the nets drying beside,\n    baskets and fish hung up. 'socket_travail', 'socket_tas', 'socket_porte'.",
+   "about": "The fisher's shelter: a lean-to of palms open to +z, rods against it, the nets drying beside,\n    a board of fish and fish hung up. 'socket_travail', 'socket_tas', 'socket_porte'.",
    "tags": [
     "age1",
     "batiment",
@@ -8175,11 +8456,11 @@
      "files": [
       {
        "file": "abri_pecheur.glb",
-       "triangles": 7364
+       "triangles": 7756
       },
       {
        "file": "abri_pecheur.lod1.glb",
-       "triangles": 3286
+       "triangles": 3678
       }
      ],
      "min": [
@@ -8193,6 +8474,10 @@
       1.155
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_3",
+      "place_joueur",
       "porte",
       "tas",
       "travail"
@@ -8626,7 +8911,7 @@
   },
   {
    "name": "falaise_filon",
-   "about": "A stretch of cliff, 9 m wide and 6 m high, with the seam of iron running across it: red and\n    glinting, to be spotted from the lagoon. Stand it against the hill; 'socket_travail' at its\n    foot.",
+   "about": "A stretch of cliff, 9 m wide and 6 m high, with the seam of iron running across it: a dark\n    rust red on the grey rock, to be spotted from the lagoon. Stand it against the hill; 'socket_travail' at its\n    foot.",
    "tags": [
     "age1",
     "place",
@@ -8638,11 +8923,11 @@
      "files": [
       {
        "file": "falaise_filon.glb",
-       "triangles": 1540
+       "triangles": 1590
       },
       {
        "file": "falaise_filon.lod1.glb",
-       "triangles": 680
+       "triangles": 712
       }
      ],
      "min": [
@@ -8653,7 +8938,7 @@
      "max": [
       4.7,
       6.02,
-      2.101
+      2.13
      ],
      "sockets": [
       "travail"
@@ -8797,7 +9082,7 @@
   },
   {
    "name": "mine_fer",
-   "about": "The iron mine: a timbered gallery into the rock, its plank track, the barrow of ore, the spoil\n    and a lamp (node 'lumiere'). 'socket_porte' (the mouth), 'socket_travail', 'socket_tas'.",
+   "about": "The iron mine: a timbered gallery into the rock, its plank track, the barrow of ore, the spoil\n    and a torch (its flame in node 'lumiere'). 'socket_porte' (the mouth), 'socket_travail', 'socket_tas'.",
    "tags": [
     "age1",
     "batiment",
@@ -8809,11 +9094,11 @@
      "files": [
       {
        "file": "mine_fer.glb",
-       "triangles": 2506
+       "triangles": 6354
       },
       {
        "file": "mine_fer.lod1.glb",
-       "triangles": 1972
+       "triangles": 5812
       }
      ],
      "min": [
@@ -8827,6 +9112,10 @@
       2.39
      ],
      "sockets": [
+      "place_1",
+      "place_2",
+      "place_3",
+      "place_joueur",
       "porte",
       "tas",
       "travail"
@@ -8917,7 +9206,7 @@
   },
   {
    "name": "fonderie",
-   "about": "Where the ore becomes iron: a tall furnace of clay on its stones, the leather bellows, charcoal,\n    and a thatched shelter over the ingot moulds. Node 'braises' (the fire and the glowing mouth),\n    'soufflet' (the bellows). 'socket_fumee', 'socket_travail', 'socket_tas'.",
+   "about": "Where the ore becomes iron: a tall furnace of clay on its stones, its bellows of sail cloth, charcoal,\n    and a thatched shelter over the moulds (empty until iron is made: 'tas_lingots'). Node 'braises' (the fire and the glowing mouth),\n    'soufflet' (the bellows). 'socket_fumee', 'socket_travail', 'socket_tas'.",
    "tags": [
     "age1",
     "batiment",
@@ -8929,25 +9218,28 @@
      "files": [
       {
        "file": "fonderie.glb",
-       "triangles": 5542
+       "triangles": 8324
       },
       {
        "file": "fonderie.lod1.glb",
-       "triangles": 3196
+       "triangles": 3370
       }
      ],
      "min": [
-      -3.012,
-      -0.012,
-      -1.859
+      -2.978,
+      0.0,
+      -1.65
      ],
      "max": [
-      3.078,
-      3.47,
-      1.328
+      3.404,
+      3.155,
+      1.15
      ],
      "sockets": [
       "fumee",
+      "place_1",
+      "place_2",
+      "place_joueur",
       "porte",
       "tas",
       "travail"
@@ -9015,20 +9307,20 @@
      "files": [
       {
        "file": "fonderie_chantier_c.glb",
-       "triangles": 1634
+       "triangles": 1494
       },
       {
        "file": "fonderie_chantier_c.lod1.glb",
-       "triangles": 1316
+       "triangles": 1176
       }
      ],
      "min": [
       -2.192,
-      -0.01,
+      0.0,
       -1.619
      ],
      "max": [
-      3.07,
+      2.95,
       3.056,
       1.119
      ],
@@ -9038,7 +9330,7 @@
   },
   {
    "name": "forge",
-   "about": "The forge, the work that ends the age of stone: walls of stone open to the front, a slate roof\n    on oak posts, the tall chimney over its hearth, bellows, anvil, trough and tools. Nodes 'braises'\n    (the fire), 'soufflet' (the bellows), 'lumiere' (the lamp). 'socket_fumee', 'socket_enclume',\n    'socket_travail', 'socket_porte'. The bellows turn about their z axis, at the nozzle.",
+   "about": "The forge, the work that ends the age of stone: walls of stone open to the front, a roof of flat stones\n    on oak posts, the tall chimney over its hearth, bellows, the flat stone that serves as anvil, trough and bench. Nodes 'braises'\n    (the fire), 'soufflet' (the bellows), 'lumiere' (the small fire in its bowl). 'socket_fumee', 'socket_enclume',\n    'socket_travail', 'socket_porte'. The bellows turn about their z axis, at the nozzle.",
    "tags": [
     "age1",
     "batiment",
@@ -9050,27 +9342,31 @@
      "files": [
       {
        "file": "forge.glb",
-       "triangles": 11856
+       "triangles": 12686
       },
       {
        "file": "forge.lod1.glb",
-       "triangles": 2442
+       "triangles": 3378
       }
      ],
      "min": [
-      -3.4,
+      -3.338,
       0.0,
-      -3.086
+      -3.146
      ],
      "max": [
-      3.4,
+      3.397,
       7.39,
-      3.086
+      3.188
      ],
      "sockets": [
       "enclume",
       "fumee",
+      "place_1",
+      "place_2",
+      "place_joueur",
       "porte",
+      "tas",
       "travail"
      ]
     }
@@ -9136,11 +9432,11 @@
      "files": [
       {
        "file": "forge_chantier_c.glb",
-       "triangles": 8284
+       "triangles": 8230
       },
       {
        "file": "forge_chantier_c.lod1.glb",
-       "triangles": 1372
+       "triangles": 1318
       }
      ],
      "min": [
@@ -9160,91 +9456,428 @@
    ]
   },
   {
-   "name": "maison_1",
-   "about": "Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door\n    towards +z. Fits the footprint of maison_2, which replaces it on the same plot.",
+   "name": "fontaine_filtrante",
+   "about": "The fountain at the spring: the water comes down a wooden gutter through a basin of charcoal, then one of\n    sand, and falls clear into a basin of stone at the front (+z). Sockets 'porte' (where one drinks) and\n    'arrivee' (where the gutter takes the water of the spring).",
    "tags": [
     "age1",
     "batiment",
-    "maison"
+    "decor_eau"
    ],
    "variants": [
     {
      "files": [
       {
-       "file": "maison_1_a.glb",
-       "triangles": 556
+       "file": "fontaine_filtrante.glb",
+       "triangles": 3650
       },
       {
-       "file": "maison_1_a.lod1.glb",
-       "triangles": 412
+       "file": "fontaine_filtrante.lod1.glb",
+       "triangles": 3650
       }
      ],
      "min": [
-      -2.713,
-      0.0,
-      -2.615
+      -1.803,
+      -0.012,
+      -1.265
      ],
      "max": [
-      2.71,
-      4.033,
-      2.614
+      1.114,
+      1.694,
+      1.165
      ],
      "sockets": [
-      "fumee",
+      "arrivee",
       "porte"
      ]
+    }
+   ]
+  },
+  {
+   "name": "jarre",
+   "about": "A jar of fired clay with its lid, to carry: 0.4 m. socket_grip is its belly.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jarre.glb",
+       "triangles": 396
+      }
+     ],
+     "min": [
+      -0.145,
+      0.0,
+      -0.143
+     ],
+     "max": [
+      0.145,
+      0.413,
+      0.143
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jarre_vue",
+   "about": "A jar in the player's right hand, the fingers closed round its neck: nodes 'outil' and 'main'.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jarre_vue.glb",
+       "triangles": 924
+      }
+     ],
+     "min": [
+      -0.12,
+      -0.17,
+      -0.118
+     ],
+     "max": [
+      0.275,
+      0.341,
+      0.335
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "brique",
+   "about": "A brick of fired clay. socket_grip is the hand.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "brique.glb",
+       "triangles": 44
+      }
+     ],
+     "min": [
+      -0.113,
+      -0.004,
+      -0.057
+     ],
+     "max": [
+      0.111,
+      0.08,
+      0.06
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_jarres",
+   "about": "Jars put by: a (two), b (five), c (ten, on two rows of boards).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_jarres_a.glb",
+       "triangles": 792
+      }
+     ],
+     "min": [
+      -0.392,
+      0.0,
+      -0.169
+     ],
+     "max": [
+      0.429,
+      0.597,
+      0.266
+     ],
+     "sockets": []
     },
     {
      "files": [
       {
-       "file": "maison_1_b.glb",
-       "triangles": 556
-      },
-      {
-       "file": "maison_1_b.lod1.glb",
-       "triangles": 412
+       "file": "tas_jarres_b.glb",
+       "triangles": 1998
       }
      ],
      "min": [
-      -2.584,
+      -0.652,
       0.0,
-      -2.526
+      -0.545
      ],
      "max": [
-      2.569,
-      4.081,
-      2.521
+      0.66,
+      0.571,
+      0.237
      ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
+     "sockets": []
     },
     {
      "files": [
       {
-       "file": "maison_1_c.glb",
-       "triangles": 556
-      },
-      {
-       "file": "maison_1_c.lod1.glb",
-       "triangles": 412
+       "file": "tas_jarres_c.glb",
+       "triangles": 3996
       }
      ],
      "min": [
-      -2.821,
+      -0.85,
       0.0,
-      -2.743
+      -0.93
      ],
      "max": [
-      2.819,
-      4.014,
-      2.765
+      0.829,
+      0.608,
+      0.605
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "tas_briques",
+   "about": "Bricks stacked crosswise: a (small), b, c (large).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_briques_a.glb",
+       "triangles": 440
+      }
+     ],
+     "min": [
+      -0.232,
+      0.0,
+      -0.232
+     ],
+     "max": [
+      0.233,
+      0.162,
+      0.232
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_briques_b.glb",
+       "triangles": 1320
+      }
+     ],
+     "min": [
+      -0.246,
+      0.0,
+      -0.247
+     ],
+     "max": [
+      0.247,
+      0.319,
+      0.247
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_briques_c.glb",
+       "triangles": 2552
+      }
+     ],
+     "min": [
+      -0.309,
+      0.0,
+      -0.308
+     ],
+     "max": [
+      0.309,
+      0.475,
+      0.31
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "hache_fer",
+   "about": "The first axe of iron. socket_grip is the hand.",
+   "tags": [
+    "age1",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hache_fer.glb",
+       "triangles": 1202
+      }
+     ],
+     "min": [
+      -0.062,
+      -0.003,
+      -0.026
+     ],
+     "max": [
+      0.182,
+      0.578,
+      0.027
      ],
      "sockets": [
-      "fumee",
-      "porte"
+      "grip"
      ]
+    }
+   ]
+  },
+  {
+   "name": "hache_fer_vue",
+   "about": "The iron axe in the player's right hand, in first person: nodes 'outil' and 'main'. Placed and struck as\n    hachette_pierre_vue.",
+   "tags": [
+    "age1",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hache_fer_vue.glb",
+       "triangles": 1730
+      }
+     ],
+     "min": [
+      -0.051,
+      -0.313,
+      -0.18
+     ],
+     "max": [
+      0.255,
+      0.578,
+      0.316
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toile_voile",
+   "about": "Sail cloth unhooked from a wreck, rolled and tied: to carry. socket_grip is its middle.",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "toile_voile.glb",
+       "triangles": 876
+      }
+     ],
+     "min": [
+      -0.318,
+      -0.018,
+      -0.11
+     ],
+     "max": [
+      0.318,
+      0.208,
+      0.13
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tas_toiles_voile",
+   "about": "Rolls of sail cloth put by: a (one), b (three), c (six).",
+   "tags": [
+    "age1",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "tas_toiles_voile_a.glb",
+       "triangles": 876
+      }
+     ],
+     "min": [
+      -0.332,
+      0.0,
+      -0.11
+     ],
+     "max": [
+      0.299,
+      0.226,
+      0.13
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_toiles_voile_b.glb",
+       "triangles": 2628
+      }
+     ],
+     "min": [
+      -0.33,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.359,
+      0.226,
+      0.34
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "tas_toiles_voile_c.glb",
+       "triangles": 5256
+      }
+     ],
+     "min": [
+      -0.32,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.347,
+      0.556,
+      0.34
+     ],
+     "sockets": []
     }
    ]
   },
@@ -9461,7 +10094,7 @@
   },
   {
    "name": "ponton_bout",
-   "about": "The end of the pier: a segment with mooring posts, a coil of rope and a lamp post.",
+   "about": "The end of the pier: a segment with mooring posts, a coil of rope and a torch on a post (its flame in\n    'lumiere').",
    "tags": [
     "age1",
     "batiment",
@@ -9472,7 +10105,7 @@
      "files": [
       {
        "file": "ponton_bout.glb",
-       "triangles": 1194
+       "triangles": 1346
       }
      ],
      "min": [
@@ -9482,7 +10115,7 @@
      ],
      "max": [
       1.32,
-      5.092,
+      4.55,
       2.0
      ],
      "sockets": [
@@ -9527,7 +10160,7 @@
    "name": "lanterne",
    "about": "A hand lantern: an iron cage around a glowing glass, a ring to hold it (socket_grip).",
    "tags": [
-    "age1",
+    "age2",
     "decor",
     "lumiere",
     "outil"

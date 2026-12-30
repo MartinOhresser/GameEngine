@@ -109,14 +109,23 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## L'âge 1, de la pierre au fer
 
-- **Les chantiers** : `<nom>_chantier_a`, `_b` (et `_c` quand il y a une troisième étape), puis `<nom>`, même origine, à échanger sur place. `maisonnette` (trois étapes : piquets, murs, charpente), `maison_1`, `fumoir`, `four_argile`, `enclos`, `reserve_commune`, `carriere`, `abri_pecheur` et `pirogue` (deux), `poste_coupe` (une), `mine_fer`, `fonderie` et `forge` (trois).
-- **Les maisons** : `maisonnette` est la maison de pierre d'une famille (3,8 × 3,2 m sous le chaume, trois allures, `socket_porte`, `socket_fumee`), à voir par dizaines avec ses niveaux de détail. La `maison_pierre` de l'âge 0 reste celle de Maëlle.
-- **L'entrepôt** : `reserve_commune`. Les tas qui montent se posent sur `socket_tas_1` à `_3` (sur le plancher) et `socket_tas_4` (dehors) : `tas_bois`, `tas_poisson`, `tas_vivres`, `tas_argile`, chacun en `_a`, `_b`, `_c` (petit, moyen, grand), comme `tas_pierres` et `tas_planches`.
-- **Les postes** : `carriere`, `poste_coupe`, `abri_pecheur`, `mine_fer`, `fonderie` : `socket_travail` (on y regarde vers son +z), `socket_tas` (où s'empile la production), `socket_porte`.
-- **Le fer** : `falaise_filon` (9 m, la veine couleur de rouille se voit de loin, `socket_travail`), puis `mine_fer` posée contre elle ; `tas_minerai` et `tas_lingots` (`_a` à `_c`). La `forge` finit l'âge : `socket_enclume`, `socket_travail`, `socket_fumee`.
+Rien qui ne soit fait par les villageois : ni panier, ni sac de toile, ni verre, ni lanterne, ni métal avant la forge, ni cuir (le soufflet de la fonderie est en toile de voile).
+
+- **Les maisons** : `maisonnette`, cinq maisons pour la même recette et le même chantier, qui se distinguent de loin (longueur, hauteur, pignons, pierre chaude ou grise, chaume neuf ou vieux) : `_a` longue (4,8 m), `_b` pignon aigu sur la rue (3,3 m), `_c` petite avec appentis (3,4 m, plus 1,2 m d'appentis), `_d` haute à deux niveaux sous auvent (3,8 m), `_e` à second pignon (4,6 m), toutes profondes de 3,2 m. Chacune, comme le chantier, a un soubassement de pierres qui descend de 0,9 m, et un perron : posée au niveau du terrain en son centre, la porte vers l'aval, elle tient sur une pente jusqu'à environ 1 pour 3. `socket_porte`, `socket_fumee` (sauf `_d`), fenêtres dans `lumieres`. La `maison_pierre` de l'âge 0 reste celle de Maëlle.
+- **Les chantiers** : `<nom>_chantier_a`, `_b` (et `_c` quand il y a une troisième étape), puis `<nom>`, même origine, à échanger sur place. `maisonnette`, `mine_fer`, `fonderie`, `forge` (trois étapes) ; `fumoir`, `four_argile`, `enclos`, `reserve_commune`, `carriere`, `abri_pecheur`, `poste_bati`, `pirogue` (deux) ; `poste_coupe` (une).
+- **Les postes** : `poste_coupe`, `abri_pecheur`, `reserve_commune` (les porteurs), `poste_bati` (le bâtisseur), `carriere`, `potager`, `four_argile`, `enclos`, `grand_arbre` (le guetteur).
+- **Les places** : chaque atelier a `socket_place_1`, `_2`… (une par personne), `socket_place_joueur` et, quand il n'a pas déjà ses `socket_tas_N`, `socket_tas` pour le tas de ce qu'il fait ; chaque place est tournée vers son ouvrage (+z du nœud). Coupe 2, pêcheurs 3 (la troisième côté mer), réserve 4, bâti 2, carrière 3, potager 2, four 2, enclos 1, mine 3, fonderie 2, forge 2. La façade (+z) est le côté à regarder.
+- **Les outils des ateliers** : posés au travail, appuyés à un poteau ou plantés dans le billot (nœud `outils` de l'atelier), sans panneau ni râtelier. Ceux que tiennent les villageois et le joueur sont les modèles d'outils (`hachette_pierre`, `scie`, `pioche`, `maillet`, `beche`, `canne_peche`, `hache_fer`), tenus par leur `socket_grip` sur `socket_main_droite` ; en vue subjective, leurs modèles `*_vue` (`beche_vue`, `jarre_vue`, `conque_vue`…). Le `grand_arbre` a `socket_outil_1` pour `pendu_conque`.
+- **Les outils neufs** : `beche`, `beche_vue`, `beche_vue_nue` ; `conque`, `conque_vue` ; `hache_fer`, `hache_fer_vue`.
+- **L'entrepôt** : `reserve_commune`. Les tas qui montent se posent sur `socket_tas_1` à `_3` (sur le plancher) et `socket_tas_4` (dehors) : `tas_bois`, `tas_poisson`, `tas_vivres`, `tas_argile`, chacun en `_a`, `_b`, `_c` (petit, moyen, grand), comme `tas_pierres` et `tas_planches`. Le poisson est à plat sur des claies, les vivres en jarres, noix de coco et légumes en tas.
+- **La terre cuite et la toile** : `jarre`, `brique`, `toile_voile` (à porter), `tas_jarres`, `tas_briques`, `tas_toiles_voile` (`_a` à `_c`).
+- **La source** : `fontaine_filtrante` (charbon, sable, puis l'eau claire dans un bassin de pierre ; `socket_arrivee`, `socket_porte`).
+- **Le fer** : `falaise_filon` (9 m, la veine rouge sombre, `socket_travail`), puis `mine_fer` posée contre elle ; `tas_minerai` et `tas_lingots` (`_a` à `_c`). La `forge` finit l'âge : toit de pierres plates, une grande pierre pour première enclume ; `socket_enclume`, `socket_travail`, `socket_fumee`.
 - **Les chemins** : `chemin` (droit), `chemin_coude` (`socket_avant`, `socket_cote` vers +x) et `chemin_croisee` (`avant`, `arriere`, `cote`).
 - **Autour du village** : `palissade_a`, `_b` (3 m le long de x), `palissade_porte` (le battant `porte`, charnière à gauche), `pousse_a`, `_b` (l'arbre replanté).
 - **La pirogue** : `socket_rameur`, `socket_passager`, `socket_flottaison` ; `pagaie` et `pagaie_vue` se tiennent par `socket_grip`.
+
+`games/ilot/tools/models/make_views.py` écrit dans `build/vues-ilot` un petit jeu qui pose ces modèles sur l'île du jeu, avec sa mer, sa végétation et sa lumière ; `planches/age1/` en sont des captures. Elles se prennent dans une fenêtre (`geplay … --window 1600x900`) : `--headless` dessine sans la carte graphique, sans ombres.
 
 ## Voir les modèles dans le moteur
 
