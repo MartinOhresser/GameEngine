@@ -12,6 +12,7 @@ down), has_stores (something was, once), some_<kind>."""
 
 import tasks
 from gamekit import stocks
+from gamekit.racks import Rack
 from gamekit.stocks import one_by_one, pile, stock
 from kit import add, bind, counts, entity, on, press, tag, total, watch, while_on, xyz
 from pieces import AMOUNT, GOODS, VALUE, drawn, flag, found, in_stage, modelled, number, piece, site, spend, stakes, taken
@@ -24,7 +25,6 @@ EATEN = ("coconut", "dried")
 SPOILS = ("fish", "shell", "coconut_open", "cooked", "shell_cooked")        # food that is eaten soon, or lost
 TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
 WEEK = 14                           # what the great fire asks to have put by: a meal a day for two
-GAINED = "reserve.Reserve.gained"
 RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
 WORDS = {                           # said here until words_home.py says it
     "do.store": ("Déposer", "Put it all down"),
@@ -131,82 +131,32 @@ SPARES = {"axe": "hachette_pierre", "pick": drawn("pioche", ("hachette_pierre", 
 
 
 # ------------------------------------------------------------------------------------- the dryer
+DRYING = Rack("rack", RACK, "hung", "dry", takes="fish", gives="dried", seconds=DRIES, recipe="drying", words={
+    "puts": "hangs", "put": "hung_one", "brought": "she_hung_one", "dries": "fish_dries", "takes": "unhooks", "taking": "unhooking", "taken": "unhooked",
+    "refused": "rack_is_full", "raw_here": "hung_here", "done_here": "dry_here", "ready": "rack_dried"})
+
+
 def dryer():
     """Two trestles and three poles: a fish is hung there, and taken down once it is dry. It keeps its own count of them."""
-    part = {"transform3d.Position": {}}
-
-    def use(name, prompt, action, *when):
-        return entity(name, part, {
-            "transform3d.Attach": xyz(0, 1.1, 0), "collision3d.Sphere": {"radius": 1.0},
-            "interact3d.Usable": {"prompt": f"do.{prompt}", "action": action, "range": 4}}, while_on(*when))
-
-    def seen(model, number, *more):
-        """One fish at each place, while the number of them reaches it."""
-        return [entity(f"{model}_{i + 1}", part, {
-            "transform3d.Attach": {**xyz(0.36 * (i - (RACK - 1) / 2), 1.58, 0), "around": False, "roll": 90},
-            "model3d.Model": {"model": f"dorade_broche_{model}", "scale": 0.95},
-            "bind.ShownWhen": {**number, "min": i + 1, **({"also": AMOUNT, "also_from": "dry_here", "also_min": 0, "also_max": i}
-                                                          if more else {})}, "transform2d.Hidden": {}}) for i in range(RACK)]
-
-    made = site("dryer", (3.0, 1.8), 2, 4, [{"stick": 8}, {"rope": 2}], [
+    shown = DRYING.shown(("crue", "dorade_broche_crue"), ("doree", "dorade_broche_doree"), DRYING.along(0.36, 1.58, roll=90), 0.95)
+    return site("dryer", (3.0, 1.8), 2, 4, [{"stick": 8}, {"rope": 2}], [
         *stakes(1.3, 0.7), modelled("poles", "bois_flotte_a", 1, 1),
-        entity("rack", part, {
-            "transform3d.Attach": {}, "model3d.Model": {"model": "sechoir_poisson"}, "model3d.Switch": {"part": "poissons"},
-            "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}),
+        entity("rack", {"transform3d.Position": {}, "transform3d.Attach": {}, "model3d.Model": {"model": "sechoir_poisson"}, "model3d.Switch": {"part": "poissons"},
+                        "build3d.InStage": {"first": 2}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}),
         # As many as were hung, golden once they are dry.
-        *seen("crue", {"source": VALUE, "from": "on_rack"}, "not dry"), *seen("doree", {"source": AMOUNT, "from": "dry_here"}),
-        piece("trestles", 2, None, (0, 0.8, 0), **{
+        *shown, piece("trestles", 2, None, (0, 0.8, 0), **{
             "collision3d.Box": {"width": 2.4, "height": 1.6, "depth": 0.5}, "collision3d.Solid": {}}),
-        # In a site that is not built yet, nothing can be hung: the flags wait for it.
-        use("hang", "hang", "hangs", "rack_free", False, "rack_dried", True),
-        use("full", "hang", "rack_is_full", "rack_full", False, "rack_dried", True),
-        use("unhook", "unhook", "unhooks", "rack_dried"),
-        # Hung, then dry: stocks of this rack alone, as is the wind that dries them.
-        entity("dry", tag("dry_here"), {"reserve.Reserve": {"kind": "dry", "amount": 0, "max": RACK, "fill": 0}}),
         # Maelle hangs hers there too (tasks.WORK), from right before it, while there is room and once it is built.
-        entity("hung", part, tag("hung_here"), {
-            "reserve.Reserve": {"kind": "hung", "amount": 0, "max": 0, "fill": 0}, "jobs.Demand": {},
-            "transform3d.Attach": xyz(0, 0.9, 0.9), "transform3d.ToPlane": {}}, tasks.flat((0, 0))),
-        entity("room", bind(AMOUNT, "reserve.Reserve.max", "dry_here", "hung_here", high=RACK, out_low=RACK, out_high=0, rests=True), in_stage(2)),
-        entity("wind_and_sun", {"production.Producer": {"recipe": "drying", "base": 1}}),
-        entity("unhooks_all", {"reserve.Transfer": {"from": "dry", "to": "dried"}}, while_on("unhooking"), {"transform2d.Disabled": {}}),
-    ], "dryer_built")
-    # The hatchet meets the rack before what one looks at to hang a fish, that sticks out in front of it.
-    next(one for one in made["parts"] if one.get("name") == "whole")["components"]["collision3d.Box"] = {"width": 3.0, "height": 4, "depth": 2.3}
-    return made
+        *DRYING.parts((0, 1.1, 0), "hang", "unhook", brings=(0, 0.9, 0.9), wears=(tasks.flat((0, 0)),), stands=in_stage(2)),
+    ], "dryer_built", whole=(3.0, 4, 2.3))      # (what one looks at to hang a fish sticks out in front of it)
 
 
 def drying():
     """What goes with each of them."""
-    return [
-        number("on_rack"), entity(None, spend("hangs", "fish", 1, "hung_one")), entity(None, add("hung_one", "hung_here", AMOUNT, 1)),
-        entity(None, add("hung_one", "on_rack", VALUE, 1)),
-        # One that Maelle brought (gained: what is given, not what is hung by hand).
-        entity(None, watch("hung_here", GAINED, "she_hung_one", 1, once=False)), entity(None, on("she_hung_one", "hung_here", GAINED, 0)),
-        entity(None, add("she_hung_one", "on_rack", VALUE, 1)), entity(None, press("she_hung_one", "puts_fish")),
+    return DRYING.rules("dryer_built", "dryer_down", brought=[
+        entity(None, press("she_hung_one", "puts_fish")),
         *[entity(None, on("she_hung_one", "maelle_looks", axis, 0, **{"from": "hung_here", "from_field": axis})) for axis in (tasks.X, tasks.Z)],
-        # Free until it is full; what is dry comes down first.
-        flag("rack_free", "rack_opens", "rack_fills"), flag("rack_full", "rack_fills", "rack_opens"),
-        entity(None, press("dryer_built", "rack_opens", 30)), entity(None, press("unhooked", "rack_opens", 1)),
-        entity(None, watch("on_rack", VALUE, "rack_fills", RACK, once=False)),
-        entity("rack_dried", tag("rack_dried"), {"toggle.Toggle": {}}, bind(AMOUNT, "toggle.Toggle.on", "dry_here")), entity(None, watch("dry_here", AMOUNT, "fish_dries", 1, once=False)),
-        # Taken down, all at once.
-        flag("unhooking", "unhooks", "unhooked"), entity(None, press("unhooks", "unhooked", 3)),
-        entity(None, on("unhooked", "on_rack", VALUE, 0, **{"from": "hung_here", "from_field": AMOUNT})),
-        entity(None, press("unhooked", "rack_counts", 1)),      # (what was too heavy to be taken stays)
-        entity(None, {"rules.OnAction": {"action": "rack_counts", "source": "on_rack", "field": VALUE, "add": True, "from": "dry_here", "from_field": AMOUNT}}),
-        entity(None, press("unhooked", "first_dried", 30)),
-        # Taken down itself, it has no place left, and nothing on it.
-        entity(None, press("dryer_down", "rack_fills")), entity(None, on("dryer_down", "on_rack", VALUE, 0)),
-        entity(None, on("dryer_down", "rack_dried", "toggle.Toggle.on", 0)),
-    ]
-
-
-def dries():
-    """How long it takes, the same for all of them."""
-    return [entity("drying", {"production.Recipe": {"recipe": "drying", "work": DRIES}}),
-            entity(None, {"production.Ingredient": {"recipe": "drying", "kind": "hung", "amount": 1}}),
-            entity(None, {"production.Ingredient": {"recipe": "drying", "kind": "dry", "amount": 1, "makes": True}})]
+    ], taken=[entity(None, press("unhooked", "first_dried", 30))])
 
 
 # ---------------------------------------------------------------------- what comes back by itself
@@ -254,4 +204,4 @@ def prefabs():
 
 def everything(*lying):
     """lying: where each kind of thing that comes back does (comes_back)."""
-    return [*kept(), *dries(), *comes_back(*lying)]
+    return [*kept(), *DRYING.recipe(), *comes_back(*lying)]

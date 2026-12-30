@@ -99,10 +99,11 @@ class Sites:
                     "build3d.Heap": {"kind": kind, "above": above}, "transform2d.Hidden": {}, "transform2d.Disabled": {}}))
         return made
 
-    def site(self, name, ground, height, work, stages, parts, built, knock="knock", of="wood", tears=None):
+    def site(self, name, ground, height, work, stages, parts, built, knock="knock", of="wood", tears=None, whole=None):
         """Something built in stages, with what is brought to it. Around it, a zone that hands and tool reach but that stops no
         one; each blow of the tool puts its power into the work. Built, it is what it is made of (`of`): the tool that suits
-        takes it down (`<name>_down`), and a part of what it took is given back; what is only laid there comes back whole."""
+        takes it down (`<name>_down`), and a part of what it took is given back; what is only laid there comes back whole.
+        whole: the box (width, height, depth) that this tool meets, for what has things to use that stick out of its ground."""
         zone = {"transform3d.Position": {}, "transform3d.Attach": {}, "collision3d.Sensor": {},
                 "collision3d.Box": {"width": ground[0], "height": 2 * height, "depth": ground[1]}}
         return {"schema_version": 1, "name": name, "components": {
@@ -117,7 +118,7 @@ class Sites:
                 entity("yard", zone, in_stage(0, len(stages) - 1)),
                 # (one who stands on its ground is inside that zone, and sees nothing of it: they look down at this one)
                 entity("yard_floor", zone, {"collision3d.Box": {"width": ground[0], "height": 1.1, "depth": ground[1]}}, in_stage(0, len(stages) - 1)),
-                entity("whole", zone, in_stage(len(stages)), {
+                entity("whole", zone, {"collision3d.Box": dict(zip(("width", "height", "depth"), whole))} if whole else {}, in_stage(len(stages)), {
                     "strike3d.Sturdy": {"material": f"built_{of}", "strength": 0, "hit_action": f"torn_{tears or of}"},
                     "strike3d.Yield": {"source": name, "field": "build3d.Salvage.effort", "amount": 1, "each_hit": True, "by_power": True}}),
                 *self.heaps(ground, stages)] + parts + (self.told(name, ground, stages) if self.told else [])}
