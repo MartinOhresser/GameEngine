@@ -61,6 +61,15 @@
     "hud.stored_stone": "Shed, stone: {value}",
     "hud.stored_wood": "Shed, wood: {value}",
     "say.too_heavy": "Too heavy.",
-    "say.lacks": "Something is missing for it."
+    "say.lacks": "Something is missing for it.",
+    "help.bakery": "E: take, put   Tab: change what is held   K: put the oven out   L: light it again",
+    "do.bake": "Put in the oven",
+    "do.take_bread": "Take the bread",
+    "do.hang": "Hang the cloth",
+    "do.take_cloth": "Take the dry cloth",
+    "hud.dough": "Dough: {value}",
+    "hud.bread": "Bread: {value}",
+    "hud.wet_cloth": "Wet cloth: {value}",
+    "hud.dry_cloth": "Dry cloth: {value}"
   }
 }

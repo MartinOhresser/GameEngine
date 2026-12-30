@@ -239,5 +239,39 @@ def notebook_other(v):
                    [(middle[0], middle[1] - 0.01), (middle[0], middle[1] + 0.01)], *ticks)
 
 
+DOUGH, CRUST, CLOTH = M("dough", 0xE8DCC0, 0.9), M("crust", 0xB8763A, 0.8), M("cloth", 0xFFFFFF, 0.95)
+
+
+def loaf(v, name, high, material):
+    """A round loaf lying on the ground, with a cross cut into it."""
+    m = Model(name)
+    round_one = pieces.icosphere(1.0, 2).at(T.scale(0.15, high, 0.15)).at(T.translate(0, high * 0.8, 0))
+    cuts = [pieces.beam((-0.07 * c, high * 1.74, -0.07 * s), (0.07 * c, high * 1.74, 0.07 * s), 0.016, sides=4) for c, s in ((1, 0), (0, 1))]
+    m.add(round_one.shaded(v.gen, 0.08), material)
+    m.add(merge(*cuts), DOUGH)
+    return m
+
+
+@kit.model("dough", ground=None, tags=("food",))
+def dough(v):
+    """A round of dough, flat and pale."""
+    return loaf(v, "dough", 0.06, DOUGH)
+
+
+@kit.model("bread", ground=None, tags=("food",))
+def bread(v):
+    """The same once it is baked: it has risen, and it is brown."""
+    return loaf(v, "bread", 0.095, CRUST)
+
+
+@kit.model("cloth", variants=2, ground=None, tags=("cloth",))
+def cloth(v):
+    """A piece of cloth that hangs from its upper edge, the origin in the middle of that edge: a wet and dark, b dry and light."""
+    m = Model("cloth")
+    folds = [pieces.box(0.062, 0.62, 0.012).moved(0.056 * (i - 3), -0.31, 0.012 * (-1) ** i) for i in range(7)]
+    m.add(merge(*folds).painted(lin((0x5E7F8C, 0xBFDDE4)[v.index])).shaded(v.gen, 0.06), CLOTH)
+    return m
+
+
 if __name__ == "__main__":
     sys.exit(kit.main())

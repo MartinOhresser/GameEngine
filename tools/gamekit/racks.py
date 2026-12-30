@@ -14,8 +14,8 @@ a furnace. Two ways to go about it:
     prefab["parts"] += LINE.shown("wet_cloth", "cloth", LINE.along(0.3, 1.6)) + LINE.parts((0, 1.1, 0), "hang", "take_down")
     scene += LINE.rules("line_built", "line_down") + LINE.recipe()
 
-Both are written for one oven, one line: a copies.Family makes several. What lies there when it is taken apart (gone) is given
-back as it is, raw or ready, to whoever carries. Of the hands, they only read holds_<kind> (holding.py)."""
+Both are written for one oven, one line: a copies.Family makes several. What lies in Places when they are taken apart (gone) is
+given back as it is, raw or ready, to whoever carries. Of the hands, they only read holds_<kind> (holding.py)."""
 
 import math
 from dataclasses import dataclass
@@ -176,8 +176,8 @@ class Rack:
         ]
 
     def rules(self, built, gone, brought=(), taken=()):
-        """What goes with it. built, gone: the actions when it stands, and when it is taken apart; brought, taken: what else
-        comes with one that someone brought, and with those that are taken."""
+        """What goes with it. built, gone: the actions when it stands (None: from the start), and when it is taken apart; brought,
+        taken: what else comes with one that someone brought, and with those that are taken."""
         its, name = self.words, self.name
         here, raw, done, opens, fills = f"on_{name}", its["raw_here"], its["done_here"], f"{name}_opens", f"{name}_fills"
         gained = "reserve.Reserve.gained"
@@ -188,8 +188,8 @@ class Rack:
             entity(None, watch(raw, gained, its["brought"], 1, once=False)), entity(None, on(its["brought"], raw, gained, 0)),
             entity(None, add(its["brought"], here, VALUE, 1)), *brought,
             # Free until it is full; what is ready comes off first.
-            flag(f"{name}_free", opens, fills), flag(f"{name}_full", fills, opens),
-            entity(None, press(built, opens, 30)), entity(None, press(its["taken"], opens, 1)),
+            flag(f"{name}_free", opens, fills, **({} if built else {"on": True})), flag(f"{name}_full", fills, opens),
+            *([entity(None, press(built, opens, 30))] if built else []), entity(None, press(its["taken"], opens, 1)),
             entity(None, watch(here, VALUE, fills, self.many, once=False)),
             entity(its["ready"], tag(its["ready"]), {"toggle.Toggle": {}}, bind(AMOUNT, "toggle.Toggle.on", done)), entity(None, watch(done, AMOUNT, its["dries"], 1, once=False)),
             # Taken, all at once.
@@ -206,6 +206,6 @@ class Rack:
     def recipe(self):
         """How long it takes, the same for all its copies: once in the scene."""
         made = self.recipe_name
-        return [entity(made, {"production.Recipe": {"recipe": made, "work": self.seconds}}),
+        return [entity(made, {"production.Recipe": {"recipe": made, "work": 2 * self.seconds}}),       # (a producer that nothing drives gives 1 + base)
                 entity(None, {"production.Ingredient": {"recipe": made, "kind": self.raw, "amount": 1}}),
                 entity(None, {"production.Ingredient": {"recipe": made, "kind": self.done, "amount": 1, "makes": True}})]

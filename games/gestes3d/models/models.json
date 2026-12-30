@@ -346,6 +346,109 @@
      "sockets": []
     }
    ]
+  },
+  {
+   "name": "dough",
+   "about": "A round of dough, flat and pale.",
+   "tags": [
+    "food"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dough.glb",
+       "triangles": 344
+      }
+     ],
+     "min": [
+      -0.15,
+      -0.012,
+      -0.15
+     ],
+     "max": [
+      0.15,
+      0.112,
+      0.15
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "bread",
+   "about": "The same once it is baked: it has risen, and it is brown.",
+   "tags": [
+    "food"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bread.glb",
+       "triangles": 344
+      }
+     ],
+     "min": [
+      -0.15,
+      -0.019,
+      -0.15
+     ],
+     "max": [
+      0.15,
+      0.173,
+      0.15
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "cloth",
+   "about": "A piece of cloth that hangs from its upper edge, the origin in the middle of that edge: a wet and dark, b dry and light.",
+   "tags": [
+    "cloth"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cloth_a.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -0.199,
+      -0.31,
+      -0.018
+     ],
+     "max": [
+      0.199,
+      0.31,
+      0.018
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "cloth_b.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -0.199,
+      -0.31,
+      -0.018
+     ],
+     "max": [
+      0.199,
+      0.31,
+      0.018
+     ],
+     "sockets": []
+    }
+   ]
   }
  ]
 }

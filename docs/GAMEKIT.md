@@ -104,7 +104,7 @@ Voir l'atelier de `games/kit_demo`.
 
 ## Tenir, porter, ranger, bâtir, faire travailler
 
-Six fichiers donnent les pièces d'un jeu à la première personne où l'on manipule la matière. Chacun rend des listes d'entités ou des préfabs, sans menu ni image. L'exemple le plus court de tous à la fois est la scène `quarry` de `games/gestes3d` ([`quarry.py`](../games/gestes3d/tools/quarry.py)) ; le plus complet est `games/ilot`.
+Sept fichiers donnent les pièces d'un jeu à la première personne où l'on manipule la matière. Chacun rend des listes d'entités ou des préfabs, sans menu ni image. L'exemple le plus court de tous à la fois est la scène `quarry` de `games/gestes3d` ([`quarry.py`](../games/gestes3d/tools/quarry.py)) ; le plus complet est `games/ilot`.
 
 | Fichier | Ce qu'il donne |
 | --- | --- |
@@ -112,6 +112,7 @@ Six fichiers donnent les pièces d'un jeu à la première personne où l'on mani
 | `holding.py` | Une chose à la fois en main : `Holding.choosing` (la molette), `swung` et `edges` (un outil qui frappe), `wear` (l'usure), `Holding.dropped`, `leaves` et `drops` (jeter, une ou toutes), `pressed_or_held` (une touche, deux gestes) |
 | `stocks.py` | `Stocks(poids)` : ce qu'on porte (`carried`), ce qu'on range (`stores`), prendre et reprendre (`taken`, `doors`) ; `keeping` et `depot` : où le stock se voit, en tas ; `comes_back` : ce qui revient tout seul |
 | `sites.py` | `Sites(...).site` : un chantier en étapes où l'on apporte la matière, puis où l'on frappe ; `plan` : le fantôme qu'on pose |
+| `racks.py` | Poser, attendre, reprendre : `Places` (un four, une broche : quelques places, chacune son temps, qui ne passe que quand c'est chaud) et `Rack` (un fil, un séchoir : tout d'une sorte, repris d'un coup). Exemple : la scène `bakery` de `gestes3d` |
 | `copies.py` | `Family` : le même bâtiment en plusieurs exemplaires, chacun avec ses nombres et ses drapeaux |
 | `workers.py` | `board` (où l'on marche), `post` (un poste de travail), `led_by`, `body` et `moves` (quelqu'un qu'on voit aller, travailler, rapporter) |
 

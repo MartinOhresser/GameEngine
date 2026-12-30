@@ -16,6 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import hands  # noqa: E402
+import bakery  # noqa: E402
 import quarry  # noqa: E402
 from gamekit import Kit  # noqa: E402
 
@@ -1354,24 +1355,28 @@ def bare_hands():
     return out
 
 
-def stone_yard(manifest):
-    """The scene of a stonecutter's yard: quarry.py. The manifest is given what it names."""
-    look = dict(player(0, 0.9, 6.2, 0, -32))
-    look["eye"]["interact3d.Aim"] = {"range": 4, "use": "use", "assist": 8}
-    made, prefabs = named(look.items()) + quarry.entities(), quarry.prefabs()
-    write("scenes/quarry.json", {"schema_version": 1, "name": "quarry", "entities": made})
-    for one in prefabs:
-        write("prefabs/%s.json" % one["name"], one)
-    for one in quarry.scenarios():
-        write("scenarios/%s.json" % one["name"], one)
-    everything = made + [{"components": one["components"]} for prefab in prefabs for one in [prefab, *prefab.get("parts", [])]]
-    manifest["modules"], lists = Kit(GAME).uses(everything, manifest["modules"])
-    for name, items in lists.items():
-        if name not in ("atlas", "string", "field", "prefab", "scene", "model", "model_animation", "model_socket"):
-            own = manifest["lists"].setdefault(name, [])
-            own += [item for item in items if item not in own]
-    manifest["prefabs"] += ["prefabs/%s.json" % one["name"] for one in prefabs]
-    manifest["scenes"].append("scenes/quarry.json")
+PLACES = [quarry, bakery]        # the scenes made of nothing but tools/gamekit, one file each
+
+
+def of_the_kit(manifest):
+    """The scenes of these files. The manifest is given what they name."""
+    for place in PLACES:
+        look, name = dict(player(0, 0.9, 6.2, 0, -32)), place.__name__
+        look["eye"]["interact3d.Aim"] = {"range": 4, "use": "use", "assist": 8}
+        made, prefabs = named(look.items()) + place.entities(), place.prefabs()
+        write("scenes/%s.json" % name, {"schema_version": 1, "name": name, "entities": made})
+        for one in prefabs:
+            write("prefabs/%s.json" % one["name"], one)
+        for one in place.scenarios():
+            write("scenarios/%s.json" % one["name"], one)
+        everything = made + [{"components": one["components"]} for prefab in prefabs for one in [prefab, *prefab.get("parts", [])]]
+        manifest["modules"], lists = Kit(GAME).uses(everything, manifest["modules"])
+        for kind, items in lists.items():
+            if kind not in ("atlas", "string", "field", "prefab", "scene", "model", "model_animation", "model_socket"):
+                own = manifest["lists"].setdefault(kind, [])
+                own += [item for item in items if item not in own]
+        manifest["prefabs"] += [one for one in ("prefabs/%s.json" % prefab["name"] for prefab in prefabs) if one not in manifest["prefabs"]]
+        manifest["scenes"].append("scenes/%s.json" % name)
     return manifest
 
 
@@ -1401,12 +1406,12 @@ def main():
     for one in prefabs:
         write("prefabs/%s.json" % one["name"], one)
     write("input.json", {"schema_version": 1, "bindings": [
-        {"action": action, "sources": sources} for action, sources in {**BINDINGS, **hands.BINDINGS, **quarry.BINDINGS}.items()]})
+        {"action": action, "sources": sources} for action, sources in {**BINDINGS, **hands.BINDINGS, **{action: sources for place in PLACES for action, sources in place.BINDINGS.items()}}.items()]})
     for locale, entries in TEXTS.items():
-        write("text/%s.json" % locale, {"schema_version": 1, "locale": locale, "entries": {**entries, **quarry.TEXTS[locale]}})
+        write("text/%s.json" % locale, {"schema_version": 1, "locale": locale, "entries": {**entries, **{key: words for place in PLACES for key, words in place.TEXTS[locale].items()}}})
     scenarios = sorted("scenarios/" + f for f in os.listdir(os.path.join(GAME, "scenarios"))) \
         if os.path.isdir(os.path.join(GAME, "scenarios")) else []
-    write("game.json", stone_yard({
+    write("game.json", of_the_kit({
         "schema_version": 1,
         "name": "gestes3d",
         "title": "Gestes",
@@ -1417,7 +1422,8 @@ def main():
                        "rocks split and a wreck taken apart, with the tool that suits; and a cabin is "
                        "planned, placed, built stage by stage, then turned into a house, on flat ground or on the "
                        "side of a hill; and a boat is rowed across a cove to fetch someone; and in a stonecutter's yard an axe is made "
-                       "step by step, things are carried by weight and put by, and a mason works at a post.",
+                       "step by step, things are carried by weight and put by, and a mason works at a post; "
+                       "and bread is baked in an oven and cloth is dried on a line.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 4},
         "window": {"width": 1280, "height": 720, "adapt": True},
@@ -1431,7 +1437,7 @@ def main():
         "strings": ["text/fr.json", "text/en.json"],
         "models": ["models/hatchet.glb", "models/rod_handle.glb", "models/barque.glb",
                    "models/rame_vue_g.glb", "models/rame_vue_d.glb", "models/radeau.glb",
-                   "models/maelle.glb", *["models/%s.glb" % name for name in hands.MODELS]],
+                   "models/maelle.glb", *["models/%s.glb" % name for name in hands.MODELS + bakery.MODELS]],
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
         "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json",
                    "scenes/cove.json", "scenes/hands.json"],

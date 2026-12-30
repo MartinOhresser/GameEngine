@@ -41,6 +41,8 @@
     {"action": "hand_8", "sources": {"key:8": 1}},
     {"action": "make", "sources": {"key:c": 1}},
     {"action": "throws", "sources": {"key:f": 1}},
-    {"action": "previous_tool", "sources": {"mouse:wheel": -1}}
+    {"action": "previous_tool", "sources": {"mouse:wheel": -1}},
+    {"action": "lights", "sources": {"key:l": 1}},
+    {"action": "smothers", "sources": {"key:k": 1}}
   ]
 }

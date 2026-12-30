@@ -25,7 +25,7 @@ EATEN = ("coconut", "dried")
 SPOILS = ("fish", "shell", "coconut_open", "cooked", "shell_cooked")        # food that is eaten soon, or lost
 TOOLS = ("axe", "pick", "mallet", "rod", "saw")      # one of each at hand, the others in the stores
 WEEK = 14                           # what the great fire asks to have put by: a meal a day for two
-RACK, DRIES = 5, 20                 # how many fish hang at once, and the seconds each one takes
+RACK, DRIES = 5, 10                 # how many fish hang at once, and the seconds each one takes
 WORDS = {                           # said here until words_home.py says it
     "do.store": ("Déposer", "Put it all down"),
     **{f"do.takes_{kind}": (f"Prendre {fr}", f"Take {en}") for kind, fr, en in (
