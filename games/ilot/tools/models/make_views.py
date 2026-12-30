@@ -174,9 +174,11 @@ class View:
 # Three rows of houses step up the slope that looks at the sea and the west, a lane before each row and a path to
 # each door; the work places lie on the flat below, each by what it uses: the fisher's at the water, the quarry
 # against the western rise, the wood yard by the forest, the building yard by the house going up.
-ROWS = (((-51.0, -151.0, 0), (-53.5, -143.0, 1), (-54.5, -135.0, 4), (-54.5, -127.0, 2), (-54.0, -119.0, 3)),
-        ((-42.5, -148.0, 3), (-44.0, -140.0, 2), (-45.5, -132.5, 1), (-46.5, -124.5, 0), (-47.0, -116.5, 4)),
-        ((-35.0, -143.0, 4), (-37.0, -134.5, 0), (-38.5, -126.5, 3), (-40.0, -118.5, 1)))
+ROWS = (((-53.0, -150.0, 0), (-54.0, -141.5, 1), (-55.0, -133.0, 2), (-55.0, -124.5, 0), (-54.5, -116.0, 1)),
+        ((-42.5, -146.0, 2), (-44.0, -137.5, 0), (-45.5, -129.0, 1), (-46.0, -120.0, 2)))
+# the stone house of age 0 for all, in three tints: (model, variant)
+HOUSES = (("maison_pierre", 3), ("maison_pierre_teinte", 0), ("maison_pierre_teinte", 1))
+
 # name: (model of the pile, its size, what each place holds, what each does)
 CREWS = {"poste_coupe": ("tas_rondins", 2, ("hachette_pierre", "scie"), ("frapper", "frapper")),
          "abri_pecheur": ("tas_poisson", 2, ("canne_peche", "", "canne_peche"), ("pecher", "cueillir", "pecher")),
@@ -233,6 +235,16 @@ def path(view: View, points, start: int = 0) -> None:
             k += 1
 
 
+def house(view: View, x: float, z: float, yaw: float, tint: int, what: int) -> dict:
+    """A stone house with its hearth alight behind the openings and something by its door; its sockets."""
+    name, index = HOUSES[tint]
+    view.put(name, x, z, yaw, index, sunk=-0.02)
+    spots = view.sockets(name, index)
+    view.fire(*turned(x, z, yaw, -1.3, 0.2), 0.9, 4.5, 2.2)
+    view.put("devant_porte", *turned(x, z, yaw, -1.85, 2.42), yaw, what % 4)
+    return spots
+
+
 def village(view: View, people: bool = True) -> None:
     for x, z, w, d in ((-75, -143, 34, 44), (-62, -162, 30, 20), (-76, -120, 26, 18), (-86, -141, 10, 16)):
         view.clear(x, z, w, d)
@@ -251,22 +263,21 @@ def village(view: View, people: bool = True) -> None:
     lanes = []
     for r, row in enumerate(ROWS):
         lane = []
-        for k, (x, z, shape) in enumerate(row):
+        for k, (x, z, tint) in enumerate(row):
             yaw = min(232.0, max(196.0, slope(x, z)[1])) + ((k + r) % 3 - 1) * 8
-            view.clear(x, z, 9.0, 9.0)
-            view.put("maisonnette", x, z, yaw, shape, lit="lumieres", sunk=-0.02)
-            spots = view.sockets("maisonnette", shape)
-            door = turned(x, z, yaw, spots["porte"][0], 3.1)
-            foot = turned(x, z, yaw, spots["porte"][0], 4.3)
+            view.clear(x, z, 10.0, 10.0)
+            spots = house(view, x, z, yaw, tint, k + 2 * r)
+            door = turned(x, z, yaw, spots["porte"][0], 3.3)
+            foot = turned(x, z, yaw, spots["porte"][0], 4.6)
             path(view, (door, foot), k)
             lane.append(foot)
-            if "fumee" in spots and (k + r) % 2 == 0:
+            if (k + r) % 2 == 0:
                 sx, sy, sz, _ = spots["fumee"]
                 view.smoke(*turned(x, z, yaw, sx, sz), sy)
         path(view, lane, r)
         lanes.append(lane)
     # the street from the fire up through the lanes
-    path(view, ((-57.0, -154.0), lanes[0][0], lanes[1][1], lanes[2][1]), 3)
+    path(view, ((-57.0, -154.0), lanes[0][0], lanes[1][1]), 3)
     # trees left standing behind and between
     for k, (x, z, what, size) in enumerate((
             (-66, -133, "palmier_a", 0.9), (-33, -160, "palmier_c", 1.0), (-28, -156, "palmier_b", 0.8),
@@ -288,7 +299,7 @@ def village(view: View, people: bool = True) -> None:
     work(view, "potager", -68.0, -127.0, 184, crew, 4)
     work(view, "enclos", -79.0, -130.0, 170, crew, 1)
     work(view, "poste_bati", -63.0, -117.0, 170, crew, 6)
-    view.put("maisonnette_chantier", -57.0, -111.0, 205, 2)
+    view.put("maison_pierre", -45.0, -110.0, 205, 2)
     view.put("fumoir", -77.0, -153.0, 150, lit="lumiere")
     spots = view.sockets("fumoir")
     if "fumee" in spots:
@@ -337,17 +348,14 @@ def v_workplaces(view: View) -> None:
 
 
 def v_houses(view: View) -> None:
-    """The small house: its five shapes (a to e from left to right), and in front its three building stages."""
+    """The house for all in its three tints, and in front its three building stages."""
     view.clear(-70.0, -142.0, 40.0, 40.0)
-    for k in range(5):
-        x, z = -58.6 - 5.6 * k, -138.0 + (k % 2) * 1.0
-        view.put("maisonnette", x, z, 180 - 10 * (k - 2), k, lit="lumieres", sunk=-0.02)
     for k in range(3):
-        view.put("maisonnette_chantier", -60.6 - 6.6 * k, -147.5, 188 - 10 * k, k, sunk=0.08)
-    view.person(-64.0, -149.2, 30, "frapper", 0.4, 0)
-    view.person(-70.4, -149.0, -40, "porter", 0.3, 1)
-    view.person(-78.6, -147.8, 70, "frapper", 0.7, 2)
-    view.camera((-69.8, 7.0, -158.5), (-69.8, 1.2, -141.0), 58)
+        house(view, -61.0 - 7.6 * k, -138.0, 180 - 9 * (k - 1), k, (1, 2, 3)[k])
+        view.put("maison_pierre", -60.6 - 7.8 * k, -148.5, 188 - 8 * k, k, sunk=0.08)
+    view.person(-64.3, -150.6, 30, "frapper", 0.4, 0, tool="maillet")
+    view.person(-72.4, -150.4, -40, "porter", 0.3, 1)
+    view.camera((-68.6, 7.6, -162.0), (-68.6, 1.2, -143.0), 56)
 
 
 def v_iron(view: View) -> None:
@@ -411,6 +419,7 @@ VIEWS = {
 # name: ([(model, variant, x from the middle)], camera height, camera distance)
 GROUPS = {"tas": ((("tas_vivres", 2, -4.0), ("tas_poisson", 2, -2.0), ("tas_argile", 2, 0.0), ("tas_minerai", 2, 2.0),
                    ("fruits", 0, 3.6)), 2.8, 5.8, 0.5),
+          "maison": ((("maison_pierre", 3, 0.0),), 2.4, 8.4, 1.5),
           "batiments": ((("reserve_commune", 0, -12.5), ("abri_pecheur", 0, -6.3), ("forge", 0, 0.0), ("fonderie", 0, 6.3),
                          ("mine_fer", 0, 12.5)), 8.6, 19.5, 1.4)}
 

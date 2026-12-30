@@ -5540,11 +5540,80 @@
      "files": [
       {
        "file": "maison_pierre_d.glb",
-       "triangles": 15014
+       "triangles": 15026
       },
       {
        "file": "maison_pierre_d.lod1.glb",
-       "triangles": 5150
+       "triangles": 5162
+      }
+     ],
+     "min": [
+      -2.944,
+      -0.016,
+      -2.628
+     ],
+     "max": [
+      2.946,
+      4.52,
+      2.756
+     ],
+     "sockets": [
+      "foyer",
+      "fumee",
+      "lanterne",
+      "lit",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maison_pierre_teinte",
+   "about": "The finished stone house in two other tints, to set beside 'maison_pierre_d' in the village: a (grey\n    stone, old thatch), b (ochre stone, fresh thatch). Same shape, same nodes and sockets as maison_pierre_d.",
+   "tags": [
+    "age0",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_pierre_teinte_a.glb",
+       "triangles": 15026
+      },
+      {
+       "file": "maison_pierre_teinte_a.lod1.glb",
+       "triangles": 5162
+      }
+     ],
+     "min": [
+      -2.944,
+      -0.016,
+      -2.628
+     ],
+     "max": [
+      2.946,
+      4.52,
+      2.756
+     ],
+     "sockets": [
+      "foyer",
+      "fumee",
+      "lanterne",
+      "lit",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_pierre_teinte_b.glb",
+       "triangles": 15026
+      },
+      {
+       "file": "maison_pierre_teinte_b.lod1.glb",
+       "triangles": 5162
       }
      ],
      "min": [
@@ -7394,242 +7463,89 @@
    ]
   },
   {
-   "name": "maisonnette_chantier",
-   "about": "The small stone house going up: a (stakes, cords, first course, the stones waiting), b (walls\n    and lintels), c (gables and bare roof timbers, the leaves waiting).",
+   "name": "devant_porte",
+   "about": "What lies by the door of a house, to tell one from another, against a wall that runs along x (the\n    wall behind, at -z): a (a woodpile and its chopping block), b (jars and a bowl), c (a bench of split\n    logs with a basin of stone), d (fish drying on a line between two stakes).",
    "tags": [
     "age1",
-    "batiment",
-    "chantier"
+    "decor",
+    "meuble"
    ],
    "variants": [
     {
      "files": [
       {
-       "file": "maisonnette_chantier_a.glb",
-       "triangles": 1028
-      },
-      {
-       "file": "maisonnette_chantier_a.lod1.glb",
-       "triangles": 692
+       "file": "devant_porte_a.glb",
+       "triangles": 184
       }
      ],
      "min": [
-      -2.266,
-      -0.93,
-      -1.94
+      -0.31,
+      -0.022,
+      -0.431
      ],
      "max": [
-      3.54,
-      0.552,
-      1.94
+      0.773,
+      0.365,
+      0.431
      ],
      "sockets": []
     },
     {
      "files": [
       {
-       "file": "maisonnette_chantier_b.glb",
-       "triangles": 4024
-      },
-      {
-       "file": "maisonnette_chantier_b.lod1.glb",
-       "triangles": 1464
+       "file": "devant_porte_b.glb",
+       "triangles": 390
       }
      ],
      "min": [
-      -1.92,
-      -0.93,
-      -1.62
+      -0.619,
+      0.0,
+      -0.192
      ],
      "max": [
-      3.348,
-      1.995,
-      2.282
+      0.517,
+      0.5,
+      0.487
      ],
      "sockets": []
     },
     {
      "files": [
       {
-       "file": "maisonnette_chantier_c.glb",
-       "triangles": 6036
-      },
-      {
-       "file": "maisonnette_chantier_c.lod1.glb",
-       "triangles": 3162
+       "file": "devant_porte_c.glb",
+       "triangles": 160
       }
      ],
      "min": [
-      -2.1,
-      -0.93,
-      -1.917
+      -0.75,
+      0.0,
+      -0.26
      ],
      "max": [
-      3.124,
-      3.078,
-      2.776
+      1.36,
+      0.473,
+      0.26
      ],
      "sockets": []
-    }
-   ]
-  },
-  {
-   "name": "maisonnette",
-   "about": "The house of stone of a family: 3.8 x 3.2 m of dry stone under big leaves, on a footing that takes up\n    the slope, its step before the door. Five houses for the same recipe: a long one, a steep gable to the\n    front, a small one with its lean-to, a tall one of two floors under a porch roof, one with a second gable over\n    its door. Windows lit at night in 'lumieres'.\n    lod2 is for a whole village.",
-   "tags": [
-    "age1",
-    "batiment",
-    "maison"
-   ],
-   "variants": [
-    {
-     "files": [
-      {
-       "file": "maisonnette_a.glb",
-       "triangles": 16192
-      },
-      {
-       "file": "maisonnette_a.lod1.glb",
-       "triangles": 4430
-      },
-      {
-       "file": "maisonnette_a.lod2.glb",
-       "triangles": 1440
-      }
-     ],
-     "min": [
-      -3.093,
-      -0.94,
-      -1.96
-     ],
-     "max": [
-      3.103,
-      3.48,
-      3.57
-     ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
     },
     {
      "files": [
       {
-       "file": "maisonnette_b.glb",
-       "triangles": 14168
-      },
-      {
-       "file": "maisonnette_b.lod1.glb",
-       "triangles": 4108
-      },
-      {
-       "file": "maisonnette_b.lod2.glb",
-       "triangles": 1224
+       "file": "devant_porte_d.glb",
+       "triangles": 310
       }
      ],
      "min": [
-      -1.99,
-      -0.94,
-      -2.27
+      -0.835,
+      0.0,
+      -0.03
      ],
      "max": [
-      1.99,
-      4.73,
-      3.57
+      0.835,
+      1.35,
+      0.03
      ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "maisonnette_c.glb",
-       "triangles": 15404
-      },
-      {
-       "file": "maisonnette_c.lod1.glb",
-       "triangles": 4030
-      },
-      {
-       "file": "maisonnette_c.lod2.glb",
-       "triangles": 1268
-      }
-     ],
-     "min": [
-      -3.084,
-      -0.94,
-      -1.96
-     ],
-     "max": [
-      2.427,
-      3.18,
-      3.57
-     ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "maisonnette_d.glb",
-       "triangles": 17690
-      },
-      {
-       "file": "maisonnette_d.lod1.glb",
-       "triangles": 5414
-      },
-      {
-       "file": "maisonnette_d.lod2.glb",
-       "triangles": 1616
-      }
-     ],
-     "min": [
-      -2.589,
-      -0.94,
-      -1.96
-     ],
-     "max": [
-      2.608,
-      4.255,
-      3.57
-     ],
-     "sockets": [
-      "porte"
-     ]
-    },
-    {
-     "files": [
-      {
-       "file": "maisonnette_e.glb",
-       "triangles": 20790
-      },
-      {
-       "file": "maisonnette_e.lod1.glb",
-       "triangles": 5664
-      },
-      {
-       "file": "maisonnette_e.lod2.glb",
-       "triangles": 1836
-      }
-     ],
-     "min": [
-      -2.957,
-      -0.94,
-      -1.96
-     ],
-     "max": [
-      2.971,
-      3.83,
-      3.57
-     ],
-     "sockets": [
-      "fumee",
-      "porte"
-     ]
+     "sockets": []
     }
    ]
   },

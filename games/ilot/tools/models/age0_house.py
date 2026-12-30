@@ -4,12 +4,13 @@ reserves. See docs/adr/0020-modeles-generes.md."""
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 
 from age0 import put
 from common import (CHAUME_TOIT, CORDE, CUIR, FER, M, NOIX, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE,
-                    POTEAU, SABLE, TAU, Mesh, Model, T, hand, kit, lin, merge, pieces, thatch_roof)
+                    POTEAU, SABLE, TAU, Mesh, Model, T, hand, kit, lin, merge, noise, pieces, thatch_roof)
 
 TAGS = ("age0",)
 
@@ -337,14 +338,16 @@ def door_and_window(m, g):
     a, b, lo, hi = WINDOW
     z = D / 2 - 0.06
     frame = [pieces.beam((a, y, z), (b, y, z), 0.07) for y in (lo + 0.035, hi - 0.035)]
-    frame += [pieces.beam((x, lo, z), (x, hi, z), 0.07) for x in (a + 0.035, (a + b) / 2, b - 0.035)]
+    frame += [pieces.beam((x, lo, z), (x, hi, z), 0.07) for x in (a + 0.035, b - 0.035)]
     m.add(merge(*frame).shaded(g, 0.1), PLANCHE_CLAIRE)
     m.add(pieces.box(b - a + 0.2, 0.07, 0.24, bevel=0.015).moved((a + b) / 2, lo - 0.06, D / 2 - 0.04).shaded(g, 0.1),
           PIERRE_SOMBRE)
-    shutter = merge(*[pieces.box((b - a) / 4 - 0.008, hi - lo, 0.04).moved((k + 0.5) * (b - a) / 4, 0, 0).shaded(g, 0.12)
-                      for k in range(4)], pieces.box(b - a - 0.08, 0.08, 0.03).moved((b - a) / 2, 0.14, 0.035),
-                    pieces.box(b - a - 0.08, 0.08, 0.03).moved((b - a) / 2, hi - lo - 0.2, 0.035))
-    m.add(shutter, PLANCHE, T.translate(b + 0.02, lo, D / 2 + 0.05), T.rotate_y(-0.35))
+    half = (b - a) / 2
+    for hinge, turn, face in ((b + 0.02, -0.35, 1), (a - 0.02, math.pi + 0.35, -1)):     # both leaves swung open
+        leaf = merge(*[pieces.box(half / 2 - 0.008, hi - lo, 0.04).moved((k + 0.5) * half / 2, 0, 0).shaded(g, 0.12)
+                       for k in range(2)],
+                     *[pieces.box(half - 0.06, 0.08, 0.03).moved(half / 2, y, face * 0.035) for y in (0.14, hi - lo - 0.2)])
+        m.add(leaf, PLANCHE, T.translate(hinge, lo, D / 2 + 0.05), T.rotate_y(turn))
 
 
 @kit.model("maison_pierre", variants=4, lods=2, ground=0.05, tags=TAGS + ("batiment", "chantier"))
@@ -353,10 +356,13 @@ def maison_pierre(v):
     'porte', hinged at its left edge), one window, a chimney; one walks in. In four stages: a (the
     footings, stakes and cords, the stones waiting), b (the walls and lintels), c (gables, chimney
     and roof timbers), d (finished). Outside 5.0 x 4.0 m, walls 0.36 m, door 1.0 m wide at x -0.65."""
+    return stone_house(v, v.index, "maison_pierre")
+
+
+def stone_house(v, stage: int, name: str, tones: tuple = (PIERRE, PIERRE_CHAUDE), thatched=CHAUME_TOIT) -> Model:
     g = v.gen
-    stage = v.index
-    m = Model("maison_pierre")
-    masonry = Masonry(g, v.detail(1.0, 2.0))
+    m = Model(name)
+    masonry = Masonry(g, v.detail(1.0, 2.0), tones)
     masonry.rise = COURSE * v.detail(1, 2) if stage > 0 else COURSE
     house_floor(m, g, paved=stage >= 1 and v.lod == 0)
     step = stone(g, -0.62, 0.62, 0.0, 0.1, 0.0, 0.55, 0.02)
@@ -399,11 +405,11 @@ def maison_pierre(v):
         bundles = [pieces.cylinder(0.14, 1.3, 8, top=0.06).at(T.translate(1.4 + 0.3 * k, 0.14, D / 2 + 0.6 + 0.1 * (k % 2)),
                                                               T.rotate_z(math.pi / 2 + g.uniform(-0.1, 0.1)))
                    for k in range(3)]
-        m.add(merge(*bundles).shaded(g, 0.2), CHAUME_TOIT)
+        m.add(merge(*bundles).shaded(g, 0.2), thatched)
         return m
     thatch, poles, ties = thatch_roof(g, W, D, RISE, overhang=0.4, rows=v.detail(5, 3), bundle=v.detail(0.17, 0.46),
                                       straws=v.detail(90, 0), stems=v.detail(4, 0))
-    m.add(thatch, CHAUME_TOIT, T.translate(0, H, 0))
+    m.add(thatch, thatched, T.translate(0, H, 0))
     m.add(poles.shaded(g, 0.1), POTEAU, T.translate(0, H, 0))
     m.add(ties, CORDE, T.translate(0, H, 0))
     door_and_window(m, g)
@@ -415,6 +421,23 @@ def maison_pierre(v):
     m.socket("lanterne", T.translate(0.18, 1.8, D / 2 + 0.16))
     m.socket("lit", T.translate(1.3, 0.08, -0.7))
     return m
+
+
+# the same house, vertex for vertex, for the families of the village: only its stone and its thatch differ
+PIERRE_GRISE = M("pierre_grise", 0x9A9E9E, 0.92)
+PIERRE_ROUSSE = M("pierre_rousse", 0xA67C58, 0.92)
+CHAUME_VIEUX = M("chaume_toit_vieux", 0x80755C, 0.95, double_sided=True, tint=True)
+CHAUME_FRAIS = M("chaume_toit_frais", 0xD6B458, 0.95, double_sided=True, tint=True)
+TINTS = (((PIERRE_GRISE, PIERRE), CHAUME_VIEUX), ((PIERRE_ROUSSE, PIERRE_CHAUDE), CHAUME_FRAIS))
+
+
+@kit.model("maison_pierre_teinte", variants=2, lods=2, ground=0.05, tags=TAGS + ("batiment", "maison"))
+def maison_pierre_teinte(v):
+    """The finished stone house in two other tints, to set beside 'maison_pierre_d' in the village: a (grey
+    stone, old thatch), b (ochre stone, fresh thatch). Same shape, same nodes and sockets as maison_pierre_d."""
+    base = kit.entries["maison_pierre"]
+    same = replace(v, index=3, gen=noise.rng(base.seed * 7919 + 3 * 104729))
+    return stone_house(same, 3, "maison_pierre_teinte", *TINTS[v.index])
 
 
 # ---------------------------------------------------------------------- the pot

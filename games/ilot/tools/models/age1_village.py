@@ -160,361 +160,39 @@ def coconuts(g, count: int, spread: float, rise: float = 0.0) -> list:
 
 # ---------------------------------------------------------------------- the small stone house
 HW, HD, HWALL, HH, HRISE = 3.8, 3.2, 0.3, 2.04, 1.05
-HDOOR = (-1.05, -0.15, 0.0, 1.76)
-HWIN = (0.55, 1.25, 0.88, 1.44)
-
-
-def house_walls(masonry, courses: int, front_openings) -> None:
-    front = T.translate(0, 0, HD / 2 - 0.18)
-    back = T.compose(T.translate(0, 0, -(HD / 2 - 0.18)), T.rotate_y(math.pi))
-    right = T.compose(T.translate(HW / 2 - 0.18, 0, 0), T.rotate_y(math.pi / 2))
-    left = T.compose(T.translate(-(HW / 2 - 0.18), 0, 0), T.rotate_y(-math.pi / 2))
-    for k in range(courses):
-        y0, y1 = k * masonry.rise, (k + 1) * masonry.rise
-        long_front = k % 2 == 0
-        fw = HW if long_front else HW - 2 * 0.36
-        sw = HD - 2 * 0.36 if long_front else HD
-        masonry.course(fw, y0, y1, front, front_openings)
-        masonry.course(fw, y0, y1, back)
-        masonry.course(sw, y0, y1, right)
-        masonry.course(sw, y0, y1, left)
-
-
-def house_gables(masonry) -> None:
-    y = HH
-    while True:
-        half = HD / 2 * (1 - (y - HH + masonry.rise * 0.7) / HRISE)
-        if half < 0.2:
-            return
-        for side in (-1, 1):
-            place = T.compose(T.translate(side * (HW / 2 - 0.18), 0, 0), T.rotate_y(side * math.pi / 2))
-            masonry.course(2 * half, y, y + masonry.rise, place)
-        y += masonry.rise
-
-
-def house_lintels(masonry) -> None:
-    front = T.translate(0, 0, HD / 2 - 0.18)
-    for x0, x1, _, y1 in (HDOOR, HWIN):
-        masonry.add(stone(masonry.g, x0 - 0.14, x1 + 0.14, y1 + 0.005, y1 + 0.2, -0.18, 0.19, 0.012), front)
-
-
-def house_door(m, g, x0: float, x1: float, y1: float, z: float) -> None:
-    """A door of boards in the front wall whose face is at z + 0.1."""
-    wide = x1 - x0 - 0.06
-    boards = [pieces.box(wide / 5 - 0.008, y1 - 0.06, 0.05, bevel=0.01).moved(x0 + 0.03 + (k + 0.5) * wide / 5, 0.04, z)
-              .shaded(g, 0.12) for k in range(5)]
-    m.add(merge(*boards), PORTE)
-    battens = [pieces.box(wide - 0.04, 0.1, 0.03).moved((x0 + x1) / 2, y, z + 0.04) for y in (0.3, y1 - 0.42)]
-    m.add(merge(*battens).shaded(g, 0.1), PLANCHE_SOMBRE)
-    m.add(pieces.box(0.05, 0.13, 0.05).moved(x1 - 0.17, 0.86, z + 0.06).shaded(g, 0.1), PLANCHE_CLAIRE)
-
-
-def house_window(m, g, a: float, b: float, lo: float, hi: float, z: float, lit: bool = True,
-                 shutters: bool = True) -> None:
-    """An open window of the front wall: the dark inside, a wooden frame, a stone sill and, open outwards,
-    its shutters. lit: the fire behind, in 'lumieres'."""
-    m.add(pieces.box(b - a, hi - lo, 0.02).moved((a + b) / 2, lo, z - 0.2), NUIT_DEDANS)
-    if lit:
-        m.child("lumieres").add(pieces.box((b - a) * 0.92, (hi - lo) * 0.62, 0.01).moved((a + b) / 2, lo + 0.03, z - 0.13),
-                                LUMIERE_FENETRE)
-    frame = [pieces.beam((a, y, z), (b, y, z), 0.065) for y in (lo + 0.03, hi - 0.03)]
-    frame += [pieces.beam((x, lo, z), (x, hi, z), 0.065) for x in (a + 0.03, b - 0.03)]
-    m.add(merge(*frame).shaded(g, 0.1), PLANCHE_CLAIRE)
-    m.add(pieces.box(b - a + 0.18, 0.065, 0.2, bevel=0.012).moved((a + b) / 2, lo - 0.055, z + 0.06).shaded(g, 0.1),
-          PIERRE_SOMBRE)
-    if shutters:
-        leaves = [pieces.box((b - a) / 2 - 0.02, hi - lo, 0.035).moved(x, lo, z + 0.135).shaded(g, 0.12)
-                  for x in (a - (b - a) / 4 - 0.02, b + (b - a) / 4 + 0.02)]
-        m.add(merge(*leaves), PORTE)
-
-
-def house_shell(m, v, stage: int) -> None:
-    """stage 1: walls, 2: gables too."""
+@kit.model("devant_porte", variants=4, ground=0.05, tags=TAGS + ("decor", "meuble"))
+def doorstep(v):
+    """What lies by the door of a house, to tell one from another, against a wall that runs along x (the
+    wall behind, at -z): a (a woodpile and its chopping block), b (jars and a bowl), c (a bench of split
+    logs with a basin of stone), d (fish drying on a line between two stakes)."""
     g = v.gen
-    if v.lod >= 2:                                        # seen from far: plain walls in courses
-        walls = pieces.box(HW, HH, HD).painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.44) % 2 else (0.86, 0.85, 0.83))
-        m.add(walls.shaded(g, 0.1), PIERRE)
-        if stage >= 2:
-            for side in (-1, 1):
-                gable = pieces.section([(-HD / 2, 0.0), (HD / 2, 0.0), (0.0, HRISE - 0.1)], 0.3)
-                m.add(gable.shaded(g, 0.1), PIERRE, T.translate(side * (HW / 2 - 0.16), HH, 0))
-        return
-    masonry = Masonry(g, v.detail(1.0, 2.0))
-    masonry.rise = 0.22 * v.detail(1, 2)
-    heads = [(x0 - 0.14, x1 + 0.14, y1, y1 + 0.2) for x0, x1, _, y1 in (HDOOR, HWIN)]
-    house_walls(masonry, int(math.ceil(HH / masonry.rise - 0.3)), [HDOOR, HWIN, *heads])
-    house_lintels(masonry)
-    if stage >= 2:
-        house_gables(masonry)
-    masonry.put(m)
-
-
-def house_floor_small(m, g) -> None:
-    m.add(pieces.box(HW - 0.5, 0.05, HD - 0.5).shaded(g, 0.12), TERRE_BATTUE)
-
-
-@kit.model("maisonnette_chantier", variants=3, lods=2, ground=None, seed=911, tags=SITE)
-def maisonnette_chantier(v):
-    """The small stone house going up: a (stakes, cords, first course, the stones waiting), b (walls
-    and lintels), c (gables and bare roof timbers, the leaves waiting)."""
-    g = v.gen
-    m = Model("maisonnette_chantier")
-    base = pieces.box(HW + 0.04, FOOT, HD + 0.04).moved(0, -FOOT - 0.03, 0)      # into the slope, as under the house
-    m.add(base.painted((0.66,) * 3).shaded(g, 0.1), PIERRE)
-    house_floor_small(m, g)
+    m = Model("devant_porte")
     if v.index == 0:
-        masonry = Masonry(g, v.detail(1.0, 2.0))
-        masonry.rise = 0.22
-        house_walls(masonry, 1, [HDOOR])
-        for z in (-(HD / 2 - 0.18), HD / 2 - 0.18):
-            for x in (-HW / 2 + 0.3, HW / 2 - 0.3):
-                masonry.add(stone(g, x - 0.28, x + 0.28, 0.22, 0.44, -0.17, 0.17, 0.02), T.translate(0, 0, z))
-        masonry.put(m)
-        stake_out(m, g, HW, HD)
-        heap_into(m, g, v.detail(20, 10), 0.68, T.translate(HW / 2 + 0.95, 0, 0.3))
-        return m
-    house_shell(m, v, 1 if v.index == 1 else 2)
-    if v.index == 1:
-        heap_into(m, g, v.detail(10, 5), 0.52, T.translate(HW / 2 + 0.85, 0, 0.4))
-        leaning = [pieces.beam((x, 0.0, HD / 2 + 0.65), (x + 0.08, 1.7, HD / 2 + 0.0), 0.18, 0.045) for x in (1.45, 1.68)]
-        m.add(merge(*leaning).shaded(g, 0.15), PLANCHE_CLAIRE)
+        pole_pile(m, g, -0.15, 0.0, math.pi / 2, 6, 0.9)
+        for mesh, mat in stump(g, 0.6, 0.05, 0.17, 0.34):
+            m.add(mesh, mat)
+    elif v.index == 1:
+        for x, z, k in ((-0.45, 0.0, 1.0), (0.0, -0.05, 0.8), (0.4, 0.06, 0.65)):
+            for mesh, mat in jar(g, k):
+                m.add(mesh, mat, T.translate(x, 0.0, z))
+        m.add(pieces.lathe([(0.0, 0.0), (0.12, 0.02), (0.19, 0.1), (0.16, 0.1), (0.1, 0.04), (0.0, 0.035)], 9)
+              .moved(0.2, 0.0, 0.3).shaded(g, 0.1), PORTE)
+    elif v.index == 2:
+        halves = [pieces.beam((-0.75, 0.4, z), (0.75, 0.4, z), 0.15, sides=7) for z in (-0.07, 0.07)]
+        legs = [pieces.cylinder(0.11, 0.38, 7).moved(x, 0.0, 0.0) for x in (-0.55, 0.55)]
+        m.add(merge(*halves, *legs).shaded(g, 0.12), POTEAU)
+        basin = pieces.lathe([(0.0, 0.0), (0.22, 0.0), (0.26, 0.2), (0.2, 0.2), (0.17, 0.08), (0.0, 0.08)], 8)
+        m.add(basin.moved(1.1, 0.0, 0.0).shaded(g, 0.12), PIERRE)
     else:
-        m.add(rafters(g, HW, HD, HRISE - 0.12), POTEAU, T.translate(0, HH, 0))
-        leaf_bundles(m, g, HW / 2 + 0.55, 0.1, 4, math.pi / 2)
-        plank_pile(m, g, 0.9, HD / 2 + 0.8, 0.1, 2, 1.3)
+        stakes = [pieces.beam((x, 0.0, 0.0), (x, 1.35, 0.0), 0.07, sides=6) for x in (-0.8, 0.8)]
+        m.add(merge(*stakes).shaded(g, 0.15), POTEAU)
+        m.add(pieces.rope((-0.8, 1.28, 0.0), (0.8, 1.28, 0.0), 0.012, sag=0.06, segments=8, sides=3), CORDE)
+        for k in range(5):
+            x = -0.52 + 0.26 * k
+            m.add(smoked(g, 0.3), VIVANT, T.translate(x, 1.07 + 0.02 * abs(k - 2), 0.0), T.rotate_z(-math.pi / 2))
     return m
 
 
-# ---------------------------------------------------------------------- the house, in five shapes
-# One recipe and one cost, five houses that differ from afar: their length, their height, a second gable, stone
-# warm or grey, thatch fresh or old. All share the depth (3.2 m), the origin and the building site. Each stands on
-# a footing of dry stone that goes 0.9 m into the ground, with a paved step before its door: level on a slope.
-FOOT, TERRACE = 0.9, 0.75
-PIERRE_ROUSSE = M("pierre_rousse", 0xAA825A, 0.92)
-PIERRE_GRISE = M("pierre_grise", 0x9C9E9C, 0.92)
-CHAUME_FRAIS = M("chaume_frais", 0xC2AC54, 0.9, double_sided=True)
-CHAUME_VIEUX = M("chaume_vieux", 0x6E6450, 0.95, double_sided=True)
-WARM = (PIERRE_ROUSSE, PIERRE_CHAUDE)
-GREY = (PIERRE, PIERRE_GRISE)
-#  width | door (x0, x1) | windows (x0, x1, y0, y1) | front, back and ridge heights | stone | thatch
-SHAPES = (
-    {"name": "long", "w": 4.8, "door": (-1.45, -0.55), "windows": [(0.15, 0.85, 0.88, 1.44), (1.25, 1.85, 0.88, 1.44)],
-     "walls": (1.98, 1.98, 2.95), "stone": WARM, "thatch": CHAUME_FRAIS, "chimney": (-1.75, -0.5)},
-    {"name": "pignon", "w": 3.3, "door": (0.05, 0.95), "windows": [(-1.0, -0.38, 0.88, 1.44), (-0.28, 0.28, 2.5, 3.0)],
-     "walls": (2.2, 2.2, 4.2), "across": True, "stone": GREY, "thatch": CHAUME_VIEUX, "chimney": (-0.95, -0.85)},
-    {"name": "appentis", "w": 3.4, "door": (0.2, 1.1), "windows": [(-1.1, -0.42, 0.88, 1.44)],
-     "walls": (1.9, 1.9, 2.65), "lean": -1, "stone": WARM, "thatch": CHAUME_VIEUX, "chimney": (1.05, -0.45)},
-    {"name": "haute", "w": 3.8, "door": (-0.45, 0.45),
-     "windows": [(-1.5, -0.9, 0.95, 1.5), (0.9, 1.5, 0.95, 1.5), (-0.95, -0.35, 2.3, 2.8), (0.35, 0.95, 2.3, 2.8)],
-     "walls": (3.05, 3.05, 4.05), "porch": True, "stone": GREY, "thatch": CHAUME_FRAIS},
-    {"name": "deux_pignons", "w": 4.6, "door": (-0.3, 0.6),
-     "windows": [(-1.75, -1.15, 0.88, 1.44), (1.15, 1.75, 0.88, 1.44), (-0.14, 0.44, 2.2, 2.66)],
-     "walls": (1.98, 1.98, 3.3), "cross": (0.15, 1.05, 3.25), "stone": WARM, "thatch": CHAUME_VIEUX,
-     "chimney": (1.75, -0.45)},
-)
-
-
-def gable(masonry, y: float, lo: tuple, apex: tuple, hi: tuple, place, openings=()) -> None:
-    """The courses of a gable above y, in the wall's own u: lo and hi are (u, height) where the two slopes
-    end, apex where they meet."""
-    while True:
-        at = y + masonry.rise * 0.7
-        u0 = lo[0] + (apex[0] - lo[0]) * max(0.0, at - lo[1]) / (apex[1] - lo[1])
-        u1 = hi[0] + (apex[0] - hi[0]) * max(0.0, at - hi[1]) / (apex[1] - hi[1])
-        if u1 - u0 < 0.4 or at >= apex[1]:
-            return
-        mid = (u0 + u1) / 2
-        shifted = [(x0 - mid, x1 - mid, y0, y1) for x0, x1, y0, y1 in openings]
-        masonry.course(u1 - u0, y, y + masonry.rise, T.compose(place, T.translate(mid, 0, 0)), shifted)
-        y += masonry.rise
-
-
-def shaped_walls(masonry, shape: dict) -> None:
-    hf, hb, hr = shape["walls"]
-    w = shape["w"]
-    zr, across = shape.get("ridge", 0.0), shape.get("across", False)
-    front = T.translate(0, 0, HD / 2 - 0.18)
-    back = T.compose(T.translate(0, 0, -(HD / 2 - 0.18)), T.rotate_y(math.pi))
-    sides = [(s, T.compose(T.translate(s * (w / 2 - 0.18), 0, 0), T.rotate_y(s * math.pi / 2))) for s in (-1, 1)]
-    openings = [(x0, x1, y0, y1) for x0, x1, y0, y1 in shape["windows"]] + [(*shape["door"], 0.0, 1.76)]
-    heads = [(x0 - 0.14, x1 + 0.14, y1, y1 + 0.18) for x0, x1, _, y1 in openings]
-    top = max(hf, hb)
-    for k in range(int(math.ceil(top / masonry.rise - 0.3))):
-        y0, y1 = k * masonry.rise, (k + 1) * masonry.rise
-        long_front = k % 2 == 0
-        fw = w if long_front else w - 2 * 0.36
-        sw = HD - 2 * 0.36 if long_front else HD
-        if y0 < hf - masonry.rise * 0.6:
-            masonry.course(fw, y0, y1, front, [*openings, *heads])
-        if y0 < hb - masonry.rise * 0.6:
-            masonry.course(fw, y0, y1, back)
-        if y0 < min(hf, hb) - masonry.rise * 0.6:
-            for _, place in sides:
-                masonry.course(sw, y0, y1, place)
-    if across:
-        for place in (front, back):
-            gable(masonry, hf, (-w / 2, hf), (0.0, hr), (w / 2, hf), place,
-                  [*openings, *heads] if place is front else [])
-    else:
-        low = int(math.ceil(min(hf, hb) / masonry.rise - 0.3)) * masonry.rise
-        for s, place in sides:
-            # in a side wall u runs towards -z on the right and towards +z on the left
-            ends = sorted(((-s * HD / 2, hf), (s * HD / 2, hb)))
-            gable(masonry, low, ends[0], (-s * zr, hr), ends[1], place)
-    if "cross" in shape:                                    # the second gable, over the door
-        xc, half, apex = shape["cross"]
-        gable(masonry, hf, (xc - half, hf), (xc, apex), (xc + half, hf), front, [*openings, *heads])
-    for x0, x1, _, y1 in openings:
-        masonry.add(stone(masonry.g, x0 - 0.14, x1 + 0.14, y1 + 0.005, y1 + 0.19, -0.18, 0.19, 0.012), front)
-
-
-def footing(m, v, shape: dict) -> None:
-    """The dry stones under the house and its paved step, down into the slope."""
-    g = v.gen
-    w = shape["w"]
-    m.add(pieces.box(w - 0.1, FOOT, HD - 0.1).moved(0, -FOOT - 0.02, 0).painted((0.7,) * 3), PIERRE_SOMBRE)
-    m.add(pieces.box(w - 0.15, FOOT, TERRACE).moved(0, -FOOT - 0.04, HD / 2 + TERRACE / 2 - 0.04).painted((0.7,) * 3),
-          PIERRE_SOMBRE)
-    if v.lod >= 1:
-        m.add(pieces.box(w + 0.04, FOOT, HD + 0.04).moved(0, -FOOT - 0.03, 0).shaded(g, 0.1), PIERRE)
-        m.add(pieces.box(w, FOOT, TERRACE + 0.06).moved(0, -FOOT - 0.05, HD / 2 + TERRACE / 2).shaded(g, 0.1), PIERRE)
-        return
-    masonry = Masonry(g, 1.35, shape["stone"])
-    zt = HD / 2 + TERRACE
-    for k in range(3):
-        y0, y1 = -FOOT + k * 0.3, -FOOT + (k + 1) * 0.3 - (0.04 if k == 2 else 0.0)
-        masonry.course(w, y0, y1, T.translate(0, 0, zt - 0.14))
-        masonry.course(HD + TERRACE - 0.6, y0, y1, T.compose(T.translate(w / 2 - 0.16, 0, TERRACE / 2), T.rotate_y(math.pi / 2)))
-        masonry.course(HD + TERRACE - 0.6, y0, y1, T.compose(T.translate(-(w / 2 - 0.16), 0, TERRACE / 2), T.rotate_y(-math.pi / 2)))
-        masonry.course(w, y0, y1, T.compose(T.translate(0, 0, -(HD / 2 - 0.16)), T.rotate_y(math.pi)))
-    for stones_ in masonry.stones.values():                # darker than the walls: it reads as the base
-        for mesh in stones_:
-            mesh.colors = np.clip(mesh.face_colors() * 0.66, 0, 1)
-    masonry.put(m)
-    flags = [pieces.box(w / 5 - 0.03, 0.07, TERRACE * g.uniform(0.9, 1.02), bevel=0.02)
-             .moved(-w / 2 + (k + 0.5) * w / 5, -0.05 + g.uniform(-0.006, 0.006), HD / 2 + TERRACE / 2).shaded(g, 0.18)
-             for k in range(5)]
-    m.add(merge(*flags), PIERRE_DRESSEE)
-    mid = (shape["door"][0] + shape["door"][1]) / 2
-    steps = [pieces.box(1.05, 0.16, 0.34, bevel=0.03).moved(mid + g.uniform(-0.04, 0.04), -0.2 - 0.19 * k, zt + 0.15 + 0.3 * k)
-             .shaded(g, 0.18) for k in range(4)]
-    m.add(merge(*steps), PIERRE)
-
-
-def lean_roof(m, g, place, wide: float, run: float, high: float, low: float, v, mat=CHAUME_PALME) -> None:
-    """A single slope of big leaves against a wall: local x along the wall, z out from it."""
-    slope = math.atan2(high - low, run)
-    length = run / math.cos(slope) + 0.12
-    under = pieces.hull([(x, y + dy, z) for x in (-wide / 2, wide / 2) for y, z in ((high, 0.0), (low, run)) for dy in (-0.05, 0.0)])
-    m.add(under.shaded(g, 0.1).painted((0.62, 0.62, 0.5)), mat, place)
-    width = v.detail(0.46, 0.7, 1.1)
-    count = int(math.ceil(wide / (width * 0.52))) + 1
-    leaves = []
-    rows = v.detail(3, 2, 1)
-    for row in range(rows):
-        start = row * length / (rows + 0.5)
-        for k in range(count):
-            x = -wide / 2 + wide * k / (count - 1) + g.uniform(-0.05, 0.05)
-            at = T.compose(T.translate(x, high - start * math.sin(slope) + 0.035 + 0.02 * (rows - row) + 0.008 * (k % 3),
-                                       start * math.cos(slope)),
-                           T.rotate_y(-math.pi / 2 + g.uniform(-0.08, 0.08)), T.rotate_z(-slope))
-            leaves.append(palm_leaf(g, (length - start) * (1.0 if rows == 1 else 0.7 if row < rows - 1 else 1.05), width,
-                                    v.detail(6, 3, 2)).transformed(at))
-    m.add(merge(*leaves), mat, place)
-    m.add(pieces.beam((-wide / 2 - 0.05, low - 0.06, run - 0.12), (wide / 2 + 0.05, low - 0.06, run - 0.12), 0.1).shaded(g, 0.12),
-          POTEAU, place)
-
-
-def leaf_gable_roof(m, g, v, shape: dict) -> None:
-    hf, hb, hr = shape["walls"]
-    w = shape["w"]
-    kw = {"rows": v.detail(4, 3, 2), "width": v.detail(0.46, 0.7, 1.1), "segments": v.detail(6, 3, 2), "poles": v.lod < 2, "mat": shape["thatch"]}
-    if shape.get("across"):
-        leaf_roof(m, g, HD, w, hr - hf, hf, overhang=0.34, place=T.compose(T.translate(0, hf, 0), T.rotate_y(math.pi / 2)), **kw)
-        return
-    leaf_roof(m, g, w, HD, hr - hf, hf, overhang=0.36, **kw)
-    if "cross" in shape:
-        xc, half, apex = shape["cross"]
-        leaf_roof(m, g, HD / 2, 2 * half, apex - hf, hf, overhang=0.22,
-                  place=T.compose(T.translate(xc, hf + 0.06, HD / 4 + 0.05), T.rotate_y(math.pi / 2)), **kw)
-
-
-@kit.model("maisonnette", variants=5, lods=3, ground=None, seed=911, tags=TAGS + ("batiment", "maison"))
-def maisonnette(v):
-    """The house of stone of a family: 3.8 x 3.2 m of dry stone under big leaves, on a footing that takes up
-    the slope, its step before the door. Five houses for the same recipe: a long one, a steep gable to the
-    front, a small one with its lean-to, a tall one of two floors under a porch roof, one with a second gable over
-    its door. Windows lit at night in 'lumieres'.
-    lod2 is for a whole village."""
-    g = v.gen
-    shape = SHAPES[v.index]
-    hf, hb, hr = shape["walls"]
-    w = shape["w"]
-    m = Model("maisonnette")
-    m.add(pieces.box(w - 0.5, 0.05, HD - 0.5).shaded(g, 0.12), TERRE_BATTUE)
-    footing(m, v, shape)
-    if v.lod >= 2:
-        tone = shape["stone"][0]
-        walls = pieces.box(w, hf, HD).painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.44) % 2 else (0.86, 0.85, 0.83))
-        m.add(walls.shaded(g, 0.1), tone)
-        if shape.get("across"):
-            for z in (-1, 1):
-                end = pieces.section([(-w / 2, 0.0), (w / 2, 0.0), (0.0, hr - hf - 0.1)], 0.3)
-                m.add(end.shaded(g, 0.1), tone, T.translate(0, hf, z * (HD / 2 - 0.16)), T.rotate_y(math.pi / 2))
-        else:
-            for side in (-1, 1):
-                end = pieces.section([(-HD / 2, 0.0), (HD / 2, 0.0), (0.0, hr - hf - 0.1)], 0.3)
-                m.add(end.shaded(g, 0.1), tone, T.translate(side * (w / 2 - 0.16), hf, 0))
-    else:
-        masonry = Masonry(g, v.detail(1.0, 2.0), shape["stone"])
-        masonry.rise = 0.22 * v.detail(1, 2)
-        shaped_walls(masonry, shape)
-        masonry.put(m)
-    leaf_gable_roof(m, g, v, shape)
-    zf = HD / 2 - 0.1
-    house_door(m, g, *shape["door"], 1.76, zf)
-    for k, (a, b, lo, hi) in enumerate(shape["windows"]):
-        house_window(m, g, a, b, lo, hi, zf, lit=True, shutters=lo < 2.0 and b - a > 0.5)
-    mid = (shape["door"][0] + shape["door"][1]) / 2
-    side = shape.get("lean", 0)
-    if side:
-        place = T.compose(T.translate(side * w / 2, 0, -0.1), T.rotate_y(side * math.pi / 2))
-        lean_roof(m, g, place, 2.6, 1.35, 1.82, 1.45, v, shape["thatch"])
-        posts = [stick((side * (w / 2 + 1.22), -FOOT, z), (side * (w / 2 + 1.22), 1.42, z), 0.07, 6) for z in (-1.25, 1.05)]
-        m.add(merge(*posts).shaded(g, 0.12), POTEAU)
-        if v.lod == 0:
-            put(m.root, logs(g, side * (w / 2 + 0.55), -0.45, 0.95, 3, 0.085, math.pi / 2))
-            put(m.root, pot(g, 0, 0.85), T.translate(side * (w / 2 + 0.6), 0.0, 0.8))
-    if shape.get("porch"):
-        lean_roof(m, g, T.translate(mid, 0, HD / 2 - 0.05), 2.6, 1.15, 2.2, 1.92, v, shape["thatch"])
-        posts = [stick((mid + x, -0.05, HD / 2 + 0.95), (mid + x, 1.9, HD / 2 + 0.95), 0.065, 6) for x in (-1.15, 1.15)]
-        m.add(merge(*posts).shaded(g, 0.12), POTEAU)
-    chimney = shape.get("chimney")
-    if chimney:
-        x, z = chimney
-        top = hr + 0.45
-        core = pieces.box(0.44, top - 1.5, 0.44, bevel=0.03).moved(x, 1.5, z)
-        m.add(core.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.2) % 2 else (0.85, 0.83, 0.8)).shaded(g, 0.12), shape["stone"][0])
-        m.add(pieces.box(0.58, 0.08, 0.58, bevel=0.02).moved(x, top, z), PIERRE_SOMBRE)
-        m.socket("fumee", T.translate(x, top + 0.25, z))
-    if v.lod == 0:
-        edge = HD / 2 + 0.34
-        if v.index == 0:
-            put(m.root, pot(g, 0, 0.9), T.translate(1.55, 0.0, edge))
-        elif v.index == 1:
-            put(m.root, coconuts(g, 7, 0.24, 0.13), T.translate(-1.45, 0.0, edge + 0.08))
-        elif v.index == 3:
-            bench = [pieces.box(0.8, 0.07, 0.3, bevel=0.012).moved(1.45, 0.38, edge)]
-            bench += [pieces.box(0.07, 0.38, 0.24).moved(1.45 + x, 0.0, edge) for x in (-0.3, 0.3)]
-            m.add(merge(*bench).shaded(g, 0.12), PLANCHE_CLAIRE)
-        elif v.index == 4:
-            put(m.root, pot(g, 0, 0.9), T.translate(1.45, 0.0, edge))
-            put(m.root, pot(g, 1, 0.75), T.translate(1.05, 0.0, edge + 0.1))
-    m.socket("porte", T.translate(mid, 0.06, HD / 2 + 0.4))
-    return m
-
-
-# ---------------------------------------------------------------------- the building yard
 def yard_frame(m, g, v, roof: bool) -> None:
     posts = [stick((x, 0, z), (x, h, z), 0.08, v.sides(8)) for x in (-1.3, 1.3) for z, h in ((-0.9, 2.25), (0.8, 1.9))]
     beams = [pieces.beam((-1.45, h, z), (1.45, h, z), 0.1) for z, h in ((-0.9, 2.28), (0.8, 1.93))]
